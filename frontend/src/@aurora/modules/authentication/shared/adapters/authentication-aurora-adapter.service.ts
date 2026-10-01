@@ -62,7 +62,11 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
     // reachable only through the stash that `clear()` is about to delete — so reading
     // `refreshToken()` straight off the active credential would silently skip the revocation and
     // leave a session the user believes they ended valid until it expires. Unwinding the stack
-    // first keeps ONE revocation path instead of two.
+    // first keeps ONE revocation path instead of two. The impersonation token itself is revoked as
+    // an access token (RFC 7009), since it has no refresh token to be revoked through.
+    if (this.tokenStore.isImpersonating()) {
+      this.coordinator.revokeAccessToken(this.tokenStore.accessToken());
+    }
     if (this.tokenStore.isImpersonating() && this.tokenStore.hasStashedSession()) {
       this.tokenStore.endImpersonation();
     }
@@ -158,8 +162,10 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
     // active credential was still the impersonation token and the indicator was still visible.
     if (!this.tokenStore.hasStashedSession()) return of(false);
 
-    // No network call: an impersonation access token cannot be revoked server-side before it
-    // expires (design D4) — rollback is purely a client-side credential swap.
+    // The impersonation token has no refresh token, so it is revoked as an ACCESS token (RFC 7009)
+    // BEFORE the swap reads it away. Fired, never awaited: the rollback is a local credential swap
+    // that must not depend on the network.
+    this.coordinator.revokeAccessToken(this.tokenStore.accessToken());
     this.tokenStore.endImpersonation();
     this.reMaterializeSession();
     return of(true);

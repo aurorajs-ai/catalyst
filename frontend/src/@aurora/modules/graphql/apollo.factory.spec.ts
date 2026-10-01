@@ -232,10 +232,16 @@ let toastInfo: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   localStorage.clear();
+  // jsdom has no Web Locks API; the refresh grant requires it (a single tab needs no queueing).
+  Object.defineProperty(navigator, 'locks', {
+    value: { request: (_name: string, callback: () => unknown) => callback() },
+    configurable: true,
+  });
   toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
 });
 
 afterEach(() => {
+  delete (navigator as { locks?: unknown }).locks;
   toastInfo.mockRestore();
   localStorage.clear();
 });
