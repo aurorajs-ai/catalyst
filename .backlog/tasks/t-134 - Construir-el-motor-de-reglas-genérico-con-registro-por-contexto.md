@@ -1,10 +1,10 @@
 ---
 id: T-134
 title: Construir el motor de reglas genérico con registro por contexto
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-30 13:30'
+updated_date: '2026-10-01 07:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
