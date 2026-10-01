@@ -5,7 +5,7 @@ import {
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 import * as bcrypt from 'bcrypt';
 import { InvalidClientError } from '../../flows/domain/errors/index.js';
-import type { OAuthClientIdentification } from '../../flows/domain/flows.types.js';
+import type { OAuthClientIdentification } from '../../flows/domain/index.js';
 
 /**
  * Minimal port over the Cliter-generated `OAuthFindApplicationService`. The service's

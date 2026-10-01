@@ -163,7 +163,9 @@ describe('oAuthAuthenticateApplication — declared token endpoint auth method',
   });
 
   it('CLIENT_SECRET_BASIC with a null stored secret: invalid_client through a dummy compare, never a thrown Error', async () => {
-    const findApplication = buildFind(vi.fn().mockResolvedValue(buildApplication({ secret: null })));
+    const findApplication = buildFind(
+      vi.fn().mockResolvedValue(buildApplication({ secret: null })),
+    );
     // The real bcrypt rejects with an Error on a null hash; the dummy hash makes it resolve false
     bcryptCompareMock.mockImplementation(async (_plain: string, hash: string | null) => {
       if (hash === null) throw new Error('data and hash arguments required');

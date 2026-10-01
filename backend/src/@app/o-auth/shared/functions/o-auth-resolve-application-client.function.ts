@@ -2,7 +2,7 @@ import { type OAuthClient, OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors/index.js';
-import type { OAuthClientIdentification } from '../../flows/domain/flows.types.js';
+import type { OAuthClientIdentification } from '../../flows/domain/index.js';
 import {
   oAuthAuthenticateApplication,
   type OAuthFindApplicationPort,

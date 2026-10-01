@@ -1,4 +1,7 @@
-import { oAuthRedirectOriginMatches, oAuthRedirectUriMatches } from './o-auth-redirect-uri-matches.function.js';
+import {
+  oAuthRedirectOriginMatches,
+  oAuthRedirectUriMatches,
+} from './o-auth-redirect-uri-matches.function.js';
 
 describe('oAuthRedirectUriMatches', () => {
   describe('exact match', () => {
@@ -45,7 +48,10 @@ describe('oAuthRedirectUriMatches', () => {
       ['http://localhost:4200/auth/callback', 'http://localhost:4213/auth/callback?x=1'],
       ['http://localhost:4200/cb?tenant=a', 'http://localhost:4213/cb?tenant=b'],
       // userinfo cannot smuggle another host
-      ['http://localhost:4200/auth/callback', 'http://localhost:4213@evil.example.com/auth/callback'],
+      [
+        'http://localhost:4200/auth/callback',
+        'http://localhost:4213@evil.example.com/auth/callback',
+      ],
     ])('still rejects: %s vs %s', (registered, presented) => {
       expect(oAuthRedirectUriMatches(registered, presented)).toBe(false);
     });
@@ -103,9 +109,9 @@ describe('oAuthRedirectOriginMatches', () => {
         'http://localhost:4213/signed-out',
       ),
     ).toBe(true);
-    expect(
-      oAuthRedirectOriginMatches('http://[::1]:4200/cb', 'http://[::1]:4213/signed-out'),
-    ).toBe(true);
+    expect(oAuthRedirectOriginMatches('http://[::1]:4200/cb', 'http://[::1]:4213/signed-out')).toBe(
+      true,
+    );
   });
 
   it('still rejects a different scheme or host for a loopback registration', () => {
