@@ -50,14 +50,12 @@ export class AutomationDrizzleRulesEngineDestinationCodeRepository extends Drizz
     if (Array.isArray(aggregate?.mailboxIds) && aggregate.mailboxIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(automationRulesEngineDestinationCodeMailboxTable)
-          .values(
-            aggregate.mailboxIds.map((mailboxId: string) => ({
-              mailboxId,
-              rulesEngineDestinationCodeId: model.id,
-            })),
-          );
+        await connection.insert(automationRulesEngineDestinationCodeMailboxTable).values(
+          aggregate.mailboxIds.map((mailboxId: string) => ({
+            mailboxId,
+            rulesEngineDestinationCodeId: model.id,
+          })),
+        );
       } catch (error) {
         console.error('[Error] AutomationDrizzleRulesEngineDestinationCodeRepository:', error);
         throw error;
@@ -84,14 +82,12 @@ export class AutomationDrizzleRulesEngineDestinationCodeRepository extends Drizz
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(automationRulesEngineDestinationCodeMailboxTable)
-            .values(
-              idsToAdd.map((mailboxId: string) => ({
-                mailboxId,
-                rulesEngineDestinationCodeId: model.id,
-              })),
-            );
+          await connection.insert(automationRulesEngineDestinationCodeMailboxTable).values(
+            idsToAdd.map((mailboxId: string) => ({
+              mailboxId,
+              rulesEngineDestinationCodeId: model.id,
+            })),
+          );
         }
 
         if (idsToRemove.length > 0) {
