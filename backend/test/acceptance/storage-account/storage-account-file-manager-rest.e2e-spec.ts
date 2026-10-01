@@ -103,23 +103,25 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
   let publicRootAbsolutePath: string;
 
   function buildApp(account: { id: string; dPermissions: { all: string[] } }) {
-    return Test.createTestingModule({ imports: [StorageAccountRestTestModule] })
-      .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: vi.fn() })
-      // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
-      // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
-      .overrideProvider(AccessTokenLivenessService)
-      .useValue({ assertLive: vi.fn() })
-      .overrideProvider(LocalProviderAdapter)
-      .useValue({
-        getPassportOptions: () => ({
-          jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-          passReqToCallback: true,
-          secretOrKey: TEST_JWT_SECRET,
-        }),
-        validate: () => Promise.resolve(account),
-      })
-      .compile();
+    return (
+      Test.createTestingModule({ imports: [StorageAccountRestTestModule] })
+        .overrideProvider(ACCOUNT_LOADER)
+        .useValue({ loadById: vi.fn() })
+        // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
+        // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
+        .overrideProvider(AccessTokenLivenessService)
+        .useValue({ assertLive: vi.fn() })
+        .overrideProvider(LocalProviderAdapter)
+        .useValue({
+          getPassportOptions: () => ({
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            passReqToCallback: true,
+            secretOrKey: TEST_JWT_SECRET,
+          }),
+          validate: () => Promise.resolve(account),
+        })
+        .compile()
+    );
   }
 
   beforeAll(async () => {
@@ -272,7 +274,10 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
       .set('Content-Type', 'application/json') // see `mime` mock note in the GraphQL e2e spec header.
       .send([
         { filename: firstUpload.filename, relativePathSegments: firstUpload.relativePathSegments },
-        { filename: secondUpload.filename, relativePathSegments: secondUpload.relativePathSegments },
+        {
+          filename: secondUpload.filename,
+          relativePathSegments: secondUpload.relativePathSegments,
+        },
       ]);
 
     expect(res.status).toBeLessThan(300);
