@@ -270,9 +270,9 @@ export class LoginForm implements OnInit {
           window.location.href = continueTarget;
         },
         error: (err: unknown) => {
-          if (isInvalidGrant(err)) {
-            this.signInError.set('auth.signIn.errors.InvalidCredentials');
-          }
+          this.signInError.set(
+            isInvalidGrant(err) ? 'auth.signIn.errors.InvalidCredentials' : 'SomethingWentWrong',
+          );
         },
       });
   }

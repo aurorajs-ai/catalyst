@@ -226,8 +226,13 @@ describe('LoginForm', () => {
       expect(component.loading()).toBe(false);
     });
 
-    it('does not claim invalid credentials for any other failure', () => {
-      const failure = new HttpErrorResponse({ status: 500, error: { error: 'server_error' } });
+    it.each([
+      ['a 429 throttle', { status: 429, error: { error: 'throttled' } }],
+      ['a 403 origin rejection', { status: 403, error: { error: 'access_denied' } }],
+      ['a 500 server error', { status: 500, error: { error: 'server_error' } }],
+      ['a network failure', { status: 0, error: null }],
+    ])('shows the generic error inline, not InvalidCredentials, on %s', (_label, init) => {
+      const failure = new HttpErrorResponse(init);
       const { component } = setup(
         { continue: CONTINUE_URL },
         throwError(() => failure),
@@ -235,7 +240,7 @@ describe('LoginForm', () => {
 
       submit(component);
 
-      expect(component.signInError()).toBeNull();
+      expect(component.signInError()).toBe('SomethingWentWrong');
       expect(assignedHref).toBe('');
       expect(component.loading()).toBe(false);
     });
