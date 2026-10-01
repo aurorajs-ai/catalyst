@@ -5,9 +5,9 @@
 
 ## 1. Workspace and generator
 
-- [ ] 1.1 In the T-134 worktree run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`; verify `backend/.env` and `backend/.keys` resolve and both installs exit 0
-- [ ] 1.2 Run `pnpm cli:build` so the global `catalyst` runs the current `packages/cli/src`; verify `packages/cli/dist` is newer than `src`
-- [ ] 1.3 Record the green baseline: run `pnpm --filter aurora-back test` and write the pass count into the task notes
+- [x] 1.1 In the T-134 worktree run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`; verify `backend/.env` and `backend/.keys` resolve and both installs exit 0
+- [x] 1.2 Run `pnpm cli:build` so the global `catalyst` runs the current `packages/cli/src`; verify `packages/cli/dist` is newer than `src`
+- [x] 1.3 Record the green baseline: run `pnpm --filter aurora-back test` and write the pass count into the task notes
 
 ## 2. Automation YAML (catalyst-schema)
 
