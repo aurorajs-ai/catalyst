@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 08:03'
+updated_date: '2026-10-01 09:53'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -42,6 +42,7 @@ LISTAS — sin dependencias abiertas
   T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
   T-178 [To Do] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
+  T-227 [To Do] - Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones
 EN ESPERA
   T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura  espera a: T-134
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-134, T-141
@@ -54,11 +55,15 @@ EN ESPERA
   T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-156, T-171
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
-  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
   T-225 [To Do] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca  espera a: T-176
+  T-228 [To Do] - Login de la SPA con authorization code + PKCE como cliente público  espera a: T-227
+  T-229 [To Do] - Pantalla de perfil del usuario: datos personales y cambio de contraseña  espera a: T-227
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal  espera a: T-146
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-141, T-144, T-158
+  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175, T-228
+  T-230 [To Do] - Recordar contraseña: enlace por email y nueva contraseña  espera a: T-227, T-228
+  T-231 [To Do] - Login por magic link activable por configuración  espera a: T-228
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-141, T-147
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura  espera a: T-147
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto  espera a: T-147, T-164
