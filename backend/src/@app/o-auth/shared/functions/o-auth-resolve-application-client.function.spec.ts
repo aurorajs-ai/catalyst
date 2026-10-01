@@ -6,7 +6,7 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthApplicationTokenEndpointAuthMethodEnum, OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import type { Mock } from 'vitest';
 import {
@@ -28,7 +28,8 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
-  clients: [{ id: CLIENT_ID, grantType: 'PASSWORD' }],
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
+  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
   ...overrides,
 });
 
@@ -36,8 +37,9 @@ const buildFind = (impl: Mock): OAuthFindApplicationPort => ({ main: impl });
 
 const args = (overrides: Partial<Parameters<typeof oAuthResolveApplicationClient>[1]> = {}) => ({
   clientId: APPLICATION_CODE,
-  clientSecret: APPLICATION_SECRET,
-  grantType: OAuthClientGrantTypeEnum.PASSWORD,
+  clientSecret: APPLICATION_SECRET as string | null,
+  clientAuthMethod: 'basic' as 'basic' | 'none',
+  grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
   ...overrides,
 });
 
@@ -106,8 +108,8 @@ describe('oAuthResolveApplicationClient', () => {
       vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cli-a', grantType: 'PASSWORD' },
-            { id: 'cli-b', grantType: 'PASSWORD' },
+            { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },
+            { id: 'cli-b', grantType: 'AUTHORIZATION_CODE' },
           ],
         }),
       ),
@@ -126,7 +128,7 @@ describe('oAuthResolveApplicationClient', () => {
       vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cli-pwd', grantType: 'PASSWORD' },
+            { id: 'cli-auth', grantType: 'AUTHORIZATION_CODE' },
             { id: 'cli-ref', grantType: 'REFRESH_TOKEN' },
           ],
         }),
@@ -241,7 +243,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
     const findApplication = buildFind(
       vi
         .fn()
-        .mockResolvedValue(buildApplication({ clients: [{ id: 'cli-x', grantType: 'PASSWORD' }] })),
+        .mockResolvedValue(buildApplication({ clients: [{ id: 'cli-x', grantType: 'REFRESH_TOKEN' }] })),
     );
 
     await expect(

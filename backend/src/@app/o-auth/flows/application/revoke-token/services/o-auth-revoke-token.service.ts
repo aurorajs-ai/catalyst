@@ -36,10 +36,12 @@ export class OAuthRevokeTokenService {
   ) {}
 
   async main(payload: OAuthRevokeTokenInput): Promise<OAuthRevokeTokenResponse> {
-    // 1. Authenticate the client (RFC 7009 §2.1). invalid_client on bad/unknown credentials.
+    // 1. Authenticate the client by its declared method (RFC 7009 §2.1). invalid_client on
+    // bad/unknown credentials or a method that does not match the declaration.
     const application = await oAuthAuthenticateApplication(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
+      clientAuthMethod: payload.clientAuthMethod,
     });
 
     // 2. An access token (RFC 7009 §2.1) is revoked by its `jti`. Refresh tokens are opaque, so a

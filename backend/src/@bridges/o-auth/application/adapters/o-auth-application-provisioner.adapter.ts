@@ -22,7 +22,10 @@
  * See: openspec/changes/add-hub-oauth-provisioning/design.md, decision D2 + D3.
  * See: openspec/changes/add-hub-app-deprovisioning/design.md, decision D3 + D4.
  */
-import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import {
+  OAuthApplicationTokenEndpointAuthMethodEnum,
+  OAuthClientGrantTypeEnum,
+} from '@api/graphql.js';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
   OAuthCreateApplicationClientService,
@@ -96,6 +99,8 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
         id: input.applicationId,
         code: input.code,
         name: input.name,
+        // Satellites authenticate through their BFF with the secret returned in the bundle.
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
         secret,
         isMaster: false,
         clientIds: [],

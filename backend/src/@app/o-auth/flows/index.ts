@@ -10,7 +10,6 @@ export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handle
 
 // 3 - import services
 import { OAuthCreateTokenAuthorizationCodeService } from './application/create-token/services/o-auth-create-token-authorization-code.service.js';
-import { OAuthCreateTokenPasswordService } from './application/create-token/services/o-auth-create-token-password.service.js';
 import { OAuthCreateTokenRefreshService } from './application/create-token/services/o-auth-create-token-refresh.service.js';
 import { OAuthCreateImpersonateTokenService } from './application/impersonate-token/services/o-auth-create-impersonate-token.service.js';
 import { OAuthRevokeAccountSessionsService } from './application/revoke-token/services/o-auth-revoke-account-sessions.service.js';
@@ -35,7 +34,6 @@ export const OAuthFlowsHandlers = [
 export const OAuthFlowsServices = [
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,
-  OAuthCreateTokenPasswordService,
   OAuthCreateTokenRefreshService,
   OAuthHubSessionService,
   OAuthRevokeAccountSessionsService,
@@ -45,7 +43,6 @@ export const OAuthFlowsServices = [
 export {
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,
-  OAuthCreateTokenPasswordService,
   OAuthCreateTokenRefreshService,
   OAuthHubSessionService,
   OAuthRevokeAccountSessionsService,
