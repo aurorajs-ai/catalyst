@@ -75,6 +75,16 @@ export class OAuthCreateImpersonateTokenService {
       throw new ImpersonationTargetNoClientError();
     }
 
+    // The token inherits the operator's own audience (no client authentication here). Without one
+    // the principal did not come from a token, so there is no session to impersonate from.
+    if (!input.requesterAudience) {
+      throw new ImpersonationUnavailableError();
+    }
+
+    // The row id is generated first because it is the JWT `jti`: the guard resolves the row from
+    // it on every request, which is also what makes this token revocable.
+    const accessTokenId = randomUUID();
+
     // Sign ONE access token carrying the actor claim. No `ttlSeconds` override needed: the
     // signer defaults an `act`-bearing token to `JWT_IMPERSONATION_TTL_SECONDS` on its own
     // (design D2) — this service does not duplicate that config read.
@@ -95,8 +105,10 @@ export class OAuthCreateImpersonateTokenService {
     let access;
     try {
       access = await this.jwtSigner.signAccess({
-        aci: target.id,
-        act: { aci: input.requesterAccountId },
+        sub: target.id,
+        jti: accessTokenId,
+        clientId: input.requesterAudience,
+        act: { sub: input.requesterAccountId },
       });
     } catch (error) {
       if (error instanceof TokenIssuanceDisabledError) {
@@ -110,14 +122,10 @@ export class OAuthCreateImpersonateTokenService {
       throw error;
     }
 
-    const accessTokenId = randomUUID();
-
     await this.createAccessToken.main({
       id: accessTokenId,
       clientId: target.clientId,
       accountId: target.id,
-      token: access.token,
-      name: null,
       isRevoked: false,
       expiresAt: access.expiresAt,
     });

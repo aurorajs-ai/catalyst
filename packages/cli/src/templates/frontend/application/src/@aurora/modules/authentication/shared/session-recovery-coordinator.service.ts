@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -5,13 +6,22 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, from, Observable } from 'rxjs';
 import { oAuthCreateToken, oAuthRevokeToken } from '../data-access/authentication.graphql';
-import { isTokenExpired } from './authentication';
+import { getAccountId, getActorAccountId, isTokenExpired, readCredentials } from './authentication';
 import { ClientGrantType, type OAuthTokens } from './authentication.types';
 import { CurrentAccountService } from './current-account.service';
 import { TokenStore } from './token-store.service';
 
+/** Web Lock that serializes refresh grants across every tab of the same origin. */
+const REFRESH_LOCK_NAME = 'aurora-auth-refresh';
+
 /** What the coordinator tells a caller about an operation it reported a failure for. */
 export type RecoveryOutcome = 'retry' | 'terminate';
+
+/**
+ * How a refresh attempt ended. `reloading` means a sibling tab switched this tab's identity: the tab
+ * is being reloaded to rehydrate from storage, so the caller must neither retry nor sign out.
+ */
+type RefreshResult = 'refreshed' | 'failed' | 'reloading';
 
 /**
  * The single owner of "a credential is no longer usable" (design.md Decision 1/2,
@@ -37,8 +47,9 @@ export class SessionRecoveryCoordinatorService {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly currentAccount = inject(CurrentAccountService);
+  private readonly document = inject(DOCUMENT);
 
-  private refreshFlight: Promise<boolean> | null = null;
+  private refreshFlight: Promise<RefreshResult> | null = null;
   private unwindFlight: Promise<boolean> | null = null;
   private signOutFlight: Promise<void> | null = null;
   /**
@@ -93,7 +104,9 @@ export class SessionRecoveryCoordinatorService {
     if (!isTokenExpired(access)) return true;
 
     const refreshed = await this.runRefreshFlight();
-    if (refreshed) return true;
+    if (refreshed === 'refreshed') return true;
+    // The tab is reloading under a sibling's identity: signing out would wipe the shared storage.
+    if (refreshed === 'reloading') return false;
 
     await this.runSignOutFlight('navigation.Session.ExpiredNotice');
     return false;
@@ -144,7 +157,8 @@ export class SessionRecoveryCoordinatorService {
       return 'terminate';
     }
 
-    if (refreshed) return 'retry';
+    if (refreshed === 'refreshed') return 'retry';
+    if (refreshed === 'reloading') return 'terminate';
 
     await this.runSignOutFlight('navigation.Session.ExpiredNotice');
     void this.router.navigate(['/auth/sign-in']);
@@ -187,17 +201,65 @@ export class SessionRecoveryCoordinatorService {
   }
 
   /** Single-flight refresh grant — the ONLY place in the client that can issue one (Decision 1). */
-  private runRefreshFlight(): Promise<boolean> {
+  private runRefreshFlight(): Promise<RefreshResult> {
     this.refreshFlight ??= this.issueRefreshGrant().finally(() => {
       this.refreshFlight = null;
     });
     return this.refreshFlight;
   }
 
-  private issueRefreshGrant(): Promise<boolean> {
-    const refreshToken = this.tokenStore.refreshToken();
-    if (!refreshToken) return Promise.resolve(false);
+  /**
+   * Serializes the grant across tabs. Refresh tokens rotate and the backend revokes the WHOLE
+   * family when a rotated token is presented again (reuse), so a tab holding a stale in-memory token
+   * would sign every tab out. `navigator.locks` is required (evergreen browsers, secure contexts) —
+   * deliberately no fallback lock; the specs install one.
+   */
+  private issueRefreshGrant(): Promise<RefreshResult> {
+    const usedRefreshToken = this.tokenStore.refreshToken();
+    if (!usedRefreshToken) return Promise.resolve('failed');
 
+    return navigator.locks.request(REFRESH_LOCK_NAME, () =>
+      this.refreshUnderLock(usedRefreshToken),
+    );
+  }
+
+  /** Runs INSIDE the lock: storage is re-read here because it may have changed while waiting. */
+  private refreshUnderLock(usedRefreshToken: string): Promise<RefreshResult> {
+    // Compared BEFORE `syncFromStorage()`, which overwrites the in-memory credentials: a sibling tab
+    // may have switched the identity (impersonation, another user). Adopting that into this tab would
+    // run it as that identity without the operator stash, and its later sign-out would delete the
+    // shared origin slot in every tab. Reload instead, so it rehydrates like a new tab.
+    const incoming = readCredentials();
+    if (incoming && !this.sameIdentityAsMemory(incoming.accessToken)) {
+      this.document.defaultView?.location.reload();
+      return Promise.resolve('reloading');
+    }
+
+    const stored = this.tokenStore.syncFromStorage();
+    if (!stored) return Promise.resolve('failed');
+
+    // Another tab already rotated the token this tab's request used: the synced pair is the current
+    // one, so never present the stale token (that would be reuse). Adopt it, unless its access token
+    // is already expired too — then the retry would 401 again, so refresh with the STORED token.
+    if (stored.refreshToken !== usedRefreshToken) {
+      if (!isTokenExpired(stored.accessToken)) return Promise.resolve('refreshed');
+      if (!stored.refreshToken) return Promise.resolve('failed');
+      return this.requestRefreshGrant(stored.refreshToken);
+    }
+
+    // Storage equals memory here: `usedRefreshToken` IS the stored (current) token.
+    return this.requestRefreshGrant(usedRefreshToken);
+  }
+
+  private sameIdentityAsMemory(accessToken: string): boolean {
+    const current = this.tokenStore.accessToken();
+    return (
+      getAccountId(current) === getAccountId(accessToken) &&
+      getActorAccountId(current) === getActorAccountId(accessToken)
+    );
+  }
+
+  private requestRefreshGrant(refreshToken: string): Promise<RefreshResult> {
     const launchGeneration = this.tokenStore.identityGeneration();
 
     return firstValueFrom(
@@ -209,9 +271,9 @@ export class SessionRecoveryCoordinatorService {
         context: { skipGlobalErrors: ['invalid_grant'] },
       }),
     ).then(
-      (response) => {
+      (response): RefreshResult => {
         const next = response.data?.oAuthCreateToken;
-        if (!next) return false;
+        if (!next) return 'failed';
         // The identity may have changed WHILE this round trip was in flight (a new impersonation
         // started). Installing a rotated credential for an identity that is no longer current
         // would silently overwrite it — never apply a stale grant. The grant already COMPLETED
@@ -220,12 +282,12 @@ export class SessionRecoveryCoordinatorService {
         // revoke it best-effort instead of just dropping it on the floor.
         if (this.tokenStore.identityGeneration() !== launchGeneration) {
           if (next.refreshToken) this.revokeRefreshToken(next.refreshToken);
-          return false;
+          return 'failed';
         }
         this.tokenStore.setCredentials(next);
-        return true;
+        return 'refreshed';
       },
-      () => false, // refresh token rejected by backend (invalid_grant) or network failure
+      (): RefreshResult => 'failed', // refresh token rejected (invalid_grant) or network failure
     );
   }
 
@@ -270,7 +332,8 @@ export class SessionRecoveryCoordinatorService {
    * the hazard): during an impersonated session the ACTIVE credential is the impersonation JWT,
    * which has NO refresh token by design, so reading `refreshToken()` off it would silently skip
    * the revocation — and the operator's own token is reachable only through the stash `clear()` is
-   * about to delete.
+   * about to delete. The impersonation token itself is revoked as an ACCESS token (RFC 7009), the
+   * only way to end it server-side before its expiry.
    *
    * `clear()` and the notice run UNCONDITIONALLY, before any network work: making the local end of
    * the session independent of the network is what keeps this method safe to await from the single
@@ -281,6 +344,9 @@ export class SessionRecoveryCoordinatorService {
    * cycle inside `authentication`.
    */
   private revokeThenClear(noticeKey: string): void {
+    const impersonationToken = this.tokenStore.isImpersonating()
+      ? this.tokenStore.accessToken()
+      : '';
     if (this.tokenStore.isImpersonating() && this.tokenStore.hasStashedSession()) {
       this.tokenStore.endImpersonation();
     }
@@ -290,9 +356,22 @@ export class SessionRecoveryCoordinatorService {
     this.tokenStore.clear();
     toast.info(this.transloco.translate(noticeKey));
 
+    if (impersonationToken) {
+      this.revokeAccessToken(impersonationToken);
+    }
     if (refreshToken) {
       this.revokeRefreshToken(refreshToken);
     }
+  }
+
+  /**
+   * Best-effort RFC 7009 revocation of an ACCESS token (an impersonation token has no refresh token
+   * to revoke through). Fired, never awaited: the local unwind must not depend on the network.
+   * An already-expired token is skipped: the backend rejects it anyway, so the request is noise.
+   */
+  revokeAccessToken(accessToken: string): void {
+    if (isTokenExpired(accessToken)) return;
+    this.fireRevocation({ token: accessToken, tokenTypeHint: 'access_token' });
   }
 
   /** Fires a best-effort RFC 7009 revocation WITHOUT awaiting it, swallowing its failure so it can
@@ -300,10 +379,14 @@ export class SessionRecoveryCoordinatorService {
    * refresh grant dropped as stale (finding 3) — both need the local flow to proceed independently
    * of this network call. */
   private revokeRefreshToken(refreshToken: string): void {
+    this.fireRevocation({ token: refreshToken });
+  }
+
+  private fireRevocation(payload: { token: string; tokenTypeHint?: string }): void {
     firstValueFrom(
       this.apollo.mutate<{ oAuthRevokeToken: boolean }>({
         mutation: oAuthRevokeToken,
-        variables: { payload: { token: refreshToken } },
+        variables: { payload },
       }),
     ).catch(() => undefined);
   }

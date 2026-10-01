@@ -25,14 +25,14 @@ function futureExp(): number {
 
 /** A normal (non-impersonation) access token: no `act` claim. */
 function normalToken(aci = 'account-1'): string {
-  return makeJwt({ aci, iss: 'aurora', iat: Math.floor(Date.now() / 1000), exp: futureExp() });
+  return makeJwt({ sub: aci, iss: 'aurora', iat: Math.floor(Date.now() / 1000), exp: futureExp() });
 }
 
-/** An impersonation access token: carries `act.aci` for the real actor. */
+/** An impersonation access token: carries `act.sub` for the real actor. */
 function impersonationToken(targetAci: string, actorAci: string): string {
   return makeJwt({
-    aci: targetAci,
-    act: { aci: actorAci },
+    sub: targetAci,
+    act: { sub: actorAci },
     iss: 'aurora',
     iat: Math.floor(Date.now() / 1000),
     exp: futureExp(),
@@ -289,5 +289,33 @@ describe('TokenStore — credential stacking', () => {
       // the second.
       expect(secondImpersonationGeneration).not.toBe(firstImpersonationGeneration);
     });
+  });
+});
+
+describe('TokenStore — syncFromStorage', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('adopts the credentials a sibling tab wrote and leaves the origin slot alone', () => {
+    const store = new TokenStore();
+    const operator = credentials(normalToken(), 'r1');
+    store.setCredentials(operator);
+    store.beginImpersonation({ accessToken: impersonationToken('target-1', 'account-1') });
+    const rotated = credentials(normalToken('account-1'), 'r2');
+    localStorage.setItem(CREDENTIALS_KEY, btoa(JSON.stringify(rotated)));
+
+    expect(store.syncFromStorage()).toEqual(rotated);
+
+    expect(store.refreshToken()).toBe('r2');
+    expect(store.hasStashedSession()).toBe(true);
+  });
+
+  it('reflects a session cleared by another tab', () => {
+    const store = new TokenStore();
+    store.setCredentials(credentials(normalToken(), 'r1'));
+    localStorage.removeItem(CREDENTIALS_KEY);
+
+    expect(store.syncFromStorage()).toBeNull();
+    expect(store.authenticated()).toBe(false);
   });
 });

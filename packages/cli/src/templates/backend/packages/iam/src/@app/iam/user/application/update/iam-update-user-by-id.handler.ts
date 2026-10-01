@@ -7,7 +7,11 @@ import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-
 import { IamUpdateUserByIdService } from '@app/iam/user/application/update/iam-update-user-by-id.service.js';
 import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  IAM_ACCOUNT_SESSION_REVOKER,
+  IIamAccountSessionRevoker,
+} from '@bridges/iam/account-session/index.js';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -16,6 +20,8 @@ export class IamUpdateUserByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: IamUpdateUserByIdService,
     private readonly findByIdService: IamFindUserByIdService,
+    @Inject(IAM_ACCOUNT_SESSION_REVOKER)
+    private readonly sessionRevoker: IIamAccountSessionRevoker,
   ) {}
 
   @EmitEvent('iam.user.updated')
@@ -45,6 +51,13 @@ export class IamUpdateUserByIdHandler {
       constraint,
       handlerMeta,
     );
+
+    // A password change ends every session of the account. Synchronous after the write, not via
+    // `iam.user.updated` (fire-and-forget): a failed revocation fails the request instead of
+    // leaving tokens alive silently.
+    if (payload.password) {
+      await this.sessionRevoker.revokeAllForAccounts([user.accountId]);
+    }
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }

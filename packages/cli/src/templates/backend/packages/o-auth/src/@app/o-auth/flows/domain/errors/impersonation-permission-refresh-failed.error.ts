@@ -1,5 +1,8 @@
 import { HttpStatus, ServiceUnavailableException } from '@nestjs/common';
 
+const DESCRIPTION =
+  "Could not refresh the target account's permissions; impersonation was refused.";
+
 /**
  * F3 fix (security review, gate 12.2): V1 (design D5) MUST evaluate the target's FRESH
  * permission snapshot, never a stale one — that is the whole point of requesting the refresh
@@ -27,7 +30,8 @@ export class ImpersonationPermissionRefreshFailedError extends ServiceUnavailabl
     super({
       statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       error: 'impersonation_permission_refresh_failed',
-      message: "Could not refresh the target account's permissions; impersonation was refused.",
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.PermissionRefreshFailed',
     });
   }

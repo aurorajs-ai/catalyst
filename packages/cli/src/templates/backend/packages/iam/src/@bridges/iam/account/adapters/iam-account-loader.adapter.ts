@@ -263,9 +263,10 @@ export function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAcc
     updatedAt: serializeDate(account.updatedAt),
     deletedAt: serializeDate(account.deletedAt),
     // Every account loaded from IAM starts as a normal (non-impersonated) principal.
-    // `impersonatedBy` is populated only per-request, downstream, by LocalProviderAdapter.validate
-    // when the presented token carries an `act` claim (design D3) — never here.
+    // `impersonatedBy` and `audience` are populated only per-request, downstream, by the
+    // authentication strategy from the presented token's `act` / `aud` claims — never here.
     impersonatedBy: null,
+    audience: null,
   };
 }
 

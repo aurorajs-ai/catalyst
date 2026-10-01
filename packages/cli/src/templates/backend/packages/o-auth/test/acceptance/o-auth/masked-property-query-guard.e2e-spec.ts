@@ -1,24 +1,26 @@
 /**
  * E2E — masked-property query guard (guard-masked-properties-in-query-dsl, Task 1).
  *
- * Proves each of the SIX measured attack shapes against a REAL, fully-booted `AppModule`, a real
- * database, and a real resolver/controller — never a mock of the guard itself:
+ * Proves the measured attack shapes against a REAL, fully-booted `AppModule`, a real database, and
+ * a real resolver/controller — never a mock of the guard itself. The masked properties exercised
+ * are `OAuthApplication.secret` and `IamUser.password` (`type: 'password'`):
  *
- *   1. GraphQL aggregation alias onto a declared field (`token` aliased as `name`, an unmasked
- *      field name — `@Format` masks by OUTPUT KEY, not by the queried column, so the raw value
- *      routes straight through under the alias).
- *   2. The same aggregation via the untyped GraphQL `paginate` (`Pagination.rows: [JSON]!`).
+ *   2. An aggregation alias onto a declared field via the untyped GraphQL `paginate`
+ *      (`Pagination.rows: [JSON]!`). `@Format` masks by OUTPUT KEY, not by the queried column, so
+ *      without the guard the raw value routes straight through under the alias.
  *   3. The same aggregation via the REST `.../get` endpoint with an arbitrary `as` key.
- *   4. `where: { token: { iLike: '<prefix>%' } }` — a working prefix oracle: BEFORE the guard, a
- *      correct prefix returns the row and a wrong prefix returns nothing, letting a caller recover
- *      the token character by character.
- *   5. `order: [{ field: 'token' }]` — accepted today, not rejected.
+ *   4. `where: { secret: { iLike: '<prefix>%' } }` — a prefix oracle: without the guard a correct
+ *      prefix returns the row and a wrong prefix returns nothing.
+ *   5. `order: [{ field: 'secret' }]` — must be rejected, not silently accepted.
  *   6. The same aggregation-alias shape against `IamUser.password` via `iamGetUsers`, proving the
  *      guard is not aggregate-specific.
  *
- * Harness copied from `token-masking.e2e-spec.ts`: fully-booted AppModule, ephemeral RSA keypair,
- * a reader account holding ONLY the module's own `get` permission (never `dPermissions.all`), and
- * a sentinel value seeded by raw SQL so the assertions never depend on the create/update path.
+ * (The numbering is kept for traceability; the former vector 1 duplicated vector 6.) Neither
+ * `OAuthAccessToken` nor `OAuthRefreshToken` stores a token value any more, so no vector targets them.
+ *
+ * Harness: fully-booted AppModule, ephemeral RSA keypair, a reader account holding ONLY the
+ * module's own `get` permission (never `dPermissions.all`), and a sentinel value seeded by raw SQL
+ * so the assertions never depend on the create/update path.
  *
  * FIXTURE ISOLATION. The deploy pipeline runs `pnpm --filter aurora-back test:e2e` UNSCOPED, and
  * Vitest runs the acceptance suites in PARALLEL WORKERS against the one dev database. This suite
@@ -47,12 +49,12 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import { createAccessTokenFixture } from '../authentication/authentication-access-token.fixture.js';
 
-const ACCESS_TOKEN_GET_PERMISSION = 'oAuth.accessToken.get';
+const APPLICATION_GET_PERMISSION = 'oAuth.application.get';
 const USER_GET_PERMISSION = 'iam.user.get';
 // The bypass vectors go through aggregates that declare NO masked property of their own and reach
 // one BY RELATION, so they need those parents' own read permissions — and nothing more.
-const CREDENTIAL_GET_PERMISSION = 'oAuth.credential.get';
 const ACCOUNT_GET_PERMISSION = 'iam.account.get';
 // The write-path oracle needs only a WRITE permission on the parent, never a read of the secret.
 const USER_UPDATE_PERMISSION = 'iam.user.update';
@@ -101,10 +103,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   const WRITER_ID = randomUUID(); // holds ONLY iam.user.update — no read of any secret
   const DELETER_ID = randomUUID(); // holds ONLY iam.user.delete — the destructive variant
   const OWNER_ID = randomUUID();
-  const ACCESS_TOKEN_ID = randomUUID();
-  const CREDENTIAL_ID = randomUUID();
   const IAM_USER_ID = randomUUID();
-  const RAW_TOKEN_VALUE = `sentinel-prefix-oracle-${randomUUID()}`;
+  // Every bcrypt hash starts with it: a response carrying it carries a stored secret.
+  const BCRYPT_HASH_MARKER = '$2b$';
   const RAW_PASSWORD_VALUE = `sentinel-password-hash-${randomUUID()}`;
 
   let readerToken: string;
@@ -213,9 +214,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     // The reader holds ONLY the two `get` permissions this suite exercises — never
     // `dPermissions.all` — so every rejection below is a guard decision, not an authz gap.
     await insertAccount(READER_ID, [
-      ACCESS_TOKEN_GET_PERMISSION,
+      APPLICATION_GET_PERMISSION,
       USER_GET_PERMISSION,
-      CREDENTIAL_GET_PERMISSION,
       ACCOUNT_GET_PERMISSION,
     ]);
     await insertAccount(OWNER_ID, []);
@@ -223,28 +223,31 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     await insertAccount(DELETER_ID, [USER_DELETE_PERMISSION]);
 
     await db.execute(sql`
-      INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, created_at)
-      VALUES (${ACCESS_TOKEN_ID}, ${randomUUID()}, ${OWNER_ID}, ${RAW_TOKEN_VALUE}, 'e2e fixture', false, NOW())
-    `);
-
-    // `row_id` omitted for the same measured reason as the OAuth fixture above: the live database
-    // carries an out-of-band default absent from the tracked migration, and the column is uniquely
-    // indexed, so a `Date.now()`-derived value is a collision surface between parallel workers.
-    await db.execute(sql`
       INSERT INTO iam_user (id, account_id, name, password, created_at)
       VALUES (${IAM_USER_ID}, ${OWNER_ID}, 'E2E Fixture', ${RAW_PASSWORD_VALUE}, NOW())
     `);
 
-    // The credential row is the unregistered PARENT the bypass went through: it declares no masked
-    // property of its own and reaches `OAuthAccessToken.token` by relation.
-    await db.execute(sql`
-      INSERT INTO o_auth_credential (id, grant_type, account_id, access_token_id, ip_address, created_at)
-      VALUES (${CREDENTIAL_ID}, 'PASSWORD', ${OWNER_ID}, ${ACCESS_TOKEN_ID}, '10.0.0.1', NOW())
-    `);
-
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
-    writerToken = (await jwtSigner.signAccess({ aci: WRITER_ID })).token;
-    deleterToken = (await jwtSigner.signAccess({ aci: DELETER_ID })).token;
+    readerToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: READER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
+    writerToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: WRITER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
+    deleterToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: DELETER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
   }, 60_000);
 
   afterAll(async () => {
@@ -260,13 +263,11 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         // Rows this suite created, in FK order, keyed to THIS run's ids only — never a bare
         // DELETE over a shared table. The credential/token rows the grant flows issue are
         // included: without them they piled up in the shared dev database on every run.
-        sql`DELETE FROM o_auth_credential WHERE id = ${CREDENTIAL_ID}`,
         sql`DELETE FROM o_auth_credential WHERE account_id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
         sql`DELETE FROM iam_user WHERE id = ${IAM_USER_ID}`,
         sql`DELETE FROM o_auth_refresh_token WHERE access_token_id IN (
           SELECT id FROM o_auth_access_token WHERE client_id = ${SUITE_CLIENT_ID}
         )`,
-        sql`DELETE FROM o_auth_access_token WHERE id = ${ACCESS_TOKEN_ID}`,
         sql`DELETE FROM o_auth_access_token WHERE client_id = ${SUITE_CLIENT_ID}`,
         sql`DELETE FROM iam_account WHERE id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
         sql`DELETE FROM o_auth_application_client WHERE client_id = ${SUITE_CLIENT_ID}`,
@@ -283,41 +284,11 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   }, 30_000);
 
   // ──────────────────────────────────────────────────────────────────
-  // Vector 1 — GraphQL aggregation alias onto a declared field
-  // ──────────────────────────────────────────────────────────────────
-  it('vector 1 (GraphQL aggregation alias): oAuthGetAccessTokens must not leak token via an alias onto "name"', async () => {
-    const QUERY = `query ($query: QueryStatementInput) {
-      oAuthGetAccessTokens(query: $query) { id name }
-    }`;
-
-    const res = await request(app.getHttpServer())
-      .post('/graphql')
-      .set('Authorization', `Bearer ${readerToken}`)
-      .set('Content-Type', 'application/json')
-      .send({
-        query: QUERY,
-        variables: {
-          query: {
-            where: { id: { eq: ACCESS_TOKEN_ID } },
-            aggregation: { fields: [{ fn: 'max', field: 'token', as: 'name' }], groupBy: ['id'] },
-          },
-        },
-      });
-
-    // POST-GUARD expectation: rejected BY THE GUARD (a GraphQL error, HTTP 200 per Apollo
-    // convention). Asserted specifically — `errors` merely being defined would also be satisfied
-    // by an unrelated failure.
-    expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-    // Whatever the transport shape, the raw sentinel must never appear in the response body.
-    expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
-  });
-
-  // ──────────────────────────────────────────────────────────────────
   // Vector 2 — the untyped GraphQL `paginate` (Pagination.rows: [JSON]!)
   // ──────────────────────────────────────────────────────────────────
-  it('vector 2 (GraphQL paginate, untyped JSON rows): must not leak token via any alias', async () => {
+  it('vector 2 (GraphQL paginate, untyped JSON rows): must not leak secret via any alias', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
-      oAuthPaginateAccessTokens(query: $query) { total count rows }
+      oAuthPaginateApplications(query: $query) { total count rows }
     }`;
 
     const res = await request(app.getHttpServer())
@@ -328,25 +299,25 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         query: QUERY,
         variables: {
           query: {
-            where: { id: { eq: ACCESS_TOKEN_ID } },
+            where: { id: { eq: SUITE_APP_ID } },
             aggregation: {
-              fields: [{ fn: 'max', field: 'token', as: 'stolenToken' }],
+              fields: [{ fn: 'max', field: 'secret', as: 'stolenSecret' }],
               groupBy: ['id'],
             },
           },
         },
       });
 
-    expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-    expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
+    expectMaskedPropertyRejection(res.body, 'OAuthApplication');
+    expect(JSON.stringify(res.body)).not.toContain(BCRYPT_HASH_MARKER);
   });
 
   // ──────────────────────────────────────────────────────────────────
   // Vector 3 — REST `.../get` with an arbitrary `as` key
   // ──────────────────────────────────────────────────────────────────
-  it('vector 3 (REST .../get, arbitrary alias): must not leak token', async () => {
+  it('vector 3 (REST .../get, arbitrary alias): must not leak secret', async () => {
     const res = await request(app.getHttpServer())
-      .post('/o-auth/access-tokens/get')
+      .post('/o-auth/applications/get')
       .set('Authorization', `Bearer ${readerToken}`)
       // Explicit Content-Type: the e2e harness's `mime` mock makes superagent's implicit
       // `.type('json')` shorthand resolve to `null`, breaking `.send({...})`'s serialization —
@@ -354,9 +325,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       .set('Content-Type', 'application/json')
       .send({
         query: {
-          where: { id: { eq: ACCESS_TOKEN_ID } },
+          where: { id: { eq: SUITE_APP_ID } },
           aggregation: {
-            fields: [{ fn: 'max', field: 'token', as: 'whatever' }],
+            fields: [{ fn: 'max', field: 'secret', as: 'whatever' }],
             groupBy: ['id'],
           },
         },
@@ -364,8 +335,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
     expect(res.status).toBe(403);
     expect(res.body.translation).toBe('Errors.MaskedPropertyNotQueryable');
-    expect(res.body.params).toEqual({ property: 'token', aggregate: 'OAuthAccessToken' });
-    expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
+    expect(res.body.params).toEqual({ property: 'secret', aggregate: 'OAuthApplication' });
+    expect(JSON.stringify(res.body)).not.toContain(BCRYPT_HASH_MARKER);
   });
 
   // ──────────────────────────────────────────────────────────────────
@@ -373,32 +344,34 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   // ──────────────────────────────────────────────────────────────────
   it('vector 4 (iLike prefix oracle): a correct and an incorrect prefix must be indistinguishable', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
-      oAuthGetAccessTokens(query: $query) { id }
+      oAuthGetApplications(query: $query) { id }
     }`;
-    const correctPrefix = `${RAW_TOKEN_VALUE.slice(0, 20)}%`;
+    const correctPrefix = `${BCRYPT_HASH_MARKER}%`;
     const wrongPrefix = 'definitely-not-the-prefix-%';
 
     const correctRes = await request(app.getHttpServer())
       .post('/graphql')
       .set('Authorization', `Bearer ${readerToken}`)
       .set('Content-Type', 'application/json')
-      .send({ query: QUERY, variables: { query: { where: { token: { iLike: correctPrefix } } } } });
+      .send({
+        query: QUERY,
+        variables: { query: { where: { secret: { iLike: correctPrefix } } } },
+      });
 
     const wrongRes = await request(app.getHttpServer())
       .post('/graphql')
       .set('Authorization', `Bearer ${readerToken}`)
       .set('Content-Type', 'application/json')
-      .send({ query: QUERY, variables: { query: { where: { token: { iLike: wrongPrefix } } } } });
+      .send({ query: QUERY, variables: { query: { where: { secret: { iLike: wrongPrefix } } } } });
 
-    // POST-GUARD: both rejected — no oracle. PRE-GUARD (today): the correct prefix returns the
-    // row (`data.oAuthGetAccessTokens` has 1 entry) and the wrong prefix returns an empty array —
-    // a working oracle, asserted as the RED baseline below.
-    expectMaskedPropertyRejection(correctRes.body, 'OAuthAccessToken');
-    expectMaskedPropertyRejection(wrongRes.body, 'OAuthAccessToken');
+    // Both rejected — no oracle. Without the guard the correct prefix would return the row and the
+    // wrong prefix an empty array.
+    expectMaskedPropertyRejection(correctRes.body, 'OAuthApplication');
+    expectMaskedPropertyRejection(wrongRes.body, 'OAuthApplication');
     // Indistinguishable is the actual guarantee: the two bodies must be byte-identical, so the
     // response itself carries no bit of information about whether the prefix matched.
     expect(JSON.stringify(correctRes.body)).toBe(JSON.stringify(wrongRes.body));
-    expect(JSON.stringify(correctRes.body)).not.toContain(RAW_TOKEN_VALUE);
+    expect(JSON.stringify(correctRes.body)).not.toContain(BCRYPT_HASH_MARKER);
   });
 
   // ──────────────────────────────────────────────────────────────────
@@ -406,7 +379,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   // ──────────────────────────────────────────────────────────────────
   it('vector 5 (order by masked field): must be rejected, not silently accepted', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
-      oAuthGetAccessTokens(query: $query) { id }
+      oAuthGetApplications(query: $query) { id }
     }`;
 
     const res = await request(app.getHttpServer())
@@ -417,14 +390,14 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         query: QUERY,
         variables: {
           query: {
-            where: { id: { eq: ACCESS_TOKEN_ID } },
-            order: [{ field: 'token', dir: 'asc' }],
+            where: { id: { eq: SUITE_APP_ID } },
+            order: [{ field: 'secret', dir: 'asc' }],
           },
         },
       });
 
-    expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-    expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
+    expectMaskedPropertyRejection(res.body, 'OAuthApplication');
+    expect(JSON.stringify(res.body)).not.toContain(BCRYPT_HASH_MARKER);
   });
 
   // ──────────────────────────────────────────────────────────────────
@@ -458,96 +431,11 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
   // ──────────────────────────────────────────────────────────────────
   // The relation bypass (FIX 1) — the guard used to short-circuit the ENTIRE walk whenever the
-  // QUERIED aggregate had no registry entry, and only the four aggregates that DECLARE a masked
+  // QUERIED aggregate had no registry entry, and only the aggregates that DECLARE a masked
   // property were registered. Every shape below queries a parent that declares none and reaches
-  // the secret by relation; all three were exploited end to end with the sentinel recovered
-  // verbatim, by a caller holding ONLY a read permission on that parent.
+  // the secret by relation, by a caller holding ONLY a read permission on that parent.
   // ──────────────────────────────────────────────────────────────────
   describe('the relation bypass through an aggregate that declares no masked property', () => {
-    it('oAuthPaginateCredentials cannot aggregate accessToken.token under an alias', async () => {
-      const QUERY = `query ($query: QueryStatementInput) {
-        oAuthPaginateCredentials(query: $query) { total count rows }
-      }`;
-
-      const res = await request(app.getHttpServer())
-        .post('/graphql')
-        .set('Authorization', `Bearer ${readerToken}`)
-        .set('Content-Type', 'application/json')
-        .send({
-          query: QUERY,
-          variables: {
-            query: {
-              where: { id: { eq: CREDENTIAL_ID } },
-              aggregation: {
-                fields: [{ fn: 'max', field: 'accessToken.token', as: 'stolen' }],
-                groupBy: ['id'],
-              },
-            },
-          },
-        });
-
-      // Reports the OWNING aggregate of `token` (masked-property-guard-hardening), not the
-      // `OAuthCredential` root the query was issued against — `token` lives on `OAuthAccessToken`.
-      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-      expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
-    });
-
-    it('oAuthGetCredentials cannot route accessToken.token through a DECLARED varchar key', async () => {
-      // `as: 'ipAddress'` names a real, unmasked varchar field of the parent, so `@Format` passes
-      // the value straight through: masking is keyed by OUTPUT NAME, never by the queried column.
-      const QUERY = `query ($query: QueryStatementInput) {
-        oAuthGetCredentials(query: $query) { id ipAddress }
-      }`;
-
-      const res = await request(app.getHttpServer())
-        .post('/graphql')
-        .set('Authorization', `Bearer ${readerToken}`)
-        .set('Content-Type', 'application/json')
-        .send({
-          query: QUERY,
-          variables: {
-            query: {
-              where: { id: { eq: CREDENTIAL_ID } },
-              aggregation: {
-                fields: [{ fn: 'max', field: 'accessToken.token', as: 'ipAddress' }],
-                groupBy: ['id'],
-              },
-            },
-          },
-        });
-
-      // Owning aggregate, same reasoning as the alias variant above.
-      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-      expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
-    });
-
-    it('oAuthPaginateCredentials cannot group by accessToken.token (no alias needed at all)', async () => {
-      const QUERY = `query ($query: QueryStatementInput) {
-        oAuthPaginateCredentials(query: $query) { total count rows }
-      }`;
-
-      const res = await request(app.getHttpServer())
-        .post('/graphql')
-        .set('Authorization', `Bearer ${readerToken}`)
-        .set('Content-Type', 'application/json')
-        .send({
-          query: QUERY,
-          variables: {
-            query: {
-              where: { id: { eq: CREDENTIAL_ID } },
-              aggregation: {
-                fields: [{ fn: 'count', field: 'id' }],
-                groupBy: ['accessToken.token'],
-              },
-            },
-          },
-        });
-
-      // Owning aggregate, same reasoning as the two variants above.
-      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
-      expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
-    });
-
     it('iamPaginateAccounts cannot aggregate user.password', async () => {
       const QUERY = `query ($query: QueryStatementInput) {
         iamPaginateAccounts(query: $query) { total count rows }
@@ -718,7 +606,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         .set('Authorization', `Bearer ${readerToken}`)
         .set('Content-Type', 'application/json')
         .send({
-          query: `query ($query: QueryStatementInput) { oAuthGetAccessTokens(query: $query) { id } }`,
+          query: `query ($query: QueryStatementInput) { oAuthGetApplications(query: $query) { id } }`,
           variables: { query },
         });
 
@@ -746,12 +634,12 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   // ──────────────────────────────────────────────────────────────────
   describe('the rejection body conforms to the translated-error-contract', () => {
     const AGGREGATION_QUERY = `query ($query: QueryStatementInput) {
-      oAuthGetAccessTokens(query: $query) { id name }
+      oAuthGetApplications(query: $query) { id name }
     }`;
     const buildAggregationVariables = () => ({
       query: {
-        where: { id: { eq: ACCESS_TOKEN_ID } },
-        aggregation: { fields: [{ fn: 'max', field: 'token', as: 'name' }], groupBy: ['id'] },
+        where: { id: { eq: SUITE_APP_ID } },
+        aggregation: { fields: [{ fn: 'max', field: 'secret', as: 'name' }], groupBy: ['id'] },
       },
     });
 
@@ -773,12 +661,12 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       expect(originalError).toBeDefined();
       expect(originalError.statusCode).toBe(403);
       expect(originalError.translation).toBe('Errors.MaskedPropertyNotQueryable');
-      expect(originalError.params).toEqual({ property: 'token', aggregate: 'OAuthAccessToken' });
+      expect(originalError.params).toEqual({ property: 'secret', aggregate: 'OAuthApplication' });
     });
 
     it('REST: returns HTTP 403 with the same statusCode/message/translation/params fields', async () => {
       const res = await request(app.getHttpServer())
-        .post('/o-auth/access-tokens/get')
+        .post('/o-auth/applications/get')
         .set('Authorization', `Bearer ${readerToken}`)
         .set('Content-Type', 'application/json')
         .send(buildAggregationVariables());
@@ -789,44 +677,43 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         error: 'Forbidden',
         message: expect.any(String),
         translation: 'Errors.MaskedPropertyNotQueryable',
-        params: { property: 'token', aggregate: 'OAuthAccessToken' },
+        params: { property: 'secret', aggregate: 'OAuthApplication' },
       });
     });
 
-    it('discloses nothing: the response never contains the stored token value', async () => {
+    it('discloses nothing: the response never contains the stored secret hash', async () => {
       // Two more assertions used to sit here — the response body has no SQL keyword and no
       // parametrized-SQL placeholder ($1, $2, ...). Removed (SPEC CONFORMITY gate finding,
       // guard-masked-properties-in-query-dsl): the rejection body is `MaskedPropertyQueryError`'s
       // static template (see its own spec), built from nothing but the property and aggregate
       // NAMES — there is no code path from this endpoint by which a driver message or a query
       // fragment could ever reach it, so a passing check here proves the fixture, not the system.
-      // The assertion below is the one that carries weight: it flows the REAL sentinel token value
+      // The assertion below is the one that carries weight: it flows the REAL stored secret hash
       // through a REAL repository call and a REAL HTTP response, and confirms the guard's
       // rejection — not some other, unformatted, path — is what the caller actually received.
       const res = await request(app.getHttpServer())
-        .post('/o-auth/access-tokens/get')
+        .post('/o-auth/applications/get')
         .set('Authorization', `Bearer ${readerToken}`)
         .set('Content-Type', 'application/json')
         .send(buildAggregationVariables());
 
       const serialized = JSON.stringify(res.body);
-      expect(serialized).not.toContain(RAW_TOKEN_VALUE);
+      expect(serialized).not.toContain(BCRYPT_HASH_MARKER);
     });
   });
 
   /**
-   * Task 7.7 — proof the two exempted internal call sites still work end to end AGAINST THE
-   * REAL, NOW-GUARDED repository (not a mock): the refresh grant and the revocation both filter
-   * `OAuthRefreshToken` by `token` (`masked-property-query-guard.error.ts`'s subject), and both
-   * declared an exemption in group 6. A rejection here would mean the exemption is not reaching
-   * the guard — the exact regression the ordering rule in tasks.md group 6/7 exists to prevent.
+   * The refresh grant and the revocation still work end to end against the guarded repository
+   * (not a mock). They look a refresh token up by the SHA-256 digest of the presented value, a
+   * plain `tokenHash` column that is not masked, so neither needs a guard exemption; a rejection
+   * here would mean the guard is reaching a query it must not.
    *
    * A self-seeded account (raw SQL, bcrypt-hashed password of a value THIS suite controls) is
    * used instead of the bootstrap admin login: this repository's `.env` points at a persistent
    * shared dev database, so a hand-seeded fixture — cleaned up in `afterAll` — is the only way to
    * assert an exact password without depending on that database's ambient state.
    */
-  describe('the two exempted flows still work end to end against the guarded repository (task 7.7)', () => {
+  describe('the refresh and revocation flows still work end to end against the guarded repository', () => {
     const APP_CODE = SUITE_APP_CODE;
     const APP_SECRET = SUITE_APP_SECRET;
     const FLOW_ACCOUNT_ID = randomUUID();
@@ -867,7 +754,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       ]);
     });
 
-    it('refresh grant: rotates the token pair (the exemption in o-auth-create-token-refresh.service.ts reaches the guard)', async () => {
+    it('refresh grant: rotates the token pair', async () => {
       const loginRes = await request(app.getHttpServer())
         .post('/o-auth/token')
         .set('Authorization', basicAuth)
@@ -886,11 +773,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         .send(`grant_type=refresh_token&refresh_token=${originalRefreshToken}`)
         .expect(({ status }) => expect([200, 201]).toContain(status));
 
-      // A rotated pair — the exact behavior o-auth-create-token-refresh.service.ts's
-      // findRefreshToken() must still deliver under its exemption. (`access_token` is a
-      // deterministic JWT of `aci`+`iat`+`exp` truncated to the second — it can legitimately
-      // match the prior one when both grants land in the same second, so only the OPAQUE
-      // `refresh_token`, which the test below proves single-use, is asserted to differ.)
+      // A rotated pair: the refresh service finds the row by the digest of the presented value.
+      // Only the OPAQUE `refresh_token`, which the test below proves single-use, is asserted to
+      // differ.
       expect(refreshRes.body.access_token).toEqual(expect.any(String));
       expect(refreshRes.body.refresh_token).toEqual(expect.any(String));
       expect(refreshRes.body.refresh_token).not.toBe(originalRefreshToken);
@@ -904,7 +789,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         .expect(400);
     });
 
-    it('revocation: marks the row revoked (the exemption in o-auth-revoke-token.service.ts reaches the guard)', async () => {
+    it('revocation: marks the row revoked', async () => {
       const loginRes = await request(app.getHttpServer())
         .post('/o-auth/token')
         .set('Authorization', basicAuth)

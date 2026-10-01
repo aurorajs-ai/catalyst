@@ -1,5 +1,7 @@
 import { HttpStatus, NotFoundException } from '@nestjs/common';
 
+const DESCRIPTION = 'Target account is not available for impersonation.';
+
 /**
  * The target account does not exist, or exists but is inactive (design D5). Both conditions
  * collapse to the SAME error/status: the spec requires the refusal not reveal which of the two
@@ -20,7 +22,8 @@ export class ImpersonationTargetNotFoundError extends NotFoundException {
     super({
       statusCode: HttpStatus.NOT_FOUND,
       error: 'impersonation_target_not_found',
-      message: 'Target account is not available for impersonation.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.TargetNotFound',
     });
   }
