@@ -23,8 +23,8 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 3. Backend — loopback redirect rule (AC#2, AC#5)
 
-- [ ] 3.1 RED: spec for a pure `@app/o-auth/shared/functions/` matcher (exact match; `http` + `localhost`/`127.0.0.1`/`[::1]` ignores only the port; `https`, other hosts, other path or query never match) and its origin twin; verify it fails
-- [ ] 3.2 GREEN: implement the matcher, export it through the shared barrel, use it in `o-auth-authorize.handler.ts` and in the origin check of `o-auth-logout.controller.ts`; add authorize-handler and logout-controller cases for port `4213` vs registered `4200`; verify `pnpm --filter aurora-back test src/@app/o-auth/ src/@api/o-auth/` passes
+- [x] 3.1 RED: spec for a pure `@app/o-auth/shared/functions/` matcher (exact match; `http` + `localhost`/`127.0.0.1`/`[::1]` ignores only the port; `https`, other hosts, other path or query never match) and its origin twin; verify it fails
+- [x] 3.2 GREEN: implement the matcher, export it through the shared barrel, use it in `o-auth-authorize.handler.ts` and in the origin check of `o-auth-logout.controller.ts`; add authorize-handler and logout-controller cases for port `4213` vs registered `4200`; verify `pnpm --filter aurora-back test src/@app/o-auth/ src/@api/o-auth/` passes
 
 ## 4. Backend — sign-in and the session convergence point (AC#3)
 
