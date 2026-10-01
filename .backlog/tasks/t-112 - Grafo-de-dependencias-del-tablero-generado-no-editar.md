@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 07:53'
+updated_date: '2026-10-01 08:03'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,6 +41,7 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
   T-178 [To Do] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
+  T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
 EN ESPERA
   T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura  espera a: T-134
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-134, T-141
