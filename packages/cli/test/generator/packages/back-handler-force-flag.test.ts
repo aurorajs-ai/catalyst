@@ -84,6 +84,11 @@ describe('addBackPackage — force / skip-existing semantics', () => {
       if (message !== undefined) {
         expect(message).to.include('Skipped');
         expect(message).to.include('--force');
+        // Skipped files may be the user's customisations: the notice must not
+        // advise --force without saying it overwrites them.
+        expect(message).to.include('already installed or customised');
+        expect(message).to.include('your changes included');
+        expect(message).not.to.include('Re-run with --force');
       }
       // If no message, the function must still have preserved the file
       // (the previous test already asserts that, but we re-assert for clarity).
