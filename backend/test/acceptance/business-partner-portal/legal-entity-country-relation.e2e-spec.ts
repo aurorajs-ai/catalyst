@@ -33,6 +33,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const LEGAL_ENTITY_GET_PERMISSION = 'businessPartnerPortal.legalEntity.get';
 
@@ -116,11 +120,12 @@ describe('business-partner-portal/legal-entity — country relation (e2e, cross-
       )
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+    readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       await db.execute(
         sql`DELETE FROM business_partner_portal_legal_entity WHERE id = ${LEGAL_ENTITY_ID}`,
       );

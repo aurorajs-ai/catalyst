@@ -60,6 +60,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 // ── Permissions ──────────────────────────────────────────────────────────────────────────────
 const PARENT_GET = 'fixture.customFieldParent.get';
@@ -313,7 +317,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       )
     `);
 
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
 
     // ── Seed the custom-field catalog through the REAL tools GraphQL API ────────────────────
     await toolsRequest(
@@ -440,6 +444,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
    * rest, and `app.close()` always runs. FK order: value rows → child rows → parent i18n rows →
    * parent rows → tools options → tools definitions → tools groups → the account. */
   afterAll(async () => {
+    if (db) await deleteAccessTokenFixtures(db);
     const failures: string[] = [];
     const allParentIds = [
       PARENT_RW_ID,

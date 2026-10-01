@@ -47,6 +47,7 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import { createAccessTokenFixture } from '../authentication/authentication-access-token.fixture.js';
 
 const ACCESS_TOKEN_GET_PERMISSION = 'oAuth.accessToken.get';
 const USER_GET_PERMISSION = 'iam.user.get';
@@ -223,8 +224,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     await insertAccount(DELETER_ID, [USER_DELETE_PERMISSION]);
 
     await db.execute(sql`
-      INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, created_at)
-      VALUES (${ACCESS_TOKEN_ID}, ${randomUUID()}, ${OWNER_ID}, ${RAW_TOKEN_VALUE}, 'e2e fixture', false, NOW())
+      INSERT INTO o_auth_access_token (id, client_id, account_id, is_revoked, created_at)
+      VALUES (${ACCESS_TOKEN_ID}, ${randomUUID()}, ${OWNER_ID}, false, NOW())
     `);
 
     // `row_id` omitted for the same measured reason as the OAuth fixture above: the live database
@@ -242,9 +243,27 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       VALUES (${CREDENTIAL_ID}, 'PASSWORD', ${OWNER_ID}, ${ACCESS_TOKEN_ID}, '10.0.0.1', NOW())
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
-    writerToken = (await jwtSigner.signAccess({ aci: WRITER_ID })).token;
-    deleterToken = (await jwtSigner.signAccess({ aci: DELETER_ID })).token;
+    readerToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: READER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
+    writerToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: WRITER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
+    deleterToken = (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId: DELETER_ID,
+        clientId: SUITE_CLIENT_ID,
+        clientCode: SUITE_APP_CODE,
+      })
+    ).token;
   }, 60_000);
 
   afterAll(async () => {
@@ -886,11 +905,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         .send(`grant_type=refresh_token&refresh_token=${originalRefreshToken}`)
         .expect(({ status }) => expect([200, 201]).toContain(status));
 
-      // A rotated pair — the exact behavior o-auth-create-token-refresh.service.ts's
-      // findRefreshToken() must still deliver under its exemption. (`access_token` is a
-      // deterministic JWT of `aci`+`iat`+`exp` truncated to the second — it can legitimately
-      // match the prior one when both grants land in the same second, so only the OPAQUE
-      // `refresh_token`, which the test below proves single-use, is asserted to differ.)
+      // A rotated pair: the refresh service finds the row by the digest of the presented value.
+      // Only the OPAQUE `refresh_token`, which the test below proves single-use, is asserted to
+      // differ.
       expect(refreshRes.body.access_token).toEqual(expect.any(String));
       expect(refreshRes.body.refresh_token).toEqual(expect.any(String));
       expect(refreshRes.body.refresh_token).not.toBe(originalRefreshToken);

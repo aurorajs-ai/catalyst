@@ -34,6 +34,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const ENTITY_TYPE = 'FixtureStatefulItem';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -189,8 +193,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       );
     }
 
-    tokenR = (await jwtSigner.signAccess({ aci: ACCOUNT_R_ID })).token;
-    tokenS = (await jwtSigner.signAccess({ aci: ACCOUNT_S_ID })).token;
+    tokenR = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_R_ID })).token;
+    tokenS = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_S_ID })).token;
 
     const machine = await rows(
       sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
@@ -209,6 +213,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
   }, 120_000);
 
   afterAll(async () => {
+    if (db) await deleteAccessTokenFixtures(db);
     const itemIds = Object.values(ITEM_IDS);
     const list = sql.join(
       itemIds.map((id) => sql`${id}`),
