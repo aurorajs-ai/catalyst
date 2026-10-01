@@ -71,27 +71,59 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: 'aurora-cli', clientSecret: 'top-secret-12345' }),
+        expect.objectContaining({
+          clientId: 'aurora-cli',
+          clientSecret: 'top-secret-12345',
+          clientAuthMethod: 'basic',
+        }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization header is missing', async () => {
+    it('identifies a public client by the client_id form parameter when there is no Authorization header', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, { token: 't', client_id: 'aurora' });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientId: 'aurora',
+          clientSecret: null,
+          clientAuthMethod: 'none',
+        }),
+      );
+    });
+
+    it('never reads a client_secret form parameter', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, {
+        token: 't',
+        client_id: 'aurora',
+        client_secret: 'smuggled-in-the-body',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+    });
+
+    it('forwards an EMPTY client_id when there is neither an Authorization header nor a client_id', async () => {
       await buildModule();
 
       await controller.main(undefined, FORM_URLENCODED, { token: 't' });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: null, clientAuthMethod: 'none' }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization scheme is not Basic', async () => {
+    it('forwards EMPTY Basic credentials when Authorization scheme is not Basic', async () => {
       await buildModule();
 
       await controller.main('Bearer some-token', FORM_URLENCODED, { token: 't' });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: '', clientAuthMethod: 'basic' }),
       );
     });
   });

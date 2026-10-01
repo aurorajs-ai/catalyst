@@ -13,13 +13,8 @@ import { isTokenExpired } from '../authentication/shared/authentication';
 import { SessionRecoveryCoordinatorService } from '../authentication/shared/session-recovery-coordinator.service';
 import { TokenStore } from '../authentication/shared/token-store.service';
 import { extractGraphqlErrorTranslations } from './graphql';
-import type {
-  GraphQLAuthHandler,
-  GraphQLErrorHandler,
-  GraphQLOriginalError,
-} from './graphql.types';
-import { BASIC_AUTH_OPERATIONS } from './handlers/aurora-graphql-auth.handler';
-import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
+import type { GraphQLErrorHandler, GraphQLOriginalError } from './graphql.types';
+import { GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
 
 // ---------------------------------------------------------------------------
 // createAuroraGraphqlLinks — pure factory, injectable or testable
@@ -48,7 +43,6 @@ export const IDENTITY_GENERATION_CONTEXT_KEY = '__identityGeneration';
 export interface AuroraGraphqlLinksDeps {
   translocoService: TranslocoService;
   errorHandler: GraphQLErrorHandler;
-  authHandler: GraphQLAuthHandler;
   tokenStore: Pick<
     TokenStore,
     'accessToken' | 'refreshToken' | 'isImpersonating' | 'identityGeneration'
@@ -56,8 +50,7 @@ export interface AuroraGraphqlLinksDeps {
   /**
    * Captured DI `Injector`, used to resolve `SessionRecoveryCoordinatorService` LAZILY — only
    * inside the error-link callback, when a recovery is actually needed — so the Apollo client
-   * never acquires a construction-time dependency on it (design.md constraint 2, mirrors how
-   * `auroraGraphqlAuthHandlerFactory` used to resolve `AuthenticationService`).
+   * never acquires a construction-time dependency on it (design.md constraint 2).
    */
   injector: Injector;
   /** The terminating link. Production code passes a real UploadHttpLink. */
@@ -85,12 +78,11 @@ export interface AuroraGraphqlLinksDeps {
 export const createAuroraGraphqlLinks = ({
   translocoService,
   errorHandler,
-  authHandler,
   tokenStore,
   injector,
   httpLink,
 }: AuroraGraphqlLinksDeps): ApolloLink => {
-  const headersLink = new SetContextLink(async (prevContext, operation) => {
+  const headersLink = new SetContextLink((prevContext) => {
     const headers: Record<string, string> = {};
 
     // merge any per-operation context headers.
@@ -101,14 +93,6 @@ export const createAuroraGraphqlLinks = ({
 
     // timezone
     headers['X-Timezone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-    const handlerHeader = await authHandler.getAuthorizationHeader(operation.operationName ?? null);
-    if (handlerHeader) {
-      headers['Authorization'] = handlerHeader;
-      // Client-authenticated (HTTP Basic) operation: no user identity is involved. Stamped for
-      // consistency, though the error link never consults it for a Basic operation.
-      return { headers, [IDENTITY_GENERATION_CONTEXT_KEY]: tokenStore.identityGeneration() };
-    }
 
     const token = tokenStore.accessToken();
     if (token && !isTokenExpired(token)) {
@@ -146,25 +130,11 @@ export const createAuroraGraphqlLinks = ({
       // path below, exactly like its sibling `OAuthAccessToken` admin CRUD 404 already does.
 
       if (isAccessExpiry) {
-        const operationName = operation.operationName ?? null;
         const context = operation.getContext() as Record<string, unknown>;
 
-        // Scope guard (D6): only user/Bearer ops with a refresh token may attempt recovery;
-        // exclude the client-Basic ops so the refresh grant itself cannot re-enter this path.
         // Retry-once guard (D5): an already-retried op that 401s again must terminate directly,
         // never loop back into a fresh refresh attempt.
-        const isBasicOperation =
-          operationName !== null && BASIC_AUTH_OPERATIONS.includes(operationName);
         const alreadyRetried = context['__refreshRetried'] === true;
-
-        // A Basic-credentials operation (oAuthCreateToken / oAuthRevokeToken) carries NO user
-        // identity — headersLink stamps it only "for consistency", so it terminates
-        // UNCONDITIONALLY. Adding a generation check here could SKIP a sign-out that is genuinely
-        // needed.
-        if (isBasicOperation) {
-          const coordinator = injector.get(SessionRecoveryCoordinatorService);
-          return from(coordinator.terminate()).pipe(switchMap(() => EMPTY));
-        }
 
         // CHAIN-CONDITIONAL, NOT DEAD CODE — do not delete this branch as unreachable. Three
         // MEASURED facts, recorded here so nobody has to re-measure them:
@@ -253,7 +223,6 @@ export const createAuroraGraphqlLinks = ({
 export const apolloFactory = (): ApolloClient.Options => {
   const translocoService = inject(TranslocoService);
   const errorHandler = inject(GRAPHQL_ERROR_HANDLER);
-  const authHandler = inject(GRAPHQL_AUTH_HANDLER);
   const tokenStore = inject(TokenStore);
   // Captured, never dereferenced here — only inside the error-link callback (design.md
   // constraint 2). Injecting `Injector` itself creates no construction-time dependency on
@@ -265,7 +234,6 @@ export const apolloFactory = (): ApolloClient.Options => {
   const link = createAuroraGraphqlLinks({
     translocoService,
     errorHandler,
-    authHandler,
     tokenStore,
     injector,
     httpLink: http,
