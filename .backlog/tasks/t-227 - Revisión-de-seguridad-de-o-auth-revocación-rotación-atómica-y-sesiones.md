@@ -4,7 +4,7 @@ title: 'Revisión de seguridad de o-auth: revocación, rotación atómica y sesi
 status: In Progress
 assignee: []
 created_date: '2026-10-01 09:46'
-updated_date: '2026-10-01 18:21'
+updated_date: '2026-10-01 18:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,10 +58,10 @@ Test command: pnpm --filter aurora-back test src/@app/o-auth/
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
