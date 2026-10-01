@@ -16,6 +16,7 @@ import {
   AuthenticationJwtGuard,
   AuthorizationPermissionsGuard,
 } from '@aurora/modules/authentication/infrastructure/guards/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Controller, Get, INestApplication, Module, SetMetadata, UseGuards } from '@nestjs/common';
@@ -87,6 +88,10 @@ describe('Authentication none-mode (e2e)', () => {
     })
       .overrideProvider(ACCOUNT_LOADER)
       .useValue({ loadById: vi.fn() })
+      // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
+      // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
+      .overrideProvider(AccessTokenLivenessService)
+      .useValue({ assertLive: vi.fn() })
       // Override LocalProviderAdapter to avoid CACHE_MANAGER DI in test context
       .overrideProvider(LocalProviderAdapter)
       .useValue({
