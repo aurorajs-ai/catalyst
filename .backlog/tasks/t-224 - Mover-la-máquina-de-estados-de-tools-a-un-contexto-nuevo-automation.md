@@ -1,10 +1,10 @@
 ---
 id: T-224
 title: Mover la máquina de estados de tools a un contexto nuevo automation
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-30 13:29'
-updated_date: '2026-10-01 06:57'
+updated_date: '2026-10-01 07:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -87,5 +87,10 @@ PR mergeado: tarea completada.
 created: 2026-10-01 06:57
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-224 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-01 07:46
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
