@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 18:35'
+updated_date: '2026-10-01 18:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,7 +61,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -78,4 +78,6 @@ Evidencia de los criterios (rama task/T-141):
 - #6 El update por id rechaza las categorías SENT y ARCHIVED con 409 y la clave business-partner-portal.error.purchaseInvoiceNotEditable; unit y e2e. El bloqueo de líneas e impuestos lo cubre T-154 #7.
 - #7 Aviso INVOICE_IN_REVIEW tras el commit al entrar en REVIEW, salvo BLOCKED_WITHOUT_SUPPLIER y DUPLICATE (backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts).
 Verificación: 66 tests unitarios del módulo, e2e 8/8, 39 tests de front, ng build, espejo del packager (264 tests). Revisión de seguridad sin hallazgos; judgment-day con dos jueces APPROVED tras corregir el reenvío de la cuenta en create.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/383 (rama task/T-141).
 <!-- SECTION:NOTES:END -->
