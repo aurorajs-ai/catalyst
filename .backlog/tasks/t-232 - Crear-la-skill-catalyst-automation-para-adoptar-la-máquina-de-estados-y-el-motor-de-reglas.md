@@ -3,10 +3,10 @@ id: T-232
 title: >-
   Crear la skill catalyst-automation para adoptar la máquina de estados y el
   motor de reglas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 11:13'
-updated_date: '2026-10-01 11:27'
+updated_date: '2026-10-01 11:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,3 +73,12 @@ Verificación: un juez ciego con veredicto doble (4 criterios presentes; 4 halla
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #379
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-01 11:37
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
