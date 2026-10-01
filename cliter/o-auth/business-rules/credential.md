@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/credential
-last_updated: 2026-08-31
+last_updated: 2026-10-01
 keywords:
   - impersonación
   - impersonation
@@ -98,7 +98,7 @@ La emisión de un token de impersonación se rechaza si se cumple cualquiera de 
 
 | Campo     | Valor                                                                    |
 | --------- | ------------------------------------------------------------------------ |
-| Estado    | `active`                                                                 |
+| Estado    | `derogated`                                                                 |
 | Severidad | `blocking`                                                               |
 | Origen    | openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md |
 
@@ -138,6 +138,12 @@ Una impersonación emite **un único access token** que lleva el claim `act`; no
 
 - **BR-OAUTH-CREDENTIAL-001** — los tres vetos deciden si se llega siquiera a firmar este token.
 - **BR-OAUTH-CREDENTIAL-003** — la misma emisión escribe la fila de auditoría con `refreshTokenId: null`.
+
+---
+
+### Derogación
+
+Derogada el 2026-10-01 a partir del cambio archivado `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ---
 
@@ -186,3 +192,50 @@ Cada impersonación con éxito escribe **exactamente una** fila `OAuthCredential
 
 - **BR-OAUTH-CREDENTIAL-001** — sin pasar los vetos no hay emisión y, por tanto, no hay fila.
 - **BR-OAUTH-CREDENTIAL-002** — la ausencia de refresh token es lo que hace que `refreshTokenId` sea siempre `null` aquí.
+
+---
+
+## BR-OAUTH-CREDENTIAL-004 — El token de impersonación es solo access token, de TTL corto y no renovable, con respuesta REST RFC 6749 (sucesora de BR-OAUTH-CREDENTIAL-002)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Sucesora de **BR-OAUTH-CREDENTIAL-002**; todo lo que esa regla fijaba sigue igual salvo la forma de la respuesta REST. Una impersonación emite **un único access token** con el claim `act`; no se firma ni se persiste refresh token, así que la sesión no se renueva y muere con su TTL (900 s por defecto, configurable con `JWT_IMPERSONATION_TTL_SECONDS` en `(0, 3600]`; fuera de rango cae al default). La respuesta del endpoint REST sigue RFC 6749 §5.1: `{ access_token, token_type, expires_in }`; el resolver GraphQL mantiene `{ accessToken, tokenType, expiresIn }`. El token hereda el `aud` del bearer del operador, porque la impersonación no autentica cliente.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --- | --- |
+| 1 | Carga con `act` y sin `ttlSeconds` explícito | TTL = `JWT_IMPERSONATION_TTL_SECONDS` (default 900 s) |
+| 2 | Carga sin `act` | TTL = `JWT_ACCESS_TTL_SECONDS` (default 3600 s) |
+| 3 | `ttlSeconds` explícito con `act` | Gana el override explícito |
+| 4 | `JWT_IMPERSONATION_TTL_SECONDS` no finito, `<= 0` o `> 3600` | Cae a 900 s y deja traza del motivo |
+| 5 | `JWT_IMPERSONATION_TTL_SECONDS = 3600` | Se acepta |
+| 6 | Emisión completa | Una fila `OAuthAccessToken` y cero filas de refresh |
+| 7 | Respuesta REST | `{ access_token, token_type: "Bearer", expires_in }`; no existe `refresh_token` |
+| 8 | Respuesta GraphQL | `{ accessToken, tokenType, expiresIn }` |
+| 9 | `aud` del token emitido | El del bearer del operador que impersona |
+
+### Implementa
+
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts`:16-41 y :126-152 — TTL por `act`, tope y fallback; `signAccess` con `jti`, `client_id` y `aud`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — un solo access token con `act`, sin refresh.
+- `backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts`:23-25 y :79-81 — mapeo a la respuesta RFC 6749.
+
+### Tests
+
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.spec.ts`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.spec.ts`
+- `backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.spec.ts`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-CREDENTIAL-002** — regla derogada que esta sucede.
+- **BR-OAUTH-CREDENTIAL-001** y **BR-OAUTH-CREDENTIAL-003** — vetos previos y fila de auditoría, sin cambios.
+- **BR-OAUTH-HUBSESSION-005** — un token con `act` no crea hub_session.
