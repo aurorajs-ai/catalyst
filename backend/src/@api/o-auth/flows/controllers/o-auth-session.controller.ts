@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { randomUUID } from 'node:crypto';
 
 const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_SESSION_LIMIT ?? 10);
 const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SESSION_TTL_MS ?? 60_000);
@@ -44,8 +45,8 @@ export class OAuthSessionController {
       throw new UnauthorizedException({ error: 'missing_token', statusCode: 401 });
     }
 
-    const accountId = this.sessionService.verifyAccessTokenAndGetAccountId(accessToken);
-    if (!accountId) {
+    const verified = this.sessionService.verifyAccessToken(accessToken);
+    if (!verified) {
       throw new UnauthorizedException({ error: 'invalid_token', statusCode: 401 });
     }
 
@@ -55,7 +56,8 @@ export class OAuthSessionController {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
 
-    this.sessionService.createSessionCookie(res, accountId);
+    // No `o_auth_session` row backs this id yet: the hub session row lands with its own task group.
+    this.sessionService.createSessionCookie(res, randomUUID(), verified.accountId);
     res.status(204).send();
   }
 }

@@ -75,7 +75,10 @@ describe('OAuthAuthorizeController', () => {
   });
 
   it('sets Cache-Control: no-store before redirecting with code (valid session)', async () => {
-    mockSessionService.verifyHubSession.mockReturnValue('account-uuid');
+    mockSessionService.verifyHubSession.mockReturnValue({
+      sessionId: 'session-uuid',
+      accountId: 'account-uuid',
+    });
     mockHandler.main.mockResolvedValue({
       kind: 'code',
       redirectUrl: 'http://localhost:4200/callback?code=abc&state=state123',

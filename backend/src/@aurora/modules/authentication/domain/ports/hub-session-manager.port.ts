@@ -9,23 +9,30 @@
  *
  * Separated from IJwtSigner, which is purely about issuing OAuth access/refresh
  * tokens, to keep each port's surface area minimal and its responsibility singular.
+ *
+ * Both token kinds share one RS256 key; each verifier checks the JOSE header `typ`, so a hub
+ * session cookie is never accepted as an access token nor the other way round.
  */
 export interface IHubSessionManager {
   /**
-   * Signs the hub_session JWT (RS256). The token carries { sub: accountId, type: 'hub_session' }.
-   * TTL is configurable via OAUTH_SESSION_COOKIE_TTL env (default 28800 s = 8 h).
+   * Signs the hub_session JWT (RS256, header `typ: hub-session+jwt`) with `sub` = accountId and
+   * `jti` = the id of the `o_auth_session` row. TTL is configurable via OAUTH_SESSION_COOKIE_TTL
+   * env (default 28800 s = 8 h).
    */
-  signHubSession(accountId: string): string;
+  signHubSession(sessionId: string, accountId: string): string;
 
   /**
-   * Verifies a hub_session JWT and returns the accountId (sub claim) on success,
-   * or null when invalid, expired, or wrong type.
+   * Verifies a hub_session JWT and returns its session row id and account id, or null when
+   * invalid, expired, or of another token kind.
    */
-  verifyHubSession(token: string): string | null;
+  verifyHubSession(token: string): { sessionId: string; accountId: string } | null;
 
   /**
-   * Verifies an access JWT and returns the aci (accountId) claim, or null on failure.
-   * Used by the session-establishment endpoint to validate the posted access token.
+   * Verifies an access JWT (signature, issuer, `typ: at+jwt`) and returns its `jti`, account id
+   * and actor id (`act.sub`, null on a normal token), or null on failure. Only the token itself
+   * is verified: whether its row is still live is the caller's check.
    */
-  verifyAccessToken(token: string): string | null;
+  verifyAccessToken(
+    token: string,
+  ): { jti: string; accountId: string; actorId: string | null } | null;
 }
