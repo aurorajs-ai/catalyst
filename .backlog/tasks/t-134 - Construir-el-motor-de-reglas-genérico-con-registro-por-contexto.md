@@ -4,7 +4,7 @@ title: Construir el motor de reglas genérico con registro por contexto
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 07:47'
+updated_date: '2026-10-01 08:37'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -75,6 +75,8 @@ Test command: pnpm --filter aurora-back test
 - Tablas: base de 6 (rule, rule_condition, rule_action con parámetros jsonb, mailbox, destination_code, pivote destination_code_mailbox). Hasta 9 si el registro vuelca su catálogo al arrancar (rule_entity, rule_field, rule_action_type) para que las pantallas generadas muestren desplegables en lugar de códigos de texto. Sin decidir.
 - El registro de campos, operadores y acciones es código (inscripción al arrancar por un puerto en @bridges, como TOOLS_STATE_MACHINE_REGISTRAR). El historial de ejecuciones es del consumidor (F14), no del motor.
 - No existe entidad de buzones ni puerto de envío de correo; solo el transporte SMTP de @aurora/modules/mailer. La acción de reenvío es T-138.
+
+Línea base de tests (add-rules-engine 1.3, 2026-10-01): `pnpm --filter aurora-back test` sobre el árbol limpio tras `pnpm cli:build` → 301 ficheros, 2726 tests en verde.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
