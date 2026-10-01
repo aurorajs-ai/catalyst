@@ -3,10 +3,10 @@ id: T-178
 title: >-
   Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo
   encrypted
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-21 13:30'
-updated_date: '2026-09-21 14:07'
+updated_date: '2026-10-01 10:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
