@@ -146,8 +146,48 @@ To run this backend as the identity authority:
      -d "grant_type=refresh_token&refresh_token=<refresh_token>"
    ```
 
-   The old access + refresh pair is revoked atomically; reusing the old refresh token returns
-   `invalid_grant` (single-use rotation per RFC 6819 §5.2.2.3).
+   The old access + refresh pair is revoked atomically by a conditional update, so of two
+   concurrent refreshes with the same token exactly one succeeds and the other answers
+   `invalid_grant`. Presenting an already-revoked refresh token is reuse: it answers `invalid_grant`
+   and revokes the whole rotation family and its access tokens (single-use rotation per RFC 6819
+   §5.2.2.3). The database stores only the SHA-256 digest of a refresh token and never an access
+   token value.
+
+### Access token claims
+
+An access token is a signed JWT (RS256) with header `typ: at+jwt` and a `kid` matching the JWKS key,
+and the claims of RFC 9068:
+
+| Claim              | Value                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `iss`              | `Aurora Catalyst`, one constant shared by the signer, the guard and the satellite consumer     |
+| `sub`              | The account the token acts as                                                                 |
+| `jti`              | `o_auth_access_token.id`, the row the guard loads                                             |
+| `client_id`, `aud` | The `OAuthApplication.code` that requested the token                                          |
+| `iat`, `exp`       | Issue and expiry times                                                                        |
+| `act.sub`          | Only on an impersonation token: the operator behind it (RFC 8693)                             |
+
+The guard loads the `o_auth_access_token` row named by `jti` on every request and rejects a token
+whose row is missing, revoked, expired or bound to another account, or whose account is inactive.
+Revocation (logout, deactivating an account, changing a password) therefore takes effect on the
+next request. A rejection answers HTTP 401 with `{ "statusCode": 401, "error": "invalid_token",
+"error_description": "..." }` and `WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750).
+
+The hub session cookie (`hub_session`) is a JWT with header `typ: hub-session+jwt` whose `jti` is
+the id of an `o_auth_session` row. `/o-auth/authorize` loads that row on every request and treats a
+revoked, missing or expired row as unauthenticated; `/o-auth/logout` revokes it.
+
+### Hub session establishment and Origin
+
+`POST /o-auth/session` is the only endpoint that sets the cookie. It requires an `Origin` header
+that exactly matches one entry of the comma-separated `APP_CORS_ORIGIN` allowlist (with the
+variable unset or empty, only the backend's own origin is allowed) and answers 403 otherwise,
+including when `Origin` is absent. It also refuses an impersonation token (one with `act`) and a
+token whose row is not live, both with 401 `invalid_token`.
+
+Deactivating an account (`isActive` true to false) or changing a password through the IAM account
+and user update handlers revokes every access token, refresh token and hub session of the account
+in the same request.
 
 ### Validating tokens from another catalyst (HUB mode)
 
@@ -158,21 +198,26 @@ instance will:
 - Hydrate accounts by calling `<this-instance>/graphql` with the standard `iamMeAccount` query,
   using the user's Bearer token as authorization.
 
+A satellite accepts only tokens whose `aud` equals its own `OAuthApplication.code`. It caches the
+hydrated account for 5 minutes keyed by the token's `jti`, so a token revoked on the hub stops
+working on a satellite within 5 minutes.
+
 Set on the consumer instance:
 
 ```sh
 OAUTH_STRATEGY=aurora-hub
 OAUTH_HUB_SERVER_URL=http://<this-instance>:9080
+OAUTH_APPLICATION_CODE=<code of the application registered for this satellite>   # required
 ```
 
 ### Error responses
 
-All errors follow RFC 6749 §5.2 strictly (no extra fields beyond `error` and an optional
-NestJS-injected `statusCode`):
+OAuth flow errors follow RFC 6749 §5.2: `error`, a fixed `error_description` and an optional
+NestJS-injected `statusCode`:
 
 | HTTP | Body                                            | When                                                                                                                                                                      |
 | ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password, inactive account, expired/revoked/unknown refresh token. All collapse to the same response to prevent user enumeration (RFC 6819 §5.3.4). |
+| 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password, inactive or locked account, expired/revoked/unknown refresh token, refresh-token reuse. All collapse to the same response, with one fixed `error_description`, to prevent user enumeration (RFC 6819 §5.3.4). |
 | 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `password` or `refresh_token`.                                                                                                              |
 | 401  | `{ "error": "invalid_client" }`                 | Missing/malformed `Authorization: Basic`, unknown `client_id`, or wrong `client_secret`.                                                                                  |
 | 415  | (default NestJS body)                           | Request `Content-Type` is not `application/x-www-form-urlencoded`.                                                                                                        |
