@@ -1,0 +1,318 @@
+---
+name: catalyst-automation
+description: >
+  How a bounded context ADOPTS the two engines of the `automation` BC: the configurable state machine
+  (states, transitions, authorized roles, history for a consuming entity) and the rules engine
+  (client-edited rules: conditions on fields the consumer resolves, actions the consumer implements,
+  optional `MOVE_TO_STATE`). Both are consumed through ports registered at boot, never by importing
+  `automation` code. Trigger: whenever an entity needs a LIFECYCLE or STATE MACHINE (statuses,
+  transitions, who may run them, history) editable without a deploy, or needs RULES (conditions
+  and actions, "reglas", priorities, destinations) the client configures — EVEN IF the user does not
+  name the `automation` BC. Also fires on `AUTOMATION_STATE_MACHINE_REGISTRAR`,
+  `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
+  `AUTOMATION_RULES_ENGINE_REGISTRAR`, `AUTOMATION_RULES_ENGINE_EVALUATOR`, `MOVE_TO_STATE`,
+  `registerEntity`, `registerOperator`, a `stateId` `readOnly` relation to
+  `automation/state-machine-state`, and paths under `@app/automation/`, `@bridges/automation/` or
+  `cliter/automation/`. Does NOT cover the domain description (`cliter/automation/CONTEXT.md`), the
+  business rules (`cliter/automation/business-rules/`), the generic cross-BC port mechanics
+  (`catalyst-cross-bounded-context-ports`), nor the `tools` capabilities such as key-value or
+  custom-fields (`catalyst-tools`).
+license: MIT
+metadata:
+  author: aurora
+  version: '1.0'
+---
+
+## When to Use
+
+- An aggregate needs states, allowed transitions, role-gated transitions and history that the client
+  edits with no deploy → **state-machine**.
+- A client must configure "when X holds, do Y" for an entity, with priorities, mail destinations and
+  an optional state move → **rules-engine**.
+- You are wiring a registration provider, calling `transition` / `evaluate`, or debugging why a rule
+  did not see an earlier action's effect.
+
+Read `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` first for the port and
+adapter mechanics: this skill only adds what is specific to `automation`.
+
+| You need…                                                        | Engine            | You provide                                  | You call                                      |
+| ---------------------------------------------------------------- | ----------------- | -------------------------------------------- | --------------------------------------------- |
+| A lifecycle for your aggregate, with history and role-gated moves | **state-machine** | Declaration of entity, categories, minimum states | `register` at boot, `enter` on create, `transition` per change |
+| Client-configurable rules over your aggregate                     | **rules-engine**  | Fields (resolvers), actions (handlers), custom operators | `registerEntity` at boot, `evaluate` when your process decides |
+| Rules that also move the item between states                      | both              | A `stateMachine` binding in the rules registration | Nothing extra: `MOVE_TO_STATE` uses the machine's ports |
+
+Both engines are ensured and consumed the same way: the **catalog lives in tables** the client edits,
+the **implementation lives in your code**, and a **code** (a field code, an action code, a state code)
+is the only link between them.
+
+## What does NOT belong here
+
+| Belongs elsewhere                                        | Where                                              |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| What each `automation` module is and its domain rules    | `cliter/automation/CONTEXT.md`                     |
+| Business rules (`BR-AUTOMATION-*`)                       | `cliter/automation/business-rules/`                |
+| Why a port, where the adapter lives, the antipatterns    | `catalyst-cross-bounded-context-ports`             |
+| Key-value, procedures, migrations, custom-fields         | `catalyst-tools`                                   |
+
+---
+
+## state-machine — a configurable lifecycle for a consuming entity
+
+A state machine gives an aggregate states and transitions that live in tables the client edits with
+no deploy. The consumer declares its entity, categories and minimum states in code; the machine
+validates every transition, authorizes it by role and records a history row. Six modules in `automation`
+(`state-machine-machine`, `-category`, `-state`, `-transition`, `-transition-role` pivot, `-history`)
+carry the data and the admin screens; you consume it through three ports in
+`backend/src/@bridges/automation/state-machine/ports/`, provided globally by `BridgesModule`.
+
+### What belongs in the machine, and what does not
+
+| Belongs in the machine | Does NOT belong in it |
+| ---------------------- | --------------------- |
+| States (code, name, color, sort, category, initial and minimum flags) | Retry counting, backoff, scheduling: the consumer's job decides WHEN to request a transition |
+| Transitions (from, to, automatic or manual) and their authorized roles | Notices or side effects on entering a state |
+| One append-only history row per entry and per transition | Deciding whether a transition SHOULD happen: the consumer's process, or the rules engine's `MOVE_TO_STATE` |
+| Guards: same-machine rows, minimum states, one initial state | Concurrency control on the consumer's row: two concurrent transitions both read the same stored state and the later update wins; ordering is the consumer's job |
+
+### The consumer contract
+
+1. **YAML.** Declare `stateId` (`type: id`, `nullable: false`, `readOnly: true`) with a many-to-one
+   relationship to `AutomationStateMachineState` (`modulePath: automation/state-machine-state`,
+   `field: state`, `avoidConstraint: true`). `readOnly` removes the key from every generated input and
+   makes `@ApplySchema` reject it, so no generic create or update can move the state.
+2. **Register at boot.** A provider implementing `OnApplicationBootstrap`, listed in the consumer
+   module's `providers`, injects `AUTOMATION_STATE_MACHINE_REGISTRAR` and calls
+   `register(declaration)` with `entityType`, `label`, `categories`, `minimumStates` and an optional
+   `initialConfiguration` (other states, transitions, `roleIds`). Entity, categories and minimum
+   states are ensured on every boot and never updated; the initial configuration is seeded once, when
+   the machine did not exist. Exactly one state across minimum and configured states is `isInitial`;
+   a malformed declaration fails boot and writes nothing.
+3. **Enter on create.** The create handler opens a transaction, calls
+   `AUTOMATION_STATE_MACHINE_TRANSITIONER.enter(entityType, itemId, account, options)`, and persists
+   the returned state id as `stateId` (through the create SERVICE, which accepts `readOnly` fields).
+4. **Transition per change.** A YAML `additionalApis` operation (one handler shared by its resolver
+   and controller) reads the item's STORED `stateId`, calls `transition(entityType, itemId,
+   fromStateId, toStateId, isAutomatic, account, options)` and writes the new `stateId` only after
+   the port accepts. Pass the transaction in `options.transaction` (`handlerMeta.repositoryOptions`)
+   so the history row and the state change commit or roll back together. Forward the current
+   account with `@CurrentAccount()` for manual transitions. `isAutomatic` skips the role check, so
+   it is an in-process argument chosen by the consumer's code, never read from the payload: API
+   callers always run a manual transition with their account, and an `additionalApis` input must
+   not accept it (`fixture-transition-stateful-item.handler.ts` takes it as a trailing `options`
+   argument that its resolver and controller never pass).
+5. **Filter by category** with the query DSL, no dedicated code:
+   `where: { state: { category: { code: { in: [...] } } } }`.
+
+`AUTOMATION_STATE_MACHINE_READER.findStateByCode(entityType, code)` resolves a state (id, code, name,
+color, `categoryCode`, `isInitial`) or `null`.
+
+### Semantics to know
+
+- A transition runs only when the row (from, to, mode) exists. Manual: the account must hold one of
+  the row's roles, and a row with no roles runs for nobody (fail-closed). Automatic: roles are
+  ignored and no account is recorded.
+- A state that is not initial and has no incoming transition is unreachable: that is how a reserved
+  state exists. There is no "reserved" flag.
+- Minimum states cannot be deleted or change category; their name and color stay editable. The
+  initial state can be neither unflagged nor deleted; marking another state initial moves the flag.
+- Clients cannot create or delete machines or categories, and history exposes no write operation.
+  Their YAML keeps the application create service (the registrar uses it) and excludes `create`
+  from the `api` and `ui` layers, so the generator emits no public create endpoint, `/new` route,
+  "new" button or create mutation:
+
+  ```yaml
+  excludedOperations:
+    - operation: create
+      layers:
+        - api
+        - ui
+  ```
+- A state that appears in history cannot be deleted (foreign key); retire it by removing its
+  incoming transitions.
+- The `automation` BC is stripped from `catalyst new` scaffolds, like `tools`, and is not offered by
+  `catalyst add`, so the machine is not installable in a scaffolded application.
+
+---
+
+## rules-engine — client-edited rules over a consuming entity
+
+The client configures cumulative rules (conditions plus actions) and mail destinations in tables; the
+consumer declares in code what is comparable (fields) and what can be done (actions). The engine knows
+no concrete field or action, persists no result and keeps no log. The only action it provides is
+`MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
+`backend/src/@bridges/automation/rules-engine/ports/`, provided globally by `BridgesModule`; the
+evaluation core is the pure function `automationRulesEngineRun` in
+`backend/src/@app/automation/shared/functions/`.
+
+### Register at boot — `AUTOMATION_RULES_ENGINE_REGISTRAR`
+
+A provider implementing `OnApplicationBootstrap` calls `registerEntity(declaration)`:
+
+```ts
+await this.registrar.registerEntity<MyItem>({
+  entityType: 'MyAggregate',       // same string as the item's state machine entityType, if it has one
+  label: 'My aggregates',
+  fields: [
+    { code: 'CODE', label: 'Code', resolve: (item) => item.code },
+    // A field an action can change reads PERSISTED state through the run's options:
+    { code: 'STATE', label: 'State', resolve: (item, options) => this.readStateCode(item.id, options) },
+  ],
+  actions: [
+    { code: 'NOTIFY', label: 'Notify', execute: (context) => this.notify(context) },
+  ],
+  stateMachine: {                  // optional: enables the built-in MOVE_TO_STATE
+    readStateId: (item) => item.stateId,
+    writeStateId: (itemId, stateId, options) => this.writeStateId(itemId, stateId, options),
+  },
+});
+```
+
+- `resolve(item, options)` may be sync or async and returns the fact. `item` is only required to
+  carry `id` (`AutomationRulesEngineItem`); the engine never mutates it.
+- `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
+- `stateMachine` opts in to `MOVE_TO_STATE`. The consumer keeps owning its `stateId`: `writeStateId`
+  persists it through the consumer's own service with the options it is given.
+- **Custom operators** go through `registerOperator({ code, label, requiresValue, evaluate(fact, value) })`.
+  Operators are global, not per entity. The four built-ins (`EXISTS`, `NOT_EXISTS`, `EQUALS`,
+  `NOT_EQUALS`) use the same path.
+- Validated before any write: an empty or duplicated code, or a consumer action using the reserved
+  `MOVE_TO_STATE`, fails boot naming the entry.
+
+### Catalog in tables
+
+`registerEntity` ensures, in one transaction, the entity, each field and each action type: found by
+code, created when missing, **never updated or deleted**. The client edits only the `label` of
+those rows (they cannot create or delete them), so a label edit survives every boot and a code the
+declaration later drops stays in the catalog. Resolvers, handlers and operator functions live in an
+in-memory registry keyed by the same codes: tables name, code implements.
+
+### Evaluate — `AUTOMATION_RULES_ENGINE_EVALUATOR`
+
+```ts
+const result = await this.evaluator.evaluate(entityType, item, options);
+```
+
+- `options.transaction` present: the run joins the consumer's transaction. Absent: the engine opens its
+  own. Either way every action runs in its own savepoint.
+- The active rules are read on every call (no cache), so a client edit applies to the next evaluation.
+- Evaluating an `entityType` nobody registered in this process throws.
+- The result is `{ entityType, itemId, rules[] }`, rules in the order they ran. Each rule carries
+  `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` | `error`, the `fact`) and its
+  `actions[]` (`status`: `succeeded` | `failed`, `output`, `error`). Error codes:
+  `FIELD_NOT_REGISTERED`, `OPERATOR_NOT_REGISTERED`, `ACTION_TYPE_NOT_REGISTERED`,
+  `FACT_RESOLUTION_FAILED`, `ACTION_FAILED`.
+- **The engine persists nothing.** If the consumer needs a trace, the consumer logs the returned result.
+- Every call runs the actions of every matching rule again; making an action idempotent is the
+  action's concern.
+
+### The action context
+
+| Member | What it is |
+| ------ | ---------- |
+| `entityType`, `item` | What is being evaluated |
+| `parameters` | The action row's jsonb, `{}` when it has none. Opaque to the engine; holds codes (a state code, a destination code, a field code), never foreign ids |
+| `options` | `RepositoryOptions` of THIS action's savepoint: every write made through it rolls back alone when the action throws |
+| `facts.get(fieldCode)` | The run's memoized fact |
+| `destinations.findByCode(code)` | A destination code with its distinct mailboxes, or `null` |
+| `destinations.findByField(fieldCode)` | Same, taking the text form of the fact as the code; `null` when the fact does not exist or the code does not |
+
+### Rule-by-rule semantics and what a consumer must do because of them
+
+- Rules are processed one at a time by ascending `priority` (ties by creation order, `rowId`). A rule
+  matches when every condition holds (no conditions: always). Its actions run one at a time by
+  ascending `sort` (then `rowId`) before the next rule is looked at. An inactive rule is neither
+  evaluated nor reported. Single pass: no rule is evaluated twice and no action triggers a new
+  evaluation.
+- A resolver runs at most once while no action runs. After every rule that ran at least one action
+  (succeeded or failed), the memoized facts are cleared, so the next rule resolves them again.
+  The engine only re-calls the resolver; it does not refresh the `item`. **A field that an action can
+  change MUST be resolved from persisted state through the `options` the resolver receives**
+  (they carry the run's transaction), never from the in-memory `item`: otherwise a later rule keeps
+  seeing the old value.
+- A resolver that throws marks its conditions as `error` and their rules do not match.
+- Operators: a fact exists when it is not null, undefined, an empty string or an empty array;
+  `EQUALS` compares the text form of a string, number or boolean exactly (no trimming, no case
+  folding); `NOT_EQUALS` holds exactly when `EQUALS` does not.
+
+### Failure isolation and unregistered codes
+
+- An action that throws is rolled back alone (its savepoint), reported `failed` with `ACTION_FAILED`
+  and its message; the remaining actions and rules still run. A savepoint cannot undo an effect
+  outside the database: do an external effect last, or tolerate its writes being rolled back.
+- A code the catalog holds but the running code no longer registers is reported, not hidden: a
+  condition becomes `error` and its rule does not match; an action fails with
+  `ACTION_TYPE_NOT_REGISTERED`.
+
+### `MOVE_TO_STATE`
+
+Opted in by `stateMachine` in the registration. The action reads `stateCode` from its `parameters`,
+moves the item as an automatic transition (no account) from the state the run currently holds, and
+calls `writeStateId` in the same savepoint as the history row. An item already in the target state
+succeeds with no history row (`output.isUnchanged`); an unknown state or a rejected transition fails the
+action. Two moves in one evaluation each start from the state the previous one left. The machine
+must have the needed automatic edge, so declare it in the state machine's configuration.
+
+### `parameters` is edited by hand
+
+`parameters` is a jsonb column. The generator excludes jsonb from forms by design, so the action form
+(and its embed twin) in `frontend/src/app/domains/admin/apps/automation/rules-engine-action/features/`
+carries a hand-written JSON textarea inside `/* #region AI customizations */` blocks: empty text is NULL,
+invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep those regions.
+
+---
+
+## Measured traps
+
+- **A many-to-many relation is not returned unless the query asks for it.** Reading
+  `mailboxes` of a destination code through GraphQL needs `constraint: { relations: { mailboxes: true } }`;
+  without it the e2e failed. Relations are eager only when the `relations` block names them.
+- **A barrel import can close a cycle that breaks Nest DI at boot.** Inside `automation`, handlers
+  import the `shared` barrel, so the destination resolver imports the destination-code service by its leaf
+  path, and the rule delete handler imports services directly instead of the module barrels. Those leaf
+  paths are deliberate: do not "tidy" them into barrels. The Nest error ("argument at index [N] is not
+  available") looks like a missing provider even when it is registered.
+- **Prove DI with an `AppModule` compile probe.** `tsc` and unit tests do not build the container.
+  `Test.createTestingModule({ imports: [AppModule] }).compile()` (see `backend/test/app.e2e-spec.ts`)
+  fails on an unregistered provider or a cycle. `app.init()` goes further: `DrizzleMigrationsRunner`
+  runs migrate-on-boot in `onModuleInit` against the database in `.env`, shared across worktrees,
+  and every registration runs. The e2e suites boot the app, so the user launches them.
+- **The same rules-engine `entityType` (or operator code) cannot be registered twice in one
+  process.** The second registration throws `... is already registered`. A spec that boots
+  `AppModule` already holds the fixture's registrations; give a test-only entity its own
+  `entityType` (the rules-engine e2e uses `E2eRulesEngineProbe`). The state-machine registrar does
+  not throw: registering an existing `entityType` reuses that machine silently, so two consumers
+  must never share an `entityType`.
+
+---
+
+## Worked example — the fixture consumer
+
+| Piece | File |
+| ----- | ---- |
+| YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.aurora.yaml` |
+| State machine registration | `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts` |
+| Rules engine registration (fields `CODE`, `CHANNEL`, `STATE`; actions `RECORD_DESTINATIONS`, `FAIL`; `stateMachine` binding) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
+| Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
+| `enter` on create / `transition` per change | `backend/src/@app/fixture/stateful-item/application/{create,transition}/` handlers |
+| End to end | `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`, `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` |
+
+The fixture's `STATE` field is the model for a field an action can change: it reads the stored state
+through the find service with the given `options`, not `item.stateId`.
+
+## Commands
+
+```bash
+# From backend/. Capability end to end (needs Postgres; app.init() migrates the shared database, the user launches it):
+npx vitest run --config ./vitest.config.e2e.ts test/acceptance/fixture/rules-engine-capability.e2e-spec.ts
+# Unit specs of the pure core (no Nest, no database):
+npx vitest run src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts
+```
+
+## Resources
+
+- **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
+- **Domain doc**: `cliter/automation/CONTEXT.md`.
+- **Schemas**: `cliter/automation/*.aurora.yaml`.
+- **State-machine ports**: `backend/src/@bridges/automation/state-machine/ports/`, adapters in `.../adapters/`.
+- **Rules-engine ports and result DTOs**: `backend/src/@bridges/automation/rules-engine/ports/`, adapters in `.../adapters/`.
+- **Specs**: `openspec/specs/{state-machine,state-machine-consumer,rules-engine,rules-engine-consumer}/spec.md`.
