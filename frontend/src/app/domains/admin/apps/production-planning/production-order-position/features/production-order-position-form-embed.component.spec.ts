@@ -156,7 +156,7 @@ describe('ProductionOrderPositionFormEmbedComponent (resource-assignment selecto
     // Mirrors the real dialog opening: `initial` (with a persisted operator selection) arrives
     // synchronously, but `operatorOptions` stays at its `input([])` default — either because the
     // catalog is global and loaded once by the owning list and hasn't resolved yet, or because
-    // `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` is missing/inactive and the backend always returns
+    // `productionPlanning.operatorAccount.roleId` is missing/inactive and the backend always returns
     // `[]` (tasks.md 6.5). Either way the selector is not rendered (`operatorOptions().length > 0`
     // template gate), so the user could not have touched `accountIds` in this submission, and the
     // guard must omit the key rather than resend it — "absent field = do not touch the pivot".

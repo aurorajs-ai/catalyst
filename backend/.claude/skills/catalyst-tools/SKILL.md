@@ -159,7 +159,8 @@ always stored as text; `type` drives parse/serialize. `SECRET` is transparently 
   `null` means.
 - **SECRETs are never cached** (security invariant). Don't design a hot-path that reads a secret on
   every request expecting cache speed.
-- **Key ≤ 64 chars**; use dot notation for namespacing (`app.feature.enabled`).
+- **Key naming norm: `<bc>.<area>.<name>`** — camelCase segments separated by dots, the same shape
+  as permissions (e.g. `oAuth.impersonation.privilegeDenylist`). Never `UPPER_SNAKE_CASE`. Key ≤ 64 chars.
 - **Bulk `update` (without id) is excluded** from the API; only `updateById`.
 
 ---

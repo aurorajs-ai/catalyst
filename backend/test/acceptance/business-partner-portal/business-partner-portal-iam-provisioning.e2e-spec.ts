@@ -465,7 +465,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       expect(result.tenantId).toBe(S1_TENANT_ID);
     });
 
-    it('an IamTenant exists whose parent is BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID', async () => {
+    it('an IamTenant exists whose parent is businessPartnerPortal.iamProvisioning.parentTenantId', async () => {
       const rows = await selectRows(
         db,
         sql`SELECT parent_id, name, code, is_active FROM iam_tenant WHERE id = ${S1_TENANT_ID}`,

@@ -44,10 +44,10 @@ El handler `get-processes` de `production-order-position` SHALL devolver los pro
 - **THEN** la respuesta contiene solo los procesos que no requieren proceso previo
 
 ### Requirement: Consulta de cuentas de operario vía key-value cross-BC
-El handler `get-operator-accounts` de `production-order-position` SHALL leer el key-value `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` a través del port de `tools/key-value` en `@bridges/`, y filtrar `IamAccount` por ese rol a través de un port de `iam` en `@bridges/` (HR-BRIDGES-001), devolviendo `[]` cuando el key-value no esté configurado.
+El handler `get-operator-accounts` de `production-order-position` SHALL leer el key-value `productionPlanning.operatorAccount.roleId` a través del port de `tools/key-value` en `@bridges/`, y filtrar `IamAccount` por ese rol a través de un port de `iam` en `@bridges/` (HR-BRIDGES-001), devolviendo `[]` cuando el key-value no esté configurado.
 
 #### Scenario: Key-value sin configurar devuelve lista vacía
-- **WHEN** se piden las cuentas de operario y el key-value `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` es null
+- **WHEN** se piden las cuentas de operario y el key-value `productionPlanning.operatorAccount.roleId` es null
 - **THEN** el handler devuelve una lista vacía sin error
 
 #### Scenario: La dependencia cross-BC pasa por bridges
