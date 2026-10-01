@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 13:03'
+updated_date: '2026-10-01 13:08'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,7 +43,6 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-227 [In Progress] - Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones
-  T-233 [In Progress] - Las claves de Key-Value siguen la norma camelCase con puntos
   T-234 [In Progress] - Instalar tools sin identity: los BC declaran su BC y sus permisos sin depender de IAM
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-141
