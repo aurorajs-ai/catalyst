@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPaymentMethodDto } from '@api/business-partner-portal/payment-method/index.js';
@@ -9,7 +10,6 @@ import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-p
 import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto } from '@api/business-partner-portal/purchase-invoice-tax-breakdown/index.js';
 import { BusinessPartnerPortalSupplierDocumentDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -190,11 +190,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   dueDate?: string;
 
   @ApiProperty({
-    enum: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum,
+    type: String,
     description:
-      'Current status of the purchase invoice. DRAFT: Being prepared, not yet received or fully entered. RECEIVED: Invoice received from supplier, pending approval. APPROVED: Approved for payment, awaiting processing. PAID: Fully paid to supplier. PARTIALLY_PAID: Partial payment made, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided or rejected. REFUNDED: Paid but refunded by supplier. Used for workflow control, approval routing, and payment scheduling.',
+      'Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited.',
+    example: 'c2442fef-6312-500c-a95d-e14fde523046',
   })
-  status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+  stateId: string;
+
+  @ApiProperty({
+    type: () => AutomationStateMachineStateDto,
+    description: 'AutomationStateMachineState [input here api field description]',
+  })
+  state?: WrapperType<AutomationStateMachineStateDto>;
 
   @ApiProperty({
     type: Number,
@@ -227,7 +234,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Number,
     description:
-      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. Important for cash flow tracking.',
+      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking.',
   })
   paidAmount: number;
 
@@ -325,7 +332,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'Soft delete timestamp. NULL indicates an active invoice. When set, the invoice is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted invoices cannot be modified but remain accessible for reporting and compliance. Used for data retention policies while maintaining referential integrity. Consider using CANCELLED status instead for voided invoices.',
+      'Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.',
   })
   deletedAt?: string;
 }

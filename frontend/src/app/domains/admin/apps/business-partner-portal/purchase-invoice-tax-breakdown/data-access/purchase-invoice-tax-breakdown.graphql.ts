@@ -49,7 +49,7 @@ export const businessPartnerPortalPurchaseInvoiceTaxBreakdownFields: TypedDocume
       registrationDate
       receivedDate
       dueDate
-      status
+      stateId
       subtotal
       taxAmount
       discountAmount

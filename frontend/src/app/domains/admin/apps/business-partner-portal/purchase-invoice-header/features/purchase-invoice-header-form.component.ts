@@ -361,64 +361,6 @@ import {
 
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('business-partner-portal.purchase-invoice-header.Status') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <hlm-select [formField]="signalForm.status">
-            <hlm-select-trigger
-              aria-required="true"
-              class="w-full"
-              buttonId="status"
-            >
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValueTemplate
-                let-value
-              >
-                {{ t('business-partner-portal.purchase-invoice-header.Status.' + value) }}
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="DRAFT">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.DRAFT') }}
-              </hlm-select-item>
-              <hlm-select-item value="RECEIVED">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.RECEIVED') }}
-              </hlm-select-item>
-              <hlm-select-item value="APPROVED">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.APPROVED') }}
-              </hlm-select-item>
-              <hlm-select-item value="PAID">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.PAID') }}
-              </hlm-select-item>
-              <hlm-select-item value="PARTIALLY_PAID">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.PARTIALLY_PAID') }}
-              </hlm-select-item>
-              <hlm-select-item value="OVERDUE">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.OVERDUE') }}
-              </hlm-select-item>
-              <hlm-select-item value="CANCELLED">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.CANCELLED') }}
-              </hlm-select-item>
-              <hlm-select-item value="REFUNDED">
-                {{ t('business-partner-portal.purchase-invoice-header.Status.REFUNDED') }}
-              </hlm-select-item>
-            </hlm-select-content>
-          </hlm-select>
-          @for (error of signalForm.status().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.Subtotal') }}
             <span
               aria-hidden="true"
@@ -702,7 +644,6 @@ export class PurchaseInvoiceHeaderFormComponent {
     registrationDate: string | null;
     receivedDate: string | null;
     dueDate: string | null;
-    status: string | null;
     subtotal: number | null;
     taxAmount: number | null;
     discountAmount: number | null;
@@ -738,7 +679,6 @@ export class PurchaseInvoiceHeaderFormComponent {
       registrationDate: init?.registrationDate ?? null,
       receivedDate: init?.receivedDate ?? null,
       dueDate: init?.dueDate ?? null,
-      status: init?.status ?? null,
       subtotal: init?.subtotal ?? 0,
       taxAmount: init?.taxAmount ?? 0,
       discountAmount: init?.discountAmount ?? 0,
@@ -770,7 +710,6 @@ export class PurchaseInvoiceHeaderFormComponent {
     maxLength(path.legalEntityLegalName, 255);
     maxLength(path.legalEntityTin, 64);
     required(path.invoiceDate);
-    required(path.status);
     required(path.subtotal);
     required(path.taxAmount);
     required(path.discountAmount);
