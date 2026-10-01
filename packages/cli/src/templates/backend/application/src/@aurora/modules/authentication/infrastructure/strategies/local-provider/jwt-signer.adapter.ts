@@ -4,12 +4,16 @@ import { JwtService } from '@nestjs/jwt';
 import { createPublicKey, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { TokenIssuanceDisabledError } from '../../../domain/errors/index.js';
+import { buildKeyId } from '../../../domain/key-id.js';
 import type { IHubSessionManager, IJwtSigner, SignedToken } from '../../../domain/ports/index.js';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
+import {
+  ACCESS_TOKEN_TYP,
+  HUB_SESSION_TOKEN_TYP,
+  readActorId,
+  TOKEN_ISSUER,
+} from '../../../domain/token-format.js';
 
-const DEFAULT_SESSION_TTL_SECONDS = 28800; // 8 hours
-
-const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PRIVATE_KEY_PATH = './.keys/oauth-private.key';
 const DEFAULT_ACCESS_TTL_SECONDS = 3600;
 const DEFAULT_REFRESH_TTL_SECONDS = 2592000;
@@ -56,8 +60,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   private readonly jwtService: JwtService | null;
   private readonly accessTtlSeconds: number;
   private readonly refreshTtlSeconds: number;
-  private readonly sessionTtlSeconds: number;
   private readonly impersonationTtlSeconds: number;
+  private readonly keyId: string;
 
   constructor(configService: ConfigService) {
     this.mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
@@ -70,8 +74,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
       this.jwtService = null;
       this.accessTtlSeconds = DEFAULT_ACCESS_TTL_SECONDS;
       this.refreshTtlSeconds = DEFAULT_REFRESH_TTL_SECONDS;
-      this.sessionTtlSeconds = DEFAULT_SESSION_TTL_SECONDS;
       this.impersonationTtlSeconds = DEFAULT_IMPERSONATION_TTL_SECONDS;
+      this.keyId = '';
       return;
     }
 
@@ -97,9 +101,6 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     this.refreshTtlSeconds = Number(
       configService.get<string | number>('JWT_REFRESH_TTL_SECONDS', DEFAULT_REFRESH_TTL_SECONDS),
     );
-    this.sessionTtlSeconds = Number(
-      configService.get<string | number>('OAUTH_SESSION_COOKIE_TTL', DEFAULT_SESSION_TTL_SECONDS),
-    );
     this.impersonationTtlSeconds = parseImpersonationTtlSeconds(
       configService.get<string | number>(
         'JWT_IMPERSONATION_TTL_SECONDS',
@@ -108,18 +109,21 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
       this.logger,
     );
 
+    this.keyId = buildKeyId(publicKey);
+
     this.jwtService = new JwtService({
       privateKey,
       publicKey,
       signOptions: {
         algorithm: 'RS256',
-        issuer: ISSUER,
+        issuer: TOKEN_ISSUER,
+        keyid: this.keyId,
       },
     });
   }
 
   async signAccess(
-    payload: { aci: string; act?: { aci: string } },
+    payload: { sub: string; jti: string; clientId: string; act?: { sub: string } },
     options?: { ttlSeconds?: number },
   ): Promise<SignedToken> {
     if (!this.jwtService) {
@@ -135,9 +139,18 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
 
     // `act` forwarded only when present — never emitted as `act: undefined` (would still show up
     // as an own enumerable key with `undefined` value on some JWT signers).
-    const claims = payload.act ? { aci: payload.aci, act: payload.act } : { aci: payload.aci };
+    const claims = {
+      sub: payload.sub,
+      client_id: payload.clientId,
+      ...(payload.act ? { act: payload.act } : {}),
+    };
 
-    const token = await this.jwtService.signAsync(claims, { expiresIn: ttlSeconds });
+    const token = await this.jwtService.signAsync(claims, {
+      expiresIn: ttlSeconds,
+      jwtid: payload.jti,
+      audience: payload.clientId,
+      header: { alg: 'RS256', typ: ACCESS_TOKEN_TYP, kid: this.keyId },
+    });
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
     return { token, expiresAt };
   }
@@ -156,34 +169,57 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     return Promise.resolve({ token, expiresAt });
   }
 
-  signHubSession(accountId: string): string {
+  signHubSession(sessionId: string, accountId: string, expiresAt: Date): string {
     if (!this.jwtService) {
       // Typed (C12) so a caller can tell the MODE LIMITATION from a genuine signing failure.
       throw new TokenIssuanceDisabledError(this.mode);
     }
     return this.jwtService.sign(
-      { sub: accountId, type: 'hub_session' },
-      { expiresIn: this.sessionTtlSeconds },
+      { sub: accountId, exp: Math.floor(expiresAt.getTime() / 1000) },
+      {
+        jwtid: sessionId,
+        header: { alg: 'RS256', typ: HUB_SESSION_TOKEN_TYP, kid: this.keyId },
+      },
     );
   }
 
-  verifyHubSession(token: string): string | null {
-    if (!this.jwtService) return null;
-    try {
-      const payload = this.jwtService.verify(token, { algorithms: ['RS256'], issuer: ISSUER });
-      if (!payload || payload.type !== 'hub_session' || !payload.sub) return null;
-      return payload.sub as string;
-    } catch {
+  verifyHubSession(token: string): { sessionId: string; accountId: string } | null {
+    const verified = this.verifyOfType(token, HUB_SESSION_TOKEN_TYP);
+    if (!verified || typeof verified.sub !== 'string' || typeof verified.jti !== 'string') {
       return null;
     }
+    return { sessionId: verified.jti, accountId: verified.sub };
   }
 
-  verifyAccessToken(token: string): string | null {
+  verifyAccessToken(
+    token: string,
+  ): { jti: string; accountId: string; clientId: string | null; actorId: string | null } | null {
+    const verified = this.verifyOfType(token, ACCESS_TOKEN_TYP);
+    if (!verified || typeof verified.sub !== 'string' || typeof verified.jti !== 'string') {
+      return null;
+    }
+    const clientId = typeof verified.client_id === 'string' ? verified.client_id : null;
+    return {
+      jti: verified.jti,
+      accountId: verified.sub,
+      clientId,
+      actorId: readActorId(verified),
+    };
+  }
+
+  /**
+   * Verifies signature, algorithm and issuer, then requires the JOSE header `typ` to be the one
+   * expected: both token kinds share this key, so `typ` is the only thing that stops one kind
+   * from being accepted as the other. Returns the payload, or null on any failure.
+   */
+  private verifyOfType(token: string, expectedTyp: string): Record<string, unknown> | null {
     if (!this.jwtService) return null;
     try {
-      const payload = this.jwtService.verify(token, { algorithms: ['RS256'], issuer: ISSUER });
-      if (!payload || !payload.aci) return null;
-      return payload.aci as string;
+      const { header, payload } = this.jwtService.verify<{
+        header: { typ?: string };
+        payload: Record<string, unknown>;
+      }>(token, { algorithms: ['RS256'], issuer: TOKEN_ISSUER, complete: true });
+      return header.typ === expectedTyp ? payload : null;
     } catch {
       return null;
     }

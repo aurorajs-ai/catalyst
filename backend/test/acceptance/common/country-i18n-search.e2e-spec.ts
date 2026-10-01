@@ -34,6 +34,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const COUNTRY_GET_PERMISSION = 'common.country.get';
 
@@ -145,11 +149,12 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
       VALUES (${OTHER_C_I18N_EN_ID}, ${OTHER_C_ID}, ${EN_LANG_ID}, ${`E2E OtherC ${SUFFIX}`}, ${`e2e-country-i18n-search-otherc-en-${SUFFIX}`}, NOW())
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+    readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       for (const id of [
         TARGET_I18N_ES_ID,
         TARGET_I18N_EN_ID,

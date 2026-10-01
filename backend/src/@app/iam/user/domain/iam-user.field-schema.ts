@@ -88,6 +88,18 @@ export const IamUserFieldSchema: FieldSchema[] = [
     nullable: true,
   },
   {
+    name: 'failedLoginAttempts',
+    type: 'int',
+    nullable: false,
+    readOnly: true,
+  },
+  {
+    name: 'lockedUntil',
+    type: 'dateTime',
+    nullable: true,
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

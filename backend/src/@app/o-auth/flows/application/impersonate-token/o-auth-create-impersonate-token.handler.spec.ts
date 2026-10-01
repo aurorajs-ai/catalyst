@@ -20,6 +20,7 @@ const buildInput = (overrides: Record<string, unknown> = {}) => ({
   targetAccountId: TARGET_ID,
   requesterAccountId: REQUESTER_ID,
   requesterImpersonatedBy: null as string | null,
+  requesterAudience: 'HUB' as string | null,
   ipAddress: '127.0.0.1' as string | null,
   userAgent: 'jest/test' as string | null,
   ...overrides,

@@ -38,7 +38,7 @@ function sameIdentity(a: IdentityTuple, b: IdentityTuple): boolean {
  *
  * `beginImpersonation`/`endImpersonation` add a SECOND slot (`originCredentials`) so an
  * operator's own session can be stashed behind an impersonated one and restored later.
- * `isImpersonating` deliberately derives from the ACTIVE access token's actor claim (`act.aci`),
+ * `isImpersonating` deliberately derives from the ACTIVE access token's actor claim (`act.sub`),
  * never from the presence of the stash — the stash is UX state that can go stale (another tab, a
  * hand-edited localStorage entry); the token is the only authority.
  */
@@ -88,6 +88,19 @@ export class TokenStore {
 
   getCredentials(): OAuthTokens | null {
     return this._credentials();
+  }
+
+  /**
+   * Re-reads the ACTIVE credentials from localStorage into the signal. The store hydrates only at
+   * construction, so a sibling tab's rotation is invisible to this tab until something calls this.
+   * Touches neither the origin slot nor the storage itself, so an impersonation stash is never
+   * disturbed. Returns what storage holds (`null` when the session was cleared elsewhere).
+   */
+  syncFromStorage(): OAuthTokens | null {
+    const stored = readCredentials();
+    this._credentials.set(stored);
+    this.syncIdentityGeneration(stored?.accessToken ?? '');
+    return stored;
   }
 
   clear(): void {

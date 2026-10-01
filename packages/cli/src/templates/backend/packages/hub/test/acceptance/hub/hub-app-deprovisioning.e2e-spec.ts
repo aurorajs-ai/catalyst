@@ -41,7 +41,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
@@ -191,12 +191,12 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       // 3. Seed raw access token + refresh token (raw SQL — avoids @Auth ESM surface)
       await db.execute(sql`
-        INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
-        VALUES (${DP_ACCESS_TOKEN_ID}, ${clientId}, null, ${`e2e-dp-at-${randomUUID()}`}, 'e2e-dp-test-token', false, NOW() + INTERVAL '1 day')
+        INSERT INTO o_auth_access_token (id, client_id, account_id, is_revoked, expires_at)
+        VALUES (${DP_ACCESS_TOKEN_ID}, ${clientId}, null, false, NOW() + INTERVAL '1 day')
       `);
       await db.execute(sql`
-        INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
-        VALUES (${DP_REFRESH_TOKEN_ID}, ${DP_ACCESS_TOKEN_ID}, ${`e2e-dp-rt-${randomUUID()}`}, false, NOW() + INTERVAL '7 days')
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, expires_at)
+        VALUES (${DP_REFRESH_TOKEN_ID}, ${DP_ACCESS_TOKEN_ID}, ${createHash('sha256').update(`e2e-dp-rt-${randomUUID()}`).digest('hex')}, ${randomUUID()}, false, NOW() + INTERVAL '7 days')
       `);
     });
 
@@ -372,12 +372,12 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       // Seed a raw access token + refresh token for the rollback client
       await db.execute(sql`
-        INSERT INTO o_auth_access_token (id, client_id, account_id, token, name, is_revoked, expires_at)
-        VALUES (${rbAccessTokenId}, ${rbClientId}, null, ${`e2e-rb-at-${randomUUID()}`}, 'e2e-rb-test-token', false, NOW() + INTERVAL '1 day')
+        INSERT INTO o_auth_access_token (id, client_id, account_id, is_revoked, expires_at)
+        VALUES (${rbAccessTokenId}, ${rbClientId}, null, false, NOW() + INTERVAL '1 day')
       `);
       await db.execute(sql`
-        INSERT INTO o_auth_refresh_token (id, access_token_id, token, is_revoked, expires_at)
-        VALUES (${rbRefreshTokenId}, ${rbAccessTokenId}, ${`e2e-rb-rt-${randomUUID()}`}, false, NOW() + INTERVAL '7 days')
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, expires_at)
+        VALUES (${rbRefreshTokenId}, ${rbAccessTokenId}, ${createHash('sha256').update(`e2e-rb-rt-${randomUUID()}`).digest('hex')}, ${randomUUID()}, false, NOW() + INTERVAL '7 days')
       `);
     });
 

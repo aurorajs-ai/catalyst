@@ -3,7 +3,7 @@ import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
-import { oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
+import { oAuthHashRefreshToken, oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -65,21 +65,26 @@ export class OAuthCreateTokenPasswordService {
     });
     if (!account) throw new InvalidGrantError();
 
-    // 4. Sign the access JWT + opaque refresh token.
-    const access = await this.jwtSigner.signAccess({ aci: account.id });
+    // 4. Sign the access JWT + opaque refresh token. The access row id is generated first because
+    // it is the JWT `jti`: the guard resolves the row from it on every request.
+    const accessTokenId = randomUUID();
+    const refreshTokenId = randomUUID();
+
+    const access = await this.jwtSigner.signAccess({
+      sub: account.id,
+      jti: accessTokenId,
+      clientId: payload.clientId,
+    });
     const refresh = await this.jwtSigner.signRefresh();
 
     // 5. Persist all three rows. Best-effort sequential — no transaction. If a later
     // step fails, the retention job (Group 11) will purge the orphans by TTL.
-    const accessTokenId = randomUUID();
-    const refreshTokenId = randomUUID();
-
+    // Neither token value is stored: the access JWT is verified by signature and its row, the
+    // refresh token only by its digest. A password grant starts a new rotation family.
     await this.createAccessToken.main({
       id: accessTokenId,
       clientId: client.id,
       accountId: account.id,
-      token: access.token,
-      name: null,
       isRevoked: false,
       expiresAt: access.expiresAt,
     });
@@ -87,7 +92,8 @@ export class OAuthCreateTokenPasswordService {
     await this.createRefreshToken.main({
       id: refreshTokenId,
       accessTokenId,
-      token: refresh.token,
+      tokenHash: oAuthHashRefreshToken(refresh.token),
+      familyId: randomUUID(),
       isRevoked: false,
       expiresAt: refresh.expiresAt,
     });

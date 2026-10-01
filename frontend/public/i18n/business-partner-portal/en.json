@@ -160,15 +160,8 @@
     "ReceivedDate": "Received Date",
     "RegistrationDate": "Registration Date",
     "RowId": "Row ID",
-    "Status": "Status",
-    "Status.APPROVED": "Approved",
-    "Status.CANCELLED": "Cancelled",
-    "Status.DRAFT": "Draft",
-    "Status.OVERDUE": "Overdue",
-    "Status.PAID": "Paid",
-    "Status.PARTIALLY_PAID": "Partially Paid",
-    "Status.RECEIVED": "Received",
-    "Status.REFUNDED": "Refunded",
+    "StateCategory": "State category",
+    "StateMachineState": "State",
     "Subtotal": "Subtotal",
     "SupplierAddressLine1": "Supplier Address Line 1",
     "SupplierAddressLine2": "Supplier Address Line 2",
@@ -350,7 +343,8 @@
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned.",
-    "purchaseInvoicePaymentMethodMustBeOutgoing": "A purchase invoice can only use an outgoing payment method (one used to pay suppliers)."
+    "purchaseInvoicePaymentMethodMustBeOutgoing": "A purchase invoice can only use an outgoing payment method (one used to pay suppliers).",
+    "purchaseInvoiceNotEditable": "This purchase invoice has already been sent or archived and can no longer be edited."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Amount",

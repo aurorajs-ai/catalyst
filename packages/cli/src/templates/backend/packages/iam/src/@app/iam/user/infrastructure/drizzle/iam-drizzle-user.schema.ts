@@ -6,6 +6,7 @@ import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-dri
 import {
   bigint,
   boolean,
+  integer,
   jsonb,
   pgTable,
   timestamp,
@@ -34,6 +35,8 @@ export const iamUserTable = pgTable(
     twoFactorAuthenticationSecret: varchar('two_factor_authentication_secret', { length: 32 }),
     rememberToken: varchar('remember_token', { length: 255 }),
     meta: jsonb('meta'),
+    failedLoginAttempts: integer('failed_login_attempts').notNull().default(0),
+    lockedUntil: timestamp('locked_until', { mode: 'string', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

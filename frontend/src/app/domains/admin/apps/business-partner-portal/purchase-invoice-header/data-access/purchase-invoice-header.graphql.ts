@@ -17,6 +17,8 @@ import {
   type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery,
   type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables,
   type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment,
+  type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation,
   type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -90,7 +92,25 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     registrationDate
     receivedDate
     dueDate
-    status
+    stateId
+    state {
+      id
+      rowId
+      code
+      name
+      color
+      isInitial
+      isMinimum
+      sort
+      # #region customizations
+      # The list filters by the category of the state; the code is what the backend reasons on.
+      category {
+        id
+        code
+        label
+      }
+      # #endregion customizations
+    }
     subtotal
     taxAmount
     discountAmount
@@ -266,6 +286,24 @@ export const deleteByIdMutation: TypedDocumentNode<
     $constraint: QueryStatementInput
   ) {
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+// Mutation additionalApis
+// MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the update input and returns a
+// boolean, while the operation takes BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput and
+// returns the invoice.
+export const transitionPurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalTransitionPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: $payload) {
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }

@@ -38,6 +38,11 @@ import {
   OAuthScopeHandlers,
   OAuthScopeServices,
 } from './scope/index.js';
+import {
+  OAuthDrizzleSessionRepository,
+  OAuthSessionHandlers,
+  OAuthSessionServices,
+} from './session/index.js';
 
 /**
  * @aurora-catalyst-generated
@@ -52,6 +57,7 @@ export const OAuthHandlers = [
   ...OAuthAuthorizationCodeHandlers,
   ...OAuthScopeHandlers,
   ...OAuthCredentialHandlers,
+  ...OAuthSessionHandlers,
 ];
 export const OAuthServices = [
   ...OAuthClientServices,
@@ -62,6 +68,7 @@ export const OAuthServices = [
   ...OAuthAuthorizationCodeServices,
   ...OAuthScopeServices,
   ...OAuthCredentialServices,
+  ...OAuthSessionServices,
 ];
 export const OAuthRepositories = [
   OAuthDrizzleAccessTokenRepository,
@@ -72,4 +79,5 @@ export const OAuthRepositories = [
   OAuthDrizzleCredentialRepository,
   OAuthDrizzleRefreshTokenRepository,
   OAuthDrizzleScopeRepository,
+  OAuthDrizzleSessionRepository,
 ];

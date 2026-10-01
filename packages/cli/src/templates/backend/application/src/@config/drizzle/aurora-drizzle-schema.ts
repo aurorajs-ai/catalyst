@@ -177,6 +177,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.fiscalPositionId,
       to: r.fiscalPosition.id,
     }),
+    state: r.one.automationStateMachineState({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.stateId,
+      to: r.automationStateMachineState.id,
+    }),
   },
   businessPartnerPortalPurchaseInvoicePositionTax: {
     tax: r.one.fiscalTax({

@@ -5,6 +5,7 @@ import {
   IamUpdateAccountsService,
 } from '@app/iam/account/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
+import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
@@ -40,12 +41,14 @@ describe('IamUpdateAccountsHandler', () => {
   let getService: { main: Mock };
   let countService: { main: Mock };
   let eventEmitter: { emit: Mock };
+  let sessionRevoker: { revokeAllForAccounts: Mock };
 
   beforeEach(async () => {
     updateService = { main: vi.fn().mockResolvedValue(undefined) };
     getService = { main: vi.fn().mockResolvedValue([]) };
     countService = { main: vi.fn().mockResolvedValue(0) };
     eventEmitter = { emit: vi.fn() };
+    sessionRevoker = { revokeAllForAccounts: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -54,6 +57,7 @@ describe('IamUpdateAccountsHandler', () => {
         { provide: IamUpdateAccountsService, useValue: updateService },
         { provide: IamGetAccountsService, useValue: getService },
         { provide: IamCountAccountService, useValue: countService },
+        { provide: IAM_ACCOUNT_SESSION_REVOKER, useValue: sessionRevoker },
       ],
     }).compile();
 
@@ -449,6 +453,85 @@ describe('IamUpdateAccountsHandler', () => {
         undefined,
         expect.objectContaining({ meta: { managedBy: 'business-partner-portal' } }),
       );
+    });
+  });
+
+  describe('account-wide session revocation (D5)', () => {
+    const callerWhere: QueryStatement['where'] = { id: { in: ['x', 'y'] } };
+
+    it('revokes the sessions of every matched account when the payload sets isActive: false', async () => {
+      // 1st read resolves the matched ids BEFORE the write; the 2nd is the final response read.
+      getService.main
+        .mockResolvedValueOnce([buildAccount({ id: 'x' }), buildAccount({ id: 'y' })])
+        .mockResolvedValueOnce([]);
+
+      await handler.main(buildPayload({ isActive: false }), { where: callerWhere });
+
+      expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledTimes(1);
+      expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith(['x', 'y']);
+      // Resolved before the write, revoked after it.
+      expect(getService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        updateService.main.mock.invocationCallOrder[0],
+      );
+      expect(updateService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        sessionRevoker.revokeAllForAccounts.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('resolves the matched ids with the same where, ignoring pagination the UPDATE never applies', async () => {
+      getService.main.mockResolvedValueOnce([buildAccount({ id: 'x' })]).mockResolvedValueOnce([]);
+
+      await handler.main(
+        buildPayload({ isActive: false }),
+        { where: callerWhere, limit: 1, offset: 5 },
+        { where: { tenantId: { eq: 't' } }, limit: 0, offset: 9 },
+      );
+
+      expect(getService.main.mock.calls[0]).toEqual([
+        { where: callerWhere },
+        { where: { tenantId: { eq: 't' } } },
+        undefined,
+      ]);
+    });
+
+    it.each([
+      ['the payload does not touch isActive', buildPayload({ tags: ['a'] })],
+      ['the payload sets isActive: true', buildPayload({ isActive: true })],
+    ])('revokes nothing and reads no ids when %s', async (_label, payload) => {
+      await handler.main(payload, { where: callerWhere });
+
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+      // Only the final response read happened: no id-resolution read.
+      expect(getService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('revokes nothing when no account matches', async () => {
+      getService.main.mockResolvedValue([]);
+
+      await handler.main(buildPayload({ isActive: false }), { where: callerWhere });
+
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    });
+
+    it('does not revoke when a guard refuses the update', async () => {
+      getService.main.mockResolvedValue([buildAccount({ id: 'x' })]);
+      countService.main.mockResolvedValueOnce(1); // managed-record guard fires
+
+      await expect(
+        handler.main(buildPayload({ isActive: false }), { where: callerWhere }),
+      ).rejects.toThrow();
+
+      expect(updateService.main).not.toHaveBeenCalled();
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    });
+
+    it('fails the request when the revocation fails (visible, never silent)', async () => {
+      getService.main.mockResolvedValue([buildAccount({ id: 'x' })]);
+      sessionRevoker.revokeAllForAccounts.mockRejectedValue(new Error('revocation down'));
+
+      await expect(
+        handler.main(buildPayload({ isActive: false }), { where: callerWhere }),
+      ).rejects.toThrow('revocation down');
     });
   });
 });

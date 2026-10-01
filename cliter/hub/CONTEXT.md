@@ -63,7 +63,10 @@ relación con el HUB:
 
 La aplicación central mantiene una sesión SSO (la `hub_session`, gestionada por el BC `o-auth`): una
 vez que el usuario inicia sesión en la central, saltar a una app satélite emite el authorization code
-sin pedir credenciales de nuevo (fast-path).
+sin pedir credenciales de nuevo (fast-path). La cookie es un JWT cuyo `jti` es el id de una fila
+revocable `o_auth_session`; `/authorize` carga esa fila en cada petición, así que el logout, la
+desactivación de la cuenta o un cambio de contraseña terminan la sesión aunque se conserve una copia
+de la cookie.
 
 ## SSO Architecture (HUB <-> apps satélite)
 
@@ -249,7 +252,15 @@ client_secret) vive en la `OAuthApplication`.
 - **Apps inactivas**: con `isActive = false` la app se oculta del launchpad y el Authorization Server
   rechaza los requests con su `client_id`
 - **Validación de token**: las apps satélite DEBEN validar el JWT vía JWKS (RS256), nunca con secreto
-  compartido (HS256)
+  compartido (HS256), y comprobar el emisor (`iss` = `Aurora Catalyst`, una constante compartida por
+  el signer del hub y los consumidores), la cabecera `typ: at+jwt` y que `aud` sea su propio
+  `OAuthApplication.code` (`OAUTH_APPLICATION_CODE`, obligatorio en modo `aurora-hub`): un token
+  emitido para otra satélite se rechaza
+- **Revocación en satélites**: una satélite no puede leer las filas `o_auth_access_token` del hub, así
+  que no puede comprobar la revocación en cada petición como hace el hub. Cachea la cuenta 5 minutos
+  con clave el `jti` del token; al expirar la entrada consulta al hub (`iamMeAccount`), cuyo guard sí
+  comprueba la fila. Un token revocado en el hub deja de funcionar en una satélite en un máximo de
+  5 minutos
 - **Whitelist de redirect_uri**: el Authorization Server solo redirige el authorization code al
   `redirect_uri` exacto registrado para el cliente
 - **Authorization code**: vida corta y un solo uso, vinculado al `client_id` (ver reglas

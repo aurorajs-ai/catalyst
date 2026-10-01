@@ -24,7 +24,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. |
 | `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
@@ -119,18 +119,46 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 
 ### Invoice Workflow
 
-#### Purchase Invoice States
+#### Purchase Invoice Lifecycle
 
-| Estado           | Descripcion                    | Transiciones Permitidas         |
-| ---------------- | ------------------------------ | ------------------------------- |
-| `DRAFT`          | En preparacion                 | RECEIVED, CANCELLED             |
-| `RECEIVED`       | Recibida, pendiente aprobacion | APPROVED, CANCELLED             |
-| `APPROVED`       | Aprobada para pago             | PAID, PARTIALLY_PAID            |
-| `PAID`           | Pagada completamente           | REFUNDED                        |
-| `PARTIALLY_PAID` | Pago parcial realizado         | PAID, OVERDUE                   |
-| `OVERDUE`        | Vencida sin pago total         | PAID, PARTIALLY_PAID, CANCELLED |
-| `CANCELLED`      | Anulada/rechazada              | - (terminal)                    |
-| `REFUNDED`       | Reembolsada por proveedor      | - (terminal)                    |
+El ciclo de vida de la cabecera (`purchase-invoice-header`) lo gobierna la maquina de estados
+configurable del BC `automation` (PRD ACME F9 y seccion 3). `stateId` es `readOnly`: ninguna creacion
+ni edicion generica lo escribe. Una factura nueva entra por el puerto `enter` en el estado inicial
+(`Recibida`) y cada cambio posterior pasa por la operacion `transition`, que valida la arista contra
+el estado almacenado y deja una fila de historial en la misma transaccion.
+
+Las **categorias** son el vocabulario fijo sobre el que razona el codigo; los **estados** y sus
+transiciones son datos que el cliente edita sin despliegue. Categorias: `ENTRY`, `REVIEW`,
+`WAITING`, `READY_TO_SEND`, `SENT`, `ERROR`, `ARCHIVED`.
+
+| Estado (codigo)                            | Categoria       | Notas                                                         |
+| ------------------------------------------ | --------------- | ------------------------------------------------------------- |
+| Recibida (`RECEIVED`)                      | `ENTRY`         | Inicial, minimo no eliminable                                 |
+| Extraida (`EXTRACTED`)                     | `ENTRY`         |                                                               |
+| En revision (`IN_REVIEW`)                  | `REVIEW`        | Emite el aviso `INVOICE_IN_REVIEW`                            |
+| Bloqueada - sin proveedor (`BLOCKED_WITHOUT_SUPPLIER`) | `REVIEW` | Tiene su propio aviso (`BLOCKED_WITHOUT_SUPPLIER`)    |
+| Duplicada (`DUPLICATE`)                    | `REVIEW`        | Tiene su propio aviso (`DUPLICATE_INVOICE`)                   |
+| Retenida (`HELD`)                          | `WAITING`       | Sale por vencimiento (automatica) o liberacion manual         |
+| Lista para envio (`READY_TO_SEND`)         | `READY_TO_SEND` | Minimo no eliminable                                          |
+| Pendiente de aprobacion (`PENDING_APPROVAL`) | `WAITING`     | Reservado: ninguna transicion entra ni sale                   |
+| Enviada a SAP (`SENT_TO_SAP`)              | `SENT`          | Minimo no eliminable                                          |
+| Error de envio (`SEND_ERROR`)              | `ERROR`         | Minimo no eliminable; reintento manual o automatico           |
+| Archivada (`ARCHIVED`)                     | `ARCHIVED`      | Minimo no eliminable; estado final                            |
+
+- El registro de arranque (`BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration`)
+  asegura la maquina, las categorias y el conjunto minimo en cada arranque y siembra una sola vez
+  el resto de estados y transiciones; despues pertenecen al cliente.
+- Ninguna transicion se siembra con roles: una transicion manual no la puede ejecutar nadie hasta
+  que un administrador le asigne roles. Las automaticas ignoran los roles.
+- `Pendiente de aprobacion` existe pero nada lo activa: es el punto de gate previo al envio a SAP
+  que usara el evolutivo de aprobacion.
+- Una factura cuyo estado actual pertenece a la categoria `SENT` o `ARCHIVED` rechaza la edicion
+  (`update` por id) con el error `business-partner-portal.error.purchaseInvoiceNotEditable`.
+- Al entrar en un estado de categoria `REVIEW` se emite el aviso `INVOICE_IN_REVIEW` a los contactos
+  de la sociedad, salvo que el estado tenga aviso propio (`BLOCKED_WITHOUT_SUPPLIER`, `DUPLICATE`) o
+  la factura no tenga sociedad (`legalEntityId` nulo). El aviso se envia despues de confirmar la
+  transaccion del cambio de estado.
+- El listado muestra el nombre y el color del estado y filtra por estado y por categoria.
 
 ### Invoice Calculations
 
@@ -139,8 +167,6 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - `discountAmount` = SUM(lines.discountAmount) + invoice-level discounts
 - `totalAmount` = subtotal + taxAmount - discountAmount
 - `outstandingBalance` = totalAmount - paidAmount
-- Estado `PAID` cuando `paidAmount >= totalAmount`
-- Estado `PARTIALLY_PAID` cuando `0 < paidAmount < totalAmount`
 
 ### Line Item Calculations
 
@@ -259,19 +285,6 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ```
 
 Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema origen.
-
-### Mapeo de Estados ERP
-
-| ERP Tipico           | Purchase Invoice Portal |
-| -------------------- | ----------------------- |
-| Draft/Parked         | DRAFT                   |
-| Posted/Released      | RECEIVED                |
-| Approved             | APPROVED                |
-| Cleared/Paid         | PAID                    |
-| Partial Payment      | PARTIALLY_PAID          |
-| Overdue (calculated) | OVERDUE                 |
-| Cancelled/Reversed   | CANCELLED               |
-| Credit Memo Applied  | REFUNDED                |
 
 ### Standalone vs Integrated Mode
 

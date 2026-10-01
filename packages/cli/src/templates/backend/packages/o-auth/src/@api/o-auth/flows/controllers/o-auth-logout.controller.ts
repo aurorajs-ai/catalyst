@@ -1,17 +1,22 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
-import { BadRequestException, Controller, Get, Query, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import {
+  oAuthParseHubSessionCookie,
+  oAuthResolveApplicationClientWithoutSecret,
+} from '@app/o-auth/shared/index.js';
+import { BadRequestException, Controller, Get, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 
 /**
  * REST endpoint `GET /api/o-auth/logout` — RP-initiated hub logout (Design Decision D1–D4).
  *
  * Pure transport layer:
- *   - Calls `OAuthHubSessionService.clearSessionCookie(res)` unconditionally before any
- *     further validation (idempotent: absent/invalid session still clears + redirects, no error).
- *     The cookie is NOT read or parsed — it is cleared regardless of its presence or validity.
+ *   - Revokes the `o_auth_session` row named by the `hub_session` cookie and calls
+ *     `OAuthHubSessionService.clearSessionCookie(res)` unconditionally before any further
+ *     validation (idempotent: an absent/invalid cookie or a missing/revoked row still clears +
+ *     redirects, no error). Revoking the row, not just clearing the cookie, ends the session even
+ *     if a copy of the cookie survives elsewhere.
  *   - Resolves the client by `client_id` (= `OAuthApplication.code`) using the shared
  *     `oAuthResolveApplicationClientWithoutSecret` helper — the single source of truth for
  *     AUTHORIZATION_CODE client resolution (Design decision D4). The helper rejects unknown
@@ -43,6 +48,7 @@ export class OAuthLogoutController {
     @Query('client_id') clientId: string,
     @Query('post_logout_redirect_uri') postLogoutRedirectUri: string,
     @Query('state') state: string | undefined,
+    @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
     // 1. Validate client_id is present before touching the session or making DB calls.
@@ -50,10 +56,14 @@ export class OAuthLogoutController {
       throw new BadRequestException('client_id is required.');
     }
 
-    // 2. Clear the hub_session cookie unconditionally (idempotent — D1, spec requirement).
-    // The cookie clear happens BEFORE allowlist validation so that even a bad-destination
+    // 2. Revoke the session row and clear the hub_session cookie unconditionally (idempotent — D1,
+    // spec requirement). Both happen BEFORE allowlist validation so that even a bad-destination
     // request still terminates the session. The rejection is of the redirect target,
     // not of the logout itself.
+    const rawCookie = oAuthParseHubSessionCookie(req.headers['cookie']);
+    if (rawCookie) {
+      await this.sessionService.revokeSessionByCookie(rawCookie);
+    }
     this.sessionService.clearSessionCookie(res);
 
     // 3. Resolve the AUTHORIZATION_CODE client using the shared helper (D4 single source of truth).

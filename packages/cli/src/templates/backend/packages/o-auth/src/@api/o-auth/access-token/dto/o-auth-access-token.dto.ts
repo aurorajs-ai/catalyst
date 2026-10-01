@@ -11,7 +11,7 @@ export class OAuthAccessTokenDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the access token. UUID v4 format, generated automatically on creation.',
+      'Unique identifier for the access token. UUID v4 format, generated before signing and carried by the JWT as its `jti` claim, so the row can be loaded by primary key on every request.',
   })
   id: string;
 
@@ -44,23 +44,9 @@ export class OAuthAccessTokenDto {
   accountId?: string;
 
   @ApiProperty({
-    type: String,
-    description:
-      'The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.',
-  })
-  token: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Optional descriptive name for the access token. Useful for personal access tokens or long-lived tokens to identify their purpose (e.g., "Mobile App", "CI/CD Pipeline").',
-  })
-  name?: string;
-
-  @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether the access token has been revoked. Revoked tokens are rejected for API authentication. Set to true on logout, security events, or manual revocation.',
+      'Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change.',
   })
   isRevoked: boolean;
 
@@ -90,11 +76,4 @@ export class OAuthAccessTokenDto {
       'Timestamp when the access token was last updated. Automatically updated on modification.',
   })
   updatedAt?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.',
-  })
-  deletedAt?: string;
 }

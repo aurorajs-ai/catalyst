@@ -10,7 +10,7 @@
  * ALREADY unit-tested against the composite handler directly (phase 4) — this suite does not
  * re-test them. It proves exactly what design D10 assigns to e2e: no token → 401; authenticated
  * without the permission → 403; with the permission → 200 with an access-token-only response
- * whose JWT carries five claims including `act`; and exactly one `o_auth_credential` audit row.
+ * whose JWT carries the standard claims including `act.sub`; and exactly one `o_auth_credential` audit row.
  * Both REST (`POST /api/o-auth/impersonate`) and GraphQL (`oAuthCreateImpersonateToken`)
  * transports are exercised to prove they produce identical outcomes.
  *
@@ -27,7 +27,10 @@
  *  - Self-sufficient: random ids per run; full cleanup in afterAll.
  */
 
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import {
+  BOOTSTRAP_OAUTH_APP_CODE,
+  BOOTSTRAP_OAUTH_CLIENT_ID,
+} from '@api/o-auth/o-auth-bootstrap.seeder.js';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -44,6 +47,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const IMPERSONALIZE_PERMISSION = 'oAuth.credential.impersonalize';
 const CREDENTIAL_GET_PERMISSION = 'oAuth.credential.get';
@@ -112,12 +119,16 @@ describe('impersonate-token — guarded transports (e2e)', () => {
     await insertAccount(TARGET_ID_REST, []);
     await insertAccount(TARGET_ID_GRAPHQL, []);
 
-    requesterToken = (await jwtSigner.signAccess({ aci: REQUESTER_ID })).token;
-    noPermissionToken = (await jwtSigner.signAccess({ aci: NO_PERMISSION_ID })).token;
+    requesterToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: REQUESTER_ID }))
+      .token;
+    noPermissionToken = (
+      await createAccessTokenFixture(db, jwtSigner, { accountId: NO_PERMISSION_ID })
+    ).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       await db.execute(
         sql`DELETE FROM o_auth_credential WHERE impersonator_account_id = ${REQUESTER_ID}`,
       );
@@ -165,7 +176,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       expect(res.body.statusCode).toBe(403);
     });
 
-    it('issues an access-token-only credential with five JWT claims including act, and writes one audit row', async () => {
+    it('issues an access-token-only credential with the standard claims including act.sub, and writes one audit row', async () => {
       const res = await request(app.getHttpServer())
         .post('/o-auth/impersonate')
         .set('Authorization', `Bearer ${requesterToken}`)
@@ -176,17 +187,30 @@ describe('impersonate-token — guarded transports (e2e)', () => {
         // this flow's own delta spec scenario, which requires 200.
         .expect(200);
 
+      // RFC 6749 §5.1 body on REST; the GraphQL mutation keeps camelCase.
       expect(res.body).toEqual({
-        accessToken: expect.any(String),
-        tokenType: 'Bearer',
-        expiresIn: expect.any(Number),
+        access_token: expect.any(String),
+        token_type: 'Bearer',
+        expires_in: expect.any(Number),
       });
-      expect(res.body).not.toHaveProperty('refreshToken');
+      expect(res.body).not.toHaveProperty('refresh_token');
 
-      const payload = decodeJwtPayload(res.body.accessToken);
-      expect(Object.keys(payload).sort()).toEqual(['aci', 'act', 'exp', 'iat', 'iss']);
-      expect(payload.aci).toBe(TARGET_ID_REST);
-      expect(payload.act).toEqual({ aci: REQUESTER_ID });
+      const payload = decodeJwtPayload(res.body.access_token);
+      expect(Object.keys(payload).sort()).toEqual([
+        'act',
+        'aud',
+        'client_id',
+        'exp',
+        'iat',
+        'iss',
+        'jti',
+        'sub',
+      ]);
+      expect(payload.sub).toBe(TARGET_ID_REST);
+      expect(payload.act).toEqual({ sub: REQUESTER_ID });
+      // No client authentication on impersonation: `aud` is inherited from the operator's token.
+      expect(payload.aud).toBe(BOOTSTRAP_OAUTH_APP_CODE);
+      expect(payload.client_id).toBe(BOOTSTRAP_OAUTH_APP_CODE);
 
       const { rows } = await db.execute<Row>(sql`
         SELECT grant_type, account_id, impersonator_account_id, refresh_token_id
@@ -277,7 +301,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(400);
     });
 
-    it('issues an access-token-only credential with five JWT claims including act, and writes one audit row — identical outcome to REST', async () => {
+    it('issues an access-token-only credential with the standard claims including act.sub, and writes one audit row — identical outcome to REST', async () => {
       const res = await request(app.getHttpServer())
         .post('/graphql')
         .set('Authorization', `Bearer ${requesterToken}`)
@@ -294,9 +318,19 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       });
 
       const payload = decodeJwtPayload(result.accessToken);
-      expect(Object.keys(payload).sort()).toEqual(['aci', 'act', 'exp', 'iat', 'iss']);
-      expect(payload.aci).toBe(TARGET_ID_GRAPHQL);
-      expect(payload.act).toEqual({ aci: REQUESTER_ID });
+      expect(Object.keys(payload).sort()).toEqual([
+        'act',
+        'aud',
+        'client_id',
+        'exp',
+        'iat',
+        'iss',
+        'jti',
+        'sub',
+      ]);
+      expect(payload.sub).toBe(TARGET_ID_GRAPHQL);
+      expect(payload.act).toEqual({ sub: REQUESTER_ID });
+      expect(payload.aud).toBe(BOOTSTRAP_OAUTH_APP_CODE);
 
       const { rows } = await db.execute<Row>(sql`
         SELECT grant_type, account_id, impersonator_account_id, refresh_token_id
