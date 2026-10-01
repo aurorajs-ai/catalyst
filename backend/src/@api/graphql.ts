@@ -2300,21 +2300,6 @@ export interface OAuthCreateCredentialInput {
     userAgent?: Nullable<GraphQLString>;
 }
 
-export interface OAuthCreateTokenInput {
-    grantType: OAuthCredentialGrantTypeEnum;
-    username?: Nullable<string>;
-    password?: Nullable<string>;
-    refreshToken?: Nullable<string>;
-    code?: Nullable<string>;
-    redirectUri?: Nullable<string>;
-    codeVerifier?: Nullable<string>;
-}
-
-export interface OAuthRevokeTokenInput {
-    token: string;
-    tokenTypeHint?: Nullable<string>;
-}
-
 export interface OAuthCreateImpersonateTokenInput {
     targetAccountId: string;
 }
@@ -3813,8 +3798,6 @@ export interface IMutation {
     oAuthCreateClient(payload: OAuthCreateClientInput): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthUpdateClientById(payload: OAuthUpdateClientByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
-    oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
-    oAuthRevokeToken(payload: OAuthRevokeTokenInput): boolean | Promise<boolean>;
     oAuthCreateImpersonateToken(payload: OAuthCreateImpersonateTokenInput): OAuthImpersonateTokens | Promise<OAuthImpersonateTokens>;
     oAuthDeleteRefreshTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
@@ -4990,13 +4973,6 @@ export interface OAuthCredential {
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
     deletedAt?: Nullable<GraphQLTimestamp>;
-}
-
-export interface OAuthTokens {
-    accessToken: string;
-    refreshToken: string;
-    tokenType: string;
-    expiresIn: number;
 }
 
 export interface OAuthImpersonateTokens {

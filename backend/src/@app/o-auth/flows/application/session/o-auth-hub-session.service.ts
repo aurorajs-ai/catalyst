@@ -6,12 +6,10 @@ import {
   OAuthDrizzleSessionRepository,
   OAuthFindSessionByIdService,
 } from '@app/o-auth/session/index.js';
-import { InvalidTokenError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
@@ -45,7 +43,6 @@ export class OAuthHubSessionService {
     private readonly createSessionRow: OAuthCreateSessionService,
     private readonly findSessionRow: OAuthFindSessionByIdService,
     private readonly sessionRepo: OAuthDrizzleSessionRepository,
-    private readonly accessTokenLiveness: AccessTokenLivenessService,
   ) {
     const rawTtl = Number(
       this.configService.get<string>('OAUTH_SESSION_COOKIE_TTL', String(DEFAULT_TTL_SECONDS)),
@@ -98,31 +95,6 @@ export class OAuthHubSessionService {
       domain: this.domain,
       path: '/',
     });
-  }
-
-  verifyAccessToken(accessToken: string): {
-    jti: string;
-    accountId: string;
-    clientId: string | null;
-    actorId: string | null;
-  } | null {
-    return this.hubSessionManager.verifyAccessToken(accessToken);
-  }
-
-  /**
-   * Whether the access token is live for `accountId`: row present, not revoked, not expired and
-   * bound to that account, and the account active. The rule has ONE source —
-   * `AccessTokenLivenessService`, the same check every request and WebSocket handshake pass — so a
-   * token that is rejected there can never mint a session here.
-   */
-  async isAccessTokenLive(jti: string, accountId: string): Promise<boolean> {
-    try {
-      await this.accessTokenLiveness.assertLive(jti, accountId);
-      return true;
-    } catch (error) {
-      if (error instanceof InvalidTokenError) return false;
-      throw error;
-    }
   }
 
   /**
