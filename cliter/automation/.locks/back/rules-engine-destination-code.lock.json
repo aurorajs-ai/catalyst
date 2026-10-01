@@ -1,0 +1,461 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:c160439d14fc340125718e75321e69f218338433",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/create/automation-create-rules-engine-destination-code.handler.ts"
+    },
+    {
+      "integrity": "sha1:b51281f19a9ac685e325579fc1cd3d09863df042",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/create/automation-create-rules-engine-destination-code.service.ts"
+    },
+    {
+      "integrity": "sha1:caa57b7b8ef7fd3b4ca1fb2e19642b3c07e9b684",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/create/automation-create-rules-engine-destination-codes.handler.ts"
+    },
+    {
+      "integrity": "sha1:26bbcb5cb17af091466736c54cb82eefc8d11668",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/create/automation-create-rules-engine-destination-codes.service.ts"
+    },
+    {
+      "integrity": "sha1:e8f8509c01feb96bbf345a891c58c81dc1884ff9",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/delete/automation-delete-rules-engine-destination-code-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b4ba6b51315a0553dceaee2a200413d1d45e6b6d",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/delete/automation-delete-rules-engine-destination-code-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:54dd3695fc8456cfaf030e0c0808a5186f48910e",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/delete/automation-delete-rules-engine-destination-codes.handler.ts"
+    },
+    {
+      "integrity": "sha1:2b11e8ea940188786c90175e07947ca6dff081d6",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/delete/automation-delete-rules-engine-destination-codes.service.ts"
+    },
+    {
+      "integrity": "sha1:875529cf144da0a0363869958e419cd659242e10",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/find/automation-find-rules-engine-destination-code-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7bc0410811620ba74307db5fe7ae2e111a087039",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/find/automation-find-rules-engine-destination-code-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5ed4f634c16f2f982ce4c93e1a5919e2d3b8f6b9",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/find/automation-find-rules-engine-destination-code.handler.ts"
+    },
+    {
+      "integrity": "sha1:639f435fc43e8d2f3b08d331c5c5b82d06baff7b",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/find/automation-find-rules-engine-destination-code.service.ts"
+    },
+    {
+      "integrity": "sha1:e2af5babed05992e4a779ce825368a5ae8cfdacd",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/get/automation-get-rules-engine-destination-codes.handler.ts"
+    },
+    {
+      "integrity": "sha1:2f7b96e5640ecb50650c6e0ac528647fff234202",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/get/automation-get-rules-engine-destination-codes.service.ts"
+    },
+    {
+      "integrity": "sha1:406f63d0336eedf85a385515bd01886ab641b8ac",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/paginate/automation-paginate-rules-engine-destination-codes.handler.ts"
+    },
+    {
+      "integrity": "sha1:986ae08601f127d522ef27dbcd90bfa996d45f9c",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/paginate/automation-paginate-rules-engine-destination-codes.service.ts"
+    },
+    {
+      "integrity": "sha1:2f8c3296deeda26fe5eb50e52f7613a34819390a",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/update/automation-update-rules-engine-destination-code-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:338a0949356a46f8030fcd58dca8795be80c9a62",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/update/automation-update-rules-engine-destination-code-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d8c26bfb5cec6f85cc8bab79771debd24eaabca0",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/update/automation-update-rules-engine-destination-codes.handler.ts"
+    },
+    {
+      "integrity": "sha1:ab36611fa1c139152658316bd6cfbbff786c3c52",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/update/automation-update-rules-engine-destination-codes.service.ts"
+    },
+    {
+      "integrity": "sha1:56fda7ee78c7cbf836480b589185b21b8100dc13",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/upsert/automation-upsert-rules-engine-destination-code.handler.ts"
+    },
+    {
+      "integrity": "sha1:d8e4d27c4b8f3857c7488262bc920aece9ea8c03",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/application/upsert/automation-upsert-rules-engine-destination-code.service.ts"
+    },
+    {
+      "integrity": "sha1:93a8a5c95fb89fcd8199a1353e62120e005f6fe8",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/domain/automation-rules-engine-destination-code.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:c4c1086f38faac07c1291d3ba8e93e7547599b54",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:dfd4a1b40a434dabd38eb81a977fff90fd7c306c",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/index.ts"
+    },
+    {
+      "integrity": "sha1:3b477ccc994b9a9dd2c0bba5660fcc37ce88d68c",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/infrastructure/drizzle/automation-drizzle-rules-engine-destination-code.repository.ts"
+    },
+    {
+      "integrity": "sha1:b56863bfdd1cdcc15d29265e97c67a9321396bf6",
+      "path": "backend/src/@app/automation/rules-engine-destination-code/infrastructure/drizzle/automation-drizzle-rules-engine-destination-code.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:8644b60397e00bf898ba8ccfbce56f391dbf962c",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/create/automation-create-rules-engine-destination-code-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:ad8c6559bfded682fb8e9aa63c9701390f99e178",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/create/automation-create-rules-engine-destination-code-mailbox.service.ts"
+    },
+    {
+      "integrity": "sha1:72ea8225571bf371ca2a28f2f8217e8a48d69ed3",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/create/automation-create-rules-engine-destination-code-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:3af9d3eee53eedeaac6d5bc54ef7e6e66c994354",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/create/automation-create-rules-engine-destination-code-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:535d5a8df79e632b353cbcecaaf1c234e18bcf43",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/delete/automation-delete-rules-engine-destination-code-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4ab054f958ae8f7b6424c30c9a5ae866cd4b0448",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/delete/automation-delete-rules-engine-destination-code-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5de21d5508efc1f46252175b75c4a2758d1bf364",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/delete/automation-delete-rules-engine-destination-code-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:7637985d1c4bd1b0f76b5f7d49a645ebcd14f67d",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/delete/automation-delete-rules-engine-destination-code-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:f2ecc492946eabe9aaf287464fdb18460e170d54",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/find/automation-find-rules-engine-destination-code-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:0edba4b1ba8085a95d75c6be43e14065aa1ddfc0",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/find/automation-find-rules-engine-destination-code-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:1fb72cb304dc20263868fe873b6376e32d8f2085",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/find/automation-find-rules-engine-destination-code-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:7911d22ab76fdf9daca98adc778594176dc7a780",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/find/automation-find-rules-engine-destination-code-mailbox.service.ts"
+    },
+    {
+      "integrity": "sha1:3a8f5d20abbcfe54ba242c8118b5e44a23d354c0",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/get/automation-get-rules-engine-destination-code-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:27e8389980f96a18e2d3bb49c38e45749edde689",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/get/automation-get-rules-engine-destination-code-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:07ac106ec9277b2b056fd6341b53e3e954e8080a",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/paginate/automation-paginate-rules-engine-destination-code-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:8b6d63d8b7ff2e2665894244ed1510bbe89c761d",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/paginate/automation-paginate-rules-engine-destination-code-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:0f11e20f96b090b9e0f72be141f3154b8550c67d",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/update/automation-update-rules-engine-destination-code-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7f1571abe21ac962496d91cdf2874748025b7bbc",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/update/automation-update-rules-engine-destination-code-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8c7dd7d61712222de5ae8bdd1f0f35b10c81e5c3",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/update/automation-update-rules-engine-destination-code-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:f5bda17149a1497a94e41ad6645383f6f05d2017",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/application/update/automation-update-rules-engine-destination-code-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:72f83d307aaef379b51058f5e9dee5b4b7ceb764",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/domain/automation-rules-engine-destination-code-mailbox.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:bf0277a1d8fb4108d4ddd43896d9b39822f91b0b",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:3f54138cf0cd86761b3385d3cfabc0d86d7371c4",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/index.ts"
+    },
+    {
+      "integrity": "sha1:739ec1f3dd1964fa3559752a0a7d6b5e4f51bbcb",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/infrastructure/drizzle/automation-drizzle-rules-engine-destination-code-mailbox.repository.ts"
+    },
+    {
+      "integrity": "sha1:ad71fd89e8bd99bfe6e9f2c3224b9c5b43dac3fe",
+      "path": "backend/src/@app/automation/rules-engine-destination-code-mailbox/infrastructure/drizzle/automation-drizzle-rules-engine-destination-code-mailbox.schema.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:2b6b1c75823d39640733a4210de3996586922b29",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-create-rules-engine-destination-code.controller.ts"
+    },
+    {
+      "integrity": "sha1:1d77f7c2e35be1fb27bd97bfbac66e532ea4361f",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-create-rules-engine-destination-codes.controller.ts"
+    },
+    {
+      "integrity": "sha1:b8f3cd5d0340afa928c43d04f49976863ebda6fe",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-delete-rules-engine-destination-code-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:cf04dc29dc1db44260be53a27d3291eb70152d04",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-delete-rules-engine-destination-codes.controller.ts"
+    },
+    {
+      "integrity": "sha1:25cbb3483ceac47db07b8c94f5516ac744d474db",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-find-rules-engine-destination-code-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:51e2c4d52fb2c1ebe79189201edbbf30ffb08936",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-find-rules-engine-destination-code.controller.ts"
+    },
+    {
+      "integrity": "sha1:692ca62371a380c1ebd25b7abc8350b2db3b37a9",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-get-rules-engine-destination-codes.controller.ts"
+    },
+    {
+      "integrity": "sha1:519f8f3757dd0c540ad037491353606d28d90b0c",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-paginate-rules-engine-destination-codes.controller.ts"
+    },
+    {
+      "integrity": "sha1:a72b400a3a3dc8790030d8db4fd7a0d716c6dd90",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-update-rules-engine-destination-code-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:abffadf543073324adebf844531d8c73abce2c32",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-update-rules-engine-destination-codes.controller.ts"
+    },
+    {
+      "integrity": "sha1:02f4be270c97eeed49ae063efb042bbf27c7ad39",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/controllers/automation-upsert-rules-engine-destination-code.controller.ts"
+    },
+    {
+      "integrity": "sha1:6c419be0e468b4eb0f720d77af263717ce28542c",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/dto/automation-rules-engine-destination-code.dto.ts"
+    },
+    {
+      "integrity": "sha1:710c16a2e419e139ca726b874af133787619a567",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/dto/automation-create-rules-engine-destination-code.dto.ts"
+    },
+    {
+      "integrity": "sha1:e7fd91981360865f684aa728a19508fb4c96549c",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/dto/automation-update-rules-engine-destination-code-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:501d20c1c916af9b3864793b4ddc364f5f362097",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/dto/automation-update-rules-engine-destination-codes.dto.ts"
+    },
+    {
+      "integrity": "sha1:e0a3f264df1e6f289819147b04afa4fb0419dadc",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:b9cb4529fa37fc9f51c9ca4005bdc1695d83dea0",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/graphql/automation-rules-engine-destination-code.graphql"
+    },
+    {
+      "integrity": "sha1:ee51853de3b542e8c278c5a55a9322c4f618cb68",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/index.ts"
+    },
+    {
+      "integrity": "sha1:942d9871e92c43ec74370418dae441b89af4a41d",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-create-rules-engine-destination-code.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2d73d4c65b0ed8163b3813c6ba3a9b6549ef91ed",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-create-rules-engine-destination-codes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ba60de65f8c866034353549d4580c43c3a46b36a",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-delete-rules-engine-destination-code-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c09e2f726a1026f80c1543b5d9b8a519eff9a740",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-delete-rules-engine-destination-codes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2f49deff41fe25e928ba75a8b8b133d68f2bfc98",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-find-rules-engine-destination-code-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:974d3de350a63a5c9b76893ddd44c205b12a409c",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-find-rules-engine-destination-code.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e47aacc4509ea74e78983e7ba1ed5865b954f6f6",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-get-rules-engine-destination-codes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ed1f2b577f3077fb7751c8b1bf3f94d2589bb00b",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-paginate-rules-engine-destination-codes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3437e94c6ba8453e62b2260cc5af3364604491af",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-update-rules-engine-destination-code-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a5ac6b92f6974554dc49f86f81a1c74461c392e3",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-update-rules-engine-destination-codes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:264e224a219ab9af37e699544571868077ef41bd",
+      "path": "backend/src/@api/automation/rules-engine-destination-code/resolvers/automation-upsert-rules-engine-destination-code.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:b33b016fa6a25db307e33ac5ee8fb9f2efb05ca2",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-create-rules-engine-destination-code-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:227cd29469aa654dee21dd84a44c4ddeb90db07d",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-create-rules-engine-destination-code-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:36afd73969f6bbab92d3571ca401dc64e3b52be8",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-delete-rules-engine-destination-code-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:29973136a832ed1b59c1708ce8efbb722d8ccee7",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-delete-rules-engine-destination-code-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:06537478bf470fb204fdba63c154e24b3a8eab58",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-find-rules-engine-destination-code-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:99afde17f9baa0a5c1f312cd5e816a590e4e9091",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-find-rules-engine-destination-code-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:f6efcea3e666be5b0aa40f08c1150b2b98ff2343",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-get-rules-engine-destination-code-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:80aa61dbed9a5af713b350afb44b3c04add4163e",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-paginate-rules-engine-destination-code-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:31169fea3297d41e45d15cba8ca0fb1b2ffe674a",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-update-rules-engine-destination-code-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:411486167a5ba5dd42441581bea90909690cd4f1",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/controllers/automation-update-rules-engine-destination-code-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:913f0afa9ffa5e0be24e3f918590269e42515058",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/dto/automation-rules-engine-destination-code-mailbox.dto.ts"
+    },
+    {
+      "integrity": "sha1:a6a59d8fb9082b369ee253df1662ee1ff13850b9",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/dto/automation-create-rules-engine-destination-code-mailbox.dto.ts"
+    },
+    {
+      "integrity": "sha1:47572c37a849106db5e188d6ef3421ab7cd9c920",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/dto/automation-update-rules-engine-destination-code-mailbox-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:ca757579c1061a02a60857b6fa3a9dec6ec615b8",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/dto/automation-update-rules-engine-destination-code-mailboxes.dto.ts"
+    },
+    {
+      "integrity": "sha1:119d9faf6c5c6551528cb58999d9d40a52c29bc5",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:7c6450516458ed47382e54a3b755fc38f2b30ad6",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/graphql/automation-rules-engine-destination-code-mailbox.graphql"
+    },
+    {
+      "integrity": "sha1:faa42fef1ac9797df9f2823a90df3f3b40e894ed",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/index.ts"
+    },
+    {
+      "integrity": "sha1:ac0b95765105b576da7d46fb3151a8729a9efed6",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-create-rules-engine-destination-code-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9121c8778dcf0e3cabd8d435384701ee96cc2c31",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-create-rules-engine-destination-code-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e8d2d158a6a0eebf610efad994160a87854ec782",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-delete-rules-engine-destination-code-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d4c01d88f3894458f718e6710625adc5f6af29c7",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-delete-rules-engine-destination-code-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0e40c73c61b664e777d9521821e616882718e6ff",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-find-rules-engine-destination-code-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f5e4ba6bfc8ee259791d08f5af8833fb286f80b3",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-find-rules-engine-destination-code-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3122251b9ee3de557f42b7108705b2e0029ffa21",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-get-rules-engine-destination-code-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ef5f5c8a7bc36e664a17b52b30574d2f85179fdf",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-paginate-rules-engine-destination-code-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4d032dbda89701c3fbce8809a0af99bb8df5ee31",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-update-rules-engine-destination-code-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:67230025368457aadef57a02c600c5d6941b5e43",
+      "path": "backend/src/@api/automation/rules-engine-destination-code-mailbox/resolvers/automation-update-rules-engine-destination-code-mailboxes.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

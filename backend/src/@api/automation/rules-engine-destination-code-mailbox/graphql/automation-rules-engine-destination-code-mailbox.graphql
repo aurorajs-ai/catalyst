@@ -1,0 +1,78 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-destination-code-mailbox.aurora.yaml
+
+type AutomationRulesEngineDestinationCodeMailbox {
+  rulesEngineDestinationCodeId: ID!
+  rulesEngineDestinationCode: AutomationRulesEngineDestinationCode
+  mailboxId: ID!
+  mailbox: AutomationRulesEngineMailbox
+}
+
+input AutomationCreateRulesEngineDestinationCodeMailboxInput {
+  rulesEngineDestinationCodeId: ID!
+  mailboxId: ID!
+}
+
+input AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput {
+  rulesEngineDestinationCodeId: ID!
+  mailboxId: ID!
+}
+
+input AutomationUpdateRulesEngineDestinationCodeMailboxesInput {
+  rulesEngineDestinationCodeId: ID
+  mailboxId: ID
+}
+type Query {
+  automationFindRulesEngineDestinationCodeMailbox(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCodeMailbox
+
+  automationFindRulesEngineDestinationCodeMailboxById(
+    rulesEngineDestinationCodeId: ID
+    mailboxId: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCodeMailbox
+
+  automationGetRulesEngineDestinationCodeMailboxes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCodeMailbox]!
+
+  automationPaginateRulesEngineDestinationCodeMailboxes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateRulesEngineDestinationCodeMailbox(
+    payload: AutomationCreateRulesEngineDestinationCodeMailboxInput!
+  ): AutomationRulesEngineDestinationCodeMailbox
+
+  automationCreateRulesEngineDestinationCodeMailboxes(
+    payload: [AutomationCreateRulesEngineDestinationCodeMailboxInput]!
+  ): Boolean!
+
+  automationUpdateRulesEngineDestinationCodeMailboxById(
+    payload: AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCodeMailbox
+
+  automationUpdateRulesEngineDestinationCodeMailboxes(
+    payload: AutomationUpdateRulesEngineDestinationCodeMailboxesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCodeMailbox]!
+
+  automationDeleteRulesEngineDestinationCodeMailboxById(
+    rulesEngineDestinationCodeId: ID!
+    mailboxId: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCodeMailbox
+
+  automationDeleteRulesEngineDestinationCodeMailboxes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCodeMailbox]!
+}

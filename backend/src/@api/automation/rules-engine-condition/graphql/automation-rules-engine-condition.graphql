@@ -1,0 +1,103 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-condition.aurora.yaml
+
+type AutomationRulesEngineCondition {
+  """
+  Unique identifier for the condition. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all condition records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the rule this condition belongs to. Fixed at creation (createOnly): the field check compares against the rule's entity, so the rule cannot change underneath it.
+  """
+  ruleId: ID!
+  rule: AutomationRulesEngineRule
+  """
+  Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity.
+  """
+  fieldId: ID!
+  field: AutomationRulesEngineField
+  """
+  Foreign key to the operator that compares the field's value with the condition value. Its requiresValue flag decides whether the value is required or forbidden.
+  """
+  operatorId: ID!
+  operator: AutomationRulesEngineOperator
+  """
+  Text the operator compares the fact against (for example "A-1" for EQUALS). Required when the operator takes a value and absent when it does not; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding.
+  """
+  value: GraphQLString
+  """
+  Timestamp when the condition was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineConditionInput {
+  id: ID!
+  ruleId: ID!
+  fieldId: ID!
+  operatorId: ID!
+  value: GraphQLString
+}
+
+input AutomationUpdateRulesEngineConditionByIdInput {
+  id: ID!
+  fieldId: ID
+  operatorId: ID
+  value: GraphQLString
+}
+
+input AutomationUpdateRulesEngineConditionsInput {
+  id: ID
+  fieldId: ID
+  operatorId: ID
+  value: GraphQLString
+}
+type Query {
+  automationFindRulesEngineCondition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineCondition
+
+  automationFindRulesEngineConditionById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineCondition
+
+  automationGetRulesEngineConditions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineCondition]!
+
+  automationPaginateRulesEngineConditions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateRulesEngineCondition(
+    payload: AutomationCreateRulesEngineConditionInput!
+  ): AutomationRulesEngineCondition
+
+  automationUpdateRulesEngineConditionById(
+    payload: AutomationUpdateRulesEngineConditionByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineCondition
+
+  automationDeleteRulesEngineConditionById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineCondition
+}

@@ -16,6 +16,46 @@ import {
 import { Module } from '@nestjs/common';
 import { AutomationSeeder } from './automation.seeder.js';
 import {
+  AutomationRulesEngineActionTypeApiControllers,
+  AutomationRulesEngineActionTypeApiResolvers,
+} from './rules-engine-action-type/index.js';
+import {
+  AutomationRulesEngineActionApiControllers,
+  AutomationRulesEngineActionApiResolvers,
+} from './rules-engine-action/index.js';
+import {
+  AutomationRulesEngineConditionApiControllers,
+  AutomationRulesEngineConditionApiResolvers,
+} from './rules-engine-condition/index.js';
+import {
+  AutomationRulesEngineDestinationCodeMailboxApiControllers,
+  AutomationRulesEngineDestinationCodeMailboxApiResolvers,
+} from './rules-engine-destination-code-mailbox/index.js';
+import {
+  AutomationRulesEngineDestinationCodeApiControllers,
+  AutomationRulesEngineDestinationCodeApiResolvers,
+} from './rules-engine-destination-code/index.js';
+import {
+  AutomationRulesEngineEntityApiControllers,
+  AutomationRulesEngineEntityApiResolvers,
+} from './rules-engine-entity/index.js';
+import {
+  AutomationRulesEngineFieldApiControllers,
+  AutomationRulesEngineFieldApiResolvers,
+} from './rules-engine-field/index.js';
+import {
+  AutomationRulesEngineMailboxApiControllers,
+  AutomationRulesEngineMailboxApiResolvers,
+} from './rules-engine-mailbox/index.js';
+import {
+  AutomationRulesEngineOperatorApiControllers,
+  AutomationRulesEngineOperatorApiResolvers,
+} from './rules-engine-operator/index.js';
+import {
+  AutomationRulesEngineRuleApiControllers,
+  AutomationRulesEngineRuleApiResolvers,
+} from './rules-engine-rule/index.js';
+import {
   AutomationStateMachineCategoryApiControllers,
   AutomationStateMachineCategoryApiResolvers,
 } from './state-machine-category/index.js';
@@ -49,6 +89,16 @@ import {
     ...AutomationStateMachineTransitionApiControllers,
     ...AutomationStateMachineTransitionRoleApiControllers,
     ...AutomationStateMachineHistoryApiControllers,
+    ...AutomationRulesEngineEntityApiControllers,
+    ...AutomationRulesEngineFieldApiControllers,
+    ...AutomationRulesEngineOperatorApiControllers,
+    ...AutomationRulesEngineActionTypeApiControllers,
+    ...AutomationRulesEngineMailboxApiControllers,
+    ...AutomationRulesEngineDestinationCodeApiControllers,
+    ...AutomationRulesEngineDestinationCodeMailboxApiControllers,
+    ...AutomationRulesEngineRuleApiControllers,
+    ...AutomationRulesEngineConditionApiControllers,
+    ...AutomationRulesEngineActionApiControllers,
   ],
   providers: [
     AutomationSeeder,
@@ -69,6 +119,16 @@ import {
     ...AutomationStateMachineTransitionApiResolvers,
     ...AutomationStateMachineTransitionRoleApiResolvers,
     ...AutomationStateMachineHistoryApiResolvers,
+    ...AutomationRulesEngineEntityApiResolvers,
+    ...AutomationRulesEngineFieldApiResolvers,
+    ...AutomationRulesEngineOperatorApiResolvers,
+    ...AutomationRulesEngineActionTypeApiResolvers,
+    ...AutomationRulesEngineMailboxApiResolvers,
+    ...AutomationRulesEngineDestinationCodeApiResolvers,
+    ...AutomationRulesEngineDestinationCodeMailboxApiResolvers,
+    ...AutomationRulesEngineRuleApiResolvers,
+    ...AutomationRulesEngineConditionApiResolvers,
+    ...AutomationRulesEngineActionApiResolvers,
   ],
   exports: [
     AutomationStateMachineRegistrarAdapter,

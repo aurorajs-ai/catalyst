@@ -7,7 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  gender: masculine
   outlineIcon: lucideAtSign
   solidIcon: lucideAtSign
   displayField: "{name} <{email}>"
