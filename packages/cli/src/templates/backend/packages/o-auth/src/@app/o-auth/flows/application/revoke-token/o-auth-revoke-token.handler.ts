@@ -17,8 +17,8 @@ import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service.
  * revocation. The transports MUST NOT replicate any of this. See skill
  * `catalyst-handler-composer` → "Composite handlers" section.
  *
- * Revocation has a single path (no grant dispatch): the presented token is treated as a
- * refresh token, the only revocable credential that matters for this provider.
+ * Revocation has a single path (no grant dispatch): the service tells a refresh token from an
+ * access JWT (e.g. an impersonation token) by verifying the presented value.
  */
 @Injectable()
 export class OAuthRevokeTokenHandler {

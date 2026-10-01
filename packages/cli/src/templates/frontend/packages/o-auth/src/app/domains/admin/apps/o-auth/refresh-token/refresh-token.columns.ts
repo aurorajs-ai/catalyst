@@ -24,12 +24,25 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.accessToken?.name ?? '',
-      id: 'accessToken.name',
+      accessorFn: (row) => row.accessToken?.id ?? '',
+      id: 'accessToken.id',
       size: 220,
       minSize: 140,
       relation: { association: 'accessToken' },
       label: () => translator?.translate('o-auth.refresh-token.AccessToken') ?? 'AccessToken',
+      sortable: true,
+      // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
+      // ('contains'), and this column's accessor is 'accessToken.id', a 'uuid' column —
+      // Postgres has no 'uuid ~~* text' operator, so either would abort the paginate query.
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'tokenHash',
+      id: 'tokenHash',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('o-auth.refresh-token.TokenHash') ?? 'TokenHash',
       sortable: true,
       searchable: true,
       filterable: true,

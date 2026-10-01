@@ -29,11 +29,17 @@ export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [
     target: () => OAuthAccessTokenFieldSchema,
   },
   {
-    name: 'token',
-    type: 'secret',
+    name: 'tokenHash',
+    type: 'char',
     nullable: false,
-    maxLength: 2048,
+    maxLength: 64,
     rules: { minLength: 1 },
+  },
+  {
+    name: 'familyId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
   },
   {
     name: 'isRevoked',
@@ -52,11 +58,6 @@ export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [
   },
   {
     name: 'updatedAt',
-    type: 'dateTime',
-    nullable: true,
-  },
-  {
-    name: 'deletedAt',
     type: 'dateTime',
     nullable: true,
   },

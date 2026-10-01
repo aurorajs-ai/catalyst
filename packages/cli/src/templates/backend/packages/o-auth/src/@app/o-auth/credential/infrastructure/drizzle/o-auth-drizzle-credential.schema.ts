@@ -18,7 +18,6 @@ export const oAuthCredentialTable = pgTable(
     userAgent: varchar('user_agent', { length: 255 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
-    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
     uniqueIndex('o_auth_credential_row_id').on(table.rowId),

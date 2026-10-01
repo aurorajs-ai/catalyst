@@ -42,6 +42,7 @@ function makeAccount(roleIds: string[]): AuthenticatedAccount {
     updatedAt: null,
     deletedAt: null,
     impersonatedBy: null,
+    audience: null,
   };
 }
 

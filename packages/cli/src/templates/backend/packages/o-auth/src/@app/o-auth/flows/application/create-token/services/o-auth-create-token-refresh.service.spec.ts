@@ -16,6 +16,7 @@ import {
   OAuthCreateRefreshTokenService,
   OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token/index.js';
+import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
 import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -37,6 +38,9 @@ const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
 const ACCESS_TOKEN_ID = 'tok-1111-1111-1111-111111111111';
 const REFRESH_TOKEN_ID = 'ref-1111-1111-1111-111111111111';
+const FAMILY_ID = 'fam-1111-1111-1111-111111111111';
+const PRESENTED_REFRESH_TOKEN = 'opaque-refresh-token-value';
+const NEW_REFRESH_TOKEN = 'new-opaque-refresh-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
 
 /** Application that only has a PASSWORD client — the production scenario that triggered the bug. */
 const buildApplicationPasswordOnly = (overrides: Record<string, unknown> = {}) => ({
@@ -52,7 +56,7 @@ const buildInput = (
 ): OAuthCreateTokenRefreshInput => ({
   clientId: APPLICATION_CODE,
   clientSecret: APPLICATION_SECRET,
-  refreshToken: 'opaque-refresh-token-value',
+  refreshToken: PRESENTED_REFRESH_TOKEN,
   ipAddress: '127.0.0.1',
   userAgent: 'curl/8',
   ...overrides,
@@ -61,39 +65,53 @@ const buildInput = (
 const futureDate = (): Date => new Date(Date.now() + 30 * 24 * 3_600_000);
 const pastDate = (): Date => new Date(Date.now() - 1000);
 
+const buildRefreshRow = (overrides: Record<string, unknown> = {}) => ({
+  id: REFRESH_TOKEN_ID,
+  accessTokenId: ACCESS_TOKEN_ID,
+  familyId: FAMILY_ID,
+  tokenHash: oAuthHashRefreshToken(PRESENTED_REFRESH_TOKEN),
+  isRevoked: false,
+  expiresAt: futureDate(),
+  ...overrides,
+});
+
 describe('OAuthCreateTokenRefreshService', () => {
   let handler: OAuthCreateTokenRefreshService;
   let accountLoader: { loadById: Mock };
   let jwtSigner: { signAccess: Mock; signRefresh: Mock };
   let findApplication: { main: Mock };
-  let refreshTokenRepo: { find: Mock; updateById: Mock };
-  let accessTokenRepo: { findById: Mock; updateById: Mock };
+  let refreshTokenRepo: { find: Mock; revokeIfActive: Mock; revokeFamily: Mock };
+  let accessTokenRepo: { findById: Mock; revokeByIds: Mock };
   let createAccessToken: { main: Mock };
   let createRefreshToken: { main: Mock };
   let createCredential: { main: Mock };
 
+  /** Asserts that nothing was issued: no JWT signed, no row written. */
+  const expectNothingIssued = (): void => {
+    expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createRefreshToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+  };
+
   beforeEach(async () => {
-    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID, isActive: true }) };
     jwtSigner = {
       signAccess: vi.fn().mockResolvedValue({
         token: 'new.access.jwt',
         expiresAt: new Date(Date.now() + 3_600_000),
       }),
       signRefresh: vi.fn().mockResolvedValue({
-        token: 'new-opaque-refresh-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+        token: NEW_REFRESH_TOKEN,
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
     // Default: app has only a PASSWORD client — the production scenario.
     findApplication = { main: vi.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
     refreshTokenRepo = {
-      find: vi.fn().mockResolvedValue({
-        id: REFRESH_TOKEN_ID,
-        accessTokenId: ACCESS_TOKEN_ID,
-        isRevoked: false,
-        expiresAt: futureDate(),
-      }),
-      updateById: vi.fn().mockResolvedValue(undefined),
+      find: vi.fn().mockResolvedValue(buildRefreshRow()),
+      revokeIfActive: vi.fn().mockResolvedValue(true),
+      revokeFamily: vi.fn().mockResolvedValue([]),
     };
     // access row carries the issuing client id (PASSWORD_CLIENT_ID — same app).
     accessTokenRepo = {
@@ -102,7 +120,7 @@ describe('OAuthCreateTokenRefreshService', () => {
         clientId: PASSWORD_CLIENT_ID,
         accountId: ACCOUNT_ID,
       }),
-      updateById: vi.fn().mockResolvedValue(undefined),
+      revokeByIds: vi.fn().mockResolvedValue(undefined),
     };
     createAccessToken = { main: vi.fn().mockResolvedValue(undefined) };
     createRefreshToken = { main: vi.fn().mockResolvedValue(undefined) };
@@ -138,60 +156,16 @@ describe('OAuthCreateTokenRefreshService', () => {
         access_token: 'new.access.jwt',
         token_type: 'Bearer',
         expires_in: expect.any(Number),
-        refresh_token: expect.stringMatching(/^new-opaque-refresh/),
+        refresh_token: NEW_REFRESH_TOKEN,
       });
     });
 
-    it('issues new tokens with the ISSUING client id (not a REFRESH_TOKEN-typed client)', async () => {
+    it('issues the new access row with the ISSUING client id (not a REFRESH_TOKEN-typed client)', async () => {
       await handler.main(buildInput());
 
-      // The new access token must carry the issuing client id from the access row,
-      // NOT a separately resolved REFRESH_TOKEN client.
       expect(createAccessToken.main).toHaveBeenCalledWith(
         expect.objectContaining({ clientId: PASSWORD_CLIENT_ID, accountId: ACCOUNT_ID }),
       );
-    });
-
-    it('rotates: revokes old pair, issues new pair, persists credential with grantType=REFRESH_TOKEN', async () => {
-      await handler.main(buildInput());
-
-      // Drizzle port: single-use rotation via repository.updateById (parameterized by id).
-      expect(refreshTokenRepo.updateById).toHaveBeenCalledWith({
-        id: REFRESH_TOKEN_ID,
-        isRevoked: true,
-      });
-      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({
-        id: ACCESS_TOKEN_ID,
-        isRevoked: true,
-      });
-      expect(createCredential.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN,
-          accountId: ACCOUNT_ID,
-        }),
-      );
-    });
-
-    it('looks up the refresh token via the Aurora Query DSL (where.token.eq) and the access row via findById', async () => {
-      await handler.main(buildInput());
-
-      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
-      expect(findArgs.queryStatement).not.toHaveProperty('include');
-      expect(findArgs.queryStatement.where).toEqual({
-        token: { eq: 'opaque-refresh-token-value' },
-      });
-      expect(accessTokenRepo.findById).toHaveBeenCalledWith(ACCESS_TOKEN_ID);
-    });
-
-    it('passes a masked-property-query-guard exemption naming "token" with a written reason', async () => {
-      await handler.main(buildInput());
-
-      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
-      expect(findArgs.exemption).toBeDefined();
-      expect(findArgs.exemption.aggregate).toBe('OAuthRefreshToken');
-      expect(findArgs.exemption.properties).toEqual(['token']);
-      expect(typeof findArgs.exemption.reason).toBe('string');
-      expect(findArgs.exemption.reason.length).toBeGreaterThan(0);
     });
 
     it('truncates userAgent longer than 255 chars', async () => {
@@ -202,6 +176,125 @@ describe('OAuthCreateTokenRefreshService', () => {
         userAgent: string;
       };
       expect(credentialPayload.userAgent).toHaveLength(255);
+    });
+  });
+
+  describe('lookup by digest (design D3)', () => {
+    it('resolves the row by the SHA-256 digest of the presented token, with no masked-property exemption', async () => {
+      await handler.main(buildInput());
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.queryStatement.where).toEqual({
+        tokenHash: { eq: oAuthHashRefreshToken(PRESENTED_REFRESH_TOKEN) },
+      });
+      expect(findArgs.exemption).toBeUndefined();
+      expect(JSON.stringify(findArgs)).not.toContain(PRESENTED_REFRESH_TOKEN);
+      expect(accessTokenRepo.findById).toHaveBeenCalledWith(ACCESS_TOKEN_ID);
+    });
+  });
+
+  describe('rotation (design D4)', () => {
+    it('revokes the old pair atomically BEFORE issuing the new one', async () => {
+      const order: string[] = [];
+      refreshTokenRepo.revokeIfActive.mockImplementation(() => {
+        order.push('revokeIfActive');
+        return Promise.resolve(true);
+      });
+      accessTokenRepo.revokeByIds.mockImplementation(() => {
+        order.push('revokeAccess');
+        return Promise.resolve();
+      });
+      jwtSigner.signAccess.mockImplementation(() => {
+        order.push('sign');
+        return Promise.resolve({ token: 'new.access.jwt', expiresAt: futureDate() });
+      });
+
+      await handler.main(buildInput());
+
+      expect(refreshTokenRepo.revokeIfActive).toHaveBeenCalledWith(REFRESH_TOKEN_ID);
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith([ACCESS_TOKEN_ID]);
+      expect(order).toEqual(['revokeIfActive', 'revokeAccess', 'sign']);
+    });
+
+    it('persists a credential with grantType=REFRESH_TOKEN', async () => {
+      await handler.main(buildInput());
+
+      expect(createCredential.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN,
+          accountId: ACCOUNT_ID,
+        }),
+      );
+    });
+
+    it('the new refresh row inherits the family and stores only the digest', async () => {
+      await handler.main(buildInput());
+
+      const refreshRow = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(refreshRow.familyId).toBe(FAMILY_ID);
+      expect(refreshRow.tokenHash).toBe(oAuthHashRefreshToken(NEW_REFRESH_TOKEN));
+      expect(refreshRow).not.toHaveProperty('token');
+      expect(JSON.stringify(refreshRow)).not.toContain(NEW_REFRESH_TOKEN);
+    });
+
+    it('signs the access JWT with the access row id as jti and the Basic application code as client', async () => {
+      await handler.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith({
+        sub: ACCOUNT_ID,
+        jti: accessRow.id,
+        clientId: APPLICATION_CODE,
+      });
+      // The JWT value is never persisted.
+      expect(accessRow).not.toHaveProperty('token');
+      expect(accessRow).not.toHaveProperty('name');
+    });
+
+    it('links the new refresh row to the new access row', async () => {
+      await handler.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as { id: string };
+      const refreshRow = createRefreshToken.main.mock.calls[0][0] as { accessTokenId: string };
+      expect(refreshRow.accessTokenId).toBe(accessRow.id);
+    });
+  });
+
+  describe('reuse detection (design D4)', () => {
+    it('a revoked row revokes the whole family and its paired access tokens, then invalid_grant', async () => {
+      refreshTokenRepo.find.mockResolvedValue(buildRefreshRow({ isRevoked: true }));
+      refreshTokenRepo.revokeFamily.mockResolvedValue(['acc-a', 'acc-b']);
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeFamily).toHaveBeenCalledWith(FAMILY_ID);
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith(['acc-a', 'acc-b']);
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expectNothingIssued();
+    });
+  });
+
+  describe('concurrent rotation (design D4)', () => {
+    it('the loser of the conditional update gets invalid_grant, with no issuance and NO family revocation', async () => {
+      refreshTokenRepo.revokeIfActive.mockResolvedValue(false);
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeFamily).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+      expectNothingIssued();
+    });
+  });
+
+  describe('inactive account', () => {
+    it('is invalid_grant, with the presented row left unrotated and nothing issued', async () => {
+      accountLoader.loadById.mockResolvedValue({ id: ACCOUNT_ID, isActive: false });
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+      expectNothingIssued();
     });
   });
 
@@ -256,8 +349,8 @@ describe('OAuthCreateTokenRefreshService', () => {
 
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
       // Binding check must happen before rotation.
-      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
-      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
     });
   });
 
@@ -265,28 +358,14 @@ describe('OAuthCreateTokenRefreshService', () => {
     it('throws when the refresh token does not exist', async () => {
       refreshTokenRepo.find.mockResolvedValue(null);
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
-      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
-    });
-
-    it('throws when the refresh token is revoked', async () => {
-      refreshTokenRepo.find.mockResolvedValue({
-        id: REFRESH_TOKEN_ID,
-        accessTokenId: ACCESS_TOKEN_ID,
-        isRevoked: true,
-        expiresAt: futureDate(),
-      });
-      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
-      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeFamily).not.toHaveBeenCalled();
     });
 
     it('throws when the refresh token is expired', async () => {
-      refreshTokenRepo.find.mockResolvedValue({
-        id: REFRESH_TOKEN_ID,
-        accessTokenId: ACCESS_TOKEN_ID,
-        isRevoked: false,
-        expiresAt: pastDate(),
-      });
+      refreshTokenRepo.find.mockResolvedValue(buildRefreshRow({ expiresAt: pastDate() }));
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
     });
 
     it('throws when the linked access token row is missing', async () => {
@@ -294,13 +373,26 @@ describe('OAuthCreateTokenRefreshService', () => {
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
     });
 
+    it('throws when the paired access row is already revoked (account-wide revocation mid-flight), rotating nothing', async () => {
+      accessTokenRepo.findById.mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        clientId: PASSWORD_CLIENT_ID,
+        accountId: ACCOUNT_ID,
+        isRevoked: true,
+      });
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expectNothingIssued();
+    });
+
     it('throws when the account no longer loads (account deleted post-issuance)', async () => {
       accountLoader.loadById.mockResolvedValue(null);
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
       // Account loading is verified BEFORE revocation, so the old tokens stay untouched.
-      // The user can re-attempt with the same refresh token if the account is restored.
-      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
-      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
     });
   });
 });

@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-09-27
+last_updated: 2026-10-01
 keywords:
   - dTenants
   - hasAddChildTenants
@@ -516,3 +516,54 @@ crear, desde `meta`; el cliente nunca lo envía (400). Los transportes REST y Gr
 - **BR-IAM-TENANT-001** — la misma regla aplicada a `iam/tenant`; vive en [`tenant.md`](./tenant.md).
 - **BR-IAM-ACCOUNT-003** — mismo patrón de columna no escribible por el cliente (readonly en el field schema, asignada server-side en el payload interno); `managedBy` es una columna más que sigue ese contrato.
 
+---
+
+## BR-IAM-ACCOUNT-006 — Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Dos escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `true` a `false`, y fijar una contraseña nueva (por la cuenta o por su usuario). Tras la escritura, en la misma petición, el handler de IAM llama al puerto `IAM_ACCOUNT_SESSION_REVOKER`; su adaptador de o-auth marca como revocados, en una sola transacción, los access tokens, los refresh tokens y las sesiones del hub de esas cuentas. La revocación va después de la escritura y no por evento: si falla, la petición falla y se ve; no queda silenciosa. No es transaccional con la escritura de IAM: si la revocación lanza, el cambio ya está aplicado y el cliente reintenta.
+
+### Casos exhaustivos
+
+| # | Escritura | Resultado |
+| - | --- | --- |
+| 1 | `updateAccountById` con `isActive: true → false` | Se revocan todos los tokens y sesiones de esa cuenta |
+| 2 | `updateAccountById` con `isActive` ya `false` o sin cambio de `isActive` | No se revoca por esta causa |
+| 3 | `updateAccountById` con `user.password` no vacío | Se revocan todos los tokens y sesiones de esa cuenta |
+| 4 | `updateAccountById` con `user.password` vacío, nulo o ausente | La contraseña no se toca (se descarta del payload) y no se revoca por esta causa |
+| 5 | `updateAccounts` (masivo) con `isActive: false` | Se revocan las cuentas que coincidían con el filtro, resuelto antes de escribir |
+| 6 | `updateUserById` con `password` no vacío | Se revocan los tokens y sesiones de la cuenta del usuario |
+| 7 | `updateUsers` (masivo) con `password` no vacío | Se revocan los de las cuentas de los usuarios coincidentes |
+| 8 | El revocador lanza | La petición falla; la escritura de IAM ya está aplicada |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts`:307-331 — `isActive` y contraseña.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts`:160-179 — desactivación masiva.
+- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts`:55-59 — cambio de contraseña.
+- `backend/src/@app/iam/user/application/update/iam-update-users.handler.ts`:36-53 — cambio de contraseña masivo.
+- `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto con el adaptador de o-auth.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts`:19-45 — transacción de revocación.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts`
+- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.spec.ts`
+- `backend/src/@app/iam/user/application/update/iam-update-users.handler.spec.ts`
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'deactivating an account kills its access token, refresh token and hub session'
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'changing a password kills the tokens and the hub session; the new password logs in'
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-005** — una cuenta gestionada se desactiva a través de su dueño; la revocación sigue a esa escritura.
+- **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
+- **BR-OAUTH-ACCESSTOKEN-005** — ningún grant emite tokens para una cuenta inactiva.

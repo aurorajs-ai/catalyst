@@ -11,13 +11,14 @@ export interface SignedToken {
  */
 export interface IJwtSigner {
   /**
-   * `act` (RFC 8693 §4.1-inspired "actor" claim) and `ttlSeconds` are both optional so the three
-   * normal grant services compile and behave unchanged — their tokens keep exactly four claims.
-   * `act` is forwarded only when present (never emitted as `act: undefined`); `ttlSeconds`
-   * overrides `JWT_ACCESS_TTL_SECONDS` for one call without disturbing it for the next.
+   * Claim set per RFC 9068: `sub` is the account, `jti` the id of the persisted access-token row
+   * (the guard reads that row on every request), `clientId` the requesting application code
+   * (emitted as both `client_id` and `aud`). `act.sub` (RFC 8693) is present only on an
+   * impersonation token and is forwarded only when set, never as `act: undefined`.
+   * `ttlSeconds` overrides `JWT_ACCESS_TTL_SECONDS` for one call without disturbing it for the next.
    */
   signAccess(
-    payload: { aci: string; act?: { aci: string } },
+    payload: { sub: string; jti: string; clientId: string; act?: { sub: string } },
     options?: { ttlSeconds?: number },
   ): Promise<SignedToken>;
   signRefresh(): Promise<SignedToken>;

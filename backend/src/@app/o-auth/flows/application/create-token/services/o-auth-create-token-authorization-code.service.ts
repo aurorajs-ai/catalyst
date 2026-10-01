@@ -4,7 +4,7 @@ import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
-import { oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
+import { oAuthHashRefreshToken, oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -110,10 +110,19 @@ export class OAuthCreateTokenAuthorizationCodeService {
       refreshPermissions: true,
       refreshTenants: true,
     });
-    if (!account) throw new InvalidGrantError();
+    // An account deactivated after the code was issued must not get tokens.
+    if (!account || !account.isActive) throw new InvalidGrantError();
 
-    // 8. Sign the access JWT + opaque refresh token.
-    const access = await this.jwtSigner.signAccess({ aci: account.id });
+    // 8. Sign the access JWT + opaque refresh token. The access row id is generated first because
+    // it is the JWT `jti`: the guard resolves the row from it on every request.
+    const accessTokenId = randomUUID();
+    const refreshTokenId = randomUUID();
+
+    const access = await this.jwtSigner.signAccess({
+      sub: account.id,
+      jti: accessTokenId,
+      clientId: payload.clientId,
+    });
     const refresh = await this.jwtSigner.signRefresh();
 
     // 9. Persist all three rows (access token, refresh token, credential audit row).
@@ -132,15 +141,12 @@ export class OAuthCreateTokenAuthorizationCodeService {
     // password/refresh grants; revisit when those siblings are transactionalized.
     //
     // Orphaned rows (e.g. access token with no credential) are cleaned by the retention job.
-    const accessTokenId = randomUUID();
-    const refreshTokenId = randomUUID();
-
+    // Neither token value is stored (the refresh token only as a digest), and the exchange starts
+    // a new rotation family.
     await this.createAccessToken.main({
       id: accessTokenId,
       clientId: client.id,
       accountId: account.id,
-      token: access.token,
-      name: null,
       isRevoked: false,
       expiresAt: access.expiresAt,
     });
@@ -148,7 +154,8 @@ export class OAuthCreateTokenAuthorizationCodeService {
     await this.createRefreshToken.main({
       id: refreshTokenId,
       accessTokenId,
-      token: refresh.token,
+      tokenHash: oAuthHashRefreshToken(refresh.token),
+      familyId: randomUUID(),
       isRevoked: false,
       expiresAt: refresh.expiresAt,
     });

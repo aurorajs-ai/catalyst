@@ -8,6 +8,7 @@
  * of the old boolean `IMPERSONATED_REQUEST_CONTEXT_KEY`.
  */
 
+import { DOCUMENT } from '@angular/common';
 import '@angular/compiler';
 import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -138,6 +139,7 @@ function wireCoordinatorInjector(options: {
       { provide: Router, useValue: { navigate } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: CurrentAccountService, useValue: { load } },
+      { provide: DOCUMENT, useValue: document },
       SessionRecoveryCoordinatorService,
     ],
   });
@@ -192,7 +194,8 @@ const ACCESS_EXPIRY_RESULT = {
       extensions: {
         originalError: {
           statusCode: 401,
-          message: 'OAuthAccessToken not allowed for this operation',
+          error: 'invalid_token',
+          error_description: 'The access token is invalid, revoked or expired',
         },
       },
     },
@@ -231,10 +234,16 @@ let toastInfo: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   localStorage.clear();
+  // jsdom has no Web Locks API; the refresh grant requires it (a single tab needs no queueing).
+  Object.defineProperty(navigator, 'locks', {
+    value: { request: (_name: string, callback: () => unknown) => callback() },
+    configurable: true,
+  });
   toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
 });
 
 afterEach(() => {
+  delete (navigator as { locks?: unknown }).locks;
   toastInfo.mockRestore();
   localStorage.clear();
 });
@@ -245,8 +254,8 @@ afterEach(() => {
 
 describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the coordinator', () => {
   it('sends Authorization: Bearer <fresh> on the retried operation after a successful refresh grant', async () => {
-    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh-token-123' });
 
@@ -279,8 +288,8 @@ describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the co
   });
 
   it('does NOT terminate the operation when the refresh grant succeeds', async () => {
-    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh-token-123' });
     const mutate = vi
@@ -342,9 +351,8 @@ describe('old chain order [headersLink, errorLink, http] demonstrates the retry-
       if (CombinedGraphQLErrors.is(error)) {
         const isAccessExpiry = error.errors.some((e) => {
           const ext = e.extensions as Record<string, unknown> | undefined;
-          const orig = ext?.['originalError'] as
-            { statusCode: number; message: string } | undefined;
-          return orig?.statusCode === 401 && orig.message.startsWith('OAuthAccessToken');
+          const orig = ext?.['originalError'] as { statusCode: number; error?: string } | undefined;
+          return orig?.statusCode === 401 && orig.error === 'invalid_token';
         });
 
         const context = operation.getContext() as Record<string, unknown>;
@@ -402,7 +410,7 @@ describe('normal (non-retry) error paths are unchanged', () => {
 
   it('calls handleGraphQLErrors for non-auth GraphQL errors', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const nonAuthTerminating = new ApolloLink(() => {
       return new Observable((observer) => {
         observer.next({
@@ -430,6 +438,37 @@ describe('normal (non-retry) error paths are unchanged', () => {
     expect(deps.errorHandler.handleGraphQLErrorsSpy).toHaveBeenCalledOnce();
   });
 
+  it('does NOT run access-token recovery for a 401 whose message matches the legacy text but carries no invalid_token code', async () => {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    const mutate = vi.fn();
+    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const legacyShape = new ApolloLink(
+      () =>
+        new Observable((observer) => {
+          observer.next({
+            errors: [
+              {
+                message: 'Unauthorized',
+                extensions: {
+                  originalError: {
+                    statusCode: 401,
+                    message: 'OAuthAccessToken not allowed for this operation',
+                  },
+                },
+              },
+            ],
+          } as import('@apollo/client/core').ApolloLink.Result);
+          observer.complete();
+        }),
+    );
+
+    const link = createAuroraGraphqlLinks({ ...baseDeps(store, legacyShape), injector });
+    await executeLink(link, DUMMY_QUERY);
+
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
   // Was: 'terminates and signs out for OAuthRefreshToken 404 errors'. Reversed deliberately — the
   // shape only ever comes from the o-auth/refresh-token admin CRUD handlers (find / find-by-id /
   // delete-by-id) reporting a missing row, never from an authentication path. The genuine
@@ -438,7 +477,7 @@ describe('normal (non-retry) error paths are unchanged', () => {
   // which already falls through to the generic toast path below.
   it('does NOT sign out for an OAuthRefreshToken 404 — falls through to the generic toast path like its OAuthAccessToken sibling', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const notFoundTerminating = new ApolloLink(() => {
       return new Observable((observer) => {
         observer.next({
@@ -605,8 +644,8 @@ describe('retry-once guard (D5)', () => {
       });
     });
 
-    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
     const mutate = vi
@@ -664,8 +703,8 @@ describe('retry-once guard (D5)', () => {
         }),
     );
 
-    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
     const stampedGeneration = store.identityGeneration();
@@ -703,7 +742,7 @@ describe('retry-once guard (D5)', () => {
   });
 
   it('signs out and redirects to sign-in when the refresh grant fails', async () => {
-    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
     const mutate = vi.fn().mockReturnValue(throwError(() => new Error('invalid_grant')));
@@ -727,8 +766,8 @@ describe('retry-once guard (D5)', () => {
 
 describe('impersonation-issued operation is terminated (never retried) and rolls back the session', () => {
   it('unwinds the impersonation and terminates the operation without retrying, on access expiry', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED });
@@ -760,8 +799,8 @@ describe('impersonation-issued operation is terminated (never retried) and rolls
 
 describe('task 3.1 — the re-send window', () => {
   it('does not re-send an operation when an impersonation becomes active while its refresh grant is in flight', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, -60);
-    const OPERATOR_ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, -60);
+    const OPERATOR_ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -804,7 +843,7 @@ describe('task 3.1 — the re-send window', () => {
     expect(mutate).toHaveBeenCalledTimes(1);
 
     // An impersonation becomes active WHILE the refresh grant is still in flight.
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
 
     releaseGate?.();
@@ -823,17 +862,17 @@ describe('task 3.1 — the re-send window', () => {
 
 describe('task 3.2 — a late failure does not unwind a different (later) impersonation', () => {
   it('leaves a second, still-valid impersonation of the same target untouched when a stale operation from the first fails late', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
-    const FIRST_IMPERSONATION = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const FIRST_IMPERSONATION = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: FIRST_IMPERSONATION });
     const firstGeneration = store.identityGeneration();
 
     // The first impersonation ends, and a SECOND impersonation of the SAME target begins.
     store.endImpersonation();
-    const SECOND_IMPERSONATION = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const SECOND_IMPERSONATION = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: SECOND_IMPERSONATION });
 
     const { injector, navigate, load } = wireCoordinatorInjector({ store });
@@ -857,7 +896,7 @@ describe('task 4.1 — a terminated operation still informs the operator', () =>
   it('shows a notice instead of silently discarding an operation whose identity changed mid-flight', async () => {
     const store = new TokenStore();
     store.setCredentials({
-      accessToken: jwt({ aci: 'actor-1' }, -60),
+      accessToken: jwt({ sub: 'actor-1' }, -60),
       refreshToken: 'operator-refresh',
     });
 
@@ -886,7 +925,7 @@ describe('task 4.1 — a terminated operation still informs the operator', () =>
 
     // Identity changes WHILE this operation is in flight, before its (stale) 401 arrives.
     store.beginImpersonation({
-      accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600),
+      accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600),
     });
 
     observerRef?.next(ACCESS_EXPIRY_RESULT);
@@ -904,7 +943,7 @@ describe('task 4.1 — a terminated operation still informs the operator', () =>
 describe('task 4.2 — one notice for N concurrent terminal failures; none for a successful refresh', () => {
   it('produces exactly one notice when three concurrent operations fail against the same unusable (no-refresh-token) credential', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, -60) }); // no refresh token at all
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, -60) }); // no refresh token at all
 
     const { injector, mutate } = wireCoordinatorInjector({ store });
     const httpLink = new ApolloLink(
@@ -936,8 +975,8 @@ describe('task 4.2 — one notice for N concurrent terminal failures; none for a
 
   it('shows no notice when the transparent refresh succeeds', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, -60), refreshToken: 'refresh' });
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, -60), refreshToken: 'refresh' });
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const mutate = vi
       .fn()
       .mockReturnValue(
@@ -1113,7 +1152,7 @@ describe('finding 2: terminate() must not destroy a session a stale operation wa
   // 3.2" and "task 4.1" below, and by the sibling test right after this comment for the
   // unconditional Basic-call-site case.
   it('still terminates the Basic call site (oAuthCreateToken/oAuthRevokeToken) UNCONDITIONALLY, with no generation check, after an identity change', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -1143,7 +1182,7 @@ describe('finding 2: terminate() must not destroy a session a stale operation wa
     // Identity changes WHILE this client-Basic operation is in flight — a check here (mistakenly
     // added by a future edit) would wrongly SKIP a sign-out that is genuinely needed.
     store.beginImpersonation({
-      accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600),
+      accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600),
     });
 
     observerRef?.next(ACCESS_EXPIRY_RESULT);
@@ -1170,8 +1209,8 @@ describe('task 5 — concurrent expiries against the same impersonation credenti
    * a microtask specifically so the latch is installed before any of its body runs).
    */
   it('N operations failing with access expiry produce exactly one rollback, exactly one notice, no refresh grant, and are never re-sent', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED }); // no refreshToken

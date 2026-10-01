@@ -5,22 +5,27 @@
  * needs no TestingModule and no real ConfigService/CACHE_MANAGER wiring.
  */
 import { Api } from '@aurorajs.dev/core-back';
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import * as anonymousAccountModule from '../../domain/anonymous-account.js';
+import { InvalidTokenError } from '../../domain/errors/index.js';
 import { AuthenticationJwtGuard } from './authentication-jwt.guard.js';
 
 // ---------------------------------------------------------------------------
 // Context factory helpers
 // ---------------------------------------------------------------------------
 
-function makeHttpContext(userContainer: { user?: unknown }): ExecutionContext {
+function makeHttpContext(
+  userContainer: { user?: unknown },
+  response: { setHeader: Mock } = { setHeader: vi.fn() },
+): ExecutionContext {
   return {
     getType: () => 'http',
     switchToHttp: () => ({
       getRequest: () => userContainer,
+      getResponse: () => response,
     }),
     getClass: () => ({ name: 'TestController' }),
     getHandler: () => ({ name: 'testHandler' }),
@@ -192,15 +197,141 @@ describe('AuthenticationJwtGuard', () => {
     });
   });
 
-  describe('handleRequest — unchanged rejection path', () => {
-    it('throws UnauthorizedException when user is falsy', () => {
-      expect(() => guard.handleRequest(null, null)).toThrow();
-    });
+  describe('handleRequest — RFC 6750 rejection', () => {
+    const rejectionOf = (call: () => unknown): UnauthorizedException => {
+      try {
+        call();
+      } catch (error) {
+        return error as UnauthorizedException;
+      }
+      throw new Error('handleRequest did not throw');
+    };
 
     it('returns the user when valid', () => {
       const user = { username: 'test', dPermissions: { all: [] } };
-      const result = guard.handleRequest(null, user);
+      const result = guard.handleRequest(null, user, undefined, makeHttpContext({}));
       expect(result).toBe(user);
+    });
+
+    it('rejects a missing user with 401 invalid_token and a fixed error_description', () => {
+      const rejection = rejectionOf(() =>
+        guard.handleRequest(null, null, new Error('No auth token'), makeHttpContext({})),
+      );
+
+      expect(rejection).toBeInstanceOf(UnauthorizedException);
+      expect(rejection.getStatus()).toBe(401);
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: 'The access token is missing or invalid.',
+      });
+    });
+
+    it("never echoes passport's raw info.message, which discloses internals", () => {
+      const rejection = rejectionOf(() =>
+        guard.handleRequest(
+          null,
+          false,
+          new Error('jwt audience invalid. expected: aurora-internal-app-code'),
+          makeHttpContext({}),
+        ),
+      );
+
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: 'The access token is missing or invalid.',
+      });
+      expect(JSON.stringify(rejection.getResponse())).not.toContain('aurora-internal-app-code');
+    });
+
+    it('describes a rejection that passport reported without detail', () => {
+      const rejection = rejectionOf(() =>
+        guard.handleRequest(null, false, undefined, makeHttpContext({})),
+      );
+
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: expect.any(String),
+      });
+    });
+
+    it('carries the description of an InvalidTokenError raised by the strategy', () => {
+      const rejection = rejectionOf(() =>
+        guard.handleRequest(
+          new InvalidTokenError('The access token is revoked, expired or unknown.'),
+          null,
+          undefined,
+          makeHttpContext({}),
+        ),
+      );
+
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: 'The access token is revoked, expired or unknown.',
+      });
+    });
+
+    it('sets WWW-Authenticate on an HTTP response', () => {
+      const response = { setHeader: vi.fn() };
+
+      rejectionOf(() =>
+        guard.handleRequest(null, null, new Error('jwt expired'), makeHttpContext({}, response)),
+      );
+
+      expect(response.setHeader).toHaveBeenCalledWith(
+        'WWW-Authenticate',
+        'Bearer error="invalid_token"',
+      );
+    });
+
+    it('sets WWW-Authenticate when the rejection comes from the strategy too', () => {
+      const response = { setHeader: vi.fn() };
+
+      rejectionOf(() =>
+        guard.handleRequest(
+          new InvalidTokenError('revoked'),
+          null,
+          undefined,
+          makeHttpContext({}, response),
+        ),
+      );
+
+      expect(response.setHeader).toHaveBeenCalledWith(
+        'WWW-Authenticate',
+        'Bearer error="invalid_token"',
+      );
+    });
+
+    it('GraphQL context: same error object, no response header', () => {
+      const response = { setHeader: vi.fn() };
+      // Expose a response through switchToHttp so the assertion below can actually catch a guard
+      // that writes the header on a GraphQL context.
+      const ctx = {
+        ...makeGraphqlContext({}),
+        switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => response }),
+      } as unknown as ExecutionContext;
+
+      const rejection = rejectionOf(() => guard.handleRequest(null, null, new Error('x'), ctx));
+
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: 'The access token is missing or invalid.',
+      });
+      expect(response.setHeader).not.toHaveBeenCalled();
+    });
+
+    it('does not turn an infrastructure failure into a 401', () => {
+      const failure = new Error('database unreachable');
+      const response = { setHeader: vi.fn() };
+
+      expect(() =>
+        guard.handleRequest(failure, null, undefined, makeHttpContext({}, response)),
+      ).toThrow(failure);
+      expect(response.setHeader).not.toHaveBeenCalled();
     });
   });
 });

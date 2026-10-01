@@ -17,6 +17,10 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
  */
 export class InvalidRequestError extends BadRequestException {
   constructor() {
-    super({ statusCode: HttpStatus.BAD_REQUEST, error: 'invalid_request' });
+    super({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'invalid_request',
+      error_description: 'The request is missing a required parameter or is malformed.',
+    });
   }
 }

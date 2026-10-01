@@ -55,6 +55,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -472,7 +476,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         true, ${randomUUID()}, ARRAY[]::varchar[], ${JSON.stringify({ all: PERMISSIONS })}::jsonb,
         ARRAY[]::uuid[], NOW()
       )`);
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
 
     for (const state of await rows(
       sql`SELECT s.id, s.code FROM automation_state_machine_state s
@@ -532,6 +536,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     await purgeItems();
     await purgeOwnCatalog();
     await purgeDestinations();
+    await deleteAccessTokenFixtures(db);
     await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
     await app.close();
     rmSync(tmpKeysDir, { recursive: true, force: true });

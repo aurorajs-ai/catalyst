@@ -1,5 +1,11 @@
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  ACCESS_TOKEN_STATE_READER,
+  ACCOUNT_LOADER,
+  HUB_SESSION_MANAGER,
+} from '@aurora/modules/authentication/domain/ports/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { ProductionPlanningProductionDashboardGateway } from './production-planning-production-dashboard.gateway.js';
@@ -12,6 +18,11 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     signHubSession: vi.fn(),
   };
   const getPositionsService = { main: vi.fn() };
+  // The REAL liveness service runs over these three fakes, so the revoked/missing/inactive cases
+  // below exercise the same check the HTTP guard applies, not a mock of it.
+  const accessTokenStateReader = { findById: vi.fn() };
+  const accountLoader = { loadById: vi.fn() };
+  const cache = { get: vi.fn(), set: vi.fn() };
 
   function buildHandshakeSocket(
     overrides: Partial<{ auth: Record<string, unknown>; headers: Record<string, unknown> }> = {},
@@ -39,10 +50,15 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    cache.get.mockResolvedValue(undefined);
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningProductionDashboardGateway,
+        AccessTokenLivenessService,
         { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
+        { provide: ACCESS_TOKEN_STATE_READER, useValue: accessTokenStateReader },
+        { provide: ACCOUNT_LOADER, useValue: accountLoader },
+        { provide: CACHE_MANAGER, useValue: cache },
         {
           provide: ProductionPlanningGetProductionOrderPositionsService,
           useValue: getPositionsService,
@@ -61,57 +77,127 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
       return use.mock.calls[0][0] as (
         socket: ReturnType<typeof buildHandshakeSocket>,
         next: (err?: Error) => void,
-      ) => void;
+      ) => Promise<void>;
     }
 
-    it('rejects with unauthorized when no token is present in the handshake', () => {
+    const verifiedToken = (jti: string, accountId: string) =>
+      hubSessionManager.verifyAccessToken.mockReturnValue({ jti, accountId, actorId: null });
+    const liveRow = (accountId: string, overrides: Record<string, unknown> = {}) =>
+      accessTokenStateReader.findById.mockResolvedValue({
+        accountId,
+        isRevoked: false,
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        ...overrides,
+      });
+    const activeAccount = (id: string, isActive = true) =>
+      accountLoader.loadById.mockResolvedValue({ id, isActive });
+
+    it('rejects with unauthorized when no token is present in the handshake', async () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket();
       const next = vi.fn();
 
-      middleware(socket, next);
+      await middleware(socket, next);
 
       expect(hubSessionManager.verifyAccessToken).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
       expect(socket.data.accountId).toBeUndefined();
     });
 
-    it('rejects with unauthorized when the token fails verification', () => {
+    it('rejects with unauthorized when the token fails verification', async () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket({ auth: { token: 'bad-token' } });
       hubSessionManager.verifyAccessToken.mockReturnValue(null);
       const next = vi.fn();
 
-      middleware(socket, next);
+      await middleware(socket, next);
 
       expect(hubSessionManager.verifyAccessToken).toHaveBeenCalledWith('bad-token');
+      expect(accessTokenStateReader.findById).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
       expect(socket.data.accountId).toBeUndefined();
     });
 
-    it('accepts a valid token from handshake.auth.token: stores accountId and calls next with no argument', () => {
+    it('accepts a live token from handshake.auth.token: stores accountId and calls next with no argument', async () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket({ auth: { token: 'good-token' } });
-      hubSessionManager.verifyAccessToken.mockReturnValue('account-1');
+      verifiedToken('jti-1', 'account-1');
+      liveRow('account-1');
+      activeAccount('account-1');
       const next = vi.fn();
 
-      middleware(socket, next);
+      await middleware(socket, next);
 
+      expect(accessTokenStateReader.findById).toHaveBeenCalledWith('jti-1');
       expect(socket.data.accountId).toBe('account-1');
       expect(next).toHaveBeenCalledWith();
     });
 
-    it('accepts a valid token from the Authorization Bearer header fallback', () => {
+    it('accepts a live token from the Authorization Bearer header fallback', async () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket({ headers: { authorization: 'Bearer header-token' } });
-      hubSessionManager.verifyAccessToken.mockReturnValue('account-2');
+      verifiedToken('jti-2', 'account-2');
+      liveRow('account-2');
+      activeAccount('account-2');
       const next = vi.fn();
 
-      middleware(socket, next);
+      await middleware(socket, next);
 
       expect(hubSessionManager.verifyAccessToken).toHaveBeenCalledWith('header-token');
       expect(socket.data.accountId).toBe('account-2');
       expect(next).toHaveBeenCalledWith();
+    });
+
+    describe('liveness of a signature-valid token (same check as the HTTP guard)', () => {
+      it.each([
+        ['revoked', () => liveRow('account-1', { isRevoked: true })],
+        ['missing', () => accessTokenStateReader.findById.mockResolvedValue(null)],
+        [
+          'expired',
+          () => liveRow('account-1', { expiresAt: new Date(Date.now() - 60_000).toISOString() }),
+        ],
+        ['bound to another account', () => liveRow('someone-else')],
+      ])('refuses a token whose row is %s', async (_label, arrange) => {
+        const middleware = captureMiddleware();
+        const socket = buildHandshakeSocket({ auth: { token: 'signed-token' } });
+        verifiedToken('jti-1', 'account-1');
+        arrange();
+        activeAccount('account-1');
+        const next = vi.fn();
+
+        await middleware(socket, next);
+
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
+        expect(socket.data.accountId).toBeUndefined();
+      });
+
+      it('refuses a token of an inactive account even with a live row', async () => {
+        const middleware = captureMiddleware();
+        const socket = buildHandshakeSocket({ auth: { token: 'signed-token' } });
+        verifiedToken('jti-1', 'account-1');
+        liveRow('account-1');
+        activeAccount('account-1', false);
+        const next = vi.fn();
+
+        await middleware(socket, next);
+
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
+        expect(socket.data.accountId).toBeUndefined();
+      });
+
+      it('refuses (fail closed) when the state reader itself fails', async () => {
+        const middleware = captureMiddleware();
+        const socket = buildHandshakeSocket({ auth: { token: 'signed-token' } });
+        verifiedToken('jti-1', 'account-1');
+        accessTokenStateReader.findById.mockRejectedValue(new Error('db down'));
+        const next = vi.fn();
+
+        await middleware(socket, next);
+
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
+        expect(socket.data.accountId).toBeUndefined();
+      });
     });
   });
 

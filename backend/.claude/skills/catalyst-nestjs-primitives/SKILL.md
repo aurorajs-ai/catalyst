@@ -237,34 +237,45 @@ Api.getRequestFromExecutionContext(context: ExecutionContext): Request
 ```
 
 It inspects the context type and returns the correct request object for either REST or GraphQL.
-Every catalyst guard overrides `getRequest()` to call it. The real shape, from
-`backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`:
+Every catalyst guard overrides `getRequest()` to call it. The shape, abridged from
+`backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`
+(read the file for the `none`-mode short-circuit in `canActivate`):
 
 ```typescript
-import { Api } from '@aurorajs.dev/core-back';
-import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-
 @Injectable()
 export class AuthenticationJwtGuard extends AuthGuard('jwt') {
   getRequest<Request>(context: ExecutionContext): Request {
     return Api.getRequestFromExecutionContext(context);
   }
 
-  handleRequest<AccountResponse>(err: any, user: AccountResponse): AccountResponse {
+  handleRequest<AccountResponse>(
+    err: unknown,
+    user: AccountResponse,
+    info: unknown,
+    context: ExecutionContext,
+  ): AccountResponse {
+    // Infrastructure failures surface as such, never as a 401.
+    if (err && !(err instanceof InvalidTokenError)) throw err;
     if (err || !user) {
-      throw (
-        err ||
-        new UnauthorizedException({
-          statusCode: 401,
-          message: 'OAuthAccessToken not allowed',
-        })
-      );
+      // RFC 6750 §3: fixed body + WWW-Authenticate on HTTP. passport's `info.message` is never
+      // echoed (it discloses internals such as the expected audience).
+      if (context.getType() === 'http') {
+        context.switchToHttp().getResponse().setHeader('WWW-Authenticate', 'Bearer error="invalid_token"');
+      }
+      throw new UnauthorizedException({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description:
+          err instanceof InvalidTokenError ? err.description : 'The access token is missing or invalid.',
+      });
     }
     return user;
   }
 }
 ```
+
+The frontend recovers a session on `statusCode === 401 && error === 'invalid_token'`, never on the
+message text.
 
 `AuthorizationPermissionsGuard` follows the same pattern (see its path above). Any NEW custom guard
 or interceptor in catalyst MUST include the override — otherwise the primitive silently works in one

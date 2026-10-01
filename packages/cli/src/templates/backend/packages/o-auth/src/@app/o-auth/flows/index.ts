@@ -13,6 +13,7 @@ import { OAuthCreateTokenAuthorizationCodeService } from './application/create-t
 import { OAuthCreateTokenPasswordService } from './application/create-token/services/o-auth-create-token-password.service.js';
 import { OAuthCreateTokenRefreshService } from './application/create-token/services/o-auth-create-token-refresh.service.js';
 import { OAuthCreateImpersonateTokenService } from './application/impersonate-token/services/o-auth-create-impersonate-token.service.js';
+import { OAuthRevokeAccountSessionsService } from './application/revoke-token/services/o-auth-revoke-account-sessions.service.js';
 import { OAuthRevokeTokenService } from './application/revoke-token/services/o-auth-revoke-token.service.js';
 import { OAuthHubSessionService } from './application/session/o-auth-hub-session.service.js';
 
@@ -37,6 +38,7 @@ export const OAuthFlowsServices = [
   OAuthCreateTokenPasswordService,
   OAuthCreateTokenRefreshService,
   OAuthHubSessionService,
+  OAuthRevokeAccountSessionsService,
   OAuthRevokeTokenService,
 ];
 // 5 - export services
@@ -46,6 +48,7 @@ export {
   OAuthCreateTokenPasswordService,
   OAuthCreateTokenRefreshService,
   OAuthHubSessionService,
+  OAuthRevokeAccountSessionsService,
   OAuthRevokeTokenService,
 };
 

@@ -116,11 +116,4 @@ export class OAuthCredentialDto {
       "Timestamp when the credential row was last updated. Credential rows are typically write-once; this column is maintained by Aurora's standard timestamp lifecycle.",
   })
   updatedAt?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Soft-delete timestamp. NULL means active row. The retention job uses hard DELETE (not soft) for storage efficiency, but the column exists to allow ad-hoc soft-deletes by operators if needed before the retention window.',
-  })
-  deletedAt?: string;
 }

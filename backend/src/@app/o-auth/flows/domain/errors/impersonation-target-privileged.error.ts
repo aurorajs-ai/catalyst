@@ -1,5 +1,8 @@
 import { ForbiddenException, HttpStatus } from '@nestjs/common';
 
+const DESCRIPTION =
+  'Target account holds a permission that would let the impersonator escalate access.';
+
 /**
  * Anti-escalation veto V1 (design D5) — the target account itself holds
  * `oAuth.credential.impersonalize`. Impersonating a peer administrator would turn a single
@@ -19,7 +22,8 @@ export class ImpersonationTargetPrivilegedError extends ForbiddenException {
     super({
       statusCode: HttpStatus.FORBIDDEN,
       error: 'impersonation_target_privileged',
-      message: 'Target account holds a permission that would let the impersonator escalate access.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.TargetPrivileged',
     });
   }

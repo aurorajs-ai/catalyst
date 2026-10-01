@@ -3701,12 +3701,16 @@ export type IamUser = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp for user accounts. NULL indicates an active user. When set, the user is excluded from normal queries but preserved for audit trail, legal compliance, and data retention policies. Soft-deleted users cannot authenticate or be assigned to new resources. Used for GDPR "right to be forgotten" compliance while maintaining referential integrity for historical records (orders, audit logs, etc.). Consider anonymization of PII data (name, email, mobile) after soft delete for privacy compliance. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Consecutive failed password logins since the last success or lock. Incremented atomically by the login flow; when it reaches OAUTH_LOGIN_MAX_ATTEMPTS the account is locked and the counter returns to zero. Written only by the backend, never by a client. */
+  failedLoginAttempts: Scalars['GraphQLInt']['output'];
   /** Unique identifier for the user. UUID v4 format, generated automatically on creation. Used as primary key for referencing this user across the system. */
   id: Scalars['ID']['output'];
   /** Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover. */
   isTwoFactorAuthenticationEnabled: Scalars['GraphQLBoolean']['output'];
   /** Reference to the user's preferred language/locale for UI and communications. Links to common/lang module for internationalization (i18n) support. NULL indicates system default language should be used. When set, all emails, notifications, and UI elements should be rendered in this language. Example: links to 'en-US', 'es-ES', 'fr-FR' language records. Used by frontend for locale selection and backend for localized email templates. */
   langId?: Maybe<Scalars['ID']['output']>;
+  /** Instant until which password login is refused for this user. NULL means not locked. While it lies in the future the login answers the same invalid_grant as a wrong password and does not touch the counter. Written only by the backend, never by a client. */
+  lockedUntil?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Optional JSONB field for storing custom user metadata and preferences. Use for application-specific data that doesn't warrant dedicated columns. Common uses: UI preferences (theme, layout), notification settings, onboarding status, feature flags, custom profile fields, integration metadata. NULL indicates no custom metadata. Uses JSONB (PostgreSQL) for efficient querying and indexing. No schema validation - structure determined by application. Example: {"theme": "dark", "emailNotifications": true, "onboardingComplete": true} Avoid storing sensitive data here - use dedicated encrypted fields instead. */
   meta?: Maybe<Scalars['JSON']['output']>;
   /** User's mobile phone number in international format. Optional field (NULL allowed). Maximum 64 characters to accommodate international numbers with country codes and extensions. Should be stored in E.164 format when possible (e.g., +14155552671) for consistency. Used for SMS notifications, 2FA via SMS, and emergency contact. NULL indicates no mobile number provided. Consider GDPR implications for storage. */
@@ -6482,22 +6486,16 @@ export type OAuthAccessToken = {
   clientId: Scalars['ID']['output'];
   /** Timestamp when the access token was created. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security. */
   expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the access token. UUID v4 format, generated automatically on creation. */
+  /** Unique identifier for the access token. UUID v4 format, generated before signing and carried by the JWT as its `jti` claim, so the row can be loaded by primary key on every request. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the access token has been revoked. Revoked tokens are rejected for API authentication. Set to true on logout, security events, or manual revocation. */
+  /** Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change. */
   isRevoked: Scalars['GraphQLBoolean']['output'];
-  /** Optional descriptive name for the access token. Useful for personal access tokens or long-lived tokens to identify their purpose (e.g., "Mobile App", "CI/CD Pipeline"). */
-  name?: Maybe<Scalars['GraphQLString']['output']>;
   /** One-to-one relationship with a refresh token. When present, the refresh token can be used to obtain a new access token after this one expires. */
   refreshToken?: Maybe<OAuthRefreshToken>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
-  token?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the access token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -6616,9 +6614,7 @@ export type OAuthCreateAccessTokenInput = {
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshToken?: InputMaybe<OAuthCreateRefreshTokenInput>;
-  token: Scalars['GraphQLString']['input'];
 };
 
 export type OAuthCreateApplicationClientInput = {
@@ -6693,9 +6689,10 @@ export type OAuthCreateImpersonateTokenInput = {
 export type OAuthCreateRefreshTokenInput = {
   accessTokenId: Scalars['ID']['input'];
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  familyId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
-  token: Scalars['GraphQLString']['input'];
+  tokenHash: Scalars['GraphQLString']['input'];
 };
 
 export type OAuthCreateScopeInput = {
@@ -6703,6 +6700,13 @@ export type OAuthCreateScopeInput = {
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
   roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type OAuthCreateSessionInput = {
+  accountId: Scalars['ID']['input'];
+  expiresAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  isRevoked: Scalars['GraphQLBoolean']['input'];
 };
 
 export type OAuthCreateTokenInput = {
@@ -6783,18 +6787,18 @@ export type OAuthRefreshToken = {
   accessTokenId: Scalars['ID']['output'];
   /** Timestamp when the refresh token was created. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security). */
   expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account. */
+  familyId: Scalars['ID']['output'];
   /** Unique identifier for the refresh token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events. */
+  /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse. */
   isRevoked: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
-  token?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Lowercase hex SHA-256 digest of the refresh token value; the value itself is never stored. A digest of a 384-bit random value needs no salt or slow hash and allows an exact indexed lookup when the client presents the token. It is not a credential, so it is not declared secret and the repository can query it without a masked-property exemption. */
+  tokenHash: Scalars['GraphQLString']['output'];
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -6829,6 +6833,22 @@ export type OAuthScope = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type OAuthSession = {
+  __typename?: 'OAuthSession';
+  /** ID of the account the session belongs to. Indexed so account-wide revocation (deactivation, password change) can revoke every session of one account. No relationship declared: the account lives in another bounded context (iam). */
+  accountId: Scalars['ID']['output'];
+  /** Timestamp when the session was created. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Expiration timestamp of the session, equal to the cookie lifetime at creation. Used by the authorize endpoint to reject a session whose cookie outlived it and by the retention purge. */
+  expiresAt: Scalars['GraphQLISODateTime']['output'];
+  /** Unique identifier for the hub session. UUID v4 format, generated on creation and carried by the hub_session cookie as its `jti` claim. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the session has been revoked. Set to true on logout and on account-wide revocation; a revoked session is no longer accepted by the authorize endpoint even when its cookie has not expired. */
+  isRevoked: Scalars['GraphQLBoolean']['output'];
+  /** Timestamp when the session was last updated. Automatically updated on modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
 /** RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention. */
 export type OAuthTokens = {
   __typename?: 'OAuthTokens';
@@ -6844,9 +6864,7 @@ export type OAuthUpdateAccessTokenByIdInput = {
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshToken?: InputMaybe<OAuthUpdateRefreshTokenByIdInput>;
-  token?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateAccessTokensInput = {
@@ -6855,9 +6873,7 @@ export type OAuthUpdateAccessTokensInput = {
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshToken?: InputMaybe<OAuthUpdateRefreshTokensInput>;
-  token?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateApplicationByIdInput = {
@@ -6945,17 +6961,19 @@ export type OAuthUpdateClientsInput = {
 export type OAuthUpdateRefreshTokenByIdInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  familyId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  token?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateRefreshTokensInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  familyId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  token?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateScopeByIdInput = {
@@ -6970,6 +6988,20 @@ export type OAuthUpdateScopesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type OAuthUpdateSessionByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+};
+
+export type OAuthUpdateSessionsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
 };
 
 export type Pagination = {
@@ -15324,7 +15356,7 @@ export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
 
 export type IamPaginateWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, managedBy?: string | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, managedBy?: string | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, managedBy?: string | null } | null> | null } | null> };
 
-export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
 
 export type IamPaginateUsersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15340,7 +15372,7 @@ export type IamGetUsersQueryVariables = Exact<{
 }>;
 
 
-export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamFindUserByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15348,7 +15380,7 @@ export type IamFindUserByIdQueryVariables = Exact<{
 }>;
 
 
-export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamFindUserQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15356,7 +15388,7 @@ export type IamFindUserQueryVariables = Exact<{
 }>;
 
 
-export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamUpdateUserByIdMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
@@ -15364,7 +15396,7 @@ export type IamUpdateUserByIdMutationVariables = Exact<{
 }>;
 
 
-export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamUpdateUsersMutationVariables = Exact<{
   payload: IamUpdateUsersInput;
@@ -15373,7 +15405,7 @@ export type IamUpdateUsersMutationVariables = Exact<{
 }>;
 
 
-export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamDeleteUserByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15381,7 +15413,7 @@ export type IamDeleteUserByIdMutationVariables = Exact<{
 }>;
 
 
-export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamDeleteUsersMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15389,7 +15421,7 @@ export type IamDeleteUsersMutationVariables = Exact<{
 }>;
 
 
-export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, failedLoginAttempts: number, lockedUntil?: string | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamForgotPasswordUserMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
@@ -15457,7 +15489,7 @@ export type NorthwindFindShipmentQueryVariables = Exact<{
 
 export type NorthwindFindShipmentQuery = { __typename?: 'Query', object?: { __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type OAuthAccessTokenFieldsFragment = { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null };
+export type OAuthAccessTokenFieldsFragment = { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null };
 
 export type OAuthPaginateAccessTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15473,7 +15505,7 @@ export type OAuthGetAccessTokensQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+export type OAuthGetAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
 
 export type OAuthFindAccessTokenByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15481,7 +15513,7 @@ export type OAuthFindAccessTokenByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindAccessTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindAccessTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthFindAccessTokenQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15489,7 +15521,7 @@ export type OAuthFindAccessTokenQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindAccessTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindAccessTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15497,7 +15529,7 @@ export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
 
@@ -15678,7 +15710,7 @@ export type OAuthDeleteClientByIdMutationVariables = Exact<{
 
 export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
-export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
+export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
 
 export type OAuthPaginateRefreshTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15694,7 +15726,7 @@ export type OAuthGetRefreshTokensQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetRefreshTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+export type OAuthGetRefreshTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
 
 export type OAuthFindRefreshTokenByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15702,7 +15734,7 @@ export type OAuthFindRefreshTokenByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindRefreshTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindRefreshTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthFindRefreshTokenQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15710,7 +15742,7 @@ export type OAuthFindRefreshTokenQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindRefreshTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindRefreshTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthDeleteRefreshTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15718,7 +15750,7 @@ export type OAuthDeleteRefreshTokenByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteRefreshTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteRefreshTokenById?: { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthDeleteRefreshTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteRefreshTokenById?: { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
 export type OAuthScopeFieldsFragment = { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null };
 

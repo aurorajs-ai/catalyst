@@ -33,6 +33,10 @@ import {
   QueryStatement,
   type WhereClause,
 } from '@aurorajs.dev/core-back';
+import {
+  IAM_ACCOUNT_SESSION_REVOKER,
+  IIamAccountSessionRevoker,
+} from '@bridges/iam/account-session/index.js';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/index.js';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -49,6 +53,8 @@ export class IamUpdateAccountByIdHandler {
     @Inject(IAM_CLIENT_READER)
     private readonly clientReader: IIamClientReader,
     private readonly userUpdateByIdService: IamUpdateUserByIdService,
+    @Inject(IAM_ACCOUNT_SESSION_REVOKER)
+    private readonly sessionRevoker: IIamAccountSessionRevoker,
   ) {}
 
   /**
@@ -293,6 +299,12 @@ export class IamUpdateAccountByIdHandler {
     const dataToUpdate = Obj.diffAtomic(enrichedPayload, existing);
 
     await this.updateByIdService.main({ ...dataToUpdate, id: payload.id }, constraint, handlerMeta);
+
+    // Deactivation ends every session of the account. Synchronous, not via `iam.account.updated`:
+    // that subscriber is fire-and-forget, so a failure there would leave tokens alive silently.
+    // Not transactional with the write above (ports are per call): if the revocation throws, the
+    // request fails with the account already deactivated and the caller retries.
+    let revokeSessions = existing.isActive && payload.isActive === false;
     // #endregion
 
     // #region update user (if USER and payload.user provided)
@@ -309,9 +321,15 @@ export class IamUpdateAccountByIdHandler {
       ) {
         delete userPayload.password;
       }
+      // A password change ends every session of the account (same reasoning as above).
+      revokeSessions ||= userPayload.password !== undefined;
       await this.userUpdateByIdService.main(userPayload, {}, handlerMeta);
     }
     // #endregion
+
+    if (revokeSessions) {
+      await this.sessionRevoker.revokeAllForAccounts([payload.id]);
+    }
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }
