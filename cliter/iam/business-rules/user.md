@@ -3,7 +3,7 @@ bounded_contexts:
   - iam
 aggregates:
   - iam/user
-last_updated: 2026-07-26
+last_updated: 2026-10-01
 keywords:
   - campos sensibles
   - sensitive fields
@@ -187,3 +187,82 @@ así que no necesita exención y queda sin modificar.
   `OAuthAccessToken.token`/`OAuthRefreshToken.token`; el detalle completo del guard, el registro y
   los residuales vive en esa regla para no duplicarlo aquí.
 
+---
+
+## BR-IAM-USER-003 — Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Cada intento de login de un usuario existente, de cuenta activa y no bloqueada **reserva** un intento antes de comparar la contraseña, con un único `UPDATE` atómico sobre `failedLoginAttempts` (sin pérdida de cuentas bajo concurrencia). Al alcanzar `OAUTH_LOGIN_MAX_ATTEMPTS` (5 por defecto) el contador vuelve a 0 y `lockedUntil` se fija a ahora + `OAUTH_LOGIN_LOCK_SECONDS` (900 s por defecto). Un login correcto pone contador y bloqueo a cero. Mientras `lockedUntil` es futuro, el login devuelve `null` aunque la contraseña sea la correcta y no toca el contador. Bloqueo, usuario inexistente, cuenta inactiva y contraseña errónea son indistinguibles para el cliente. `failedLoginAttempts` y `lockedUntil` son de solo lectura para la API y no son campos enmascarados.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --- | --- |
+| 1 | Usuario inexistente o cuenta inactiva | `null`; no se reserva intento |
+| 2 | Cuenta bloqueada (`lockedUntil` futuro), contraseña correcta | `null`; contador intacto |
+| 3 | Cuenta no bloqueada, contraseña errónea, intento < N | Intento reservado; `null` |
+| 4 | Cuenta no bloqueada, el intento reservado es el N-ésimo | Contador a 0 y `lockedUntil` = ahora + `OAUTH_LOGIN_LOCK_SECONDS`; los intentos siguientes devuelven `null` aunque la contraseña sea la correcta |
+| 5 | Cuenta no bloqueada, contraseña correcta | Contador y bloqueo a cero; devuelve el usuario |
+| 6 | `lockedUntil` ya pasado | Se comporta como no bloqueada |
+| 7 | Reserva rechazada por intentos concurrentes que acaban de bloquear | `null` aunque la contraseña sea la correcta |
+| 8 | Sin variables `OAUTH_LOGIN_*` | 5 intentos y 900 s |
+
+### Implementa
+
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts`:59-79 — flujo de verificación.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts`:52-74 — `reserveLoginAttempt` atómico; `resetFailedLogins` justo debajo.
+- `cliter/iam/user.aurora.yaml` — columnas `failedLoginAttempts` y `lockedUntil`.
+
+### Tests
+
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.spec.ts`:describe 'lockout (design D6)'
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'locks the account after the configured failures and answers the same body as a wrong password'
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-004** — la comparación tarda lo mismo con el bloqueo activo.
+- **BR-IAM-USER-001** — las columnas de bloqueo no son campos enmascarados.
+
+---
+
+## BR-IAM-USER-004 — La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+`IamFindUserByUsernamePasswordService` hace **exactamente una** comparación `bcrypt.compare` asíncrona en todos los caminos, para que el tiempo de respuesta no revele si el usuario existe, está inactivo o bloqueado. Cuando no hay candidato válido se compara contra `DUMMY_HASH`, un hash bcrypt con el mismo coste que los hashes almacenados. Nunca se usa `compareSync`, que bloquearía el bucle de eventos para todas las peticiones concurrentes. El resultado de la comparación solo cuenta si el usuario es candidato.
+
+### Casos exhaustivos
+
+| # | Situación | Hash comparado |
+| - | --- | --- |
+| 1 | Usuario inexistente | `DUMMY_HASH` |
+| 2 | Cuenta inactiva (con la contraseña correcta) | `DUMMY_HASH` |
+| 3 | Cuenta bloqueada (con la contraseña correcta) | `DUMMY_HASH` |
+| 4 | Usuario sin hash almacenado | `DUMMY_HASH` |
+| 5 | Cuenta activa y no bloqueada, contraseña errónea o correcta | El hash almacenado del usuario |
+| 6 | `DUMMY_HASH` frente a un hash almacenado | Mismo factor de coste |
+
+### Implementa
+
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts`:19 (`DUMMY_HASH`) y :68-76 — una comparación asíncrona siempre.
+
+### Tests
+
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.spec.ts`:describe 'timing: one asynchronous bcrypt.compare on every path'
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-003** — bloqueo temporal y misma respuesta que una contraseña errónea.
