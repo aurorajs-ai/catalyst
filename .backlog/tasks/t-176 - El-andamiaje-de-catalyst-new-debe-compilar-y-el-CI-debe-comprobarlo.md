@@ -4,7 +4,7 @@ title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
 status: In Progress
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-10-01 10:06'
+updated_date: '2026-10-01 12:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,4 +82,8 @@ Decisión pendiente al retomar, antes de tocar código: qué unidad debe compila
 ## Decisión del 2026-10-01
 
 El propietario elige la opción 1: el job de CI compila el backend de catalyst new y los dos stacks de catalyst new más add identity, por ser el ejemplo más real. El alcance incluye packages/cli/src/generator, un modo no interactivo de catalyst add y el paquete de tools que o-auth necesita. core-front 2.0.1 está publicado en npm (latest); falta subir el suelo de la plantilla del frontend, hoy ^1.0.9.
+
+## Filtro de rutas del job (2026-10-01)
+
+El propietario acepta reducir el filtro del criterio 3: el job vigila packages/cli/src/templates/{backend,frontend,monorepo}, scripts/packager/ y el código que ejecutan new y add. Quedan fuera codegen/, ai/ y pipeline/, porque ni new ni add los leen.
 <!-- SECTION:NOTES:END -->
