@@ -63,13 +63,13 @@ export interface AutomationRulesEngineRunInput<TItem extends { id: string }> {
 const byRowId = <T extends { rowId: number }>(a: T, b: T): number => a.rowId - b.rowId;
 
 const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+  error instanceof Error ? error.message : JSON.stringify(error);
 
 /**
  * The run's almanac (design D2/D6): memoises each resolved fact, value or failure, until `clear`.
  * Concurrent readers of one field share the same resolution.
  */
-function createAlmanac(read: (fieldCode: string) => unknown | Promise<unknown>) {
+function createAlmanac(read: (fieldCode: string) => unknown) {
   const memo = new Map<string, Promise<unknown>>();
 
   return {

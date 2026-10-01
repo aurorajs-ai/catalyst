@@ -7,6 +7,18 @@ import {
   AutomationRepositories,
   AutomationServices,
 } from '@app/automation/index.js';
+/* #region customizations */
+import {
+  AutomationRulesEngineBuiltInOperatorsRegistration,
+  AutomationRulesEngineDestinationResolverService,
+  AutomationRulesEngineMoveToStateService,
+  AutomationRulesEngineRegistryService,
+} from '@app/automation/shared/index.js';
+import {
+  AutomationRulesEngineEvaluatorAdapter,
+  AutomationRulesEngineRegistrarAdapter,
+} from '@bridges/automation/rules-engine/adapters/index.js';
+/* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import {
   AutomationStateMachineReaderAdapter,
@@ -113,6 +125,18 @@ import {
     AutomationStateMachineRegistrarAdapter,
     AutomationStateMachineTransitionerAdapter,
     AutomationStateMachineReaderAdapter,
+    /* #region customizations */
+    // Rules engine (add-rules-engine, design.md D4/D5/D12). The two adapters implement the open-host
+    // IAutomationRulesEngine{Registrar,Evaluator} ports (zero-leak, exported below); the registry,
+    // the destination resolver, the MOVE_TO_STATE service and the built-in operators boot provider
+    // are internal and are NOT exported.
+    AutomationRulesEngineRegistrarAdapter,
+    AutomationRulesEngineEvaluatorAdapter,
+    AutomationRulesEngineRegistryService,
+    AutomationRulesEngineDestinationResolverService,
+    AutomationRulesEngineMoveToStateService,
+    AutomationRulesEngineBuiltInOperatorsRegistration,
+    /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
     ...AutomationStateMachineCategoryApiResolvers,
     ...AutomationStateMachineStateApiResolvers,
@@ -134,6 +158,10 @@ import {
     AutomationStateMachineRegistrarAdapter,
     AutomationStateMachineTransitionerAdapter,
     AutomationStateMachineReaderAdapter,
+    /* #region customizations */
+    AutomationRulesEngineRegistrarAdapter,
+    AutomationRulesEngineEvaluatorAdapter,
+    /* #endregion customizations */
   ],
 })
 export class AutomationModule {}

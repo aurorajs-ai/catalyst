@@ -52,14 +52,14 @@
 
 ## 7. Adapters (`@bridges/automation/rules-engine/adapters`)
 
-- [ ] 7.1 RED: spec for the declaration validator — empty code, duplicate field code, duplicate action code and a consumer `MOVE_TO_STATE` each throw naming the entity and the entry; verify it fails
-- [ ] 7.2 GREEN: implement the validator as a pure function; verify 7.1 passes
-- [ ] 7.3 RED: spec for the registrar adapter — first `registerEntity` creates entity, fields and action types (plus `MOVE_TO_STATE` when `stateMachine` is declared) in one transaction; a second boot with existing rows writes nothing and never updates; a code dropped from the declaration is not deleted; an invalid declaration writes nothing; `registerOperator` ensures the operator row with `requiresValue` and fills the registry; verify it fails
-- [ ] 7.4 GREEN: implement the registrar adapter (generated create services, `DRIZZLE_CONNECTION.transaction`, no update or delete service injected); verify 7.3 passes
-- [ ] 7.5 RED: spec for the evaluator adapter — unregistered `entityType` throws; loads only active rules of the entity with their relations; uses the consumer's transaction when given and opens its own otherwise; runs every action in its own savepoint; passes the destination resolver and the almanac to the action context; verify it fails
-- [ ] 7.6 GREEN: implement the evaluator adapter on top of the run function; verify 7.5 passes
-- [ ] 7.7 RED/GREEN: spec then implementation of the built-in operator boot provider in `@app/automation/shared/services/`, registering `EXISTS`, `NOT_EXISTS`, `EQUALS` and `NOT_EQUALS` through `AUTOMATION_RULES_ENGINE_REGISTRAR` at bootstrap; verify it passes
-- [ ] 7.8 Wire: register the registry, resolver, `MOVE_TO_STATE` service and operator boot provider in `automation.module.ts`, register and export the two adapters there (zero-leak), add `@bridges/providers/automation-rules-engine-{registrar,evaluator}.bridge.ts` to the providers barrel, register the bridges and export the two tokens in `bridges.module.ts`; verify the backend boots with no DI error (the acceptance bootstrap or `pnpm dev`) and, if Nest rejects the token injection inside `AutomationModule`, apply the design Risks fallback and re-verify
+- [x] 7.1 RED: spec for the declaration validator — empty code, duplicate field code, duplicate action code and a consumer `MOVE_TO_STATE` each throw naming the entity and the entry; verify it fails
+- [x] 7.2 GREEN: implement the validator as a pure function; verify 7.1 passes
+- [x] 7.3 RED: spec for the registrar adapter — first `registerEntity` creates entity, fields and action types (plus `MOVE_TO_STATE` when `stateMachine` is declared) in one transaction; a second boot with existing rows writes nothing and never updates; a code dropped from the declaration is not deleted; an invalid declaration writes nothing; `registerOperator` ensures the operator row with `requiresValue` and fills the registry; verify it fails
+- [x] 7.4 GREEN: implement the registrar adapter (generated create services, `DRIZZLE_CONNECTION.transaction`, no update or delete service injected); verify 7.3 passes
+- [x] 7.5 RED: spec for the evaluator adapter — unregistered `entityType` throws; loads only active rules of the entity with their relations; uses the consumer's transaction when given and opens its own otherwise; runs every action in its own savepoint; passes the destination resolver and the almanac to the action context; verify it fails
+- [x] 7.6 GREEN: implement the evaluator adapter on top of the run function; verify 7.5 passes
+- [x] 7.7 RED/GREEN: spec then implementation of the built-in operator boot provider in `@app/automation/shared/services/`, registering `EXISTS`, `NOT_EXISTS`, `EQUALS` and `NOT_EQUALS` through `AUTOMATION_RULES_ENGINE_REGISTRAR` at bootstrap; verify it passes
+- [x] 7.8 Wire: register the registry, resolver, `MOVE_TO_STATE` service and operator boot provider in `automation.module.ts`, register and export the two adapters there (zero-leak), add `@bridges/providers/automation-rules-engine-{registrar,evaluator}.bridge.ts` to the providers barrel, register the bridges and export the two tokens in `bridges.module.ts`; verify the backend boots with no DI error (the acceptance bootstrap or `pnpm dev`) and, if Nest rejects the token injection inside `AutomationModule`, apply the design Risks fallback and re-verify
 
 ## 8. Fixture consumer
 

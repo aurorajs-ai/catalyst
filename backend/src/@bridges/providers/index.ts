@@ -1,5 +1,7 @@
 export * from './account-cache-invalidator.bridge.js';
 export * from './account-loader.bridge.js';
+export * from './automation-rules-engine-evaluator.bridge.js';
+export * from './automation-rules-engine-registrar.bridge.js';
 export * from './automation-state-machine-reader.bridge.js';
 export * from './automation-state-machine-registrar.bridge.js';
 export * from './automation-state-machine-transitioner.bridge.js';

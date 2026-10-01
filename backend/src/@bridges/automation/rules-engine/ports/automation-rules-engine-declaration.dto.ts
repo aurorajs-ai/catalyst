@@ -43,7 +43,7 @@ export interface AutomationRulesEngineFieldDeclaration<TItem> {
    * read from persisted state through `options` (they carry the run's transaction), not from the
    * in-memory `item`, which the engine never mutates.
    */
-  resolve(item: TItem, options: RepositoryOptions): unknown | Promise<unknown>;
+  resolve(item: TItem, options: RepositoryOptions): unknown;
 }
 
 export interface AutomationRulesEngineActionDeclaration<TItem> {
