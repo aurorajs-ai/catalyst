@@ -110,8 +110,11 @@ interface RuleSpec {
   actions?: { type: string; parameters?: Record<string, unknown>; sort?: number }[];
 }
 
-/** Counts how many times the probe's `COUNTED` resolver ran, to prove the almanac memoization. */
-const probeCalls = { counted: 0 };
+/**
+ * Counts how many times the probe's `COUNTED` resolver ran (to prove the almanac memoization) and
+ * how many times its `COUNT_RUN` action executed (to prove actions are never cached).
+ */
+const probeCalls = { counted: 0, actionRuns: 0 };
 
 describe('fixture — rules engine capability end to end (e2e)', () => {
   let app: INestApplication;
@@ -393,6 +396,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       ],
       actions: [
         {
+          code: 'COUNT_RUN',
+          label: 'Count run',
+          execute: async () => {
+            probeCalls.actionRuns += 1;
+          },
+        },
+        {
           code: 'WRITE_CHANNEL',
           label: 'Write channel',
           execute: (context) =>
@@ -514,6 +524,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   afterEach(async () => {
     await purgeRules();
     probeCalls.counted = 0;
+    probeCalls.actionRuns = 0;
   });
 
   afterAll(async () => {
@@ -545,6 +556,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         'STORED_CHANNEL',
       ]);
       expect(await catalogCodes('action_type', PROBE_ENTITY_TYPE)).toEqual([
+        'COUNT_RUN',
         'READ_CHANNEL',
         'WRITE_CHANNEL',
         'WRITE_CHANNEL_THEN_FAIL',
@@ -1219,25 +1231,28 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
 
       it('re-runs the actions on every call and reads the configuration again each time', async () => {
-        const item = await newItem(DESTINATION_CODE);
+        const item = await newItem();
         const ruleId = await createRule({
           name: 're-evaluated',
           priority: 1,
-          actions: [{ type: 'RECORD_DESTINATIONS', parameters: { destinationField: 'CHANNEL' } }],
+          entityType: PROBE_ENTITY_TYPE,
+          actions: [{ type: 'COUNT_RUN' }],
         });
 
-        const first = await evaluate(item);
-        const second = await evaluate(item);
+        const first = await evaluate(item, PROBE_ENTITY_TYPE);
+        const second = await evaluate(item, PROBE_ENTITY_TYPE);
 
         for (const result of [first, second]) {
           expect(ruleOf(result, 're-evaluated').actions[0]).toMatchObject({ status: 'succeeded' });
         }
+        expect(probeCalls.actionRuns).toBe(2);
 
         await db.execute(
           sql`UPDATE automation_rules_engine_rule SET is_active = false WHERE id = ${ruleId}`,
         );
 
-        expect(orderOf(await evaluate(item))).toEqual([]);
+        expect(orderOf(await evaluate(item, PROBE_ENTITY_TYPE))).toEqual([]);
+        expect(probeCalls.actionRuns).toBe(2);
       });
     });
 
