@@ -38,7 +38,7 @@ paths:
 >   en su `IamTenant` hijo (grupo `tenant` anidado del formulario), no en una
 >   columna del propio agregado.
 > - **IamTenant hijo**: tenant creado bajo
->   `BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` que aísla la identidad IAM del
+>   `businessPartnerPortal.iamProvisioning.parentTenantId` que aísla la identidad IAM del
 >   partner. Su `id` lo genera el frontend en el grupo `tenant` anidado.
 
 ---
@@ -56,7 +56,7 @@ paths:
 ### Enunciado
 
 Al crear un business-partner se crea, en la misma transacción, su `IamTenant`
-hijo (`parentId = BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`) desde el grupo
+hijo (`parentId = businessPartnerPortal.iamProvisioning.parentTenantId`) desde el grupo
 `tenant` anidado `{id, name, code, isActive}` del payload, y se fija `tenantId`
 del partner al `id` del tenant antes de persistirlo. Si el aprovisionamiento
 IAM falla, no se comitea ni el partner ni el tenant.
@@ -73,7 +73,7 @@ IAM falla, no se comitea ni el partner ni el tenant.
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:173` — `provisionTenantForBusinessPartnerCreate`: resuelve `parentId` desde el key-value, crea el `IamTenant` hijo con `id`/`name`/`code`/`isActive` del grupo `tenant`, y fija `payload.tenantId = tenant.id` (el `id` es CLIENT-supplied, no se genera en el servidor).
 - `backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts:74` — abre la transacción Drizzle e invoca `provisionTenantForBusinessPartnerCreate` ANTES de persistir el partner (mismo `repositoryOptions.transaction`).
 - `backend/src/@bridges/iam/tenant/adapters/iam-tenant-writer.adapter.ts:31` — `create()`: delega en `IamCreateTenantHandler`, threadeando `repositoryOptions` (misma transacción que el partner).
-- `backend/src/@bridges/tools/key-value/ports/tools-key-value-config.port.ts:20` — `getKeyValue()`: resuelve `BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` en tiempo real (sin hardcodear).
+- `backend/src/@bridges/tools/key-value/ports/tools-key-value-config.port.ts:20` — `getKeyValue()`: resuelve `businessPartnerPortal.iamProvisioning.parentTenantId` en tiempo real (sin hardcodear).
 
 ### Tests
 
@@ -103,7 +103,7 @@ IAM falla, no se comitea ni el partner ni el tenant.
 
 Borrar un business-partner deprovisiona en cascada las cuentas de sus
 contactos (usuario antes que cuenta) y borra su `IamTenant` hijo —solo si es
-hijo real (`parentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`)— todo en
+hijo real (`parentId === businessPartnerPortal.iamProvisioning.parentTenantId`)— todo en
 una única transacción. Asimetría deliberada respecto al legacy, que dejaba el
 tenant huérfano.
 
@@ -124,7 +124,7 @@ deprovisionContactAccount(accountId)
 IamUser.delete (leaf) → IamAccount.delete
   │
   ▼
-tenantParentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID ?
+tenantParentId === businessPartnerPortal.iamProvisioning.parentTenantId ?
   │
   ├─ no → skip, NO se borra el tenant (guard F2)
   │
@@ -145,8 +145,8 @@ BusinessPartner.deleteById
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:241` — `deprovisionForBusinessPartnerDelete`: deprovisiona cada contacto con `accountId` (leaf-first, orden de la cascada), y borra el tenant SOLO si `tenantParentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` (guard de seguridad F2, líneas 259-260).
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:556` — `deprovisionContactAccount` (privado): verifica `account.clientId === BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID` antes de deprovisionar (guard de seguridad F1 — nunca borra una cuenta ajena a este BC); orden usuario→cuenta (FK sin cascade).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:241` — `deprovisionForBusinessPartnerDelete`: deprovisiona cada contacto con `accountId` (leaf-first, orden de la cascada), y borra el tenant SOLO si `tenantParentId === businessPartnerPortal.iamProvisioning.parentTenantId` (guard de seguridad F2, líneas 259-260).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:556` — `deprovisionContactAccount` (privado): verifica `account.clientId === businessPartnerPortal.iamProvisioning.oAuthClientId` antes de deprovisionar (guard de seguridad F1 — nunca borra una cuenta ajena a este BC); orden usuario→cuenta (FK sin cascade).
 - `backend/src/@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.ts:63` — eager-load `relations: { tenant: true }` en el find inicial, para obtener `tenant.parentId` real.
 - `backend/src/@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.ts:88` — invoca `deprovisionForBusinessPartnerDelete` DENTRO de la transacción, ANTES de borrar el partner (leaf-first: cuentas → tenant → partner).
 - `backend/src/@bridges/iam/account/adapters/iam-account-provisioner.adapter.ts:104` — `deprovision()`: borra `IamUser` antes de `IamAccount` (la FK no tiene cascade).
@@ -158,7 +158,7 @@ BusinessPartner.deleteById
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'deletes the tenant even when no contact has an account (no deprovision calls)'`
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(F2) refuses to delete the tenant when tenantParentId does NOT match the resolved BPP parent tenant id — would delete an unrelated/shared tenant otherwise'`
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(F2) refuses to delete the tenant when tenantParentId is null/undefined (never a BPP child)'`
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(F1) refuses to deprovision when the loaded account clientId does NOT match BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID — would delete a foreign account otherwise'`
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(F1) refuses to deprovision when the loaded account clientId does NOT match businessPartnerPortal.iamProvisioning.oAuthClientId — would delete a foreign account otherwise'`
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(F1) skips quietly when the account no longer exists (loadById returns null) — no throw, no deprovision'`
 - `backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts` — Scenario 4 `'Scenario 4 — deleting a business-partner cascades to its tenant and contact accounts'` (caso 1, real DB).
 - Caso 3 (rollback en la deprovisión) no tiene un e2e dedicado por el lado de borrado; queda cubierto estructuralmente por el MISMO mecanismo de transacción única (`db.transaction`) cuya atomicidad valida Scenario 5 (en `BR-BPP-001`, lado de creación) — un throw dentro del callback revierte todas las escrituras, sea create o delete.

@@ -54,7 +54,7 @@ El frontend SHALL proporcionar las vistas list y detail generadas para los aggre
 - **THEN** todos los literales visibles resuelven traducción (ninguna clave cruda `productionPlanning.*` en pantalla)
 
 ### Requirement: Seed del bounded context, procesos, permisos y key-value
-El seeder del BC SHALL crear el bounded context `ProductionPlanning` (UUID fijo), los 11 `process` con IDs fijos consumidos por las constantes de `shared/process.ts`, los permisos por módulo/operación (incluidos los accesos especiales `operatorAccounts.get`, `accountProductionOrderPosition.{create,delete}`, `planner.{access,get}`, `productionDashboard.{access,get}`) y el key-value `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` con `value: null`. La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
+El seeder del BC SHALL crear el bounded context `ProductionPlanning` (UUID fijo), los 11 `process` con IDs fijos consumidos por las constantes de `shared/process.ts`, los permisos por módulo/operación (incluidos los accesos especiales `operatorAccounts.get`, `accountProductionOrderPosition.{create,delete}`, `planner.{access,get}`, `productionDashboard.{access,get}`) y el key-value `productionPlanning.operatorAccount.roleId` con `value: null`. La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
 
 #### Scenario: Seed idempotente del BC
 - **WHEN** se ejecuta el seed del BC dos veces

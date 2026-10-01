@@ -132,9 +132,9 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
 
     keyValueConfig.getKeyValue.mockImplementation((key: string) => {
       const values: Record<string, string> = {
-        BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID: PARENT_TENANT_ID,
-        BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID: CONTACT_ROLE_ID,
-        BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID: OAUTH_CLIENT_ID,
+        'businessPartnerPortal.iamProvisioning.parentTenantId': PARENT_TENANT_ID,
+        'businessPartnerPortal.iamProvisioning.contactRoleId': CONTACT_ROLE_ID,
+        'businessPartnerPortal.iamProvisioning.oAuthClientId': OAUTH_CLIENT_ID,
       };
       return Promise.resolve(values[key] ?? null);
     });
@@ -191,7 +191,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await service.provisionTenantForBusinessPartnerCreate(payload, tenant, txOptions);
 
       expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith(
-        'BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID',
+        'businessPartnerPortal.iamProvisioning.parentTenantId',
       );
       expect(tenantWriter.create).toHaveBeenCalledWith(
         {
@@ -567,10 +567,10 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       );
 
       expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith(
-        'BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID',
+        'businessPartnerPortal.iamProvisioning.contactRoleId',
       );
       expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith(
-        'BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID',
+        'businessPartnerPortal.iamProvisioning.oAuthClientId',
       );
 
       expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
@@ -1321,7 +1321,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
 
     // ── security: F1 — account provenance ("ownership") check ──────────────
 
-    it('(F1) refuses to deprovision when the loaded account clientId does NOT match BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID — would delete a foreign account otherwise', async () => {
+    it('(F1) refuses to deprovision when the loaded account clientId does NOT match businessPartnerPortal.iamProvisioning.oAuthClientId — would delete a foreign account otherwise', async () => {
       accountLoader.loadById.mockResolvedValue({
         id: ATTACKER_ACCOUNT_ID,
         clientId: FOREIGN_CLIENT_ID,
