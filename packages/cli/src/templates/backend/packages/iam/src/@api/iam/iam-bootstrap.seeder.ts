@@ -8,12 +8,12 @@
  * first-boot states are healed on the next boot.
  *
  * First-boot strategy: SELF-HEALING across boots, not single-boot guaranteed.
- * The IamSeeder/OAuthSeeder seed the `permission` table via fire-and-forget
- * (void seeder.seedAll(...)) so on a true cold first boot the permission rows
- * may not be committed yet when this seeder runs. On the second boot all rows
- * exist and the admin ends fully permissioned. This avoids re-introducing
- * cross-BC coupling or heavy ordering hacks. A one-time log is emitted when
- * the first boot finds zero permissions so the operator knows to restart once.
+ * Bounded contexts and permissions arrive through IamBoundedContextDeclarationCollector, which
+ * writes them in its own onApplicationBootstrap. Neither provider depends on the other, so Nest
+ * may run both in the same hierarchy level under Promise.all, and on a cold first boot the
+ * permission rows may not be committed when this seeder runs. Nothing orders them on purpose:
+ * on the second boot every row exists and the admin ends fully permissioned. A warning is logged
+ * when this seeder finds zero permissions, so the operator knows to restart once.
  *
  * Gate: only runs when BOOTSTRAP_SEED=true OR NODE_ENV !== 'production'.
  *
@@ -22,9 +22,9 @@
  * standard intra-module DI — no exports needed.
  *
  * Cross-BC: this seeder has ZERO @app/<other-bc> imports. Permissions are
- * queried from the iam `permission` table (both iam and oauth permissions are
- * seeded into it by their respective IamSeeder / OAuthSeeder). Gate is
- * imported from @aurora/ (BC-neutral).
+ * queried from the iam `permission` table, where the collector registers the
+ * permissions every bounded context declares. Gate is imported from @aurora/
+ * (BC-neutral).
  */
 
 import { IamAccountTypeEnum } from '@api/graphql.js';
@@ -263,15 +263,15 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
    *
    * Runs UNCONDITIONALLY every boot (no roleIsNew gate) so partial first-boot
    * states self-heal. Strategy:
-   *   1. Query the iam `permission` table for all rows (both iam and oauth
-   *      permissions are seeded into it by their respective IamSeeder /
-   *      OAuthSeeder). No cross-BC static import needed.
+   *   1. Query the iam `permission` table for all rows (the collector registers
+   *      there the permissions every bounded context declares). No cross-BC
+   *      static import needed.
    *   2. Query the existing permission_role rows for this role.
    *   3. Insert only the MISSING rows — fully idempotent.
    *
-   * If the permission table is empty (true cold first boot before seeders
-   * have committed), this step is a no-op and a warning is logged. The next
-   * boot will find the rows and attach them.
+   * If the permission table is empty (true cold first boot, before the
+   * collector's write is committed), this step is a no-op and a warning is
+   * logged. The next boot will find the rows and attach them.
    */
   private async seedPermissionRoles(): Promise<void> {
     const allPermissions = await this.getPermissionsService.main();

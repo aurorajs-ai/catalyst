@@ -1,20 +1,17 @@
 /**
- * Tests for the meta-package dispatch in `addFrontPackage`.
+ * Tests for the meta-package dispatch in the frontend half (`addFrontPackage`).
  *
- * Coverage:
- * 1. FRONT_PACKAGES catalog shape — Identity entry exists with correct members.
- * 2. Meta-package member expansion (real filesystem):
- *    - Both `iam` AND `o-auth` template trees are copied into `frontend/`.
- *    - Copy destination equals `join(cwd, 'frontend')`, NOT the repo root.
- * 3. cwd guard: missing `frontend/src` throws a clear error message.
+ * Coverage: member expansion (real filesystem). The `iam`, `o-auth` AND `tools` template trees
+ * are copied into `frontend/`, and the copy destination equals `join(cwd, 'frontend')`, NOT the
+ * repo root.
  *
- * What this suite does NOT cover:
+ * Not covered here (tested elsewhere):
+ * - The catalog table: `test/generator/domain/package-catalog.test.ts`.
+ * - The monorepo-root guard: the workspace validation of `addPackage` runs before any half
+ *   (`test/generator/handlers/add-package.test.ts`).
  * - Installer execution: `runFrontPackageInstaller` resolves `installers/front/identity.js`
- *   against `dist/` which is absent in the ts-node test environment, so it returns early.
- *   The cwd guard and member-copy expansion are tested here; the wiring methods
- *   (`registerFrontNavigation`, `swapCurrentAccountAdapter`) are covered by
- *   `test/codegen/frontend/register-front-navigation.test.ts` and
- *   `test/generator/packages/front-package-helpers.swap.test.ts`.
+ *   next to the handler, which does not exist under ts-node, so it returns early. The wiring is
+ *   covered by `test/generator/packages/front-package-helpers.*.test.ts`.
  */
 
 import { expect } from 'chai';
@@ -22,159 +19,53 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { FRONT_PACKAGES } from '../../../src/generator/domain/config.js';
+import { PACKAGES } from '../../../src/generator/domain/config.js';
 import { addFrontPackage } from '../../../src/generator/handlers/front.handler.js';
 
+const identity = PACKAGES.find((p) => p.packageFolder === 'identity')!;
+
+const appNavigation = (root: string, bc: string) =>
+  join(root, 'src', 'app', 'domains', 'admin', 'apps', bc, `${bc}.navigation.ts`);
+
 describe('addFrontPackage / Identity meta-package', () => {
-  describe('FRONT_PACKAGES catalog', () => {
-    it('contains exactly one identity-related entry named "Identity (IAM + OAuth)"', () => {
-      const identityEntries = FRONT_PACKAGES.filter(
-        (p) =>
-          p.name.toLowerCase().includes('identity') ||
-          p.name.toLowerCase().includes('iam') ||
-          p.name.toLowerCase().includes('oauth'),
-      );
-      expect(identityEntries).to.have.length(1);
-      expect(identityEntries[0].name).to.equal('Identity (IAM + OAuth)');
-    });
+  let tempDir: string;
+  let originalCwd: string;
 
-    it('identity entry has packageFolder "identity"', () => {
-      const entry = FRONT_PACKAGES.find((p) => p.name === 'Identity (IAM + OAuth)');
-      expect(entry).to.exist;
-      expect(entry!.packageFolder).to.equal('identity');
-    });
-
-    it('identity entry declares members: ["iam", "o-auth"]', () => {
-      const entry = FRONT_PACKAGES.find((p) => p.name === 'Identity (IAM + OAuth)');
-      expect(entry).to.exist;
-      expect(entry!.members).to.deep.equal(['iam', 'o-auth']);
-    });
-
-    it('does NOT contain standalone "iam" or "o-auth" entries', () => {
-      const standalone = FRONT_PACKAGES.filter(
-        (p) => p.packageFolder === 'iam' || p.packageFolder === 'o-auth',
-      );
-      expect(standalone, 'should have no standalone iam or o-auth entries').to.have.length(0);
-    });
+  beforeEach(() => {
+    originalCwd = process.cwd();
+    tempDir = join(tmpdir(), `aurora-front-pkg-${Date.now()}`);
+    // Create the expected monorepo layout: <tempDir>/frontend/src/ + tsconfig.json
+    fs.mkdirSync(join(tempDir, 'frontend', 'src'), { recursive: true });
+    fs.writeFileSync(
+      join(tempDir, 'frontend', 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { skipLibCheck: true } }),
+      'utf8',
+    );
+    process.chdir(tempDir);
   });
 
-  describe('meta-package dispatch (real filesystem)', () => {
-    let tempDir: string;
-    let originalCwd: string;
-
-    beforeEach(() => {
-      originalCwd = process.cwd();
-      tempDir = join(tmpdir(), `aurora-front-pkg-${Date.now()}`);
-      // Create the expected monorepo layout: <tempDir>/frontend/src/ + tsconfig.json
-      fs.mkdirSync(join(tempDir, 'frontend', 'src'), { recursive: true });
-      fs.writeFileSync(
-        join(tempDir, 'frontend', 'tsconfig.json'),
-        JSON.stringify({ compilerOptions: { skipLibCheck: true } }),
-        'utf8',
-      );
-      process.chdir(tempDir);
-    });
-
-    afterEach(() => {
-      process.chdir(originalCwd);
-      fs.rmSync(tempDir, { force: true, recursive: true });
-    });
-
-    it('copies BOTH iam and o-auth member dirs into frontend/', async () => {
-      await addFrontPackage('identity', {});
-
-      const frontendDir = join(tempDir, 'frontend');
-
-      // Both member trees must be present under frontend/
-      const iamNavigation = join(
-        frontendDir,
-        'src',
-        'app',
-        'domains',
-        'admin',
-        'apps',
-        'iam',
-        'iam.navigation.ts',
-      );
-      const oauthNavigation = join(
-        frontendDir,
-        'src',
-        'app',
-        'domains',
-        'admin',
-        'apps',
-        'o-auth',
-        'o-auth.navigation.ts',
-      );
-      expect(
-        fs.existsSync(iamNavigation),
-        `iam navigation should exist at ${iamNavigation}`,
-      ).to.be.true;
-      expect(
-        fs.existsSync(oauthNavigation),
-        `o-auth navigation should exist at ${oauthNavigation}`,
-      ).to.be.true;
-    });
-
-    it('copy destination equals join(process.cwd(), "frontend") — monorepo-root contract', async () => {
-      await addFrontPackage('identity', {});
-
-      // Files must land under <tempDir>/frontend/, NOT directly under <tempDir>/
-      const inFrontend = fs.existsSync(
-        join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'iam', 'iam.navigation.ts'),
-      );
-      const inRoot = fs.existsSync(
-        join(tempDir, 'src', 'app', 'domains', 'admin', 'apps', 'iam', 'iam.navigation.ts'),
-      );
-      expect(inFrontend, 'iam files must land under frontend/').to.be.true;
-      expect(inRoot, 'iam files must NOT land directly under monorepo root').to.be.false;
-    });
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tempDir, { force: true, recursive: true });
   });
 
-  describe('cwd guard', () => {
-    let tempDir: string;
-    let originalCwd: string;
+  it('copies the iam, o-auth and tools member dirs into frontend/', async () => {
+    await addFrontPackage(identity, {});
 
-    beforeEach(() => {
-      originalCwd = process.cwd();
-      tempDir = join(tmpdir(), `aurora-front-cwd-guard-${Date.now()}`);
-      fs.mkdirSync(tempDir, { recursive: true });
-      process.chdir(tempDir);
-    });
+    const frontendDir = join(tempDir, 'frontend');
+    for (const bc of ['iam', 'o-auth', 'tools']) {
+      const navigation = appNavigation(frontendDir, bc);
+      expect(fs.existsSync(navigation), `${bc} navigation should exist at ${navigation}`).to.be
+        .true;
+    }
+  });
 
-    afterEach(() => {
-      process.chdir(originalCwd);
-      fs.rmSync(tempDir, { force: true, recursive: true });
-    });
+  it('copy destination equals join(process.cwd(), "frontend") — monorepo-root contract', async () => {
+    await addFrontPackage(identity, {});
 
-    it('throws a clear error when frontend/src does not exist under cwd', async () => {
-      // No frontend/ directory at all
-      let thrown: Error | undefined;
-      try {
-        await addFrontPackage('identity', {});
-      } catch (error) {
-        thrown = error as Error;
-      }
-
-      expect(thrown, 'addFrontPackage must throw when cwd is not a monorepo root').to.exist;
-      expect(thrown!.message).to.include('monorepo root');
-      expect(thrown!.message).to.include('frontend');
-    });
-
-    it('throws a clear error when frontend/tsconfig.json is missing (src exists but no tsconfig)', async () => {
-      // Create frontend/src but NOT tsconfig.json — installer would throw after copy
-      fs.mkdirSync(join(tempDir, 'frontend', 'src'), { recursive: true });
-
-      let thrown: Error | undefined;
-      try {
-        await addFrontPackage('identity', {});
-      } catch (error) {
-        thrown = error as Error;
-      }
-
-      expect(thrown, 'addFrontPackage must throw when tsconfig.json is missing').to.exist;
-      expect(thrown!.message).to.include('monorepo root');
-      expect(thrown!.message).to.include('frontend');
-    });
+    const inFrontend = fs.existsSync(appNavigation(join(tempDir, 'frontend'), 'iam'));
+    const inRoot = fs.existsSync(appNavigation(tempDir, 'iam'));
+    expect(inFrontend, 'iam files must land under frontend/').to.be.true;
+    expect(inRoot, 'iam files must NOT land directly under monorepo root').to.be.false;
   });
 });

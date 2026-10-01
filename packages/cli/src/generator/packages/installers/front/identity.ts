@@ -4,15 +4,16 @@ import {
   formatFrontWorkspaceFiles,
   safeRun,
   swapCurrentAccountAdapter,
+  wireToolsFrontend,
 } from '../../front-package-helpers.js';
 
 /**
- * Identity (IAM + OAuth) FRONTEND package installer.
+ * Identity (IAM + OAuth + Tools) FRONTEND package installer.
  *
- * Runs after both the `iam` and `o-auth` template trees have been copied by
+ * Runs after the `iam`, `o-auth` and `tools` template trees have been copied by
  * the meta-package dispatch in `addFrontPackage`. Responsible for wiring the
  * four shared composition-root files via the three idempotent CodeWriter
- * methods and the new `swapCurrentAccountAdapter` op.
+ * methods, the `swapCurrentAccountAdapter` op and the shared `wireToolsFrontend`.
  *
  * Execution order (design D4):
  * 1. For each member BC (`iam`, `o-auth`):
@@ -20,7 +21,9 @@ import {
  *    b. `registerFrontNavigation()` — add nav import + spread in `navigation-data.ts`.
  *    c. `registerBcAggregatorInNavMain(srcDirectory, bc)` — add icons spread in `nav-main.ts`.
  * 2. Once (iam-specific): `swapCurrentAccountAdapter(ctx)` — swap provider in `aurora.provider.ts`.
- * 3. Consumer-Prettier format pass on all four touched files (cosmetic, non-fatal).
+ * 3. `wireToolsFrontend(ctx)` — the same tools wiring the `tools` installer runs: route, nav,
+ *    icons and the `CustomFieldCatalogService` binding (`o-auth` and the custom-field forms need it).
+ * 4. Consumer-Prettier format pass on all four touched files (cosmetic, non-fatal).
  *
  * MUST NOT:
  * - Add npm dependencies.
@@ -55,7 +58,10 @@ export default async function install(
   // 2. Swap the CurrentAccountService provider to use the IAM adapter (iam-specific, idempotent)
   await safeRun('swapCurrentAccountAdapter', () => swapCurrentAccountAdapter(ctx));
 
-  // 3. Consumer-Prettier format pass on the four touched shared files (non-fatal)
+  // 3. Tools wiring, shared with the frontend `tools` installer (idempotent)
+  await wireToolsFrontend(ctx);
+
+  // 4. Consumer-Prettier format pass on the four touched shared files (non-fatal)
   await formatFrontWorkspaceFiles(ctx, [
     'src/app/domains/admin/routes.ts',
     'src/app/domains/admin/navigation-data.ts',
@@ -63,5 +69,5 @@ export default async function install(
     'src/app/aurora.provider.ts',
   ]);
 
-  return 'Identity (IAM + OAuth) frontend installed — iam + o-auth routed, in the sidebar, and the IAM current-account adapter is active.';
+  return 'Identity (IAM + OAuth + Tools) frontend installed — iam, o-auth and tools routed and in the sidebar, the IAM current-account adapter is active, and the tools custom-field catalog adapter is bound.';
 }

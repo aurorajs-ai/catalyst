@@ -19,14 +19,15 @@ import {
   AutomationRulesEngineRegistrarAdapter,
 } from '@bridges/automation/rules-engine/adapters/index.js';
 /* #endregion customizations */
+import { boundedContexts, permissions } from '@app/automation/automation.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import {
   AutomationStateMachineReaderAdapter,
   AutomationStateMachineRegistrarAdapter,
   AutomationStateMachineTransitionerAdapter,
 } from '@bridges/automation/state-machine/adapters/index.js';
 import { Module } from '@nestjs/common';
-import { AutomationSeeder } from './automation.seeder.js';
 import {
   AutomationRulesEngineActionTypeApiControllers,
   AutomationRulesEngineActionTypeApiResolvers,
@@ -113,7 +114,10 @@ import {
     ...AutomationRulesEngineActionApiControllers,
   ],
   providers: [
-    AutomationSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ...AutomationHandlers,
     ...AutomationServices,
     ...AutomationRepositories,

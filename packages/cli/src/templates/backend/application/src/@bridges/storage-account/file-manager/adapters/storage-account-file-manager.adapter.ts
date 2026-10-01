@@ -14,7 +14,7 @@ import type { IStorageAccountFileManager } from '@bridges/storage-account/file-m
  *
  * Supplier-side adapter for the `storage-account/file-manager` cross-BC port
  * (D9, zero-leak variant). Registered in `StorageAccountModule` — not in
- * `BridgesModule` — mirroring `ToolsKeyValueSeederAdapter` / `IamPermissionSeederAdapter`.
+ * `BridgesModule` — mirroring `ToolsKeyValueSeederAdapter` / `IamPermissionWriterAdapter`.
  *
  * Pure pass-through: no mapping, the port DTOs ARE the internal service's own
  * domain types (write-port variant — see the port file for the ACL rationale).

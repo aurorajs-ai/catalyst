@@ -18,7 +18,10 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PACKAGES } from '../../../src/generator/domain/config.js';
 import { addBackPackage } from '../../../src/generator/handlers/back.handler.js';
+
+const identity = PACKAGES.find((p) => p.packageFolder === 'identity')!;
 
 describe('addBackPackage — force / skip-existing semantics', () => {
   let tempDir: string;
@@ -54,7 +57,7 @@ describe('addBackPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// USER MARKER — must survive re-install');
 
-      await addBackPackage('identity', {});
+      await addBackPackage(identity, {});
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(
@@ -70,7 +73,7 @@ describe('addBackPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// user content');
 
-      const message = await addBackPackage('identity', {});
+      const message = await addBackPackage(identity, {});
 
       // The installer returns undefined when the dist file is absent (expected
       // in the test env) but the skip-report line should be PREPENDED to
@@ -81,6 +84,11 @@ describe('addBackPackage — force / skip-existing semantics', () => {
       if (message !== undefined) {
         expect(message).to.include('Skipped');
         expect(message).to.include('--force');
+        // Skipped files may be the user's customisations: the notice must not
+        // advise --force without saying it overwrites them.
+        expect(message).to.include('already installed or customised');
+        expect(message).to.include('your changes included');
+        expect(message).not.to.include('Re-run with --force');
       }
       // If no message, the function must still have preserved the file
       // (the previous test already asserts that, but we re-assert for clarity).
@@ -100,7 +108,7 @@ describe('addBackPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// USER MARKER — should be gone after force');
 
-      await addBackPackage('identity', { force: true });
+      await addBackPackage(identity, { force: true });
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(

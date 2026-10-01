@@ -1,0 +1,1 @@
+export const TOOLS_KEY_VALUE_CONFIG = Symbol('TOOLS_KEY_VALUE_CONFIG');

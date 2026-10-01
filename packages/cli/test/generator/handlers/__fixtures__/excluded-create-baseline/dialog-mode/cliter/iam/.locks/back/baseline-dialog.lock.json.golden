@@ -153,12 +153,8 @@
       "path": "src/@app/iam/index.ts"
     },
     {
-      "integrity": "sha1:0e722c6e04716c57cacc37ed4238d4569162932a",
+      "integrity": "sha1:7ad1456bf505ed1112a63355d216084e49d86b87",
       "path": "src/@api/iam/iam.module.ts"
-    },
-    {
-      "integrity": "sha1:8e0dda542a12fe1156e19d616348ef7e7ce31f5b",
-      "path": "src/@api/iam/iam.seeder.ts"
     },
     {
       "integrity": "sha1:5e56e0ecf83fd91cd9fa073cfc6ca91e6b9eddf5",
