@@ -73,6 +73,7 @@ import {
 } from '@app/tools/custom-field-option/index.js';
 import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
@@ -229,6 +230,10 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
     })
       .overrideProvider(ACCOUNT_LOADER)
       .useValue({ loadById: vi.fn() })
+      // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
+      // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
+      .overrideProvider(AccessTokenLivenessService)
+      .useValue({ assertLive: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({
