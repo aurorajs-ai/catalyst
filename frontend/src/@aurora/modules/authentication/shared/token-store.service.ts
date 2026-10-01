@@ -90,6 +90,19 @@ export class TokenStore {
     return this._credentials();
   }
 
+  /**
+   * Re-reads the ACTIVE credentials from localStorage into the signal. The store hydrates only at
+   * construction, so a sibling tab's rotation is invisible to this tab until something calls this.
+   * Touches neither the origin slot nor the storage itself, so an impersonation stash is never
+   * disturbed. Returns what storage holds (`null` when the session was cleared elsewhere).
+   */
+  syncFromStorage(): OAuthTokens | null {
+    const stored = readCredentials();
+    this._credentials.set(stored);
+    this.syncIdentityGeneration(stored?.accessToken ?? '');
+    return stored;
+  }
+
   clear(): void {
     localStorage.removeItem(CREDENTIALS_KEY);
     localStorage.removeItem(ORIGIN_CREDENTIALS_KEY);

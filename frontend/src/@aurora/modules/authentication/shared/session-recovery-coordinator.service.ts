@@ -10,6 +10,9 @@ import { ClientGrantType, type OAuthTokens } from './authentication.types';
 import { CurrentAccountService } from './current-account.service';
 import { TokenStore } from './token-store.service';
 
+/** Web Lock that serializes refresh grants across every tab of the same origin. */
+const REFRESH_LOCK_NAME = 'aurora-auth-refresh';
+
 /** What the coordinator tells a caller about an operation it reported a failure for. */
 export type RecoveryOutcome = 'retry' | 'terminate';
 
@@ -194,10 +197,31 @@ export class SessionRecoveryCoordinatorService {
     return this.refreshFlight;
   }
 
+  /**
+   * Serializes the grant across tabs. Refresh tokens rotate and the backend revokes the WHOLE
+   * family when a rotated token is presented again (reuse), so a tab holding a stale in-memory token
+   * would sign every tab out. `navigator.locks` is required (evergreen browsers, secure contexts) —
+   * deliberately no fallback lock; the specs install one.
+   */
   private issueRefreshGrant(): Promise<boolean> {
-    const refreshToken = this.tokenStore.refreshToken();
-    if (!refreshToken) return Promise.resolve(false);
+    const usedRefreshToken = this.tokenStore.refreshToken();
+    if (!usedRefreshToken) return Promise.resolve(false);
 
+    return navigator.locks.request(REFRESH_LOCK_NAME, () =>
+      this.refreshUnderLock(usedRefreshToken),
+    );
+  }
+
+  /** Runs INSIDE the lock: storage is re-read here because it may have changed while waiting. */
+  private refreshUnderLock(usedRefreshToken: string): Promise<boolean> {
+    const stored = this.tokenStore.syncFromStorage();
+    if (!stored) return Promise.resolve(false);
+    // Another tab already rotated the token this tab's request used: the synced pair is the
+    // current one, so adopt it instead of presenting the stale token (which would be reuse).
+    if (stored.refreshToken !== usedRefreshToken) return Promise.resolve(true);
+
+    // Storage equals memory here: `usedRefreshToken` IS the stored (current) token.
+    const refreshToken = usedRefreshToken;
     const launchGeneration = this.tokenStore.identityGeneration();
 
     return firstValueFrom(
@@ -270,7 +294,8 @@ export class SessionRecoveryCoordinatorService {
    * the hazard): during an impersonated session the ACTIVE credential is the impersonation JWT,
    * which has NO refresh token by design, so reading `refreshToken()` off it would silently skip
    * the revocation — and the operator's own token is reachable only through the stash `clear()` is
-   * about to delete.
+   * about to delete. The impersonation token itself is revoked as an ACCESS token (RFC 7009), the
+   * only way to end it server-side before its expiry.
    *
    * `clear()` and the notice run UNCONDITIONALLY, before any network work: making the local end of
    * the session independent of the network is what keeps this method safe to await from the single
@@ -281,6 +306,9 @@ export class SessionRecoveryCoordinatorService {
    * cycle inside `authentication`.
    */
   private revokeThenClear(noticeKey: string): void {
+    const impersonationToken = this.tokenStore.isImpersonating()
+      ? this.tokenStore.accessToken()
+      : '';
     if (this.tokenStore.isImpersonating() && this.tokenStore.hasStashedSession()) {
       this.tokenStore.endImpersonation();
     }
@@ -290,9 +318,22 @@ export class SessionRecoveryCoordinatorService {
     this.tokenStore.clear();
     toast.info(this.transloco.translate(noticeKey));
 
+    if (impersonationToken) {
+      this.revokeAccessToken(impersonationToken);
+    }
     if (refreshToken) {
       this.revokeRefreshToken(refreshToken);
     }
+  }
+
+  /**
+   * Best-effort RFC 7009 revocation of an ACCESS token (an impersonation token has no refresh token
+   * to revoke through). Fired, never awaited: the local unwind must not depend on the network.
+   * An already-expired token is skipped: the backend rejects it anyway, so the request is noise.
+   */
+  revokeAccessToken(accessToken: string): void {
+    if (isTokenExpired(accessToken)) return;
+    this.fireRevocation({ token: accessToken, tokenTypeHint: 'access_token' });
   }
 
   /** Fires a best-effort RFC 7009 revocation WITHOUT awaiting it, swallowing its failure so it can
@@ -300,10 +341,14 @@ export class SessionRecoveryCoordinatorService {
    * refresh grant dropped as stale (finding 3) — both need the local flow to proceed independently
    * of this network call. */
   private revokeRefreshToken(refreshToken: string): void {
+    this.fireRevocation({ token: refreshToken });
+  }
+
+  private fireRevocation(payload: { token: string; tokenTypeHint?: string }): void {
     firstValueFrom(
       this.apollo.mutate<{ oAuthRevokeToken: boolean }>({
         mutation: oAuthRevokeToken,
-        variables: { payload: { token: refreshToken } },
+        variables: { payload },
       }),
     ).catch(() => undefined);
   }
