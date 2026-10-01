@@ -1,0 +1,73 @@
+# iam-login-protection Specification
+
+## Purpose
+Protects username/password verification against user enumeration by timing and against online
+password guessing on a single account, without changing the uniform `invalid_grant` answer.
+
+## Requirements
+
+### Requirement: Credential verification runs bcrypt on every path with a non-blocking call
+
+Verification of a username/password pair MUST run exactly one bcrypt comparison on every path — user found and active, user not found, account inactive, account locked — using the asynchronous `bcrypt.compare`, never `bcrypt.compareSync`. When there is no stored hash to compare against (unknown user) or the outcome is already decided (inactive, locked), the comparison SHALL run against a fixed dummy bcrypt hash with the same cost factor as stored hashes, and its result SHALL be ignored. All failure paths return the same `null` to the caller.
+
+#### Scenario: Unknown user takes the bcrypt path
+
+- **WHEN** verification is requested for a username that does not exist
+- **THEN** one asynchronous bcrypt comparison runs against the dummy hash
+- **AND** the result is `null`
+
+#### Scenario: Unknown user and wrong password are indistinguishable in time
+
+- **WHEN** a verification for an unknown username and one for an existing username with a wrong password are traced
+- **THEN** both perform exactly one asynchronous bcrypt comparison against a hash of the same cost factor
+- **AND** neither returns before that comparison settles
+
+#### Scenario: Inactive or locked account still runs bcrypt
+
+- **WHEN** verification is requested for an inactive account, or for a locked account with the correct password
+- **THEN** one asynchronous bcrypt comparison runs
+- **AND** the result is `null`
+
+#### Scenario: The event loop is not blocked
+
+- **WHEN** the verification code is inspected
+- **THEN** it calls `bcrypt.compare` and never `bcrypt.compareSync`
+
+### Requirement: An account is locked temporarily after repeated failed logins
+
+The system SHALL keep per user the counters `failedLoginAttempts` (integer, default `0`) and `lockedUntil` (instant, nullable), declared in `cliter/iam/user.aurora.yaml`, written only server-side and not writable by any client input. A failed password verification on an unlocked account SHALL increment `failedLoginAttempts` atomically; when it reaches `OAUTH_LOGIN_MAX_ATTEMPTS` (default 5) the system SHALL set `lockedUntil = now + OAUTH_LOGIN_LOCK_SECONDS` (default 900) and reset the counter to `0`. While `lockedUntil` is in the future, verification SHALL fail with the same `invalid_grant` response as a wrong password — even when the password is correct — and SHALL NOT increment the counter. A successful verification on an unlocked account SHALL reset `failedLoginAttempts` to `0` and `lockedUntil` to `null`. Once `lockedUntil` has passed the account is unlocked without any other action. The two parameters are read from the environment only.
+
+#### Scenario: N failures lock the account
+
+- **GIVEN** `OAUTH_LOGIN_MAX_ATTEMPTS=5` and `OAUTH_LOGIN_LOCK_SECONDS=900`
+- **WHEN** five password grants for the same user fail with a wrong password
+- **THEN** the user's `lockedUntil` is about 900 s in the future and `failedLoginAttempts` is `0`
+
+#### Scenario: Locked account answers like a wrong password
+
+- **GIVEN** a locked user
+- **WHEN** a password grant presents the correct password
+- **THEN** the response is HTTP 400 with the same `error` and `error_description` as a wrong password
+- **AND** no token is issued and no `OAuthCredential` row is written
+
+#### Scenario: Lock expires on its own
+
+- **GIVEN** a user whose `lockedUntil` is in the past
+- **WHEN** a password grant presents the correct password
+- **THEN** tokens are issued and the counters are reset
+
+#### Scenario: Success resets the counter
+
+- **GIVEN** a user with `failedLoginAttempts = 3`
+- **WHEN** a password grant succeeds
+- **THEN** `failedLoginAttempts` is `0`
+
+#### Scenario: Clients cannot write the lockout fields
+
+- **WHEN** a client sends `failedLoginAttempts` or `lockedUntil` in a create or update of a user
+- **THEN** the persisted values are not taken from the client payload
+
+#### Scenario: Concurrent failures are all counted
+
+- **WHEN** several failed verifications for the same user run concurrently
+- **THEN** each one increments the counter exactly once (no lost update)
