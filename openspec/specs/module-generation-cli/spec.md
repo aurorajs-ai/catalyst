@@ -969,23 +969,24 @@ Introducing the layer-qualified form SHALL NOT change the output of any schema w
 - **WHEN** both are generated
 - **THEN** the two outputs are byte-identical
 
-### Requirement: The official grammar publishes the qualified entry as a new version
+### Requirement: The official grammar accepts the qualified entry in the latest version
 
-The layer-qualified entry SHALL be published as a new grammar version, `aurora-2.1.json`, in the `aurora-json-schema` repository; `aurora-2.0.json` SHALL stay unchanged, because a grown vocabulary is a version bump. In `aurora-2.1.json` each item of `excludedOperationDefinition` SHALL be one of: a member of the operation enum, or an object with exactly the required keys `operation` (a member of the operation enum) and `layers` (a non-empty list of unique members of `api`, `app`, `ui`), with no additional properties. The version SHALL ship with a positive fixture that uses both item forms and negative fixtures for an unknown layer, an empty `layers` list, a missing key and an additional key, and SHALL be listed in the repository's `catalog.json`. The grammar cannot express which layers each operation supports; that check stays in the generator's load-time validation.
+The layer-qualified entry SHALL be part of `aurora-2.0.json` in the `aurora-json-schema` repository. A new grammar version is earned only by a backward-incompatible change, and the qualified entry is backward-compatible: every plain string stays valid. In `aurora-2.0.json` each item of `excludedOperationDefinition` SHALL be one of: a member of the operation enum, or an object with exactly the required keys `operation` (a member of the operation enum) and `layers` (a non-empty list of unique members of `api`, `app`, `ui`), with no additional properties. The grammar SHALL ship with a positive fixture that uses both item forms and negative fixtures for an unknown layer, an empty `layers` list, a missing key and an additional key. The grammar cannot express which layers each operation supports; that check stays in the generator's load-time validation.
 
 #### Scenario: The positive fixture validates
 
-- **GIVEN** `aurora-2.1.json` and a fixture whose `excludedOperations` mixes `deleteById` and `{ operation: create, layers: [api, ui] }`
+- **GIVEN** `aurora-2.0.json` and a fixture whose `excludedOperations` mixes `deleteById` and `{ operation: create, layers: [api, ui] }`
 - **WHEN** the fixture is validated against the schema
 - **THEN** validation passes
 
 #### Scenario: An unknown layer fails validation
 
 - **GIVEN** a fixture whose `excludedOperations` contains `{ operation: create, layers: [handler] }`
-- **WHEN** the fixture is validated against `aurora-2.1.json`
+- **WHEN** the fixture is validated against `aurora-2.0.json`
 - **THEN** validation fails
 
-#### Scenario: The previous version is untouched
+#### Scenario: A plain-string list stays valid
 
-- **WHEN** the change is applied
-- **THEN** `aurora-2.0.json` has no difference
+- **GIVEN** a fixture whose `excludedOperations` contains only plain operation names
+- **WHEN** the fixture is validated against `aurora-2.0.json`
+- **THEN** validation passes
