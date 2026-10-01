@@ -1,9 +1,10 @@
 ---
 id: T-227
 title: 'Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-01 09:46'
+updated_date: '2026-10-01 10:03'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

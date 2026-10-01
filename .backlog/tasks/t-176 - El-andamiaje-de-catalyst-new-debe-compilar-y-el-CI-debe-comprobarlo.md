@@ -4,7 +4,7 @@ title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
 status: In Progress
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-09-30 22:35'
+updated_date: '2026-10-01 10:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -78,4 +78,8 @@ Con new más add identity: el codegen del frontend pasa, pero ng build da 22 err
 Funciones silenciosas de code-writer.mjs: en una pasada real de publish.mjs solo dos llamadas caen en el camino silencioso, ambas removeObjectProperty sobre environment.msEntraId desde scripts/packager/frontend/application.mjs línea 294. Esa propiedad ya no existe en el origen; la llamada es código muerto y hay que retirarla al hacer que la función lance.
 
 Decisión pendiente al retomar, antes de tocar código: qué unidad debe compilar el CI. Opción 1, new para el backend y new más add identity para los dos stacks; amplía el alcance a packages/cli/src/generator y a la dependencia de tools. Opción 2, mover identity a la base del andamiaje; cambia el contrato de generación. Opción 3, partir la tarea: backend, guarda, funciones silenciosas y CI de backend aquí, y el frontend en una tarea nueva. Requisito previo en cualquier caso: publicar core-front 2.0.0 y subir el suelo de la plantilla.
+
+## Decisión del 2026-10-01
+
+El propietario elige la opción 1: el job de CI compila el backend de catalyst new y los dos stacks de catalyst new más add identity, por ser el ejemplo más real. El alcance incluye packages/cli/src/generator, un modo no interactivo de catalyst add y el paquete de tools que o-auth necesita. core-front 2.0.1 está publicado en npm (latest); falta subir el suelo de la plantilla del frontend, hoy ^1.0.9.
 <!-- SECTION:NOTES:END -->
