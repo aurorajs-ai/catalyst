@@ -6,7 +6,6 @@ import { catchError, finalize, map, Observable, of, switchMap, throwError } from
 import {
   oAuthCreateImpersonateToken,
   oAuthCreateToken,
-  oAuthRevokeToken,
 } from '../../data-access/authentication.graphql';
 import { AuthenticationService } from '../authentication.service';
 import { ClientGrantType, type OAuthTokens } from '../authentication.types';
@@ -79,20 +78,15 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       return of(true);
     }
 
-    // Best-effort server-side revocation (RFC 7009). The refresh token (read BEFORE clearing)
-    // travels in the payload; the client Basic credentials are attached per-operation by
-    // `auroraGraphqlAuthHandler`. Local credentials are cleared regardless of the outcome (finalize)
-    // so a network/server failure never leaves the user in a logged-in client state.
-    return this.apollo
-      .mutate<{ oAuthRevokeToken: boolean }>({
-        mutation: oAuthRevokeToken,
-        variables: { payload: { token: refreshToken } },
-      })
-      .pipe(
-        catchError(() => of(null)),
-        finalize(() => this.tokenStore.clear()),
-        map(() => true),
-      );
+    // Best-effort server-side revocation (RFC 7009), AWAITED so the caller's next navigation does
+    // not abort it. The refresh token is read BEFORE clearing. Local credentials are cleared
+    // regardless of the outcome (finalize) so a network/server failure never leaves the user in a
+    // logged-in client state.
+    return this.coordinator.revoke(refreshToken).pipe(
+      catchError(() => of(null)),
+      finalize(() => this.tokenStore.clear()),
+      map(() => true),
+    );
   }
 
   signUp(user: { name: string; email: string; password: string }): Observable<boolean> {
