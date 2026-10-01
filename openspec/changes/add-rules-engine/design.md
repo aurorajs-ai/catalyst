@@ -117,7 +117,7 @@ All modules: `boundedContextName: automation`, `hasOAuth: true`, `hasTenant: fal
 | `rules-engine-action` | `ruleId` `createOnly`, `actionTypeId`, `parameters` jsonb nullable, `sort` smallint unsigned (default 0) | `ruleId` | `createBatch`, `delete`, `update`, `upsert` |
 | `rules-engine-mailbox` | `name` varchar(128), `email` varchar(128) | `email` unique | — |
 | `rules-engine-destination-code` | `code` varchar(64), `name` varchar(128), `mailboxes` many-to-many (`grid-select-multiple-elements`) | `code` unique | — |
-| `rules-engine-destination-code-mailbox` | pivot `rulesEngineDestinationCodeId` + `rulesEngineMailboxId`, composite PK, `avoidConstraint: true` | — | pivot canon exclusions |
+| `rules-engine-destination-code-mailbox` | pivot `rulesEngineDestinationCodeId` + `mailboxId` (the generator derives the inverse side as `<singularName>Id`, like `roleId`), composite PK, `avoidConstraint: true` | — | pivot canon exclusions |
 
 - The four catalog modules mirror `state-machine-machine`: the application create service stays
   (the registrar needs it), the public create and every delete disappear, and the client edits only
