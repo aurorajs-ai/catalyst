@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACCESS_TOKEN_STATE_READER, ACCOUNT_LOADER } from '../../domain/ports/index.js';
+import { AccessTokenLivenessService } from '../strategies/access-token-liveness.service.js';
 import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
@@ -117,6 +118,7 @@ describe('LocalProviderAdapter — none mode skips readFileSync', () => {
     const module = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
+        AccessTokenLivenessService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },
@@ -151,6 +153,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
     const module = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
+        AccessTokenLivenessService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },

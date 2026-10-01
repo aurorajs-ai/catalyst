@@ -21,6 +21,7 @@ import {
   HUB_SESSION_MANAGER,
   JWT_SIGNER,
 } from './domain/ports/index.js';
+import { AccessTokenLivenessService } from './infrastructure/strategies/access-token-liveness.service.js';
 import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
@@ -42,7 +43,10 @@ describe('AuthenticationModule — none mode integration', () => {
       })
         .overrideProvider(ACCOUNT_LOADER)
         .useValue({ loadById: vi.fn() })
-        // Override LocalProviderAdapter so it doesn't need CACHE_MANAGER from a non-global module
+        // Override LocalProviderAdapter and its liveness service so neither needs CACHE_MANAGER or
+        // the access-token state reader from a non-global module
+        .overrideProvider(AccessTokenLivenessService)
+        .useValue({ assertLive: vi.fn() })
         .overrideProvider(LocalProviderAdapter)
         .useValue({
           getPassportOptions: () => ({ jwtFromRequest: () => null, secretOrKey: 'mock' }),
@@ -171,6 +175,7 @@ import { Module } from '@nestjs/common';
     // LocalProviderAdapter is the real consumer of ACCOUNT_LOADER. Including it here
     // is what makes the test meaningful: it proves the anonymous binding resolves the
     // actual crash scenario, not just an abstract token lookup.
+    AccessTokenLivenessService,
     LocalProviderAdapter,
   ],
 })

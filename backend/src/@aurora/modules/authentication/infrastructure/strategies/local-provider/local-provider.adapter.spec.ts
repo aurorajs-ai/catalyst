@@ -12,6 +12,7 @@ import {
   type AccessTokenState,
   type AuthenticatedAccount,
 } from '../../../domain/ports/index.js';
+import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 import { LocalProviderAdapter } from './local-provider.adapter.js';
 
@@ -92,6 +93,7 @@ describe('LocalProviderAdapter', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
+        AccessTokenLivenessService,
         { provide: ConfigService, useValue: config },
         { provide: CACHE_MANAGER, useValue: cacheManager },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },

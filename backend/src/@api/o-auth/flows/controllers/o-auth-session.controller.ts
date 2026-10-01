@@ -1,16 +1,19 @@
 import { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
+import { oAuthIsAllowedOrigin } from '@app/o-auth/shared/index.js';
 import {
   Body,
   Controller,
+  ForbiddenException,
   Headers,
   Post,
+  Req,
   Res,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import type { Response } from 'express';
-import { randomUUID } from 'node:crypto';
+import type { Request, Response } from 'express';
 
 const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_SESSION_LIMIT ?? 10);
 const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SESSION_TTL_MS ?? 60_000);
@@ -18,9 +21,14 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SESSION_TTL_MS ?? 60_0
 /**
  * REST endpoint `POST /api/o-auth/session` — hub session establishment (D2).
  *
- * The frontend posts the access token from the Password grant. This endpoint verifies the
- * token (RS256 signature, aci claim) then sets the hub_session httpOnly cookie. After this,
- * the frontend navigates back to the continue URL (/authorize) which will find the session.
+ * The frontend posts the access token from the Password grant. This endpoint requires an allowed
+ * `Origin` (anti login-CSRF; the only CSRF mechanism here), then a signature-valid `at+jwt` access
+ * token WITHOUT an `act` claim whose `o_auth_access_token` row is live. It inserts the
+ * `o_auth_session` row and sets the hub_session httpOnly cookie, whose `jti` is that row id. After
+ * this, the frontend navigates back to the continue URL (/authorize) which will find the session.
+ *
+ * An impersonation token (it carries `act`) never creates a session: the cookie would outlive the
+ * impersonation token and let the operator keep acting as the target.
  *
  * Token sources accepted (D2 — NEVER in URL):
  *   1. JSON body `{ "access_token": "<jwt>" }` (preferred).
@@ -30,23 +38,42 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SESSION_TTL_MS ?? 60_0
  */
 @Controller('o-auth')
 export class OAuthSessionController {
-  constructor(private readonly sessionService: OAuthHubSessionService) {}
+  constructor(
+    private readonly sessionService: OAuthHubSessionService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post('session')
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: THROTTLE_LIMIT, ttl: THROTTLE_TTL_MS } })
-  establish(
+  async establish(
     @Body() body: Record<string, unknown>,
     @Headers('authorization') authorization: string | undefined,
+    @Req() req: Request,
     @Res() res: Response,
-  ): void {
+  ): Promise<void> {
+    const ownOrigin = `${req.protocol}://${req.get('host')}`;
+    if (
+      !oAuthIsAllowedOrigin(
+        req.headers.origin,
+        this.configService.get<string>('APP_CORS_ORIGIN'),
+        ownOrigin,
+      )
+    ) {
+      throw new ForbiddenException('Origin not allowed.');
+    }
+
     const accessToken = resolveAccessToken(body, authorization);
     if (!accessToken) {
       throw new UnauthorizedException({ error: 'missing_token', statusCode: 401 });
     }
 
     const verified = this.sessionService.verifyAccessToken(accessToken);
-    if (!verified) {
+    if (
+      !verified ||
+      verified.actorId !== null ||
+      !(await this.sessionService.isAccessTokenLive(verified.jti, verified.accountId))
+    ) {
       throw new UnauthorizedException({ error: 'invalid_token', statusCode: 401 });
     }
 
@@ -56,8 +83,8 @@ export class OAuthSessionController {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
 
-    // No `o_auth_session` row backs this id yet: the hub session row lands with its own task group.
-    this.sessionService.createSessionCookie(res, randomUUID(), verified.accountId);
+    const sessionId = await this.sessionService.createSession(verified.accountId);
+    this.sessionService.createSessionCookie(res, sessionId, verified.accountId);
     res.status(204).send();
   }
 }

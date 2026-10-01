@@ -6,10 +6,12 @@ import { ProductionPlanningGetProductionOrderPositionsService } from '@app/produ
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects) — see HR-BARRELS-004 case 2.
+import { InvalidTokenError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Logger } from '@nestjs/common';
 import {
@@ -45,7 +47,9 @@ export interface ProductionDashboardServer {
   to(room: string): { emit(event: string, payload: unknown): void };
   /** Registers a namespace-level handshake middleware (D5). Socket.IO 4 calls `next(new Error(...))`
    *  to reject a connection BEFORE it is acknowledged, turning into `connect_error` on the client. */
-  use(fn: (socket: ProductionDashboardSocket, next: (err?: Error) => void) => void): void;
+  use(
+    fn: (socket: ProductionDashboardSocket, next: (err?: Error) => void) => void | Promise<void>,
+  ): void;
   /** Socket.IO's namespace adapter: room name -> set of socket ids currently joined (D2). Always
    *  current — Socket.IO removes a disconnecting socket from its rooms automatically. */
   adapter: { rooms: Map<string, Set<string>> };
@@ -84,7 +88,9 @@ const ACCOUNT_ROOM_PREFIX = 'account:';
  * carried in the handshake (`auth.token`, falling back to an `Authorization: Bearer` header) is
  * verified via `IHubSessionManager.verifyAccessToken` — the SAME RS256 verifier
  * `OAuthSessionController`/`OAuthHubSessionService` already use for the hub session-establishment
- * flow (`@aurora/modules/authentication`). A missing or invalid token calls `next(new
+ * flow (`@aurora/modules/authentication`) — and then through `AccessTokenLivenessService`, the
+ * same row/account check the HTTP guard applies, so a token revoked by logout, deactivation or
+ * password change no longer opens a socket. A missing, invalid or not-live token calls `next(new
  * Error('unauthorized'))`: Socket.IO 4 turns that into a `connect_error` on the client BEFORE the
  * connection is acknowledged, so `handleConnection` only ever runs for an authenticated socket
  * and reads the account id straight from `socket.data.accountId`.
@@ -113,29 +119,45 @@ export class ProductionPlanningProductionDashboardGateway
   constructor(
     @Inject(HUB_SESSION_MANAGER)
     private readonly hubSessionManager: IHubSessionManager,
+    private readonly accessTokenLiveness: AccessTokenLivenessService,
     private readonly getPositionsService: ProductionPlanningGetProductionOrderPositionsService,
   ) {}
 
   /**
    * Registers the handshake authentication middleware on the namespace (D5). Runs once per
-   * connection attempt, BEFORE Socket.IO acknowledges it: a missing/invalid token rejects with
-   * `next(new Error('unauthorized'))` and no snapshot query ever runs for that socket; a valid
+   * connection attempt, BEFORE Socket.IO acknowledges it: a missing/invalid/not-live token rejects
+   * with `next(new Error('unauthorized'))` and no snapshot query ever runs for that socket; a live
    * token stores the account id on `socket.data.accountId` for `handleConnection` to read.
    */
   afterInit(server: ProductionDashboardServer): void {
-    server.use((socket, next) => {
+    server.use(async (socket, next) => {
       const token = this.extractToken(socket);
-      const accountId = token
-        ? (this.hubSessionManager.verifyAccessToken(token)?.accountId ?? null)
-        : null;
+      const verified = token ? this.hubSessionManager.verifyAccessToken(token) : null;
 
-      if (!accountId) {
+      if (!verified) {
         this.logger.warn(`[${socket.id}] rejected: missing or invalid access token`);
         next(new Error('unauthorized'));
         return;
       }
 
-      socket.data.accountId = accountId;
+      try {
+        await this.accessTokenLiveness.assertLive(verified.jti, verified.accountId);
+      } catch (error) {
+        // Fail closed: an InvalidTokenError is the expected refusal; anything else (the state
+        // reader failing) also refuses the socket, and is logged because it is not a client fault.
+        if (error instanceof InvalidTokenError) {
+          this.logger.warn(`[${socket.id}] rejected: ${error.message}`);
+        } else {
+          this.logger.error(
+            `[${socket.id}] rejected: liveness check failed`,
+            error instanceof Error ? error.stack : String(error),
+          );
+        }
+        next(new Error('unauthorized'));
+        return;
+      }
+
+      socket.data.accountId = verified.accountId;
       next();
     });
   }
