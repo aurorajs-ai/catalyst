@@ -4,15 +4,15 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 1. Schema (YAML → generate → migrate)
 
-- [ ] 1.1 Edit `cliter/o-auth/access-token.aurora.yaml`: remove `token`, `name`, `deletedAt`; update `description`s; verify with `catalyst-schema` review (no `token` property, `rowId` kept)
-- [ ] 1.2 Edit `cliter/o-auth/refresh-token.aurora.yaml`: remove `token`, `deletedAt`; add `tokenHash` (`char`, `length: 64`, `index: unique`, not null) and `familyId` (`id`, `index: index`, not null) with WHY descriptions; verify generated index names ≤ 63 chars
-- [ ] 1.3 Edit `cliter/o-auth/credential.aurora.yaml`: remove `deletedAt`
-- [ ] 1.4 Create `cliter/o-auth/session.aurora.yaml` (`OAuthSession`: `id`, `accountId` indexed, `isRevoked` default false, `expiresAt`, `createdAt`, `updatedAt`; every operation in `excludedOperations`; module description); verify the YAML validates against the schema
-- [ ] 1.5 Edit `cliter/iam/user.aurora.yaml`: add `failedLoginAttempts` (`int`, `defaultValue: 0`, not null, `readOnly: true`) and `lockedUntil` (`dateTime`, nullable, `readOnly: true`) with WHY descriptions
-- [ ] 1.6 `pnpm cli:build`, then `catalyst generate back module --name=<bc>/<module> --force` for `o-auth/access-token`, `o-auth/refresh-token`, `o-auth/credential`, `o-auth/session`, `iam/user`; front `--force` for `o-auth/access-token`, `o-auth/refresh-token`, `iam/user`; verify `catalyst origin list` is empty after 1.7
+- [x] 1.1 Edit `cliter/o-auth/access-token.aurora.yaml`: remove `token`, `name`, `deletedAt`; update `description`s; verify with `catalyst-schema` review (no `token` property, `rowId` kept)
+- [x] 1.2 Edit `cliter/o-auth/refresh-token.aurora.yaml`: remove `token`, `deletedAt`; add `tokenHash` (`char`, `length: 64`, `index: unique`, not null) and `familyId` (`id`, `index: index`, not null) with WHY descriptions; verify generated index names ≤ 63 chars
+- [x] 1.3 Edit `cliter/o-auth/credential.aurora.yaml`: remove `deletedAt`
+- [x] 1.4 Create `cliter/o-auth/session.aurora.yaml` (`OAuthSession`: `id`, `accountId` indexed, `isRevoked` default false, `expiresAt`, `createdAt`, `updatedAt`; every operation in `excludedOperations`; module description); verify the YAML validates against the schema
+- [x] 1.5 Edit `cliter/iam/user.aurora.yaml`: add `failedLoginAttempts` (`int`, `defaultValue: 0`, not null, `readOnly: true`) and `lockedUntil` (`dateTime`, nullable, `readOnly: true`) with WHY descriptions
+- [x] 1.6 `pnpm cli:build`, then `catalyst generate back module --name=<bc>/<module> --force` for `o-auth/access-token`, `o-auth/refresh-token`, `o-auth/credential`, `o-auth/session`, `iam/user`; front `--force` for `o-auth/access-token`, `o-auth/refresh-token`, `iam/user`; verify `catalyst origin list` is empty after 1.7
 - [ ] 1.7 Reconcile every `.origin` file one by one (`catalyst origin diff <path>`, relevance first, never a directory accept); revert unrelated hunks in `o-auth.seed.ts`, `*.navigation.ts`, `*-icons.providers.ts` (no `session` permissions or nav entry); verify `git status` shows only change-related files and the backend compiles (`pnpm --filter aurora-back build`)
-- [ ] 1.8 Verify `OAuthSession` is registered in `backend/src/@config/drizzle/aurora-field-schemas.ts` and update the count in `aurora-field-schemas.spec.ts`; run that spec green
-- [ ] 1.9 `pnpm db:generate --name harden-o-auth-revocation-and-sessions`; if the NOT NULL `token_hash`/`family_id` columns cannot be added over existing rows, prepend `DELETE FROM o_auth_refresh_token` via a chained `--custom` migration; verify zero rename hints and `pnpm db:check` exit 0
+- [x] 1.8 Verify `OAuthSession` is registered in `backend/src/@config/drizzle/aurora-field-schemas.ts` and update the count in `aurora-field-schemas.spec.ts`; run that spec green
+- [x] 1.9 `pnpm db:generate --name harden-o-auth-revocation-and-sessions`; if the NOT NULL `token_hash`/`family_id` columns cannot be added over existing rows, prepend `DELETE FROM o_auth_refresh_token` via a chained `--custom` migration; verify zero rename hints and `pnpm db:check` exit 0
 - [ ] 1.10 Remove the `OAuthAccessToken`/`OAuthRefreshToken` `token` exemptions from `scripts/contracts/masked-property-guard.test.ts` allowlist; verify that contract test passes
 
 ## 2. Shared issuer, header and claim set (signer)

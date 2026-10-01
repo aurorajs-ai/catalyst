@@ -83,7 +83,9 @@
     "RefreshTokenDetailsDescription": "Rellena la información del refresh token.",
     "RowId": "Id de Fila",
     "Title": "Refresh Tokens",
-    "Token": "Token"
+    "Token": "Token",
+    "TokenHash": "TokenHash",
+    "FamilyId": "FamilyId"
   },
   "scope": {
     "Code": "Código",
