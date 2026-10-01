@@ -3,10 +3,10 @@ id: T-141
 title: >-
   Adoptar la máquina de estados en la factura de compra con la configuración
   inicial del PRD
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 18:39'
+updated_date: '2026-10-01 18:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,4 +80,24 @@ Evidencia de los criterios (rama task/T-141):
 Verificación: 66 tests unitarios del módulo, e2e 8/8, 39 tests de front, ng build, espejo del packager (264 tests). Revisión de seguridad sin hallazgos; judgment-day con dos jueces APPROVED tras corregir el reenvío de la cuenta en create.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/383 (rama task/T-141).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised de la tarea
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #383
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-01 18:51
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
