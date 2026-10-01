@@ -56,14 +56,14 @@ const STATE_PERMISSIONS = [
   'fixture.statefulItem.get',
   'fixture.statefulItem.create',
   'fixture.statefulItem.update',
-  'tools.stateMachineState.get',
-  'tools.stateMachineState.create',
-  'tools.stateMachineState.update',
-  'tools.stateMachineState.delete',
-  'tools.stateMachineTransition.get',
-  'tools.stateMachineTransition.update',
-  'tools.stateMachineCategory.get',
-  'tools.stateMachineHistory.get',
+  'automation.stateMachineState.get',
+  'automation.stateMachineState.create',
+  'automation.stateMachineState.update',
+  'automation.stateMachineState.delete',
+  'automation.stateMachineTransition.get',
+  'automation.stateMachineTransition.update',
+  'automation.stateMachineCategory.get',
+  'automation.stateMachineHistory.get',
 ];
 
 type Row = Record<string, unknown>;
@@ -137,7 +137,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
   const historyOf = (id: string) =>
     rows(
       sql`SELECT from_state_id, to_state_id, account_id, is_automatic, created_at
-          FROM tools_state_machine_history WHERE item_id = ${id} ORDER BY row_id`,
+          FROM automation_state_machine_history WHERE item_id = ${id} ORDER BY row_id`,
     );
 
   beforeAll(async () => {
@@ -193,16 +193,16 @@ describe('fixture — state machine capability end to end (e2e)', () => {
     tokenS = (await jwtSigner.signAccess({ aci: ACCOUNT_S_ID })).token;
 
     const machine = await rows(
-      sql`SELECT id FROM tools_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+      sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
     );
     machineId = machine[0].id as string;
     for (const state of await rows(
-      sql`SELECT id, code FROM tools_state_machine_state WHERE machine_id = ${machineId}`,
+      sql`SELECT id, code FROM automation_state_machine_state WHERE machine_id = ${machineId}`,
     )) {
       stateIds[state.code as string] = state.id as string;
     }
     manualErrorToReadyId = (
-      await rows(sql`SELECT id FROM tools_state_machine_transition
+      await rows(sql`SELECT id FROM automation_state_machine_transition
         WHERE machine_id = ${machineId} AND from_state_id = ${stateIds.ERROR}
           AND to_state_id = ${stateIds.READY} AND is_automatic = false`)
     )[0].id as string;
@@ -214,10 +214,10 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       itemIds.map((id) => sql`${id}`),
       sql`, `,
     );
-    await db.execute(sql`DELETE FROM tools_state_machine_history WHERE item_id IN (${list})`);
+    await db.execute(sql`DELETE FROM automation_state_machine_history WHERE item_id IN (${list})`);
     await db.execute(sql`DELETE FROM fixture_stateful_item WHERE id IN (${list})`);
     if (assignedPivot) {
-      await db.execute(sql`DELETE FROM tools_state_machine_transition_role
+      await db.execute(sql`DELETE FROM automation_state_machine_transition_role
         WHERE state_machine_transition_id = ${manualErrorToReadyId} AND role_id = ${ROLE_R_ID}`);
     }
     await db.execute(
@@ -232,7 +232,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
   describe('registration', () => {
     it('holds exactly the categories the consumer declared', async () => {
       const categories = await rows(
-        sql`SELECT code FROM tools_state_machine_category WHERE machine_id = ${machineId}`,
+        sql`SELECT code FROM automation_state_machine_category WHERE machine_id = ${machineId}`,
       );
 
       expect(categories.map((c) => c.code as string).sort((a, b) => a.localeCompare(b))).toEqual(
@@ -244,7 +244,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
 
     it('flags exactly one initial state and marks the declared minimum states', async () => {
       const states = await rows(
-        sql`SELECT code, is_initial, is_minimum FROM tools_state_machine_state
+        sql`SELECT code, is_initial, is_minimum FROM automation_state_machine_state
             WHERE machine_id = ${machineId}`,
       );
 
@@ -263,10 +263,10 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       const counts = async () =>
         (
           await rows(sql`SELECT
-            (SELECT count(*) FROM tools_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}) AS machines,
-            (SELECT count(*) FROM tools_state_machine_category WHERE machine_id = ${machineId}) AS categories,
-            (SELECT count(*) FROM tools_state_machine_state WHERE machine_id = ${machineId}) AS states,
-            (SELECT count(*) FROM tools_state_machine_transition WHERE machine_id = ${machineId}) AS transitions`)
+            (SELECT count(*) FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}) AS machines,
+            (SELECT count(*) FROM automation_state_machine_category WHERE machine_id = ${machineId}) AS categories,
+            (SELECT count(*) FROM automation_state_machine_state WHERE machine_id = ${machineId}) AS states,
+            (SELECT count(*) FROM automation_state_machine_transition WHERE machine_id = ${machineId}) AS transitions`)
         )[0];
       const before = await counts();
 
@@ -274,8 +274,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       const rename = await graphql(
         tokenR,
         `
-          mutation ($payload: ToolsUpdateStateMachineStateByIdInput!) {
-            toolsUpdateStateMachineStateById(payload: $payload) {
+          mutation ($payload: AutomationUpdateStateMachineStateByIdInput!) {
+            automationUpdateStateMachineStateById(payload: $payload) {
               id
               name
             }
@@ -294,7 +294,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         expect(
           (
             await rows(
-              sql`SELECT name FROM tools_state_machine_state WHERE id = ${stateIds.ARCHIVED}`,
+              sql`SELECT name FROM automation_state_machine_state WHERE id = ${stateIds.ARCHIVED}`,
             )
           )[0].name,
         ).toBe(`Renamed ${RUN_KEY}`);
@@ -302,8 +302,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         await graphql(
           tokenR,
           `
-            mutation ($payload: ToolsUpdateStateMachineStateByIdInput!) {
-              toolsUpdateStateMachineStateById(payload: $payload) {
+            mutation ($payload: AutomationUpdateStateMachineStateByIdInput!) {
+              automationUpdateStateMachineStateById(payload: $payload) {
                 id
               }
             }
@@ -320,7 +320,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         tokenR,
         `
           mutation ($id: ID!) {
-            toolsDeleteStateMachineStateById(id: $id) {
+            automationDeleteStateMachineStateById(id: $id) {
               id
             }
           }
@@ -330,10 +330,10 @@ describe('fixture — state machine capability end to end (e2e)', () => {
 
       expect(originalErrorOf(res.body)).toMatchObject({
         statusCode: 400,
-        translation: 'tools.error.stateMachineMinimumNotDeletable',
+        translation: 'automation.error.stateMachineMinimumNotDeletable',
       });
       expect(
-        await rows(sql`SELECT 1 FROM tools_state_machine_state WHERE id = ${stateIds.ERROR}`),
+        await rows(sql`SELECT 1 FROM automation_state_machine_state WHERE id = ${stateIds.ERROR}`),
       ).toHaveLength(1);
     });
   });
@@ -440,8 +440,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       const res = await graphql(
         tokenR,
         `
-          mutation ($payload: ToolsUpdateStateMachineTransitionByIdInput!) {
-            toolsUpdateStateMachineTransitionById(payload: $payload) {
+          mutation ($payload: AutomationUpdateStateMachineTransitionByIdInput!) {
+            automationUpdateStateMachineTransitionById(payload: $payload) {
               id
             }
           }
@@ -463,7 +463,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
 
       expect(originalErrorOf(res.body)).toMatchObject({
         statusCode: 400,
-        translation: 'tools.error.stateMachineTransitionForbidden',
+        translation: 'automation.error.stateMachineTransitionForbidden',
       });
       expect(await itemState(ITEM_IDS.manual)).toBe(stateIds.ERROR);
       expect(await historyOf(ITEM_IDS.manual)).toHaveLength(historyBefore.length);
@@ -491,7 +491,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       const res = await transitionItem(tokenR, ITEM_IDS.noRole, stateIds.ARCHIVED);
 
       expect(originalErrorOf(res.body)).toMatchObject({
-        translation: 'tools.error.stateMachineTransitionForbidden',
+        translation: 'automation.error.stateMachineTransitionForbidden',
       });
       expect(await itemState(ITEM_IDS.noRole)).toBe(stateIds.SENT);
     });
@@ -506,7 +506,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       // A queued automatic retry for ERROR -> READY: the stored state is SENT, and there is no
       // automatic SENT -> READY edge.
       await expect(automaticTransition(ITEM_IDS.sent, 'READY')).rejects.toMatchObject({
-        response: { translation: 'tools.error.stateMachineAutomaticTransitionNotFound' },
+        response: { translation: 'automation.error.stateMachineAutomaticTransitionNotFound' },
       });
       expect(await itemState(ITEM_IDS.sent)).toBe(stateIds.SENT);
     });
@@ -518,18 +518,18 @@ describe('fixture — state machine capability end to end (e2e)', () => {
 
       const manual = await transitionItem(tokenR, ITEM_IDS.unreachable, stateIds.PENDING_APPROVAL);
       expect(originalErrorOf(manual.body)).toMatchObject({
-        translation: 'tools.error.stateMachineManualTransitionNotFound',
+        translation: 'automation.error.stateMachineManualTransitionNotFound',
       });
       await expect(
         automaticTransition(ITEM_IDS.unreachable, 'PENDING_APPROVAL'),
       ).rejects.toMatchObject({
-        response: { translation: 'tools.error.stateMachineAutomaticTransitionNotFound' },
+        response: { translation: 'automation.error.stateMachineAutomaticTransitionNotFound' },
       });
 
       expect(await itemState(ITEM_IDS.unreachable)).toBe(stateIds.RECEIVED);
       expect(
         await rows(
-          sql`SELECT 1 FROM tools_state_machine_state WHERE id = ${stateIds.PENDING_APPROVAL}`,
+          sql`SELECT 1 FROM automation_state_machine_state WHERE id = ${stateIds.PENDING_APPROVAL}`,
         ),
       ).toHaveLength(1);
     });

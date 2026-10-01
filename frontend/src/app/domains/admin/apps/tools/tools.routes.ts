@@ -30,25 +30,6 @@ import {
 } from './key-value/data-access';
 import { migrationDetailResolver, migrationListResolver } from './migration/data-access';
 import { procedureDetailResolver, procedureListResolver } from './procedure/data-access';
-import {
-  stateMachineCategoryDetailResolver,
-  stateMachineCategoryListResolver,
-} from './state-machine-category/data-access';
-import { stateMachineHistoryListResolver } from './state-machine-history/data-access';
-import {
-  stateMachineMachineDetailResolver,
-  stateMachineMachineListResolver,
-} from './state-machine-machine/data-access';
-import {
-  stateMachineStateDetailResolver,
-  stateMachineStateListResolver,
-  stateMachineStateNewResolver,
-} from './state-machine-state/data-access';
-import {
-  stateMachineTransitionDetailResolver,
-  stateMachineTransitionListResolver,
-  stateMachineTransitionNewResolver,
-} from './state-machine-transition/data-access';
 
 export const toolsRoutes: Routes = [
   {
@@ -210,77 +191,5 @@ export const toolsRoutes: Routes = [
       import('./custom-field-option/features/custom-field-option-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: customFieldOptionDetailResolver },
-  },
-  {
-    path: 'state-machine-machine',
-    loadComponent: () =>
-      import('./state-machine-machine/features/state-machine-machine-list.component'),
-    resolve: { pagination: stateMachineMachineListResolver },
-  },
-  {
-    path: 'state-machine-machine/edit/:id',
-    loadComponent: () =>
-      import('./state-machine-machine/features/state-machine-machine-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: stateMachineMachineDetailResolver },
-  },
-  {
-    path: 'state-machine-category',
-    loadComponent: () =>
-      import('./state-machine-category/features/state-machine-category-list.component'),
-    resolve: { pagination: stateMachineCategoryListResolver },
-  },
-  {
-    path: 'state-machine-category/edit/:id',
-    loadComponent: () =>
-      import('./state-machine-category/features/state-machine-category-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: stateMachineCategoryDetailResolver },
-  },
-  {
-    path: 'state-machine-state',
-    loadComponent: () =>
-      import('./state-machine-state/features/state-machine-state-list.component'),
-    resolve: { pagination: stateMachineStateListResolver },
-  },
-  {
-    path: 'state-machine-state/new',
-    loadComponent: () =>
-      import('./state-machine-state/features/state-machine-state-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: stateMachineStateNewResolver },
-  },
-  {
-    path: 'state-machine-state/edit/:id',
-    loadComponent: () =>
-      import('./state-machine-state/features/state-machine-state-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: stateMachineStateDetailResolver },
-  },
-  {
-    path: 'state-machine-transition',
-    loadComponent: () =>
-      import('./state-machine-transition/features/state-machine-transition-list.component'),
-    resolve: { pagination: stateMachineTransitionListResolver },
-  },
-  {
-    path: 'state-machine-transition/new',
-    loadComponent: () =>
-      import('./state-machine-transition/features/state-machine-transition-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: stateMachineTransitionNewResolver },
-  },
-  {
-    path: 'state-machine-transition/edit/:id',
-    loadComponent: () =>
-      import('./state-machine-transition/features/state-machine-transition-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: stateMachineTransitionDetailResolver },
-  },
-  {
-    path: 'state-machine-history',
-    loadComponent: () =>
-      import('./state-machine-history/features/state-machine-history-list.component'),
-    resolve: { pagination: stateMachineHistoryListResolver },
   },
 ];

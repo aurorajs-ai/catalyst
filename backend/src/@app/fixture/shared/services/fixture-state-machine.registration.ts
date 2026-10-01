@@ -12,15 +12,15 @@
  *   assigns a role through the pivot.
  */
 import {
-  TOOLS_STATE_MACHINE_REGISTRAR,
-  type IToolsStateMachineRegistrar,
-  type ToolsStateMachineDeclaration,
-} from '@bridges/tools/state-machine/index.js';
+  AUTOMATION_STATE_MACHINE_REGISTRAR,
+  type AutomationStateMachineDeclaration,
+  type IAutomationStateMachineRegistrar,
+} from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 
 export const FIXTURE_STATEFUL_ITEM_ENTITY_TYPE = 'FixtureStatefulItem';
 
-const declaration: ToolsStateMachineDeclaration = {
+const declaration: AutomationStateMachineDeclaration = {
   entityType: FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
   label: 'Stateful items',
   categories: [
@@ -56,8 +56,8 @@ const declaration: ToolsStateMachineDeclaration = {
 @Injectable()
 export class FixtureStateMachineRegistration implements OnApplicationBootstrap {
   constructor(
-    @Inject(TOOLS_STATE_MACHINE_REGISTRAR)
-    private readonly registrar: IToolsStateMachineRegistrar,
+    @Inject(AUTOMATION_STATE_MACHINE_REGISTRAR)
+    private readonly registrar: IAutomationStateMachineRegistrar,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {

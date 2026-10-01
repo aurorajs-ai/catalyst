@@ -11,7 +11,7 @@ front:
   solidIcon: lucideWorkflow
   displayField: code
 description: |
-  Fixture aggregate proving the `tools` configurable state machine end to end: it registers its machine at boot, enters new items at the initial state and moves them only through the transition operation. Exists only to exercise framework capabilities (see cliter/fixture/CONTEXT.md); carries no business logic and nothing else in the system depends on it.
+  Fixture aggregate proving the `automation` configurable state machine end to end: it registers its machine at boot, enters new items at the initial state and moves them only through the transition operation. Exists only to exercise framework capabilities (see cliter/fixture/CONTEXT.md); carries no business logic and nothing else in the system depends on it.
 aggregateProperties:
   - name: id
     type: id
@@ -38,13 +38,13 @@ aggregateProperties:
     readOnly: true
     relationship:
       type: many-to-one
-      aggregateName: ToolsStateMachineState
-      modulePath: tools/state-machine-state
+      aggregateName: AutomationStateMachineState
+      modulePath: automation/state-machine-state
       key: id
       field: state
       avoidConstraint: true
     description: |
-      Current state of the item, a cross-BC relation to tools/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
+      Current state of the item, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
   - name: createdAt
     type: dateTime
     nullable: true

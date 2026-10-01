@@ -23,6 +23,7 @@
 // here, no human ever hand-wrote it, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
 // caught it — exactly as intended.
+import { automationRelations, automationSchema } from '@app/automation/automation.relations.js';
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
@@ -42,7 +43,7 @@ import {
 } from '@app/production-planning/production-planning.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations.js';
-import { toolsRelations, toolsSchema } from '@app/tools/tools.relations.js';
+import { toolsSchema } from '@app/tools/tools.relations.js';
 
 import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-schema.js';
 
@@ -175,16 +176,16 @@ const CROSS_BC_INVENTORY: {
   },
   {
     crossBc: [{ label: 'roles', targetKey: 'iamRole' }],
-    ownRelations: toolsRelations.toolsStateMachineTransition,
-    tableKey: 'toolsStateMachineTransition',
+    ownRelations: automationRelations.automationStateMachineTransition,
+    tableKey: 'automationStateMachineTransition',
   },
   {
     crossBc: [{ label: 'role', targetKey: 'iamRole' }],
-    ownRelations: toolsRelations.toolsStateMachineTransitionRole,
-    tableKey: 'toolsStateMachineTransitionRole',
+    ownRelations: automationRelations.automationStateMachineTransitionRole,
+    tableKey: 'automationStateMachineTransitionRole',
   },
   {
-    crossBc: [{ label: 'state', targetKey: 'toolsStateMachineState' }],
+    crossBc: [{ label: 'state', targetKey: 'automationStateMachineState' }],
     ownRelations: fixtureRelations.fixtureStatefulItem,
     tableKey: 'fixtureStatefulItem',
   },
@@ -216,6 +217,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     productionPlanningSchema,
     fixtureSchema,
     fiscalSchema,
+    automationSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
@@ -295,9 +297,9 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // -> fiscalPosition` (T-210, declared in the YAML but never inventoried
   // here) and `businessPartnerPortalPurchaseInvoiceHeader.fiscalPosition ->
   // fiscalPosition` (T-125). 25 -> 27 across 16 -> 18 tables adds the state-machine
-  // transition's `roles` many-to-many and its pivot's `role` (tools -> iam role,
+  // transition's `roles` many-to-many and its pivot's `role` (automation -> iam role,
   // add-configurable-state-machine). 27 -> 28 across 18 -> 19 tables adds
-  // `fixtureStatefulItem.state -> toolsStateMachineState`, the fixture consumer of the state
+  // `fixtureStatefulItem.state -> automationStateMachineState`, the fixture consumer of the state
   // machine. 28 -> 29 across 19 -> 20 tables adds
   // `businessPartnerPortalPurchaseInvoicePositionTax.tax -> fiscalTax` (T-126, the optional
   // catalog match of a tax read on an invoice line). 29 -> 30 across 20 -> 21 tables adds

@@ -1,0 +1,110 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/state-machine-transition.aurora.yaml
+
+type AutomationStateMachineTransition {
+  """
+  Unique identifier for the transition. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all transition records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the state machine this transition belongs to. Fixed at creation (createOnly). Both the from and the to state must belong to this machine.
+  """
+  machineId: ID!
+  machine: AutomationStateMachineMachine
+  """
+  Foreign key to the state the edge leaves. Combined with toStateId and isAutomatic, forms the unique constraint that keeps each edge a single row per mode. A state referenced by a transition cannot be deleted until the transition is removed.
+  """
+  fromStateId: ID!
+  fromState: AutomationStateMachineState
+  """
+  Foreign key to the state the edge enters. A non-initial state with no row targeting it is unreachable by construction.
+  """
+  toStateId: ID!
+  toState: AutomationStateMachineState
+  """
+  Mode of the edge. False: manual, executable only by an account holding one of the authorized roles. True: automatic, executed by the consumer's own jobs, ignores roles and records no account in the history.
+  """
+  isAutomatic: GraphQLBoolean!
+  """
+  Many-to-many relationship defining the iam roles authorized to run this transition manually. Managed through the automation_state_machine_transition_role pivot table. An empty set on a manual edge means nobody can run it (fail-closed); an automatic edge never reads it. A role deleted from iam leaves an orphan pivot row that authorizes nobody.
+  """
+  roles: [IamRole]
+  """
+  Timestamp when the transition was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateStateMachineTransitionInput {
+  id: ID!
+  machineId: ID!
+  fromStateId: ID!
+  toStateId: ID!
+  isAutomatic: GraphQLBoolean!
+  roleIds: [ID!]
+}
+
+input AutomationUpdateStateMachineTransitionByIdInput {
+  id: ID!
+  fromStateId: ID
+  toStateId: ID
+  isAutomatic: GraphQLBoolean
+  roleIds: [ID!]
+}
+
+input AutomationUpdateStateMachineTransitionsInput {
+  id: ID
+  fromStateId: ID
+  toStateId: ID
+  isAutomatic: GraphQLBoolean
+  roleIds: [ID!]
+}
+type Query {
+  automationFindStateMachineTransition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransition
+
+  automationFindStateMachineTransitionById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransition
+
+  automationGetStateMachineTransitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationStateMachineTransition]!
+
+  automationPaginateStateMachineTransitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateStateMachineTransition(
+    payload: AutomationCreateStateMachineTransitionInput!
+  ): AutomationStateMachineTransition
+
+  automationUpdateStateMachineTransitionById(
+    payload: AutomationUpdateStateMachineTransitionByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransition
+
+  automationDeleteStateMachineTransitionById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationStateMachineTransition
+}

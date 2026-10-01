@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how a consuming entity adopts the `tools` state machine: where its current state lives, how
+Defines how a consuming entity adopts the `automation` state machine: where its current state lives, how
 it changes only through the transition port, and how its listing filters by category — proven end
 to end by a `fixture` entity with no business logic.
 

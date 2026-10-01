@@ -10,17 +10,6 @@
     "customFieldValueRequired": "Faltan valores de campos personalizados obligatorios: {keys}",
     "customFieldValueInvalidType": "El campo personalizado \"{key}\" tiene un tipo de valor inválido",
     "customFieldValueInvalidOption": "El campo personalizado \"{key}\" recibió id(s) de opción que no están en su catálogo de opciones activas: {optionIds}",
-    "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada",
-    "stateMachineCategoryForeign": "La categoría \"{categoryId}\" no pertenece a la máquina de este estado.",
-    "stateMachineInitialCannotBeUnflagged": "El estado \"{code}\" es el estado inicial de su máquina y no se puede desmarcar; marca otro estado como inicial en su lugar.",
-    "stateMachineInitialNotDeletable": "El estado inicial \"{code}\" no se puede eliminar; marca antes otro estado como inicial.",
-    "stateMachineInitialStateMissing": "La máquina de estados \"{entityType}\" no tiene estado inicial.",
-    "stateMachineMinimumCategoryImmutable": "La categoría del estado mínimo \"{code}\" no se puede cambiar.",
-    "stateMachineMinimumNotDeletable": "El estado mínimo \"{code}\" no se puede eliminar.",
-    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{entityType}\".",
-    "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
-    "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{fromStateName}\" al estado \"{toStateName}\" para \"{entityType}\".",
-    "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{fromStateName}\" al estado \"{toStateName}\" para \"{entityType}\".",
-    "stateMachineTransitionStateForeign": "El estado \"{stateId}\" no pertenece a la máquina de esta transición."
+    "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada"
   }
 }
