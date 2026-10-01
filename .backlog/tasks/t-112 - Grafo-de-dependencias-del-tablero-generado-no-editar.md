@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 20:48'
+updated_date: '2026-10-01 20:52'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ LISTAS — sin dependencias abiertas
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
-  T-228 [To Do] - Login de la SPA con authorization code + PKCE como cliente público
+  T-228 [In Progress] - Login de la SPA con authorization code + PKCE como cliente público
   T-229 [To Do] - Pantalla de perfil del usuario: datos personales y cambio de contraseña
   T-234 [In Progress] - Instalar tools sin identity: los BC declaran su BC y sus permisos sin depender de IAM
 EN ESPERA
