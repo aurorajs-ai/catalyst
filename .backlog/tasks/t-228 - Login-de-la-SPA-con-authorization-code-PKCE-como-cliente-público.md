@@ -1,10 +1,10 @@
 ---
 id: T-228
 title: Login de la SPA con authorization code + PKCE como cliente público
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-01 09:47'
+updated_date: '2026-10-01 20:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
