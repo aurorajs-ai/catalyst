@@ -91,7 +91,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 10. Scaffold packager and CLI mirror
 
-- [ ] 10.1 Add `null-access-token-state-reader.adapter.ts` under `@aurora/modules/authentication/infrastructure/strategies/local-provider/` with its spec (returns `null`); verify the spec passes
+- [x] 10.1 Add `null-access-token-state-reader.adapter.ts` under `@aurora/modules/authentication/infrastructure/strategies/local-provider/` with its spec (returns `null`); verify the spec passes
 - [ ] 10.2 Patch `scripts/packager/backend/application.mjs`: strip `accessTokenStateReaderBridge`, `iamAccountSessionRevokerBridge` and their exported tokens from the scaffold `bridges.module.ts`; bind `ACCESS_TOKEN_STATE_READER` to the null reader in the scaffold `authentication.module.ts`; verify a packager dry run produces a scaffold that compiles
 - [ ] 10.3 Regenerate the mirror `packages/cli/src/templates/{backend,frontend}/**` with the packager; verify `cli-template-drift-check` passes locally (no diff after a second run)
 
