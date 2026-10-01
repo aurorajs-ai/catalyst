@@ -213,7 +213,7 @@ describe('AuthenticationJwtGuard', () => {
       expect(result).toBe(user);
     });
 
-    it('rejects a missing user with 401 invalid_token and an error_description', () => {
+    it('rejects a missing user with 401 invalid_token and a fixed error_description', () => {
       const rejection = rejectionOf(() =>
         guard.handleRequest(null, null, new Error('No auth token'), makeHttpContext({})),
       );
@@ -223,8 +223,26 @@ describe('AuthenticationJwtGuard', () => {
       expect(rejection.getResponse()).toEqual({
         statusCode: 401,
         error: 'invalid_token',
-        error_description: 'No auth token',
+        error_description: 'The access token is missing or invalid.',
       });
+    });
+
+    it("never echoes passport's raw info.message, which discloses internals", () => {
+      const rejection = rejectionOf(() =>
+        guard.handleRequest(
+          null,
+          false,
+          new Error('jwt audience invalid. expected: aurora-internal-app-code'),
+          makeHttpContext({}),
+        ),
+      );
+
+      expect(rejection.getResponse()).toEqual({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: 'The access token is missing or invalid.',
+      });
+      expect(JSON.stringify(rejection.getResponse())).not.toContain('aurora-internal-app-code');
     });
 
     it('describes a rejection that passport reported without detail', () => {
@@ -301,7 +319,7 @@ describe('AuthenticationJwtGuard', () => {
       expect(rejection.getResponse()).toEqual({
         statusCode: 401,
         error: 'invalid_token',
-        error_description: 'x',
+        error_description: 'The access token is missing or invalid.',
       });
       expect(response.setHeader).not.toHaveBeenCalled();
     });
