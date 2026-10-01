@@ -1,5 +1,6 @@
-// Leaf import, not the module barrel: the module's handlers import the `shared` barrel, so a barrel
-// back into the generated module would close a cycle and break Nest's injection at boot.
+// Leaf import, not the module barrel: handlers of this BC import the `shared` barrel that exports
+// this service, so a barrel back into a generated module closes a cycle the moment one of that
+// module's handlers imports `shared`, and Nest's injection then breaks at boot.
 import { AutomationFindRulesEngineDestinationCodeService } from '@app/automation/rules-engine-destination-code/application/find/automation-find-rules-engine-destination-code.service.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import type { AutomationRulesEngineDestinationSnapshot } from '@bridges/automation/rules-engine/index.js';
