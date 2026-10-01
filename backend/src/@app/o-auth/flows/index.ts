@@ -15,6 +15,7 @@ import { OAuthCreateImpersonateTokenService } from './application/impersonate-to
 import { OAuthRevokeAccountSessionsService } from './application/revoke-token/services/o-auth-revoke-account-sessions.service.js';
 import { OAuthRevokeTokenService } from './application/revoke-token/services/o-auth-revoke-token.service.js';
 import { OAuthHubSessionService } from './application/session/o-auth-hub-session.service.js';
+import { OAuthCompleteSignInService } from './application/sign-in/services/o-auth-complete-sign-in.service.js';
 
 // 4 - import handlers
 import { OAuthAuthorizeHandler } from './application/authorize/o-auth-authorize.handler.js';
@@ -22,6 +23,7 @@ import { OAuthCreateTokenHandler } from './application/create-token/o-auth-creat
 import { OAuthGetJwksHandler } from './application/get-jwks/o-auth-get-jwks.handler.js';
 import { OAuthCreateImpersonateTokenHandler } from './application/impersonate-token/o-auth-create-impersonate-token.handler.js';
 import { OAuthRevokeTokenHandler } from './application/revoke-token/o-auth-revoke-token.handler.js';
+import { OAuthSignInHandler } from './application/sign-in/o-auth-sign-in.handler.js';
 
 export const OAuthFlowsHandlers = [
   OAuthAuthorizeHandler,
@@ -29,9 +31,11 @@ export const OAuthFlowsHandlers = [
   OAuthCreateTokenHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
+  OAuthSignInHandler,
 ];
 
 export const OAuthFlowsServices = [
+  OAuthCompleteSignInService,
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,
   OAuthCreateTokenRefreshService,
@@ -41,6 +45,7 @@ export const OAuthFlowsServices = [
 ];
 // 5 - export services
 export {
+  OAuthCompleteSignInService,
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,
   OAuthCreateTokenRefreshService,
@@ -56,4 +61,5 @@ export {
   OAuthCreateTokenHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
+  OAuthSignInHandler,
 };
