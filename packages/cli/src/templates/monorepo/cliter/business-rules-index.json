@@ -1,11 +1,461 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 28,
-  "totalRules": 118,
-  "activeRules": 105,
+  "totalFiles": 29,
+  "totalRules": 128,
+  "activeRules": 115,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
+    "BR-AUTOMATION-RULES-ENGINE-001": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-001",
+      "title": "La evaluación es acumulativa (COLLECT / RULE ORDER): se ejecutan las acciones de todas las reglas activas que se cumplen, por prioridad numérica ascendente y, a igual prioridad, por `rowId`; nunca en paralelo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-002": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-002",
+      "title": "Una regla se cumple cuando se cumplen todas sus condiciones y una regla sin condiciones se cumple siempre; las reglas se procesan una a una: se evalúan sus condiciones y, si se cumple, se ejecutan sus acciones antes de pasar a la siguiente regla, de modo que una regla posterior ve los efectos de las anteriores y el orden de prioridad es semántico.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-003": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-003",
+      "title": "Cada hecho se memoriza durante la evaluación y la memoria se vacía tras cada regla que ejecutó al menos una acción, haya fallado o no; un hecho resuelto de nuevo tras una acción fallida ve el estado anterior a ella, porque su punto de guardado se deshizo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-004": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-004",
+      "title": "Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-005": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-005",
+      "title": "Un campo, operador o tipo de acción que existe en el catálogo pero no está inscrito en el código produce un resultado de error explícito en la evaluación, nunca un salto silencioso.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-006": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-006",
+      "title": "El registro asegura en cada arranque la entidad, sus campos, sus tipos de acción y los operadores: crea lo que falta y no actualiza ni elimina lo existente; el cliente no crea ni elimina filas del catálogo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-007": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-007",
+      "title": "Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-008": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-008",
+      "title": "Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-009": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-009",
+      "title": "La acción pasar a estado X usa una transición automática de la máquina de estados y no hace nada si el elemento ya está en X.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-010": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-010",
+      "title": "Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
     "BR-AUTOMATION-STATE-MACHINE-001": {
       "id": "BR-AUTOMATION-STATE-MACHINE-001",
       "title": "Un estado mínimo no se elimina y su `code` y su categoría son inmutables",
@@ -6650,6 +7100,16 @@
   },
   "byBoundedContext": {
     "automation": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010",
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
       "BR-AUTOMATION-STATE-MACHINE-003",
@@ -6836,6 +7296,126 @@
     ]
   },
   "byAggregate": {
+    "automation/rules-engine-entity": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-field": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-operator": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-action-type": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-rule": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-condition": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-action": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-destination-code": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-destination-code-mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
     "automation/state-machine-machine": [
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
@@ -7224,6 +7804,174 @@
     ]
   },
   "byKeyword": {
+    "motor de reglas": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "rules engine": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "regla": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "rule": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "condición": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "condition": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "acción": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "action": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "prioridad": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "priority": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "código de destino": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "destination code": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "buzón": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
     "máquina de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
@@ -11322,6 +12070,66 @@
     ]
   },
   "byPath": [
+    {
+      "pattern": "cliter/automation/rules-engine-*.aurora.yaml",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/automation/rules-engine-*/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/automation/shared/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/automation/rules-engine/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
     {
       "pattern": "cliter/automation/state-machine-*.aurora.yaml",
       "ruleIds": [
