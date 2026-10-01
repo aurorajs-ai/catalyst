@@ -50,11 +50,15 @@ El frontend SHALL proporcionar las vistas list y detail generadas para los 9 mó
 - **THEN** todos los literales visibles resuelven traducción (ninguna clave cruda `businessPartnerPortal.*` en pantalla)
 
 ### Requirement: Permisos y key-values sembrados
-El seeder del BC SHALL crear el bounded context, sus permisos por módulo/operación y los 3 key-values de configuración `businessPartnerPortal.iamProvisioning.parentTenantId`, `businessPartnerPortal.iamProvisioning.oAuthClientId` y `businessPartnerPortal.iamProvisioning.contactRoleId` con `value: null` (los valores reales se fijan por entorno; los consume el follow-up `add-bpp-iam-provisioning`). La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
+El módulo del BC SHALL declarar el bounded context y sus permisos por módulo/operación mediante un `BoundedContextDeclaration` construido desde `@app/business-partner-portal/business-partner-portal.seed.ts`; con IAM instalado, el colector de IAM los registra al arrancar. El seeder del BC SHALL sembrar solo los 3 key-values de configuración `businessPartnerPortal.iamProvisioning.parentTenantId`, `businessPartnerPortal.iamProvisioning.oAuthClientId` y `businessPartnerPortal.iamProvisioning.contactRoleId` con `value: null` (los valores reales se fijan por entorno; los consume el follow-up `add-bpp-iam-provisioning`), sin inyectar ningún port de `@bridges/iam`. La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
 
 #### Scenario: Seed idempotente del BC
-- **WHEN** se ejecuta el seed del BC
-- **THEN** existen el bounded context, los permisos de los 9 módulos y los 3 key-values con valor nulo, y una segunda ejecución no duplica registros
+- **WHEN** la aplicación arranca dos veces con IAM instalado
+- **THEN** existen el bounded context, los permisos de los 9 módulos y los 3 key-values con valor nulo, y el segundo arranque no duplica registros
+
+#### Scenario: El seeder no depende de IAM
+- **WHEN** se inspecciona `backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts`
+- **THEN** solo inyecta `TOOLS_KEY_VALUE_SEEDER` y no importa nada de `@bridges/iam`
 
 ### Requirement: Catálogo de reglas de negocio importado
 El catálogo de catalyst SHALL contener `cliter/business-partner-portal/business-rules/supplier-document.md` con BR-BPP-SUPPLIER-DOCUMENT-001 y BR-BPP-SUPPLIER-DOCUMENT-002 importadas verbatim del legacy (identificadores preservados), con nota de que sus secciones `### Implementa` referencian código que llega en el follow-up 2, y el índice `cliter/business-rules-index.json` regenerado.
