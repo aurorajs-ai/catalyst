@@ -156,9 +156,8 @@ function bindCustomFieldCatalogAdapter(ctx: FrontPackageInstallerContext): void 
  * 1. The three `CodeWriter` routing methods: lazy route, navigation spread, icons spread.
  * 2. The `CustomFieldCatalogService` binding in `aurora.provider.ts`.
  *
- * Each routing step runs through `safeRun`, like every frontend installer, so one failing step
- * never aborts the install. The binding does not: a missing binding is a build or runtime error
- * in the custom-field forms, and swallowing it would hide it.
+ * No step is wrapped in `safeRun`: a failed routing step or a missing binding fails the install,
+ * at the step that broke, instead of leaving a half-wired `tools` behind a console warning.
  */
 export async function wireToolsFrontend(
   ctx: FrontPackageInstallerContext,
@@ -166,15 +165,9 @@ export async function wireToolsFrontend(
   const bc = 'tools';
   const cw = ctx.codeWriterFor(bc);
 
-  await safeRun(`declareFrontBoundedContext(${bc})`, () =>
-    cw.declareFrontBoundedContext(),
-  );
-  await safeRun(`registerFrontNavigation(${bc})`, () =>
-    cw.registerFrontNavigation(),
-  );
-  await safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
-    cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
-  );
+  await cw.declareFrontBoundedContext();
+  await cw.registerFrontNavigation();
+  await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
 
   bindCustomFieldCatalogAdapter(ctx);
 }

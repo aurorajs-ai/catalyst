@@ -165,6 +165,34 @@ describe('frontend tools wiring', () => {
       expect(SHARED_FILES.map((segments) => read(...segments))).to.deep.equal(first);
     });
 
+    for (const step of [
+      'declareFrontBoundedContext',
+      'registerFrontNavigation',
+      'registerBcAggregatorInNavMain',
+    ] as const) {
+      it(`rejects with the error when ${step} throws, instead of warning and resolving`, async () => {
+        const ctx = buildContext();
+        const realFactory = ctx.codeWriterFor;
+        ctx.codeWriterFor = (bc: string) => {
+          const writer = realFactory(bc);
+          writer[step] = async () => {
+            throw new Error(`${step} exploded`);
+          };
+
+          return writer;
+        };
+
+        let thrown: Error | undefined;
+        try {
+          await wireToolsFrontend(ctx);
+        } catch (error) {
+          thrown = error as Error;
+        }
+
+        expect(thrown?.message).to.equal(`${step} exploded`);
+      });
+    }
+
     it('does not reintroduce a binding the application already carries by hand', async () => {
       const providerPath = app('aurora.provider.ts');
       const handBound = fs
