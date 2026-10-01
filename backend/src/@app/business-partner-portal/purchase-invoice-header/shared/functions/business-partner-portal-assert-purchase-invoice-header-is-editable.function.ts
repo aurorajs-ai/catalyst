@@ -19,7 +19,10 @@ export function businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(purch
   const categoryCode = purchaseInvoiceHeader.state?.category?.code;
 
   if (categoryCode && LOCKED_CATEGORIES.includes(categoryCode)) {
+    // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
     throw new ConflictException({
+      statusCode: 409,
+      error: 'Conflict',
       message: `BusinessPartnerPortalPurchaseInvoiceHeader ${purchaseInvoiceHeader.invoiceNumber} is in category ${categoryCode} and cannot be edited`,
       translation: 'business-partner-portal.error.purchaseInvoiceNotEditable',
       params: { invoiceNumber: purchaseInvoiceHeader.invoiceNumber },
