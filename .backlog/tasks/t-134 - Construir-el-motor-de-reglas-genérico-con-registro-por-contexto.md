@@ -1,10 +1,10 @@
 ---
 id: T-134
 title: Construir el motor de reglas genérico con registro por contexto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 11:00'
+updated_date: '2026-10-01 11:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -117,5 +117,10 @@ Puertas: conformidad con la spec (todos los escenarios implementados), /security
 created: 2026-09-30 13:29
 ---
 Decidido en el explore del 2026-09-30: máquina de estados y motor de reglas viven en un contexto nuevo automation. T-134 debe ejecutarse después de T-224 (mover la máquina de estados de tools a automation). Las dependencias de T-134 están congeladas por estar In Progress; este comentario registra el orden. La etiqueta bc:rules-engine queda desfasada: el contexto es automation.
+---
+
+created: 2026-10-01 11:06
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
