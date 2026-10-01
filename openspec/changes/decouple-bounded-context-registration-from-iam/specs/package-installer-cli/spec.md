@@ -303,7 +303,7 @@ correct adapter import path, `useExisting`. The installers MUST NOT generate the
 
 - **WHEN** the `o-auth` package tree is copied
 - **THEN** `src/@bridges/providers/iam-client-reader.bridge.ts` exists
-- **AND** it imports `IAM_CLIENT_READER` from `@bridges/iam/client/ports/iam-client-reader.token`
+- **AND** it imports `IAM_CLIENT_READER` from `@bridges/iam/client/index.js`
 - **AND** it binds it to `OAuthClientReaderAdapter` (imported from `@bridges/o-auth/client/adapters`) via `useExisting`
 
 #### Scenario: tools ships its four bridge files

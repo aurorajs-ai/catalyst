@@ -168,8 +168,10 @@ No new rule. Checked `cliter/iam/business-rules/`, `cliter/o-auth/business-rules
 - **Acceptance criterion AC1 of Backlog task T-234 is reworded** (owner decision, 2026-10-01). It
   becomes a structural check, and the Backlog task text is updated outside this change. On a
   `catalyst new` + `catalyst add tools` assembly with no identity, no build error originates from a
-  `tools` file, from `@bridges/providers`, or from the `tools` wiring entries, and no error mentions
-  `@bridges/iam` or `IAM_*`. The full compile of the scaffold stays with T-176's CI job, and its boot
+  `tools` file, from `@bridges/providers`, or from the `tools` wiring entries; `catalyst add tools` adds
+  no build error over a bare `catalyst new`; and no error comes from the removed `IAM_*_SEEDER` ports.
+  The `IAM_*_WRITER` bridge errors that the bare scaffold template already carries belong to T-176's
+  structural cleanup. The full compile of the scaffold stays with T-176's CI job, and its boot
   with T-225.
 - **Related work — T-176** (`openspec/changes/verify-scaffolded-app-builds/`) depends on this change.
   This change takes over parts of T-176's revised design (branch commit c07910e3c), and T-176's
