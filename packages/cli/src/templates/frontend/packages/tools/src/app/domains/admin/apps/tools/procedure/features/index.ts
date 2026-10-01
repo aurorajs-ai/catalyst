@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/procedure.aurora.yaml
+ */
+export { default as ProcedureDetailComponent } from './procedure-detail.component';
+export * from './procedure-list-actions-cell.component';
+export { default as ProcedureListComponent } from './procedure-list.component';
+export { default as ProcedureViewComponent } from './procedure-view.component';

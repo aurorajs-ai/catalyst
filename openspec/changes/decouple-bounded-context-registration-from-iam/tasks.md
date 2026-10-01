@@ -77,8 +77,8 @@
 
 ## 6. Packager and mirrors
 
-- [ ] 6.1 Add `scripts/packager/backend/tools.mjs` (shape of `iam.mjs`; file list in design D4) and `scripts/packager/frontend/tools.mjs` (shape of `queue-manager.mjs`). Remove the two seeder-bridge copy lines from `scripts/packager/backend/iam.mjs`. Remove `iamBoundedContextSeederBridge`, `iamPermissionSeederBridge`, `IAM_BOUNDED_CONTEXT_SEEDER` and `IAM_PERMISSION_SEEDER` from `cleanBridgesModule()` in `scripts/packager/backend/application.mjs`. Verify `node scripts/packager/publish.mjs --dry-run` lists both `tools.mjs` scripts.
-- [ ] 6.2 Run `node scripts/packager/publish.mjs`. Verify that:
+- [x] 6.1 Add `scripts/packager/backend/tools.mjs` (shape of `iam.mjs`; file list in design D4) and `scripts/packager/frontend/tools.mjs` (shape of `queue-manager.mjs`). Remove the two seeder-bridge copy lines from `scripts/packager/backend/iam.mjs`. Remove `iamBoundedContextSeederBridge`, `iamPermissionSeederBridge`, `IAM_BOUNDED_CONTEXT_SEEDER` and `IAM_PERMISSION_SEEDER` from `cleanBridgesModule()` in `scripts/packager/backend/application.mjs`. Verify `node scripts/packager/publish.mjs --dry-run` lists both `tools.mjs` scripts.
+- [x] 6.2 Run `node scripts/packager/publish.mjs`. Verify that:
   - `packages/cli/src/templates/{backend,frontend}/packages/tools/` exist;
   - the `iam`, `o-auth`, `hub` and `queue-manager` mirrors carry no IAM seeder file or reference (`rg "IAM_PERMISSION_SEEDER|\.seeder\.ts" packages/cli/src/templates/backend/packages` lists only the remaining seeders);
   - `rg "@bridges/iam|@app/iam|@api/iam" packages/cli/src/templates/backend/packages/tools` is empty;

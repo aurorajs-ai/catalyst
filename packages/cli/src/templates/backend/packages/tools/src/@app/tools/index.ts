@@ -1,0 +1,67 @@
+import {
+  ToolsCustomFieldDefinitionHandlers,
+  ToolsCustomFieldDefinitionServices,
+  ToolsDrizzleCustomFieldDefinitionRepository,
+} from './custom-field-definition/index.js';
+import {
+  ToolsCustomFieldEntityHandlers,
+  ToolsCustomFieldEntityServices,
+  ToolsDrizzleCustomFieldEntityRepository,
+} from './custom-field-entity/index.js';
+import {
+  ToolsCustomFieldGroupHandlers,
+  ToolsCustomFieldGroupServices,
+  ToolsDrizzleCustomFieldGroupRepository,
+} from './custom-field-group/index.js';
+import {
+  ToolsCustomFieldOptionHandlers,
+  ToolsCustomFieldOptionServices,
+  ToolsDrizzleCustomFieldOptionRepository,
+} from './custom-field-option/index.js';
+import {
+  ToolsDrizzleKeyValueRepository,
+  ToolsKeyValueHandlers,
+  ToolsKeyValueServices,
+} from './key-value/index.js';
+import {
+  ToolsDrizzleMigrationRepository,
+  ToolsMigrationHandlers,
+  ToolsMigrationServices,
+} from './migration/index.js';
+import {
+  ToolsDrizzleProcedureRepository,
+  ToolsProcedureHandlers,
+  ToolsProcedureServices,
+} from './procedure/index.js';
+
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools
+ */
+export const ToolsHandlers = [
+  ...ToolsKeyValueHandlers,
+  ...ToolsProcedureHandlers,
+  ...ToolsMigrationHandlers,
+  ...ToolsCustomFieldGroupHandlers,
+  ...ToolsCustomFieldDefinitionHandlers,
+  ...ToolsCustomFieldOptionHandlers,
+  ...ToolsCustomFieldEntityHandlers,
+];
+export const ToolsServices = [
+  ...ToolsKeyValueServices,
+  ...ToolsProcedureServices,
+  ...ToolsMigrationServices,
+  ...ToolsCustomFieldGroupServices,
+  ...ToolsCustomFieldDefinitionServices,
+  ...ToolsCustomFieldOptionServices,
+  ...ToolsCustomFieldEntityServices,
+];
+export const ToolsRepositories = [
+  ToolsDrizzleKeyValueRepository,
+  ToolsDrizzleMigrationRepository,
+  ToolsDrizzleProcedureRepository,
+  ToolsDrizzleCustomFieldGroupRepository,
+  ToolsDrizzleCustomFieldDefinitionRepository,
+  ToolsDrizzleCustomFieldOptionRepository,
+  ToolsDrizzleCustomFieldEntityRepository,
+];
