@@ -40,7 +40,7 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
    * Single place that renders a bearer rejection (RFC 6750 §3): 401, body
    * `{ statusCode, error: 'invalid_token', error_description }`, plus `WWW-Authenticate` on HTTP
    * responses. `InvalidTokenError` comes from the strategy (`validate`); a passport-level failure
-   * (expired, bad signature, no token) arrives in `info`. Any other `err` is an infrastructure
+   * (expired, bad signature, no token) arrives in `info` and gets a fixed description. Any other `err` is an infrastructure
    * failure and surfaces as such, not as a 401.
    * Not weakened by `none` mode, which never reaches this method.
    */
@@ -54,12 +54,13 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
       throw err;
     }
     if (err || !user) {
+      // `info.message` is passport-jwt's own text (e.g. "jwt audience invalid. expected: <app
+      // code>") and discloses internals, so it is never echoed. Only `InvalidTokenError`
+      // descriptions are ours to show.
       const description =
         err instanceof InvalidTokenError
           ? err.description
-          : info instanceof Error && info.message
-            ? info.message
-            : 'The access token is missing or invalid.';
+          : 'The access token is missing or invalid.';
 
       if (context.getType() === 'http') {
         context
