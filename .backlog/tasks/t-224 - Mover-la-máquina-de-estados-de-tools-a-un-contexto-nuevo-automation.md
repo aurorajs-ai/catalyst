@@ -1,10 +1,10 @@
 ---
 id: T-224
 title: Mover la máquina de estados de tools a un contexto nuevo automation
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-09-30 13:29'
-updated_date: '2026-10-01 06:41'
+updated_date: '2026-10-01 06:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,5 +82,10 @@ PR: https://github.com/avvale/aurora-catalyst/pull/373
 created: 2026-10-01 06:41
 ---
 PR mergeado: tarea completada.
+---
+
+created: 2026-10-01 06:57
+---
+Done escrito a mano revertido a In Progress: la rama task/T-224 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 ---
 <!-- COMMENTS:END -->
