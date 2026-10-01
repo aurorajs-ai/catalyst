@@ -105,7 +105,7 @@ export class FixtureRulesEngineRegistration implements OnApplicationBootstrap {
         `RECORD_DESTINATIONS found no destination for ${
           typeof destinationCode === 'string'
             ? `code "${destinationCode}"`
-            : `field "${String(destinationField)}"`
+            : `field "${destinationField as string}"`
         }`,
       );
     }

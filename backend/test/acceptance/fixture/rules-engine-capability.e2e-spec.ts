@@ -54,7 +54,6 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -115,7 +114,7 @@ interface RuleSpec {
 const probeCalls = { counted: 0 };
 
 describe('fixture — rules engine capability end to end (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication;
   let moduleRef: TestingModule;
   let db: NodePgDatabase;
   let jwtSigner: IJwtSigner;
@@ -361,8 +360,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     });
     const readChannel = async (id: string, options: RepositoryOptions) =>
       (await findService.main(id, undefined, { repositoryOptions: options }))?.channel ?? null;
-    const writeChannel = (id: string, channel: unknown, options: RepositoryOptions) =>
-      updateService.main({ id, channel: String(channel) }, undefined, {
+    const writeChannel = (id: string, channel: string, options: RepositoryOptions) =>
+      updateService.main({ id, channel }, undefined, {
         repositoryOptions: options,
       });
 
@@ -397,13 +396,17 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           code: 'WRITE_CHANNEL',
           label: 'Write channel',
           execute: (context) =>
-            writeChannel(context.item.id, context.parameters.channel, context.options),
+            writeChannel(context.item.id, context.parameters.channel as string, context.options),
         },
         {
           code: 'WRITE_CHANNEL_THEN_FAIL',
           label: 'Write channel then fail',
           execute: async (context) => {
-            await writeChannel(context.item.id, context.parameters.channel, context.options);
+            await writeChannel(
+              context.item.id,
+              context.parameters.channel as string,
+              context.options,
+            );
             throw new Error('write then fail');
           },
         },

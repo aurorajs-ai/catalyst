@@ -15,7 +15,7 @@ const operator = (code = 'STARTS_WITH'): AutomationRulesEngineOperatorDeclaratio
   code,
   label: 'Starts with',
   requiresValue: true,
-  evaluate: (fact, value) => String(fact).startsWith(String(value)),
+  evaluate: (fact, value) => (fact as string).startsWith(value as string),
 });
 
 describe('AutomationRulesEngineRegistryService', () => {
