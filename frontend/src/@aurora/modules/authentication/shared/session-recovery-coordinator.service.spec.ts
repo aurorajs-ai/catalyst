@@ -376,7 +376,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
     const { store, post, coordinator } = terminalSetup('ok');
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
@@ -389,7 +389,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
     const { store, post, coordinator } = terminalSetup('fail');
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
@@ -416,7 +416,10 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
       ],
     });
 
-    injector.get(SessionRecoveryCoordinatorService).terminate().subscribe();
+    injector
+      .get(SessionRecoveryCoordinatorService)
+      .terminate(store.identityGeneration())
+      .subscribe();
     await flush();
     await flush();
 
@@ -460,14 +463,14 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
     const coordinator = injector.get(SessionRecoveryCoordinatorService);
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
     // The impersonation access token is revoked too; the assertion is about the OPERATOR token.
-    expect(formsPosted(post, 'revoke').filter((form) => form['token'] === 'operator-refresh')).toEqual([
-      { token: 'operator-refresh', client_id: 'aurora' },
-    ]);
+    expect(
+      formsPosted(post, 'revoke').filter((form) => form['token'] === 'operator-refresh'),
+    ).toEqual([{ token: 'operator-refresh', client_id: 'aurora' }]);
     expect(store.hasStashedSession()).toBe(false);
     expect(store.accessToken()).toBe('');
     expect(store.refreshToken()).toBe('');
@@ -498,7 +501,7 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
     const coordinator = injector.get(SessionRecoveryCoordinatorService);
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
@@ -618,14 +621,13 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
    * `terminate(N)`. A stale N must NOT be allowed to sign out the now-current, unrelated,
    * perfectly valid session.
    *
-   * `alreadyRetried` is now the ONLY caller that passes a generation. The `isRefreshInvalid`
-   * branch that used to be the second one was removed: it classified a 404 `OAuthRefreshToken`
-   * as an unrecoverable auth failure, but the only producers of that shape are the o-auth
-   * refresh-token ADMIN CRUD handlers, so it fired solely as a false positive. The Basic-operation
-   * call site still passes NO generation, deliberately, so the optional parameter still earns its
-   * keep — see the regression test that pins that asymmetry.
+   * `alreadyRetried` is the ONLY caller of `terminate()`, and it always passes a generation. The
+   * `isRefreshInvalid` branch that used to be a second caller was removed: it classified a 404
+   * `OAuthRefreshToken` as an unrecoverable auth failure, but the only producers of that shape are
+   * the o-auth refresh-token ADMIN CRUD handlers, so it fired solely as a false positive. The
+   * client-Basic call site that used to pass no generation went away with the Basic handler.
    *
-   * Caveat worth knowing before anyone "simplifies" the optional parameter away: a security review
+   * Caveat worth knowing before anyone "simplifies" the generation guard away: a security review
    * observed that `alreadyRetried` may be effectively UNREACHABLE in production, because Apollo v4's
    * `forward()` re-emission does not re-enter the error link, so a retried operation's second
    * failure never arrives there. If that holds, this test is the only thing exercising the
@@ -1067,7 +1069,10 @@ describe('SessionRecoveryCoordinatorService — terminal sign-out during an impe
       ],
     });
 
-    injector.get(SessionRecoveryCoordinatorService).terminate().subscribe();
+    injector
+      .get(SessionRecoveryCoordinatorService)
+      .terminate(tokenStore.identityGeneration())
+      .subscribe();
     await flush();
 
     const forms = formsPosted(post, 'revoke');

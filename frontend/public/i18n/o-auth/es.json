@@ -59,7 +59,6 @@
     "GrantType": "Tipo de concesión",
     "GrantType.AUTHORIZATION_CODE": "Código de autorización",
     "GrantType.CLIENT_CREDENTIALS": "Credenciales de cliente",
-    "GrantType.PASSWORD": "Contraseña",
     "GrantType.REFRESH_TOKEN": "Token de actualización",
     "GrantType.UNKNOWN": "Desconocido",
     "IsActive": "Activo",

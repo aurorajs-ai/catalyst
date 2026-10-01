@@ -174,21 +174,15 @@ export class SessionRecoveryCoordinatorService {
   }
 
   /**
-   * Direct terminal sign-out — for operations the `ErrorLink` never attempts recovery for at all
-   * (a Basic-credentials operation, or one already retried once / a stale refresh token).
+   * Direct terminal sign-out — for an operation the `ErrorLink` already retried once.
    *
-   * `stampedGeneration` is OPTIONAL and, when given, is compared against the CURRENT identity
-   * generation before touching anything: a user/Bearer operation carries its own identity, and a
-   * late failure from an identity that no longer exists must not sign out whatever DIFFERENT,
-   * currently valid session is active now (the mirror-case at this call's own boundary). A
-   * Basic-credentials operation (`oAuthCreateToken` / `oAuthRevokeToken`) carries no user
-   * identity — its call site passes nothing, so it keeps terminating unconditionally.
+   * `stampedGeneration` is compared against the CURRENT identity generation before touching
+   * anything: an operation carries its own identity, and a late failure from an identity that no
+   * longer exists must not sign out whatever DIFFERENT, currently valid session is active now (the
+   * mirror-case at this call's own boundary).
    */
-  terminate(stampedGeneration?: number): Observable<RecoveryOutcome> {
-    if (
-      stampedGeneration !== undefined &&
-      stampedGeneration !== this.tokenStore.identityGeneration()
-    ) {
+  terminate(stampedGeneration: number): Observable<RecoveryOutcome> {
+    if (stampedGeneration !== this.tokenStore.identityGeneration()) {
       this.notifyOperationNotCompleted();
       return from(Promise.resolve<RecoveryOutcome>('terminate'));
     }

@@ -4032,14 +4032,6 @@ export type Mutation = {
    */
   oAuthCreateImpersonateToken: OAuthImpersonateTokens;
   oAuthCreateScope?: Maybe<OAuthScope>;
-  /**
-   * GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
-   * (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`,
-   * `OAuthCreateTokenAuthorizationCodeService`). Supports PASSWORD, REFRESH_TOKEN, and
-   * AUTHORIZATION_CODE grant types. External clients should prefer the REST endpoint with
-   * HTTP Basic auth.
-   */
-  oAuthCreateToken: OAuthTokens;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteApplicationById?: Maybe<OAuthApplication>;
   oAuthDeleteApplicationClientById?: Maybe<OAuthApplicationClient>;
@@ -4049,13 +4041,6 @@ export type Mutation = {
   oAuthDeleteClientById?: Maybe<OAuthClient>;
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
-  /**
-   * GraphQL twin of `POST /api/o-auth/revoke` (RFC 7009 token revocation). Delegates to
-   * `OAuthRevokeTokenHandler`. Always returns `true` (idempotent, non-enumerable per RFC 7009
-   * §2.2); raises `invalid_client` for an unauthenticated client and `invalid_request` for a
-   * missing token. External clients should prefer the REST endpoint with HTTP Basic auth.
-   */
-  oAuthRevokeToken: Scalars['Boolean']['output'];
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
   oAuthUpdateApplicationClientById?: Maybe<OAuthApplicationClient>;
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
@@ -5569,11 +5554,6 @@ export type MutationOAuthCreateScopeArgs = {
 };
 
 
-export type MutationOAuthCreateTokenArgs = {
-  payload: OAuthCreateTokenInput;
-};
-
-
 export type MutationOAuthDeleteAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -5626,11 +5606,6 @@ export type MutationOAuthDeleteRefreshTokenByIdArgs = {
 export type MutationOAuthDeleteScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationOAuthRevokeTokenArgs = {
-  payload: OAuthRevokeTokenInput;
 };
 
 
@@ -6716,26 +6691,6 @@ export type OAuthCreateSessionInput = {
   isRevoked: Scalars['GraphQLBoolean']['input'];
 };
 
-export type OAuthCreateTokenInput = {
-  /** Authorization code for AUTHORIZATION_CODE grant (RFC 6749 §4.1.3). Required when grantType is AUTHORIZATION_CODE. */
-  code?: InputMaybe<Scalars['String']['input']>;
-  /** PKCE code verifier (RFC 7636). Required when grantType is AUTHORIZATION_CODE. */
-  codeVerifier?: InputMaybe<Scalars['String']['input']>;
-  /**
-   * Grant type. PASSWORD requires `username` + `password`. REFRESH_TOKEN requires `refreshToken`.
-   * AUTHORIZATION_CODE requires `code`, `redirectUri`, `codeVerifier` (RFC 6749 §4.1.3 + RFC 7636).
-   */
-  grantType: OAuthCredentialGrantTypeEnum;
-  /** Password for PASSWORD grant. Required when grantType is PASSWORD. */
-  password?: InputMaybe<Scalars['String']['input']>;
-  /** Redirect URI for AUTHORIZATION_CODE grant. Must exactly match the URI bound at /authorize time. */
-  redirectUri?: InputMaybe<Scalars['String']['input']>;
-  /** Refresh token for REFRESH_TOKEN grant. Required when grantType is REFRESH_TOKEN. */
-  refreshToken?: InputMaybe<Scalars['String']['input']>;
-  /** Username for PASSWORD grant. Required when grantType is PASSWORD. */
-  username?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type OAuthCredential = {
   __typename?: 'OAuthCredential';
   accessToken?: Maybe<OAuthAccessToken>;
@@ -6776,9 +6731,8 @@ export enum OAuthCredentialGrantTypeEnum {
 }
 
 /**
- * Response for a successful impersonation. Deliberately NOT `OAuthTokens`: an impersonation
- * credential is access-token-only and non-renewable — this type has no `refreshToken` field at all,
- * so no client can ever expect one.
+ * Response for a successful impersonation. An impersonation credential is access-token-only and
+ * non-renewable — this type has no `refreshToken` field at all, so no client can ever expect one.
  */
 export type OAuthImpersonateTokens = {
   __typename?: 'OAuthImpersonateTokens';
@@ -6808,16 +6762,6 @@ export type OAuthRefreshToken = {
   tokenHash: Scalars['GraphQLString']['output'];
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-/**
- * RFC 7009 token revocation input. `token` is the credential to revoke (the refresh token for
- * this provider). `tokenTypeHint` is accepted but optional. Client credentials travel in the
- * HTTP Basic `Authorization` header (RFC 7009 §2.1), not in this payload.
- */
-export type OAuthRevokeTokenInput = {
-  token: Scalars['String']['input'];
-  tokenTypeHint?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OAuthScope = {
@@ -6854,15 +6798,6 @@ export type OAuthSession = {
   isRevoked: Scalars['GraphQLBoolean']['output'];
   /** Timestamp when the session was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-/** RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention. */
-export type OAuthTokens = {
-  __typename?: 'OAuthTokens';
-  accessToken: Scalars['String']['output'];
-  expiresIn: Scalars['Int']['output'];
-  refreshToken: Scalars['String']['output'];
-  tokenType: Scalars['String']['output'];
 };
 
 export type OAuthUpdateAccessTokenByIdInput = {
@@ -11857,20 +11792,6 @@ export type ToolsUpdateProceduresInput = {
   type?: InputMaybe<ToolsProcedureTypeEnum>;
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
-
-export type OAuthCreateTokenMutationVariables = Exact<{
-  payload: OAuthCreateTokenInput;
-}>;
-
-
-export type OAuthCreateTokenMutation = { __typename?: 'Mutation', oAuthCreateToken: { __typename?: 'OAuthTokens', accessToken: string, refreshToken: string } };
-
-export type OAuthRevokeTokenMutationVariables = Exact<{
-  payload: OAuthRevokeTokenInput;
-}>;
-
-
-export type OAuthRevokeTokenMutation = { __typename?: 'Mutation', oAuthRevokeToken: boolean };
 
 export type OAuthCreateImpersonateTokenMutationVariables = Exact<{
   payload: OAuthCreateImpersonateTokenInput;

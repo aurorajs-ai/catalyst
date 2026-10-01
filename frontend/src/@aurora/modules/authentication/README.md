@@ -30,9 +30,14 @@ It does NOT expose a refresh grant. Renewing a credential belongs to
 `SessionRecoveryCoordinatorService` (below), which owns the only one.
 
 Concrete adapters (`AuthenticationAuroraAdapterService`,
-`AuthenticationDisabledService`) inject both `Apollo` (for OAuth mutations)
-and `TokenStore` (for state persistence). Every state mutation goes through
-the store.
+`AuthenticationDisabledService`) inject `Apollo` (impersonation mutation),
+`HttpClient` (the REST sign-in) and `TokenStore` (for state persistence).
+Every state mutation goes through the store.
+
+`signIn` only creates the hub session cookie (`POST /o-auth/sign-in`); it
+never touches the store. Tokens arrive when `/auth/callback` redeems the
+authorization code of the PKCE request that `authenticationLocalGuard` (or the
+sign-in page) starts.
 
 Inject `AuthenticationService` when you need to CALL an auth action:
 

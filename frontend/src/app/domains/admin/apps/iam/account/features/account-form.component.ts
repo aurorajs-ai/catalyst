@@ -757,7 +757,7 @@ export class AccountFormComponent {
     if (!type) return this.clientOptions();
     const wantedGrantType =
       type === IamAccountTypeEnum.USER
-        ? OAuthClientGrantTypeEnum.PASSWORD
+        ? OAuthClientGrantTypeEnum.AUTHORIZATION_CODE
         : OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS;
     return this.clientOptions().filter((client) => client.grantType === wantedGrantType);
   });

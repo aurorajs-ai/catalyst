@@ -17,7 +17,7 @@ export interface ThemePalette {
  * Follows the const-object-then-extract pattern to keep a single source of truth.
  */
 export const AUTH_STRATEGY = {
-  PASSWORD: 'password',
+  LOCAL: 'local',
   AUTHORIZATION_CODE: 'authorization-code',
 } as const;
 
@@ -32,7 +32,8 @@ export interface Environment {
   debug: boolean;
   /**
    * Authentication strategy for this deployment.
-   * - 'password': local login form + Password Grant against this app's backend.
+   * - 'local': this app's own backend is the authorization server; the SPA is a public client
+   *   (authorization code + PKCE, no secret) that signs users in through its own login form.
    * - 'authorization-code': satellite mode — delegates ALL auth to a remote hub
    *   via OAuth Authorization Code; no local login UI is shown.
    */
@@ -89,8 +90,8 @@ export interface Environment {
     weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   };
   oAuth: {
+    /** The SPA's `client_id`. A public client declares no secret. */
     applicationCode: string;
-    applicationSecret: string;
   };
   appearance?: {
     /** Class id of the default theme palette (e.g. `'theme-neutral'`). */
