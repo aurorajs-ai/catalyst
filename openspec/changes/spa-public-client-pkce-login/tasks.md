@@ -19,7 +19,7 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 - [x] 2.3 RED: controller specs for `o-auth-create-token.controller` and `o-auth-revoke-token.controller` asserting the client identification (Basic → method basic; no header + `client_id` body → method none, null secret; `client_secret` body ignored) and that `grant_type=password` maps to `UNSUPPORTED`; verify they fail
 - [x] 2.4 GREEN: implement the identification in both controllers (one shared helper next to `oAuthParseBasicAuth` if both need it) and drop `password` from `normalizeGrantType`; verify 2.3 passes
 - [x] 2.5 RED: `o-auth-create-token.handler.spec.ts` and `o-auth-revoke-token.handler.spec.ts` — presence check on `clientId` only (empty secret no longer rejected there), `PASSWORD` → `unsupported_grant_type`; `o-auth-create-token-refresh.service.spec.ts`, `o-auth-create-token-authorization-code.service.spec.ts` and `o-auth-revoke-token.service.spec.ts` — a NONE application refreshes, exchanges and revokes without a secret; fixtures use `AUTHORIZATION_CODE` clients; verify they fail
-- [ ] 2.6 GREEN: update both composite handlers, `flows.types.ts` (client identification type, no PASSWORD members) and the three services; delete `OAuthCreateTokenPasswordService` + spec and its barrel entries; verify `pnpm --filter aurora-back test src/@app/o-auth/` passes and `rg "OAuthCreateTokenPasswordService|grantType === 'PASSWORD'" backend/src` is empty
+- [x] 2.6 GREEN: update both composite handlers, `flows.types.ts` (client identification type, no PASSWORD members) and the three services; delete `OAuthCreateTokenPasswordService` + spec and its barrel entries; verify `pnpm --filter aurora-back test src/@app/o-auth/` passes and `rg "OAuthCreateTokenPasswordService|grantType === 'PASSWORD'" backend/src` is empty
 
 ## 3. Backend — loopback redirect rule (AC#2, AC#5)
 
@@ -31,11 +31,11 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 - [x] 4.1 RED: specs for `o-auth-complete-sign-in.service.ts` (creates exactly one session for the account id, returns id + expiry) and `o-auth-sign-in.handler.ts` (missing fields → `invalid_request` before verifying; verifier `null` → `InvalidGrantError`; success → convergence service called once, no token/credential service touched); verify they fail
 - [x] 4.2 GREEN: implement both under `@app/o-auth/flows/application/sign-in/`, register them in the `@app/o-auth/flows` barrels; verify 4.1 passes
 - [x] 4.3 RED: `o-auth-sign-in.controller.spec.ts` — foreign/missing `Origin` → 403 `access_denied` and the handler is not called; success → 204, `Cache-Control: no-store`, cookie set via `createSessionCookie`; throttle metadata uses `THROTTLE_OAUTH_SIGN_IN_*`; verify it fails
-- [ ] 4.4 GREEN: implement `@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts` and add it to `OAuthFlowsApiControllers`; verify 4.3 passes and `rg "createSession\(" backend/src -g '!*.spec.ts'` shows one caller (the convergence service)
+- [x] 4.4 GREEN: implement `@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts` and add it to `OAuthFlowsApiControllers`; verify 4.3 passes and `rg "createSession\(" backend/src -g '!*.spec.ts'` shows one caller (the convergence service)
 
 ## 5. Backend — removals (AC#1, AC#4)
 
-- [ ] 5.1 Delete `OAuthSessionController` + spec, `OAuthCreateTokenResolver` + spec, `OAuthRevokeTokenResolver` + spec, their barrel entries, and the `oAuthCreateToken` / `oAuthRevokeToken` mutations and their types from `flows.graphql`; remove `verifyAccessToken` / `isAccessTokenLive` (and the `AccessTokenLivenessService` dependency) from `OAuthHubSessionService` + spec; regenerate GraphQL types; verify `pnpm --filter aurora-back test src/@app/o-auth/ src/@api/o-auth/` passes and `rg "o-auth/session|oAuthCreateToken\b|oAuthRevokeToken\b|isAccessTokenLive" backend/src` is empty
+- [x] 5.1 Delete `OAuthSessionController` + spec, `OAuthCreateTokenResolver` + spec, `OAuthRevokeTokenResolver` + spec, their barrel entries, and the `oAuthCreateToken` / `oAuthRevokeToken` mutations and their types from `flows.graphql`; remove `verifyAccessToken` / `isAccessTokenLive` (and the `AccessTokenLivenessService` dependency) from `OAuthHubSessionService` + spec; regenerate GraphQL types; verify `pnpm --filter aurora-back test src/@app/o-auth/ src/@api/o-auth/` passes and `rg "o-auth/session|oAuthCreateToken\b|oAuthRevokeToken\b|isAccessTokenLive" backend/src` is empty
 
 ## 6. Backend — bootstrap seeder (AC#4)
 
