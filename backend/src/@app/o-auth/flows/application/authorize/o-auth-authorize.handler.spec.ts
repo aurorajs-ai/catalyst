@@ -15,8 +15,9 @@ import { OAuthAuthorizeHandler } from './o-auth-authorize.handler.js';
 // (the un-masked, function-level test). This file tests the handler's response to whatever
 // the resolver throws; it uses InvalidRequestError here to stay consistent with the real behavior.
 
-// Mock the shared module — only the function used by OAuthAuthorizeHandler.
-vi.mock('@app/o-auth/shared/index.js', () => ({
+// Mock only the DB-backed resolver; the pure redirect matcher stays real.
+vi.mock('@app/o-auth/shared/index.js', async (importActual) => ({
+  ...(await importActual<typeof import('@app/o-auth/shared/index.js')>()),
   oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
@@ -172,6 +173,56 @@ describe('OAuthAuthorizeHandler', () => {
         handler.main({ ...BASE_INPUT, redirectUri: 'https://satellite.example.com/callback' }),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+
+    describe('loopback port rule (RFC 8252 §7.3)', () => {
+      const LOOPBACK_CLIENT = {
+        ...STUB_CLIENT,
+        redirect: 'http://localhost:4200/auth/callback',
+      };
+
+      it('accepts another port on an http loopback registration and binds the code to the presented value', async () => {
+        mockResolveClientWithoutSecret.mockResolvedValue(LOOPBACK_CLIENT);
+        const presented = 'http://localhost:4213/auth/callback';
+
+        const result = await handler.main({ ...BASE_INPUT, redirectUri: presented });
+
+        expect(result.kind).toBe('code');
+        expect((result as OAuthAuthorizeCodeResult).redirectUrl.startsWith(presented)).toBe(true);
+        const [persisted] = createAuthCodeService.main.mock.calls[0];
+        expect(persisted.redirectUri).toBe(presented);
+      });
+
+      it('still rejects another path on a loopback registration', async () => {
+        mockResolveClientWithoutSecret.mockResolvedValue(LOOPBACK_CLIENT);
+
+        await expect(
+          handler.main({ ...BASE_INPUT, redirectUri: 'http://localhost:4213/other' }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        expect(createAuthCodeService.main).not.toHaveBeenCalled();
+      });
+
+      it('still rejects another host on a loopback registration', async () => {
+        mockResolveClientWithoutSecret.mockResolvedValue(LOOPBACK_CLIENT);
+
+        await expect(
+          handler.main({ ...BASE_INPUT, redirectUri: 'http://evil.example.com:4200/auth/callback' }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      });
+
+      it('does not relax the port of a non-loopback registration', async () => {
+        mockResolveClientWithoutSecret.mockResolvedValue({
+          ...STUB_CLIENT,
+          redirect: 'http://satellite.example.com:4200/callback',
+        });
+
+        await expect(
+          handler.main({
+            ...BASE_INPUT,
+            redirectUri: 'http://satellite.example.com:4213/callback',
+          }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      });
     });
 
     it('throws BadRequestException when client.redirect is blank/null (misconfigured client)', async () => {
