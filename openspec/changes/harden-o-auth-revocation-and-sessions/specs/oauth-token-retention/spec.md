@@ -6,7 +6,9 @@ The cron MUST delete OAuth rows older than the configured retention windows once
 UTC. Access tokens, refresh tokens and hub sessions are purged by `expiresAt`; credential audit rows
 are purged by `createdAt`. Windows are configurable via `OAUTH_ACCESS_TOKEN_RETENTION_DAYS`
 (default 7), `OAUTH_REFRESH_TOKEN_RETENTION_DAYS` (default 7), `OAUTH_SESSION_RETENTION_DAYS`
-(default 7), and `OAUTH_CREDENTIAL_RETENTION_DAYS` (default 90).
+(default 7), and `OAUTH_CREDENTIAL_RETENTION_DAYS` (default 90). Refresh tokens MUST be purged
+before access tokens, and an access token MUST NOT be purged while any refresh token still
+references it, because the refresh grant requires the paired access row.
 
 #### Scenario: Purge with default windows
 
@@ -15,6 +17,13 @@ are purged by `createdAt`. Windows are configurable via `OAUTH_ACCESS_TOKEN_RETE
 - **AND** refresh tokens with `expiresAt` older than 7 days are deleted
 - **AND** hub session rows with `expiresAt` older than 7 days are deleted
 - **AND** credential rows with `createdAt` older than 90 days are deleted
+
+#### Scenario: Expired access token still referenced by a refresh token is kept
+
+- **WHEN** the cron runs and an access token has `expiresAt` older than the access window
+- **AND** a refresh token that has not been purged references it
+- **THEN** the access token is NOT deleted
+- **AND** a refresh grant presenting that refresh token still succeeds
 
 #### Scenario: Custom retention windows
 

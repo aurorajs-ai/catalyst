@@ -13,6 +13,7 @@
  *   AC #8  N failed logins lock the account, answering the same body as a wrong password
  *   AC #9  `POST /o-auth/session` refuses a foreign or missing `Origin`
  *   AC #10 logout revokes the session row, so a copied cookie is dead
+ *   Retention: the purge keeps an expired access row that a live refresh token still references
  *
  * The satellite revocation bound (the 5-minute `jti`-keyed account cache) is covered by unit tests,
  * not here: it needs a second application acting as a satellite.
@@ -37,6 +38,7 @@ vi.hoisted(() => {
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
@@ -456,6 +458,43 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       `);
       expect(accessRows).toHaveLength(1);
       expect(accessRows[0].row).not.toContain(access_token);
+    });
+  });
+
+  describe('token retention', () => {
+    const THIRTY_DAYS_SECONDS = 30 * 24 * 60 * 60;
+
+    it('keeps an access row past retention while a refresh token references it, so the refresh grant still works', async () => {
+      const principal = await createPrincipal();
+      const { access_token, refresh_token } = await login(principal);
+      const jti = JSON.parse(Buffer.from(access_token.split('.')[1], 'base64url').toString('utf-8'))
+        .jti as string;
+      // The access row aged beyond the 7-day retention; the refresh row (30 d TTL) is still live.
+      await db.execute(
+        sql`UPDATE o_auth_access_token SET expires_at = NOW() - INTERVAL '30 days' WHERE id = ${jti}`,
+      );
+
+      await app.get(TokenRetentionService, { strict: false }).purge();
+
+      const { rows } = await db.execute(sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`);
+      expect(rows).toHaveLength(1);
+      const refreshed = await refreshGrant(refresh_token);
+      expect([200, 201]).toContain(refreshed.status);
+    });
+
+    it('deletes an access row past retention that no refresh token references', async () => {
+      const principal = await createPrincipal();
+      const { jti } = await createAccessTokenFixture(db, jwtSigner, {
+        accountId: principal.accountId,
+        clientId: PASSWORD_CLIENT_ID,
+        clientCode: APP_CODE,
+        ttlSeconds: -THIRTY_DAYS_SECONDS,
+      });
+
+      await app.get(TokenRetentionService, { strict: false }).purge();
+
+      const { rows } = await db.execute(sql`SELECT id FROM o_auth_access_token WHERE id = ${jti}`);
+      expect(rows).toHaveLength(0);
     });
   });
 
