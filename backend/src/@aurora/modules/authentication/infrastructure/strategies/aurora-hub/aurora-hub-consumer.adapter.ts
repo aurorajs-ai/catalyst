@@ -10,9 +10,7 @@ import { InvalidTokenError } from '../../../domain/errors/index.js';
 import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports/index.js';
 import { ACCESS_TOKEN_TYP, TOKEN_ISSUER } from '../../../domain/token-format.js';
 import { readBearerTokenTyp } from '../bearer-token-header.js';
-import { buildJwtTokenCacheKey } from '../cache-key.js';
-
-const CACHE_TTL_MS = 300_000; // 5 min: also the bound within which a hub revocation reaches a satellite
+import { buildJwtTokenCacheKey, CACHE_TTL_MS } from '../cache-key.js';
 
 @Injectable()
 export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
