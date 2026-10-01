@@ -133,10 +133,14 @@ export enum LacremShipmentStatusEnum {
     FAIL = "FAIL"
 }
 
+export enum OAuthApplicationTokenEndpointAuthMethodEnum {
+    NONE = "NONE",
+    CLIENT_SECRET_BASIC = "CLIENT_SECRET_BASIC"
+}
+
 export enum OAuthClientGrantTypeEnum {
     AUTHORIZATION_CODE = "AUTHORIZATION_CODE",
     CLIENT_CREDENTIALS = "CLIENT_CREDENTIALS",
-    PASSWORD = "PASSWORD",
     REFRESH_TOKEN = "REFRESH_TOKEN"
 }
 
@@ -2178,7 +2182,8 @@ export interface OAuthCreateApplicationInput {
     id: string;
     code: GraphQLString;
     name: GraphQLString;
-    secret: GraphQLString;
+    tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
+    secret?: Nullable<GraphQLString>;
     isMaster: GraphQLBoolean;
     clientIds?: Nullable<string[]>;
 }
@@ -2187,6 +2192,7 @@ export interface OAuthUpdateApplicationByIdInput {
     id: string;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
+    tokenEndpointAuthMethod?: Nullable<OAuthApplicationTokenEndpointAuthMethodEnum>;
     secret?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
     clientIds?: Nullable<string[]>;
@@ -2196,6 +2202,7 @@ export interface OAuthUpdateApplicationsInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
+    tokenEndpointAuthMethod?: Nullable<OAuthApplicationTokenEndpointAuthMethodEnum>;
     secret?: Nullable<GraphQLString>;
     isMaster?: Nullable<GraphQLBoolean>;
     clientIds?: Nullable<string[]>;
@@ -4920,6 +4927,7 @@ export interface OAuthApplication {
     rowId: GraphQLInt;
     code: GraphQLString;
     name: GraphQLString;
+    tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
     secret?: Nullable<GraphQLString>;
     isMaster: GraphQLBoolean;
     clients?: Nullable<Nullable<OAuthClient>[]>;

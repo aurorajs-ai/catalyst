@@ -19,7 +19,10 @@ export const oAuthApplicationTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).notNull(),
     code: varchar('code', { length: 64 }).notNull(),
     name: varchar('name', { length: 128 }).notNull(),
-    secret: varchar('secret', { length: 255 }).notNull(),
+    tokenEndpointAuthMethod: varchar('token_endpoint_auth_method')
+      .notNull()
+      .default('CLIENT_SECRET_BASIC'),
+    secret: varchar('secret', { length: 255 }),
     isMaster: boolean('is_master').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
