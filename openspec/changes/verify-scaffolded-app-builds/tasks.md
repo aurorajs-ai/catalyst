@@ -83,7 +83,7 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 6. Documentación de estado presente
 
-- [ ] 6.1 Sección `## CI/CD` de `packages/cli/CLAUDE.md`: añadir el workflow nuevo y qué comprueba
+- [x] 6.1 Sección `## CI/CD` de `packages/cli/CLAUDE.md`: añadir el workflow nuevo y qué comprueba
 
 ## 7. Espejo y push
 
