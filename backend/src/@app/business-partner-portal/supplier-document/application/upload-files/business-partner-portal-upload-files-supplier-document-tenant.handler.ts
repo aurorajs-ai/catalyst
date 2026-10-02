@@ -17,6 +17,7 @@ import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
+  STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerFileUploadedInput,
 } from '@bridges/storage-account/file-manager/index.js';
 import {
@@ -136,7 +137,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     // (find-by-id handlers) signs `file.url` per-read via the cross-BC
     // signed-url port before returning it.
     const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile], {
-      visibility: 'private',
+      visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
     });
 
     try {

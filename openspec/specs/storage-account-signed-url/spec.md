@@ -3,18 +3,18 @@
 ## Purpose
 TBD - created by archiving change add-storage-account-bc. Update Purpose after archive.
 ## Requirements
-### Requirement: Signed-URL contract and expiration enum
+### Requirement: Signed-URL contract and expiration windows
 
-The system SHALL expose an abstract `StorageAccountSharedAccessSignatureService` contract with `generateReadSharedAccessSignature(url, expiration)` returning a signed URL string, and SHALL migrate the `SharedAccessSignatureExpiration` enum with the values `TEN_SECONDS = 10 * 1000`, `THIRTY_SECONDS = 30 * 1000`, `TEN_MINUTES = 10 * 60 * 1000`, `THREE_DAYS = 3 * 24 * 60 * 60 * 1000` (milliseconds).
+The system SHALL expose an abstract `StorageAccountSharedAccessSignatureService` contract with `generateReadSharedAccessSignature(url, expiration)` returning a signed URL string, and SHALL expose the `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION` const map with the values `TEN_SECONDS: 10 * 1000`, `THIRTY_SECONDS: 30 * 1000`, `TEN_MINUTES: 10 * 60 * 1000`, `THREE_DAYS: 3 * 24 * 60 * 60 * 1000` (milliseconds).
 
 #### Scenario: Contract signs a URL for reading
 
 - **WHEN** a caller invokes `generateReadSharedAccessSignature(url, expiration)`
 - **THEN** the service returns a URL granting time-limited read access
 
-#### Scenario: Expiration enum carries millisecond values
+#### Scenario: Expiration windows carry millisecond values
 
-- **WHEN** a caller uses `SharedAccessSignatureExpiration.THIRTY_SECONDS`
+- **WHEN** a caller uses `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.THIRTY_SECONDS`
 - **THEN** the value is `30 * 1000` milliseconds
 
 ### Requirement: Fail-closed signing
@@ -44,7 +44,7 @@ The system SHALL, for the local provider, generate a signed URL of the form `GET
 
 ### Requirement: Azure SAS signed URLs
 
-The system SHALL, for the Azure provider, generate a real Blob SAS read URL using `@azure/storage-blob` (`generateBlobSASQueryParameters` with read permission, `startsOn` now and `expiresOn` now-plus-expiration, HTTPS protocol), using the shared-key credential derived from the unified Azure connection string.
+The system SHALL, for the Azure provider, generate a real Blob SAS read URL using `@azure/storage-blob` (`generateBlobSASQueryParameters` with read permission, `startsOn` five minutes before now to absorb clock skew between the signing server and the storage service, and `expiresOn` now-plus-expiration, HTTPS protocol), using the shared-key credential derived from the unified Azure connection string.
 
 #### Scenario: Azure signing returns a SAS URL
 
@@ -119,7 +119,7 @@ The system SHALL persist, for a private file, only the canonical UNSIGNED refere
 
 ### Requirement: The signed-URL producer exists
 
-The system SHALL provide at least one producer that calls `StorageAccountSharedAccessSignatureService.generateReadSharedAccessSignature` (via `storageAccountApplySharedAccessSignatureFunction`) so the signing chain is live rather than dead code. This producer SHALL be reachable by other bounded contexts through the cross-BC signed-url read port (see `storage-account-cross-bc-port`).
+The system SHALL provide at least one producer that calls `StorageAccountSharedAccessSignatureService.generateReadSharedAccessSignature` (via `storageAccountApplySharedAccessSignature`) so the signing chain is live rather than dead code. This producer SHALL be reachable by other bounded contexts through the cross-BC signed-url read port (see `storage-account-cross-bc-port`).
 
 #### Scenario: A read-time producer signs a private reference
 

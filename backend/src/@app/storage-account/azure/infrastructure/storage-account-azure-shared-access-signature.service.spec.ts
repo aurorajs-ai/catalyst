@@ -85,6 +85,25 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
     );
   });
 
+  it('back-dates the start time (`st`) by five minutes so a signing clock running ahead of the storage service does not yield a 403', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-02T12:00:00Z'));
+
+    try {
+      const service = new StorageAccountAzureSharedAccessSignatureService();
+      const signedUrl = service.generateReadSharedAccessSignature(
+        BLOB_URL,
+        STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
+      );
+
+      const params = new URLSearchParams(signedUrl.split('?')[1]);
+      expect(params.get('st')).toBe('2026-10-02T11:55:00Z');
+      expect(params.get('se')).toBe('2026-10-02T12:10:00Z');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('throws when the connection string is missing (fail-closed)', () => {
     delete process.env[CONNECTION_STRING_ENV_KEY];
 

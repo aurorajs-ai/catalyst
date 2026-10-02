@@ -1,7 +1,9 @@
 import { ForbiddenException, NotFoundException, StreamableFile } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import request from 'supertest';
 
 import { storageAccountSignPrivateUrl } from '@app/storage-account/shared/index.js';
 
@@ -60,6 +62,32 @@ describe('StorageAccountGetPrivateFileController', () => {
 
     expect(result).toBeInstanceOf(StreamableFile);
     expect(await readStreamableFile(result)).toBe(fileContents);
+  });
+
+  // A served file is never trusted as active content: an `.svg` or `.html`
+  // with script must not execute in the backend origin, and the browser must
+  // not sniff a different type than the one declared. Asserted over HTTP so
+  // the headers are checked as the browser receives them.
+  it('serves the file with script-src none CSP and nosniff headers', async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [StorageAccountGetPrivateFileController],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    await app.init();
+
+    try {
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
+
+      const response = await request(app.getHttpServer())
+        .get(`/storage-account/file-manager/private/${relativePath}`)
+        .query({ exp, sig })
+        .expect(200);
+
+      expect(response.headers['content-security-policy']).toBe("script-src 'none'");
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+    } finally {
+      await app.close();
+    }
   });
 
   it('rejects a tampered signature with 403 and streams nothing', async () => {
