@@ -3,7 +3,7 @@
  *
  * Verifies that the correct guard is resolved from the DI container
  * based on environment.authStrategy:
- *   - 'password'            → authenticationPasswordGuard
+ *   - 'local'               → authenticationLocalGuard
  *   - 'authorization-code'  → authorizationCodeGuard
  *
  * We test the REAL exported `authGuardForStrategy` function so that inverting
@@ -16,15 +16,15 @@ import { vi } from 'vitest';
 vi.mock('environments/environment', () => ({
   environment: {
     api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
-    authStrategy: 'password' as 'password' | 'authorization-code',
+    authStrategy: 'local' as 'local' | 'authorization-code',
     lang: { base: 'es', fallback: 'es', langs: ['es', 'en'] },
-    oAuth: { applicationCode: 'aurora', applicationSecret: 'secret' },
+    oAuth: { applicationCode: 'aurora' },
     production: false,
     debug: false,
   },
 }));
 
-import { authenticationPasswordGuard, authorizationCodeGuard } from '@aurora';
+import { authenticationLocalGuard, authorizationCodeGuard } from '@aurora';
 import { AUTH_STRATEGY } from '../environments/environment.type';
 
 // Import the REAL exported function from the production provider.
@@ -32,10 +32,10 @@ import { AUTH_STRATEGY } from '../environments/environment.type';
 import { authGuardForStrategy } from './aurora.provider';
 
 describe('authGuardForStrategy — real production function', () => {
-  it('returns authenticationPasswordGuard for the "password" strategy', () => {
-    const guard = authGuardForStrategy(AUTH_STRATEGY.PASSWORD);
+  it('returns authenticationLocalGuard for the "local" strategy', () => {
+    const guard = authGuardForStrategy(AUTH_STRATEGY.LOCAL);
     // This test FAILS if the condition is inverted in aurora.provider.ts.
-    expect(guard).toBe(authenticationPasswordGuard);
+    expect(guard).toBe(authenticationLocalGuard);
   });
 
   it('returns authorizationCodeGuard for the "authorization-code" strategy', () => {
@@ -44,13 +44,13 @@ describe('authGuardForStrategy — real production function', () => {
     expect(guard).toBe(authorizationCodeGuard);
   });
 
-  it('does NOT return authorizationCodeGuard for the "password" strategy', () => {
-    const guard = authGuardForStrategy(AUTH_STRATEGY.PASSWORD);
+  it('does NOT return authorizationCodeGuard for the "local" strategy', () => {
+    const guard = authGuardForStrategy(AUTH_STRATEGY.LOCAL);
     expect(guard).not.toBe(authorizationCodeGuard);
   });
 
-  it('does NOT return authenticationPasswordGuard for the "authorization-code" strategy', () => {
+  it('does NOT return authenticationLocalGuard for the "authorization-code" strategy', () => {
     const guard = authGuardForStrategy(AUTH_STRATEGY.AUTHORIZATION_CODE);
-    expect(guard).not.toBe(authenticationPasswordGuard);
+    expect(guard).not.toBe(authenticationLocalGuard);
   });
 });

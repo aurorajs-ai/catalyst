@@ -1,10 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type {
-  GraphQLAuthHandler,
-  GraphQLErrorHandler,
-  GraphQLTranslationError,
-} from '../graphql.types';
-import { auroraGraphqlAuthHandler } from './aurora-graphql-auth.handler';
+import type { GraphQLErrorHandler, GraphQLTranslationError } from '../graphql.types';
 
 const defaultErrorHandler: GraphQLErrorHandler = {
   handleGraphQLErrors(errors: readonly GraphQLTranslationError[]): void {
@@ -21,7 +16,3 @@ export const GRAPHQL_ERROR_HANDLER = new InjectionToken<GraphQLErrorHandler>(
   'GraphQLErrorHandler',
   { factory: () => defaultErrorHandler },
 );
-
-export const GRAPHQL_AUTH_HANDLER = new InjectionToken<GraphQLAuthHandler>('GraphQLAuthHandler', {
-  factory: () => auroraGraphqlAuthHandler,
-});

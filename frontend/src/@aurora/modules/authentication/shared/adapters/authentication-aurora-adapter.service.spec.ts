@@ -9,6 +9,7 @@
  *   - A failed mutation leaves the operator's session completely untouched.
  */
 import { DOCUMENT } from '@angular/common';
+import { HttpClient, HttpErrorResponse, type HttpParams } from '@angular/common/http';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -16,6 +17,16 @@ import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+
+vi.mock('environments/environment', () => ({
+  environment: {
+    api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
+    authStrategy: 'local',
+    oAuth: { applicationCode: 'aurora' },
+  },
+}));
+
 import { CREDENTIALS_KEY, ORIGIN_CREDENTIALS_KEY } from '../authentication';
 import { CurrentAccountService } from '../current-account.service';
 import { LandingResolverService } from '../landing-resolver.service';
@@ -57,6 +68,7 @@ function makeInjector(deps: {
   return Injector.create({
     providers: [
       { provide: Apollo, useValue: { mutate: deps.mutate } },
+      { provide: HttpClient, useValue: { post: vi.fn() } },
       { provide: Router, useValue: { navigate: deps.navigate } },
       {
         provide: TokenStore,
@@ -232,9 +244,9 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     store.setCredentials(operator);
     const impersonation = impersonationToken();
     store.beginImpersonation({ accessToken: impersonation });
-    const { service, mutate, navigate, load, apply } = makeServiceWithStore(
+    const { service, post, navigate, load, apply } = makeServiceWithStore(
       store,
-      vi.fn().mockReturnValue(of({ data: { oAuthRevokeToken: true } })),
+      vi.fn().mockReturnValue(of({})),
     );
 
     const result = await firstValueFrom(service.stopImpersonation());
@@ -250,12 +262,9 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     expect(load).not.toHaveBeenCalled();
     // The impersonation token has no refresh token, so it is revoked AS an access token (RFC 7009);
     // the operator's own refresh token must stay valid.
-    expect(mutate).toHaveBeenCalledTimes(1);
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: { payload: { token: impersonation, tokenTypeHint: 'access_token' } },
-      }),
-    );
+    expect(formsPosted(post)).toEqual([
+      { token: impersonation, token_type_hint: 'access_token', client_id: 'aurora' },
+    ]);
   });
 
   it('still restores the operator session when the revocation request fails', async () => {
@@ -303,7 +312,7 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     // tab signed in again) while the old stash stays in its slot.
     const own = { accessToken: normalToken('operator-now'), refreshToken: 'own-refresh' };
     store.setCredentials(own);
-    const { service, mutate, apply } = makeServiceWithStore(store);
+    const { service, post, apply } = makeServiceWithStore(store);
 
     const result = await firstValueFrom(service.stopImpersonation());
 
@@ -311,15 +320,15 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     // "impersonation token" — the operator kills their own session — and the stale stash is
     // restored over their live credentials.
     expect(result).toBe(false);
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(store.accessToken()).toBe(own.accessToken);
     expect(apply).not.toHaveBeenCalled();
   });
 });
 
 /**
- * `check()` is what every route guard calls (`authenticationPasswordGuard` → `check()` → redirect
- * to `/auth/sign-in` when false). These tests use the REAL `TokenStore` on purpose: a stub that
+ * `check()` is what every route guard calls (`authenticationLocalGuard` → `check()` → authorization
+ * request when false). These tests use the REAL `TokenStore` on purpose: a stub that
  * answers `refreshToken: () => 'refresh'` invents a shape production never creates for an
  * impersonation credential (access-token-only, design D4) and would hide the whole class of bugs
  * where `check()` treats a missing refresh token as "no session".
@@ -340,13 +349,20 @@ function impersonationToken(expOffsetSeconds = 900): string {
   });
 }
 
+/** The form fields of every request the fake `HttpClient.post` received. */
+function formsPosted(post: ReturnType<typeof vi.fn>): Array<Record<string, string>> {
+  return post.mock.calls.map(([, body]) =>
+    Object.fromEntries(new URLSearchParams((body as HttpParams).toString())),
+  );
+}
+
 /** Wires the service around a REAL `TokenStore`, so the credential stack behaves as in production. */
 function makeServiceWithStore(
   store: TokenStore,
-  mutate: ReturnType<typeof vi.fn> = vi.fn(),
+  post: ReturnType<typeof vi.fn> = vi.fn(),
 ): {
   service: AuthenticationAuroraAdapterService;
-  mutate: ReturnType<typeof vi.fn>;
+  post: ReturnType<typeof vi.fn>;
   navigate: ReturnType<typeof vi.fn>;
   load: ReturnType<typeof vi.fn>;
   apply: ReturnType<typeof vi.fn>;
@@ -356,7 +372,9 @@ function makeServiceWithStore(
   const apply = vi.fn();
   const injector = Injector.create({
     providers: [
-      { provide: Apollo, useValue: { mutate } },
+      { provide: HttpClient, useValue: { post } },
+      // The adapter still injects Apollo for the impersonation mutation.
+      { provide: Apollo, useValue: { mutate: vi.fn() } },
       { provide: Router, useValue: { navigate } },
       { provide: TokenStore, useValue: store },
       { provide: CurrentAccountService, useValue: { load } },
@@ -367,7 +385,7 @@ function makeServiceWithStore(
     ],
   });
 
-  return { service: makeService(injector), mutate, navigate, load, apply };
+  return { service: makeService(injector), post, navigate, load, apply };
 }
 
 describe('AuthenticationAuroraAdapterService — check() during an impersonated session', () => {
@@ -438,7 +456,7 @@ describe('AuthenticationAuroraAdapterService — check() during an impersonated 
    * token present, the recovery runs through the coordinator's shared flight — the adapter itself
    * issues no grant. Non-tautological: `signInUsingRefreshToken()` no longer exists on the class at
    * all (removed in task 2.6), so the ONLY way this can succeed is via the coordinator's own
-   * `apollo.mutate()` call — asserting it fires exactly once, through the SAME `Apollo` instance
+   * `apollo.post()` call — asserting it fires exactly once, through the SAME `Apollo` instance
    * the adapter itself was given, proves the recovery is not decided locally.
    */
   it('delegates an expired-access/refresh-present recovery to the coordinator, issuing exactly one grant', async () => {
@@ -450,17 +468,20 @@ describe('AuthenticationAuroraAdapterService — check() during an impersonated 
     const ROTATED = `${btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${btoa(
       JSON.stringify({ sub: 'actor-1', jti: 'rotated', exp: Math.floor(Date.now() / 1000) + 3600 }),
     )}.fake-signature`;
-    const mutate = vi.fn().mockReturnValue(
+    const post = vi.fn().mockReturnValue(
       of({
-        data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'operator-refresh-2' } },
+        access_token: ROTATED,
+        refresh_token: 'operator-refresh-2',
+        token_type: 'Bearer',
+        expires_in: 900,
       }),
     );
-    const { service } = makeServiceWithStore(store, mutate);
+    const { service } = makeServiceWithStore(store, post);
 
     const authenticated = await firstValueFrom(service.check());
 
     expect(authenticated).toBe(true);
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(store.accessToken()).toBe(ROTATED);
   });
 
@@ -490,7 +511,7 @@ describe('AuthenticationAuroraAdapterService — check() during an impersonated 
  */
 describe('AuthenticationAuroraAdapterService — signOut() during an impersonated session', () => {
   function revokeOk(): ReturnType<typeof vi.fn> {
-    return vi.fn().mockReturnValue(of({ data: { oAuthRevokeToken: true } }));
+    return vi.fn().mockReturnValue(of({}));
   }
 
   beforeEach(() => localStorage.clear());
@@ -501,8 +522,8 @@ describe('AuthenticationAuroraAdapterService — signOut() during an impersonate
     store.setCredentials({ accessToken: normalToken(), refreshToken: 'operator-refresh' });
     const impersonation = impersonationToken();
     store.beginImpersonation({ accessToken: impersonation });
-    const mutate = revokeOk();
-    const { service } = makeServiceWithStore(store, mutate);
+    const post = revokeOk();
+    const { service } = makeServiceWithStore(store, post);
 
     const result = await firstValueFrom(service.signOut());
 
@@ -510,16 +531,14 @@ describe('AuthenticationAuroraAdapterService — signOut() during an impersonate
     // Non-tautological: reading `refreshToken()` off the ACTIVE (impersonation) credential yields
     // '', which either skips the revocation entirely or sends an empty token — the operator would
     // believe they revoked a session that stays valid server-side until it expires.
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ variables: { payload: { token: 'operator-refresh' } } }),
-    );
+    expect(formsPosted(post)).toContainEqual({ token: 'operator-refresh', client_id: 'aurora' });
     // The impersonation access token has no refresh token: it is revoked as an access token too.
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: { payload: { token: impersonation, tokenTypeHint: 'access_token' } },
-      }),
-    );
-    expect(mutate).toHaveBeenCalledTimes(2);
+    expect(formsPosted(post)).toContainEqual({
+      token: impersonation,
+      token_type_hint: 'access_token',
+      client_id: 'aurora',
+    });
+    expect(post).toHaveBeenCalledTimes(2);
     // Signing out is still a full sign-out: no session left behind in either slot.
     expect(store.authenticated()).toBe(false);
     expect(localStorage.getItem(CREDENTIALS_KEY)).toBeNull();
@@ -531,35 +550,83 @@ describe('AuthenticationAuroraAdapterService — signOut() during an impersonate
     // No stash: the operator's session is gone (another tab signed out, or a hand-edited entry).
     const impersonation = impersonationToken();
     store.setCredentials({ accessToken: impersonation });
-    const mutate = revokeOk();
-    const { service } = makeServiceWithStore(store, mutate);
+    const post = revokeOk();
+    const { service } = makeServiceWithStore(store, post);
 
     const result = await firstValueFrom(service.signOut());
 
     expect(result).toBe(true);
     // There is no refresh token anywhere to revoke (never an empty one), but the impersonation
     // token itself is still killed server-side.
-    expect(mutate).toHaveBeenCalledTimes(1);
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: { payload: { token: impersonation, tokenTypeHint: 'access_token' } },
-      }),
-    );
+    expect(formsPosted(post)).toEqual([
+      { token: impersonation, token_type_hint: 'access_token', client_id: 'aurora' },
+    ]);
     expect(store.authenticated()).toBe(false);
   });
 
   it('is unchanged for a normal session: revokes the active refresh token and clears', async () => {
     const store = new TokenStore();
     store.setCredentials({ accessToken: normalToken(), refreshToken: 'own-refresh' });
-    const mutate = revokeOk();
-    const { service } = makeServiceWithStore(store, mutate);
+    const post = revokeOk();
+    const { service } = makeServiceWithStore(store, post);
 
     const result = await firstValueFrom(service.signOut());
 
     expect(result).toBe(true);
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ variables: { payload: { token: 'own-refresh' } } }),
-    );
+    expect(formsPosted(post)).toEqual([{ token: 'own-refresh', client_id: 'aurora' }]);
     expect(store.authenticated()).toBe(false);
+  });
+});
+
+/**
+ * `signIn()` only creates the hub session cookie (`POST /o-auth/sign-in`, 204): the tokens come
+ * later from the authorization code redeemed at `/auth/callback`, so it must never touch the store.
+ */
+describe('AuthenticationAuroraAdapterService — signIn()', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  function setup(post: ReturnType<typeof vi.fn>) {
+    const store = new TokenStore();
+    const setCredentials = vi.spyOn(store, 'setCredentials');
+    const clear = vi.spyOn(store, 'clear');
+    const { service } = makeServiceWithStore(store, post);
+    return { store, setCredentials, clear, service };
+  }
+
+  it('POSTs the credentials as JSON to /o-auth/sign-in with cookies enabled and never touches the token store', async () => {
+    const post = vi.fn().mockReturnValue(of(null));
+    const { store, setCredentials, clear, service } = setup(post);
+
+    const result = await firstValueFrom(
+      service.signIn({ email: 'user@example.com', password: 'secret-pass' }),
+    );
+
+    expect(result).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith(
+      'http://localhost:8080/api/o-auth/sign-in',
+      { username: 'user@example.com', password: 'secret-pass' },
+      { withCredentials: true },
+    );
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+    expect(store.authenticated()).toBe(false);
+  });
+
+  it('surfaces the HTTP error and leaves the token store untouched when the credentials are rejected', async () => {
+    const rejection = new HttpErrorResponse({
+      status: 400,
+      error: { statusCode: 400, error: 'invalid_grant' },
+    });
+    const post = vi.fn().mockReturnValue(throwError(() => rejection));
+    const { setCredentials, clear, service } = setup(post);
+
+    await expect(
+      firstValueFrom(service.signIn({ email: 'user@example.com', password: 'wrong-pass' })),
+    ).rejects.toBe(rejection);
+
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
   });
 });

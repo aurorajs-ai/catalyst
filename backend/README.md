@@ -16,7 +16,7 @@ fixed for the process lifetime.
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `none` (**new default**)      | No authentication. All requests arrive with an anonymous account (`dPermissions.all=[]`). Endpoints without declared permissions are public. Use as a transient bootstrap state before configuring a real provider. | Fresh install with no identity provider yet configured.                                  |
 | `aurora-hub`                  | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                     | This catalyst install is a satellite; another Aurora instance is the identity authority. |
-| `local-provider`              | This backend ISSUES tokens itself via `POST /api/o-auth/token` (OAuth2 RFC 6749 Password + Refresh grants). Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
+| `local-provider`              | This backend ISSUES tokens itself: credentials sign-in at `POST /api/o-auth/sign-in`, then Authorization Code + PKCE and Refresh grants at `/api/o-auth/authorize` and `POST /api/o-auth/token`. Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
 
 A missing or empty `OAUTH_STRATEGY` defaults to `none`. An invalid value causes the app to
 crash at bootstrap with a message enumerating the valid values.
@@ -84,24 +84,45 @@ To run this backend as the identity authority:
    OAUTH_LOGIN_MAX_ATTEMPTS=5
    OAUTH_LOGIN_LOCK_SECONDS=900        # 15 min
 
-   # Rate limiting on /oauth/token (defaults shown — 5 req/min per IP)
-   THROTTLE_OAUTH_TOKEN_LIMIT=5
+   # Rate limiting per IP (defaults shown)
+   THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
+   THROTTLE_OAUTH_SIGN_IN_LIMIT=5      # POST /o-auth/sign-in
+   THROTTLE_OAUTH_SIGN_IN_TTL_MS=60000
+
+   # Where /o-auth/authorize sends a user without a hub session (defaults shown)
+   OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:4200
+   OAUTH_SIGN_IN_PATH=/auth/sign-in
+
+   # Origins allowed to call POST /o-auth/sign-in (comma-separated; unset = the backend's own origin)
+   APP_CORS_ORIGIN=http://localhost:4200
    ```
 
 3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per RFC 6749
-   §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`), and the
-   `client_secret` is the `OAuthApplication.secret`. The application is linked to one technical
-   `OAuthClient` per grant type via the `OAuthApplicationClient` pivot table. Confidential clients
-   send `Authorization: Basic <base64(application_code:application_secret)>` with every
-   `/oauth/token` request. Minimum seed for password + refresh login:
-   - `OAuthApplication { code: 'aurora', secret: '<plaintext>', isMaster: true }`
-   - `OAuthClient { grantType: 'PASSWORD', ... }` +
+   §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`). The application
+   declares how it authenticates at the token endpoint in `tokenEndpointAuthMethod` (RFC 7591):
+
+   | `tokenEndpointAuthMethod` | Client kind  | At `/o-auth/token` and `/o-auth/revoke`                                                                 |
+   | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+   | `NONE`                    | Public       | `client_id` in the form body, no secret, no `Authorization` header. The application has no stored secret. |
+   | `CLIENT_SECRET_BASIC`     | Confidential | `Authorization: Basic <base64(application_code:application_secret)>`; the secret is stored as a bcrypt hash. |
+
+   Presenting the other method than the declared one answers `invalid_client`. The application is
+   linked to its `OAuthClient` rows through the `OAuthApplicationClient` pivot table. Minimum seed
+   for the SPA login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
+   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'NONE', isMaster: true }`
+   - `OAuthClient { grantType: 'AUTHORIZATION_CODE', redirect: '<frontend>/auth/callback', ... }` +
      `OAuthApplicationClient { applicationId, clientId }`
-   - `OAuthClient { grantType: 'REFRESH_TOKEN', ... }` + its own pivot row
 
    The token-issuance flow authenticates the application, then resolves the single client matching
-   the requested grant type. `OAuthClient.secret` is NOT read for authentication.
+   the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token
+   is bound to the client that issued it, so the same application refreshes it without a second
+   client row.
+
+   `/o-auth/authorize` matches `redirect_uri` exactly against `OAuthClient.redirect`, except that an
+   `http` redirect on `localhost`, `127.0.0.1` or `[::1]` ignores only the port (RFC 8252 §7.3),
+   so a worktree running the frontend on another port needs no extra registration. `/o-auth/logout`
+   applies the same rule to `post_logout_redirect_uri`.
 
 4. **Ensure user accounts exist** with hashed passwords (the `IamUser.password` field stores bcrypt
    hashes; create users via the standard `iam/user` mutations).
@@ -112,15 +133,33 @@ To run this backend as the identity authority:
    pnpm back:dev
    ```
 
-6. **Test the password grant**:
+6. **Log in** with sign-in, authorize and token. The sign-in creates the hub session; it issues no
+   token. `/o-auth/authorize` then reads the session cookie and answers with an authorization
+   code bound to a PKCE challenge, which `/o-auth/token` redeems against the matching verifier:
 
    ```bash
+   # 1. Sign in: sets the hub_session cookie (204). The Origin must be allowed by APP_CORS_ORIGIN.
+   curl -i -c cookies.txt -X POST http://localhost:9080/api/o-auth/sign-in \
+     -H "Origin: http://localhost:4200" -H "Content-Type: application/json" \
+     -d '{"username":"<username>","password":"<password>"}'
+
+   # 2. Authorize: the 302 Location carries ?code=...&state=... (S256 only; plain is rejected).
+   VERIFIER=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n')
+   CHALLENGE=$(printf %s "$VERIFIER" | openssl dgst -sha256 -binary | openssl base64 | tr '+/' '-_' | tr -d '=\n')
+   curl -i -b cookies.txt -G http://localhost:9080/api/o-auth/authorize \
+     --data-urlencode "response_type=code" --data-urlencode "client_id=aurora" \
+     --data-urlencode "redirect_uri=http://localhost:4200/auth/callback" \
+     --data-urlencode "state=<random>" --data-urlencode "code_challenge=$CHALLENGE" \
+     --data-urlencode "code_challenge_method=S256"
+
+   # 3. Token: a public client sends client_id and no secret.
    curl -X POST http://localhost:9080/api/o-auth/token \
-     -u "<client_id>:<client_secret>" \
-     -d "grant_type=password&username=<username>&password=<password>"
+     -d "grant_type=authorization_code&client_id=aurora&code=<code>" \
+     --data-urlencode "redirect_uri=http://localhost:4200/auth/callback" \
+     -d "code_verifier=$VERIFIER"
    ```
 
-   Successful response (HTTP 200):
+   Successful token response (HTTP 200):
 
    ```json
    {
@@ -142,9 +181,10 @@ To run this backend as the identity authority:
 
    ```bash
    curl -X POST http://localhost:9080/api/o-auth/token \
-     -u "<client_id>:<client_secret>" \
-     -d "grant_type=refresh_token&refresh_token=<refresh_token>"
+     -d "grant_type=refresh_token&client_id=aurora&refresh_token=<refresh_token>"
    ```
+
+   A confidential application presents `-u "<client_id>:<client_secret>"` instead of `client_id`.
 
    The old access + refresh pair is revoked atomically by a conditional update, so of two
    concurrent refreshes with the same token exactly one succeeds and the other answers
@@ -179,11 +219,13 @@ revoked, missing or expired row as unauthenticated; `/o-auth/logout` revokes it.
 
 ### Hub session establishment and Origin
 
-`POST /o-auth/session` is the only endpoint that sets the cookie. It requires an `Origin` header
-that exactly matches one entry of the comma-separated `APP_CORS_ORIGIN` allowlist (with the
-variable unset or empty, only the backend's own origin is allowed) and answers 403 otherwise,
-including when `Origin` is absent. It also refuses an impersonation token (one with `act`) and a
-token whose row is not live, both with 401 `invalid_token`.
+`POST /o-auth/sign-in` is the only endpoint that sets the cookie. It takes the JSON body
+`{ username, password }`, verifies them with the same lockout and timing rules as every other
+credential check, creates the `o_auth_session` row and answers 204 with the `hub_session` cookie and
+`Cache-Control: no-store`. It issues no token. It requires an `Origin` header that exactly matches
+one entry of the comma-separated `APP_CORS_ORIGIN` allowlist (with the variable unset or empty, only
+the backend's own origin is allowed) and answers 403 `access_denied` otherwise, including when
+`Origin` is absent; that check runs before the credentials are read.
 
 Deactivating an account (`isActive` true to false) or changing a password through the IAM account
 and user update handlers revokes every access token, refresh token and hub session of the account
@@ -217,11 +259,13 @@ NestJS-injected `statusCode`:
 
 | HTTP | Body                                            | When                                                                                                                                                                      |
 | ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password, inactive or locked account, expired/revoked/unknown refresh token, refresh-token reuse. All collapse to the same response, with one fixed `error_description`, to prevent user enumeration (RFC 6819 §5.3.4). |
-| 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `password` or `refresh_token`.                                                                                                              |
-| 401  | `{ "error": "invalid_client" }`                 | Missing/malformed `Authorization: Basic`, unknown `client_id`, or wrong `client_secret`.                                                                                  |
+| 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password (at sign-in or code exchange), inactive or locked account, expired/revoked/unknown refresh token, refresh-token reuse. All collapse to the same response, with one fixed `error_description`, to prevent user enumeration (RFC 6819 §5.3.4). |
+| 400  | `{ "error": "invalid_request" }`                | `POST /o-auth/sign-in` without `username` or `password`; `/o-auth/authorize` without a PKCE `code_challenge` or with a method other than `S256`.                           |
+| 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `authorization_code` or `refresh_token`.                                                                                                    |
+| 401  | `{ "error": "invalid_client" }`                 | Unknown `client_id`, wrong `client_secret`, or an authentication method other than the application's declared `tokenEndpointAuthMethod`.                                  |
+| 403  | `{ "error": "access_denied" }`                  | `POST /o-auth/sign-in` with a missing or foreign `Origin`.                                                                                                                |
 | 415  | (default NestJS body)                           | Request `Content-Type` is not `application/x-www-form-urlencoded`.                                                                                                        |
-| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP.                                                                                                           |
+| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP on the token endpoint and 10 on sign-in.                                                                   |
 
 ## Standard commands
 

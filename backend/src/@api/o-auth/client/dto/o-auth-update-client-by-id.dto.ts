@@ -16,7 +16,7 @@ export class OAuthUpdateClientByIdDto {
   @ApiProperty({
     enum: OAuthClientGrantTypeEnum,
     description:
-      'OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. PASSWORD: Legacy username/password flow. REFRESH_TOKEN: Used to obtain new access tokens.',
+      'OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. REFRESH_TOKEN: Used to obtain new access tokens.',
   })
   grantType?: OAuthClientGrantTypeEnum;
 

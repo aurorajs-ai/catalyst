@@ -1,5 +1,5 @@
 import { OAuthRevokeTokenHandler, type OAuthRevokeTokenResponse } from '@app/o-auth/flows/index.js';
-import { oAuthParseBasicAuth } from '@app/o-auth/shared/index.js';
+import { oAuthIdentifyClient } from '@app/o-auth/shared/index.js';
 import {
   Body,
   Controller,
@@ -19,14 +19,14 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000
  * REST endpoint `POST /api/o-auth/revoke` per RFC 7009 (OAuth2 Token Revocation). Pure
  * transport layer:
  *   - Enforces `application/x-www-form-urlencoded` (RFC 7009 §2.1 wire format).
- *   - Decodes HTTP Basic client credentials (RFC 6749 §2.3.1 transport encoding).
+ *   - Identifies the client: HTTP Basic credentials when present, otherwise the `client_id`
+ *     form parameter with no secret (RFC 6749 §2.3.1).
  *   - Reads the `token` + optional `token_type_hint` form parameters.
  *
  * ALL business logic — client authentication, presence validation, revocation — lives in
  * `OAuthRevokeTokenHandler`. The controller passes empty strings for missing fields and lets
  * the handler raise the RFC 6749 §5.2 errors. Per RFC 7009 §2.2 the endpoint answers 200 even
- * for unknown tokens (idempotent, non-enumerable). External integrations should prefer this
- * REST endpoint; the Aurora frontend uses the GraphQL twin `oAuthRevokeToken`.
+ * for unknown tokens (idempotent, non-enumerable).
  *
  * See skill `catalyst-handler-composer` → "Composite handlers" section.
  */
@@ -51,10 +51,8 @@ export class OAuthRevokeTokenController {
       throw new UnsupportedMediaTypeException();
     }
 
-    const { clientId, clientSecret } = oAuthParseBasicAuth(authorization);
     return this.handler.main({
-      clientId,
-      clientSecret,
+      ...oAuthIdentifyClient(authorization, body.client_id),
       token: typeof body.token === 'string' ? body.token : '',
       tokenTypeHint: typeof body.token_type_hint === 'string' ? body.token_type_hint : undefined,
     });

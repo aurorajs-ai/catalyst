@@ -36,7 +36,7 @@ import {
   OAuthFindApplicationByIdService,
   OAuthUpdateApplicationByIdService,
 } from '@app/o-auth/application/index.js';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { OAuthUpdateApplicationByIdHandler } from './o-auth-update-application-by-id.handler.js';
@@ -59,6 +59,7 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
     id: APP_ID,
     code: 'aurora',
     name: 'Aurora',
+    tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
     secret: STORED_HASH, // a real bcrypt hash — as stored in the DB
     isMaster: true,
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -140,5 +141,67 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
     ).rejects.toThrow(NotFoundException);
 
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  describe('resulting-state rule: CLIENT_SECRET_BASIC needs a stored or presented secret', () => {
+    const publicApplication = {
+      ...storedApplication,
+      tokenEndpointAuthMethod: 'NONE',
+      secret: null,
+    };
+
+    it('rejects switching a public (NONE, no secret) application to CLIENT_SECRET_BASIC without a secret', async () => {
+      findByIdService.main.mockResolvedValue({ ...publicApplication });
+
+      await expect(
+        handler.main(
+          { id: APP_ID, tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC' } as any,
+          undefined,
+          handlerMeta,
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('accepts that switch when the payload presents a secret', async () => {
+      findByIdService.main.mockResolvedValue({ ...publicApplication });
+
+      await handler.main(
+        {
+          id: APP_ID,
+          tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
+          secret: 'a-strong-secret',
+        } as any,
+        undefined,
+        handlerMeta,
+      );
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects clearing the secret of a confidential application', async () => {
+      await expect(
+        handler.main({ id: APP_ID, secret: null } as any, undefined, handlerMeta),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('keeps accepting a rename of a confidential application that already stores a secret', async () => {
+      await handler.main({ id: APP_ID, name: 'Renamed' } as any, undefined, handlerMeta);
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts switching a confidential application to NONE without a secret', async () => {
+      await handler.main(
+        { id: APP_ID, tokenEndpointAuthMethod: 'NONE', secret: null } as any,
+        undefined,
+        handlerMeta,
+      );
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
   });
 });

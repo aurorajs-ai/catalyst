@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
-import { authorizationCodeCallbackGuard, noLocalAuthGuard } from '@aurora/modules/authentication';
+import {
+  authorizationCodeCallbackGuard,
+  localCallbackGuard,
+  noLocalAuthGuard,
+} from '@aurora/modules/authentication';
 
 export const routes: Routes = [
   // This route is used as the callback URL for the authorization code flow.
@@ -11,12 +15,21 @@ export const routes: Routes = [
     children: [],
   },
 
+  // The SPA's own authorization code + PKCE callback (local strategy). Declared BEFORE the `auth`
+  // group so it is not under noLocalAuthGuard, and with no authentication guard: it is what
+  // establishes the session.
+  {
+    path: 'auth/callback',
+    canActivate: [localCallbackGuard],
+    children: [],
+  },
+
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' as const },
   {
     // noLocalAuthGuard enforces the configured auth strategy on this entire route group:
-    //   - 'password'            → allowed (local sign-in/sign-up forms work normally).
+    //   - 'local'              → allowed (local sign-in/sign-up forms work normally).
     //   - 'authorization-code' → blocked; browser is sent to the hub launcher so no local
-    //                            form ever renders and no Password Grant is attempted.
+    //                            form ever renders.
     path: 'auth',
     canActivate: [noLocalAuthGuard],
     loadChildren: () => import('./domains/auth/routes'),

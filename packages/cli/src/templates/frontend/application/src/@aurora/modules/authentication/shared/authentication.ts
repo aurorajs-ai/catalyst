@@ -1,4 +1,9 @@
-import { OAuthTokens } from './authentication.types';
+import { OAuthTokenResponse, OAuthTokens } from './authentication.types';
+
+/** Maps the snake_case token endpoint response to the stored credential pair. */
+export function toOAuthTokens(response: OAuthTokenResponse): OAuthTokens {
+  return { accessToken: response.access_token, refreshToken: response.refresh_token };
+}
 
 export const CREDENTIALS_KEY = 'credentials';
 /** Second localStorage slot: the operator's own credentials, stashed while impersonating. */

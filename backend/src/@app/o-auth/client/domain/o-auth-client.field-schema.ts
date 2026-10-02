@@ -21,7 +21,7 @@ export const OAuthClientFieldSchema: FieldSchema[] = [
     name: 'grantType',
     type: 'enum',
     nullable: false,
-    enumOptions: ['AUTHORIZATION_CODE', 'CLIENT_CREDENTIALS', 'PASSWORD', 'REFRESH_TOKEN'],
+    enumOptions: ['AUTHORIZATION_CODE', 'CLIENT_CREDENTIALS', 'REFRESH_TOKEN'],
   },
   {
     name: 'applications',

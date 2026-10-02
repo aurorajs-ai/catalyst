@@ -1,49 +1,58 @@
 /**
- * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + bcrypt secret hashing (Task 6.1).
+ * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + the public `aurora` client (change
+ * `spa-public-client-pkce-login`).
  *
- * Proves the complete round-trip for the `add-oauth-application-secret-hashing` change:
+ * Proves, against the real database the seeder ran on, that:
  *
- *   1. First boot: seeder creates (or updates to) the OAuthApplication with a BCRYPT-HASHED
- *      secret. The stored value starts with $2b$.
- *   2. Password grant succeeds against the stored hash.
- *   3. Second boot (seeder.onApplicationBootstrap() called again):
- *      bcrypt.compare(plaintext, storedHash) is TRUE → NO write is issued.
- *   4. Stored hash UNCHANGED after second boot.
- *   5. Password grant still succeeds after second boot (idempotency proof).
+ *   1. The seeded `aurora` application is a PUBLIC client: `tokenEndpointAuthMethod` is `NONE`
+ *      and no secret is stored.
+ *   2. The real login flow works for it with no secret: sign-in → authorize (cookie + PKCE) →
+ *      token with `client_id` only.
+ *   3. A second boot (seeder.onApplicationBootstrap() called again) writes nothing: the seeder only
+ *      seeds an EMPTY `o_auth_application` table, so the application and client rows are unchanged.
+ *   4. The login flow still works after the second boot.
  *
  * Strategy:
- *  - Bootstrap the full AppModule (real DB, real Drizzle) — seeder runs on app.init().
+ *  - Bootstrap the full AppModule (real DB, real Drizzle) — the seeder runs on app.init().
  *  - Create a self-sufficient test IAM account + user via raw SQL (pre-computed bcrypt hash)
  *    so the test is independent of any pre-existing DB state.
- *  - Call OAuthCreateTokenHandler.main() directly (no HTTP / no throttler).
+ *  - Drive sign-in, authorize and token over HTTP, with a local function in this file.
  *  - Simulate second boot by calling OAuthBootstrapSeeder.onApplicationBootstrap() again.
- *  - Clean up test-specific IAM rows in afterAll.
+ *  - Clean up test-specific IAM and session rows in afterAll.
  *
- * Cleanup: test-specific IAM rows are deleted in afterAll; bootstrap seed rows
+ * Cleanup: test-specific rows are deleted in afterAll; bootstrap seed rows
  * (OAuthApplication + OAuthClient + pivot) are left intact (idempotent by design).
  */
+
+// Hoisted above the imports: the throttle limits are read when their modules load.
+vi.hoisted(() => {
+  process.env.THROTTLE_OAUTH_TOKEN_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_AUTHORIZE_LIMIT = '1000';
+});
 
 import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder.js';
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
-  BOOTSTRAP_OAUTH_APP_SECRET,
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
 } from '@api/o-auth/o-auth-bootstrap.seeder.js';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import request from 'supertest';
+import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test-specific IAM credentials — inserted via raw SQL; cleaned in afterAll
 // ---------------------------------------------------------------------------
 
+const ALLOWED_ORIGIN = 'https://hub.e2e-crown-jewel.test';
 const TEST_USER_PASSWORD = 'CrownJewelE2ePass1234!';
 const TEST_USER_EMAIL = `e2e-cj-${randomUUID().slice(0, 8)}@test.local`;
 const TEST_ACCOUNT_ID = randomUUID();
@@ -59,19 +68,79 @@ type Row = Record<string, unknown>;
 // Suite
 // ---------------------------------------------------------------------------
 
-describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', () => {
-  let app: INestApplication;
+describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', () => {
+  let app: INestApplication<App>;
   let iamSeeder: IamBootstrapSeeder;
   let oAuthSeeder: OAuthBootstrapSeeder;
-  let tokenHandler: OAuthCreateTokenHandler;
   let db: NodePgDatabase;
 
-  // The hash stored after the first observed boot.
-  let hashAfterFirstBoot: string;
+  // The rows as observed after the first boot.
+  let applicationAfterFirstBoot: Row;
+  let clientAfterFirstBoot: Row;
+  // The redirect registered on the seeded client: what the SPA presents at /authorize.
+  let redirectUri: string;
+
+  const readApplication = async (): Promise<Row> => {
+    const { rows } = await db.execute<Row>(
+      sql`SELECT * FROM o_auth_application WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE} LIMIT 1`,
+    );
+    expect(rows).toHaveLength(1);
+    return rows[0];
+  };
+
+  const readClient = async (): Promise<Row> => {
+    const { rows } = await db.execute<Row>(
+      sql`SELECT * FROM o_auth_client WHERE id = ${BOOTSTRAP_OAUTH_CLIENT_ID} LIMIT 1`,
+    );
+    expect(rows).toHaveLength(1);
+    return rows[0];
+  };
+
+  /** The real flow for the public `aurora` client: sign-in → authorize (cookie + PKCE) → token. */
+  const signInAndExchange = async () => {
+    const signedIn = await request(app.getHttpServer())
+      .post('/o-auth/sign-in')
+      .set('Origin', ALLOWED_ORIGIN)
+      .send({ username: TEST_USER_EMAIL, password: TEST_USER_PASSWORD })
+      .expect(204);
+    const cookies = ([] as string[]).concat(signedIn.headers['set-cookie'] ?? []);
+    const cookie = cookies.find((c) => c.startsWith('hub_session='))?.split(';')[0];
+    if (!cookie) throw new Error('Expected a hub_session cookie on the sign-in response');
+
+    const verifier = randomBytes(32).toString('base64url');
+    const authorized = await request(app.getHttpServer())
+      .get('/o-auth/authorize')
+      .set('Cookie', cookie)
+      .query({
+        client_id: BOOTSTRAP_OAUTH_APP_CODE,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        state: 'e2e-state',
+        code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+        code_challenge_method: 'S256',
+      })
+      .expect(302);
+    const code = new URL(authorized.headers.location).searchParams.get('code');
+    expect(code).toEqual(expect.any(String));
+
+    return request(app.getHttpServer())
+      .post('/o-auth/token')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send(
+        new URLSearchParams({
+          grant_type: 'authorization_code',
+          client_id: BOOTSTRAP_OAUTH_APP_CODE,
+          code: code as string,
+          redirect_uri: redirectUri,
+          code_verifier: verifier,
+        }).toString(),
+      );
+  };
 
   beforeAll(async () => {
     // local-provider enables JWT signing (OAUTH_STRATEGY=none disables it).
     process.env.OAUTH_STRATEGY = 'local-provider';
+    process.env.APP_CORS_ORIGIN = ALLOWED_ORIGIN;
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -83,7 +152,6 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
 
     iamSeeder = moduleRef.get(IamBootstrapSeeder, { strict: false });
     oAuthSeeder = moduleRef.get(OAuthBootstrapSeeder, { strict: false });
-    tokenHandler = moduleRef.get(OAuthCreateTokenHandler, { strict: false });
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
     // ── Create a fresh test IAM account + user via raw SQL ────────────────
@@ -115,94 +183,77 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
     await iamSeeder.onApplicationBootstrap();
     await oAuthSeeder.onApplicationBootstrap();
 
-    // No warmup call needed. The warmup previously worked around a bug in
-    // IamAccountLoaderAdapter.loadById(): when refreshPermissions triggered a
-    // dPermissions update, the return path spread `{ ...account, dPermissions }` over
-    // a Sequelize model instance whose column values (including `id`) live in
-    // `dataValues` getters, not enumerable own properties. The spread silently lost
-    // `id`, causing `OAuthCredential.accountId cannot be null` on the first grant.
-    // Fixed: JSON.parse(JSON.stringify(account)) materialises all getter-backed
-    // values into a real plain object before the override is applied.
+    applicationAfterFirstBoot = await readApplication();
+    clientAfterFirstBoot = await readClient();
+    redirectUri = clientAfterFirstBoot['redirect'] as string;
   }, 60_000);
 
   afterAll(async () => {
-    if (db) {
-      // Remove test-specific IAM rows (leave bootstrap seed rows intact)
-      await db.execute(sql`DELETE FROM iam_user WHERE id = ${TEST_USER_ID}`);
-      await db.execute(sql`DELETE FROM iam_account WHERE id = ${TEST_ACCOUNT_ID}`);
+    try {
+      if (db) {
+        // Remove test-specific rows (leave bootstrap seed rows intact)
+        await db.execute(sql`DELETE FROM o_auth_credential WHERE account_id = ${TEST_ACCOUNT_ID}`);
+        await db.execute(sql`
+          DELETE FROM o_auth_refresh_token WHERE access_token_id IN (
+            SELECT id FROM o_auth_access_token WHERE account_id = ${TEST_ACCOUNT_ID}
+          )
+        `);
+        await db.execute(
+          sql`DELETE FROM o_auth_access_token WHERE account_id = ${TEST_ACCOUNT_ID}`,
+        );
+        await db.execute(sql`DELETE FROM o_auth_session WHERE account_id = ${TEST_ACCOUNT_ID}`);
+        await db.execute(
+          sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${BOOTSTRAP_OAUTH_CLIENT_ID}
+              AND account_id = ${TEST_ACCOUNT_ID}`,
+        );
+        await db.execute(sql`DELETE FROM iam_user WHERE id = ${TEST_USER_ID}`);
+        await db.execute(sql`DELETE FROM iam_account WHERE id = ${TEST_ACCOUNT_ID}`);
+      }
+    } finally {
+      delete process.env.OAUTH_STRATEGY;
+      delete process.env.APP_CORS_ORIGIN;
+      await app?.close();
     }
-    delete process.env.OAUTH_STRATEGY;
-    await app?.close();
   });
 
-  // ─── Step 1: verify the secret was stored as a bcrypt hash ────────────────
+  // ─── Step 1: the application is a public client ───────────────────────────
 
-  it('step 1 — stored secret begins with $2b$ (bcrypt prefix)', async () => {
-    const { rows } = await db.execute<Row>(
-      sql`SELECT secret FROM o_auth_application WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE} LIMIT 1`,
-    );
-
-    expect(rows).toHaveLength(1);
-    const secret = rows[0]['secret'] as string;
-    expect(secret).toMatch(/^\$2[aby]\$/);
-
-    // Persist for step 3 comparison.
-    hashAfterFirstBoot = secret;
+  it('step 1 — aurora is a public client: method NONE and no stored secret', () => {
+    expect(applicationAfterFirstBoot['token_endpoint_auth_method']).toBe('NONE');
+    expect(applicationAfterFirstBoot['secret']).toBeNull();
   });
 
-  // ─── Step 2: password grant succeeds with the plaintext constant ──────────
+  // ─── Step 2: the real login flow succeeds with no secret ──────────────────
 
-  it('step 2 — password grant with configured plaintext returns access_token + refresh_token', async () => {
-    const result = await tokenHandler.main({
-      grantType: 'PASSWORD',
-      clientId: BOOTSTRAP_OAUTH_APP_CODE,
-      clientSecret: BOOTSTRAP_OAUTH_APP_SECRET,
-      username: TEST_USER_EMAIL,
-      password: TEST_USER_PASSWORD,
-      ipAddress: '127.0.0.1',
-      userAgent: 'e2e-crown-jewel/1.0',
-    });
+  it('step 2 — sign-in → authorize → token with client_id only returns access_token + refresh_token', async () => {
+    const res = await signInAndExchange();
 
-    expect(result).toMatchObject({
+    expect([200, 201]).toContain(res.status);
+    expect(res.body).toMatchObject({
       access_token: expect.any(String),
       token_type: 'Bearer',
       expires_in: expect.any(Number),
       refresh_token: expect.any(String),
     });
-    expect(result.access_token.length).toBeGreaterThan(0);
   }, 30_000);
 
   // ─── Step 3: second boot (simulated) — seeder must be a no-op ─────────────
 
-  it('step 3 — second boot issues NO DB write (idempotency: stored hash unchanged)', async () => {
+  it('step 3 — second boot issues NO DB write (application and client rows unchanged)', async () => {
     // Simulate a second application boot: call OAuth seeder directly.
     await oAuthSeeder.onApplicationBootstrap();
 
-    const { rows } = await db.execute<Row>(
-      sql`SELECT secret FROM o_auth_application WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE} LIMIT 1`,
-    );
-
-    expect(rows).toHaveLength(1);
-    const hashAfterSecondBoot = rows[0]['secret'] as string;
-
-    // The hash must be IDENTICAL — seeder must NOT have written a new hash.
-    expect(hashAfterSecondBoot).toBe(hashAfterFirstBoot);
+    expect(await readApplication()).toEqual(applicationAfterFirstBoot);
+    expect(await readClient()).toEqual(clientAfterFirstBoot);
   }, 30_000);
 
-  // ─── Step 4: password grant STILL succeeds after second boot ──────────────
+  // ─── Step 4: the login flow STILL succeeds after second boot ──────────────
 
-  it('step 4 — password grant still succeeds after second boot (hash not rotated)', async () => {
-    const result = await tokenHandler.main({
-      grantType: 'PASSWORD',
-      clientId: BOOTSTRAP_OAUTH_APP_CODE,
-      clientSecret: BOOTSTRAP_OAUTH_APP_SECRET,
-      username: TEST_USER_EMAIL,
-      password: TEST_USER_PASSWORD,
-      ipAddress: '127.0.0.1',
-      userAgent: 'e2e-crown-jewel/1.0',
-    });
+  it('step 4 — the login flow still succeeds after second boot', async () => {
+    const res = await signInAndExchange();
 
-    expect(result).toMatchObject({
+    expect([200, 201]).toContain(res.status);
+    expect(res.body).toMatchObject({
       access_token: expect.any(String),
       token_type: 'Bearer',
       expires_in: expect.any(Number),
