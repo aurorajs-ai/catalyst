@@ -360,7 +360,7 @@ Los tres grants comprueban que la cuenta exista y esté activa **justo antes de 
 
 ### Implementa
 
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts`:55-66 — verificación de credenciales y carga de la cuenta.
+- `o-auth-create-token-password.service.ts`:55-66 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — verificación de credenciales y carga de la cuenta.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts`:102 — `!account.isActive` lanza `invalid_grant`.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts`:114 — `!account.isActive` lanza `invalid_grant`.
 

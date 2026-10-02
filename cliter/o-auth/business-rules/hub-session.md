@@ -190,7 +190,7 @@ Sucesora de **BR-OAUTH-HUBSESSION-001**. Cada sesión del hub tiene una fila `o_
 
 ### Implementa
 
-- `backend/src/@api/o-auth/flows/controllers/o-auth-session.controller.ts`:55-69 — comprobación y 403.
+- `o-auth-session.controller.ts`:55-69 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — comprobación y 403.
 - `backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts` — función pura de decisión.
 
 ### Tests
@@ -232,7 +232,7 @@ Una sesión del hub dura horas; un token de impersonación (con claim `act`) es 
 
 ### Implementa
 
-- `backend/src/@api/o-auth/flows/controllers/o-auth-session.controller.ts`:80-97 — `actorId !== null` o token no vivo lanzan 401.
+- `o-auth-session.controller.ts`:80-97 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — `actorId !== null` o token no vivo lanzan 401.
 - `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts`:103-132 — `verifyAccessToken`, `isAccessTokenLive` y `createSession`.
 
 ### Tests
