@@ -186,7 +186,7 @@ value (shared DB, last writer wins).
 
 - Transport: `@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts` — REST only (it sets a
   cookie), JSON `{ username, password }`, `Origin` check with `oAuthIsAllowedOrigin` +
-  `APP_CORS_ORIGIN` BEFORE anything else, `@Throttle` with `THROTTLE_OAUTH_SIGN_IN_LIMIT` (10) /
+  `APP_CORS_ORIGIN` BEFORE anything else, `@Throttle` with `THROTTLE_OAUTH_SIGN_IN_LIMIT` (5) /
   `THROTTLE_OAUTH_SIGN_IN_TTL_MS` (60000), `Cache-Control: no-store`, 204 + cookie via
   `OAuthHubSessionService.createSessionCookie`.
 - Application: `@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts` (presence check →
