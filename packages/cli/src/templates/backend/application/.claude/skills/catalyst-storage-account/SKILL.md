@@ -119,8 +119,10 @@ private reference.
   file is served with `Content-Security-Policy: script-src 'none'` and
   `X-Content-Type-Options: nosniff`, so an uploaded `.svg` or `.html` with script cannot run in the
   backend origin. A consumer adds no XSS filter of its own.
-- **Paths are contained.** Local rejects any segment or file name that escapes its root; Azure
-  rejects a public operation (read, copy, delete, public upload) that names the private container.
+- **Paths are contained.** Both providers reject any path segment or file name that is empty, `.`,
+  `..` or carries a separator (`storageAccountAssertSafePathSegment`), so nothing escapes the
+  storage root or the container; Azure also rejects a public operation (read, copy, delete,
+  public upload) that names the private container.
 - **Signing is fail-closed** on both providers (HMAC on Local, Blob SAS on Azure).
 
 ### What stays the consumer's job

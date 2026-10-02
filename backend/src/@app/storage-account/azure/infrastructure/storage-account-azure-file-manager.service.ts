@@ -8,6 +8,7 @@ import {
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
 } from '@app/storage-account/file-manager/domain/index.js';
+import { storageAccountAssertSafePathSegment } from '@app/storage-account/shared/index.js';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -215,7 +216,20 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     return Boolean(privateContainerName) && containerName.trim() === privateContainerName;
   }
 
+  // The single place every operation (read, stream, copy src and dest, delete,
+  // both upload branches) builds a blob path. The SDK collapses dot segments
+  // when it builds the blob URL, so `../<private-container>/x` from a public
+  // container would address the private one with a shared-key signature: each
+  // segment and the filename (also the id-derived one) must be a bare name.
   private toBlobPath(relativePathSegments: string[], filename: string): string {
+    if (!Array.isArray(relativePathSegments)) {
+      throw new BadRequestException('Invalid storage path: relativePathSegments must be an array.');
+    }
+    for (const segment of relativePathSegments) {
+      storageAccountAssertSafePathSegment(segment, 'storage path segment');
+    }
+    storageAccountAssertSafePathSegment(filename, 'storage filename');
+
     return [...relativePathSegments, filename].join('/');
   }
 
