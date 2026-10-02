@@ -55,9 +55,10 @@ export interface BusinessPartnerPortalUploadFilesSupplierDocumentPayload {
 // Product decision to confirm: default content allowlist for supplier-document
 // uploads. Restricts stored files to PDF + common raster images, the document
 // types the portal accepts. This is the business rule of what a supplier
-// document may be, not the XSS defence: storage-account already serves every
-// stored file with script disabled (`Content-Security-Policy: script-src 'none'`
-// + `nosniff`). Shared with the tenant variant — extend only after explicit
+// document may be, not the XSS defence: files the backend serves itself (Local
+// provider) carry `Content-Security-Policy: script-src 'none'` + `nosniff`, and
+// with Azure they are served from the storage account origin, never the
+// backend's. Shared with the tenant variant — extend only after explicit
 // product sign-off.
 export const BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_ALLOWED_MIME_TYPES: readonly string[] = [
   'application/pdf',
@@ -90,8 +91,9 @@ export function businessPartnerPortalAssertAllowedSupplierDocumentMimetype(mimet
 // served back as `image/svg+xml` — a document type the portal never accepted.
 // Pinning the filename's extension to the VALIDATED mimetype (never the
 // client's) keeps what is stored equal to what the business allows. Script in
-// such a body would not run anyway: storage-account serves every file with
-// `Content-Security-Policy: script-src 'none'` and `nosniff`.
+// such a body would not run in the backend origin anyway: the backend serves its own files
+// with `Content-Security-Policy: script-src 'none'` and `nosniff`, and Azure
+// files come from the storage account origin.
 const BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_MIME_TYPE_TO_EXTENSION: Readonly<
   Record<string, string>
 > = {

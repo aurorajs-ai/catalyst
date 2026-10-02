@@ -226,7 +226,7 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   );
 
   // ── @Module.exports ──────────────────────────────────────────────────────────
-  // HR-BRIDGES-001: export ONLY Symbol tokens — never adapter classes.
+  // HR-BRIDGES-002: export ONLY Symbol tokens — never adapter classes.
   DecoratorDriver.addModuleDecoratorProperty(
     sourceFile,
     'BridgesModule',
@@ -281,7 +281,7 @@ const TOOLS_AGGREGATES = [
  *
  * `ToolsModule` goes through `BridgesModule` only, like `IamModule` and `OAuthModule`; it is not
  * declared in `app.module.ts`. Tokens are imported from their module barrels (HR-BARRELS-002),
- * and exported as Symbols only (HR-BRIDGES-001). Without the two Drizzle registrations the
+ * and exported as Symbols only (HR-BRIDGES-002). Without the two Drizzle registrations the
  * `tools` tables are absent from `auroraDrizzleSchema` and no `tools` query can run; both
  * registrations are no-ops when their anchor file is missing.
  */

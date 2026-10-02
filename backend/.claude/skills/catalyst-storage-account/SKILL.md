@@ -115,10 +115,12 @@ private reference.
 
 ### What storage-account already does — do not re-implement it
 
-- **Active content is neutralized at serve time.** Every file of the public root and every private
-  file is served with `Content-Security-Policy: script-src 'none'` and
-  `X-Content-Type-Options: nosniff`, so an uploaded `.svg` or `.html` with script cannot run in the
-  backend origin. A consumer adds no XSS filter of its own.
+- **Active content cannot run in the backend origin.** The files the backend serves itself (Local
+  provider: the public static root and the signed private route) carry
+  `Content-Security-Policy: script-src 'none'` and `X-Content-Type-Options: nosniff`, so an uploaded
+  `.svg` or `.html` with script does not run there. With the Azure provider the files are served by
+  the storage account endpoint, another origin, with the uploaded content type and no backend CSP:
+  script there never runs in the backend origin either.
 - **Paths are contained.** Both providers reject any path segment or file name that is empty, `.`,
   `..` or carries a separator (`storageAccountAssertSafePathSegment`), so nothing escapes the
   storage root or the container; Azure also rejects a public operation (read, copy, delete,

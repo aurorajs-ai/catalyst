@@ -113,8 +113,8 @@ export function nestCustomFieldWhere(
  * NEVER through a server-side join to `option.search_text` (design.md D4):
  * the option catalog lives in the `tools` BC while the value lives in the
  * consumer BC, so a `value → option` join would be a cross-BC relation,
- * exactly what HR-BRIDGES-001 forbids (the same reason `definitionId` is a
- * soft reference, not a hard FK).
+ * a cross-BC relation outside the two named exceptions of HR-BRIDGES-002
+ * (the same reason `definitionId` is a soft reference, not a hard FK).
  */
 export type CustomFieldSearchColumn =
   | { readonly kind: 'customField'; readonly definitionId: string; readonly type: 'text' }

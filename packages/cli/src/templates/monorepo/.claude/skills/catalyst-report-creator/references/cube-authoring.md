@@ -28,8 +28,8 @@ cardinalities, result mode, and the D1-bis note. Reproduce that structure. Two c
 matter especially:
 
 - **D1-bis**: a cube may SQL-join tables owned by another BC. That is a deliberate,
-  documented relaxation for read-only aggregation — it does NOT violate HR-BRIDGES-001,
-  which governs TypeScript imports, not SQL. State it in the header when the cube crosses
+  documented relaxation for read-only aggregation — it does NOT violate HR-BRIDGES-002,
+  which governs behavioral cross-BC dependencies (TypeScript imports of another BC's `@app`), not SQL. State it in the header when the cube crosses
   BC tables, and keep HR-PORTS-001 compliance (no cross-`@app` TS imports).
 - **Soft-delete note**: Aurora IAM uses hard deletes (no `paranoid` models); `deleted_at`
   is vestigial. If your fact table follows the same pattern, say so; if it does NOT,
