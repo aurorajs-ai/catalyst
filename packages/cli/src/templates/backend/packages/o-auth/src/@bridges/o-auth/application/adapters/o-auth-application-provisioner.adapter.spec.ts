@@ -15,6 +15,7 @@
 // — vi.mock calls must come before imports (hoisted by Vitest) ————
 vi.mock('@api/graphql.js', () => ({
   OAuthClientGrantTypeEnum: { AUTHORIZATION_CODE: 'AUTHORIZATION_CODE' },
+  OAuthApplicationTokenEndpointAuthMethodEnum: { CLIENT_SECRET_BASIC: 'CLIENT_SECRET_BASIC' },
 }));
 // Each module mock includes both the handler/service AND the repository class,
 // so the same file serves provision() tests (handlers) and deprovision() tests (repos).
@@ -161,6 +162,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         id: FIXED_APP_ID,
         code: 'myapp',
         name: 'My App',
+        tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
         secret: FIXED_SECRET,
         isMaster: false,
       }),

@@ -32,6 +32,15 @@
  * mutating at the same instant.
  */
 
+// Hoisted above the imports: the throttle limits are read when their modules load. The refresh
+// and revocation flows below sign in, authorize and call the token endpoint several times from one
+// address, far above the defaults.
+vi.hoisted(() => {
+  process.env.THROTTLE_OAUTH_TOKEN_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_AUTHORIZE_LIMIT = '1000';
+});
+
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -42,7 +51,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -50,6 +59,9 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
 import { createAccessTokenFixture } from '../authentication/authentication-access-token.fixture.js';
+
+const ALLOWED_ORIGIN = 'https://hub.e2e-masked-guard.test';
+const REDIRECT_URI = 'https://app.e2e-masked-guard.test/auth/callback';
 
 const APPLICATION_GET_PERMISSION = 'oAuth.application.get';
 const USER_GET_PERMISSION = 'iam.user.get';
@@ -97,7 +109,6 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   const SUITE_CLIENT_ID = randomUUID();
   const SUITE_RUN_KEY = randomUUID().slice(0, 8);
   const SUITE_APP_CODE = `e2e-masked-guard-${SUITE_RUN_KEY}`;
-  const SUITE_APP_SECRET = `e2e-masked-guard-secret-${randomUUID()}`;
 
   const READER_ID = randomUUID(); // holds ONLY the modules' own get permissions
   const WRITER_ID = randomUUID(); // holds ONLY iam.user.update — no read of any secret
@@ -147,9 +158,10 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   };
 
   /**
-   * Seeds the suite's own OAuth application, its PASSWORD-grant client and the pivot that binds
-   * them — the three rows `oAuthAuthenticateApplication` resolves (find by `code`, `bcrypt.compare`
-   * the secret, eager-load `clients` through the pivot).
+   * Seeds the suite's own OAuth application (a public client: `NONE`, no secret), its
+   * AUTHORIZATION_CODE client and the pivot that binds them — the three rows
+   * `oAuthAuthenticateApplication` resolves (find by `code`, read the declared method, eager-load
+   * `clients` through the pivot).
    *
    * `row_id` is deliberately OMITTED. The tracked migration SQL declares it `bigint NOT NULL` with
    * no identity and no default, but the live database carries an out-of-band default that is not
@@ -162,17 +174,14 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
    */
   const insertSuiteOAuthClient = async () => {
     await db.execute(sql`
-      INSERT INTO o_auth_application (id, code, name, secret, is_master, created_at)
-      VALUES (
-        ${SUITE_APP_ID}, ${SUITE_APP_CODE}, 'E2E Masked Guard',
-        ${bcrypt.hashSync(SUITE_APP_SECRET, 10)}, false, NOW()
-      )
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
+      VALUES (${SUITE_APP_ID}, ${SUITE_APP_CODE}, 'E2E Masked Guard', 'NONE', false, NOW())
     `);
     await db.execute(sql`
-      INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, created_at)
+      INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)
       VALUES (
-        ${SUITE_CLIENT_ID}, 'PASSWORD', 'E2E Masked Guard Password Grant',
-        false, true, NOW()
+        ${SUITE_CLIENT_ID}, 'AUTHORIZATION_CODE', 'E2E Masked Guard Code Grant',
+        false, true, ${REDIRECT_URI}, NOW()
       )
     `);
     await db.execute(sql`
@@ -183,6 +192,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'local-provider';
+    process.env.APP_CORS_ORIGIN = ALLOWED_ORIGIN;
 
     tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-masked-guard-keys-'));
     const { privateKey, publicKey } = generateKeyPairSync('rsa', {
@@ -263,6 +273,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         // Rows this suite created, in FK order, keyed to THIS run's ids only — never a bare
         // DELETE over a shared table. The credential/token rows the grant flows issue are
         // included: without them they piled up in the shared dev database on every run.
+        sql`DELETE FROM o_auth_session WHERE account_id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
+        sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${SUITE_CLIENT_ID}`,
         sql`DELETE FROM o_auth_credential WHERE account_id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
         sql`DELETE FROM iam_user WHERE id = ${IAM_USER_ID}`,
         sql`DELETE FROM o_auth_refresh_token WHERE access_token_id IN (
@@ -276,6 +288,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       ]);
     } finally {
       delete process.env.OAUTH_STRATEGY;
+      delete process.env.APP_CORS_ORIGIN;
       delete process.env.OAUTH_PRIVATE_KEY_PATH;
       delete process.env.OAUTH_PUBLIC_KEY_PATH;
       rmSync(tmpKeysDir, { recursive: true, force: true });
@@ -715,12 +728,54 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
    */
   describe('the refresh and revocation flows still work end to end against the guarded repository', () => {
     const APP_CODE = SUITE_APP_CODE;
-    const APP_SECRET = SUITE_APP_SECRET;
     const FLOW_ACCOUNT_ID = randomUUID();
     const FLOW_USER_ID = randomUUID();
     const FLOW_USERNAME = `e2e-masked-guard-flow-${FLOW_ACCOUNT_ID}`;
     const FLOW_PASSWORD = 'e2e-flow-test-password-123';
-    const basicAuth = `Basic ${Buffer.from(`${APP_CODE}:${APP_SECRET}`).toString('base64')}`;
+
+    const form = (fields: Record<string, string>) =>
+      new URLSearchParams({ client_id: APP_CODE, ...fields }).toString();
+
+    const postForm = (path: string, fields: Record<string, string>) =>
+      request(app.getHttpServer())
+        .post(path)
+        .set('Content-Type', 'application/x-www-form-urlencoded')
+        .send(form(fields));
+
+    /** Sign-in, authorize (cookie + PKCE), token: the only way a public client obtains a pair. */
+    const signInAndExchange = async () => {
+      const signedIn = await request(app.getHttpServer())
+        .post('/o-auth/sign-in')
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ username: FLOW_USERNAME, password: FLOW_PASSWORD })
+        .expect(204);
+      const cookies = ([] as string[]).concat(signedIn.headers['set-cookie'] ?? []);
+      const cookie = cookies.find((c) => c.startsWith('hub_session='))?.split(';')[0];
+      if (!cookie) throw new Error('Expected a hub_session cookie on the sign-in response');
+
+      const verifier = randomBytes(32).toString('base64url');
+      const authorized = await request(app.getHttpServer())
+        .get('/o-auth/authorize')
+        .set('Cookie', cookie)
+        .query({
+          client_id: APP_CODE,
+          redirect_uri: REDIRECT_URI,
+          response_type: 'code',
+          state: 'e2e-state',
+          code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+          code_challenge_method: 'S256',
+        })
+        .expect(302);
+      const code = new URL(authorized.headers.location).searchParams.get('code');
+      expect(code).toEqual(expect.any(String));
+
+      return postForm('/o-auth/token', {
+        grant_type: 'authorization_code',
+        code: code as string,
+        redirect_uri: REDIRECT_URI,
+        code_verifier: verifier,
+      }).expect(({ status }) => expect([200, 201]).toContain(status));
+    };
 
     beforeAll(async () => {
       const dPermissions = JSON.stringify({ all: [] });
@@ -744,6 +799,7 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       // `DELETE FROM o_auth_access_token WHERE client_id = …` fail on the foreign key — one failure
       // cascading into another, ending with the app never closed.
       await deleteAllScoped([
+        sql`DELETE FROM o_auth_session WHERE account_id = ${FLOW_ACCOUNT_ID}`,
         sql`DELETE FROM o_auth_credential WHERE account_id = ${FLOW_ACCOUNT_ID}`,
         sql`DELETE FROM o_auth_refresh_token WHERE access_token_id IN (
           SELECT id FROM o_auth_access_token WHERE account_id = ${FLOW_ACCOUNT_ID}
@@ -755,23 +811,16 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     });
 
     it('refresh grant: rotates the token pair', async () => {
-      const loginRes = await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`grant_type=password&username=${FLOW_USERNAME}&password=${FLOW_PASSWORD}`)
-        .expect(({ status }) => expect([200, 201]).toContain(status));
+      const loginRes = await signInAndExchange();
 
       expect(loginRes.body.access_token).toEqual(expect.any(String));
       expect(loginRes.body.refresh_token).toEqual(expect.any(String));
       const originalRefreshToken = loginRes.body.refresh_token as string;
 
-      const refreshRes = await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`grant_type=refresh_token&refresh_token=${originalRefreshToken}`)
-        .expect(({ status }) => expect([200, 201]).toContain(status));
+      const refreshRes = await postForm('/o-auth/token', {
+        grant_type: 'refresh_token',
+        refresh_token: originalRefreshToken,
+      }).expect(({ status }) => expect([200, 201]).toContain(status));
 
       // A rotated pair: the refresh service finds the row by the digest of the presented value.
       // Only the OPAQUE `refresh_token`, which the test below proves single-use, is asserted to
@@ -781,41 +830,27 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       expect(refreshRes.body.refresh_token).not.toBe(originalRefreshToken);
 
       // Single-use rotation: the OLD refresh token is now revoked and no longer works.
-      await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`grant_type=refresh_token&refresh_token=${originalRefreshToken}`)
-        .expect(400);
+      await postForm('/o-auth/token', {
+        grant_type: 'refresh_token',
+        refresh_token: originalRefreshToken,
+      }).expect(400);
     });
 
     it('revocation: marks the row revoked', async () => {
-      const loginRes = await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`grant_type=password&username=${FLOW_USERNAME}&password=${FLOW_PASSWORD}`)
-        .expect(({ status }) => expect([200, 201]).toContain(status));
+      const loginRes = await signInAndExchange();
 
       const refreshToken = loginRes.body.refresh_token as string;
 
-      const revokeRes = await request(app.getHttpServer())
-        .post('/o-auth/revoke')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`token=${refreshToken}`)
-        .expect(200);
+      const revokeRes = await postForm('/o-auth/revoke', { token: refreshToken }).expect(200);
 
       expect(revokeRes.body).toEqual({ revoked: true });
 
       // Observable proof the row is now revoked: the SAME token can no longer be used to refresh
       // (invalid_grant, RFC 6749 §5.2) — the exact outcome a working revocation must produce.
-      await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`grant_type=refresh_token&refresh_token=${refreshToken}`)
-        .expect(400);
+      await postForm('/o-auth/token', {
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+      }).expect(400);
     });
   });
 });

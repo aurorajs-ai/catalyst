@@ -44,14 +44,16 @@ export class OAuthCreateTokenRefreshService {
   ) {}
 
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
-    // 1. Authenticate the application by Basic credentials only — do NOT filter by
-    // grantType. RFC 6749 §6: the refresh token is bound to the issuing client, so
-    // the server must verify THAT binding, not require a REFRESH_TOKEN-typed client.
-    // Raises invalid_client on unknown code or secret mismatch (RFC 6749 §5.2).
+    // 1. Authenticate the application by its declared method (public: client_id only;
+    // confidential: Basic credentials) — do NOT filter by grantType. RFC 6749 §6: the refresh
+    // token is bound to the issuing client, so the server must verify THAT binding, not require a
+    // REFRESH_TOKEN-typed client. Raises invalid_client on unknown code, secret mismatch or a
+    // method that does not match the declaration (RFC 6749 §5.2).
     // oAuthAuthenticateApplication eager-loads `clients` (DSL: relations: { clients: true }).
     const application = await oAuthAuthenticateApplication(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
+      clientAuthMethod: payload.clientAuthMethod,
     });
 
     // 2. Look up the refresh token by the digest of the presented value (only the digest is

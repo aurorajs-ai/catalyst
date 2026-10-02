@@ -27,7 +27,7 @@ import { oAuthVerifyPkceS256 } from '../../../shared/pkce/o-auth-verify-pkce-s25
 /**
  * Authorization Code grant exchange service (RFC 6749 §4.1.3 + RFC 7636 PKCE).
  *
- * Sibling of `OAuthCreateTokenPasswordService`. Validates and consumes an authorization
+ * Sibling of `OAuthCreateTokenRefreshService`. Validates and consumes an authorization
  * code, verifies PKCE S256, loads the bound account, and issues tokens.
  *
  * Business invariants enforced (Design decisions D3, D4, D5):
@@ -55,12 +55,13 @@ export class OAuthCreateTokenAuthorizationCodeService {
   ) {}
 
   async main(payload: OAuthCreateTokenAuthorizationCodeInput): Promise<OAuthCreateTokenResponse> {
-    // 1. Authenticate the application (Basic auth client_id = OAuthApplication.code) and resolve
-    // the technical OAuthClient for the AUTHORIZATION_CODE grant.
+    // 1. Authenticate the application (client_id = OAuthApplication.code, by its declared
+    // method) and resolve the technical OAuthClient for the AUTHORIZATION_CODE grant.
     // Raises invalid_client / unauthorized_client per RFC 6749 §5.2.
     const client = await oAuthResolveApplicationClient(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
+      clientAuthMethod: payload.clientAuthMethod,
       grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
     });
 
@@ -130,7 +131,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
     // INTENTIONAL TRADE-OFF — fail-closed single-use with non-transactional writes:
     // The code is consumed atomically in step 6 (consumeCode conditional UPDATE). The
     // three persistence writes below are sequential and NOT wrapped in a transaction,
-    // mirroring the password and refresh-token siblings. Consequence: if a transient
+    // mirroring the refresh-token sibling. Consequence: if a transient
     // failure occurs after consumeCode but before all three rows are persisted, the
     // code is burned and the user must restart the Authorization Code flow. This is the
     // deliberately chosen fail-closed posture — a burned code is preferable to a
@@ -138,7 +139,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
     //
     // A possible follow-up: thread a DB transaction through the sub-services so that
     // consumeCode + the three inserts are atomic. Deferred for consistency with the
-    // password/refresh grants; revisit when those siblings are transactionalized.
+    // the refresh grant; revisit when that sibling is transactionalized.
     //
     // Orphaned rows (e.g. access token with no credential) are cleaned by the retention job.
     // Neither token value is stored (the refresh token only as a digest), and the exchange starts

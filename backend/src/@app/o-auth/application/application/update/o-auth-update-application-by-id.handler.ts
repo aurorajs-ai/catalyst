@@ -6,6 +6,7 @@ import { OAuthApplication, OAuthUpdateApplicationByIdInput } from '@api/graphql.
 import { OAuthFindApplicationByIdService } from '@app/o-auth/application/application/find/o-auth-find-application-by-id.service.js';
 import { OAuthUpdateApplicationByIdService } from '@app/o-auth/application/application/update/o-auth-update-application-by-id.service.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
+import { assertConfidentialApplicationHasSecret } from '@app/o-auth/application/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -30,6 +31,14 @@ export class OAuthUpdateApplicationByIdHandler {
     if (!application) {
       throw new NotFoundException(`OAuthApplication with id: ${payload.id}, not found`);
     }
+
+    // Edited by hand: validate the RESULTING state (presented value, else the stored one), so a
+    // confidential application can never end up with no secret.
+    assertConfidentialApplicationHasSecret({
+      tokenEndpointAuthMethod:
+        payload.tokenEndpointAuthMethod ?? application.tokenEndpointAuthMethod,
+      secret: payload.secret !== undefined ? payload.secret : application.secret,
+    });
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed

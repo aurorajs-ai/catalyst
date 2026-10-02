@@ -39,7 +39,7 @@ function impersonationToken(targetAci: string, actorAci: string): string {
   });
 }
 
-/** A normal session credential: access + refresh token, the shape the password grant returns. */
+/** A normal session credential: access + refresh token, the shape the token endpoint returns. */
 function credentials(accessToken: string, refreshToken = 'refresh'): OAuthTokens {
   return { accessToken, refreshToken };
 }

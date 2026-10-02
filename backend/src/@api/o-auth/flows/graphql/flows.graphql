@@ -1,68 +1,6 @@
 # Hand-maintained — GraphQL surface for the OAuth2 protocol flows that live in
-# `@api/o-auth/flows/` (alongside the REST controller `OAuthCreateTokenController`).
-#
-# This file declares the GraphQL twin of `POST /api/o-auth/token`. Same business flow,
-# delegated to the same application handlers (`OAuthCreateTokenPasswordService`,
-# `OAuthCreateTokenRefreshService`, `OAuthCreateTokenAuthorizationCodeService`).
-# Supported grant types: PASSWORD, REFRESH_TOKEN, AUTHORIZATION_CODE (RFC 6749 §4.1.3 + RFC 7636).
-# External integrations should prefer the REST endpoint
-# with HTTP Basic auth as per RFC 6749 §2.3.1. The Aurora frontend uses this mutation
-# (server-side known client; SPAs cannot safely hold client secrets).
-#
-# The `OAuthCredentialGrantTypeEnum` referenced below is declared in
-# `o-auth-credential.graphql` and is reused here to avoid duplication.
-
-input OAuthCreateTokenInput {
-  """
-  Grant type. PASSWORD requires `username` + `password`. REFRESH_TOKEN requires `refreshToken`.
-  AUTHORIZATION_CODE requires `code`, `redirectUri`, `codeVerifier` (RFC 6749 §4.1.3 + RFC 7636).
-  """
-  grantType: OAuthCredentialGrantTypeEnum!
-  """
-  Username for PASSWORD grant. Required when grantType is PASSWORD.
-  """
-  username: String
-  """
-  Password for PASSWORD grant. Required when grantType is PASSWORD.
-  """
-  password: String
-  """
-  Refresh token for REFRESH_TOKEN grant. Required when grantType is REFRESH_TOKEN.
-  """
-  refreshToken: String
-  """
-  Authorization code for AUTHORIZATION_CODE grant (RFC 6749 §4.1.3). Required when grantType is AUTHORIZATION_CODE.
-  """
-  code: String
-  """
-  Redirect URI for AUTHORIZATION_CODE grant. Must exactly match the URI bound at /authorize time.
-  """
-  redirectUri: String
-  """
-  PKCE code verifier (RFC 7636). Required when grantType is AUTHORIZATION_CODE.
-  """
-  codeVerifier: String
-}
-
-"""
-RFC 6749 §5.1 Successful Response payload, camelCase for GraphQL convention.
-"""
-type OAuthTokens {
-  accessToken: String!
-  refreshToken: String!
-  tokenType: String!
-  expiresIn: Int!
-}
-
-"""
-RFC 7009 token revocation input. `token` is the credential to revoke (the refresh token for
-this provider). `tokenTypeHint` is accepted but optional. Client credentials travel in the
-HTTP Basic `Authorization` header (RFC 7009 §2.1), not in this payload.
-"""
-input OAuthRevokeTokenInput {
-  token: String!
-  tokenTypeHint: String
-}
+# `@api/o-auth/flows/` (alongside the REST controllers). The token endpoint, revocation and
+# sign-in are REST only; the only mutation declared here is the impersonation one.
 
 """
 Input for the impersonate-token flow. The requester is NEVER a client-supplied field — it is
@@ -76,9 +14,8 @@ input OAuthCreateImpersonateTokenInput {
 }
 
 """
-Response for a successful impersonation. Deliberately NOT `OAuthTokens`: an impersonation
-credential is access-token-only and non-renewable — this type has no `refreshToken` field at all,
-so no client can ever expect one.
+Response for a successful impersonation. An impersonation credential is access-token-only and
+non-renewable — this type has no `refreshToken` field at all, so no client can ever expect one.
 """
 type OAuthImpersonateTokens {
   accessToken: String!
@@ -87,21 +24,6 @@ type OAuthImpersonateTokens {
 }
 
 type Mutation {
-  """
-  GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
-  (`OAuthCreateTokenPasswordService`, `OAuthCreateTokenRefreshService`,
-  `OAuthCreateTokenAuthorizationCodeService`). Supports PASSWORD, REFRESH_TOKEN, and
-  AUTHORIZATION_CODE grant types. External clients should prefer the REST endpoint with
-  HTTP Basic auth.
-  """
-  oAuthCreateToken(payload: OAuthCreateTokenInput!): OAuthTokens!
-  """
-  GraphQL twin of `POST /api/o-auth/revoke` (RFC 7009 token revocation). Delegates to
-  `OAuthRevokeTokenHandler`. Always returns `true` (idempotent, non-enumerable per RFC 7009
-  §2.2); raises `invalid_client` for an unauthenticated client and `invalid_request` for a
-  missing token. External clients should prefer the REST endpoint with HTTP Basic auth.
-  """
-  oAuthRevokeToken(payload: OAuthRevokeTokenInput!): Boolean!
   """
   Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
   the JWT-authenticated caller. Guarded by `@Auth('oAuth.credential.impersonalize')`. Refuses

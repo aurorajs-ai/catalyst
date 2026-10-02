@@ -8,6 +8,7 @@ import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service.
 const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevokeTokenInput => ({
   clientId: 'aurora',
   clientSecret: 'top-secret-12345',
+  clientAuthMethod: 'basic',
   token: 'opaque-refresh-token-value',
   ...overrides,
 });
@@ -34,11 +35,10 @@ describe('OAuthRevokeTokenHandler', () => {
       expect(service.main).not.toHaveBeenCalled();
     });
 
-    it('throws InvalidClientError when clientSecret is empty, without calling the service', async () => {
-      await expect(handler.main(buildInput({ clientSecret: '' }))).rejects.toBeInstanceOf(
-        InvalidClientError,
-      );
-      expect(service.main).not.toHaveBeenCalled();
+    it('does NOT reject an absent client secret: a public client has none (RFC 7009 §2.1)', async () => {
+      await handler.main(buildInput({ clientSecret: null, clientAuthMethod: 'none' }));
+
+      expect(service.main).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -1,23 +1,8 @@
 import gql from 'graphql-tag';
 
-export const oAuthCreateToken = gql`
-  mutation oAuthCreateToken($payload: OAuthCreateTokenInput!) {
-    oAuthCreateToken(payload: $payload) {
-      accessToken
-      refreshToken
-    }
-  }
-`;
-
-export const oAuthRevokeToken = gql`
-  mutation oAuthRevokeToken($payload: OAuthRevokeTokenInput!) {
-    oAuthRevokeToken(payload: $payload)
-  }
-`;
-
-// Deliberately NOT `OAuthTokens`: the impersonation response has no `refreshToken` field at all
-// (access-token-only, non-renewable — see design D4). `OAuthImpersonateTokens` is the distinct
-// GraphQL type declared in `backend/src/@api/o-auth/flows/graphql/flows.graphql`.
+// The impersonation response has no `refreshToken` field at all (access-token-only,
+// non-renewable — see design D4). `OAuthImpersonateTokens` is the GraphQL type declared in
+// `backend/src/@api/o-auth/flows/graphql/flows.graphql`.
 export const oAuthCreateImpersonateToken = gql`
   mutation oAuthCreateImpersonateToken($payload: OAuthCreateImpersonateTokenInput!) {
     oAuthCreateImpersonateToken(payload: $payload) {

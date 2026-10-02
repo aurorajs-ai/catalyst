@@ -5,6 +5,7 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
+import { OAuthApplicationTokenEndpointAuthMethodEnum } from '@api/graphql.js';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
@@ -33,13 +34,15 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
-  clients: [{ id: ISSUING_CLIENT_ID, grantType: 'PASSWORD' }],
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
+  clients: [{ id: ISSUING_CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
   ...overrides,
 });
 
 const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevokeTokenInput => ({
   clientId: APPLICATION_CODE,
-  clientSecret: APPLICATION_SECRET,
+  clientSecret: APPLICATION_SECRET as string | null,
+  clientAuthMethod: 'basic',
   token: 'opaque-refresh-token-value',
   ...overrides,
 });
@@ -89,6 +92,35 @@ describe('OAuthRevokeTokenService', () => {
     }).compile();
 
     service = module.get(OAuthRevokeTokenService);
+  });
+
+  describe('public client (tokenEndpointAuthMethod NONE)', () => {
+    const publicApplication = () =>
+      buildApplication({
+        secret: null,
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+      });
+
+    it('revokes its own refresh token with the client_id alone and no secret', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      const result = await service.main(
+        buildInput({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+
+      expect(refreshTokenRepo.updateById).toHaveBeenCalledWith({
+        id: REFRESH_TOKEN_ID,
+        isRevoked: true,
+      });
+      expect(result).toEqual({ revoked: true });
+    });
+
+    it('rejects a public client that presents Basic credentials and revokes nothing', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+    });
   });
 
   describe('golden path', () => {

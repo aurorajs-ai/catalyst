@@ -5,9 +5,10 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
  * etc.) is invalid, expired, revoked, does not match the redirection URI used in the
  * authorization request, or was issued to another client. Returned with HTTP 400.
  *
- * Critically, this single error covers ALL credential-related failure modes in the
- * password grant flow (user not found, password mismatch, account inactive, refresh token
- * expired, refresh token revoked, refresh token unknown) to prevent enumeration attacks
+ * Critically, this single error covers ALL grant-related failure modes: sign-in with bad
+ * credentials (user not found, password mismatch, account inactive), an authorization code that
+ * is unknown, expired, already used, issued to another client or bound to another redirect URI,
+ * and a refresh token that is expired, revoked, unknown or reused, to prevent enumeration attacks
  * per RFC 6819 §5.3.4. For the same reason `error_description` is ONE fixed text that names no
  * cause (it also covers locked accounts and refresh-token reuse).
  *

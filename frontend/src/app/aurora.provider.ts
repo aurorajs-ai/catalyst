@@ -15,7 +15,7 @@ import { CustomFieldCatalogService } from '@aurora/components/custom-field-captu
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
-  authenticationPasswordGuard,
+  authenticationLocalGuard,
   AuthenticationService,
   authorizationCodeGuard,
   CurrentAccountService,
@@ -35,7 +35,7 @@ import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custo
  * Returns the correct authentication guard for the given deploy-time strategy.
  *
  * Exported so that unit tests can exercise the REAL selection logic:
- *   - AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard
+ *   - AUTH_STRATEGY.LOCAL               → authenticationLocalGuard
  *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard
  *
  * Inverting this condition or renaming a branch will immediately fail tests
@@ -46,7 +46,7 @@ export const authGuardForStrategy = (strategy: AuthStrategy): CanActivateFn => {
     return authorizationCodeGuard;
   }
 
-  return authenticationPasswordGuard;
+  return authenticationLocalGuard;
 };
 
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
@@ -67,7 +67,7 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   // load) — see provideAuthenticatedInitializer. The sidebar just reads the resulting signals.
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
   // AUTH_GUARD is wired from environment.authStrategy via authGuardForStrategy:
-  //   AUTH_STRATEGY.PASSWORD            → authenticationPasswordGuard (local login form + Password Grant)
+  //   AUTH_STRATEGY.LOCAL               → authenticationLocalGuard (authorization code + PKCE)
   //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard (delegates to hub, no local form)
   { provide: AUTH_GUARD, useValue: authGuardForStrategy(environment.authStrategy) },
   provideValidationMessages({

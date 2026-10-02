@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 22:24'
+updated_date: '2026-10-02 07:13'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,10 +43,11 @@ LISTAS — sin dependencias abiertas
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
-  T-176 [To Do] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
+  T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-228 [In Progress] - Login de la SPA con authorization code + PKCE como cliente público
   T-229 [To Do] - Pantalla de perfil del usuario: datos personales y cambio de contraseña
+  T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
 EN ESPERA
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150

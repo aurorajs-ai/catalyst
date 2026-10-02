@@ -4,7 +4,7 @@ description: >
   Fill in business logic inside CLI-generated NestJS handlers in the Aurora Catalyst backend, refine
   the controller/resolver/handler scaffolds the CLI produces from `additionalApis` declarations, AND
   compose hand-written COMPOSITE HANDLERS for protocol-flow endpoints (e.g., OAuth token issuance
-  dispatching PASSWORD vs REFRESH_TOKEN variants to sub-handlers). The skill is CLI-first for
+  dispatching AUTHORIZATION_CODE vs REFRESH_TOKEN variants to sub-services). The skill is CLI-first for
   aggregates: `aurora-catalyst-cli` generates the handler, service, controller, resolver, DTO, and
   GraphQL files from the module's `*.aurora.yaml`. For hand-written protocol flows, see the
   "Composite handlers" section below — the dispatch lives in the handler, NEVER duplicated in the
@@ -260,26 +260,28 @@ Per `catalyst-project-structure` "Hand-written protocol-flow endpoints" section:
 - Composite registered as provider in the FLOW's dedicated module
   (`@api/<bc>/<flow>/<flow>.module.ts`), NOT in the Cliter-generated `<bc>.module.ts`.
 
-### Worked example — `IssueTokenHandler` (OAuth2)
+### Worked example — `OAuthCreateTokenHandler` (OAuth2)
 
 ```typescript
-// @app/o-auth/issue-token/application/issue-token.handler.ts
+// @app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts
 @Injectable()
-export class IssueTokenHandler {
+export class OAuthCreateTokenHandler {
   constructor(
-    private readonly passwordHandler: IssueTokenPasswordHandler,
-    private readonly refreshHandler: IssueTokenRefreshHandler,
+    private readonly refreshService: OAuthCreateTokenRefreshService,
+    private readonly authCodeService: OAuthCreateTokenAuthorizationCodeService,
   ) {}
 
-  async main(input: IssueTokenInput): Promise<IssueTokenResponse> {
-    if (input.grantType === 'PASSWORD') {
-      return this.passwordHandler.main({
-        /* mapped to password input */
+  async main(input: OAuthCreateTokenInput): Promise<OAuthCreateTokenResponse> {
+    if (!input.clientId) throw new InvalidClientError();
+
+    if (input.grantType === 'REFRESH_TOKEN') {
+      return this.refreshService.main({
+        /* mapped to refresh input */
       });
     }
-    if (input.grantType === 'REFRESH_TOKEN') {
-      return this.refreshHandler.main({
-        /* mapped to refresh input */
+    if (input.grantType === 'AUTHORIZATION_CODE') {
+      return this.authCodeService.main({
+        /* mapped to authorization-code input */
       });
     }
     throw new UnsupportedGrantTypeError();
@@ -287,9 +289,11 @@ export class IssueTokenHandler {
 }
 ```
 
-Both `IssueTokenController` (REST, parses `application/x-www-form-urlencoded` + Basic auth) and
-`IssueTokenResolver` (GraphQL, parses typed `OAuthCreateCredentialsInput`) call
-`IssueTokenHandler.main(input)`. Neither knows about `passwordHandler` or `refreshHandler`.
+`OAuthCreateTokenController` (REST: parses `application/x-www-form-urlencoded`, identifies the client
+by HTTP Basic or by the `client_id` parameter) calls `OAuthCreateTokenHandler.main(input)` and knows
+nothing about `refreshService` or `authCodeService`. The impersonation flow is the dual-transport
+case: `OAuthCreateImpersonateTokenController` (REST) and `OAuthCreateImpersonateTokenResolver`
+(GraphQL) both call `OAuthCreateImpersonateTokenHandler.main(input)`.
 
 Minimal shape from `iam/tag`:
 

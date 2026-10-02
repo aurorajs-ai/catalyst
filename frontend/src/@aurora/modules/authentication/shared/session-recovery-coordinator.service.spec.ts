@@ -12,6 +12,7 @@
  * terminal sign-out).
  */
 import { DOCUMENT } from '@angular/common';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -19,6 +20,16 @@ import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
 import { Observable } from 'rxjs';
+import { vi } from 'vitest';
+
+vi.mock('environments/environment', () => ({
+  environment: {
+    api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
+    authStrategy: 'local',
+    oAuth: { applicationCode: 'aurora' },
+  },
+}));
+
 import { AuthenticationAuroraAdapterService } from './adapters/authentication-aurora-adapter.service';
 import { CurrentAccountService } from './current-account.service';
 import { LandingResolverService } from './landing-resolver.service';
@@ -74,18 +85,35 @@ function jwt(payload: Record<string, unknown>, expOffsetSeconds: number): string
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** A gated mutate() — resolves only when `release()` is called, so tests can assert call counts
+/** A `POST /o-auth/token` success body (RFC 6749 §5.1). */
+const tokenResponse = (accessToken: string, refreshToken: string) => ({
+  access_token: accessToken,
+  refresh_token: refreshToken,
+  token_type: 'Bearer',
+  expires_in: 900,
+});
+
+const OAUTH_BASE = 'http://localhost:8080/api/o-auth';
+
+/** The form fields of every POST the fake `HttpClient` received at `/o-auth/<endpoint>`. */
+function formsPosted(post: ReturnType<typeof vi.fn>, endpoint: 'token' | 'revoke') {
+  return post.mock.calls
+    .filter(([url]) => url === `${OAUTH_BASE}/${endpoint}`)
+    .map(([, body]) => Object.fromEntries(new URLSearchParams((body as HttpParams).toString())));
+}
+
+/** A gated post() — resolves only when `release()` is called, so tests can assert call counts
  * while a grant is still pending. */
-function gatedMutate(result: unknown): { mutate: ReturnType<typeof vi.fn>; release: () => void } {
+function gatedPost(result: unknown): { post: ReturnType<typeof vi.fn>; release: () => void } {
   let observer: { next: (v: unknown) => void; complete: () => void } | undefined;
-  const mutate = vi.fn().mockImplementation(
+  const post = vi.fn().mockImplementation(
     () =>
       new Observable((obs) => {
         observer = obs;
       }),
   );
   return {
-    mutate,
+    post,
     release: () => {
       observer?.next(result);
       observer?.complete();
@@ -105,18 +133,16 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
     store.setCredentials({ accessToken: OPERATOR_EXPIRED, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED });
 
-    const { mutate, release } = gatedMutate({
-      data: {
-        oAuthCreateToken: { accessToken: OPERATOR_REFRESHED, refreshToken: 'operator-refresh-2' },
-      },
-    });
+    const { post, release } = gatedPost(tokenResponse(OPERATOR_REFRESHED, 'operator-refresh-2'));
     const navigate = vi.fn().mockResolvedValue(true);
     const load = vi.fn();
 
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
+        // The adapter still injects Apollo (impersonation mutation); the coordinator must not.
+        { provide: Apollo, useValue: { mutate: vi.fn() } },
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load } },
@@ -137,7 +163,7 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
 
     // Let the guard's synchronous unwind + recursive refresh call reach the transport.
     await flush();
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
 
     // Entry point 2: an unrelated operation fails via the coordinator against the SAME (now-restored
     // operator, still-expired) credential — it must JOIN the pending grant, not start a second one.
@@ -149,13 +175,13 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
 
     await flush();
     // Still exactly ONE grant reached the transport.
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
 
     release();
     await flush();
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(guardAuthenticated).toBe(true);
     expect(secondOutcome).toBe('retry');
     // Session not cleared.
@@ -167,12 +193,12 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
 });
 
 describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested while a grant is pending joins it', () => {
-  function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
+  function makeCoordinator(store: TokenStore, post: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
         { provide: DOCUMENT, useValue: document },
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -188,10 +214,8 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
     const store = new TokenStore();
     store.setCredentials({ accessToken: ACCESS, refreshToken: 'refresh' });
 
-    const { mutate, release } = gatedMutate({
-      data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'refresh-2' } },
-    });
-    const coordinator = makeCoordinator(store, mutate);
+    const { post, release } = gatedPost(tokenResponse(ROTATED, 'refresh-2'));
+    const coordinator = makeCoordinator(store, post);
     const gen = store.identityGeneration();
 
     let a: string | undefined;
@@ -200,13 +224,13 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
     coordinator.recoverForOperation(gen).subscribe((r) => (b = r));
 
     await flush();
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
 
     release();
     await flush();
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(a).toBe('retry');
     expect(b).toBe('retry');
   });
@@ -218,13 +242,11 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
-    const { mutate, release } = gatedMutate({
-      data: { oAuthCreateToken: { accessToken: 'unused', refreshToken: 'unused' } },
-    });
+    const { post, release } = gatedPost(tokenResponse('unused', 'unused'));
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -240,7 +262,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
     let refreshOutcome: string | undefined;
     coordinator.recoverForOperation(genBeforeImpersonation).subscribe((r) => (refreshOutcome = r));
     await flush();
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(refreshOutcome).toBeUndefined(); // still pending
 
     // A brand-new impersonation starts and IMMEDIATELY expires; operation B was issued under it.
@@ -273,12 +295,12 @@ describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out ha
     // reaches the terminal sign-out path.
     store.setCredentials({ accessToken: ACCESS });
 
-    const mutate = vi.fn();
+    const post = vi.fn();
     const clearSpy = vi.spyOn(store, 'clear');
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -297,7 +319,7 @@ describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out ha
     await flush();
     await flush();
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalledTimes(1);
     expect(toastInfo).toHaveBeenCalledTimes(1);
     expect(outcomes).toEqual(['terminate', 'terminate', 'terminate']);
@@ -325,11 +347,11 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
       refreshToken: 'live-refresh',
     });
 
-    const mutate = vi.fn().mockImplementation(
+    const post = vi.fn().mockImplementation(
       () =>
         new Observable((obs) => {
           if (revokeResult === 'ok') {
-            obs.next({ data: { oAuthRevokeToken: true } });
+            obs.next({});
             obs.complete();
           } else {
             obs.error(new Error('network down'));
@@ -339,7 +361,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -347,34 +369,31 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
         SessionRecoveryCoordinatorService,
       ],
     });
-    return { store, mutate, coordinator: injector.get(SessionRecoveryCoordinatorService) };
+    return { store, post, coordinator: injector.get(SessionRecoveryCoordinatorService) };
   }
 
-  it('sends oAuthRevokeToken carrying the refresh token, and clears locally', async () => {
-    const { store, mutate, coordinator } = terminalSetup('ok');
+  it('sends a form POST to /o-auth/revoke carrying the refresh token and client_id, and clears locally', async () => {
+    const { store, post, coordinator } = terminalSetup('ok');
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
-    const revokeCalls = mutate.mock.calls.filter(
-      ([options]) => options.variables?.payload?.token === 'live-refresh',
-    );
-    expect(revokeCalls).toHaveLength(1);
+    expect(formsPosted(post, 'revoke')).toEqual([{ token: 'live-refresh', client_id: 'aurora' }]);
     expect(store.accessToken()).toBe('');
     expect(outcomes).toEqual(['terminate']);
   });
 
   it('clears locally even when the revocation fails, so a network error never strands a signed-in client', async () => {
-    const { store, mutate, coordinator } = terminalSetup('fail');
+    const { store, post, coordinator } = terminalSetup('fail');
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(store.accessToken()).toBe('');
     expect(store.refreshToken()).toBe('');
     expect(outcomes).toEqual(['terminate']);
@@ -384,11 +403,11 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
     const store = new TokenStore();
     store.setCredentials({ accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60) });
 
-    const mutate = vi.fn();
+    const post = vi.fn();
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -397,11 +416,14 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
       ],
     });
 
-    injector.get(SessionRecoveryCoordinatorService).terminate().subscribe();
+    injector
+      .get(SessionRecoveryCoordinatorService)
+      .terminate(store.identityGeneration())
+      .subscribe();
     await flush();
     await flush();
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(store.accessToken()).toBe('');
   });
 });
@@ -420,17 +442,17 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS }); // no refreshToken
 
-    const mutate = vi.fn().mockImplementation(
+    const post = vi.fn().mockImplementation(
       () =>
         new Observable((obs) => {
-          obs.next({ data: { oAuthRevokeToken: true } });
+          obs.next({});
           obs.complete();
         }),
     );
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -441,16 +463,14 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
     const coordinator = injector.get(SessionRecoveryCoordinatorService);
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
-    const revokeCalls = mutate.mock.calls.filter(
-      ([options]) =>
-        (options as { variables?: { payload?: { token?: string } } }).variables?.payload?.token ===
-        'operator-refresh',
-    );
-    expect(revokeCalls).toHaveLength(1);
+    // The impersonation access token is revoked too; the assertion is about the OPERATOR token.
+    expect(
+      formsPosted(post, 'revoke').filter((form) => form['token'] === 'operator-refresh'),
+    ).toEqual([{ token: 'operator-refresh', client_id: 'aurora' }]);
     expect(store.hasStashedSession()).toBe(false);
     expect(store.accessToken()).toBe('');
     expect(store.refreshToken()).toBe('');
@@ -466,11 +486,11 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
       refreshToken: 'live-refresh',
     });
 
-    const { mutate } = gatedMutate({ data: { oAuthRevokeToken: true } }); // release() is never called
+    const { post } = gatedPost({}); // release() is never called
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -481,11 +501,11 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
     const coordinator = injector.get(SessionRecoveryCoordinatorService);
 
     const outcomes: string[] = [];
-    coordinator.terminate().subscribe((r) => outcomes.push(r));
+    coordinator.terminate(store.identityGeneration()).subscribe((r) => outcomes.push(r));
     await flush();
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(store.accessToken()).toBe('');
     expect(store.refreshToken()).toBe('');
     expect(outcomes).toEqual(['terminate']);
@@ -508,13 +528,11 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
-    const { mutate, release } = gatedMutate({
-      data: { oAuthCreateToken: { accessToken: 'new-access', refreshToken: 'new-refresh' } },
-    });
+    const { post, release } = gatedPost(tokenResponse('new-access', 'new-refresh'));
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -528,7 +546,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
     let outcome: string | undefined;
     coordinator.recoverForOperation(gen).subscribe((r) => (outcome = r));
     await flush();
-    expect(mutate).toHaveBeenCalledTimes(1); // the grant request itself
+    expect(post).toHaveBeenCalledTimes(1); // the grant request itself
 
     // The identity changes WHILE the grant is in flight — a real impersonation swap.
     const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
@@ -538,12 +556,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
     await flush();
     await flush();
 
-    const revokeCalls = mutate.mock.calls.filter(
-      ([options]) =>
-        (options as { variables?: { payload?: { token?: string } } }).variables?.payload?.token ===
-        'new-refresh',
-    );
-    expect(revokeCalls).toHaveLength(1);
+    expect(formsPosted(post, 'revoke')).toEqual([{ token: 'new-refresh', client_id: 'aurora' }]);
     // The dropped grant's credentials were never installed — the mid-flight impersonation stands.
     expect(store.accessToken()).toBe(IMPERSONATION_ACCESS);
     expect(store.isImpersonating()).toBe(true);
@@ -572,7 +585,7 @@ describe('SessionRecoveryCoordinatorService — JD-1: concurrent operations unde
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate: vi.fn() } },
+        { provide: HttpClient, useValue: { post: vi.fn() } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -608,14 +621,13 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
    * `terminate(N)`. A stale N must NOT be allowed to sign out the now-current, unrelated,
    * perfectly valid session.
    *
-   * `alreadyRetried` is now the ONLY caller that passes a generation. The `isRefreshInvalid`
-   * branch that used to be the second one was removed: it classified a 404 `OAuthRefreshToken`
-   * as an unrecoverable auth failure, but the only producers of that shape are the o-auth
-   * refresh-token ADMIN CRUD handlers, so it fired solely as a false positive. The Basic-operation
-   * call site still passes NO generation, deliberately, so the optional parameter still earns its
-   * keep — see the regression test that pins that asymmetry.
+   * `alreadyRetried` is the ONLY caller of `terminate()`, and it always passes a generation. The
+   * `isRefreshInvalid` branch that used to be a second caller was removed: it classified a 404
+   * `OAuthRefreshToken` as an unrecoverable auth failure, but the only producers of that shape are
+   * the o-auth refresh-token ADMIN CRUD handlers, so it fired solely as a false positive. The
+   * client-Basic call site that used to pass no generation went away with the Basic handler.
    *
-   * Caveat worth knowing before anyone "simplifies" the optional parameter away: a security review
+   * Caveat worth knowing before anyone "simplifies" the generation guard away: a security review
    * observed that `alreadyRetried` may be effectively UNREACHABLE in production, because Apollo v4's
    * `forward()` re-emission does not re-enter the error link, so a retried operation's second
    * failure never arrives there. If that holds, this test is the only thing exercising the
@@ -634,12 +646,12 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
     // The operator stops impersonating SYNCHRONOUSLY — their own valid session is active again.
     store.endImpersonation();
 
-    const mutate = vi.fn();
+    const post = vi.fn();
     const navigate = vi.fn().mockResolvedValue(true);
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -654,7 +666,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
     );
 
     expect(outcome).toBe('terminate');
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(store.accessToken()).toBe(OPERATOR_ACCESS); // the operator's valid session survives
     expect(navigate).not.toHaveBeenCalled();
     expect(toastInfo).toHaveBeenCalledTimes(1);
@@ -665,10 +677,10 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
     store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const gen = store.identityGeneration();
 
-    const mutate = vi.fn().mockImplementation(
+    const post = vi.fn().mockImplementation(
       () =>
         new Observable((obs) => {
-          obs.next({ data: { oAuthRevokeToken: true } });
+          obs.next({});
           obs.complete();
         }),
     );
@@ -676,7 +688,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -689,7 +701,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
     const outcome = await new Promise((resolve) => coordinator.terminate(gen).subscribe(resolve));
 
     expect(outcome).toBe('terminate');
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(store.accessToken()).toBe('');
     expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
   });
@@ -710,13 +722,13 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     expect(store.isImpersonating()).toBe(true);
     expect(store.hasStashedSession()).toBe(false);
 
-    const mutate = vi.fn();
+    const post = vi.fn();
     const navigate = vi.fn().mockResolvedValue(true);
     const load = vi.fn();
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load } },
@@ -726,7 +738,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     });
     return {
       store,
-      mutate,
+      post,
       navigate,
       load,
       coordinator: injector.get(SessionRecoveryCoordinatorService),
@@ -734,7 +746,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
   }
 
   it('recoverForOperation (error-link path) signs out with the NoStashedSession notice, navigates to sign-in, and does not repeat the rollback on a later operation stamped with the same doomed generation', async () => {
-    const { store, mutate, navigate, load, coordinator } = noStashFixture();
+    const { store, post, navigate, load, coordinator } = noStashFixture();
     const generation = store.identityGeneration();
 
     const outcome = await new Promise((resolve) =>
@@ -748,7 +760,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     // The dead-end unwind never restored anything, so session-scoped state was never reloaded.
     expect(load).not.toHaveBeenCalled();
     // No refresh grant, no revocation attempt — there is no refresh token to act on.
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     // Error-link path DOES navigate on a terminal sign-out.
     expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
     // Exactly ONE notice, and it is the NoStashedSession key — never the ExpiredNotice one.
@@ -770,7 +782,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     );
     expect(noStashedCalls).toHaveLength(1); // still exactly one — no repeat
     expect(navigate).not.toHaveBeenCalled(); // no second sign-in redirect
-    expect(mutate).not.toHaveBeenCalled(); // still no network activity
+    expect(post).not.toHaveBeenCalled(); // still no network activity
     // TOTAL count, not just the filtered one: the first call's sign-out clears the store, which
     // itself advances identityGeneration (the `(account, actor)` tuple goes from impersonated to
     // null). The second call's `generation` is therefore ALSO stale by the time it runs, so it
@@ -782,7 +794,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
   });
 
   it('recoverForGuard (guard path) signs out with the NoStashedSession notice, returns false, and never navigates — check() runs inside canActivate', async () => {
-    const { store, mutate, navigate, load, coordinator } = noStashFixture();
+    const { store, post, navigate, load, coordinator } = noStashFixture();
 
     const result = await new Promise((resolve) => coordinator.recoverForGuard().subscribe(resolve));
 
@@ -790,7 +802,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     expect(store.authenticated()).toBe(false);
     expect(store.hasStashedSession()).toBe(false);
     expect(load).not.toHaveBeenCalled();
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     // Guard path MUST stay navigation-free — the router resolves the redirect on a `false`.
     expect(navigate).not.toHaveBeenCalled();
     expect(toastInfo).toHaveBeenCalledTimes(1);
@@ -810,13 +822,13 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     navigate.mockClear();
   });
 
-  function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
+  function makeCoordinator(store: TokenStore, post: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
         // The reload seam: the coordinator reloads through DOCUMENT, never the global location.
         { provide: DOCUMENT, useValue: { defaultView: { location: { reload } } } },
         { provide: TokenStore, useValue: store },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -831,17 +843,15 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
 
   const grantResult = () =>
     new Observable((obs) => {
-      obs.next({
-        data: { oAuthCreateToken: { accessToken: ROTATED_ACCESS, refreshToken: 'r2' } },
-      });
+      obs.next(tokenResponse(ROTATED_ACCESS, 'r2'));
       obs.complete();
     });
 
   it('adopts a newer stored pair written by a sibling tab and sends NO refresh request', async () => {
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
-    const mutate = vi.fn();
-    const coordinator = makeCoordinator(tokenStore, mutate);
+    const post = vi.fn();
+    const coordinator = makeCoordinator(tokenStore, post);
 
     // Another tab rotated r1 -> r2 after this tab's failed request started.
     writeStored({ accessToken: ROTATED_ACCESS, refreshToken: 'r2' });
@@ -852,7 +862,7 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
       .subscribe((r) => (outcome = r));
     await flush();
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(outcome).toBe('retry');
     expect(tokenStore.refreshToken()).toBe('r2');
     expect(tokenStore.accessToken()).toBe(ROTATED_ACCESS);
@@ -861,8 +871,8 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
   it('refreshes ONCE with the stored token when storage equals memory, and persists the result', async () => {
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
-    const mutate = vi.fn().mockReturnValue(grantResult());
-    const coordinator = makeCoordinator(tokenStore, mutate);
+    const post = vi.fn().mockReturnValue(grantResult());
+    const coordinator = makeCoordinator(tokenStore, post);
 
     let outcome: string | undefined;
     coordinator
@@ -870,8 +880,10 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
       .subscribe((r) => (outcome = r));
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
-    expect(mutate.mock.calls[0][0].variables.payload.refreshToken).toBe('r1');
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(formsPosted(post, 'token')).toEqual([
+      { grant_type: 'refresh_token', refresh_token: 'r1', client_id: 'aurora' },
+    ]);
     expect(outcome).toBe('retry');
     expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual({
       accessToken: ROTATED_ACCESS,
@@ -879,16 +891,34 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     });
   });
 
+  it('issues the refresh as a form-urlencoded POST with no Authorization header and no Apollo dependency', async () => {
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const post = vi.fn().mockReturnValue(grantResult());
+    // makeCoordinator provides no Apollo: the coordinator would fail to construct if it needed one.
+    const coordinator = makeCoordinator(tokenStore, post);
+
+    coordinator.recoverForOperation(tokenStore.identityGeneration()).subscribe();
+    await flush();
+
+    const [url, body, ...rest] = post.mock.calls[0];
+    expect(url).toBe(`${OAUTH_BASE}/token`);
+    // An HttpParams body makes HttpClient send application/x-www-form-urlencoded.
+    expect(body).toBeInstanceOf(HttpParams);
+    // No third argument: no custom headers, so no Authorization.
+    expect(rest).toEqual([]);
+  });
+
   it('requests the named lock and runs the grant while holding it', async () => {
     const locks = installWebLocks();
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
     let heldDuringGrant: boolean | undefined;
-    const mutate = vi.fn().mockImplementation(() => {
+    const post = vi.fn().mockImplementation(() => {
       heldDuringGrant = locks.isHeld();
       return grantResult();
     });
-    const coordinator = makeCoordinator(tokenStore, mutate);
+    const coordinator = makeCoordinator(tokenStore, post);
 
     coordinator.recoverForOperation(tokenStore.identityGeneration()).subscribe();
     await flush();
@@ -901,8 +931,8 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     const locks = installWebLocks();
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
-    const mutate = vi.fn();
-    const coordinator = makeCoordinator(tokenStore, mutate);
+    const post = vi.fn();
+    const coordinator = makeCoordinator(tokenStore, post);
 
     // A sibling tab holds the lock (it is mid-refresh) when this tab asks for it.
     let finishSiblingRefresh!: () => void;
@@ -926,15 +956,15 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     finishSiblingRefresh();
     await flush();
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(outcome).toBe('retry');
     expect(tokenStore.refreshToken()).toBe('r2');
   });
   it('adopted same-identity pair whose access token is EXPIRED: one grant with the STORED refresh token, result persisted, retry', async () => {
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
-    const mutate = vi.fn().mockReturnValue(grantResult());
-    const coordinator = makeCoordinator(tokenStore, mutate);
+    const post = vi.fn().mockReturnValue(grantResult());
+    const coordinator = makeCoordinator(tokenStore, post);
 
     // A sibling rotated r1 -> r2, but its access token already expired as well.
     writeStored({ accessToken: jwt({ sub: 'actor-1', jti: 'sib' }, -30), refreshToken: 'r2' });
@@ -945,8 +975,10 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
       .subscribe((r) => (outcome = r));
     await flush();
 
-    expect(mutate).toHaveBeenCalledTimes(1);
-    expect(mutate.mock.calls[0][0].variables.payload.refreshToken).toBe('r2');
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(formsPosted(post, 'token')).toEqual([
+      { grant_type: 'refresh_token', refresh_token: 'r2', client_id: 'aurora' },
+    ]);
     expect(outcome).toBe('retry');
     expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual({
       accessToken: ROTATED_ACCESS,
@@ -976,8 +1008,8 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     async function run(via: 'operation' | 'guard') {
       const tokenStore = new TokenStore();
       tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
-      const mutate = vi.fn();
-      const coordinator = makeCoordinator(tokenStore, mutate);
+      const post = vi.fn();
+      const coordinator = makeCoordinator(tokenStore, post);
       const clear = vi.spyOn(tokenStore, 'clear');
       localStorage.setItem('credentials', btoa(JSON.stringify(storedPair)));
       localStorage.setItem('originCredentials', btoa(JSON.stringify(ORIGIN)));
@@ -989,16 +1021,17 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
           : coordinator.recoverForGuard();
       result$.subscribe((r) => (result = r));
       await flush();
-      return { mutate, clear, result, tokenStore };
+      return { post, clear, result, tokenStore, coordinator };
     }
 
     it.each(['operation', 'guard'] as const)(
       'reloads the tab and neither refreshes, signs out nor clears (%s path)',
       async (via) => {
-        const { mutate, clear, result } = await run(via);
+        const { post, clear, result, coordinator } = await run(via);
 
         expect(reload).toHaveBeenCalledTimes(1);
-        expect(mutate).not.toHaveBeenCalled();
+        expect(coordinator.isReloadingTab()).toBe(true);
+        expect(post).not.toHaveBeenCalled();
         expect(clear).not.toHaveBeenCalled();
         expect(toastInfo).not.toHaveBeenCalled();
         expect(navigate).not.toHaveBeenCalled();
@@ -1019,16 +1052,16 @@ describe('SessionRecoveryCoordinatorService — terminal sign-out during an impe
     const tokenStore = new TokenStore();
     tokenStore.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     tokenStore.beginImpersonation({ accessToken: IMPERSONATION });
-    const mutate = vi.fn().mockReturnValue(
+    const post = vi.fn().mockReturnValue(
       new Observable((obs) => {
-        obs.next({ data: { oAuthRevokeToken: true } });
+        obs.next({});
         obs.complete();
       }),
     );
     const injector = Injector.create({
       providers: [
         { provide: TokenStore, useValue: tokenStore },
-        { provide: Apollo, useValue: { mutate } },
+        { provide: HttpClient, useValue: { post } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
@@ -1037,12 +1070,19 @@ describe('SessionRecoveryCoordinatorService — terminal sign-out during an impe
       ],
     });
 
-    injector.get(SessionRecoveryCoordinatorService).terminate().subscribe();
+    injector
+      .get(SessionRecoveryCoordinatorService)
+      .terminate(tokenStore.identityGeneration())
+      .subscribe();
     await flush();
 
-    const payloads = mutate.mock.calls.map(([options]) => options.variables.payload);
-    expect(payloads).toContainEqual({ token: IMPERSONATION, tokenTypeHint: 'access_token' });
-    expect(payloads).toContainEqual({ token: 'operator-refresh' });
+    const forms = formsPosted(post, 'revoke');
+    expect(forms).toContainEqual({
+      token: IMPERSONATION,
+      token_type_hint: 'access_token',
+      client_id: 'aurora',
+    });
+    expect(forms).toContainEqual({ token: 'operator-refresh', client_id: 'aurora' });
     expect(tokenStore.authenticated()).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ title: Login de la SPA con authorization code + PKCE como cliente público
 status: In Progress
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-01 20:49'
+updated_date: '2026-10-02 08:42'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -35,18 +35,41 @@ Test command: pnpm --filter aurora-back test src/@app/o-auth/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La SPA no contiene applicationSecret en ningún environment ni cabecera
-- [ ] #2 El login de la SPA usa authorization code + PKCE S256 y canjea el código en /auth/callback
-- [ ] #3 Existe un endpoint de credenciales que crea hub_session sin emitir tokens y rechaza peticiones de otro origen
-- [ ] #4 Un cliente declarado público obtiene, refresca y revoca tokens sin secreto; un cliente confidencial sigue exigiéndolo
-- [ ] #5 Los satélites que ya usan authorization code siguen funcionando sin cambios
-- [ ] #6 Las plantillas del CLI reflejan el nuevo login
+- [x] #1 La SPA no contiene applicationSecret en ningún environment ni cabecera
+- [x] #2 El login de la SPA usa authorization code + PKCE S256 y canjea el código en /auth/callback
+- [x] #3 Existe un endpoint de credenciales que crea hub_session sin emitir tokens y rechaza peticiones de otro origen
+- [x] #4 Un cliente declarado público obtiene, refresca y revoca tokens sin secreto; un cliente confidencial sigue exigiéndolo
+- [x] #5 Los satélites que ya usan authorization code siguen funcionando sin cambios
+- [x] #6 Las plantillas del CLI reflejan el nuevo login
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 08:41
+---
+Evidencia de los criterios de aceptación (rama task/T-228, change OpenSpec spa-public-client-pkce-login):
+
+- #1 Sin applicationSecret: la búsqueda de applicationSecret, BASIC_AUTH_OPERATIONS, GRAPHQL_AUTH_HANDLER y cabeceras Basic sobre frontend/src no encuentra nada; environment.type.ts ya no tiene el campo.
+- #2 Authorization code + PKCE S256 y canje en /auth/callback: pkce.ts (vector del RFC 7636 en su spec), authorization-request.ts, local-callback.guard.ts y app.routes.ts. Login, logout, nuevo login y Atrás verificados en el navegador en el puerto 4249.
+- #3 Endpoint de credenciales: POST /o-auth/sign-in crea hub_session por un único punto (o-auth-complete-sign-in.service.ts, único llamador de createSession), no emite tokens y rechaza un Origin ajeno con 403. Los e2e de Origin y de ausencia de tokens pasan.
+- #4 Cliente público sin secreto y confidencial con secreto: oAuthAuthenticateApplication decide por tokenEndpointAuthMethod (NONE / CLIENT_SECRET_BASIC). Specs de canje, refresh y revoke sin secreto; e2e de refresh y revoke con solo client_id en verde. Una aplicación confidencial sin secreto se rechaza.
+- #5 Satélites sin cambios: no hay diff en @api/authorization-code ni en /callback. El satélite de desarrollo pasó a su propia aplicación aurora-satellite-dev. No existe un satélite de desarrollo, así que su login no se ejecutó.
+- #6 Plantillas del CLI: espejo regenerado con publish.mjs; test:packager 266/266; sin restos de applicationSecret fuera del paquete satélite.
+
+Puertas: conformidad de specs, /security-review (2 hallazgos corregidos), judgment-day aprobado (2 rondas más una revisión acotada), /code-review high (3 hallazgos corregidos). Tests: @app/o-auth 415, @api/o-auth 96, @app/iam 322, frontend 195 ficheros. e2e o-auth + portal: 9 de 10 ficheros (purchase-invoice-header-state-machine también falla en main y esta rama no lo toca).
+---
+
+created: 2026-10-02 08:42
+---
+PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/388 (marcado para revisión humana por tocar packages/cli).
+---
+<!-- COMMENTS:END -->
