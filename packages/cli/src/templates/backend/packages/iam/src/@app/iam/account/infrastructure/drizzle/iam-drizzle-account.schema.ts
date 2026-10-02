@@ -18,7 +18,7 @@ export const iamAccountTable = pgTable(
   'iam_account',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     type: varchar('type').notNull(),
     code: varchar('code', { length: 64 }),
     email: varchar('email', { length: 128 }),

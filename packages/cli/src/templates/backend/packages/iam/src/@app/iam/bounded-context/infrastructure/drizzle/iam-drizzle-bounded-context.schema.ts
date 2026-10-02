@@ -17,7 +17,7 @@ export const iamBoundedContextTable = pgTable(
   'iam_bounded_context',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     root: varchar('root', { length: 64 }).notNull(),
     sort: smallint('sort'),

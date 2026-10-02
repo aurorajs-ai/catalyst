@@ -1,7 +1,22 @@
 # Aurora Catalyst Backend
 
-NestJS 11 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
+NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
 the `catalyst` CLI (`packages/cli/`).
+
+## Database
+
+The backend needs an empty PostgreSQL database before its first boot. The CLI distributes schema
+definitions, never migrations: the migration history of a project starts with the first
+`pnpm db:generate` its developer runs.
+
+1. Create an empty PostgreSQL database.
+2. Fill its connection in `backend/.env`: `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`,
+   `DATABASE_PASSWORD` and `DATABASE_SCHEMA` (the name of the database).
+3. Install the packages the project needs (for example `catalyst add identity`).
+4. Generate the first migration, from the backend workspace: `pnpm db:generate --name init`.
+   `--name` is mandatory. Repeat it, with a new name, after every change to a `*.schema.ts`.
+5. Boot the backend. It applies the pending migrations on boot (`DATABASE_MIGRATE_ON_BOOT`, default
+   `true`), or run `pnpm db:migrate` to apply them without booting.
 
 ## Authentication
 
@@ -173,7 +188,7 @@ To run this backend as the identity authority:
 7. **Use the access token**:
 
    ```bash
-   curl http://localhost:9080/api/auth/verify \
+   curl http://localhost:9080/api/iam/account/me \
      -H "Authorization: Bearer <access_token>"
    ```
 
@@ -275,6 +290,9 @@ pnpm back:dev          # backend only (watch mode)
 pnpm back:test         # unit tests
 pnpm back:test:e2e     # e2e tests (see note below)
 pnpm back:lint         # eslint --fix
+pnpm db:generate --name <name>   # new migration from the *.schema.ts diff
+pnpm db:migrate        # apply pending migrations without booting
+pnpm db:check          # drift check: exit 0 means every schema has its migration
 ```
 
 > **E2E note:** Only `test/authentication-none-mode.e2e-spec.ts` passes today.
