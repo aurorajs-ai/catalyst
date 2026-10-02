@@ -83,7 +83,7 @@ describe('listBoundedContexts / applicationCopyExclusions (R1)', () => {
  * Prune `code` as if it were `src/<file>` of a project whose tree holds `existing` (project-root
  * relative paths). `extra` are more source files the type checker may need.
  */
-function prune(code, { existing = [], file = 'src/composition.ts', extra = {}, alsoPrune = [] } = {}) {
+function prune(code, { existing = [], file = 'src/composition.ts', extra = {}, alsoPrune = [], pruneOrphanExports = false } = {}) {
   const project = new Project({
     useInMemoryFileSystem: true,
     compilerOptions: {
@@ -99,7 +99,7 @@ function prune(code, { existing = [], file = 'src/composition.ts', extra = {}, a
     aliases: ALIASES,
     fileExists: (candidate) => existing.includes(candidate),
   });
-  const pruned = pruneCompositionFile(sourceFile, { rootDir: '/proj', resolver, alsoPrune });
+  const pruned = pruneCompositionFile(sourceFile, { rootDir: '/proj', resolver, alsoPrune, pruneOrphanExports });
   return { sourceFile, text: sourceFile.getFullText(), pruned };
 }
 
@@ -417,5 +417,59 @@ describe('prunePackageOfUndistributedBoundedContexts', () => {
     const before = fs.readFileSync(path.join(tmp, 'src/@api/iam/iam.module.ts'), 'utf8');
     assert.deepEqual(prunePackageOfUndistributedBoundedContexts(options(tmp)), []);
     assert.equal(fs.readFileSync(path.join(tmp, 'src/@api/iam/iam.module.ts'), 'utf8'), before);
+  });
+});
+
+// ── exports of a module follow its surviving providers ──────────────────────────────────────────
+
+describe('pruneCompositionFile with pruneOrphanExports', () => {
+  const ORPHAN_SOURCE = [
+    "import { Module } from '@nestjs/common';",
+    "import { KeptModule } from '@aurora/kept.module.js';",
+    "import { TOKEN_A, TOKEN_B, TOKEN_C, TOKEN_D } from '@aurora/tokens.js';",
+    "import { goneBridge } from '@api/gone/gone.bridge.js';",
+    'const keptBridge = { provide: TOKEN_A, useExisting: KeptModule };',
+    '@Module({',
+    '  imports: [KeptModule],',
+    '  providers: [keptBridge, goneBridge, { provide: TOKEN_B, useValue: 1 }, ClassProvider],',
+    '  exports: [TOKEN_A, TOKEN_B, TOKEN_C, KeptModule, ClassProvider, TOKEN_D],',
+    '})',
+    'export class BridgesModule {}',
+    'class ClassProvider {}',
+    '',
+  ].join('\n');
+  const existing = ['src/@aurora/kept.module.ts', 'src/@aurora/tokens.ts'];
+
+  it('keeps an export only when a surviving provider declares it or it is an imported module', () => {
+    const { text } = prune(ORPHAN_SOURCE, { existing, pruneOrphanExports: true });
+    // TOKEN_A via a const bridge, TOKEN_B via a provider object, ClassProvider as a class provider,
+    // KeptModule as an import survive; TOKEN_C and TOKEN_D have no provider.
+    assert.match(text, /exports: \[TOKEN_A, TOKEN_B, KeptModule, ClassProvider\]/);
+  });
+
+  it('removes the import specifiers the pruned exports leave unused, and keeps the used ones', () => {
+    const { text } = prune(ORPHAN_SOURCE, { existing, pruneOrphanExports: true });
+    assert.match(text, /import \{ TOKEN_A, TOKEN_B \} from '@aurora\/tokens\.js';/);
+    assert.ok(!text.includes('TOKEN_C') && !text.includes('TOKEN_D'));
+  });
+
+  it('removes the whole import when every name it brought is unused', () => {
+    const { text } = prune(
+      [
+        "import { Module } from '@nestjs/common';",
+        "import { TOKEN_C } from '@aurora/tokens.js';",
+        '@Module({ exports: [TOKEN_C] })',
+        'export class BridgesModule {}',
+        '',
+      ].join('\n'),
+      { existing, pruneOrphanExports: true },
+    );
+    assert.ok(!text.includes('tokens.js'));
+    assert.match(text, /exports: \[\]/);
+  });
+
+  it('leaves orphan exports alone when the option is off', () => {
+    const { text } = prune(ORPHAN_SOURCE, { existing });
+    assert.ok(text.includes('TOKEN_C'));
   });
 });

@@ -1,9 +1,5 @@
 import {
-  ACCESS_TOKEN_STATE_READER,
-  ACCOUNT_CACHE_INVALIDATOR,
-  ACCOUNT_LOADER,
-  AuthenticationModule,
-  CREDENTIAL_VERIFIER,
+  AuthenticationModule
 } from '@aurora/modules/index.js';
 import { Global, Module } from '@nestjs/common';
 
@@ -34,10 +30,6 @@ import { Global, Module } from '@nestjs/common';
   providers: [
 ],
   exports: [
-    CREDENTIAL_VERIFIER,
-    ACCOUNT_LOADER,
-    ACCESS_TOKEN_STATE_READER,
-    ACCOUNT_CACHE_INVALIDATOR
-  ],
+],
 })
 export class BridgesModule {}

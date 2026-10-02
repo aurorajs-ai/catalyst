@@ -242,11 +242,17 @@ function referencesIn(node) {
  * @param {{ rootDir: string, resolver: ReturnType<typeof createSpecifierResolver>, alsoPrune?: string[] }} options
  *   `rootDir` is the project root `sourceFile` lives under. `alsoPrune` names declarations the caller
  *   removed from a module that still resolves (a barrel that stopped exporting them): their named
- *   imports are removed like those of an unresolvable module.
+ *   imports are removed like those of an unresolvable module. `pruneOrphanExports` also drops, from
+ *   every decorated module, the `exports` elements no surviving provider declares (see
+ *   {@link pruneOrphanModuleExports}): Nest refuses to boot a module that exports what it does not
+ *   provide.
  * @returns {string[]} The names pruned: those bound by a removed import and the undeclared ones.
  * @throws {Error} When a pruned name is used outside a composition member.
  */
-export function pruneCompositionFile(sourceFile, { rootDir, resolver, alsoPrune = [] }) {
+export function pruneCompositionFile(
+  sourceFile,
+  { rootDir, resolver, alsoPrune = [], pruneOrphanExports = false },
+) {
   const fromPath = path.relative(rootDir, sourceFile.getFilePath());
   const isUnresolved = (specifier) => {
     const resolved = resolver.resolve(specifier, fromPath);
@@ -286,13 +292,23 @@ export function pruneCompositionFile(sourceFile, { rootDir, resolver, alsoPrune 
   }
 
   const undeclared = new Set();
-  const membersToRemove = compositionMembers(sourceFile).filter((member) => {
-    const references = referencesIn(member);
-    const unknown = references.filter((id) => !prunedNames.has(id.getText()) && id.getSymbol() === undefined);
-    for (const id of unknown) undeclared.add(id.getText());
-    return unknown.length > 0 || references.some((id) => prunedNames.has(id.getText()));
-  });
-  for (const member of membersToRemove) {
+  const selectMembersToRemove = () =>
+    compositionMembers(sourceFile).filter((member) => {
+      const references = referencesIn(member);
+      const unknown = references.filter((id) => !prunedNames.has(id.getText()) && id.getSymbol() === undefined);
+      for (const id of unknown) undeclared.add(id.getText());
+      return unknown.length > 0 || references.some((id) => prunedNames.has(id.getText()));
+    });
+
+  // A comment above a member explains that member: it goes with it instead of dangling. Removing
+  // text forgets the nodes, so the selection is repeated afterwards.
+  const commentRanges = selectMembersToRemove()
+    .flatMap((member) => member.getLeadingCommentRanges())
+    .map((range) => [range.getPos(), range.getEnd()])
+    .sort((left, right) => right[0] - left[0]);
+  for (const [start, end] of commentRanges) sourceFile.removeText(start, end);
+
+  for (const member of selectMembersToRemove()) {
     const container = member.getParent();
     if (container.getKind() === SyntaxKind.ArrayLiteralExpression) container.removeElement(member);
     else member.remove();
@@ -309,7 +325,76 @@ export function pruneCompositionFile(sourceFile, { rootDir, resolver, alsoPrune 
     }
   }
 
+  if (pruneOrphanExports) pruneOrphanModuleExports(sourceFile);
+
   return [...prunedNames, ...undeclared];
+}
+
+/**
+ * In every decorated class, remove the `exports` elements that nothing in the module backs: an
+ * export survives only if a surviving `providers` entry declares it (a class provider, the
+ * `provide` of a provider object, or the `provide` of the object a const bridge is bound to) or it
+ * is a module listed in `imports`. Pruning providers leaves their tokens exported otherwise, and
+ * Nest throws `UnknownExportException` at boot. The named imports that become unused go with them.
+ */
+function pruneOrphanModuleExports(sourceFile) {
+  const arrayOf = (options, name) => unwrapExpression(options.getProperty(name)?.getInitializer?.());
+  const provideOf = (provider) => {
+    const expression = unwrapExpression(provider);
+    const literal =
+      expression.getKind() === SyntaxKind.ObjectLiteralExpression
+        ? expression
+        : unwrapExpression(
+            expression.getKind() === SyntaxKind.Identifier
+              ? expression.getSymbol()?.getValueDeclaration()?.getInitializer?.()
+              : undefined,
+          );
+    return literal?.getKind() === SyntaxKind.ObjectLiteralExpression
+      ? unwrapExpression(literal.getProperty('provide')?.getInitializer?.())?.getText()
+      : undefined;
+  };
+
+  const removedNames = new Set();
+  for (const classDeclaration of sourceFile.getClasses()) {
+    for (const decorator of classDeclaration.getDecorators()) {
+      const options = unwrapExpression(decorator.getArguments()[0]);
+      if (options?.getKind() !== SyntaxKind.ObjectLiteralExpression) continue;
+      const exported = arrayOf(options, 'exports');
+      if (exported?.getKind() !== SyntaxKind.ArrayLiteralExpression) continue;
+
+      const backed = new Set();
+      for (const provider of arrayOf(options, 'providers')?.getElements?.() ?? []) {
+        backed.add(provider.getText());
+        const token = provideOf(provider);
+        if (token) backed.add(token);
+      }
+      for (const imported of arrayOf(options, 'imports')?.getElements?.() ?? []) backed.add(imported.getText());
+
+      for (const element of exported.getElements().filter((e) => !backed.has(e.getText()))) {
+        for (const id of referencesIn(element)) removedNames.add(id.getText());
+        exported.removeElement(element);
+      }
+    }
+  }
+
+  for (const declaration of sourceFile.getImportDeclarations()) {
+    let removedAny = false;
+    for (const named of declaration.getNamedImports()) {
+      const localName = named.getAliasNode()?.getText() ?? named.getName();
+      if (!removedNames.has(localName)) continue;
+      const used = referencesIn(sourceFile).some(
+        (id) => id.getText() === localName && !id.getFirstAncestorByKind(SyntaxKind.ImportDeclaration),
+      );
+      if (used) continue;
+      named.remove();
+      removedAny = true;
+    }
+    const emptied =
+      declaration.getNamedImports().length === 0 &&
+      !declaration.getDefaultImport() &&
+      !declaration.getNamespaceImport();
+    if (removedAny && emptied) declaration.remove();
+  }
 }
 
 /**
