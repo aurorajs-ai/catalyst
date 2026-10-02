@@ -75,7 +75,7 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 ## 11. Documentation (AC#1–AC#6)
 
 - [x] 11.1 Update `cliter/o-auth/CONTEXT.md` to the present state (grant types without PASSWORD, public/confidential applications, sign-in flow, hub session creation, loopback rule), `backend/README.md` (login walkthrough with sign-in + authorize + token), and the worked examples of `backend/.claude/skills/catalyst-handler-composer/SKILL.md` and `backend/.claude/skills/catalyst-project-structure/SKILL.md`; then invoke `catalyst-update-skill-registry`; verify no doc mentions `grant_type=password`, `POST /o-auth/session` or `oAuthCreateToken`
-- [ ] 11.2 (Optional) Add `@rule` JSDoc citations of the successor rules in the authorize matcher, the sign-in controller and `oAuthAuthenticateApplication` once `/business-rules:promote` assigns their ids
+- [x] 11.2 (Optional) Add `@rule` JSDoc citations of the successor rules in the authorize matcher, the sign-in controller and `oAuthAuthenticateApplication` once `/business-rules:promote` assigns their ids
 
 ## 12. Verification gates
 
@@ -88,4 +88,4 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 13. After archive
 
-- [ ] 13.1 After `/opsx:archive`, run `/business-rules:promote` to apply the derogations and scaffold the new rules declared in the proposal; the human fills the new rule bodies
+- [x] 13.1 After `/opsx:archive`, run `/business-rules:promote` to apply the derogations and scaffold the new rules declared in the proposal; the human fills the new rule bodies
