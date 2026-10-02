@@ -116,13 +116,15 @@ The persisted localStorage key SHALL be `CREDENTIALS_KEY`, matching the value cu
 
 ### Requirement: AuthenticationService is purely behavioral
 
-The `AuthenticationService` abstract class under `@aurora/modules/authentication/shared/` SHALL expose ONLY auth-related actions: `signIn`, `signOut`, `signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`, `stopImpersonation`. The class MUST NOT expose token state accessors (`accessToken`, `refreshToken`, `authenticated`, `getCredentials`) — those live in `TokenStore`. Concrete adapters (e.g. `AuthenticationAuroraAdapterService`) SHALL inject both `Apollo` and `TokenStore`, delegating every state mutation to `TokenStore.setCredentials` / `TokenStore.clear`.
+The `AuthenticationService` abstract class under `@aurora/modules/authentication/shared/` SHALL expose ONLY auth-related actions: `signIn`, `signOut`, `signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`, `stopImpersonation`. The class MUST NOT expose token state accessors (`accessToken`, `refreshToken`, `authenticated`, `getCredentials`) — those live in `TokenStore`. Concrete adapters (e.g. `AuthenticationAuroraAdapterService`) SHALL inject `TokenStore` and the transports they need (`HttpClient` for the REST sign-in, `Apollo` for impersonation), delegating every state mutation to `TokenStore.setCredentials` / `TokenStore.clear`.
+
+`signIn(credentials)` SHALL only establish the hub session: it posts the credentials to the sign-in endpoint (capability `frontend-local-provider-login`) and emits `true` on success. It MUST NOT write or clear tokens — tokens reach `TokenStore` only through the authorization code redemption at `/auth/callback`, the refresh grant and the impersonation flow.
 
 `signInUsingRefreshToken()` SHALL NOT be a member of this class. The refresh grant is owned exclusively by the session recovery coordinator, so that no caller can issue a grant outside the coordinator's single flight. A method left on this surface would be read as available by the next caller, and a second concurrent grant against a single-use refresh token ends the operator's session silently. Removing it is a compile-time break by design: TypeScript reports every caller.
 
 `signOut()` SHALL revoke the refresh token the session actually owns. Because an impersonation credential has no refresh token of its own, signing out while impersonating SHALL first unwind the credential stack and then run the single, normal sign-out path against the operator's restored credentials — so the operator's real refresh token is revoked server-side rather than silently left valid, and BOTH slots still end empty. When no stashed session remains there is nothing to revoke and the sign-out SHALL clear locally, as for any session without a refresh token.
 
-`check()` SHALL delegate every recovery decision to the session recovery coordinator and return an observable of `boolean`. It MUST NOT decide, or perform, a refresh, an unwind or a session clear on its own, and MUST NOT call the refresh grant directly. It reads the tokens from the injected `TokenStore` only to describe the situation it hands over. The observable behavior the coordinator SHALL produce on this path is unchanged from what this capability already requires: for a NON-impersonated session, a refresh when the access token is expired but a refresh token is present, and a cleared session when either token is absent; for an impersonated session — recognized through `TokenStore.isImpersonating()` — the missing refresh token MUST NOT be treated as the absence of a session, because the impersonation credential is access-token-only and non-renewable by design (BR-OAUTH-CREDENTIAL-002), so the session SHALL be reported as authenticated while that access token is unexpired and the credentials MUST NOT be cleared (clearing empties BOTH slots and would destroy the operator's stashed session, making the rollback impossible). When the impersonation access token IS expired, the coordinator SHALL unwind to the operator's stashed session and report it as authenticated, and SHALL clear only when there is no stashed session left to restore.
+`check()` SHALL delegate every recovery decision to the session recovery coordinator and return an observable of `boolean`. It MUST NOT decide, or perform, a refresh, an unwind or a session clear on its own, and MUST NOT call the refresh grant directly. It reads the tokens from the injected `TokenStore` only to describe the situation it hands over. The observable behavior the coordinator SHALL produce on this path is unchanged from what this capability already requires: for a NON-impersonated session, a refresh when the access token is expired but a refresh token is present, and a cleared session when either token is absent; for an impersonated session — recognized through `TokenStore.isImpersonating()` — the missing refresh token MUST NOT be treated as the absence of a session, because the impersonation credential is access-token-only and non-renewable by design (BR-OAUTH-CREDENTIAL-004), so the session SHALL be reported as authenticated while that access token is unexpired and the credentials MUST NOT be cleared (clearing empties BOTH slots and would destroy the operator's stashed session, making the rollback impossible). When the impersonation access token IS expired, the coordinator SHALL unwind to the operator's stashed session and report it as authenticated, and SHALL clear only when there is no stashed session left to restore.
 
 The guard path MUST NOT redirect. `check()` runs while a navigation is being resolved, so forcing a route would cancel the navigation the guard is about to allow; when the outcome is a terminal sign-out, `check()` SHALL report `false` and leave the redirect to the router.
 
@@ -163,8 +165,9 @@ Every unwind SHALL re-materialize the session-scoped state (the current account 
 
 #### Scenario: signIn delegates state writes to TokenStore
 
-- **WHEN** `authenticationService.signIn({ email, password })` succeeds and the OAuth mutation returns credentials
-- **THEN** the service calls `tokenStore.setCredentials(returnedCredentials)` exactly once
+- **WHEN** `authenticationService.signIn({ email, password })` succeeds
+- **THEN** exactly one request reaches the sign-in endpoint with cookies enabled
+- **AND** `tokenStore.setCredentials` and `tokenStore.clear` are NOT called
 - **AND** the service does NOT touch `localStorage` directly
 
 #### Scenario: signOut delegates state clearing to TokenStore
@@ -207,9 +210,7 @@ Every unwind SHALL re-materialize the session-scoped state (the current account 
 
 ### Requirement: apolloFactory injects TokenStore directly
 
-The Apollo factory at `@aurora/modules/graphql/apollo.factory.ts` SHALL inject `TokenStore` directly via `inject(TokenStore)` at factory-construction time. The `SetContextLink` callback SHALL read `tokenStore.accessToken()` to populate the `Authorization: Bearer ...` header. The factory MUST NOT inject `AuthenticationService`, MUST NOT use `Injector.get` for deferred lookups of auth services, and MUST NOT inject an `Injector` for the purpose of resolving auth state.
-
-The factory MAY continue to inject the pluggable `GRAPHQL_AUTH_HANDLER` token for the Basic credentials case (`oAuthCreateCredentials` login operation). When the handler returns a non-null Authorization header, that header wins over the TokenStore-derived Bearer header.
+The Apollo factory at `@aurora/modules/graphql/apollo.factory.ts` SHALL inject `TokenStore` directly via `inject(TokenStore)` at factory-construction time. The `SetContextLink` callback SHALL read `tokenStore.accessToken()` to populate the `Authorization: Bearer ...` header, which is the only `Authorization` value any GraphQL operation carries. The factory MUST NOT inject `AuthenticationService`, MUST NOT use `Injector.get` for deferred lookups of auth services, and MUST NOT inject an `Injector` for the purpose of resolving auth state. No pluggable per-operation authorization handler exists: no GraphQL operation authenticates a client.
 
 #### Scenario: Apollo factory constructs without circular dependency
 
@@ -225,9 +226,9 @@ The factory MAY continue to inject the pluggable `GRAPHQL_AUTH_HANDLER` token fo
 
 #### Scenario: Basic credentials handler wins over TokenStore
 
-- **WHEN** the operation is `oAuthCreateCredentials` and `GRAPHQL_AUTH_HANDLER.getAuthorizationHeader('oAuthCreateCredentials')` returns a non-null Basic header
-- **THEN** the request's `Authorization` header carries the Basic value
-- **AND** the TokenStore Bearer branch is NOT taken
+- **WHEN** any GraphQL operation is sent
+- **THEN** its `Authorization` header is either absent or `Bearer <token>`, never `Basic …`
+- **AND** the `@aurora/modules/graphql` barrel exports no `GRAPHQL_AUTH_HANDLER` token and no `GraphQLAuthHandler` type
 
 ### Requirement: Consumers split by concern — state vs. behavior
 
