@@ -112,8 +112,8 @@ export function nestCustomFieldWhere(
  * against the already-loaded option catalog in the active locale — and
  * NEVER through a server-side join to `option.search_text` (design.md D4):
  * the option catalog lives in the `tools` BC while the value lives in the
- * consumer BC, so a `value → option` join would be a cross-BC relation,
- * a cross-BC relation outside the two named exceptions of HR-BRIDGES-002
+ * consumer BC, so a `value → option` join would read another BC's data
+ * outside the two named exceptions of HR-BRIDGES-002
  * (the same reason `definitionId` is a soft reference, not a hard FK).
  */
 export type CustomFieldSearchColumn =
