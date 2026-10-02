@@ -6,7 +6,7 @@ import { OAuthApplication, OAuthCreateApplicationInput } from '@api/graphql.js';
 import { OAuthCreateApplicationService } from '@app/o-auth/application/application/create/o-auth-create-application.service.js';
 import { OAuthFindApplicationByIdService } from '@app/o-auth/application/application/find/o-auth-find-application-by-id.service.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
-import { assertConfidentialApplicationHasSecret } from '@app/o-auth/shared/index.js';
+import { assertConfidentialApplicationHasSecret } from '@app/o-auth/application/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
