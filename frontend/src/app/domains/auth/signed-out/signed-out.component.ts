@@ -1,6 +1,11 @@
 import { Component } from '@angular/core';
+import { startAuthorizationRequest } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
+import { AUTH_STRATEGY } from '../../../../environments/environment.type';
+
+const SIGN_IN_BUTTON_CLASS =
+  'bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center rounded-md px-4 py-2 text-sm font-medium';
 
 /**
  * Terminal "signed out" page shown after a sign-out in authorization-code mode.
@@ -15,8 +20,8 @@ import { environment } from 'environments/environment';
  * back to this URL, so the user lands here with both the local session and the hub
  * session fully terminated.
  *
- * The "Sign in again" link sends the user back to the hub launcher explicitly,
- * which is the only safe way to start a new authorize round-trip in this mode.
+ * "Sign in again" is an explicit user action that starts a fresh authorize round-trip: a new
+ * authorization request in the local strategy, the satellite BFF launcher otherwise.
  */
 @Component({
   selector: 'app-signed-out',
@@ -29,17 +34,36 @@ import { environment } from 'environments/environment';
         <p class="text-muted-foreground max-w-sm text-sm">
           {{ t('auth.signedOut.Message') }}
         </p>
-        <a
-          class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center rounded-md px-4 py-2 text-sm font-medium"
-          [href]="hubLoginUrl"
-        >
-          {{ t('auth.signedOut.SignInButton') }}
-        </a>
+        @if (usesAuthorizationRequest) {
+          <button
+            type="button"
+            [class]="signInButtonClass"
+            (click)="signIn()"
+          >
+            {{ t('auth.signedOut.SignInButton') }}
+          </button>
+        } @else {
+          <a
+            [class]="signInButtonClass"
+            [href]="hubLoginUrl"
+          >
+            {{ t('auth.signedOut.SignInButton') }}
+          </a>
+        }
       </div>
     </ng-container>
   `,
 })
 export default class SignedOutComponent {
-  /** Direct link to the hub launcher — triggers a fresh authorize round-trip. */
+  readonly signInButtonClass = SIGN_IN_BUTTON_CLASS;
+
+  /** The local strategy owns its authorize round-trip; the satellite BFF route is absent there. */
+  readonly usesAuthorizationRequest: boolean = environment.authStrategy === AUTH_STRATEGY.LOCAL;
+
+  /** Direct link to the satellite BFF launcher — triggers a fresh authorize round-trip. */
   readonly hubLoginUrl: string = `${environment.api.rest}/auth/login`;
+
+  signIn(): void {
+    void startAuthorizationRequest('');
+  }
 }

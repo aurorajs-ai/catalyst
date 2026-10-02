@@ -21,13 +21,17 @@ import {
   AUTHORIZATION_REQUEST_KEY,
   readPendingAuthorizationRequest,
 } from '../../shared/authorization-request';
+import { SessionRecoveryCoordinatorService } from '../../shared/session-recovery-coordinator.service';
 import { authenticationLocalGuard } from './authentication-local.guard';
 
 let assignedHref = '';
 
-function run(url: string, authenticated: boolean): Promise<unknown> {
+function run(url: string, authenticated: boolean, reloading = false): Promise<unknown> {
   TestBed.configureTestingModule({
-    providers: [{ provide: AuthenticationService, useValue: { check: () => of(authenticated) } }],
+    providers: [
+      { provide: AuthenticationService, useValue: { check: () => of(authenticated) } },
+      { provide: SessionRecoveryCoordinatorService, useValue: { isReloadingTab: () => reloading } },
+    ],
   });
   const result = TestBed.runInInjectionContext(() =>
     authenticationLocalGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
@@ -84,5 +88,15 @@ describe('authenticationLocalGuard', () => {
     await vi.waitFor(() => expect(assignedHref).not.toBe(''));
 
     expect(readPendingAuthorizationRequest()?.redirectURL).toBe('');
+  });
+
+  it('starts no authorization request while the coordinator is reloading the tab', async () => {
+    const result = await run('/iam/accounts', false, true);
+    // Give a wrongly started request time to reach the navigation before asserting its absence.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(result).toBe(false);
+    expect(readPendingAuthorizationRequest()).toBeNull();
+    expect(assignedHref).toBe('');
   });
 });
