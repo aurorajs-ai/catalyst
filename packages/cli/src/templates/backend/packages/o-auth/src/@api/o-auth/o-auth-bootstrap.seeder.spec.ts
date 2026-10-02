@@ -27,6 +27,7 @@ import {
   OAuthFindApplicationService,
 } from '@app/o-auth/application/index.js';
 import { OAuthCreateClientHandler } from '@app/o-auth/client/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import {
@@ -42,6 +43,8 @@ describe('OAuthBootstrapSeeder', () => {
   let createApp: { main: Mock };
   let createClient: { main: Mock };
   let createAppClient: { main: Mock };
+  let db: { transaction: Mock };
+  const tx = { marker: 'FAKE_TX_HANDLE' };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -53,10 +56,12 @@ describe('OAuthBootstrapSeeder', () => {
     createApp = { main: vi.fn().mockResolvedValue(undefined) };
     createClient = { main: vi.fn().mockResolvedValue(undefined) };
     createAppClient = { main: vi.fn().mockResolvedValue(undefined) };
+    db = { transaction: vi.fn(async (callback: (t: unknown) => Promise<void>) => callback(tx)) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthBootstrapSeeder,
+        { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: OAuthFindApplicationService, useValue: findApp },
         { provide: OAuthCreateApplicationHandler, useValue: createApp },
         { provide: OAuthCreateClientHandler, useValue: createClient },
@@ -134,6 +139,7 @@ describe('OAuthBootstrapSeeder', () => {
           grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
           isActive: true,
         }),
+        expect.anything(),
       );
     });
 
@@ -142,6 +148,7 @@ describe('OAuthBootstrapSeeder', () => {
 
       expect(createClient.main).toHaveBeenCalledWith(
         expect.objectContaining({ redirect: 'http://localhost:4200/auth/callback' }),
+        expect.anything(),
       );
     });
 
@@ -152,6 +159,7 @@ describe('OAuthBootstrapSeeder', () => {
 
       expect(createClient.main).toHaveBeenCalledWith(
         expect.objectContaining({ redirect: 'https://panel.example.com/auth/callback' }),
+        expect.anything(),
       );
     });
 
@@ -159,10 +167,13 @@ describe('OAuthBootstrapSeeder', () => {
       await seeder.onApplicationBootstrap();
 
       expect(createAppClient.main).toHaveBeenCalledTimes(1);
-      expect(createAppClient.main).toHaveBeenCalledWith({
-        applicationId: BOOTSTRAP_OAUTH_APP_ID,
-        clientId: BOOTSTRAP_OAUTH_CLIENT_ID,
-      });
+      expect(createAppClient.main).toHaveBeenCalledWith(
+        {
+          applicationId: BOOTSTRAP_OAUTH_APP_ID,
+          clientId: BOOTSTRAP_OAUTH_CLIENT_ID,
+        },
+        expect.anything(),
+      );
     });
 
     it('never calls bcrypt: there is no secret to hash or compare', async () => {
@@ -171,6 +182,44 @@ describe('OAuthBootstrapSeeder', () => {
       expect(bcrypt.compare).not.toHaveBeenCalled();
       expect(bcrypt.hash).not.toHaveBeenCalled();
       expect(bcrypt.hashSync).not.toHaveBeenCalled();
+    });
+
+    it('writes the application, the client and the pivot inside ONE transaction', async () => {
+      await seeder.onApplicationBootstrap();
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      const expectedMeta = expect.objectContaining({
+        repositoryOptions: { transaction: tx },
+      });
+      expect(createApp.main).toHaveBeenCalledWith(expect.anything(), expectedMeta);
+      expect(createClient.main).toHaveBeenCalledWith(expect.anything(), expectedMeta);
+      expect(createAppClient.main).toHaveBeenCalledWith(expect.anything(), expectedMeta);
+    });
+
+    it('opens no transaction when the table is not empty', async () => {
+      findApp.main.mockResolvedValue({ id: 'any-existing-application' });
+
+      await seeder.onApplicationBootstrap();
+
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('lets the transaction roll back when the client write fails: the failure propagates through it', async () => {
+      createClient.main.mockRejectedValue(new Error('client write failed'));
+      let transactionRejected = false;
+      db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<void>) => {
+        try {
+          await callback(tx);
+        } catch (err) {
+          transactionRejected = true;
+          throw err;
+        }
+      });
+
+      await seeder.onApplicationBootstrap();
+
+      expect(transactionRejected).toBe(true);
+      expect(createAppClient.main).not.toHaveBeenCalled();
     });
 
     it('swallows a seeding failure so the application still boots', async () => {

@@ -204,14 +204,14 @@ describe('OAuthSignInController', () => {
       vi.unstubAllEnvs();
     });
 
-    it('defaults to 10 requests per 60 seconds', async () => {
+    it('defaults to 5 requests per 60 seconds', async () => {
       delete process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT;
       delete process.env.THROTTLE_OAUTH_SIGN_IN_TTL_MS;
       vi.resetModules();
 
       const { OAuthSignInController: Fresh } = await import('./o-auth-sign-in.controller.js');
 
-      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', Fresh.prototype.main)).toBe(10);
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', Fresh.prototype.main)).toBe(5);
       expect(Reflect.getMetadata('THROTTLER:TTLdefault', Fresh.prototype.main)).toBe(60_000);
     });
   });

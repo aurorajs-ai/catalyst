@@ -87,7 +87,7 @@ To run this backend as the identity authority:
    # Rate limiting per IP (defaults shown)
    THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
-   THROTTLE_OAUTH_SIGN_IN_LIMIT=10     # POST /o-auth/sign-in
+   THROTTLE_OAUTH_SIGN_IN_LIMIT=5      # POST /o-auth/sign-in
    THROTTLE_OAUTH_SIGN_IN_TTL_MS=60000
 
    # Where /o-auth/authorize sends a user without a hub session (defaults shown)
