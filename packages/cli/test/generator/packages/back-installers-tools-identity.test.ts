@@ -31,6 +31,47 @@ const BRIDGES_MODULE = `import { Global, Module } from '@nestjs/common';
 export class BridgesModule {}
 `;
 
+/** `@Auth` as the application packager writes it: the disabled guards of the no-IAM scaffold. */
+const SCAFFOLD_AUTH_DECORATOR = `import { Permissions, AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard } from '@aurorajs.dev/core-back';
+import { applyDecorators, UseGuards } from '@nestjs/common';
+
+export function Auth(...permissions: string[]): MethodDecorator & ClassDecorator {
+  return applyDecorators(
+    Permissions(...permissions),
+    UseGuards(AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard),
+  );
+}
+`;
+
+/** `AuthenticationModule` as the application packager writes it: two local no-IAM bindings. */
+const SCAFFOLD_AUTHENTICATION_MODULE = `import { Module } from '@nestjs/common';
+import { PassportModule } from '@nestjs/passport';
+import { HUB_SESSION_MANAGER, JWT_SIGNER, ACCESS_TOKEN_STATE_READER, ACCOUNT_LOADER } from './domain/ports/index.js';
+import { AccessTokenLivenessService } from './infrastructure/strategies/access-token-liveness.service.js';
+import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter.js';
+import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
+import { NullAccessTokenStateReaderAdapter } from './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js';
+
+@Module({
+  imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
+  providers: [
+    AuthenticationCacheInvalidatorAdapter,
+    AccessTokenLivenessService,
+      AnonymousAccountLoaderAdapter,
+      { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
+      NullAccessTokenStateReaderAdapter,
+      { provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter }
+],
+  exports: [
+    JWT_SIGNER,
+    HUB_SESSION_MANAGER,
+    AuthenticationCacheInvalidatorAdapter,
+    AccessTokenLivenessService,
+  ],
+})
+export class AuthenticationModule {}
+`;
+
 describe('backend installers — tools and identity', () => {
   let root: string;
   let originalCwd: string;
@@ -111,6 +152,14 @@ describe('backend installers — tools and identity', () => {
       'drizzle',
       'aurora-field-schemas.ts',
     );
+    write(SCAFFOLD_AUTH_DECORATOR, '@aurora', 'decorators', 'auth.decorator.ts');
+    write(
+      SCAFFOLD_AUTHENTICATION_MODULE,
+      '@aurora',
+      'modules',
+      'authentication',
+      'authentication.module.ts',
+    );
     fs.writeFileSync(join(backendDir, 'tsconfig.json'), '{}', 'utf8');
     fs.writeFileSync(join(backendDir, '.env'), 'OAUTH_STRATEGY = none # options\n', 'utf8');
     process.chdir(root);
@@ -186,6 +235,124 @@ describe('backend installers — tools and identity', () => {
 
       expect(execCalls.at(-1)).to.equal('npx ts-node generate-typings');
       expect(execCalls[0]).to.match(/^npx prettier --write /);
+    });
+  });
+
+  describe('identity — authentication defaults', () => {
+    const AUTH_DECORATOR = ['@aurora', 'decorators', 'auth.decorator.ts'] as const;
+    const AUTH_MODULE = ['@aurora', 'modules', 'authentication', 'authentication.module.ts'] as const;
+
+    it('restores the JWT and permissions guards in @Auth and drops the disabled ones', async () => {
+      await installIdentity(buildContext());
+
+      const text = read(...AUTH_DECORATOR);
+      expect(text).to.include('UseGuards(AuthenticationJwtGuard, AuthorizationPermissionsGuard)');
+      expect(text).to.include("from '@aurora/modules/index.js'");
+      expect(text).to.not.match(/AuthenticationDisabledAdapterGuard|AuthorizationDisabledAdapterGuard/);
+      expect(text, 'Permissions stays imported from core-back').to.match(
+        /import \{ Permissions \} from '@aurorajs\.dev\/core-back'/,
+      );
+    });
+
+    it('leaves auth.decorator.ts byte-identical on a second run', async () => {
+      await installIdentity(buildContext());
+      const first = read(...AUTH_DECORATOR);
+
+      await installIdentity(buildContext());
+
+      expect(read(...AUTH_DECORATOR)).to.equal(first);
+    });
+
+    it('fails naming auth.decorator.ts when the decorator has no UseGuards call', async () => {
+      write("export function Auth() {\n  return () => {};\n}\n", ...AUTH_DECORATOR);
+
+      let error: Error | undefined;
+      try {
+        await installIdentity(buildContext());
+      } catch (error_) {
+        error = error_ as Error;
+      }
+
+      expect(error?.message).to.include('auth.decorator.ts');
+      expect(error?.message).to.include('UseGuards');
+    });
+
+    it('fails naming auth.decorator.ts when the guards are neither the disabled nor the JWT pair', async () => {
+      write(
+        SCAFFOLD_AUTH_DECORATOR.replace(
+          'UseGuards(AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard)',
+          'UseGuards(CustomGuard)',
+        ),
+        ...AUTH_DECORATOR,
+      );
+
+      let error: Error | undefined;
+      try {
+        await installIdentity(buildContext());
+      } catch (error_) {
+        error = error_ as Error;
+      }
+
+      expect(error?.message).to.include('auth.decorator.ts');
+      expect(error?.message).to.include('CustomGuard');
+      expect(read(...AUTH_DECORATOR), 'a failed install must not rewrite the file').to.include(
+        'UseGuards(CustomGuard)',
+      );
+    });
+
+    it('removes both local bindings, their adapter registrations and their imports from AuthenticationModule', async () => {
+      await installIdentity(buildContext());
+
+      const text = read(...AUTH_MODULE);
+      expect(text).to.not.match(
+        /AnonymousAccountLoaderAdapter|NullAccessTokenStateReaderAdapter|ACCOUNT_LOADER|ACCESS_TOKEN_STATE_READER/,
+      );
+      expect(text, 'the entries that are not local defaults stay').to.include(
+        'AuthenticationCacheInvalidatorAdapter,\n    AccessTokenLivenessService',
+      );
+      expect(text, 'the surviving token import stays').to.include(
+        "import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';",
+      );
+    });
+
+    it('adds no import to AuthenticationModule', async () => {
+      const importsOf = (text: string) => text.split('\n').filter((l) => l.startsWith('import'));
+      const before = importsOf(read(...AUTH_MODULE));
+
+      await installIdentity(buildContext());
+
+      const after = importsOf(read(...AUTH_MODULE));
+      const specifiers = (lines: string[]) => lines.map((l) => /from '([^']+)'/.exec(l)?.[1]);
+      expect(specifiers(after).filter((s) => !specifiers(before).includes(s))).to.deep.equal([]);
+    });
+
+    it('leaves AuthenticationModule byte-identical on a second run', async () => {
+      await installIdentity(buildContext());
+      const first = read(...AUTH_MODULE);
+
+      await installIdentity(buildContext());
+
+      expect(read(...AUTH_MODULE)).to.equal(first);
+    });
+
+    it('fails naming authentication.module.ts when only one half of a local binding is present', async () => {
+      write(
+        SCAFFOLD_AUTHENTICATION_MODULE.replace(
+          '      { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },\n',
+          '',
+        ),
+        ...AUTH_MODULE,
+      );
+
+      let error: Error | undefined;
+      try {
+        await installIdentity(buildContext());
+      } catch (error_) {
+        error = error_ as Error;
+      }
+
+      expect(error?.message).to.include('authentication.module.ts');
+      expect(error?.message).to.include('ACCOUNT_LOADER');
     });
   });
 

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { PackageInstallerContext } from './package-installer.js';
 
 import { ArrayDriver } from '../engine/code-writer/drivers/array.driver.js';
+import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
 import { DecoratorDriver } from '../engine/code-writer/drivers/decorator.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { getInitializer } from '../engine/code-writer/helpers.js';
@@ -248,6 +249,98 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'exports',
     'ACCOUNT_LOADER',
   );
+
+  sourceFile.saveSync();
+}
+
+const DISABLED_GUARDS = ['AuthenticationDisabledAdapterGuard', 'AuthorizationDisabledAdapterGuard'];
+const IAM_GUARDS = ['AuthenticationJwtGuard', 'AuthorizationPermissionsGuard'];
+
+/**
+ * Restore the golden-reference guards in `@aurora/decorators/auth.decorator.ts`: the application
+ * packager writes the disabled guards there, so without this every `@Auth` endpoint stays open.
+ *
+ * Two states are recognised: the scaffold's disabled pair (rewritten) and the JWT/permissions pair
+ * (no-op, so a second run changes nothing). Any other state throws naming the file: a silent skip
+ * would ship open endpoints.
+ */
+export function restoreAuthGuards(sourceFile: SourceFile): void {
+  const file = sourceFile.getBaseName();
+  const call = CallExpressionDriver.findCallExpression(sourceFile, 'UseGuards');
+  if (!call) {
+    throw new Error(`${file}: no UseGuards(...) call found; cannot restore the authentication guards.`);
+  }
+
+  const guards = call.getArguments().map((argument) => argument.getText());
+  const is = (expected: string[]) => guards.length === expected.length && expected.every((g, i) => g === guards[i]);
+  if (is(IAM_GUARDS)) return;
+  if (!is(DISABLED_GUARDS)) {
+    throw new Error(
+      `${file}: UseGuards(${guards.join(', ')}) is neither the disabled guards of the scaffold nor ${IAM_GUARDS.join(' + ')}; refusing to rewrite it.`,
+    );
+  }
+
+  CallExpressionDriver.removeAllArguments(call);
+  for (const guard of IAM_GUARDS) CallExpressionDriver.addArgument(call, guard);
+  ImportDriver.createImportItems(sourceFile, '@aurora/modules/index.js', IAM_GUARDS);
+  for (const guard of DISABLED_GUARDS) {
+    ImportDriver.removeUnusedNamedImport(sourceFile, '@aurorajs.dev/core-back', guard);
+  }
+
+  sourceFile.saveSync();
+}
+
+/** The two local no-IAM bindings of `AuthenticationModule`: adapter class, its source and the token it binds. */
+const LOCAL_AUTHENTICATION_DEFAULTS = [
+  {
+    adapter: 'AnonymousAccountLoaderAdapter',
+    adapterImport: './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js',
+    token: 'ACCOUNT_LOADER',
+  },
+  {
+    adapter: 'NullAccessTokenStateReaderAdapter',
+    adapterImport: './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js',
+    token: 'ACCESS_TOKEN_STATE_READER',
+  },
+] as const;
+
+/**
+ * Remove the scaffold's local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults from
+ * `AuthenticationModule`: a provider bound inside the module beats the one the global
+ * `BridgesModule` exports, so the real iam / o-auth adapters would never be resolved.
+ *
+ * Per default, both halves present (class entry + `{ provide, useExisting }`) are removed with
+ * their imports, both absent is a no-op (second run). One half only throws naming the file.
+ */
+export function removeLocalAuthenticationDefaults(sourceFile: SourceFile): void {
+  const file = sourceFile.getBaseName();
+  const args = DecoratorDriver.getClassDecoratorArguments(sourceFile, 'AuthenticationModule', 'Module');
+  const providers = getInitializer(args.getProperty('providers') as import('ts-morph').PropertyAssignment);
+  if (!providers) throw new Error(`${file}: AuthenticationModule has no @Module providers array.`);
+
+  const isBinding = (element: import('ts-morph').Node, token: string) =>
+    element.getKindName() === 'ObjectLiteralExpression' &&
+    (element as import('ts-morph').ObjectLiteralExpression)
+      .getProperty('provide')
+      ?.getText()
+      .replaceAll(/\s/g, '') === `provide:${token}`;
+
+  for (const { adapter, adapterImport, token } of LOCAL_AUTHENTICATION_DEFAULTS) {
+    const elements = providers.getElements();
+    const hasClass = elements.some((el) => el.getText() === adapter);
+    const hasBinding = elements.some((el) => isBinding(el, token));
+    if (hasClass !== hasBinding) {
+      throw new Error(
+        `${file}: AuthenticationModule registers ${hasClass ? adapter : `the ${token} binding`} but not ${hasClass ? `the ${token} binding` : adapter}; expected both or neither.`,
+      );
+    }
+
+    if (!hasClass) continue;
+    DecoratorDriver.removeDecoratorAdapter(sourceFile, 'AuthenticationModule', 'Module', 'providers', token);
+    ArrayDriver.removeItem(providers, adapter);
+    ImportDriver.removeUnusedNamedImport(sourceFile, adapterImport, adapter);
+    ImportDriver.removeUnusedNamedImport(sourceFile, './domain/ports/index.js', token);
+  }
 
   sourceFile.saveSync();
 }
