@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-02 12:03'
+updated_date: '2026-10-02 12:06'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,12 +41,13 @@ LISTAS — sin dependencias abiertas
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
-  T-225 [To Do] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
+  T-225 [In Progress] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-229 [To Do] - Pantalla de perfil del usuario: datos personales y cambio de contraseña
   T-230 [To Do] - Recordar contraseña: enlace por email y nueva contraseña
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
+  T-236 [In Progress] - El e2e de la máquina de estados de facturas de compra obtiene su token con el fixture compartido
 EN ESPERA
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150

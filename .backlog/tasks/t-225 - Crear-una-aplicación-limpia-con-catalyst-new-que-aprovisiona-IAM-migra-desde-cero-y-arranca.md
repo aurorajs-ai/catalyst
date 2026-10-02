@@ -3,10 +3,10 @@ id: T-225
 title: >-
   Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde
   cero y arranca
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-02 08:37'
+updated_date: '2026-10-02 12:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
