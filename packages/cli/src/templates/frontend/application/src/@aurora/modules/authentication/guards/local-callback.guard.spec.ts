@@ -100,7 +100,8 @@ describe('localCallbackGuard', () => {
 
     expect(setCredentials).toHaveBeenCalledWith({ accessToken: 'a', refreshToken: 'r' });
     expect(sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY)).toBeNull();
-    expect(apply).toHaveBeenCalledWith('/iam/accounts');
+    // The landing navigation replaces /auth/callback so Back never re-runs this guard.
+    expect(apply).toHaveBeenCalledWith('/iam/accounts', { replaceUrl: true });
     http.verify();
   });
 
