@@ -366,6 +366,17 @@ const LOCAL_AUTHENTICATION_DEFAULTS = [
   },
 ] as const;
 
+/** True when `element` is a `{ provide: <token>, ... }` provider object. */
+function isProviderBinding(element: import('ts-morph').Node, token: string): boolean {
+  return (
+    element.getKindName() === 'ObjectLiteralExpression' &&
+    (element as import('ts-morph').ObjectLiteralExpression)
+      .getProperty('provide')
+      ?.getText()
+      .replaceAll(/\s/g, '') === `provide:${token}`
+  );
+}
+
 /**
  * Remove the scaffold's local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults from
  * `AuthenticationModule`: a provider bound inside the module beats the one the global
@@ -380,17 +391,10 @@ export function removeLocalAuthenticationDefaults(sourceFile: SourceFile): void 
   const providers = getInitializer(args.getProperty('providers') as import('ts-morph').PropertyAssignment);
   if (!providers) throw new Error(`${file}: AuthenticationModule has no @Module providers array.`);
 
-  const isBinding = (element: import('ts-morph').Node, token: string) =>
-    element.getKindName() === 'ObjectLiteralExpression' &&
-    (element as import('ts-morph').ObjectLiteralExpression)
-      .getProperty('provide')
-      ?.getText()
-      .replaceAll(/\s/g, '') === `provide:${token}`;
-
   for (const { adapter, adapterImport, token } of LOCAL_AUTHENTICATION_DEFAULTS) {
     const elements = providers.getElements();
     const hasClass = elements.some((el) => el.getText() === adapter);
-    const hasBinding = elements.some((el) => isBinding(el, token));
+    const hasBinding = elements.some((el) => isProviderBinding(el, token));
     if (hasClass !== hasBinding) {
       throw new Error(
         `${file}: AuthenticationModule registers ${hasClass ? adapter : `the ${token} binding`} but not ${hasClass ? `the ${token} binding` : adapter}; expected both or neither.`,

@@ -31,6 +31,9 @@ const BRIDGES_MODULE = `import { Global, Module } from '@nestjs/common';
 export class BridgesModule {}
 `;
 
+const importsOf = (text: string) => text.split('\n').filter((l) => l.startsWith('import'));
+const specifiers = (lines: string[]) => lines.map((l) => /from '([^']+)'/.exec(l)?.[1]);
+
 /** `@Auth` as the application packager writes it: the disabled guards of the no-IAM scaffold. */
 const SCAFFOLD_AUTH_DECORATOR = `import { Permissions, AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard } from '@aurorajs.dev/core-back';
 import { applyDecorators, UseGuards } from '@nestjs/common';
@@ -322,13 +325,11 @@ describe('backend installers — tools and identity', () => {
     });
 
     it('adds no import to AuthenticationModule', async () => {
-      const importsOf = (text: string) => text.split('\n').filter((l) => l.startsWith('import'));
       const before = importsOf(read(...AUTH_MODULE));
 
       await installIdentity(buildContext());
 
       const after = importsOf(read(...AUTH_MODULE));
-      const specifiers = (lines: string[]) => lines.map((l) => /from '([^']+)'/.exec(l)?.[1]);
       expect(specifiers(after).filter((s) => !specifiers(before).includes(s))).to.deep.equal([]);
     });
 
