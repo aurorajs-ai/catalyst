@@ -1,9 +1,8 @@
-import {
-  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION,
-  StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature/index.js';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
 
 import { StorageAccountAzureSharedAccessSignatureService } from './storage-account-azure-shared-access-signature.service.js';
+
+const TEN_MINUTES_MS = 10 * 60 * 1000;
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const LEGACY_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_NAME';
@@ -51,10 +50,7 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
   it('generates a real Blob SAS read URL offline (from the connection string alone)', () => {
     const service = new StorageAccountAzureSharedAccessSignatureService();
 
-    const signedUrl = service.generateReadSharedAccessSignature(
-      BLOB_URL,
-      STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
-    );
+    const signedUrl = service.generateReadSharedAccessSignature(BLOB_URL, TEN_MINUTES_MS);
 
     const [baseUrl, query] = signedUrl.split('?');
     expect(baseUrl).toBe(BLOB_URL);
@@ -70,19 +66,12 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
     const service = new StorageAccountAzureSharedAccessSignatureService();
     const before = Date.now();
 
-    const signedUrl = service.generateReadSharedAccessSignature(
-      BLOB_URL,
-      STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
-    );
+    const signedUrl = service.generateReadSharedAccessSignature(BLOB_URL, TEN_MINUTES_MS);
 
     const expiresOn = new Date(new URLSearchParams(signedUrl.split('?')[1]).get('se')!).getTime();
     // Expiry is roughly now + 10 minutes (allow generous slack for clock/rounding).
-    expect(expiresOn).toBeGreaterThan(
-      before + STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES - 60_000,
-    );
-    expect(expiresOn).toBeLessThan(
-      before + STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES + 60_000,
-    );
+    expect(expiresOn).toBeGreaterThan(before + TEN_MINUTES_MS - 60_000);
+    expect(expiresOn).toBeLessThan(before + TEN_MINUTES_MS + 60_000);
   });
 
   it('back-dates the start time (`st`) by five minutes so a signing clock running ahead of the storage service does not yield a 403', () => {
@@ -91,10 +80,7 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
 
     try {
       const service = new StorageAccountAzureSharedAccessSignatureService();
-      const signedUrl = service.generateReadSharedAccessSignature(
-        BLOB_URL,
-        STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
-      );
+      const signedUrl = service.generateReadSharedAccessSignature(BLOB_URL, TEN_MINUTES_MS);
 
       const params = new URLSearchParams(signedUrl.split('?')[1]);
       expect(params.get('st')).toBe('2026-10-02T11:55:00Z');
