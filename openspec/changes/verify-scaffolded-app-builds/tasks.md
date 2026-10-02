@@ -89,23 +89,23 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 - [ ] 7.1 Antes de cada push que toque `scripts/packager/`, `backend/` o `frontend/`: `node scripts/packager/publish.mjs`,
       revisar `git status packages/cli/src/templates` y commitear el espejo con el cambio que lo provoca
-- [ ] 7.2 `pnpm test:packager` y `pnpm cli:test` en verde; prettier y `pnpm hr:lint-barrels` sobre el diff
+- [x] 7.2 `pnpm test:packager` y `pnpm cli:test` en verde; prettier y `pnpm hr:lint-barrels` sobre el diff
 
 ## 8. Verificación por criterio de aceptación (con evidencia en la tarea)
 
-- [ ] 8.1 Criterio 1: desde un directorio temporal, `node <worktree>/packages/cli/bin/run.js new app`,
+- [x] 8.1 Criterio 1: desde un directorio temporal, `node <worktree>/packages/cli/bin/run.js new app`,
       `pnpm --dir app/backend build` sale 0 y, desde `app/backend`,
       `node -e "await import('./dist/src/app.module.js')"` sale 0
-- [ ] 8.2 Criterio 2: en ese mismo `app`, `node <worktree>/packages/cli/bin/run.js add identity < /dev/null`;
+- [x] 8.2 Criterio 2: en ese mismo `app`, `node <worktree>/packages/cli/bin/run.js add identity < /dev/null`;
       `pnpm --dir app/backend build` y `pnpm --dir app/frontend build` salen 0
 - [ ] 8.3 Criterio 3: enlace a la ejecución en rojo de 1.4 y a la ejecución en verde del mismo workflow
       sobre el último commit del PR
-- [ ] 8.4 Criterio 4: `grep -nE "'@(api|app|bridges)/[a-z-]+/" scripts/packager/backend/application.mjs`
+- [x] 8.4 Criterio 4: `grep -nE "'@(api|app|bridges)/[a-z-]+/" scripts/packager/backend/application.mjs`
       no devuelve ningún especificador de BC, y el test de 3.4 (BC nuevo sin editar el empaquetador)
       está en verde
-- [ ] 8.5 Criterio 5: `node --test scripts/packager/lib/code-writer.test.mjs` en verde con los tests de
+- [x] 8.5 Criterio 5: `node --test scripts/packager/lib/code-writer.test.mjs` en verde con los tests de
       2.1 y 2.2, y `node scripts/packager/publish.mjs` termina sin error
-- [ ] 8.6 Criterio 6: `grep -n "NO PUBLICAR" scripts/release-cli.ts` no devuelve nada
+- [x] 8.6 Criterio 6: `grep -n "NO PUBLICAR" scripts/release-cli.ts` no devuelve nada
 
 ## 9. Puertas de calidad (contexto FRESCO, no el implementador)
 
