@@ -110,19 +110,42 @@ describe('LandingResolverService — apply() owns the re-arm', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/production');
   });
 
-  it('replaces the current history entry when apply() asks for replaceUrl', () => {
-    const { loadedSig, navigateByUrl } = configureTestBed({
+  it('resolve() yields the landing route once loaded() settles, without navigating', async () => {
+    const { loadedSig, navigateByUrl, load } = configureTestBed({
       loaded: false,
       defaultRedirection: '/production',
-      hasHiddenVerticalNavigation: false,
+      hasHiddenVerticalNavigation: true,
     });
     const service = TestBed.inject(LandingResolverService);
 
-    service.apply(null, { replaceUrl: true });
+    const route = service.resolve(null);
+    expect(load).toHaveBeenCalledOnce();
     loadedSig.set(true);
     flush();
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/production', { replaceUrl: true });
+    expect(await route).toBe('/production');
+    expect(service.sidebarIntent()).toEqual({ kind: 'collapse' });
+    expect(navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('resolve() falls back to the explicit redirect when the load never settles', async () => {
+    vi.useFakeTimers();
+    try {
+      const { navigateByUrl } = configureTestBed({
+        loaded: false,
+        defaultRedirection: '/production',
+        hasHiddenVerticalNavigation: false,
+      });
+      const service = TestBed.inject(LandingResolverService);
+
+      const route = service.resolve('/iam/accounts');
+      vi.advanceTimersByTime(LANDING_WAIT_TIMEOUT_MS);
+
+      expect(await route).toBe('/iam/accounts');
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a stale TRUE readiness buffered from a PREVIOUS session cannot short-circuit the wait — apply() re-arms it itself via load()', () => {
