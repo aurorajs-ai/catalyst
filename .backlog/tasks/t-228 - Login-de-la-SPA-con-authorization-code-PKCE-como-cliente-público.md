@@ -4,7 +4,7 @@ title: Login de la SPA con authorization code + PKCE como cliente público
 status: Done
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-02 08:57'
+updated_date: '2026-10-02 11:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,12 +56,12 @@ Test command: pnpm --filter aurora-back test src/@app/o-auth/
 <!-- SECTION:NOTES:BEGIN -->
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
-- **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Modo:** supervisada — tier:complex con path:sdd y mode:supervised; diseño decidido con el humano en /opsx:explore
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 6 — revisor: judgment-day, code-review, humano (conformidad de specs, /security-review, judgment-day, /code-review high, sugerencia de ubicación, página en blanco tras logout)
+- **Arreglos posteriores al merge:** PR #389 (archivo OpenSpec, specs sincronizadas y promoción de reglas de negocio)
+- **Intervenciones humanas:** 2 — tipo: otra (preparación de datos del satélite de desarrollo en la BD compartida; detección manual de la página en blanco tras logout)
+- **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #388
 <!-- SECTION:NOTES:END -->
