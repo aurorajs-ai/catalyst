@@ -13,8 +13,10 @@
 # No database, no secret: `nest build` is `tsc`, and the frontend codegen reads the backend's
 # `.graphql` files from disk. Booting the application is out of scope.
 #
-# `paths:` lists what `catalyst new` and `catalyst add` read. `templates/{codegen,ai,pipeline}` are
-# left out on purpose: neither command reads them.
+# `paths:` lists what `catalyst new` and `catalyst add` run or read: the commands, the whole
+# generator (handlers pull in `generator/engine` and `generator/utils`) and the CLI dependencies
+# (a ts-morph bump changes what they emit). `templates/{codegen,ai,pipeline}` are left out on
+# purpose: neither command reads them.
 name: Scaffold build check
 
 on:
@@ -26,9 +28,9 @@ on:
       - 'packages/cli/src/templates/monorepo/**'
       - 'packages/cli/src/commands/new/**'
       - 'packages/cli/src/commands/add/**'
-      - 'packages/cli/src/generator/handlers/**'
-      - 'packages/cli/src/generator/packages/**'
-      - 'packages/cli/src/generator/domain/config.ts'
+      - 'packages/cli/src/generator/**'
+      - 'packages/cli/package.json'
+      - 'packages/cli/pnpm-lock.yaml'
       - '.github/workflows/scaffold-build-check.yml'
 
 env:
