@@ -9,6 +9,7 @@
 import { OAuthHubSessionService, OAuthSignInHandler } from '@app/o-auth/flows/index.js';
 import { ForbiddenException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { Mock, Mocked } from 'vitest';
 import { OAuthSignInController } from './o-auth-sign-in.controller.js';
@@ -183,6 +184,13 @@ describe('OAuthSignInController', () => {
   });
 
   describe('throttling', () => {
+    it('attaches ThrottlerGuard to the handler', () => {
+      const guards: unknown[] =
+        Reflect.getMetadata('__guards__', OAuthSignInController.prototype.main) ?? [];
+
+      expect(guards).toContain(ThrottlerGuard);
+    });
+
     it('reads its budget from THROTTLE_OAUTH_SIGN_IN_LIMIT and THROTTLE_OAUTH_SIGN_IN_TTL_MS', async () => {
       vi.stubEnv('THROTTLE_OAUTH_SIGN_IN_LIMIT', '3');
       vi.stubEnv('THROTTLE_OAUTH_SIGN_IN_TTL_MS', '1234');
