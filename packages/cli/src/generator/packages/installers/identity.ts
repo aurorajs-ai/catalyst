@@ -3,6 +3,8 @@ import type { PackageInstallerContext } from '../package-installer.js';
 import {
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
+  removeLocalAuthenticationDefaults,
+  restoreAuthGuards,
   runGraphqlTypes,
   setEnvValue,
   wireBridgesModule,
@@ -60,6 +62,13 @@ export default async function install(
     'credential-verifier.bridge',
     'iam-client-reader.bridge',
   ]);
+
+  // 3b. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`
+  //     and the local ACCOUNT_LOADER / ACCESS_TOKEN_STATE_READER bindings of AuthenticationModule.
+  restoreAuthGuards(ctx.sourceFile('@aurora', 'decorators', 'auth.decorator.ts'));
+  removeLocalAuthenticationDefaults(
+    ctx.sourceFile('@aurora', 'modules', 'authentication', 'authentication.module.ts'),
+  );
 
   // 4. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
   await wireToolsBackend(ctx);
