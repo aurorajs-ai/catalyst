@@ -1,1 +1,0 @@
-DROP TABLE "iam_tag_custom_field_value";

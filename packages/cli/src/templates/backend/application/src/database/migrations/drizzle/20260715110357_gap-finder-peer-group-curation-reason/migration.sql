@@ -1,1 +1,0 @@
-ALTER TABLE "gap_finder_peer_group" ADD COLUMN "curation_reason" varchar(500);

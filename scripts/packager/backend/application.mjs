@@ -52,6 +52,11 @@ async function copyApplication() {
       // framework-internal regression guard for NestJS DI precedence — not consumer-facing
       '!src/@aurora/modules/authentication/nestjs-provider-precedence.spec.ts',
       '!src/assets/**',
+      // The CLI distributes schema definitions, never migrations: a project's history starts with
+      // its own first `pnpm db:generate`. Shipping the reference-app migrations and procedures made
+      // `db:migrate` fail on an empty database (the flat `000N_*.sql` and the 81 drizzle folders).
+      '!src/database/migrations/**',
+      '!src/database/procedures/**',
       '!src/i18n/**',
       '!.sops.yaml',
       '!test/acceptance/**',
@@ -78,6 +83,16 @@ function createDirectories() {
   fs.mkdirSync(`${PUBLISH}/src/@app`, { recursive: true });
   fs.openSync(`${PUBLISH}/src/@app/.gitkeep`, 'w');
   console.log('✓ Created @api and @app placeholder directories');
+}
+
+function createMigrationsPlaceholder() {
+  // `DrizzleMigrationsRunner` runs drizzle-orm `migrate()` at every boot, and `migrate()` calls
+  // `readdirSync(migrationsFolder)`: an absent folder throws ENOENT. `drizzle-kit generate` only
+  // creates it once there is a schema to diff, so the template ships it empty. The two flat
+  // loaders (`src/database/{migrations,procedures}/`) return no rows when their folder is absent.
+  fs.mkdirSync(`${PUBLISH}/src/database/migrations/drizzle`, { recursive: true });
+  fs.closeSync(fs.openSync(`${PUBLISH}/src/database/migrations/drizzle/.gitkeep`, 'w'));
+  console.log('✓ Created the empty drizzle migrations placeholder');
 }
 
 function stubBullmqConfig() {
@@ -352,6 +367,7 @@ function cleanAuthGuard() {
 cleanSourceDirectory();
 await copyApplication();
 createDirectories();
+createMigrationsPlaceholder();
 stubBullmqConfig();
 await editPackageJson();
 await editNestCli();
