@@ -1,10 +1,10 @@
 ---
 id: T-137
 title: Añadir la acción de retención temporal con liberación automática y manual
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-02 10:52'
+updated_date: '2026-10-02 11:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ dependencies:
   - T-134
   - T-141
   - T-132
+  - T-135
 documentation:
   - PRD del portal
 priority: medium
@@ -45,6 +46,7 @@ Files to touch:
 - [ ] #2 El job diferido usa el Queue Manager y sobrevive a un reinicio del backend
 - [ ] #3 La liberación manual es una additionalApi declarada en el YAML, con permiso propio
 - [ ] #4 Una factura ya liberada a mano no se libera dos veces cuando vence el job, con test
+- [ ] #5 La acción está inscrita en la declaración de entidad de la factura que crea T-135
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +56,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 11:33
+---
+Vuelve a To Do sin trabajo hecho. Depende ahora de T-135: la acción se declara dentro de registerEntity de la factura, que crea T-135, y el motor no admite registrar la misma entidad dos veces en un proceso.
+---
+<!-- COMMENTS:END -->

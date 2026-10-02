@@ -4,7 +4,7 @@ title: Inscribir en el motor de reglas los campos y acciones de la factura
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 21:55'
+updated_date: '2026-10-02 11:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ dependencies:
   - T-134
   - T-141
   - T-142
+  - T-136
 documentation:
   - PRD del portal
 priority: high
@@ -45,6 +46,7 @@ Files to touch:
 - [ ] #3 Asociar a proveedor se ejecuta antes que las reglas que dependen del proveedor, con test de orden
 - [ ] #4 Guardar una corrección manual re-evalúa la factura y re-ejecuta las acciones
 - [ ] #5 La acción asociar a proveedor repite la copia de los datos fiscales del proveedor en la cabecera
+- [ ] #6 La condición SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY de T-136 está en la declaración de entidad de la factura
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +56,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 11:33
+---
+T-136 dejó la condición declarada sin inscribir, con un comentario que asigna su inscripción a esta tarea. T-137 y T-138 añaden después sus acciones a esta misma declaración.
+---
+<!-- COMMENTS:END -->
