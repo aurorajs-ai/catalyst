@@ -3,10 +3,10 @@ id: T-236
 title: >-
   El e2e de la máquina de estados de facturas de compra obtiene su token con el
   fixture compartido
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 12:01'
-updated_date: '2026-10-02 12:04'
+updated_date: '2026-10-02 12:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -72,5 +72,10 @@ Evidencia: #1 el spec importa createAccessTokenFixture / deleteAccessTokenFixtur
 created: 2026-10-02 12:04
 ---
 PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/391
+---
+
+created: 2026-10-02 12:10
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
