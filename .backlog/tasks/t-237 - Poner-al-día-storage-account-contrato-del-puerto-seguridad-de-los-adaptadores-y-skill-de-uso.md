@@ -3,10 +3,10 @@ id: T-237
 title: >-
   Poner al día storage-account: contrato del puerto, seguridad de los
   adaptadores y skill de uso
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 14:51'
-updated_date: '2026-10-02 19:28'
+updated_date: '2026-10-02 23:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -104,3 +104,12 @@ Verificación: 39 ficheros / 244 tests en verde con el Test command (+ server-st
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #392
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 23:06
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
