@@ -1,0 +1,41 @@
+/**
+ * Publish backend tools package to packages/cli.
+ *
+ * Standalone ESM script — run with: node scripts/packager/backend/tools.mjs
+ *
+ * Straight copy (no neutralization): `tools` imports neither `iam` nor `o-auth`, so the package
+ * installs on an application without identity. The four `tools-*.bridge.ts` files are the
+ * composition-root bindings its installer wires into `bridges.module.ts`.
+ */
+import fse from 'fs-extra';
+import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
+
+const PUBLISH = 'publish';
+const CLI_DEST = 'packages/cli/src/templates/backend/packages/tools';
+
+// ── Reusable functions ──────────────────────────────────────
+
+async function copyTools() {
+  await Promise.all([
+    fse.copy('backend/src/@api/tools', `${PUBLISH}/src/@api/tools`),
+    fse.copy('backend/src/@app/tools', `${PUBLISH}/src/@app/tools`),
+    fse.copy('backend/src/@bridges/tools', `${PUBLISH}/src/@bridges/tools`),
+    fse.copy('backend/src/@bridges/providers/tools-key-value-config.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-config.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/tools-key-value-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-seeder.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts`),
+    // Optional artifacts — not every BC ships acceptance tests / postman collections.
+    copyIfExists('backend/test/acceptance/tools', `${PUBLISH}/test/acceptance/tools`),
+    copyIfExists('backend/postman/tools', `${PUBLISH}/postman/tools`),
+  ]);
+  console.log('✓ Copied tools files');
+}
+
+// ── Execute pipeline ────────────────────────────────────────
+
+cleanSourceDirectory();
+await copyTools();
+await copyToCLI(PUBLISH, CLI_DEST);
+cleanPublish(PUBLISH);
+
+console.log('\n🏁 Backend tools package published successfully');

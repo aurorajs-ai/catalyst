@@ -54,11 +54,15 @@ El frontend SHALL proporcionar las vistas list y detail generadas para los aggre
 - **THEN** todos los literales visibles resuelven traducción (ninguna clave cruda `productionPlanning.*` en pantalla)
 
 ### Requirement: Seed del bounded context, procesos, permisos y key-value
-El seeder del BC SHALL crear el bounded context `ProductionPlanning` (UUID fijo), los 11 `process` con IDs fijos consumidos por las constantes de `shared/process.ts`, los permisos por módulo/operación (incluidos los accesos especiales `operatorAccounts.get`, `accountProductionOrderPosition.{create,delete}`, `planner.{access,get}`, `productionDashboard.{access,get}`) y el key-value `productionPlanning.operatorAccount.roleId` con `value: null`. La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
+El módulo del BC SHALL declarar el bounded context `ProductionPlanning` (UUID fijo) y los permisos por módulo/operación (incluidos los accesos especiales `operatorAccounts.get`, `accountProductionOrderPosition.{create,delete}`, `planner.{access,get}`, `productionDashboard.{access,get}`) mediante un `BoundedContextDeclaration` construido desde `@app/production-planning/production-planning.seed.ts`; con IAM instalado, el colector de IAM los registra al arrancar. El seeder del BC SHALL crear los 11 `process` con IDs fijos consumidos por las constantes de `shared/process.ts` y el key-value `productionPlanning.operatorAccount.roleId` con `value: null`, sin inyectar ningún port de `@bridges/iam`. La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
 
 #### Scenario: Seed idempotente del BC
-- **WHEN** se ejecuta el seed del BC dos veces
-- **THEN** existen el bounded context, los 11 procesos con sus IDs fijos, los permisos y el key-value con valor nulo, y la segunda ejecución no duplica registros
+- **WHEN** la aplicación arranca dos veces con IAM instalado
+- **THEN** existen el bounded context, los 11 procesos con sus IDs fijos, los permisos y el key-value con valor nulo, y el segundo arranque no duplica registros
+
+#### Scenario: El seeder no depende de IAM
+- **WHEN** se inspecciona `backend/src/@api/production-planning/production-planning.seeder.ts`
+- **THEN** inyecta `TOOLS_KEY_VALUE_SEEDER` y el handler de procesos, y no importa nada de `@bridges/iam`
 
 ### Requirement: Catálogo de reglas de negocio y CONTEXT importados
 El catálogo de catalyst SHALL contener los 3 ficheros `cliter/production-planning/business-rules/{production-order-header,production-order-position,production-order-position-event}.md` con las 15 reglas `BR-PROD-*` importadas verbatim del legacy (identificadores preservados, `paths:` adaptados a catalyst), un `cliter/production-planning/CONTEXT.md` autorado (sintetizado de dominio + reglas, patrón BPP), y el índice `cliter/business-rules-index.json` regenerado.

@@ -2,12 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/fixture
  */
+import { boundedContexts, permissions } from '@app/fixture/fixture.seed.js';
 import { FixtureHandlers, FixtureRepositories, FixtureServices } from '@app/fixture/index.js';
 import {
   FixtureRulesEngineRegistration,
   FixtureStateMachineRegistration,
 } from '@app/fixture/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
 import {
   FixtureCustomFieldChildApiControllers,
@@ -17,7 +19,6 @@ import {
   FixtureCustomFieldParentApiControllers,
   FixtureCustomFieldParentApiResolvers,
 } from './custom-field-parent/index.js';
-import { FixtureSeeder } from './fixture.seeder.js';
 import {
   FixtureStatefulItemApiControllers,
   FixtureStatefulItemApiResolvers,
@@ -31,7 +32,10 @@ import {
     ...FixtureStatefulItemApiControllers,
   ],
   providers: [
-    FixtureSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     FixtureStateMachineRegistration,
     FixtureRulesEngineRegistration,
     ...FixtureHandlers,

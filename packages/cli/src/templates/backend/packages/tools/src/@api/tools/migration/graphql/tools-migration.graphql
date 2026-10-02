@@ -1,0 +1,122 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/migration.aurora.yaml
+
+type ToolsMigration {
+  """
+  Unique identifier for the migration record. UUID v4 format, generated automatically on creation. Primary key for the migrations table.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier for ordering and quick lookups. Unique across all migrations. Used for sorting migrations chronologically by creation order.
+  """
+  rowId: GraphQLInt!
+  """
+  Human-readable name of the migration. Typically follows a convention like "create_users_table" or "add_email_to_customers". Maximum 128 characters. Must be descriptive of the migration's purpose.
+  """
+  name: GraphQLString!
+  """
+  Indicates if this migration is currently active in the system. FALSE by default. When TRUE, the migration is eligible for execution. Use to temporarily disable problematic migrations without deletion.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Tracks whether the migration has been successfully executed. FALSE by default. Set to TRUE after successful execution. Used to prevent duplicate migrations and track deployment state.
+  """
+  isExecuted: GraphQLBoolean!
+  """
+  SQL or script content for applying the migration (forward). NULL if not yet defined. Contains the commands to upgrade the database schema or data. Unlimited length for complex migrations. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
+  """
+  upScript: GraphQLString
+  """
+  SQL or script content for reverting the migration (rollback). NULL if not yet defined. Contains the commands to rollback changes made by upScript. Essential for safe migration rollbacks. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
+  """
+  downScript: GraphQLString
+  """
+  Display and execution order. Lower numbers execute first. NULL allowed for migrations without specific ordering requirements. Unsigned to prevent negative values. Useful for controlling migration sequence beyond version.
+  """
+  executionOrder: GraphQLInt
+  """
+  Timestamp when the migration was executed. NULL indicates not yet executed. Automatically set when isExecuted changes to TRUE. Used for audit trail and execution history.
+  """
+  executedAt: GraphQLISODateTime
+  """
+  Timestamp when the migration record was created. NULL allowed. Standard audit field for tracking when the migration was registered in the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the migration record. NULL allowed. Standard audit field for tracking modifications to migration metadata.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means active record. When set, migration is excluded from normal queries but preserved for audit trail. Enables safe deletion with recovery capability.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateMigrationInput {
+  id: ID!
+  name: GraphQLString!
+  isActive: GraphQLBoolean!
+  isExecuted: GraphQLBoolean!
+  executionOrder: GraphQLInt
+  executedAt: GraphQLISODateTime
+}
+
+input ToolsUpdateMigrationByIdInput {
+  id: ID!
+  name: GraphQLString
+  isActive: GraphQLBoolean
+  isExecuted: GraphQLBoolean
+  executionOrder: GraphQLInt
+  executedAt: GraphQLISODateTime
+}
+
+input ToolsUpdateMigrationsInput {
+  id: ID
+  name: GraphQLString
+  isActive: GraphQLBoolean
+  isExecuted: GraphQLBoolean
+  executionOrder: GraphQLInt
+  executedAt: GraphQLISODateTime
+}
+type Query {
+  toolsFindMigration(query: QueryStatementInput, constraint: QueryStatementInput): ToolsMigration
+
+  toolsFindMigrationById(id: ID, constraint: QueryStatementInput): ToolsMigration
+
+  toolsGetMigrations(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsMigration]!
+
+  toolsPaginateMigrations(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  toolsUpdateMigrationById(
+    payload: ToolsUpdateMigrationByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsMigration
+
+  toolsUpdateMigrations(
+    payload: ToolsUpdateMigrationsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsMigration]!
+
+  toolsDeleteMigrationById(id: ID!, constraint: QueryStatementInput): ToolsMigration
+
+  toolsDeleteMigrations(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsMigration]!
+
+  # additionalApis
+  toolsUpScriptMigration(
+    payload: ToolsUpdateMigrationByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsDownScriptMigration(
+    payload: ToolsUpdateMigrationByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsRunScriptsMigration(
+    payload: ToolsUpdateMigrationByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+}

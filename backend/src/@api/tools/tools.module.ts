@@ -12,7 +12,9 @@ import {
   ToolsExecuteProcedureService,
   ToolsLoadProceduresService,
 } from '@app/tools/procedure/shared/services/index.js';
+import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
 import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/index.js';
 import {
@@ -39,7 +41,6 @@ import {
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
-import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
   imports: [SharedModule],
@@ -53,7 +54,10 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsCustomFieldEntityApiControllers,
   ],
   providers: [
-    ToolsSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ToolsLoadProceduresService,
     ToolsExecuteProcedureService,
     // Migration lifecycle services — registered here alongside procedure services (HR-MODULES-001)

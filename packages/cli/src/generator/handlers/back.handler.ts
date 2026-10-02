@@ -11,14 +11,11 @@ import { promisify } from 'node:util';
 import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
+import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';
 import type { PackageInstaller } from '../packages/package-installer.js';
 
-import {
-  API_CONTAINER,
-  APP_CONTAINER,
-  BACK_PACKAGES,
-} from '../domain/config.js';
+import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
 import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
 import { getI18nTableExcludedFiles } from '../domain/i18n-table.js';
 import { buildPivotSchema } from '../domain/model.js';
@@ -389,10 +386,16 @@ export async function newBackApp(
   copyDirRecursive(src, appName, true);
 }
 
+/**
+ * Backend half of `catalyst add <package>`: copies the package's backend template trees into
+ * `backend/` and runs its backend installer. Workspace validation is the caller's job
+ * (`addPackage` checks every declared half before any copy).
+ */
 export async function addBackPackage(
-  packageFolder: string,
+  definition: PackageDefinition,
   flags: GenerationContext['flags'],
 ): Promise<string | undefined> {
+  const { packageFolder } = definition;
   if (!packageFolder) throw new Error('Package folder is required');
 
   // O2 fix: resolve a single workspaceDir used for BOTH the copy destination
@@ -403,27 +406,10 @@ export async function addBackPackage(
   const monorepoRoot = process.cwd();
   const resolvedWorkspaceDir = join(monorepoRoot, workspaceDir);
 
-  // Guard: ensure we are running from the monorepo root by confirming the
-  // resolved backend workspace contains a `src/` directory.
-  // Running `catalyst add backend` from inside the `backend/` workspace or
-  // from an unrelated directory produces a misleading ts-morph error — this
-  // clear message tells the operator where to run the command instead.
-  const expectedSrcDir = join(resolvedWorkspaceDir, 'src');
-  if (!fs.existsSync(expectedSrcDir)) {
-    throw new Error(
-      `Expected a backend workspace at "${resolvedWorkspaceDir}" (looking for "${expectedSrcDir}"), ` +
-        `but that directory does not exist. ` +
-        `Run "catalyst add backend" from the monorepo root (the directory that contains the "backend/" folder).`,
-    );
-  }
-
-  const definition = BACK_PACKAGES.find(
-    (p) => p.packageFolder === packageFolder,
-  );
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
-  if (definition?.members && definition.members.length > 0) {
+  if (definition.members && definition.members.length > 0) {
     // Meta-package: copy each member template tree into the workspace dir.
     for (const member of definition.members) {
       const memberSrc = join(
@@ -470,7 +456,7 @@ export async function addBackPackage(
   );
 
   if (allSkipped.length > 0 && !force) {
-    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
     return installerMessage ? `${installerMessage}\n${skipNotice}` : skipNotice;
   }
 
@@ -536,7 +522,23 @@ async function runPackageInstaller(
     return project.addSourceFileAtPath(filePath);
   };
 
-  return installer({ cwd, exec, install, project, sourceFile });
+  // Same factory as the frontend installer context: the registration primitives read only the
+  // bounded-context and aggregate names, so the schema-derived fields are inert placeholders.
+  const srcDirectory = `${workspaceDir}/src`;
+  const codeWriterFor = (boundedContextName: string): CodeWriter =>
+    new CodeWriter({
+      aggregateName: '',
+      apiDirectory: API_CONTAINER,
+      appDirectory: APP_CONTAINER,
+      boundedContextName,
+      hasI18n: false,
+      logger,
+      moduleName: '',
+      moduleNames: '',
+      srcDirectory,
+    });
+
+  return installer({ codeWriterFor, cwd, exec, install, project, sourceFile });
 }
 
 export async function generateAppFiles(

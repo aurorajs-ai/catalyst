@@ -3,6 +3,7 @@
  * @source cliter/lacrem
  */
 import { LacremHandlers, LacremRepositories, LacremServices } from '@app/lacrem/index.js';
+import { boundedContexts, permissions } from '@app/lacrem/lacrem.seed.js';
 import {
   LacremDatasphereService,
   LacremPushService,
@@ -11,16 +12,19 @@ import {
   LacremStockScheduler,
 } from '@app/lacrem/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
-import { LacremSeeder } from './lacrem.seeder.js';
 import { LacremShipmentApiControllers, LacremShipmentApiResolvers } from './shipment/index.js';
 
 @Module({
   imports: [SharedModule, ScheduleModule.forRoot()],
   controllers: [...LacremShipmentApiControllers],
   providers: [
-    LacremSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ...LacremHandlers,
     ...LacremServices,
     ...LacremRepositories,

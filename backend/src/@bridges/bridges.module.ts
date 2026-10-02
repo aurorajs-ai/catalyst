@@ -24,12 +24,9 @@ import {
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
-import {
-  IAM_BOUNDED_CONTEXT_SEEDER,
-  IAM_BOUNDED_CONTEXT_WRITER,
-} from '@bridges/iam/bounded-context/index.js';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
-import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
@@ -47,10 +44,8 @@ import {
   fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
   iamAccountSessionRevokerBridge,
-  iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
-  iamPermissionSeederBridge,
   iamPermissionWriterBridge,
   iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
@@ -107,9 +102,7 @@ import { Global, Module } from '@nestjs/common';
     fiscalGeographyReaderBridge,
     accountLoaderBridge,
     accessTokenStateReaderBridge,
-    iamBoundedContextSeederBridge,
     iamBoundedContextWriterBridge,
-    iamPermissionSeederBridge,
     iamPermissionWriterBridge,
     iamTenantWriterBridge,
     iamAccountProvisionerBridge,
@@ -137,9 +130,7 @@ import { Global, Module } from '@nestjs/common';
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
     ACCESS_TOKEN_STATE_READER,
-    IAM_BOUNDED_CONTEXT_SEEDER,
     IAM_BOUNDED_CONTEXT_WRITER,
-    IAM_PERMISSION_SEEDER,
     IAM_PERMISSION_WRITER,
     IAM_TENANT_WRITER,
     IAM_ACCOUNT_PROVISIONER,
