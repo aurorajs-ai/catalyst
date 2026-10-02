@@ -1,5 +1,5 @@
 import {
-  SharedAccessSignatureExpiration,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION,
   StorageAccountSharedAccessSignatureService,
 } from '@app/storage-account/shared-access-signature/index.js';
 
@@ -53,7 +53,7 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
 
     const signedUrl = service.generateReadSharedAccessSignature(
       BLOB_URL,
-      SharedAccessSignatureExpiration.TEN_MINUTES,
+      STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
     );
 
     const [baseUrl, query] = signedUrl.split('?');
@@ -72,13 +72,17 @@ describe('StorageAccountAzureSharedAccessSignatureService', () => {
 
     const signedUrl = service.generateReadSharedAccessSignature(
       BLOB_URL,
-      SharedAccessSignatureExpiration.TEN_MINUTES,
+      STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
     );
 
     const expiresOn = new Date(new URLSearchParams(signedUrl.split('?')[1]).get('se')!).getTime();
     // Expiry is roughly now + 10 minutes (allow generous slack for clock/rounding).
-    expect(expiresOn).toBeGreaterThan(before + SharedAccessSignatureExpiration.TEN_MINUTES - 60_000);
-    expect(expiresOn).toBeLessThan(before + SharedAccessSignatureExpiration.TEN_MINUTES + 60_000);
+    expect(expiresOn).toBeGreaterThan(
+      before + STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES - 60_000,
+    );
+    expect(expiresOn).toBeLessThan(
+      before + STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES + 60_000,
+    );
   });
 
   it('throws when the connection string is missing (fail-closed)', () => {

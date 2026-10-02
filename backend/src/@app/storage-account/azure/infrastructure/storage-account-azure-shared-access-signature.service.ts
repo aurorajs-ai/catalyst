@@ -1,6 +1,6 @@
 import {
-  SharedAccessSignatureExpiration,
-  SharedAccessSignaturePermissions,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_PERMISSION,
   StorageAccountSharedAccessSignatureService,
 } from '@app/storage-account/shared-access-signature/domain/index.js';
 import {
@@ -34,7 +34,7 @@ export class StorageAccountAzureSharedAccessSignatureService extends StorageAcco
 
   generateReadSharedAccessSignature(
     url: string,
-    expiration: number = SharedAccessSignatureExpiration.THIRTY_SECONDS,
+    expiration: number = STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.THIRTY_SECONDS,
   ): string {
     const { containerName, blobName } = this.parseBlobStorageUrl(url);
 
@@ -42,7 +42,9 @@ export class StorageAccountAzureSharedAccessSignatureService extends StorageAcco
       {
         containerName,
         blobName,
-        permissions: BlobSASPermissions.parse(SharedAccessSignaturePermissions.READ),
+        permissions: BlobSASPermissions.parse(
+          STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_PERMISSION.READ,
+        ),
         startsOn: new Date(),
         expiresOn: new Date(Date.now() + expiration),
         protocol: SASProtocol.Https,

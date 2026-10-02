@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { storageAccountSignPrivateUrl } from '@app/storage-account/shared-access-signature/index.js';
+import { storageAccountSignPrivateUrl } from '@app/storage-account/shared/index.js';
 
 import { StorageAccountGetPrivateFileController } from './storage-account-get-private-file.controller.js';
 

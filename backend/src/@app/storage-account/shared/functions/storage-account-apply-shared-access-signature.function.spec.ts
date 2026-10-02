@@ -1,10 +1,11 @@
 import {
-  SharedAccessSignatureExpiration,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION,
   StorageAccountSharedAccessSignatureService,
-  storageAccountApplySharedAccessSignatureFunction,
 } from '@app/storage-account/shared-access-signature/index.js';
 
-describe('storageAccountApplySharedAccessSignatureFunction', () => {
+import { storageAccountApplySharedAccessSignature } from './storage-account-apply-shared-access-signature.function.js';
+
+describe('storageAccountApplySharedAccessSignature', () => {
   const buildService = (
     generate: (url: string, expiration: number) => string,
   ): StorageAccountSharedAccessSignatureService => ({
@@ -14,27 +15,24 @@ describe('storageAccountApplySharedAccessSignatureFunction', () => {
   it('returns the signed URL string when no wrapperObject is provided', () => {
     const service = buildService(() => 'http://host/private/a.pdf?exp=1&sig=abc');
 
-    const result = storageAccountApplySharedAccessSignatureFunction(
-      'http://host/private/a.pdf',
-      service,
-      { expiration: SharedAccessSignatureExpiration.TEN_MINUTES },
-    );
+    const result = storageAccountApplySharedAccessSignature('http://host/private/a.pdf', service, {
+      expiration: STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
+    });
 
     expect(result).toBe('http://host/private/a.pdf?exp=1&sig=abc');
     expect(service.generateReadSharedAccessSignature).toHaveBeenCalledWith(
       'http://host/private/a.pdf',
-      SharedAccessSignatureExpiration.TEN_MINUTES,
+      STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
     );
   });
 
   it('wraps the signed URL into the wrapperObject under the `url` key', () => {
     const service = buildService(() => 'http://host/private/a.pdf?exp=1&sig=abc');
 
-    const result = storageAccountApplySharedAccessSignatureFunction(
-      'http://host/private/a.pdf',
-      service,
-      { expiration: SharedAccessSignatureExpiration.TEN_MINUTES, wrapperObject: { id: 'doc-1' } },
-    );
+    const result = storageAccountApplySharedAccessSignature('http://host/private/a.pdf', service, {
+      expiration: STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
+      wrapperObject: { id: 'doc-1' },
+    });
 
     expect(result).toEqual({ id: 'doc-1', url: 'http://host/private/a.pdf?exp=1&sig=abc' });
   });
@@ -48,8 +46,8 @@ describe('storageAccountApplySharedAccessSignatureFunction', () => {
     let returnedValue: unknown;
     let thrown: unknown;
     try {
-      returnedValue = storageAccountApplySharedAccessSignatureFunction(rawUrl, service, {
-        expiration: SharedAccessSignatureExpiration.TEN_MINUTES,
+      returnedValue = storageAccountApplySharedAccessSignature(rawUrl, service, {
+        expiration: STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
       });
     } catch (error) {
       thrown = error;
@@ -66,8 +64,8 @@ describe('storageAccountApplySharedAccessSignatureFunction', () => {
     });
 
     expect(() =>
-      storageAccountApplySharedAccessSignatureFunction('http://host/private/a.pdf', service, {
-        expiration: SharedAccessSignatureExpiration.TEN_MINUTES,
+      storageAccountApplySharedAccessSignature('http://host/private/a.pdf', service, {
+        expiration: STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.TEN_MINUTES,
         wrapperObject: { id: 'doc-1' },
       }),
     ).toThrow('signing failed');
