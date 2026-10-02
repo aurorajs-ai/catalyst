@@ -103,6 +103,19 @@ Sign at read time, in the read handler, right before the response leaves the ser
 expiration. A signing failure propagates: the caller never receives the record with an unsigned
 private reference.
 
+**Which column shape.** Declare the column `type: jsonb` in the `*.aurora.yaml`. The shape follows
+one question — does each file have a life of its own?
+
+| Case | Shape | Example |
+| --- | --- | --- |
+| One file per record | `jsonb` holding one descriptor | `supplier-document.file` |
+| Several files, no life of their own: created, read and deleted with the parent, never queried on their own | `jsonb` holding an array of descriptors (`StorageAccountFileManagerFile[]`) | photos of a product, attachments of a note |
+| Several files, each with its own state, author, permissions or queries ("every pending PDF") | A child aggregate with its own YAML and one `file: jsonb` per row | `supplier-document` (status, hash, link to the invoice) |
+
+With an array, the read handler signs every element, and an update that drops an element from the
+array deletes that file through `deleteFile` (with its stored `visibility`); otherwise the file stays
+orphaned in storage.
+
 To delete a stored file, pass the stored descriptor's `filename`, `relativePathSegments`,
 `containerName` AND `visibility` to `deleteFile`. Without `visibility: PRIVATE` the delete targets
 public storage and a private file stays orphaned. `deleteFile` is the only operation that honours
