@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-02 11:39'
+updated_date: '2026-10-02 11:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,6 +47,7 @@ LISTAS — sin dependencias abiertas
   T-230 [To Do] - Recordar contraseña: enlace por email y nueva contraseña
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
+  T-236 [In Progress] - Pulido visual de fiscal
 EN ESPERA
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
