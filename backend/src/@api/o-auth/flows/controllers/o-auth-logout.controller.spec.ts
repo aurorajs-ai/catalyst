@@ -232,6 +232,60 @@ describe('OAuthLogoutController', () => {
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(REGISTERED_REDIRECT));
     });
 
+    it('accepts another port on an http loopback registration (RFC 8252 §7.3, worktree SPAs)', async () => {
+      mockResolveClientWithoutSecret.mockResolvedValue(
+        buildClient('http://localhost:4200/auth/callback'),
+      );
+      const res = makeRes();
+
+      await controller.main(
+        CLIENT_ID,
+        'http://localhost:4213/signed-out',
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
+
+      expect(res.redirect).toHaveBeenCalledWith(
+        expect.stringContaining('http://localhost:4213/signed-out'),
+      );
+    });
+
+    it('still rejects another host on a loopback registration', async () => {
+      mockResolveClientWithoutSecret.mockResolvedValue(
+        buildClient('http://localhost:4200/auth/callback'),
+      );
+      const res = makeRes();
+
+      await expect(
+        controller.main(
+          CLIENT_ID,
+          'http://evil.example.com:4200/signed-out',
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('does not relax the port of a non-loopback registration', async () => {
+      mockResolveClientWithoutSecret.mockResolvedValue(
+        buildClient('http://app.example.com:4200/callback'),
+      );
+      const res = makeRes();
+
+      await expect(
+        controller.main(
+          CLIENT_ID,
+          'http://app.example.com:4213/signed-out',
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
     it('rejects post_logout_redirect_uri whose origin differs from the registered redirect (cross-origin)', async () => {
       // Registered: http://localhost:4200/callback
       // Requested:  https://evil.example.com/phish  (different origin → open redirect)

@@ -6,13 +6,7 @@ import {
   OAuthDrizzleSessionRepository,
   OAuthFindSessionByIdService,
 } from '@app/o-auth/session/index.js';
-import {
-  ACCESS_TOKEN_STATE_READER,
-  ACCOUNT_LOADER,
-  HUB_SESSION_MANAGER,
-} from '@aurora/modules/authentication/domain/ports/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
@@ -29,14 +23,11 @@ describe('OAuthHubSessionService', () => {
   let hubSessionManager: {
     signHubSession: Mock;
     verifyHubSession: Mock;
-    verifyAccessToken: Mock;
   };
 
   let createSession: { main: Mock };
   let findSessionById: { main: Mock };
   let sessionRepo: { update: Mock };
-  let accessTokenState: { findById: Mock };
-  let accountLoader: { loadById: Mock };
 
   /** Providers every testing module of this suite needs besides the config. */
   const collaborators = () => [
@@ -44,29 +35,18 @@ describe('OAuthHubSessionService', () => {
     { provide: OAuthCreateSessionService, useValue: createSession },
     { provide: OAuthFindSessionByIdService, useValue: findSessionById },
     { provide: OAuthDrizzleSessionRepository, useValue: sessionRepo },
-    // The REAL liveness service over faked ports: the rule under test lives in it, so a mock of
-    // the service itself would assert nothing.
-    AccessTokenLivenessService,
-    { provide: ACCESS_TOKEN_STATE_READER, useValue: accessTokenState },
-    { provide: ACCOUNT_LOADER, useValue: accountLoader },
-    { provide: CACHE_MANAGER, useValue: { get: vi.fn(), set: vi.fn() } },
   ];
 
   const buildModule = async (): Promise<void> => {
     createSession = { main: vi.fn().mockResolvedValue(undefined) };
     findSessionById = { main: vi.fn() };
     sessionRepo = { update: vi.fn().mockResolvedValue(undefined) };
-    accessTokenState = { findById: vi.fn() };
-    accountLoader = { loadById: vi.fn() };
 
     hubSessionManager = {
       signHubSession: vi.fn().mockReturnValue(STUB_TOKEN),
       verifyHubSession: vi
         .fn()
         .mockReturnValue({ sessionId: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID }),
-      verifyAccessToken: vi
-        .fn()
-        .mockReturnValue({ jti: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID, actorId: null }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -233,61 +213,6 @@ describe('OAuthHubSessionService', () => {
 
       expect(expiresAt.getTime()).toBeGreaterThanOrEqual(before + 28800 * 1000);
       expect(expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 28800 * 1000);
-    });
-  });
-
-  describe('session establishment — verifyAccessToken', () => {
-    it('returns null when the access token is invalid', async () => {
-      hubSessionManager.verifyAccessToken.mockReturnValueOnce(null);
-
-      const result = service.verifyAccessToken('bad-token');
-      expect(result).toBeNull();
-    });
-
-    it('returns jti, accountId and actorId when the access token is valid', async () => {
-      const verified = { jti: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID, actorId: null };
-      hubSessionManager.verifyAccessToken.mockReturnValueOnce(verified);
-
-      const result = service.verifyAccessToken(STUB_TOKEN);
-      expect(result).toEqual(verified);
-    });
-  });
-  describe('isAccessTokenLive', () => {
-    const FUTURE = (): string => new Date(Date.now() + 60_000).toISOString();
-    const PAST = (): string => new Date(Date.now() - 60_000).toISOString();
-    const row = (overrides: Record<string, unknown> = {}) => ({
-      id: 'token-1',
-      accountId: STUB_ACCOUNT_ID,
-      isRevoked: false,
-      expiresAt: FUTURE(),
-      ...overrides,
-    });
-
-    beforeEach(() => {
-      accessTokenState.findById.mockResolvedValue(row());
-      accountLoader.loadById.mockResolvedValue({ id: STUB_ACCOUNT_ID, isActive: true });
-    });
-
-    it('is true for a live row of an active account', async () => {
-      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(true);
-      expect(accessTokenState.findById).toHaveBeenCalledWith('token-1');
-    });
-
-    it('is false for a live token whose account is INACTIVE (it must not mint a session)', async () => {
-      accountLoader.loadById.mockResolvedValue({ id: STUB_ACCOUNT_ID, isActive: false });
-
-      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(false);
-    });
-
-    it.each([
-      ['missing', null],
-      ['revoked', row({ isRevoked: true })],
-      ['expired', row({ expiresAt: PAST() })],
-      ['bound to another account', row({ accountId: 'someone-else' })],
-    ])('is false when the row is %s', async (_label, stored) => {
-      accessTokenState.findById.mockResolvedValue(stored);
-
-      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(false);
     });
   });
 

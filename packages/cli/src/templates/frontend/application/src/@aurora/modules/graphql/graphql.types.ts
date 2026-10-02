@@ -43,17 +43,6 @@ export interface GraphQLErrorHandler {
   handleNetworkError(error: Error, statusCode?: number): void;
 }
 
-/**
- * Owns ONLY the Basic-credentials header for client-authenticated operations (login, revoke —
- * RFC 6749 §2.3.1 / RFC 7009 §2.1). Every recovery decision (refresh, unwind, terminal sign-out)
- * moved to `SessionRecoveryCoordinatorService` (redesign-session-expiry-recovery design.md
- * Decision 2) — the Apollo `ErrorLink` resolves that coordinator LAZILY through a captured
- * `Injector` instead of going through this handler.
- */
-export interface GraphQLAuthHandler {
-  getAuthorizationHeader(operationName: string | null): Promise<string | null>;
-}
-
 export interface GraphQLStatements {
   readonly relationsFields?: string;
   readonly queryPagination?: DocumentNode;

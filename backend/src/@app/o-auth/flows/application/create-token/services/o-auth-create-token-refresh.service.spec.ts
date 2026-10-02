@@ -5,7 +5,10 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import {
+  OAuthApplicationTokenEndpointAuthMethodEnum,
+  OAuthCredentialGrantTypeEnum,
+} from '@api/graphql.js';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
@@ -32,7 +35,7 @@ import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types.j
 import { OAuthCreateTokenRefreshService } from './o-auth-create-token-refresh.service.js';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
-const PASSWORD_CLIENT_ID = 'cli-1111-1111-1111-111111111111';
+const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
 const OTHER_APP_CLIENT_ID = 'cli-9999-9999-9999-999999999999';
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
@@ -42,12 +45,13 @@ const FAMILY_ID = 'fam-1111-1111-1111-111111111111';
 const PRESENTED_REFRESH_TOKEN = 'opaque-refresh-token-value';
 const NEW_REFRESH_TOKEN = 'new-opaque-refresh-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
 
-/** Application that only has a PASSWORD client — the production scenario that triggered the bug. */
-const buildApplicationPasswordOnly = (overrides: Record<string, unknown> = {}) => ({
+/** Confidential application whose only client is the AUTHORIZATION_CODE client. */
+const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
-  clients: [{ id: PASSWORD_CLIENT_ID, grantType: 'PASSWORD' }],
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
+  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
   ...overrides,
 });
 
@@ -55,7 +59,8 @@ const buildInput = (
   overrides: Partial<OAuthCreateTokenRefreshInput> = {},
 ): OAuthCreateTokenRefreshInput => ({
   clientId: APPLICATION_CODE,
-  clientSecret: APPLICATION_SECRET,
+  clientSecret: APPLICATION_SECRET as string | null,
+  clientAuthMethod: 'basic',
   refreshToken: PRESENTED_REFRESH_TOKEN,
   ipAddress: '127.0.0.1',
   userAgent: 'curl/8',
@@ -106,18 +111,18 @@ describe('OAuthCreateTokenRefreshService', () => {
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
-    // Default: app has only a PASSWORD client — the production scenario.
-    findApplication = { main: vi.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
+    // Default: a confidential application with one AUTHORIZATION_CODE client.
+    findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
     refreshTokenRepo = {
       find: vi.fn().mockResolvedValue(buildRefreshRow()),
       revokeIfActive: vi.fn().mockResolvedValue(true),
       revokeFamily: vi.fn().mockResolvedValue([]),
     };
-    // access row carries the issuing client id (PASSWORD_CLIENT_ID — same app).
+    // access row carries the issuing client id (CLIENT_ID — same app).
     accessTokenRepo = {
       findById: vi.fn().mockResolvedValue({
         id: ACCESS_TOKEN_ID,
-        clientId: PASSWORD_CLIENT_ID,
+        clientId: CLIENT_ID,
         accountId: ACCOUNT_ID,
       }),
       revokeByIds: vi.fn().mockResolvedValue(undefined),
@@ -143,13 +148,13 @@ describe('OAuthCreateTokenRefreshService', () => {
     handler = module.get(OAuthCreateTokenRefreshService);
   });
 
-  describe('golden path — app has only a PASSWORD client (production scenario, RFC §6 regression)', () => {
+  describe('golden path — the app has no REFRESH_TOKEN-typed client (RFC §6 regression)', () => {
     /**
      * REGRESSION TEST: with the OLD code, this throws UnauthorizedClientError because the app
      * has no REFRESH_TOKEN-typed client. RFC 6749 §6 says the refresh token is bound to the
      * issuing client — we reuse that client, NOT look for a REFRESH_TOKEN-typed one.
      */
-    it('succeeds when the app has only a PASSWORD client and the access row was issued by that client', async () => {
+    it('succeeds when the app has no REFRESH_TOKEN-typed client and the access row was issued by its client', async () => {
       const result = await handler.main(buildInput());
 
       expect(result).toEqual({
@@ -164,7 +169,7 @@ describe('OAuthCreateTokenRefreshService', () => {
       await handler.main(buildInput());
 
       expect(createAccessToken.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: PASSWORD_CLIENT_ID, accountId: ACCOUNT_ID }),
+        expect.objectContaining({ clientId: CLIENT_ID, accountId: ACCOUNT_ID }),
       );
     });
 
@@ -320,6 +325,34 @@ describe('OAuthCreateTokenRefreshService', () => {
     });
   });
 
+  describe('public client (tokenEndpointAuthMethod NONE)', () => {
+    const publicApplication = () =>
+      buildApplication({
+        secret: null,
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+      });
+
+    it('refreshes with the client_id alone and no secret', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      const result = await handler.main(
+        buildInput({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+
+      expect(result.refresh_token).toBe(NEW_REFRESH_TOKEN);
+      expect(createCredential.main).toHaveBeenCalledWith(
+        expect.objectContaining({ grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN }),
+      );
+    });
+
+    it('rejects a public client that presents Basic credentials, before touching the token', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
+    });
+  });
+
   describe('invalid_client', () => {
     it('throws InvalidClientError when the application is not found', async () => {
       findApplication.main.mockRejectedValue(new Error('NotFound'));
@@ -328,7 +361,7 @@ describe('OAuthCreateTokenRefreshService', () => {
     });
 
     it('throws InvalidClientError when the application secret mismatches', async () => {
-      findApplication.main.mockResolvedValue(buildApplicationPasswordOnly({ secret: 'wrong' }));
+      findApplication.main.mockResolvedValue(buildApplication({ secret: 'wrong' }));
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
       expect(refreshTokenRepo.find).not.toHaveBeenCalled();
     });
@@ -343,7 +376,7 @@ describe('OAuthCreateTokenRefreshService', () => {
       // Access row was issued by a client from a DIFFERENT application.
       accessTokenRepo.findById.mockResolvedValue({
         id: ACCESS_TOKEN_ID,
-        clientId: OTHER_APP_CLIENT_ID, // not in buildApplicationPasswordOnly().clients
+        clientId: OTHER_APP_CLIENT_ID, // not in buildApplication().clients
         accountId: ACCOUNT_ID,
       });
 
@@ -376,7 +409,7 @@ describe('OAuthCreateTokenRefreshService', () => {
     it('throws when the paired access row is already revoked (account-wide revocation mid-flight), rotating nothing', async () => {
       accessTokenRepo.findById.mockResolvedValue({
         id: ACCESS_TOKEN_ID,
-        clientId: PASSWORD_CLIENT_ID,
+        clientId: CLIENT_ID,
         accountId: ACCOUNT_ID,
         isRevoked: true,
       });

@@ -6,11 +6,8 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
  * credentials, utilizes more than one mechanism for authenticating the client,
  * or is otherwise malformed. Returned with HTTP 400.
  *
- * Used by the GraphQL resolver to reject payloads that select a grant type without
- * the fields that grant requires (e.g., PASSWORD without `username`/`password`,
- * REFRESH_TOKEN without `refreshToken`). The REST controller relies on body-shape
- * parsing for the equivalent check; the GraphQL resolver, receiving a typed input,
- * does the validation explicitly before dispatching to the handler.
+ * Raised by the composite handlers when a request omits a field its flow requires (e.g. a
+ * REFRESH_TOKEN grant without `refresh_token`, a sign-in without credentials).
  *
  * `statusCode` is included in the body so the NestJS Apollo driver's
  * `createTransformHttpErrorFn` sets `extensions.originalError`.

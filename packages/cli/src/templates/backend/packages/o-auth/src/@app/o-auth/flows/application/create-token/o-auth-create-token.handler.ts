@@ -6,59 +6,40 @@ import {
 } from '../../domain/errors/index.js';
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '../../domain/flows.types.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
-import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service.js';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 /**
- * Composite handler for OAuth2 token issuance — one business flow, two transports.
- *
- * Both `OAuthCreateTokenController` (REST `POST /api/o-auth/token`) and
- * `OAuthCreateTokenResolver` (GraphQL `oAuthCreateToken` mutation) parse their
- * on-wire shape into an `OAuthCreateTokenInput` and call `handler.main(input)`. This handler
- * owns:
- *   - Client-credential validation (RFC 6749 §2.3.1) → `invalid_client`.
+ * Composite handler for OAuth2 token issuance. `OAuthCreateTokenController` (REST
+ * `POST /api/o-auth/token`) parses its on-wire shape into an `OAuthCreateTokenInput` and calls
+ * `handler.main(input)`. This handler owns:
+ *   - Client identification presence (RFC 6749 §2.3.1) → `invalid_client`. Only `clientId` is
+ *     checked here: a public client has no secret, and whether the identification matches the
+ *     application's declared `tokenEndpointAuthMethod` is decided by the services.
  *   - Grant-required field validation (RFC 6749 §5.2) → `invalid_request`.
  *   - Unsupported grant rejection (RFC 6749 §5.2) → `unsupported_grant_type`.
- *   - Dispatch between PASSWORD and REFRESH_TOKEN sub-services.
+ *   - Dispatch between the REFRESH_TOKEN and AUTHORIZATION_CODE sub-services.
  *
- * The transports MUST NOT replicate ANY of this. They just extract fields from their
- * on-wire format and pass them as-is. See skill `catalyst-handler-composer` →
+ * The transport MUST NOT replicate ANY of this. It just extracts fields from the on-wire
+ * format and passes them as-is. See skill `catalyst-handler-composer` →
  * "Composite handlers" section for the convention.
  *
  * Architecture: per Aurora's handler-vs-service split, the handler ORCHESTRATES and
- * VALIDATES; the services PERSIST. Here `OAuthCreateTokenPasswordService` and
- * `OAuthCreateTokenRefreshService` are the variant-specific services that compose the
- * aggregate (access token + refresh token + credential audit row) and write to repos.
+ * VALIDATES; the services PERSIST. `OAuthCreateTokenRefreshService` and
+ * `OAuthCreateTokenAuthorizationCodeService` are the variant-specific services that compose
+ * the aggregate (access token + refresh token + credential audit row) and write to repos.
  */
 @Injectable()
 export class OAuthCreateTokenHandler {
   constructor(
-    private readonly passwordService: OAuthCreateTokenPasswordService,
     private readonly refreshService: OAuthCreateTokenRefreshService,
     private readonly authCodeService: OAuthCreateTokenAuthorizationCodeService,
   ) {}
 
   async main(input: OAuthCreateTokenInput): Promise<OAuthCreateTokenResponse> {
-    // RFC 6749 §2.3.1 — every grant requires client authentication. Empty clientId or
-    // clientSecret indicates the transport could not authenticate the client.
-    if (!input.clientId || !input.clientSecret) {
+    // RFC 6749 §2.3.1 — every grant requires the client to identify itself. An empty clientId
+    // means the transport found neither Basic credentials nor a `client_id` parameter.
+    if (!input.clientId) {
       throw new InvalidClientError();
-    }
-
-    if (input.grantType === 'PASSWORD') {
-      // RFC 6749 §4.3 — PASSWORD grant requires `username` + `password`.
-      const username = input.username?.trim();
-      const password = input.password;
-      if (!username || !password) throw new InvalidRequestError();
-
-      return this.passwordService.main({
-        clientId: input.clientId,
-        clientSecret: input.clientSecret,
-        username,
-        password,
-        ipAddress: input.ipAddress,
-        userAgent: input.userAgent,
-      });
     }
 
     if (input.grantType === 'REFRESH_TOKEN') {
@@ -69,6 +50,7 @@ export class OAuthCreateTokenHandler {
       return this.refreshService.main({
         clientId: input.clientId,
         clientSecret: input.clientSecret,
+        clientAuthMethod: input.clientAuthMethod,
         refreshToken,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
@@ -85,6 +67,7 @@ export class OAuthCreateTokenHandler {
       return this.authCodeService.main({
         clientId: input.clientId,
         clientSecret: input.clientSecret,
+        clientAuthMethod: input.clientAuthMethod,
         code,
         redirectUri,
         codeVerifier,

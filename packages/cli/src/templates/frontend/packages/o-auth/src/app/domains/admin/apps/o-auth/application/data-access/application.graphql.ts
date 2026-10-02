@@ -28,6 +28,7 @@ export const oAuthApplicationFields: TypedDocumentNode<OAuthApplicationFieldsFra
       rowId
       code
       name
+      tokenEndpointAuthMethod
       isMaster
       clients {
         id

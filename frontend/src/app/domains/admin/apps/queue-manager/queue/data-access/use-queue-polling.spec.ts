@@ -20,7 +20,7 @@ import { vi } from 'vitest';
 vi.mock('environments/environment', () => ({
   environment: {
     api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
-    authStrategy: 'password',
+    authStrategy: 'local',
   },
 }));
 

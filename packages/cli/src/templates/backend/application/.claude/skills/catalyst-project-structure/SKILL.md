@@ -203,9 +203,9 @@ spread lines are stable.
 
 ### Composite handlers — one business flow, two transports
 
-When the same business flow is exposed over BOTH REST and GraphQL (e.g., OAuth token issuance via
-`POST /api/o-auth/token` AND the GraphQL `oAuthCreateCredentials` mutation), all business logic —
-including dispatch between variants (PASSWORD vs REFRESH_TOKEN vs ...) — MUST live in a single
+When the same business flow is exposed over BOTH REST and GraphQL (e.g., OAuth impersonation via
+`POST /api/o-auth/impersonate` AND the GraphQL `oAuthCreateImpersonateToken` mutation), all
+business logic — including dispatch between variants (AUTHORIZATION_CODE vs REFRESH_TOKEN vs ...) — MUST live in a single
 handler in `@app/<bc>/<flow>/application/`. The controllers and resolvers parse the transport shape
 and call that handler. They MUST NOT each implement their own dispatch. See
 `catalyst-handler-composer` SKILL.md, "Composite handlers", for the dispatch pattern.
@@ -216,18 +216,19 @@ and call that handler. They MUST NOT each implement their own dispatch. See
 @api/o-auth/flows/
 ├── index.ts                                 ← exports OAuthFlowsApi{Controllers,Resolvers,Handlers}
 ├── controllers/
-│   ├── o-auth-create-token.controller.ts    + .spec.ts
+│   ├── o-auth-create-token.controller.ts    + .spec.ts   (REST only)
+│   ├── o-auth-sign-in.controller.ts         + .spec.ts   (REST only: it sets a cookie)
 │   └── o-auth-get-jwks.controller.ts        + .spec.ts
 ├── resolvers/
-│   └── o-auth-create-token.resolver.ts      + .spec.ts
+│   └── o-auth-create-impersonate-token.resolver.ts + .spec.ts   (GraphQL twin of its controller)
 └── graphql/
     └── flows.graphql
 
-@app/o-auth/issue-token/application/
-├── issue-token-response.types.ts
-├── create/o-auth-create-token.handler.ts    (composite — dispatches PASSWORD vs REFRESH_TOKEN)
-├── password/issue-token-password.handler.ts (sub-handler — injected by composite)
-└── refresh/issue-token-refresh.handler.ts   (sub-handler — injected by composite)
+@app/o-auth/flows/application/create-token/
+├── o-auth-create-token.handler.ts           (composite — dispatches AUTHORIZATION_CODE vs REFRESH_TOKEN)
+└── services/
+    ├── o-auth-create-token-authorization-code.service.ts  (variant — injected by composite)
+    └── o-auth-create-token-refresh.service.ts             (variant — injected by composite)
 ```
 
 `@api/o-auth/o-auth.module.ts` imports `OAuthFlowsApiControllers` + `OAuthFlowsApiResolvers` from

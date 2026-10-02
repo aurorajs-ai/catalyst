@@ -17,16 +17,11 @@ export {
   queryPaginate,
 } from './fetchers';
 export type { FetchVariables, FindByIdVariables } from './fetchers';
-export {
-  extractGraphqlErrorTranslations,
-  getOAuthErrorCode,
-  isGraphqlErrorWithCode,
-} from './graphql';
+export { extractGraphqlErrorTranslations, getOAuthErrorCode } from './graphql';
 export type {
-  GraphQLAuthHandler,
   GraphQLErrorHandler,
   GraphQLOriginalError,
   GraphQLStatements,
   GraphQLTranslationError,
 } from './graphql.types';
-export { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';
+export { GRAPHQL_ERROR_HANDLER } from './handlers/graphql.tokens';

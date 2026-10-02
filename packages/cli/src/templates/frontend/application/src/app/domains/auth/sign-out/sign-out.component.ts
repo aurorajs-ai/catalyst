@@ -1,35 +1,27 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { AuthenticationService, TokenStore } from '@aurora';
 import { environment } from 'environments/environment';
-import { AUTH_STRATEGY, type AuthStrategy } from 'environments/environment.type';
+import { AUTH_STRATEGY } from 'environments/environment.type';
 import { catchError, of, switchMap } from 'rxjs';
 
 /**
- * Returns the Angular router path the app should navigate to after a local sign-out,
- * or `null` when the component must perform a top-level BFF navigation instead.
+ * Builds the RP-initiated logout URL of THIS backend for the local strategy. Navigating there
+ * revokes the `hub_session`, so a later `/authorize` cannot sign the user back in silently, and
+ * returns the browser to the unguarded `/signed-out` page.
  *
- * Exported so unit tests can assert the correct destination for each strategy
- * without mounting the full component. Inverting the condition in this function
- * will immediately break those tests.
- *
- *   - AUTH_STRATEGY.PASSWORD            → '/auth/sign-in' (local login form).
- *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → null (component navigates to the BFF
- *                                         via window.location.href — RP-initiated
- *                                         logout, D2/D8).
+ * Exported for unit testing.
  */
-export const signOutDestinationForStrategy = (strategy: AuthStrategy): string | null => {
-  if (strategy === AUTH_STRATEGY.AUTHORIZATION_CODE) {
-    // Under AUTHORIZATION_CODE the hub session must be terminated by navigating
-    // to the satellite's OWN BFF logout endpoint (GET /auth/logout), which
-    // issues a 302 to the hub. The frontend must NOT know the hub URL — only
-    // the BFF does (D2). Returning null signals that window.location.href is
-    // used instead of Angular Router.
-    return null;
-  }
-
-  return '/auth/sign-in';
+export const buildLocalLogoutUrl = (
+  restBase: string,
+  applicationCode: string,
+  origin: string,
+): string => {
+  const params = new URLSearchParams({
+    client_id: applicationCode,
+    post_logout_redirect_uri: `${origin}/signed-out`,
+  });
+  return `${restBase}/o-auth/logout?${params}`;
 };
 
 /**
@@ -64,10 +56,9 @@ export const buildBffLogoutUrl = (bffRestBase: string): string => {
 })
 export default class SignOutComponent implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
-  private readonly router = inject(Router);
   // TokenStore is injected in @app (not @aurora) so that the hub revocation HTTP call
   // lives here (D6 / HR-PORTS-001): the @aurora adapter stays framework-agnostic and
-  // only handles GraphQL revocation + tokenStore.clear(). The @app sign-out layer reads
+  // only handles revocation + tokenStore.clear(). The @app sign-out layer reads
   // the refresh token before signOut() clears it, then calls POST /auth/logout (BFF
   // revocation) as a best-effort step.
   private readonly tokenStore = inject(TokenStore);
@@ -78,10 +69,11 @@ export default class SignOutComponent implements OnInit {
     //   1. Read the refresh token BEFORE signOut() clears the store.
     //   2. Call POST /auth/logout with the token (best-effort hub revocation via BFF).
     //      A failure MUST NOT block the rest of the flow.
-    //   3. Call signOut() to revoke the GraphQL session + clear local credentials.
+    //   3. Call signOut() to revoke the refresh token + clear local credentials.
     //   4. Navigate to the BFF logout endpoint (GET /auth/logout) for hub-session termination.
     //
-    // Under PASSWORD: proceed directly to signOut() + Angular Router navigation.
+    // Under LOCAL: signOut() revokes the refresh token and clears the store, then the browser
+    // leaves for this backend's RP-initiated logout (revokes the hub session).
     //
     // The frontend MUST NOT navigate directly to the hub — the BFF owns the hub URL
     // and constructs the full hub redirect including client_id, post_logout_redirect_uri,
@@ -112,10 +104,15 @@ export default class SignOutComponent implements OnInit {
       return;
     }
 
-    // PASSWORD strategy: signOut() revokes the satellite token + clears local credentials,
-    // then navigate via Angular Router to the local login form.
+    // LOCAL strategy: signOut() revokes the refresh token + clears local credentials, then the
+    // browser ends the hub session; without that a surviving cookie would sign the user back in
+    // silently on the next /authorize.
     this.authenticationService.signOut().subscribe(() => {
-      this.router.navigate(['/auth/sign-in']);
+      window.location.href = buildLocalLogoutUrl(
+        environment.api.rest,
+        environment.oAuth.applicationCode,
+        window.location.origin,
+      );
     });
   }
 }

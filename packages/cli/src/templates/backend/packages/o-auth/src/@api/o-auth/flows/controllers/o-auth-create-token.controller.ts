@@ -1,6 +1,6 @@
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows/index.js';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
-import { oAuthParseBasicAuth } from '@app/o-auth/shared/index.js';
+import { oAuthIdentifyClient } from '@app/o-auth/shared/index.js';
 import {
   Body,
   Controller,
@@ -20,7 +20,9 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000
 /**
  * REST endpoint `POST /api/o-auth/token` per RFC 6749. Pure transport layer:
  *   - Enforces `application/x-www-form-urlencoded` (RFC 6749 §4.3 wire format).
- *   - Decodes HTTP Basic client credentials (RFC 6749 §2.3.1 transport encoding).
+ *   - Identifies the client: HTTP Basic credentials when present, otherwise the `client_id`
+ *     form parameter with no secret (RFC 6749 §2.3.1). Which of the two is acceptable is the
+ *     application's declared `tokenEndpointAuthMethod`, checked downstream.
  *   - Normalizes the wire `grant_type` string to the canonical `OAuthCreateTokenInput.grantType`.
  *   - Extracts request metadata (ipAddress, userAgent) for audit logging.
  *
@@ -53,14 +55,10 @@ export class OAuthCreateTokenController {
       throw new UnsupportedMediaTypeException();
     }
 
-    const { clientId, clientSecret } = oAuthParseBasicAuth(authorization);
     const input: OAuthCreateTokenInput = {
+      ...oAuthIdentifyClient(authorization, body.client_id),
       grantType: normalizeGrantType(body.grant_type),
       rawGrantType: typeof body.grant_type === 'string' ? body.grant_type : undefined,
-      clientId,
-      clientSecret,
-      username: typeof body.username === 'string' ? body.username : undefined,
-      password: typeof body.password === 'string' ? body.password : undefined,
       refreshToken: typeof body.refresh_token === 'string' ? body.refresh_token : undefined,
       // Authorization Code grant (RFC 6749 §4.1.3 + RFC 7636 PKCE)
       code: typeof body.code === 'string' ? body.code : undefined,
@@ -80,7 +78,6 @@ export class OAuthCreateTokenController {
  * by the `'UNSUPPORTED'` fallback that the handler rejects.
  */
 function normalizeGrantType(raw: unknown): OAuthCreateTokenInput['grantType'] {
-  if (raw === 'password') return 'PASSWORD';
   if (raw === 'refresh_token') return 'REFRESH_TOKEN';
   if (raw === 'authorization_code') return 'AUTHORIZATION_CODE';
   return 'UNSUPPORTED';

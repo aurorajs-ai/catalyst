@@ -2,7 +2,7 @@
  * Tests for noLocalAuthGuard.
  *
  * This guard gates the `/auth` route group:
- * - 'password' strategy → returns true (allow, local login form is reachable).
+ * - 'local' strategy → returns true (allow, local login form is reachable).
  * - 'authorization-code' strategy → redirects to hub launcher (window.location.href)
  *   and returns false (no local login allowed).
  *
@@ -20,9 +20,9 @@ import { vi } from 'vitest';
 vi.mock('environments/environment', () => ({
   environment: {
     api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
-    authStrategy: 'password' as 'password' | 'authorization-code',
+    authStrategy: 'local' as 'local' | 'authorization-code',
     lang: { base: 'es', fallback: 'es', langs: ['es', 'en'] },
-    oAuth: { applicationCode: 'aurora', applicationSecret: 'secret' },
+    oAuth: { applicationCode: 'aurora' },
     production: false,
     debug: false,
   },
@@ -40,10 +40,10 @@ function runGuard(): boolean {
   return runInInjectionContext(injector, () => noLocalAuthGuard(fakeRoute, fakeState)) as boolean;
 }
 
-describe('noLocalAuthGuard — password strategy', () => {
+describe('noLocalAuthGuard — local strategy', () => {
   beforeEach(() => {
     // Mutate the mock object the guard already holds a reference to
-    (environment as { authStrategy: string }).authStrategy = 'password';
+    (environment as { authStrategy: string }).authStrategy = 'local';
   });
 
   it('allows access (returns true) so local login form is reachable', () => {
