@@ -35,31 +35,31 @@ Verification of a username/password pair MUST run exactly one bcrypt comparison 
 
 ### Requirement: An account is locked temporarily after repeated failed logins
 
-The system SHALL keep per user the counters `failedLoginAttempts` (integer, default `0`) and `lockedUntil` (instant, nullable), declared in `cliter/iam/user.aurora.yaml`, written only server-side and not writable by any client input. A failed password verification on an unlocked account SHALL increment `failedLoginAttempts` atomically; when it reaches `OAUTH_LOGIN_MAX_ATTEMPTS` (default 5) the system SHALL set `lockedUntil = now + OAUTH_LOGIN_LOCK_SECONDS` (default 900) and reset the counter to `0`. While `lockedUntil` is in the future, verification SHALL fail with the same `invalid_grant` response as a wrong password — even when the password is correct — and SHALL NOT increment the counter. A successful verification on an unlocked account SHALL reset `failedLoginAttempts` to `0` and `lockedUntil` to `null`. Once `lockedUntil` has passed the account is unlocked without any other action. The two parameters are read from the environment only.
+The system SHALL keep per user the counters `failedLoginAttempts` (integer, default `0`) and `lockedUntil` (instant, nullable), declared in `cliter/iam/user.aurora.yaml`, written only server-side and not writable by any client input. A failed password verification on an unlocked account SHALL increment `failedLoginAttempts` atomically; when it reaches `OAUTH_LOGIN_MAX_ATTEMPTS` (default 5) the system SHALL set `lockedUntil = now + OAUTH_LOGIN_LOCK_SECONDS` (default 900) and reset the counter to `0`. While `lockedUntil` is in the future, verification SHALL fail with the same `invalid_grant` response as a wrong password — even when the password is correct — and SHALL NOT increment the counter. A successful verification on an unlocked account SHALL reset `failedLoginAttempts` to `0` and `lockedUntil` to `null`. Once `lockedUntil` has passed the account is unlocked without any other action. The two parameters are read from the environment only. The verification is reached through the credentials sign-in (`POST /api/o-auth/sign-in`, capability `oauth-hub-session`).
 
 #### Scenario: N failures lock the account
 
 - **GIVEN** `OAUTH_LOGIN_MAX_ATTEMPTS=5` and `OAUTH_LOGIN_LOCK_SECONDS=900`
-- **WHEN** five password grants for the same user fail with a wrong password
+- **WHEN** five sign-ins for the same user fail with a wrong password
 - **THEN** the user's `lockedUntil` is about 900 s in the future and `failedLoginAttempts` is `0`
 
 #### Scenario: Locked account answers like a wrong password
 
 - **GIVEN** a locked user
-- **WHEN** a password grant presents the correct password
+- **WHEN** a sign-in presents the correct password
 - **THEN** the response is HTTP 400 with the same `error` and `error_description` as a wrong password
-- **AND** no token is issued and no `OAuthCredential` row is written
+- **AND** no hub session cookie is set and no `o_auth_session` row is written
 
 #### Scenario: Lock expires on its own
 
 - **GIVEN** a user whose `lockedUntil` is in the past
-- **WHEN** a password grant presents the correct password
-- **THEN** tokens are issued and the counters are reset
+- **WHEN** a sign-in presents the correct password
+- **THEN** the hub session is created and the counters are reset
 
 #### Scenario: Success resets the counter
 
 - **GIVEN** a user with `failedLoginAttempts = 3`
-- **WHEN** a password grant succeeds
+- **WHEN** a sign-in succeeds
 - **THEN** `failedLoginAttempts` is `0`
 
 #### Scenario: Clients cannot write the lockout fields

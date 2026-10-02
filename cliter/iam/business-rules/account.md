@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-10-01
+last_updated: 2026-10-02
 keywords:
   - dTenants
   - hasAddChildTenants
@@ -108,7 +108,7 @@ paths:
 
 | Campo     | Valor                                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------ |
-| Estado    | `active`                                                                                                     |
+| Estado    | `derogated`                                                                                                     |
 | Severidad | `blocking`                                                                                                   |
 | Origen    | openspec/changes/archive/2026-06-11-refresh-dpermissions-on-token-issuance/proposal.md                      |
 | Trigger en | o-auth/application (los tres grant services)                                                                |
@@ -173,7 +173,7 @@ grant_type=password|authorization_code|refresh_token
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51-54` — detección simétrica: `Object.keys(recomputed).length !== Object.keys(stored).length || Object.keys(Obj.diff(recomputed, stored)).length > 0` — cubre claves huérfanas y revocación.
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:56-63` — `updateAccountById.main({ id: accountId, dPermissions: recomputed }, ...)` + retorno del snapshot fresco.
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:65-72` — catch fail-soft: log + fall-through a `mapToAuthenticatedAccount(account)` con snapshot almacenado.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts:59` — `accountLoader.loadById(verified.accountId, { refreshPermissions: true })` — password grant.
+- `o-auth-create-token-password.service.ts:59` (eliminado por `2026-10-02-spa-public-client-pkce-login`) — `accountLoader.loadById(verified.accountId, { refreshPermissions: true })` — password grant.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:105` — `accountLoader.loadById(authCode.accountId, { refreshPermissions: true })` — authorization_code grant.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:80` — `accountLoader.loadById(accountId, { refreshPermissions: true })` — refresh_token grant.
 
@@ -202,6 +202,9 @@ grant_type=password|authorization_code|refresh_token
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-02 a partir del cambio archivado `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-IAM-ACCOUNT-002 — El tipo de una cuenta no cambia después de crearla
 
 | Campo     | Valor                                                                        |
@@ -434,7 +437,7 @@ pueden comprobar en vez de aplicarlo sin control.
 - `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
 - `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
 - `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts:61-64`, `o-auth-create-token-authorization-code.service.ts:108-111`, `o-auth-create-token-refresh.service.ts:90-93` — los tres grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:102` — los dos grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:58-61` — la impersonación pasa por la MISMA puerta con `refreshTenants: true`.
 
 ### Tests
@@ -448,7 +451,7 @@ pueden comprobar en vez de aplicarlo sin control.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.spec.ts` — `'rejects adding an account to a tenant whose subtree the caller does not fully hold (exploit: T held, child F not)'`, `'rejects a caller without SUDO re-parenting a tenant they hold under a parent they do not hold'`.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.spec.ts` — `'rejects a bulk update carrying parentId from a caller without SUDO'` (caso 24).
 - `backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.spec.ts` — `'rejects a caller without SUDO creating a membership for a tenant outside their dTenants'`, `'allows creating the membership when the caller holds T AND its entire subtree'`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 3'` (y equivalentes en `-authorization-code.service.spec.ts` step 7, `-refresh.service.spec.ts` step 5).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 7'` y `o-auth-create-token-refresh.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 5'`.
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'loads the target with refreshTenants: true, same door as the three grants'`.
 
 ### Reglas relacionadas
@@ -567,3 +570,101 @@ Dos escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `t
 - **BR-IAM-ACCOUNT-005** — una cuenta gestionada se desactiva a través de su dueño; la revocación sigue a esa escritura.
 - **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
 - **BR-OAUTH-ACCESSTOKEN-005** — ningún grant emite tokens para una cuenta inactiva.
+
+---
+
+## BR-IAM-ACCOUNT-007 — `dPermissions` se recalcula en cada emisión de token (authorization_code, refresh_token) (sucesora de BR-IAM-ACCOUNT-001)
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
+| Trigger en | o-auth/access-token (los grants `authorization_code` y `refresh_token`)                        |
+| Efecto en  | iam/account — campo `dPermissions`                                                             |
+
+### Enunciado
+
+En cada emisión de token por los dos grants que quedan, `authorization_code` y `refresh_token`, el servicio llama al puerto `IAccountLoader.loadById` con `refreshPermissions: true`. El adaptador `IamAccountLoaderAdapter` carga los roles de la cuenta con sus permisos, recomputa el snapshot `dPermissions` con `iamCreatePermissionsFromRoles`, lo persiste **solo si cambió** (comparación simétrica: número de claves y `Obj.diff`, para cubrir la revocación y las claves huérfanas) y devuelve la cuenta con el snapshot fresco. Si algún paso falla, registra el error y devuelve el snapshot almacenado: la emisión nunca se bloquea por el recálculo. El camino por petición (sin el flag) no recalcula ni escribe.
+
+### Diagrama de cascada
+
+```
+grant authorization_code | refresh_token
+  │
+  ▼ accountLoader.loadById(accountId, { refreshPermissions: true, refreshTenants: true })
+  │
+  ▼ IamAccountLoaderAdapter.loadById()
+      │
+      ├─ cuenta no encontrada → null → el grant responde invalid_grant
+      │
+      ├─ sin el flag → snapshot almacenado, sin escritura
+      │
+      └─ refreshPermissions
+           │
+           ▼ getRoles({ id in roleIds }, relations: permissions)   (solo si hay roles)
+           ▼ iamCreatePermissionsFromRoles(roles) → recomputed
+           ▼ hasChanges = nº de claves distinto || Obj.diff(recomputed, stored) no vacío
+           │
+           ├─ sin cambios → snapshot almacenado, sin escritura
+           ├─ con cambios → updateAccountById({ id, dPermissions }) + evicción de la caché de autenticación
+           │                → cuenta con snapshot fresco
+           └─ error en cualquier paso → log + snapshot almacenado (fail-soft)
+  │
+  ▼ el grant comprueba account.isActive (BR-OAUTH-ACCESSTOKEN-006) y emite el token
+```
+
+### Casos exhaustivos
+
+| #  | Escenario | `refreshPermissions` | Snapshot almacenado frente al recomputado | `UPDATE` | Snapshot devuelto | Token |
+| -- | --------- | -------------------- | ----------------------------------------- | -------- | ----------------- | ----- |
+| 1  | Canje o refresh normal; permisos sin cambios | `true` | Igual | No | Almacenado | Sí |
+| 2  | Permiso añadido a un rol; snapshot obsoleto | `true` | Distinto (crece) | Sí, una vez | Fresco | Sí |
+| 3  | Permiso quitado de un rol (revocación) | `true` | Distinto (encoge) | Sí, una vez | Fresco, sin el permiso | Sí |
+| 4  | Rol quitado de la cuenta; clave huérfana `[roleId]` | `true` | Número de claves distinto | Sí, una vez | Fresco, sin la clave huérfana | Sí |
+| 5  | Cuenta sin roles | `true` | Recomputado vacío | Solo si el almacenado no lo era | Fresco | Sí; no se consulta `IamGetRolesService` (evita `WHERE id IN ()`) |
+| 6  | Falla la carga de roles, el cómputo o la escritura | `true` | No aplica | No | Almacenado (fail-soft) | Sí |
+| 7  | Escritura correcta pero falla la evicción de caché | `true` | Distinto | Sí | Fresco | Sí; no se relanza el error |
+| 8  | Cuenta no encontrada | `true` | No aplica | No | `null` | No (`invalid_grant`) |
+| 9  | Petición normal (fallo de caché del guard JWT, sin emisión) | ausente o `false` | No se compara | No | Almacenado | No aplica |
+| 10 | Impersonación (`impersonate-token`, fuera del título de la regla) | `'strict'` | Igual que arriba | Igual que arriba | Fresco | Un fallo del recálculo se relanza (fail-closed) y no se emite token |
+
+### Implementa
+
+- `backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts:74` — `refreshPermissions?: boolean | 'strict'` en `IAccountLoaderOptions`: contrato del puerto que desacopla los grants de IAM.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:36` — `loadById(accountId, options?)`; lectura de flags en `:40-42`.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51` — consulta principal con roles sin permisos anidados (el producto cartesiano roles x tenants se evita cargando permisos aparte).
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:67-86` — bloque de refresco: carga de roles con permisos solo si hay roles y `iamCreatePermissionsFromRoles`.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:97-101` — detección simétrica de cambios.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:103-115` — `updateAccountById` + evicción de la caché de autenticación (esta escritura no emite `iam.account.updated`).
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:116-130` — catch: fail-soft por defecto; con `'strict'` relanza.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — grant `authorization_code`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — grant `refresh_token`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:59` y `.../impersonate-token/o-auth-create-impersonate-token.handler.ts:95` — tercer camino (caso 10).
+
+### Tests
+
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'recomputes via iamCreatePermissionsFromRoles and persists the new snapshot exactly once'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'does NOT call updateAccountById when the recomputed snapshot matches the stored one'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'persists and returns all=[p1] when stored had [p1,p2] but live role now only has [p1]'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'fires a write and persists a snapshot without roleB key when roleB was removed from the account'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'does NOT call IamGetRolesService when account has no roles (avoids WHERE id IN ())'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'returns the account with the STORED snapshot when IamGetRolesService throws, without rethrowing'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'returns the STORED snapshot without rethrowing when updateAccountById throws after a diff is detected'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'returns the freshened account without rethrowing when accountCacheInvalidator.invalidate rejects'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'returns null when findAccount returns null, regardless of options'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'does not call IamGetRolesService or updateAccountById when refreshPermissions is false'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'rejects with the original error and does NOT return the stale snapshot'` — modo `'strict'`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'calls accountLoader.loadById with { refreshPermissions: true } at step 7'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'calls accountLoader.loadById with { refreshPermissions: true } at step 5'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'loads the target with { refreshPermissions: true }'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:"loads the target WITH refreshPermissions: 'strict' — V1 reads the FRESH snapshot and the refresh is not allowed to fail silently"`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-001** — derogada. Conserva el mecanismo íntegro (puerto, adaptador, escritura solo si cambia, comparación simétrica, fail-soft); pierde el grant `password` y gana la evicción de caché y la carga de permisos en una consulta aparte.
+- **BR-IAM-ACCOUNT-004** — el mismo adaptador recalcula `dTenants`.
+- **BR-IAM-ACCOUNT-006** — desactivar o cambiar la contraseña revoca los tokens; esta regla mantiene frescos los permisos de los que se emitan después.
+- **BR-OAUTH-ACCESSTOKEN-006** — tras el recálculo el grant comprueba que la cuenta esté activa.
+- **BR-OAUTH-AUTHCODE-001** a **BR-OAUTH-AUTHCODE-004** — el recálculo ocurre tras superar todas las validaciones del código y no las altera.
+- **BR-HUB-APP-004** — los permisos que se mantienen frescos incluyen `hub.launchpad.access`.

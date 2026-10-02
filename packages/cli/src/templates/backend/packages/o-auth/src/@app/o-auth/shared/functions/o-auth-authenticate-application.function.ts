@@ -44,7 +44,7 @@ const DUMMY_BCRYPT_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZd
  * same query. Callers that only need authentication (e.g., token revocation, RFC 7009 §2.1)
  * ignore `clients`.
  *
- * @rule BR-OAUTH-APPLICATION (pending id assignment after promote)
+ * @rule BR-OAUTH-APPLICATION-002
  */
 export const oAuthAuthenticateApplication = async (
   findApplication: OAuthFindApplicationPort,

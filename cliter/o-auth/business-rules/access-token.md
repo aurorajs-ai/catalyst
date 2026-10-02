@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - o-auth/access-token
   - o-auth/refresh-token
-last_updated: 2026-10-01
+last_updated: 2026-10-02
 keywords:
   - masking
   - enmascarado
@@ -25,6 +25,8 @@ keywords:
   - exención
   - exemption
   - unsafeAllowMaskedPropertyQuery
+  - cuenta inactiva
+  - inactive account
 paths:
   - cliter/o-auth/access-token.aurora.yaml
   - cliter/o-auth/refresh-token.aurora.yaml
@@ -36,6 +38,8 @@ paths:
   - backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts
   - backend/src/@config/drizzle/aurora-field-schemas.ts
   - scripts/contracts/masked-property-guard.test.ts
+  - backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts
+  - backend/src/@app/o-auth/flows/application/sign-in/**
 ---
 
 # Reglas de OAuth Access Token / Refresh Token
@@ -338,7 +342,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                                |
 | Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
 
@@ -356,7 +360,7 @@ Los tres grants comprueban que la cuenta exista y esté activa **justo antes de 
 
 ### Implementa
 
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts`:55-66 — verificación de credenciales y carga de la cuenta.
+- `o-auth-create-token-password.service.ts`:55-66 (eliminado por `2026-10-02-spa-public-client-pkce-login`) — verificación de credenciales y carga de la cuenta.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts`:102 — `!account.isActive` lanza `invalid_grant`.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts`:114 — `!account.isActive` lanza `invalid_grant`.
 
@@ -372,3 +376,61 @@ Los tres grants comprueban que la cuenta exista y esté activa **justo antes de 
 
 - **BR-OAUTH-ACCESSTOKEN-003** — la misma cuenta inactiva es rechazada en cada petición con un token ya emitido.
 - **BR-IAM-ACCOUNT-006** — la desactivación revoca los tokens vivos; esta regla cierra la emisión de nuevos.
+
+### Derogación
+
+Derogada el 2026-10-02 a partir del cambio archivado `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+---
+
+## BR-OAUTH-ACCESSTOKEN-006 — Ningún grant (refresh_token, authorization_code) emite tokens para una cuenta inactiva (sucesora de BR-OAUTH-ACCESSTOKEN-005)
+
+| Campo     | Valor                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                       |
+| Severidad | `blocking`                                                                                     |
+| Origen    | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
+
+### Enunciado
+
+Los dos grants que quedan comprueban que la cuenta exista y esté activa **justo antes de emitir**, aunque la hubieran validado antes. Una cuenta inactiva o inexistente recibe `invalid_grant`, la misma respuesta que cualquier otro fallo del grant, sin pista de la causa. En el grant de código de autorización el código ya queda consumido cuando la comprobación falla; en el grant de refresh el refresh presentado no se rota.
+
+### Casos exhaustivos
+
+| # | Grant | Cuenta activa | Cuenta inactiva o inexistente |
+| - | ----- | ------------- | ----------------------------- |
+| 1 | `refresh_token` | Emite el par de tokens y rota el refresh | `invalid_grant`; el refresh presentado no se rota ni se revoca el access emparejado; no se emite nada |
+| 2 | `authorization_code` (cuenta desactivada entre `/authorize` y el canje) | Emite el par de tokens | `invalid_grant`; el código ya está consumido; no se firma ni se escribe ninguna fila |
+| 3 | `password` | Ya no existe: `grant_type=password` es `unsupported_grant_type` | No aplica |
+| 4 | Inicio de sesión con credenciales (`POST /o-auth/sign-in`, no es un grant) | Crea la sesión del hub | `invalid_grant` idéntico a una contraseña errónea; no se crea fila ni cookie. La invariante la aplica `IamFindUserByUsernamePasswordService` (vía el verificador de credenciales), que responde `null` para una cuenta inactiva |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — carga la cuenta; `:104` `!account || !account.isActive` lanza `InvalidGrantError` antes de rotar (la rotación empieza en el paso 6).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — carga la cuenta; `:115` mismo rechazo, tras consumir el código (paso 6, `consumeCode`).
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:35` — `credentialVerifier.verify(...)` devuelve `null` y se responde `InvalidGrantError` (`:36`).
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:60` — `isActive` excluye la cuenta inactiva del candidato; todo fallo colapsa en `null` (`:75`).
+- `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts:79` — `grant_type=password` ya no se despacha: cae en `UnsupportedGrantTypeError`.
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'is invalid_grant, with the presented row left unrotated and nothing issued'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'refuses to issue tokens and writes no rows for a code bound to an inactive account'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.spec.ts:'throws InvalidGrantError when the verifier returns null (unknown user, wrong password, inactive or locked account)'`
+- `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.spec.ts:'is not dispatched: the transport maps it to UNSUPPORTED and the handler rejects it'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'the refresh grant refuses an account deactivated behind the back of the revocation port'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'the authorization_code grant refuses an account deactivated between authorize and exchange'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-ACCESSTOKEN-005** — derogada. Conserva el invariante y el `invalid_grant` sin pista; pierde la fila `password`.
+- **BR-OAUTH-ACCESSTOKEN-003** — la misma cuenta inactiva es rechazada en cada petición con un token ya emitido.
+- **BR-IAM-ACCOUNT-006** — la desactivación revoca los tokens vivos; esta regla cierra la emisión de nuevos.
+- **BR-OAUTH-HUBSESSION-008** — la sesión se crea tras verificar un factor; el verificador excluye las cuentas inactivas.
+
+---
+
+## Cascadas que dispara este agregado
+
+- **Emisión de token (`authorization_code`, `refresh_token`)** → ver **BR-IAM-ACCOUNT-007** (`dPermissions` se recalcula en cada emisión de token; vive en
+  [`account.md`](../../iam/business-rules/account.md)).

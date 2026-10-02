@@ -39,6 +39,8 @@ const sameLoopbackHost = (registered: string, presented: string): [URL, URL] | n
  *
  * The authorization code keeps the PRESENTED value, so the exact binding checked at the code
  * exchange (BR-OAUTH-AUTHCODE-003) is unaffected.
+ *
+ * @rule BR-OAUTH-AUTHCODE-006
  */
 export const oAuthRedirectUriMatches = (registered: string, presented: string): boolean => {
   if (registered === presented) return true;
@@ -57,6 +59,8 @@ export const oAuthRedirectUriMatches = (registered: string, presented: string): 
 /**
  * Twin of `oAuthRedirectUriMatches` for the post-logout same-origin check: same origin, except
  * that an `http` loopback registration ignores only the port.
+ *
+ * @rule BR-OAUTH-HUBSESSION-006
  */
 export const oAuthRedirectOriginMatches = (registered: string, presented: string): boolean => {
   const registeredUrl = parseUrl(registered);

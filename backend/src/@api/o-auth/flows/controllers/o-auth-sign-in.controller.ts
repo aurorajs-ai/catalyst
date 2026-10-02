@@ -18,6 +18,8 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SIGN_IN_TTL_MS ?? 60_0
  * It issues no token: the SPA then follows `/authorize`, which finds the session.
  *
  * Public endpoint — no @Auth decorator. The credentials ARE the authentication proof.
+ *
+ * @rule BR-OAUTH-HUBSESSION-007
  */
 @Controller('o-auth')
 export class OAuthSignInController {
