@@ -70,7 +70,9 @@ bcrypt work:
   `?? DUMMY_BCRYPT_HASH` is not a special case for misconfiguration: it is the same "no stored hash
   → dummy compare" path the not-found branch already takes, and it is what makes D3's "a null
   secret simply fails authentication" true (measured: a null hash makes bcrypt reject with an
-  Error, which would be a 500 and a timing oracle).
+  Error, which would be a 500 and a timing oracle). The dummy compare only equalizes timing: with
+  no stored secret the application is refused regardless of its result, because the dummy hash is
+  public and its preimage must never authenticate.
 
 The YAML declares no coupling between method and secret (golden rule 1): a confidential application
 saved without a secret is accepted and fails authentication — the developer's declaration decides.
@@ -214,8 +216,9 @@ Seeders act only on an empty table, so existing databases need a data migration.
    precedent `20261001113442_purge-o-auth-refresh-tokens-before-hash`), whose `migration.sql`, in
    order: (a) `aurora` (by `code`) → `token_endpoint_auth_method = 'NONE'`, `secret = NULL`;
    (b) insert the `AUTHORIZATION_CODE` client `a0000000-0000-4000-8000-000000000011` with redirect
-   `http://localhost:4200/auth/callback` and its pivot to `aurora`, only if `aurora` has no
-   `AUTHORIZATION_CODE` client yet (else the grant→client resolution would be ambiguous);
+   `http://localhost:4200/auth/callback` and its pivot to `aurora`, after a guard that
+   raises an exception, aborting the migration, when `aurora` already has an `AUTHORIZATION_CODE`
+   client (a silent skip would leave the SPA broken and the grant→client resolution ambiguous);
    (c) re-point `iam_account.client_id` from every `PASSWORD` client to `aurora`'s `AUTHORIZATION_CODE` client;
    (d) delete the pivots of every `PASSWORD` client; (e) delete every `PASSWORD` client.
    Both migrations run at boot, in one transaction, before any seeder.
