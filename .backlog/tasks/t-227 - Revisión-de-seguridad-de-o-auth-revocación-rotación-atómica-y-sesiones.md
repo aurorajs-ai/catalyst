@@ -1,10 +1,10 @@
 ---
 id: T-227
 title: 'Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 09:46'
-updated_date: '2026-10-01 18:52'
+updated_date: '2026-10-01 20:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -79,4 +79,24 @@ Change OpenSpec harden-o-auth-revocation-and-sessions, rama task/T-227. Evidenci
 #9 Origin: POST /o-auth/session comprueba Origin contra APP_CORS_ORIGIN (403 access_denied). Tests: o-auth-is-allowed-origin spec, controller spec, e2e.
 #10 hub_session revocable: módulo o-auth/session (tabla o_auth_session), cookie con jti = fila; el logout revoca la fila. Tests: hub-session service spec; e2e (cookie copiada muerta tras logout).
 Puertas: conformidad de spec, /security-review, judgment-day (5 rondas, APPROVED), /code-review high; e2e completa 30/30 (los fallos intermitentes vistos fueron Postgres 53300 too many clients en la BD compartida).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea Complex con mode:supervised y path:sdd (o-auth, frontera de autenticación)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 5 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra (ejecución de la e2e contra la BD compartida y marcado de la DoD en el tablero)
+- **Fallos de entorno:** otro — Postgres 53300 too many clients en la e2e con paralelismo total
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #384
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-01 20:46
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

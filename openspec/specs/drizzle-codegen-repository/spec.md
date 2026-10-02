@@ -37,12 +37,3 @@ The CLI SHALL emit every application service that injects the module repository 
 
 - **WHEN** an application service that depends on the module repository is emitted
 - **THEN** it imports and injects `<Bc>Drizzle<Mod>Repository`
-
-### Requirement: Seeder upsert uses the Drizzle conflict target
-
-The emitted seeder SHALL express upsert via the F1 engine's `repositoryOptions.conflictTarget`, replacing the Sequelize `updateOnDuplicate`/`conflictAttributes` `bulkCreate` options.
-
-#### Scenario: The seeder upserts by conflict target
-
-- **WHEN** the bounded-context seeder is emitted
-- **THEN** it expresses idempotent upsert via `conflictTarget` and emits no `updateOnDuplicate`/`conflictAttributes`

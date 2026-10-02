@@ -2,9 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/common
  */
+import { boundedContexts, permissions } from '@app/common/common.seed.js';
 import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common/index.js';
 import { CommonGeographySeeder, CommonLangSeeder } from '@app/common/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { CommonGeographyReaderAdapter } from '@bridges/common/geography/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
@@ -19,7 +21,6 @@ import {
   CommonAdministrativeAreaLevel3ApiControllers,
   CommonAdministrativeAreaLevel3ApiResolvers,
 } from './administrative-area-level-3/index.js';
-import { CommonSeeder } from './common.seeder.js';
 import { CommonCountryApiControllers, CommonCountryApiResolvers } from './country/index.js';
 import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.js';
 
@@ -33,10 +34,13 @@ import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.j
     ...CommonAdministrativeAreaLevel3ApiControllers,
   ],
   providers: [
-    CommonSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     // manually maintained, re-apply after regen: boot-time data seed for CommonLang
-    // (design D4) — preserves the coreLangs UUIDs; distinct from CommonSeeder above,
-    // which only seeds IAM bounded-context/permission rows.
+    // (design D4) — preserves the coreLangs UUIDs; distinct from the BoundedContextDeclaration
+    // above, which only hands the IAM bounded context and permissions to the IAM collector.
     CommonLangSeeder,
     // manually maintained, re-apply after regen: boot-time data seed for CommonCountry (with
     // every language row) and CommonAdministrativeAreaLevel1 from common.seed.ts. No dependency

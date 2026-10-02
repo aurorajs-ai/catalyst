@@ -152,7 +152,8 @@ export function addProviderToModule(
 }
 
 /**
- * Idempotently wire `@bridges/bridges.module.ts` to the golden-reference shape.
+ * Idempotently wire the identity members (`iam`, `o-auth`) into `@bridges/bridges.module.ts`.
+ * The `tools` entries `o-auth` depends on are added by `wireToolsBackend`.
  *
  * Adds the required imports and populates the three `@Module` arrays
  * (`imports`, `providers`, `exports`) without duplicating existing entries.
@@ -175,17 +176,14 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     '@aurora/modules/authentication/domain/ports/index.js',
     ['ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
   );
-  ImportDriver.createImportItems(sourceFile, '@bridges/iam/index.js', [
-    'IAM_BOUNDED_CONTEXT_SEEDER',
+  // The `iam` package ships no root `@bridges/iam/index.js`; the token lives in the `client` barrel.
+  ImportDriver.createImportItems(sourceFile, '@bridges/iam/client/index.js', [
     'IAM_CLIENT_READER',
-    'IAM_PERMISSION_SEEDER',
   ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
     'accountLoaderBridge',
     'credentialVerifierBridge',
-    'iamBoundedContextSeederBridge',
     'iamClientReaderBridge',
-    'iamPermissionSeederBridge',
   ]);
 
   // ── @Module.imports ──────────────────────────────────────────────────────────
@@ -226,20 +224,6 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'providers',
     'accountLoaderBridge',
   );
-  DecoratorDriver.addModuleDecoratorProperty(
-    sourceFile,
-    'BridgesModule',
-    'Module',
-    'providers',
-    'iamBoundedContextSeederBridge',
-  );
-  DecoratorDriver.addModuleDecoratorProperty(
-    sourceFile,
-    'BridgesModule',
-    'Module',
-    'providers',
-    'iamPermissionSeederBridge',
-  );
 
   // ── @Module.exports ──────────────────────────────────────────────────────────
   // HR-BRIDGES-001: export ONLY Symbol tokens — never adapter classes.
@@ -264,50 +248,141 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'exports',
     'ACCOUNT_LOADER',
   );
-  DecoratorDriver.addModuleDecoratorProperty(
-    sourceFile,
-    'BridgesModule',
-    'Module',
-    'exports',
-    'IAM_BOUNDED_CONTEXT_SEEDER',
-  );
-  DecoratorDriver.addModuleDecoratorProperty(
-    sourceFile,
-    'BridgesModule',
-    'Module',
-    'exports',
-    'IAM_PERMISSION_SEEDER',
-  );
 
   sourceFile.saveSync();
 }
 
+/** The four bridge provider files `tools` ships under `@bridges/providers/`, without extension. */
+const TOOLS_BRIDGE_FILES = [
+  'tools-custom-field-definition-reader.bridge',
+  'tools-custom-field-entity-registrar.bridge',
+  'tools-key-value-config.bridge',
+  'tools-key-value-seeder.bridge',
+] as const;
+
 /**
- * Author `src/@bridges/providers/index.ts` as a complete barrel re-exporting
- * all five bridge provider consts. Called after both iam and o-auth trees are
- * copied (design D2: the installer owns this file to avoid two partial barrels
- * clobbering on copy). Idempotent: overwrites the file every time (the content
- * is fixed and known).
+ * The seven `tools` aggregates the masked-property field-schema registry needs. Declared here
+ * because the package ships no `*.aurora.yaml` the CLI could read them from.
  */
-export function authBridgesProvidersBarrel(workspaceDir: string): void {
-  const providersDir = join(
-    workspaceDir,
-    'src',
-    '@bridges',
-    'providers',
+const TOOLS_AGGREGATES = [
+  { aggregateName: 'ToolsCustomFieldDefinition', moduleName: 'custom-field-definition' },
+  { aggregateName: 'ToolsCustomFieldEntity', moduleName: 'custom-field-entity' },
+  { aggregateName: 'ToolsCustomFieldGroup', moduleName: 'custom-field-group' },
+  { aggregateName: 'ToolsCustomFieldOption', moduleName: 'custom-field-option' },
+  { aggregateName: 'ToolsKeyValue', moduleName: 'key-value' },
+  { aggregateName: 'ToolsMigration', moduleName: 'migration' },
+  { aggregateName: 'ToolsProcedure', moduleName: 'procedure' },
+] as const;
+
+/**
+ * Idempotently wire the `tools` bounded context into the backend composition root. Shared by the
+ * `tools` and `identity` installers (`o-auth` reads the `tools` key-value store at runtime, so
+ * identity needs the same wiring whatever the install order).
+ *
+ * `ToolsModule` goes through `BridgesModule` only, like `IamModule` and `OAuthModule`; it is not
+ * declared in `app.module.ts`. Tokens are imported from their module barrels (HR-BARRELS-002),
+ * and exported as Symbols only (HR-BRIDGES-001). Without the two Drizzle registrations the
+ * `tools` tables are absent from `auroraDrizzleSchema` and no `tools` query can run; both
+ * registrations are no-ops when their anchor file is missing.
+ */
+export async function wireToolsBackend(
+  ctx: PackageInstallerContext,
+): Promise<void> {
+  const sourceFile = ctx.sourceFile('@bridges', 'bridges.module.ts');
+
+  ImportDriver.createImportItems(sourceFile, '@api/tools/tools.module.js', [
+    'ToolsModule',
+  ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/tools/key-value/index.js', [
+    'TOOLS_KEY_VALUE_CONFIG',
+    'TOOLS_KEY_VALUE_SEEDER',
+  ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/tools/custom-field/index.js', [
+    'TOOLS_CUSTOM_FIELD_DEFINITION_READER',
+  ]);
+  ImportDriver.createImportItems(
+    sourceFile,
+    '@bridges/tools/custom-field-entity/index.js',
+    ['TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR'],
   );
+  ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
+    'toolsCustomFieldDefinitionReaderBridge',
+    'toolsCustomFieldEntityRegistrarBridge',
+    'toolsKeyValueConfigBridge',
+    'toolsKeyValueSeederBridge',
+  ]);
+
+  const addToModule = (property: 'exports' | 'imports' | 'providers', element: string) =>
+    DecoratorDriver.addModuleDecoratorProperty(
+      sourceFile,
+      'BridgesModule',
+      'Module',
+      property,
+      element,
+    );
+
+  addToModule('imports', 'ToolsModule');
+  for (const bridge of [
+    'toolsKeyValueConfigBridge',
+    'toolsKeyValueSeederBridge',
+    'toolsCustomFieldDefinitionReaderBridge',
+    'toolsCustomFieldEntityRegistrarBridge',
+  ]) {
+    addToModule('providers', bridge);
+  }
+
+  for (const token of [
+    'TOOLS_KEY_VALUE_CONFIG',
+    'TOOLS_KEY_VALUE_SEEDER',
+    'TOOLS_CUSTOM_FIELD_DEFINITION_READER',
+    'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
+  ]) {
+    addToModule('exports', token);
+  }
+
+  sourceFile.saveSync();
+
+  ensureBridgesProvidersExports(ctx.cwd, TOOLS_BRIDGE_FILES);
+
+  const codeWriter = ctx.codeWriterFor('tools');
+  await codeWriter.registerBcInDrizzleAggregation('tools');
+  for (const { aggregateName, moduleName } of TOOLS_AGGREGATES) {
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.registerModuleInFieldSchemaRegistry({
+      aggregateName,
+      boundedContextName: 'tools',
+      hasCustomFields: false,
+      moduleName,
+    });
+  }
+}
+
+/**
+ * Add the given bridge files to `src/@bridges/providers/index.ts` as
+ * `export * from './<file>.js';` lines, appending only the missing ones.
+ *
+ * The barrel is shared by every package that ships bridges (identity, tools), so each installer
+ * extends it and none rewrites it: a fixed-content overwrite would drop the lines another
+ * package already added. Creates the file (and its directory) when absent.
+ *
+ * @param files bridge file names without extension, e.g. `account-loader.bridge`.
+ */
+export function ensureBridgesProvidersExports(
+  workspaceDir: string,
+  files: readonly string[],
+): void {
+  const providersDir = join(workspaceDir, 'src', '@bridges', 'providers');
   fs.mkdirSync(providersDir, { recursive: true });
+  const barrelPath = join(providersDir, 'index.ts');
 
-  const content = [
-    "export * from './account-loader.bridge.js';",
-    "export * from './credential-verifier.bridge.js';",
-    "export * from './iam-bounded-context-seeder.bridge.js';",
-    "export * from './iam-client-reader.bridge.js';",
-    "export * from './iam-permission-seeder.bridge.js';",
-    '',
-  ].join('\n');
+  const existing = fs.existsSync(barrelPath) ? fs.readFileSync(barrelPath, 'utf8') : '';
+  const missing = files
+    .map((file) => `export * from './${file}.js';`)
+    .filter((line) => !existing.split('\n').some((l) => l.trim() === line));
+  if (missing.length === 0) return;
 
-  fs.writeFileSync(join(providersDir, 'index.ts'), content, 'utf8');
+  const separator = existing === '' || existing.endsWith('\n') ? '' : '\n';
+  fs.writeFileSync(barrelPath, `${existing}${separator}${missing.join('\n')}\n`, 'utf8');
 }
 
 /**

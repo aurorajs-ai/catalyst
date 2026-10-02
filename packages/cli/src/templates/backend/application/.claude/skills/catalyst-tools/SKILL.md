@@ -113,8 +113,9 @@ setKeyValue(key: string, value: unknown, type: ToolsKeyValueTypeEnum): Promise<v
 
 When a BC needs its configuration keys to **exist from boot** (seeded with `value: null` and a
 `description`, so operators can fill them via the admin UI), do NOT loop `setKeyValue` in the
-seeder — use the dedicated seeder port, the exact same pattern as the IAM seeder ports
-(`IAM_BOUNDED_CONTEXT_SEEDER` / `IAM_PERMISSION_SEEDER`):
+seeder — use the dedicated seeder port. It is a write port: key-values are `tools` data the
+consumer relays for storage. A BC's own IAM bounded context and permissions are not a port, they
+are a `BoundedContextDeclaration` collected by IAM (see `catalyst-cross-bounded-context-ports`):
 
 ```ts
 // In a BC seeder (OnApplicationBootstrap) — e.g. business-partner-portal.seeder.ts
@@ -363,8 +364,9 @@ GraphQL API and lives in
 `frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/`, bound with
 `{ provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter }` in
 `frontend/src/app/aurora.provider.ts`. The packager strips that binding from the scaffold along
-with the `tools` bounded context, so **an application that installs `tools` into a fresh scaffold
-must add the binding by hand** - nothing regenerates it.
+with the `tools` bounded context. `catalyst add tools` and `catalyst add identity` add it back
+(idempotently, and they leave a binding the application already carries). An application that
+installs `tools` without those commands must add the binding by hand - nothing regenerates it.
 
 ### Layout — ordering, group-tabs, admin classes
 

@@ -1,1 +1,0 @@
-export const IAM_PERMISSION_SEEDER = Symbol('IAM_PERMISSION_SEEDER');

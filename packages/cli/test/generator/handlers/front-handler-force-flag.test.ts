@@ -16,7 +16,10 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PACKAGES } from '../../../src/generator/domain/config.js';
 import { addFrontPackage } from '../../../src/generator/handlers/front.handler.js';
+
+const identity = PACKAGES.find((p) => p.packageFolder === 'identity')!;
 
 describe('addFrontPackage — force / skip-existing semantics', () => {
   let tempDir: string;
@@ -65,7 +68,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// USER MARKER — must survive re-install');
 
-      await addFrontPackage('identity', {});
+      await addFrontPackage(identity, {});
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(
@@ -81,12 +84,15 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// user content');
 
-      const message = await addFrontPackage('identity', {});
+      const message = await addFrontPackage(identity, {});
 
       // The skip notice is always appended when skipped files exist, regardless
       // of whether the installer ran (dist absent in ts-node env).
       expect(message).to.include('Skipped');
       expect(message).to.include('--force');
+      expect(message).to.include('already installed or customised');
+      expect(message).to.include('your changes included');
+      expect(message).not.to.include('Re-run with --force');
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(content).to.equal('// user content');
@@ -103,7 +109,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       });
       fs.writeFileSync(targetPath, '// USER MARKER — should be gone after force');
 
-      await addFrontPackage('identity', { force: true });
+      await addFrontPackage(identity, { force: true });
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(

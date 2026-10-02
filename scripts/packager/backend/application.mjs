@@ -84,6 +84,11 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 4.5.0 — decouple-bounded-context-registration-from-iam. Every `<bc>.module.ts` provides a
+  // `BoundedContextDeclaration`, a class exported from core-back since 4.5.0. On a core-back below
+  // 4.5.0 the import does not resolve and the copied modules do not compile. New public surface,
+  // hence the MINOR bump.
+  //
   // 4.4.0 — i18n-table-search-and-sort. The generated `find`/`get`/`paginate` handlers of a
   // `table`-i18n module, and of a module with a relation into one, call
   // `CoreAddI18nConstraintService.rewriteI18nFieldReferences()`, and `DrizzleCriteria` compiles a
@@ -137,7 +142,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.4.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.5.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
@@ -330,10 +335,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'fiscalGeographyReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamAccountSessionRevokerBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextSeederBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionSeederBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'oAuthApplicationProvisionerBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'toolsKeyValueConfigBridge');
@@ -349,10 +352,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'FISCAL_GEOGRAPHY_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_ACCOUNT_SESSION_REVOKER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_WRITER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_SEEDER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_WRITER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'OAUTH_APPLICATION_PROVISIONER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'SAP_EVENT_PROJECTOR_TOKEN');

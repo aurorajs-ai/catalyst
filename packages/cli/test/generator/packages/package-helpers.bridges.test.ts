@@ -1,8 +1,9 @@
 /**
  * TDD tests for the `wireBridgesModule` helper in package-helpers.ts
  *
- * Tests idempotent wiring of `@bridges/bridges.module.ts`:
- * - First run produces the golden-reference shape.
+ * Tests idempotent wiring of `@bridges/bridges.module.ts` for the identity members:
+ * - First run produces the golden-reference shape, with no IAM seeder bridge or token.
+ * - `IAM_CLIENT_READER` comes from the `client` barrel the `iam` package distributes.
  * - Second run is a no-op (no duplicate elements).
  * - exports array contains only Symbol tokens (HR-BRIDGES-001).
  */
@@ -64,42 +65,42 @@ function getModuleArrayLength(
   return array.getElements().length;
 }
 
+/** The trimmed text of every element of a named @Module({…}) array property. */
+function getModuleArrayTexts(sf: import('ts-morph').SourceFile, propertyName: string): string[] {
+  const args = sf
+    .getClass('BridgesModule')!
+    .getDecorator('Module')!
+    .getArguments()[0] as import('ts-morph').ObjectLiteralExpression;
+  const prop = args.getProperty(propertyName) as import('ts-morph').PropertyAssignment;
+  const array = prop.getInitializer() as import('ts-morph').ArrayLiteralExpression;
+  return array.getElements().map((el) => el.getText().trim());
+}
+
 describe('package-helpers — wireBridgesModule', () => {
   describe('first run: produces golden-reference shape', () => {
     it('adds IamModule and OAuthModule to @Module.imports', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const text = sourceFile.getFullText();
-      expect(text).to.include('IamModule');
-      expect(text).to.include('OAuthModule');
+      expect(getModuleArrayTexts(sourceFile, 'imports')).to.have.members([
+        'OAuthModule',
+        'IamModule',
+      ]);
     });
 
-    it('adds all five bridge providers to @Module.providers', () => {
+    it('adds exactly the three identity bridges to @Module.providers', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const text = sourceFile.getFullText();
-      expect(text).to.include('iamClientReaderBridge');
-      expect(text).to.include('credentialVerifierBridge');
-      expect(text).to.include('accountLoaderBridge');
-      expect(text).to.include('iamBoundedContextSeederBridge');
-      expect(text).to.include('iamPermissionSeederBridge');
+      expect(getModuleArrayTexts(sourceFile, 'providers')).to.have.members([
+        'iamClientReaderBridge',
+        'credentialVerifierBridge',
+        'accountLoaderBridge',
+      ]);
     });
 
-    it('exports only Symbol tokens, no Adapter classes (HR-BRIDGES-001)', () => {
+    it('exports exactly the three identity Symbol tokens, no Adapter classes (HR-BRIDGES-001)', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      // Retrieve the @Module.exports array via ts-morph to assert each element
-      // is a SCREAMING_SNAKE_CASE token — not a trailing-comma-sensitive text scan.
-      const args = sourceFile
-        .getClass('BridgesModule')!
-        .getDecorator('Module')!
-        .getArguments()[0] as import('ts-morph').ObjectLiteralExpression;
-      const exportsProp = args.getProperty(
-        'exports',
-      ) as import('ts-morph').PropertyAssignment;
-      const array =
-        exportsProp.getInitializer() as import('ts-morph').ArrayLiteralExpression;
-      const elements = array.getElements().map((el) => el.getText().trim());
+      const elements = getModuleArrayTexts(sourceFile, 'exports');
 
       // Every exported element must be a SCREAMING_SNAKE token (only caps, digits, underscores).
       for (const el of elements) {
@@ -108,22 +109,14 @@ describe('package-helpers — wireBridgesModule', () => {
         );
       }
 
-      // Must include all five expected token names.
-      expect(elements).to.include('IAM_CLIENT_READER');
-      expect(elements).to.include('CREDENTIAL_VERIFIER');
-      expect(elements).to.include('ACCOUNT_LOADER');
-      expect(elements).to.include('IAM_BOUNDED_CONTEXT_SEEDER');
-      expect(elements).to.include('IAM_PERMISSION_SEEDER');
+      expect(elements).to.have.members(['IAM_CLIENT_READER', 'CREDENTIAL_VERIFIER', 'ACCOUNT_LOADER']);
     });
 
     it('imports IamModule from @api/iam/iam.module.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration(
-        '@api/iam/iam.module.js',
-      );
-      expect(importDecl, 'import from @api/iam/iam.module.js must exist').to
-        .exist;
+      const importDecl = sourceFile.getImportDeclaration('@api/iam/iam.module.js');
+      expect(importDecl, 'import from @api/iam/iam.module.js must exist').to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('IamModule');
     });
@@ -131,13 +124,8 @@ describe('package-helpers — wireBridgesModule', () => {
     it('imports OAuthModule from @api/o-auth/o-auth.module.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration(
-        '@api/o-auth/o-auth.module.js',
-      );
-      expect(
-        importDecl,
-        'import from @api/o-auth/o-auth.module.js must exist',
-      ).to.exist;
+      const importDecl = sourceFile.getImportDeclaration('@api/o-auth/o-auth.module.js');
+      expect(importDecl, 'import from @api/o-auth/o-auth.module.js must exist').to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('OAuthModule');
     });
@@ -157,39 +145,45 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(names).to.include('CREDENTIAL_VERIFIER');
     });
 
-    it('imports iam tokens from @bridges/iam/index.js', () => {
+    it('imports IAM_CLIENT_READER from @bridges/iam/client/index.js, the barrel the iam package ships', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration('@bridges/iam/index.js');
-      expect(importDecl, 'import from @bridges/iam/index.js must exist').to
-        .exist;
-      const names = importDecl!.getNamedImports().map((n) => n.getName());
-      expect(names).to.include('IAM_BOUNDED_CONTEXT_SEEDER');
-      expect(names).to.include('IAM_CLIENT_READER');
-      expect(names).to.include('IAM_PERMISSION_SEEDER');
+      const importDecl = sourceFile.getImportDeclaration('@bridges/iam/client/index.js');
+      expect(importDecl, 'import from @bridges/iam/client/index.js must exist').to.exist;
+      expect(importDecl!.getNamedImports().map((n) => n.getName())).to.deep.equal([
+        'IAM_CLIENT_READER',
+      ]);
+      expect(
+        sourceFile.getImportDeclaration('@bridges/iam/index.js'),
+        '@bridges/iam/index.js does not exist in the iam package',
+      ).to.be.undefined;
     });
 
-    it('imports bridge providers from @bridges/providers/index.js', () => {
+    it('imports exactly the three identity bridges from @bridges/providers/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration(
-        '@bridges/providers/index.js',
-      );
-      expect(importDecl, 'import from @bridges/providers/index.js must exist')
-        .to.exist;
+      const importDecl = sourceFile.getImportDeclaration('@bridges/providers/index.js');
+      expect(importDecl, 'import from @bridges/providers/index.js must exist').to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
-      expect(names).to.include('accountLoaderBridge');
-      expect(names).to.include('credentialVerifierBridge');
-      expect(names).to.include('iamBoundedContextSeederBridge');
-      expect(names).to.include('iamClientReaderBridge');
-      expect(names).to.include('iamPermissionSeederBridge');
+      expect(names).to.have.members([
+        'accountLoaderBridge',
+        'credentialVerifierBridge',
+        'iamClientReaderBridge',
+      ]);
+    });
+
+    it('mentions no IAM seeder bridge or token anywhere', () => {
+      const sourceFile = makeSourceFile();
+      wireBridgesModule(sourceFile);
+      const text = sourceFile.getFullText();
+      expect(text).to.not.match(/Seeder/);
+      expect(text).to.not.match(/_SEEDER/);
     });
 
     it('preserves the @Global() decorator', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const text = sourceFile.getFullText();
-      expect(text).to.include('@Global()');
+      expect(sourceFile.getFullText()).to.include('@Global()');
     });
   });
 
@@ -198,24 +192,21 @@ describe('package-helpers — wireBridgesModule', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      const count = getModuleArrayLength(sourceFile, 'imports');
-      expect(count, '@Module.imports element count after 2 runs').to.equal(2);
+      expect(getModuleArrayLength(sourceFile, 'imports'), '@Module.imports after 2 runs').to.equal(2);
     });
 
-    it('@Module.providers has exactly 5 elements after two runs', () => {
+    it('@Module.providers has exactly 3 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      const count = getModuleArrayLength(sourceFile, 'providers');
-      expect(count, '@Module.providers element count after 2 runs').to.equal(5);
+      expect(getModuleArrayLength(sourceFile, 'providers'), '@Module.providers after 2 runs').to.equal(3);
     });
 
-    it('@Module.exports has exactly 5 elements after two runs', () => {
+    it('@Module.exports has exactly 3 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      const count = getModuleArrayLength(sourceFile, 'exports');
-      expect(count, '@Module.exports element count after 2 runs').to.equal(5);
+      expect(getModuleArrayLength(sourceFile, 'exports'), '@Module.exports after 2 runs').to.equal(3);
     });
   });
 });

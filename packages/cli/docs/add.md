@@ -3,18 +3,19 @@
 
 Add an Aurora package to an existing project.
 
-* [`catalyst add SCOPE`](#catalyst-add-scope)
+* [`catalyst add [PACKAGE]`](#catalyst-add-package)
 
-## `catalyst add SCOPE`
+## `catalyst add [PACKAGE]`
 
 Add an Aurora package to an existing project.
 
 ```
 USAGE
-  $ catalyst add SCOPE [-f] [-v]
+  $ catalyst add [PACKAGE] [-f] [-v]
 
 ARGUMENTS
-  SCOPE  (back|front) Scope where the command will act.
+  [PACKAGE]  (authorization-code|identity|queue-manager|tools) Package to add. Omit it to pick one from a list. Each
+             package installs every half it declares (backend, frontend).
 
 FLAGS
   -f, --force    Overwrite files that already exist (default: skip existing files).
@@ -24,11 +25,13 @@ DESCRIPTION
   Add an Aurora package to an existing project.
 
 EXAMPLES
-  $ catalyst add back
+  $ catalyst add tools
 
-  $ catalyst add front
+  $ catalyst add identity
 
-  $ catalyst add back --force
+  $ catalyst add identity --force
+
+  $ catalyst add
 ```
 
 _See code: [src/commands/add/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/add/index.ts)_

@@ -1,8 +1,8 @@
 /** Frontend-specific helpers used by the frontend package install scripts. */
 
-import type { PropertyAssignment } from 'ts-morph';
+import type { ObjectLiteralExpression, PropertyAssignment } from 'ts-morph';
 
-import { SyntaxKind } from 'ts-morph';
+import { Node, SyntaxKind } from 'ts-morph';
 
 import type { FrontPackageInstallerContext } from './front-package-installer.js';
 
@@ -91,6 +91,85 @@ export function swapCurrentAccountAdapter(
   }
 
   sf.saveSync();
+}
+
+const CATALOG_PORT = 'CustomFieldCatalogService';
+const CATALOG_ADAPTER = 'CustomFieldCatalogToolsAdapter';
+const CATALOG_PORT_IMPORT =
+  '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
+const CATALOG_ADAPTER_IMPORT =
+  './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
+
+/**
+ * Idempotently bind `CustomFieldCatalogService` to `CustomFieldCatalogToolsAdapter` in the
+ * `provideAurora()` provider array of `aurora.provider.ts`.
+ *
+ * The packager strips this binding from the scaffold (a scaffold has no `tools` to adapt
+ * against), so installing `tools` has to add it back. Skipped when any provider already binds
+ * the port, so a binding the application carries by hand is left alone. The imports are added
+ * only when the binding is, and each only when absent.
+ */
+function bindCustomFieldCatalogAdapter(ctx: FrontPackageInstallerContext): void {
+  const sf = ctx.sourceFile('app', 'aurora.provider.ts');
+
+  const alreadyBound = sf
+    .getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)
+    .some((obj: ObjectLiteralExpression) => {
+      const provide = obj.getProperty('provide') as PropertyAssignment | undefined;
+      return provide?.getInitializer?.()?.getText() === CATALOG_PORT;
+    });
+  if (alreadyBound) return;
+
+  const providerArray = sf
+    .getVariableDeclarationOrThrow('provideAurora')
+    .getInitializerIfKindOrThrow(SyntaxKind.ArrowFunction)
+    .getBody();
+  if (!Node.isArrayLiteralExpression(providerArray)) {
+    throw new Error(
+      `provideAurora() in ${sf.getFilePath()} does not return an inline array literal; cannot bind ${CATALOG_PORT}.`,
+    );
+  }
+
+  for (const [moduleSpecifier, name] of [
+    [CATALOG_PORT_IMPORT, CATALOG_PORT],
+    [CATALOG_ADAPTER_IMPORT, CATALOG_ADAPTER],
+  ] as const) {
+    const existing = sf
+      .getImportDeclarations()
+      .find((d) => d.getModuleSpecifierValue() === moduleSpecifier);
+    if (!existing) {
+      sf.addImportDeclaration({ moduleSpecifier, namedImports: [name] });
+    } else if (!existing.getNamedImports().some((n) => n.getName() === name)) {
+      existing.addNamedImport(name);
+    }
+  }
+
+  providerArray.addElement(`{ provide: ${CATALOG_PORT}, useClass: ${CATALOG_ADAPTER} }`);
+
+  sf.saveSync();
+}
+
+/**
+ * Idempotently wire the `tools` bounded context into the frontend composition root. Shared by the
+ * frontend `tools` and `identity` installers.
+ *
+ * 1. The three `CodeWriter` routing methods: lazy route, navigation spread, icons spread.
+ * 2. The `CustomFieldCatalogService` binding in `aurora.provider.ts`.
+ *
+ * No step is wrapped in `safeRun`: a failed routing step or a missing binding fails the install,
+ * at the step that broke, instead of leaving a half-wired `tools` behind a console warning.
+ */
+export async function wireToolsFrontend(
+  ctx: FrontPackageInstallerContext,
+): Promise<void> {
+  const bc = 'tools';
+  const cw = ctx.codeWriterFor(bc);
+
+  await cw.declareFrontBoundedContext();
+  await cw.registerFrontNavigation();
+  await cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc);
+
+  bindCustomFieldCatalogAdapter(ctx);
 }
 
 /**

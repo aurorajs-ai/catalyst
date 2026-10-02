@@ -1,26 +1,29 @@
 import type { PackageInstallerContext } from '../package-installer.js';
 
 import {
-  authBridgesProvidersBarrel,
+  ensureBridgesProvidersExports,
   formatWorkspaceFiles,
   runGraphqlTypes,
   setEnvValue,
   wireBridgesModule,
+  wireToolsBackend,
 } from '../package-helpers.js';
 
 /**
- * Identity (IAM + OAuth) package installer.
+ * Identity (IAM + OAuth + Tools) package installer.
  *
- * Runs after both the `iam` and `o-auth` template trees have been copied by
+ * Runs after the `iam`, `o-auth` and `tools` template trees have been copied by
  * the meta-package dispatch in `addBackPackage`. Responsible for:
  *
  * 1. Installing the union of runtime dependencies.
  * 2. Wiring `@bridges/bridges.module.ts` to the golden-reference shape.
- * 3. Authoring `@bridges/providers/index.ts` barrel.
- * 4. Formatting both touched files with the consumer's own Prettier (so
+ * 3. Extending the `@bridges/providers/index.ts` barrel with the identity bridges.
+ * 4. Wiring `tools` through `wireToolsBackend`, the function the `tools` installer also runs
+ *    (`o-auth` reads the `tools` key-value store at runtime).
+ * 5. Formatting the touched files with the consumer's own Prettier (so
  *    eslint-plugin-prettier/recommended passes without further changes).
- * 5. Setting `OAUTH_STRATEGY=local-provider` in `.env`.
- * 6. Running GraphQL typings regeneration last (D6).
+ * 6. Setting `OAUTH_STRATEGY=local-provider` in `.env`.
+ * 7. Running GraphQL typings regeneration last (D6).
  *
  * MUST NOT:
  * - Edit `@aurora/decorators/auth.decorator.ts`.
@@ -50,21 +53,31 @@ export default async function install(
   const bridgesModule = ctx.sourceFile('@bridges', 'bridges.module.ts');
   wireBridgesModule(bridgesModule);
 
-  // 3. Author @bridges/providers/index.ts barrel (five re-exports).
-  authBridgesProvidersBarrel(ctx.cwd);
+  // 3. Add the three identity bridges to the @bridges/providers/index.ts barrel (additive:
+  //    a barrel `tools` already extended keeps its lines).
+  ensureBridgesProvidersExports(ctx.cwd, [
+    'account-loader.bridge',
+    'credential-verifier.bridge',
+    'iam-client-reader.bridge',
+  ]);
 
-  // 4. Format both touched files with the consumer's Prettier so that
+  // 4. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
+  await wireToolsBackend(ctx);
+
+  // 5. Format the touched files with the consumer's Prettier so that
   //    eslint-plugin-prettier/recommended + prettier-plugin-organize-imports
   //    pass without further changes (fixes #1 from the adversarial review).
   await formatWorkspaceFiles(ctx, [
     'src/@bridges/bridges.module.ts',
     'src/@bridges/providers/index.ts',
+    'src/@config/drizzle/aurora-drizzle-schema.ts',
+    'src/@config/drizzle/aurora-field-schemas.ts',
   ]);
 
-  // 5. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).
+  // 6. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).
   setEnvValue(ctx.cwd, 'OAUTH_STRATEGY', 'local-provider');
 
-  // 6. GraphQL typings regen runs LAST (D6): both @api/iam and @api/o-auth
+  // 7. GraphQL typings regen runs LAST (D6): the @api/iam, @api/o-auth and @api/tools
   //    schemas must be on disk before the generator resolves cross-BC adapter
   //    imports from @api/graphql.
   await runGraphqlTypes(ctx);
@@ -73,7 +86,7 @@ export default async function install(
   // spinner.succeed() — avoids mixing banner lines with the spinner chrome.
   return `
 ╔══════════════════════════════════════════════════════════════════════════╗
-║  Identity (IAM + OAuth) installed — next steps required:                 ║
+║  Identity (IAM + OAuth + Tools) installed — next steps required:         ║
 ║                                                                          ║
 ║  1. Generate RSA keypair (run from the backend workspace):               ║
 ║       catalyst keys                                                      ║

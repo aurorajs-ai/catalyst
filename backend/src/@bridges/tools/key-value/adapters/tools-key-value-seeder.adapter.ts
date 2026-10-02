@@ -9,7 +9,7 @@ import type { IToolsKeyValueSeeder } from '../ports/index.js';
  *
  * Supplier-side adapter for the `tools/key-value` seeder port.
  * Registered in `ToolsModule` (zero-leak variant) — not in `BridgesModule`,
- * mirroring `ToolsKeyValueConfigAdapter` and `IamPermissionSeederAdapter`.
+ * mirroring `ToolsKeyValueConfigAdapter` and `IamPermissionWriterAdapter`.
  *
  * Delegates to `ToolsCreateKeyValuesHandler`, which already runs
  * `@ApplySchema`/`@EmitEvent` and SECRET encryption before persisting.
