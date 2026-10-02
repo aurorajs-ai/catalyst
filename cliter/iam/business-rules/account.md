@@ -437,7 +437,7 @@ pueden comprobar en vez de aplicarlo sin control.
 - `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
 - `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
 - `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts:61-64`, `o-auth-create-token-authorization-code.service.ts:108-111`, `o-auth-create-token-refresh.service.ts:90-93` — los tres grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112`, `o-auth-create-token-refresh.service.ts:102` — los dos grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:58-61` — la impersonación pasa por la MISMA puerta con `refreshTenants: true`.
 
 ### Tests
@@ -451,7 +451,7 @@ pueden comprobar en vez de aplicarlo sin control.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.spec.ts` — `'rejects adding an account to a tenant whose subtree the caller does not fully hold (exploit: T held, child F not)'`, `'rejects a caller without SUDO re-parenting a tenant they hold under a parent they do not hold'`.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.spec.ts` — `'rejects a bulk update carrying parentId from a caller without SUDO'` (caso 24).
 - `backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.spec.ts` — `'rejects a caller without SUDO creating a membership for a tenant outside their dTenants'`, `'allows creating the membership when the caller holds T AND its entire subtree'`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 3'` (y equivalentes en `-authorization-code.service.spec.ts` step 7, `-refresh.service.spec.ts` step 5).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 7'` y `o-auth-create-token-refresh.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 5'`.
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'loads the target with refreshTenants: true, same door as the three grants'`.
 
 ### Reglas relacionadas
