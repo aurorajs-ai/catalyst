@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-02 11:36'
+updated_date: '2026-10-02 11:39'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,7 +29,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas
   T-144 [To Do] - Crear el registro de trazabilidad de la factura
-  T-146 [To Do] - Extraer y clasificar cada documento recibido con un job de cola
+  T-146 [In Progress] - Extraer y clasificar cada documento recibido con un job de cola
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
