@@ -69,6 +69,17 @@ export class SessionRecoveryCoordinatorService {
    * which is why the key is the CURRENT value, not the generation each operation was stamped with.
    */
   private staleNoticeGeneration: number | null = null;
+  /** Set once this tab has been told to reload under a sibling tab's identity; never reset. */
+  private reloadingTab = false;
+
+  /**
+   * Whether this tab is reloading to rehydrate a sibling tab's identity. A guard that sees
+   * `check()` resolve `false` must not start a new sign-in while it holds: its navigation could
+   * supersede the reload and write this tab's session over the sibling's.
+   */
+  isReloadingTab(): boolean {
+    return this.reloadingTab;
+  }
 
   /**
    * Delegation point for the route guard's `check()`. Reads `TokenStore` live and decides:
@@ -233,6 +244,7 @@ export class SessionRecoveryCoordinatorService {
     // shared origin slot in every tab. Reload instead, so it rehydrates like a new tab.
     const incoming = readCredentials();
     if (incoming && !this.sameIdentityAsMemory(incoming.accessToken)) {
+      this.reloadingTab = true;
       this.document.defaultView?.location.reload();
       return Promise.resolve('reloading');
     }

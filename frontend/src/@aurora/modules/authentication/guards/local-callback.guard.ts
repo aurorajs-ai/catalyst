@@ -51,7 +51,8 @@ export const localCallbackGuard: CanActivateFn = (route) => {
     map((response) => {
       tokenStore.setCredentials(toOAuthTokens(response));
       // The resolver navigates once the account load settles, so this navigation is cancelled.
-      landingResolver.apply(pending.redirectURL);
+      // It replaces /auth/callback: Back there would re-run this guard with no pending request.
+      landingResolver.apply(pending.redirectURL, { replaceUrl: true });
       return false;
     }),
     catchError(() => of(failure())),
