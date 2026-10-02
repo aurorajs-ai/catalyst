@@ -1,0 +1,206 @@
+# scaffold-build-verification Specification
+
+## Purpose
+
+What `catalyst new` and `catalyst add identity` assemble compiles with no hand edit, and continuous
+integration proves it on every pull request that touches the packager or what those commands read.
+The packager decides what does not ship from the real tree and its imports, never from a list of
+bounded-context names, and aborts naming the file and the element when a removal finds nothing to
+remove.
+
+## Requirements
+
+### Requirement: The backend assembled by `catalyst new` builds and its module graph loads
+
+A backend assembled with `catalyst new` MUST compile with `nest build` and its compiled module graph
+MUST load with `node -e "await import('./dist/src/app.module.js')"`, with no hand edit in between.
+
+#### Scenario: A fresh scaffold backend compiles
+
+- **WHEN** `catalyst new <app>` finishes and `pnpm --filter aurora-back build` runs inside `<app>`
+- **THEN** the build exits 0
+
+#### Scenario: The compiled backend graph loads
+
+- **WHEN** `node -e "await import('./dist/src/app.module.js')"` runs inside `<app>/backend` after the
+  build
+- **THEN** it exits 0
+
+### Requirement: Both stacks of `catalyst new` plus the identity package build
+
+A project assembled with `catalyst new` and then `catalyst add identity` MUST compile on both stacks
+with no hand edit. This is the frontend
+unit that must compile: the scaffold frontend's authentication module consumes the
+`OAuthCreateTokenInput`, `OAuthRevokeTokenInput` and `OAuthCreateImpersonateTokenInput` GraphQL types,
+which only the identity package ships, so a frontend assembled by `catalyst new` alone is not a unit
+that compiles.
+
+#### Scenario: The backend compiles with identity installed
+
+- **WHEN** `catalyst add identity` runs with no TTY in a project assembled by `catalyst new`
+- **THEN** `pnpm --filter aurora-back build` exits 0
+
+#### Scenario: The frontend compiles with identity installed
+
+- **WHEN** `catalyst add identity` has installed both halves
+- **THEN** `pnpm --filter aurora-front build` exits 0, its `prebuild` GraphQL codegen included
+
+#### Scenario: The frontend dependency floor resolves a core-front that carries the Query DSL
+
+- **WHEN** the scaffold frontend's `package.json` is read
+- **THEN** it requires `@aurorajs.dev/core-front` at `^2.0.1` or higher — the 1.x line does not export
+  the Query DSL symbols (`QueryStatement`, `WHERE_OPERATOR`, …) the copied sources import, and 2.0.0
+  was never published
+
+### Requirement: Continuous integration assembles the scaffold and builds it
+
+A CI job MUST, on every pull request that touches the packager or what `catalyst new` and
+`catalyst add` read, build the CLI from the repository, assemble a project with it outside the
+repository tree, and run the checks of the two requirements above in this order: backend build of
+the `new` project, graph load, `add identity`, backend build, frontend build. Any failing step fails
+the job.
+
+#### Scenario: A pull request that touches the scaffold runs the job
+
+- **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
+  `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/**`,
+  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml` or the workflow itself
+- **THEN** the job runs on that pull request
+
+#### Scenario: A scaffold that does not compile fails the job
+
+- **WHEN** any build or the graph load fails
+- **THEN** the job fails at that named step, so an install failure, an assembly failure and a build
+  failure are told apart
+
+#### Scenario: The job uses the CLI it builds
+
+- **WHEN** the job starts
+- **THEN** it installs the CLI with `pnpm --dir packages/cli install --frozen-lockfile`, builds it
+  with `pnpm cli:build`, and runs `catalyst` as `node packages/cli/bin/run.js` with standard input
+  closed, never a published version, so a prompt opened by mistake fails the step instead of hanging
+  it
+
+#### Scenario: The job needs no service and no secret
+
+- **WHEN** the job runs
+- **THEN** it provisions no database, decrypts no secret and starts neither application
+
+### Requirement: The application packager derives what does not ship from structure and imports
+
+The packager that emits `templates/backend/application` MUST decide what to leave out without any
+bounded-context name written in it. A bounded context is a directory of `backend/src/@app/`; the
+application template ships none. Its subtrees (`src/@app/<bc>`, `src/@api/<bc>`, `src/@bridges/<bc>`,
+`src/@config/<bc>`) are not copied, and neither is `src/@bridges/providers`, which the package
+installers write. In the composition files — `src/app.module.ts`, `src/@bridges/bridges.module.ts`,
+`src/@config/drizzle/aurora-drizzle-schema.ts`, `src/@config/drizzle/aurora-field-schemas.ts` and
+every barrel — each imported name that no longer resolves to a shipped declaration is removed together
+with the top-level array or object member that uses it.
+
+#### Scenario: A new bounded context needs no packager edit
+
+- **WHEN** a bounded context is added under `backend/src/@app/` and wired into the composition files,
+  and the mirror is regenerated
+- **THEN** the emitted template carries no subtree of it and no reference to it, without anyone
+  editing the packager
+
+#### Scenario: A pruned name leaves no use behind
+
+- **WHEN** an import into a subtree that did not ship is removed from a composition file
+- **THEN** every `imports`/`providers`/`exports` element, spread and object property that used one of
+  its names is removed too, and no identifier is left without a declaration
+
+#### Scenario: An identifier with no declaration and no import is pruned
+
+- **WHEN** a composition file lists, in a top-level array or object, an identifier that is neither
+  declared nor imported in it (such as a bridge const whose `@bridges/providers` import was removed)
+- **THEN** that member is removed as if its import had been pruned
+
+#### Scenario: Cross-BC relation entries follow the pruned schema
+
+- **WHEN** `aurora-drizzle-schema.ts` is pruned
+- **THEN** every `crossBcRelations` entry that names a table no surviving `auroraDrizzleSchema` spread
+  provides is removed
+
+#### Scenario: The generator's anchors survive pruning
+
+- **WHEN** every entry of an aggregator is pruned
+- **THEN** `auroraDrizzleSchema`, `auroraDrizzleRelations`, `crossBcRelations` and `auroraFieldSchemas`
+  remain declared as object literals, so `catalyst generate` can still register a bounded context in
+  them
+
+#### Scenario: A use outside a composition position aborts the packager
+
+- **WHEN** a name to prune is used in a type position, a call argument or a function body of a
+  composition file
+- **THEN** the packager throws an error naming the file and the identifier, and `publish.mjs` aborts
+
+#### Scenario: Every specifier of the emitted template resolves
+
+- **WHEN** `pnpm test:packager` runs
+- **THEN** it asserts that every relative and aliased specifier under the application template's
+  `src/` resolves to a file in the template; the only files accepted as absent are those
+  `catalyst new` writes after copying the template, each named in the test together with the
+  command that produces it
+
+### Requirement: A package ships no adapter for a bounded context the CLI does not distribute
+
+A bounded context is distributed when it has its own publisher under `scripts/packager/backend/`.
+A backend package publisher MUST NOT copy a file that imports from a bounded context the CLI does
+not distribute, and MUST prune the names that file provided from the package's composition files and
+barrels, logging each file it leaves out. Such a file is the supplier side of a cross-BC port whose
+consumer never ships (HR-BRIDGES-002 places it under the supplier's `@bridges/`).
+
+#### Scenario: The iam package carries no production-planning adapter
+
+- **WHEN** the `iam` package is published
+- **THEN** `src/@bridges/iam/account/adapters/` has no `iam-operator-account-reader.adapter.ts`, its
+  barrel does not re-export it, and `src/@api/iam/iam.module.ts` does not register
+  `IamOperatorAccountReaderAdapter`
+
+#### Scenario: The identity overlay resolves
+
+- **WHEN** `pnpm test:packager` runs
+- **THEN** it asserts that every relative and aliased specifier of the application template overlaid
+  with the `iam`, `o-auth` and `tools` package trees resolves inside that overlay
+
+### Requirement: No packager helper ignores an element it was told to remove
+
+Every helper in `scripts/packager/lib/code-writer.mjs` that receives a named element to remove or
+rewrite MUST throw when the element is not there, naming the file and the element, as
+`removeImport` already does. This covers `removeDecoratorProperty`, `changeProviderUseClass`,
+`removeCallExpressionArgument`, `removeProviderFromArray`, `removeObjectProperty`,
+`removeArrayItemsByValue`, `removeSpreadAssignmentsFromObjectLiteral`,
+`removeObjectItemsByPropertyValue` and `removeBcEntriesFromNavObject`.
+
+#### Scenario: A missing element aborts the publish
+
+- **WHEN** a packager script asks one of these helpers to remove an element the file does not contain
+- **THEN** the helper throws an error naming the file and the element, the script exits non-zero and
+  `publish.mjs` aborts
+
+#### Scenario: A present element is removed as before
+
+- **WHEN** the element is present
+- **THEN** the helper removes or rewrites it and leaves its siblings untouched
+
+#### Scenario: A navigation removal fails only when no array holds the name
+
+- **WHEN** `removeBcEntriesFromNavObject` is asked to remove a spread or URL
+- **THEN** it throws only if no array of the navigation object contains it
+
+#### Scenario: The publish run has no dead removal
+
+- **WHEN** `node scripts/packager/publish.mjs` runs over the current tree
+- **THEN** it completes, which means every named removal found its target — the `msEntraId` removal
+  runs only on the environment files that declare it
+
+### Requirement: The CLI release script carries no do-not-publish notice
+
+`scripts/release-cli.ts` MUST NOT contain the `NO PUBLICAR TODAVÍA` notice. Whether the scaffold
+compiles is checked by the CI job of this capability, not by a comment a person has to read.
+
+#### Scenario: The notice is gone
+
+- **WHEN** `scripts/release-cli.ts` is searched for `NO PUBLICAR`
+- **THEN** there is no match
