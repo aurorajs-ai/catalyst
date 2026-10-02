@@ -4,7 +4,7 @@ title: Añadir la acción de reenvío del PDF por correo
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:49'
+updated_date: '2026-10-02 11:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,6 +15,7 @@ milestone: m-17
 dependencies:
   - T-134
   - T-128
+  - T-135
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
@@ -33,6 +34,7 @@ Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/
+- backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -42,6 +44,7 @@ Files to touch:
 - [ ] #3 Re-evaluar la factura reenvía de nuevo el correo, como exige el PRD
 - [ ] #4 Los destinos se resuelven de dos formas: buzones fijos de la regla, o los buzones asociados en la tabla de códigos al valor de un campo de la factura (regla de reparto por código)
 - [ ] #5 El PDF se reenvía sin transformación y un código sin buzones asociados no produce envío y queda en la traza
+- [ ] #6 La acción está inscrita en la declaración de entidad de la factura que crea T-135
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,3 +54,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 11:33
+---
+Depende de T-135 por el mismo motivo que T-137: la acción se declara dentro de registerEntity de la factura.
+---
+<!-- COMMENTS:END -->

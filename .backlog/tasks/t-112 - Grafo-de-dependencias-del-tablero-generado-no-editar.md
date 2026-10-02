@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-02 10:59'
+updated_date: '2026-10-02 11:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,8 +27,6 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-137 [In Progress] - Añadir la acción de retención temporal con liberación automática y manual
-  T-138 [To Do] - Añadir la acción de reenvío del PDF por correo
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas
   T-144 [To Do] - Crear el registro de trazabilidad de la factura
   T-146 [To Do] - Extraer y clasificar cada documento recibido con un job de cola
@@ -64,6 +62,8 @@ EN ESPERA
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura  espera a: T-142
   T-143 [To Do] - Controlar las facturas duplicadas por NIF del proveedor y número de factura  espera a: T-142
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-144, T-159, T-167
+  T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
+  T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas  espera a: T-135
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-148, T-155, T-171
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
