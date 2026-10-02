@@ -468,6 +468,28 @@ describe('pruneCompositionFile with pruneOrphanExports', () => {
     assert.match(text, /exports: \[\]/);
   });
 
+  it('keeps the export of a token whose const bridge is imported from another file', () => {
+    const { text } = prune(
+      [
+        "import { Module } from '@nestjs/common';",
+        "import { TOKEN_A, TOKEN_C } from '@aurora/tokens.js';",
+        "import { importedBridge } from './bridges.js';",
+        '@Module({ providers: [importedBridge], exports: [TOKEN_A, TOKEN_C] })',
+        'export class BridgesModule {}',
+        '',
+      ].join('\n'),
+      {
+        existing: [...existing, 'src/bridges.ts'],
+        extra: {
+          'src/bridges.ts':
+            "import { TOKEN_A } from '@aurora/tokens.js';\nexport const importedBridge = { provide: TOKEN_A, useValue: 1 };\n",
+        },
+        pruneOrphanExports: true,
+      },
+    );
+    assert.match(text, /exports: \[TOKEN_A\]/);
+  });
+
   it('leaves orphan exports alone when the option is off', () => {
     const { text } = prune(ORPHAN_SOURCE, { existing });
     assert.ok(text.includes('TOKEN_C'));
