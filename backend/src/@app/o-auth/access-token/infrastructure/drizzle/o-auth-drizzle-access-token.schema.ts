@@ -8,7 +8,7 @@ export const oAuthAccessTokenTable = pgTable(
   'o_auth_access_token',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     clientId: uuid('client_id').notNull(),
     accountId: uuid('account_id'),
     isRevoked: boolean('is_revoked').notNull().default(false),
