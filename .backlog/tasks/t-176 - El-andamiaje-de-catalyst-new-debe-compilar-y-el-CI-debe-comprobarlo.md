@@ -4,7 +4,7 @@ title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
 status: In Progress
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-10-01 23:17'
+updated_date: '2026-10-02 09:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,19 +43,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un backend ensamblado con catalyst new compila con nest build sin ninguna edición a mano, y su grafo carga con node -e "await import('./dist/src/app.module.js')"
-- [ ] #2 Un frontend ensamblado con catalyst new compila sin ninguna edición a mano
-- [ ] #3 Un job de CI ensambla un andamiaje completo y lo compila en cada PR que toque scripts/packager/ o packages/cli/src/templates/, y falla si no compila
-- [ ] #4 Los pasos de limpieza del backend deciden qué quitar a partir de los imports reales, no de una lista de nombres de contexto
-- [ ] #5 Ninguna función del empaquetador ignora en silencio un elemento que debía quitar y no encuentra: el empaquetador aborta nombrando el fichero y el elemento
-- [ ] #6 Se retira el aviso NO PUBLICAR TODAVÍA de la cabecera de scripts/release-cli.ts
+- [x] #1 Un backend ensamblado con catalyst new compila con nest build sin ninguna edición a mano, y su grafo carga con node -e "await import('./dist/src/app.module.js')"
+- [x] #2 Un frontend ensamblado con catalyst new compila sin ninguna edición a mano
+- [x] #3 Un job de CI ensambla un andamiaje completo y lo compila en cada PR que toque scripts/packager/ o packages/cli/src/templates/, y falla si no compila
+- [x] #4 Los pasos de limpieza del backend deciden qué quitar a partir de los imports reales, no de una lista de nombres de contexto
+- [x] #5 Ninguna función del empaquetador ignora en silencio un elemento que debía quitar y no encuentra: el empaquetador aborta nombrando el fichero y el elemento
+- [x] #6 Se retira el aviso NO PUBLICAR TODAVÍA de la cabecera de scripts/release-cli.ts
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -91,4 +91,25 @@ El propietario acepta reducir el filtro del criterio 3: el job vigila packages/c
 ## T-176 espera a T-234 (2026-10-01)
 
 Decisión del propietario: tools debe poder instalarse sin identity; el desacoplamiento de @bridges no puede romperse en el seeder. T-234 desacopla el seeder generado de IAM y saca tools a un paquete propio. T-176 espera a T-234. La rama task/T-176 conserva el cambio OpenSpec revisado (commit c07910e3c); al retomar, D4 pasa de tools dentro de identity a tools como paquete propio.
+
+Evidencia de los criterios (PR #387, último commit f260331b9):
+- #1: catalyst new -> nest build con 0 errores y node -e "await import('./dist/src/app.module.js')" carga. Medido a mano (tarea 8.1) y en CI: pasos «Build the backend of catalyst new» y «Load the compiled backend module graph», run verde https://github.com/avvale/aurora-catalyst/actions/runs/36988135793.
+- #2: la unidad es new + add identity (el frontend de new solo no tiene los tipos OAuth; decisión del propietario del 2026-10-01). ng build con 0 errores, a mano (8.2) y en CI (paso «Build the frontend with identity installed», mismo run).
+- #3: .github/workflows/scaffold-build-check.yml en cada PR que toca scripts/packager/**, templates/{backend,frontend,monorepo}/**, commands/{new,add}/**, generator/**, package.json y lockfile del CLI. Rojo sobre e2b13d6f3 (solo el workflow): https://github.com/avvale/aurora-catalyst/actions/runs/36978042824, falla en «Build the backend of catalyst new» con 237 errores. Verde: run 36988135793. templates/{codegen,ai,pipeline} quedan fuera a propósito: ni new ni add los leen.
+- #4: scripts/packager/lib/bc-pruning.mjs deriva los BC de backend/src/@app y poda por imports reales; application.mjs no contiene nombres de BC (grep) y el test «leaves a bounded context added later out of @bridges and @config without editing anything» está en verde.
+- #5: las 9 funciones de code-writer.mjs y cleanNavMainIcons lanzan nombrando fichero y elemento (tests en code-writer.test.mjs y frontend/application.test.mjs); sonda negativa: publish.mjs aborta con exit 1 al renombrar msEntraId.
+- #6: grep -n "NO PUBLICAR" scripts/release-cli.ts no devuelve nada (commit b29e18f38).
+DoD: test:packager 289/289 y cli:test 3592 passing; Prettier pasa sobre el workflow y scripts/ está fuera de PRETTIER_WORKSPACES por convención; el diff no toca ficheros .ts gobernados por HR-BARRELS (backend/, frontend/), así que el lint de barrels sobre el diff no tiene nada que comprobar.
+Puertas: /security-review sin hallazgos ≥ 8; judgment-day (dos jueces + /code-review high): 5 hallazgos verificados y corregidos, re-juicio aprobado; conformidad de spec: 27/27 escenarios implementados.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca scripts/packager/ (lista dura del despachador) y packages/cli/, y lleva mode:supervised
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 6 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #387
 <!-- SECTION:NOTES:END -->
