@@ -1,16 +1,6 @@
 /**
  * release-cli.ts — publica `@aurorajs.dev/catalyst-cli` en npm.
  *
- * ⚠️  NO PUBLICAR TODAVÍA. El espejo del backend que este paquete distribuye
- * (`src/templates/backend/application/src/app.module.ts` y `src/@bridges/bridges.module.ts`)
- * emite imports a 6 + 5 módulos que una app scaffoldeada no tiene — no compilaría. Causa: los
- * clean-steps de `scripts/packager/backend/application.mjs` enumeran BCs por nombre y no se
- * actualizaron desde antes del 2026-07-14 (ver
- * `openspec/changes/consolidate-cli-into-monorepo/design.md` D9 y `tasks.md` grupo 10 — limitación
- * conocida, dejada sin corregir a propósito, es trabajo aparte que exige validar generando y
- * construyendo una app real). Publicar antes de resolver D9 envía un tarball con un scaffold que no
- * compila.
- *
  * Usage:
  *   pnpm release:cli               # pregunta el tipo de bump y publica
  *

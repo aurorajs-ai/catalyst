@@ -106,113 +106,112 @@ function extractSpecifiers(source) {
   return [...specifiers];
 }
 
-/**
- * Resolves a relative or aliased specifier to the FILE backing it, or `null` when nothing
- * backs it (a bare package specifier — no leading `.` and no configured alias prefix — returns
- * `null` too, but callers skip those before asserting).
- */
-function resolveSpecifier(specifier, importingFile, aliases) {
-  let base;
-  if (specifier.startsWith('.')) {
-    base = path.resolve(path.dirname(importingFile), specifier);
-  } else {
-    const alias = aliases.find((a) => specifier === a.prefix || specifier.startsWith(`${a.prefix}/`));
-    if (!alias) return { bare: true };
-    const rest = specifier.slice(alias.prefix.length + 1);
-    base = path.join(alias.target, rest);
-  }
-
-  const candidates = [];
-  if (base.endsWith('.js')) {
-    candidates.push(base.replace(/\.js$/, '.ts'));
-  } else if (!path.extname(base)) {
-    candidates.push(`${base}.ts`, path.join(base, 'index.ts'));
-  } else {
-    candidates.push(base);
-  }
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return { bare: false, resolved: candidate };
-    }
-  }
-  return { bare: false, resolved: null };
+/** Every `.ts` file under `dir`, as absolute paths. */
+function listTsFiles(dir) {
+  const files = [];
+  collectTsFiles(dir, files);
+  return files;
 }
 
 /**
- * The composition-root files `application.mjs`'s `clean*()` functions mutate with
- * `removeImport` / `ImportDriver.createImportItems` — the exact surface this task's
- * `removeImport` fix touches, and the one this test protects going forward.
- *
- * A full-tree scan of `src/**\/*.ts` is NOT this test's scope: the base template ships with
- * `src/@api/` and `src/@app/` deliberately empty (a `catalyst init` scaffold carries zero
- * business modules — the developer adds them via `catalyst generate`), so files copied
- * verbatim from the reference app (`aurora-field-schemas.ts`, `aurora-drizzle-schema.ts`, every
- * cross-BC bridge under `@bridges/`, …) reference dozens of `@app/*`/`@api/*` targets that were
- * never meant to resolve in the bare scaffold — true on `origin/main` today, unrelated to this
- * migration, and out of this fix's scope.
+ * A virtual project tree: `{ relative path from the project root -> absolute path on disk }`.
+ * Resolution runs against this map, so an overlay of several trees (the application template plus
+ * the files a package adds) resolves exactly as it would once `catalyst add` copied them together.
  */
-const COMPOSITION_ROOT_FILES = [
-  path.join(SRC_DIR, 'app.module.ts'),
-  path.join(SRC_DIR, '@aurora', 'shared.module.ts'),
-  path.join(SRC_DIR, '@bridges', 'bridges.module.ts'),
-  path.join(SRC_DIR, '@aurora', 'modules', 'authentication', 'authentication.module.ts'),
-  path.join(SRC_DIR, '@aurora', 'decorators', 'auth.decorator.ts'),
-];
-
-/**
- * Specifiers in the composition roots above that are KNOWN unresolvable in the bare scaffold,
- * for the same "no business module shipped" reason as the module comment — pre-existing on
- * `origin/main`, matched here so this test can still catch a NEW miss (a `removeImport` call
- * whose specifier no longer matches the source) without failing on the accepted baseline.
- */
-const KNOWN_UNRESOLVABLE = new Set([
-  'src/app.module.ts -> @api/business-partner-portal/business-partner-portal.module.js',
-  'src/app.module.ts -> @api/common/common.module.js',
-  'src/app.module.ts -> @api/production-planning/production-planning.module.js',
-  'src/app.module.ts -> @api/reporting/reporting.module.js',
-  'src/app.module.ts -> @api/storage-account/storage-account.module.js',
-  'src/@bridges/bridges.module.ts -> @api/storage-account/storage-account.module.js',
-  'src/@bridges/bridges.module.ts -> @bridges/iam/account/index.js',
-  'src/@bridges/bridges.module.ts -> @bridges/iam/tenant/index.js',
-  'src/@bridges/bridges.module.ts -> @bridges/tools/custom-field/index.js',
-  'src/@bridges/bridges.module.ts -> @bridges/tools/custom-field-entity/index.js',
-]);
-
-describe('every import in the backend template composition roots resolves, or is a known gap', () => {
-  const aliases = loadAliasMap(TSCONFIG_PATH);
-
-  it('finds every composition-root file', () => {
-    for (const file of COMPOSITION_ROOT_FILES) {
-      assert.ok(fs.existsSync(file), `expected composition root ${path.relative(TEMPLATE_DIR, file)}`);
-    }
-  });
-
-  for (const file of COMPOSITION_ROOT_FILES) {
-    const specifiers = extractSpecifiers(fs.readFileSync(file, 'utf8'));
-    const relativeFile = path.relative(TEMPLATE_DIR, file);
-
-    for (const specifier of specifiers) {
-      // Relative/aliased only — a bare package specifier (`@nestjs/common`, `dayjs`) resolves
-      // through its own `exports` map, not through this template's file tree.
-      const isRelative = specifier.startsWith('.');
-      const isAliased = aliases.some((a) => specifier === a.prefix || specifier.startsWith(`${a.prefix}/`));
-      if (!isRelative && !isAliased) continue;
-
-      const key = `${relativeFile} -> ${specifier}`;
-      if (KNOWN_UNRESOLVABLE.has(key)) continue;
-
-      it(`${key} resolves inside the template`, () => {
-        const outcome = resolveSpecifier(specifier, file, aliases);
-        assert.ok(
-          !outcome.bare && outcome.resolved !== null,
-          `${key} does not resolve to an existing file in the template — a packager call site ` +
-            'is pointing at the wrong specifier, or the target was dropped from the copy ' +
-            'without updating the reference',
-        );
-      });
+function buildProjectTree(layers) {
+  const tree = new Map();
+  for (const { root, prefix } of layers) {
+    for (const file of listTsFiles(root)) {
+      const virtualPath = path.posix.join(prefix, path.relative(root, file).split(path.sep).join('/'));
+      // `catalyst add` copies skip existing files, so the first layer wins.
+      if (!tree.has(virtualPath)) tree.set(virtualPath, file);
     }
   }
+  return tree;
+}
+
+/**
+ * Files `catalyst new` writes after copying the template, so no template tree carries them:
+ * `pnpm --filter aurora-back graphql:types` (`monorepo.handler.ts`) emits the GraphQL types the
+ * `@aurora/modules/lang` services import as `@api/graphql.js`. Not a tolerated gap: the file exists
+ * in every assembled project, and the scaffold build checks that it does.
+ */
+const GENERATED_AT_ASSEMBLY = ['src/@api/graphql.ts'];
+
+/**
+ * Every relative or aliased specifier of every file of the tree that resolves to no file of the
+ * tree, as `<file> -> <specifier>`. The only files accepted as absent are those in
+ * `GENERATED_AT_ASSEMBLY`; any other gap is a defect.
+ */
+function findUnresolvedSpecifiers(tree, aliases) {
+  const exists = (candidate) => tree.has(candidate) || GENERATED_AT_ASSEMBLY.includes(candidate);
+  const unresolved = [];
+  for (const [virtualPath, absolutePath] of tree) {
+    for (const specifier of extractSpecifiers(fs.readFileSync(absolutePath, 'utf8'))) {
+      let base;
+      if (specifier.startsWith('.')) {
+        base = path.posix.join(path.posix.dirname(virtualPath), specifier);
+      } else {
+        const alias = aliases.find((a) => specifier === a.prefix || specifier.startsWith(`${a.prefix}/`));
+        if (!alias) continue; // bare package specifier
+        base = path.posix.join(alias.target, specifier.slice(alias.prefix.length + 1));
+      }
+      const candidates = base.endsWith('.js')
+        ? [base.replace(/\.js$/, '.ts')]
+        : path.posix.extname(base)
+          ? [base]
+          : [`${base}.ts`, path.posix.join(base, 'index.ts')];
+      if (!candidates.some(exists)) {
+        unresolved.push(`${virtualPath} -> ${specifier}`);
+      }
+    }
+  }
+  return unresolved;
+}
+
+/** `compilerOptions.paths` as `{ prefix, target }` with `target` relative to the project root. */
+function loadVirtualAliasMap(tsconfigPath) {
+  return loadAliasMap(tsconfigPath).map(({ prefix, target }) => ({
+    prefix,
+    target: path.relative(TEMPLATE_DIR, target).split(path.sep).join('/'),
+  }));
+}
+
+describe('every specifier of the backend application template resolves', () => {
+  it('no relative or aliased specifier under src/ points at a file the template does not carry', () => {
+    const tree = buildProjectTree([{ root: SRC_DIR, prefix: 'src' }]);
+    const unresolved = findUnresolvedSpecifiers(tree, loadVirtualAliasMap(TSCONFIG_PATH));
+
+    assert.deepEqual(
+      unresolved,
+      [],
+      'specifier(s) into a bounded context the template does not ship — the packager must leave ' +
+        `them out of the copy or prune them from the composition files:\n${unresolved.join('\n')}`,
+    );
+  });
+});
+
+/** Packages `catalyst add identity` installs (`members` of `identity` in `generator/domain/config.ts`). */
+const IDENTITY_MEMBERS = ['iam', 'o-auth', 'tools'];
+
+describe('every specifier of the application template overlaid with the identity package resolves', () => {
+  it('iam, o-auth and tools bring no import into a bounded context nobody installs', () => {
+    const layers = [
+      { root: SRC_DIR, prefix: 'src' },
+      ...IDENTITY_MEMBERS.map((member) => ({
+        root: path.join(PACKAGES_DIR, member, 'src'),
+        prefix: 'src',
+      })),
+    ];
+    const tree = buildProjectTree(layers);
+    const unresolved = findUnresolvedSpecifiers(tree, loadVirtualAliasMap(TSCONFIG_PATH));
+
+    assert.deepEqual(
+      unresolved,
+      [],
+      `the identity overlay carries specifier(s) that resolve to no file:\n${unresolved.join('\n')}`,
+    );
+  });
 });
 
 // ── T-163 follow-up A: the fixture BC (cliter/fixture/, design D8: "exists only to prove
