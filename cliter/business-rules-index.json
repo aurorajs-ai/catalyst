@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-01T20:53:02.547Z",
+  "generatedAt": "2026-10-02T09:44:43.719Z",
   "totalFiles": 30,
-  "totalRules": 139,
-  "activeRules": 123,
-  "derogatedRules": 16,
+  "totalRules": 147,
+  "activeRules": 124,
+  "derogatedRules": 23,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -3469,9 +3469,9 @@
         "iamForeignManagedWhere",
         "iamCallerManagedBy"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ACCOUNT-002": {
       "id": "BR-IAM-ACCOUNT-002",
@@ -3571,7 +3571,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ACCOUNT-003": {
       "id": "BR-IAM-ACCOUNT-003",
@@ -3671,7 +3671,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ACCOUNT-004": {
       "id": "BR-IAM-ACCOUNT-004",
@@ -3771,7 +3771,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ACCOUNT-005": {
       "id": "BR-IAM-ACCOUNT-005",
@@ -3871,7 +3871,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ACCOUNT-006": {
       "id": "BR-IAM-ACCOUNT-006",
@@ -3971,7 +3971,107 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
+    },
+    "BR-IAM-ACCOUNT-007": {
+      "id": "BR-IAM-ACCOUNT-007",
+      "title": "`dPermissions` se recalcula en cada emisión de token (authorization_code, refresh_token) (sucesora de BR-IAM-ACCOUNT-001)",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "iam/tenant",
+        "iam/tenant-account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+        "backend/src/@app/iam/account/domain/iam-account.field-schema.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
+        "backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
+        "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
+        "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
+      ],
+      "keywords": [
+        "dTenants",
+        "hasAddChildTenants",
+        "alcance de tenants",
+        "tenant scope",
+        "subárbol",
+        "subtree",
+        "escalada de privilegios",
+        "privilege escalation",
+        "iamResolveAccountTenants",
+        "adopción de huérfanos",
+        "orphan adoption",
+        "re-parentar",
+        "re-parenting",
+        "refreshTenants",
+        "membresía directa",
+        "direct membership",
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row",
+        "columnas derivadas",
+        "derived columns",
+        "solo lectura",
+        "readonly",
+        "dApplicationCodes",
+        "readonly-property-semantics",
+        "sanitizeRecord",
+        "contrato público de escritura",
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -4446,7 +4546,9 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
         "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
         "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
       ],
       "keywords": [
         "masking",
@@ -4467,11 +4569,13 @@
         "guard de query",
         "exención",
         "exemption",
-        "unsafeAllowMaskedPropertyQuery"
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-ACCESSTOKEN-002": {
       "id": "BR-OAUTH-ACCESSTOKEN-002",
@@ -4494,7 +4598,9 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
         "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
         "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
       ],
       "keywords": [
         "masking",
@@ -4515,11 +4621,13 @@
         "guard de query",
         "exención",
         "exemption",
-        "unsafeAllowMaskedPropertyQuery"
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-ACCESSTOKEN-003": {
       "id": "BR-OAUTH-ACCESSTOKEN-003",
@@ -4542,7 +4650,9 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
         "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
         "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
       ],
       "keywords": [
         "masking",
@@ -4563,11 +4673,13 @@
         "guard de query",
         "exención",
         "exemption",
-        "unsafeAllowMaskedPropertyQuery"
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-ACCESSTOKEN-004": {
       "id": "BR-OAUTH-ACCESSTOKEN-004",
@@ -4590,7 +4702,9 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
         "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
         "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
       ],
       "keywords": [
         "masking",
@@ -4611,11 +4725,13 @@
         "guard de query",
         "exención",
         "exemption",
-        "unsafeAllowMaskedPropertyQuery"
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-ACCESSTOKEN-005": {
       "id": "BR-OAUTH-ACCESSTOKEN-005",
@@ -4638,7 +4754,9 @@
         "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
         "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
         "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
       ],
       "keywords": [
         "masking",
@@ -4659,11 +4777,65 @@
         "guard de query",
         "exención",
         "exemption",
-        "unsafeAllowMaskedPropertyQuery"
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-ACCESSTOKEN-006": {
+      "id": "BR-OAUTH-ACCESSTOKEN-006",
+      "title": "Ningún grant (refresh_token, authorization_code) emite tokens para una cuenta inactiva (sucesora de BR-OAUTH-ACCESSTOKEN-005)",
+      "filePath": "cliter/o-auth/business-rules/access-token.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/access-token",
+        "o-auth/refresh-token"
+      ],
+      "paths": [
+        "cliter/o-auth/access-token.aurora.yaml",
+        "cliter/o-auth/refresh-token.aurora.yaml",
+        "backend/src/@app/o-auth/access-token/**",
+        "backend/src/@app/o-auth/refresh-token/**",
+        "backend/src/@api/o-auth/access-token/**",
+        "backend/src/@api/o-auth/refresh-token/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
+        "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
+        "backend/src/@config/drizzle/aurora-field-schemas.ts",
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
+      ],
+      "keywords": [
+        "masking",
+        "enmascarado",
+        "secret property type",
+        "tipo secret",
+        "token OAuth",
+        "OAuth token",
+        "lectura enmascarada",
+        "masked read",
+        "query-DSL aliasing",
+        "aggregation alias",
+        "iLike prefix oracle",
+        "oráculo de prefijo",
+        "residual exposure",
+        "exposición residual",
+        "masked-property-query-guard",
+        "guard de query",
+        "exención",
+        "exemption",
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
@@ -4687,7 +4859,10 @@
         "backend/src/@app/o-auth/application/application/paginate/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
         "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
-        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts"
+        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts",
+        "backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts"
       ],
       "keywords": [
         "secret hasheado",
@@ -4708,11 +4883,127 @@
         "client authentication",
         "invalid_client",
         "dummy compare",
-        "timing equalization"
+        "timing equalization",
+        "cliente público",
+        "public client",
+        "tokenEndpointAuthMethod",
+        "PKCE"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-APPLICATION-002": {
+      "id": "BR-OAUTH-APPLICATION-002",
+      "title": "El método de autenticación declarado en `OAuthApplication.tokenEndpointAuthMethod` decide si el token endpoint y la revocación exigen secreto: `NONE` se identifica solo con `client_id`; `CLIENT_SECRET_BASIC` exige HTTP Basic con secreto bcrypt",
+      "filePath": "cliter/o-auth/business-rules/application.md",
+      "bounded_contexts": [
+        "o-auth",
+        "hub"
+      ],
+      "aggregates": [
+        "o-auth/application",
+        "hub/app"
+      ],
+      "paths": [
+        "cliter/o-auth/application.aurora.yaml",
+        "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+        "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+        "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+        "backend/src/@app/o-auth/application/application/find/**",
+        "backend/src/@app/o-auth/application/application/get/**",
+        "backend/src/@app/o-auth/application/application/paginate/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+        "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts",
+        "backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts"
+      ],
+      "keywords": [
+        "secret hasheado",
+        "bcrypt hash",
+        "enmascarado",
+        "masked secret",
+        "bcrypt.compare",
+        "tipo password",
+        "password type",
+        "idempotencia del seeder",
+        "seeder idempotency",
+        "migración de secretos",
+        "secret migration",
+        "masked overwrite guard",
+        "guarda contra sobreescritura enmascarada",
+        "OAuthApplication",
+        "autenticación de cliente",
+        "client authentication",
+        "invalid_client",
+        "dummy compare",
+        "timing equalization",
+        "cliente público",
+        "public client",
+        "tokenEndpointAuthMethod",
+        "PKCE"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-APPLICATION-003": {
+      "id": "BR-OAUTH-APPLICATION-003",
+      "title": "El secret de OAuthApplication, cuando existe, se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara; una aplicación `NONE` no tiene secret (sucesora de BR-OAUTH-APPLICATION-001)",
+      "filePath": "cliter/o-auth/business-rules/application.md",
+      "bounded_contexts": [
+        "o-auth",
+        "hub"
+      ],
+      "aggregates": [
+        "o-auth/application",
+        "hub/app"
+      ],
+      "paths": [
+        "cliter/o-auth/application.aurora.yaml",
+        "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
+        "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
+        "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
+        "backend/src/@app/o-auth/application/application/find/**",
+        "backend/src/@app/o-auth/application/application/get/**",
+        "backend/src/@app/o-auth/application/application/paginate/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
+        "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
+        "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts",
+        "backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts"
+      ],
+      "keywords": [
+        "secret hasheado",
+        "bcrypt hash",
+        "enmascarado",
+        "masked secret",
+        "bcrypt.compare",
+        "tipo password",
+        "password type",
+        "idempotencia del seeder",
+        "seeder idempotency",
+        "migración de secretos",
+        "secret migration",
+        "masked overwrite guard",
+        "guarda contra sobreescritura enmascarada",
+        "OAuthApplication",
+        "autenticación de cliente",
+        "client authentication",
+        "invalid_client",
+        "dummy compare",
+        "timing equalization",
+        "cliente público",
+        "public client",
+        "tokenEndpointAuthMethod",
+        "PKCE"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-AUTHCODE-001": {
       "id": "BR-OAUTH-AUTHCODE-001",
@@ -4729,7 +5020,8 @@
         "backend/src/@app/o-auth/flows/application/authorize/**",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "código de autorización",
@@ -4742,11 +5034,14 @@
         "S256",
         "redirect_uri",
         "invalid_grant",
-        "open redirect"
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-08"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-AUTHCODE-002": {
       "id": "BR-OAUTH-AUTHCODE-002",
@@ -4763,7 +5058,8 @@
         "backend/src/@app/o-auth/flows/application/authorize/**",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "código de autorización",
@@ -4776,11 +5072,14 @@
         "S256",
         "redirect_uri",
         "invalid_grant",
-        "open redirect"
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-08"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-AUTHCODE-003": {
       "id": "BR-OAUTH-AUTHCODE-003",
@@ -4797,7 +5096,8 @@
         "backend/src/@app/o-auth/flows/application/authorize/**",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "código de autorización",
@@ -4810,11 +5110,14 @@
         "S256",
         "redirect_uri",
         "invalid_grant",
-        "open redirect"
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-08"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-AUTHCODE-004": {
       "id": "BR-OAUTH-AUTHCODE-004",
@@ -4831,7 +5134,8 @@
         "backend/src/@app/o-auth/flows/application/authorize/**",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "código de autorización",
@@ -4844,11 +5148,14 @@
         "S256",
         "redirect_uri",
         "invalid_grant",
-        "open redirect"
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-08"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-AUTHCODE-005": {
       "id": "BR-OAUTH-AUTHCODE-005",
@@ -4865,7 +5172,8 @@
         "backend/src/@app/o-auth/flows/application/authorize/**",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/o-auth/flows/shared/pkce/**",
-        "backend/src/@api/o-auth/flows/**"
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "código de autorización",
@@ -4878,11 +5186,52 @@
         "S256",
         "redirect_uri",
         "invalid_grant",
-        "open redirect"
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-AUTHCODE-006": {
+      "id": "BR-OAUTH-AUTHCODE-006",
+      "title": "`/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005)",
+      "filePath": "cliter/o-auth/business-rules/authorization-code.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/authorization-code"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/authorization-code/**",
+        "backend/src/@app/o-auth/flows/application/authorize/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/o-auth/flows/shared/pkce/**",
+        "backend/src/@api/o-auth/flows/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "código de autorización",
+        "authorization code",
+        "un solo uso",
+        "single use",
+        "consumo atómico",
+        "atomic single-use",
+        "PKCE",
+        "S256",
+        "redirect_uri",
+        "invalid_grant",
+        "open redirect",
+        "loopback",
+        "puerto loopback",
+        "RFC 8252"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-08"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-CREDENTIAL-001": {
       "id": "BR-OAUTH-CREDENTIAL-001",
@@ -5030,7 +5379,11 @@
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
         "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "logout",
@@ -5046,11 +5399,15 @@
         "open redirect",
         "redirección abierta",
         "cookie httpOnly",
-        "clearCookie"
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-HUBSESSION-002": {
       "id": "BR-OAUTH-HUBSESSION-002",
@@ -5066,7 +5423,11 @@
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
         "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "logout",
@@ -5082,11 +5443,15 @@
         "open redirect",
         "redirección abierta",
         "cookie httpOnly",
-        "clearCookie"
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-HUBSESSION-003": {
       "id": "BR-OAUTH-HUBSESSION-003",
@@ -5102,7 +5467,11 @@
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
         "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "logout",
@@ -5118,11 +5487,15 @@
         "open redirect",
         "redirección abierta",
         "cookie httpOnly",
-        "clearCookie"
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-HUBSESSION-004": {
       "id": "BR-OAUTH-HUBSESSION-004",
@@ -5138,7 +5511,11 @@
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
         "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "logout",
@@ -5154,11 +5531,15 @@
         "open redirect",
         "redirección abierta",
         "cookie httpOnly",
-        "clearCookie"
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-HUBSESSION-005": {
       "id": "BR-OAUTH-HUBSESSION-005",
@@ -5174,7 +5555,11 @@
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
         "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
         "logout",
@@ -5190,11 +5575,147 @@
         "open redirect",
         "redirección abierta",
         "cookie httpOnly",
-        "clearCookie"
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-HUBSESSION-006": {
+      "id": "BR-OAUTH-HUBSESSION-006",
+      "title": "Validación same-origin de `post_logout_redirect_uri`, ignorando solo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-HUBSESSION-002)",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-HUBSESSION-007": {
+      "id": "BR-OAUTH-HUBSESSION-007",
+      "title": "`POST /o-auth/sign-in` exige un `Origin` permitido (anti login CSRF) (sucesora de BR-OAUTH-HUBSESSION-004)",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-HUBSESSION-008": {
+      "id": "BR-OAUTH-HUBSESSION-008",
+      "title": "Toda hub_session nace en un único punto de convergencia tras verificar un factor de login, sin emitir tokens",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "loopback"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
     },
     "BR-OAUTH-REFRESHTOKEN-001": {
       "id": "BR-OAUTH-REFRESHTOKEN-001",
@@ -7653,7 +8174,9 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "iam": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -7682,6 +8205,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -7715,17 +8239,22 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006",
       "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003",
@@ -7735,6 +8264,9 @@
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
       "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "northwind": [
@@ -8028,7 +8560,9 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "iam/account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -8040,6 +8574,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -8068,7 +8603,10 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-IAM-ACCOUNT-007",
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "o-auth/client": [
       "BR-HUB-APP-001",
@@ -8156,6 +8694,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "iam/tenant-account": [
@@ -8164,7 +8703,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
@@ -8187,7 +8727,8 @@
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "o-auth/refresh-token": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -8195,6 +8736,7 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "o-auth/authorization-code": [
@@ -8202,7 +8744,8 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "o-auth/credential": [
       "BR-OAUTH-CREDENTIAL-001",
@@ -8215,7 +8758,10 @@
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "production-planning/equipment": [
       "BR-PROD-EQUIPMENT-001",
@@ -8857,7 +9403,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "alcance de tenant": [
       "BR-BPP-003",
@@ -9700,7 +10247,9 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "oauthclient": [
       "BR-HUB-APP-001",
@@ -9762,7 +10311,8 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "refresh token revocation": [
       "BR-HUB-APP-001",
@@ -10262,7 +10812,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -10347,6 +10898,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -10369,7 +10921,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "alcance de tenants": [
       "BR-IAM-ACCOUNT-001",
@@ -10377,7 +10930,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "subárbol": [
       "BR-IAM-ACCOUNT-001",
@@ -10385,7 +10939,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "subtree": [
       "BR-IAM-ACCOUNT-001",
@@ -10393,7 +10948,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "escalada de privilegios": [
       "BR-IAM-ACCOUNT-001",
@@ -10402,6 +10958,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -10413,6 +10970,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -10423,7 +10981,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "adopción de huérfanos": [
       "BR-IAM-ACCOUNT-001",
@@ -10431,7 +10990,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "orphan adoption": [
       "BR-IAM-ACCOUNT-001",
@@ -10439,7 +10999,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "re-parentar": [
       "BR-IAM-ACCOUNT-001",
@@ -10447,7 +11008,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "re-parenting": [
       "BR-IAM-ACCOUNT-001",
@@ -10455,7 +11017,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "refreshtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -10463,7 +11026,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "membresía directa": [
       "BR-IAM-ACCOUNT-001",
@@ -10471,7 +11035,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "direct membership": [
       "BR-IAM-ACCOUNT-001",
@@ -10479,7 +11044,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "permisos denormalizados": [
       "BR-IAM-ACCOUNT-001",
@@ -10487,7 +11053,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "denormalized permissions": [
       "BR-IAM-ACCOUNT-001",
@@ -10495,7 +11062,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "emisión de token": [
       "BR-IAM-ACCOUNT-001",
@@ -10503,7 +11071,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "token issuance": [
       "BR-IAM-ACCOUNT-001",
@@ -10511,7 +11080,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "recompute": [
       "BR-IAM-ACCOUNT-001",
@@ -10519,7 +11089,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "recálculo de permisos": [
       "BR-IAM-ACCOUNT-001",
@@ -10527,7 +11098,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "permission refresh": [
       "BR-IAM-ACCOUNT-001",
@@ -10535,7 +11107,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "write-only-if-changed": [
       "BR-IAM-ACCOUNT-001",
@@ -10543,7 +11116,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "fail-soft": [
       "BR-IAM-ACCOUNT-001",
@@ -10551,7 +11125,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "snapshot": [
       "BR-IAM-ACCOUNT-001",
@@ -10559,7 +11134,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "iamcreatepermissionsfromroles": [
       "BR-IAM-ACCOUNT-001",
@@ -10567,7 +11143,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "iaccountloader": [
       "BR-IAM-ACCOUNT-001",
@@ -10575,7 +11152,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "iamaccountloaderadapter": [
       "BR-IAM-ACCOUNT-001",
@@ -10583,7 +11161,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "orphan key": [
       "BR-IAM-ACCOUNT-001",
@@ -10591,7 +11170,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -10599,7 +11179,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "tipo de cuenta inmutable": [
       "BR-IAM-ACCOUNT-001",
@@ -10607,7 +11188,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "immutable account type": [
       "BR-IAM-ACCOUNT-001",
@@ -10615,7 +11197,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "user vs service": [
       "BR-IAM-ACCOUNT-001",
@@ -10623,7 +11206,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "cuenta de servicio": [
       "BR-IAM-ACCOUNT-001",
@@ -10631,7 +11215,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "service account": [
       "BR-IAM-ACCOUNT-001",
@@ -10639,7 +11224,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "fila de usuario huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -10647,7 +11233,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "orphan user row": [
       "BR-IAM-ACCOUNT-001",
@@ -10655,7 +11242,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "columnas derivadas": [
       "BR-IAM-ACCOUNT-001",
@@ -10663,7 +11251,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "derived columns": [
       "BR-IAM-ACCOUNT-001",
@@ -10671,7 +11260,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "solo lectura": [
       "BR-IAM-ACCOUNT-001",
@@ -10679,7 +11269,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "readonly": [
       "BR-IAM-ACCOUNT-001",
@@ -10687,7 +11278,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "dapplicationcodes": [
       "BR-IAM-ACCOUNT-001",
@@ -10695,7 +11287,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "readonly-property-semantics": [
       "BR-IAM-ACCOUNT-001",
@@ -10703,7 +11296,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "sanitizerecord": [
       "BR-IAM-ACCOUNT-001",
@@ -10711,7 +11305,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "contrato público de escritura": [
       "BR-IAM-ACCOUNT-001",
@@ -10719,7 +11314,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "public write contract": [
       "BR-IAM-ACCOUNT-001",
@@ -10727,7 +11323,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007"
     ],
     "managedby": [
       "BR-IAM-ACCOUNT-001",
@@ -10736,6 +11333,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "managed_by": [
@@ -10745,6 +11343,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "registro gestionado": [
@@ -10754,6 +11353,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "managed record": [
@@ -10763,6 +11363,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "iamassertmanagedrecordwritable": [
@@ -10772,6 +11373,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "iamforeignmanagedwhere": [
@@ -10781,6 +11383,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "iamcallermanagedby": [
@@ -10790,6 +11393,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
       "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
       "BR-IAM-TENANT-001"
     ],
     "iam.sudo": [
@@ -10915,7 +11519,10 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "masked read": [
       "BR-IAM-USER-001",
@@ -10926,7 +11533,8 @@
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "tipo secret": [
       "BR-IAM-USER-001",
@@ -10937,7 +11545,8 @@
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "secret type": [
       "BR-IAM-USER-001",
@@ -11066,170 +11675,263 @@
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "secret property type": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "token oauth": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "oauth token": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "lectura enmascarada": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "query-dsl aliasing": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "aggregation alias": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "ilike prefix oracle": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "oráculo de prefijo": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "residual exposure": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "exposición residual": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "masked-property-query-guard": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "guard de query": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "exención": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "exemption": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "unsafeallowmaskedpropertyquery": [
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
+    ],
+    "cuenta inactiva": [
+      "BR-OAUTH-ACCESSTOKEN-001",
+      "BR-OAUTH-ACCESSTOKEN-002",
+      "BR-OAUTH-ACCESSTOKEN-003",
+      "BR-OAUTH-ACCESSTOKEN-004",
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
+    ],
+    "inactive account": [
+      "BR-OAUTH-ACCESSTOKEN-001",
+      "BR-OAUTH-ACCESSTOKEN-002",
+      "BR-OAUTH-ACCESSTOKEN-003",
+      "BR-OAUTH-ACCESSTOKEN-004",
+      "BR-OAUTH-ACCESSTOKEN-005",
+      "BR-OAUTH-ACCESSTOKEN-006"
     ],
     "secret hasheado": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "bcrypt hash": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "masked secret": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "bcrypt.compare": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "tipo password": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "password type": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "idempotencia del seeder": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "seeder idempotency": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "migración de secretos": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "secret migration": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "masked overwrite guard": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "guarda contra sobreescritura enmascarada": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "autenticación de cliente": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "client authentication": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "invalid_client": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "dummy compare": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
     ],
     "timing equalization": [
-      "BR-OAUTH-APPLICATION-001"
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
+    ],
+    "cliente público": [
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
+    ],
+    "public client": [
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
+    ],
+    "tokenendpointauthmethod": [
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
+    ],
+    "pkce": [
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003",
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "código de autorización": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "un solo uso": [
       "BR-OAUTH-AUTHCODE-001",
@@ -11237,6 +11939,7 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "single use": [
@@ -11245,6 +11948,7 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "consumo atómico": [
@@ -11252,35 +11956,32 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "atomic single-use": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "pkce": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "s256": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "redirect_uri": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "invalid_grant": [
       "BR-OAUTH-AUTHCODE-001",
@@ -11288,6 +11989,7 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "open redirect": [
@@ -11296,11 +11998,47 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
+    ],
+    "loopback": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
+    ],
+    "puerto loopback": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
+    ],
+    "rfc 8252": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-AUTHCODE-006"
     ],
     "act claim": [
       "BR-OAUTH-CREDENTIAL-001",
@@ -11355,91 +12093,160 @@
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "cierre de sesión": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "hub session": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "hub_session": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "rp-initiated logout": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "logout iniciado por rp": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "front-channel logout": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "post_logout_redirect_uri": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "same-origin": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "mismo origen": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "redirección abierta": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "cookie httponly": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "clearcookie": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002",
       "BR-OAUTH-HUBSESSION-003",
       "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
+    ],
+    "sign-in": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
+    ],
+    "login csrf": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
+    ],
+    "punto de convergencia": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008"
     ],
     "refresh token": [
       "BR-OAUTH-REFRESHTOKEN-001"
@@ -13702,7 +14509,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13713,7 +14521,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13724,7 +14533,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13736,11 +14546,13 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006"
       ]
     },
     {
@@ -13751,7 +14563,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13762,7 +14575,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13773,7 +14587,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13784,7 +14599,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13795,7 +14611,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13806,7 +14623,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13817,7 +14635,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13828,7 +14647,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13840,6 +14660,7 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13851,7 +14672,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13863,6 +14685,7 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13875,6 +14698,7 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13886,7 +14710,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13897,7 +14722,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13908,7 +14734,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13920,6 +14747,7 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13931,7 +14759,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13942,7 +14771,8 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007"
       ]
     },
     {
@@ -13954,6 +14784,7 @@
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
         "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -14164,7 +14995,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14175,6 +15007,7 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006",
         "BR-OAUTH-REFRESHTOKEN-001"
       ]
     },
@@ -14185,7 +15018,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14196,6 +15030,7 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006",
         "BR-OAUTH-REFRESHTOKEN-001"
       ]
     },
@@ -14206,7 +15041,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14216,7 +15052,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14226,7 +15063,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14236,7 +15074,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14246,7 +15085,8 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
       ]
     },
     {
@@ -14256,67 +15096,142 @@
         "BR-OAUTH-ACCESSTOKEN-002",
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001",
+        "BR-OAUTH-ACCESSTOKEN-002",
+        "BR-OAUTH-ACCESSTOKEN-003",
+        "BR-OAUTH-ACCESSTOKEN-004",
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/sign-in/**",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001",
+        "BR-OAUTH-ACCESSTOKEN-002",
+        "BR-OAUTH-ACCESSTOKEN-003",
+        "BR-OAUTH-ACCESSTOKEN-004",
+        "BR-OAUTH-ACCESSTOKEN-005",
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
       "pattern": "cliter/o-auth/application.aurora.yaml",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/application/find/**",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/application/get/**",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/application/application/paginate/**",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
       "pattern": "backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts",
       "ruleIds": [
-        "BR-OAUTH-APPLICATION-001"
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-APPLICATION-001",
+        "BR-OAUTH-APPLICATION-002",
+        "BR-OAUTH-APPLICATION-003"
       ]
     },
     {
@@ -14326,7 +15241,8 @@
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006"
       ]
     },
     {
@@ -14336,7 +15252,8 @@
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006"
       ]
     },
     {
@@ -14346,7 +15263,8 @@
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006"
       ]
     },
     {
@@ -14356,7 +15274,27 @@
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005",
+        "BR-OAUTH-AUTHCODE-006",
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
@@ -14411,7 +15349,10 @@
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",
         "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
@@ -14421,7 +15362,10 @@
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",
         "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
@@ -14431,7 +15375,10 @@
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",
         "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
@@ -14441,7 +15388,36 @@
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",
         "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008"
       ]
     },
     {
