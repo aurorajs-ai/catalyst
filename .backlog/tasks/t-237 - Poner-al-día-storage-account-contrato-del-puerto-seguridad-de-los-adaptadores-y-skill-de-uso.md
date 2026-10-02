@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-02 14:51'
-updated_date: '2026-10-02 14:54'
+updated_date: '2026-10-02 15:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,4 +74,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Artefactos nuevos permitidos: backend/.claude/skills/catalyst-storage-account/SKILL.md (consentimiento del propietario en sesión, 2026-10-02). Ningún otro.
+
+Decisiones en sesión (2026-10-02): F3 = opción A, neutralizar al servir (CSP script-src 'none' + nosniff en ServerStaticModule y en el controlador privado); se descartan fijar la extensión (B) y rechazar tipos activos (C). F8 = instaladores inalcanzables, retirados. Ficheros fuera de la lista declarada: backend/src/@aurora/modules/server-static/ (F3); 15 comentarios HR-BRIDGES en otros BC (F7); openspec/specs/storage-account-signed-url/spec.md; backend/test/acceptance/storage-account/ (import tras F4); backend/CLAUDE.md, .claude/rules/scope-backend.md y .claude/skills-triggers-index.json (registro de la skill); copias generadas de la descripción de file (DTO, SDL, frontend/src/app/aurora.types.ts); espejo del packager.
 <!-- SECTION:NOTES:END -->
