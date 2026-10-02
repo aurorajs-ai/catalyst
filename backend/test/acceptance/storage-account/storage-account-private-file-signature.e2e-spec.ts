@@ -31,7 +31,7 @@ import { StorageAccountGetPrivateFileController } from '@api/storage-account/fil
 import {
   storageAccountSignPrivateUrl,
   storageAccountVerifyPrivateUrlSignature,
-} from '@app/storage-account/shared-access-signature/index.js';
+} from '@app/storage-account/shared/index.js';
 import { INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';

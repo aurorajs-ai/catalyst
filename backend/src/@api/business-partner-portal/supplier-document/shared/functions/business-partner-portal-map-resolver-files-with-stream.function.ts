@@ -1,5 +1,5 @@
 import { StorageAccountFileManagerFileUploadedInput as StorageAccountGraphqlUploadInput } from '@api/graphql.js';
-import { StorageAccountFileManagerFileUploadedInput } from '@app/storage-account/file-manager/index.js';
+import { StorageAccountFileManagerFileUploadedInput } from '@bridges/storage-account/file-manager/index.js';
 
 // ACL: mirrors storageAccountMapResolverFilesWithStream (kept local to this
 // BC's @api layer rather than importing storage-account's — each BC's @api

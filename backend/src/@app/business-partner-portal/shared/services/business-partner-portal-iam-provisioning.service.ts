@@ -14,7 +14,7 @@
  * inside either aggregate's own `application/` folder.
  *
  * Cross-BC dependencies are consumed EXCLUSIVELY via `@bridges/iam/*` ports
- * (HR-BRIDGES-001): `IIamTenantWriter` (tenant lifecycle, D4), and
+ * (HR-BRIDGES-002): `IIamTenantWriter` (tenant lifecycle, D4), and
  * `IIamAccountProvisioner` (account+user lifecycle, D5/D6). `ACCOUNT_LOADER`
  * (from `@aurora/modules`, already globally wired via `BridgesModule`) resolves
  * the `IamUser.id` behind an `IamAccount.id` for leaf-first deprovisioning —

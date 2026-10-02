@@ -43,6 +43,8 @@ const uploadedFile: StorageAccountFileManagerFile = {
   extension: '.pdf',
   relativePathSegments: ['business-partner-portal', 'supplier-document'],
   isUploaded: true,
+  // What a private upload returns: the cleanup must pass it back to deleteFile.
+  visibility: 'private',
 };
 
 const buildResolvedFilePayload = () => ({
@@ -280,6 +282,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
       filename: uploadedFile.filename,
       relativePathSegments: uploadedFile.relativePathSegments,
       containerName: uploadedFile.containerName,
+      visibility: 'private',
     });
     expect(findByIdService.main).not.toHaveBeenCalled();
   });

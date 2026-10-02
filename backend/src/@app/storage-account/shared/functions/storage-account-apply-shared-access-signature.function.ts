@@ -1,7 +1,7 @@
-import { StorageAccountSharedAccessSignatureService } from '../domain/index.js';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/domain/index.js';
 
 export interface StorageAccountApplySharedAccessSignatureOptions {
-  // Expiration duration in MILLISECONDS (see `SharedAccessSignatureExpiration`).
+  // Expiration duration in MILLISECONDS (see `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION`).
   expiration: number;
   wrapperObject?: Record<string, unknown>;
 }
@@ -12,26 +12,24 @@ export interface StorageAccountApplySharedAccessSignatureOptions {
 // FAIL-CLOSED: unlike the legacy helper (which caught signing errors and
 // returned the raw, unsigned URL), any signing error PROPAGATES. This function
 // never returns an unsigned URL.
-export function storageAccountApplySharedAccessSignatureFunction(
+export function storageAccountApplySharedAccessSignature(
   url: string,
   sharedAccessSignatureService: StorageAccountSharedAccessSignatureService,
   options: { expiration: number },
 ): string;
-export function storageAccountApplySharedAccessSignatureFunction<
-  TWrapper extends Record<string, unknown>,
->(
+export function storageAccountApplySharedAccessSignature<TWrapper extends Record<string, unknown>>(
   url: string,
   sharedAccessSignatureService: StorageAccountSharedAccessSignatureService,
   options: { expiration: number; wrapperObject: TWrapper },
 ): TWrapper & { url: string };
-export function storageAccountApplySharedAccessSignatureFunction(
+export function storageAccountApplySharedAccessSignature(
   url: string,
   sharedAccessSignatureService: StorageAccountSharedAccessSignatureService,
   options: StorageAccountApplySharedAccessSignatureOptions,
 ): string | (Record<string, unknown> & { url: string }) {
   if (!sharedAccessSignatureService) {
     throw new Error(
-      'storageAccountApplySharedAccessSignatureFunction requires a shared-access-signature service (fail-closed).',
+      'storageAccountApplySharedAccessSignature requires a shared-access-signature service (fail-closed).',
     );
   }
 

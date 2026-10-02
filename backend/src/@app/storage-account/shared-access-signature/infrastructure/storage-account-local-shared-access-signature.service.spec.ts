@@ -1,9 +1,10 @@
 import {
-  SharedAccessSignatureExpiration,
   StorageAccountLocalSharedAccessSignatureService,
   StorageAccountSharedAccessSignatureService,
-  storageAccountVerifyPrivateUrlSignature,
 } from '@app/storage-account/shared-access-signature/index.js';
+import { storageAccountVerifyPrivateUrlSignature } from '@app/storage-account/shared/index.js';
+
+const TEN_MINUTES_MS = 10 * 60 * 1000;
 
 const SIGNING_SECRET_ENV_KEY = 'STORAGE_ACCOUNT_SIGNING_SECRET';
 
@@ -32,7 +33,7 @@ describe('StorageAccountLocalSharedAccessSignatureService', () => {
     const service = new StorageAccountLocalSharedAccessSignatureService();
     const url = 'https://cdn.internal/private/documents/invoice.pdf';
 
-    const signedUrl = service.generateReadSharedAccessSignature(url, SharedAccessSignatureExpiration.TEN_MINUTES);
+    const signedUrl = service.generateReadSharedAccessSignature(url, TEN_MINUTES_MS);
 
     const [baseUrl, query] = signedUrl.split('?');
     expect(baseUrl).toBe(url);
@@ -49,7 +50,7 @@ describe('StorageAccountLocalSharedAccessSignatureService', () => {
     const service = new StorageAccountLocalSharedAccessSignatureService();
     const url = 'https://cdn.internal/private/documents/my%20file.pdf';
 
-    const signedUrl = service.generateReadSharedAccessSignature(url, SharedAccessSignatureExpiration.TEN_MINUTES);
+    const signedUrl = service.generateReadSharedAccessSignature(url, TEN_MINUTES_MS);
 
     const [, query] = signedUrl.split('?');
     const params = new URLSearchParams(query);
@@ -60,6 +61,8 @@ describe('StorageAccountLocalSharedAccessSignatureService', () => {
     // after automatic percent-decoding — NOT the raw `my%20file.pdf` segment.
     const decodedPathAsControllerReceivesIt = 'documents/my file.pdf';
 
-    expect(storageAccountVerifyPrivateUrlSignature(decodedPathAsControllerReceivesIt, exp, sig)).toBe(true);
+    expect(
+      storageAccountVerifyPrivateUrlSignature(decodedPathAsControllerReceivesIt, exp, sig),
+    ).toBe(true);
   });
 });

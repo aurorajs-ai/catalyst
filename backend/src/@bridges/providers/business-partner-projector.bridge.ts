@@ -10,7 +10,7 @@ import { ExistingProvider } from '@nestjs/common';
  *   RUNTIME dispatch path — SapSyncWorker calls registry.resolveAll(event.type)
  *   for fan-out, not NestJS token injection.
  *
- *   This bridge registration marks the HR-BRIDGES-001 cross-BC seam and makes
+ *   This bridge registration marks the HR-BRIDGES-002 cross-BC seam and makes
  *   the adapter a named provider under SAP_EVENT_PROJECTOR_TOKEN in the DI
  *   container. It is available for direct injection when a single-projector
  *   lookup is needed (e.g. admin tooling) and keeps the cross-BC contract

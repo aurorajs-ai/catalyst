@@ -15,6 +15,7 @@ import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
+  STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerFileUploadedInput,
 } from '@bridges/storage-account/file-manager/index.js';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -52,10 +53,13 @@ export interface BusinessPartnerPortalUploadFilesSupplierDocumentPayload {
 }
 
 // Product decision to confirm: default content allowlist for supplier-document
-// uploads. Restricts stored files to PDF + common raster images to close a
-// stored-XSS vector (e.g. `text/html`, `image/svg+xml` served back from the
-// storage account with an attacker-controlled body). Shared with the tenant
-// variant — extend only after explicit product sign-off.
+// uploads. Restricts stored files to PDF + common raster images, the document
+// types the portal accepts. This is the business rule of what a supplier
+// document may be, not the XSS defence: files the backend serves itself (Local
+// provider) carry `Content-Security-Policy: script-src 'none'` + `nosniff`, and
+// with Azure they are served from the storage account origin, never the
+// backend's. Shared with the tenant variant — extend only after explicit
+// product sign-off.
 export const BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_ALLOWED_MIME_TYPES: readonly string[] = [
   'application/pdf',
   'image/png',
@@ -67,8 +71,8 @@ export const BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_ALLOWED_MIME_TYPES: reado
 // Guards shared by both the admin and tenant upload-files handlers: the
 // server NEVER trusts a client-supplied `id` / `relativePathSegments` /
 // `containerName` on the upload payload (path-traversal / in-root-overwrite
-// risk), nor a client-supplied mimetype without validation (stored-XSS
-// risk). Both handlers call these before invoking the storage port.
+// risk), nor a client-supplied mimetype outside the allowed document types.
+// Both handlers call these before invoking the storage port.
 export function businessPartnerPortalAssertAllowedSupplierDocumentMimetype(mimetype: string): void {
   if (!BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_ALLOWED_MIME_TYPES.includes(mimetype)) {
     throw new BadRequestException(
@@ -79,15 +83,17 @@ export function businessPartnerPortalAssertAllowedSupplierDocumentMimetype(mimet
 
 // Canonical extension per ALLOWED mimetype. Kept in lockstep with
 // BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_ALLOWED_MIME_TYPES — every entry
-// above MUST have a matching entry here. This is the fix for a stored-XSS
-// vector: `StorageAccountLocalFileManagerService.uploadFile` derives the
-// STORED file's extension from `extname(originFilename)` (the client-chosen
-// filename), while the allowlist above only validates the client-declared
-// `mimetype`. A client could send `mimetype: image/png` with filename
-// `evil.svg`; without pinning, the file is stored as `<uuid>.svg` and
-// serve-static serves it back as `image/svg+xml` — an attacker-controlled
-// SVG body executes as script in the victim's browser. Pinning the filename's
-// extension to the VALIDATED mimetype (never the client's) closes this.
+// above MUST have a matching entry here. `StorageAccountLocalFileManagerService.uploadFile`
+// derives the STORED file's extension from `extname(originFilename)` (the
+// client-chosen filename), while the allowlist above only validates the
+// client-declared `mimetype`. A client could send `mimetype: image/png` with
+// filename `evil.svg`; without pinning, the file is stored as `<uuid>.svg` and
+// served back as `image/svg+xml` — a document type the portal never accepted.
+// Pinning the filename's extension to the VALIDATED mimetype (never the
+// client's) keeps what is stored equal to what the business allows. Script in
+// such a body would not run in the backend origin anyway: the backend serves its own files
+// with `Content-Security-Policy: script-src 'none'` and `nosniff`, and Azure
+// files come from the storage account origin.
 const BUSINESS_PARTNER_PORTAL_SUPPLIER_DOCUMENT_MIME_TYPE_TO_EXTENSION: Readonly<
   Record<string, string>
 > = {
@@ -187,7 +193,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
     // (find-by-id handlers) signs `file.url` per-read via the cross-BC
     // signed-url port before returning it.
     const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile], {
-      visibility: 'private',
+      visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
     });
 
     try {
@@ -222,6 +228,8 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
           filename: uploadedFile.filename,
           relativePathSegments: uploadedFile.relativePathSegments,
           containerName: uploadedFile.containerName,
+          // The upload was private: deleteFile must target the private side.
+          visibility: uploadedFile.visibility,
         })
         .catch(() => undefined);
       throw error;

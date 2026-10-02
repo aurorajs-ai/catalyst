@@ -53,6 +53,11 @@ export interface StorageAccountFileManagerFileInput {
   filename: string;
   relativePathSegments: string[];
   containerName?: string;
+  // Absent means `public`, the same default as upload. Only `deleteFile`
+  // honours `private` (a consumer passes back the visibility of the descriptor
+  // it stored); every read and copy rejects it, so private bytes leave the
+  // server only through a signed URL.
+  visibility?: StorageAccountVisibility;
 }
 
 // The resolved upload payload: a readable stream plus its origin metadata. The

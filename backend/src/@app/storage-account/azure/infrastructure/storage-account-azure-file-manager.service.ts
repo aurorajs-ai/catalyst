@@ -8,6 +8,10 @@ import {
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
 } from '@app/storage-account/file-manager/domain/index.js';
+import {
+  storageAccountAssertPublicFileReference,
+  storageAccountAssertSafePathSegment,
+} from '@app/storage-account/shared/index.js';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -15,6 +19,7 @@ import { basename, extname } from 'node:path';
 import type { Readable } from 'node:stream';
 
 import {
+  AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME_ENV_KEY,
   storageAccountResolveAzureConnectionString,
   storageAccountResolveAzureContainerName,
   storageAccountResolveAzurePrivateContainerName,
@@ -47,13 +52,16 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     src: StorageAccountFileManagerFileInput,
     dest: StorageAccountFileManagerFileInput,
   ): Promise<StorageAccountFileManagerFile> {
+    storageAccountAssertPublicFileReference(src);
+    storageAccountAssertPublicFileReference(dest);
+
     if (src.containerName !== dest.containerName) {
       throw new BadRequestException(
         `The names of the source and destination containers must be the same, src: ${src.containerName} dest: ${dest.containerName}`,
       );
     }
 
-    const containerName = this.resolveContainerName(src.containerName);
+    const containerName = this.resolvePublicContainerName(src.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
 
     const srcBlobPath = this.toBlobPath(src.relativePathSegments, src.filename);
@@ -80,8 +88,15 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     };
   }
 
+  // The one operation that honours `visibility: 'private'`: a consumer deletes
+  // a private file it stored by passing back its descriptor's visibility. The
+  // private container is resolved fail-closed, as in the private upload, and a
+  // caller-supplied containerName is ignored on that branch.
   async deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void> {
-    const containerName = this.resolveContainerName(filePayload.containerName);
+    const containerName =
+      filePayload.visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? storageAccountResolveAzurePrivateContainerName()
+        : this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 
@@ -126,7 +141,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     const containerName =
       visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
         ? storageAccountResolveAzurePrivateContainerName()
-        : this.resolveContainerName(filePayload.containerName);
+        : this.resolvePublicContainerName(filePayload.containerName);
 
     const { stream, filename: originFilename, mimetype } = filePayload.file;
     const extension = this.resolveExtension(originFilename);
@@ -174,7 +189,8 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   }
 
   private async downloadStream(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
-    const containerName = this.resolveContainerName(filePayload.containerName);
+    storageAccountAssertPublicFileReference(filePayload);
+    const containerName = this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 
@@ -187,11 +203,47 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     return downloadResponse.readableStreamBody as Readable;
   }
 
-  private resolveContainerName(payloadContainerName?: string): string {
-    return payloadContainerName || this.defaultContainerName || DEFAULT_CONTAINER_NAME;
+  // Container for every PUBLIC operation (read, copy, delete, public upload).
+  // The private container is reachable only through the private-upload branch
+  // and a signed blob URL; a caller naming it here would bypass the signed-URL
+  // gate, so it is rejected the way the local provider rejects a path outside
+  // its public root.
+  private resolvePublicContainerName(payloadContainerName?: string): string {
+    const containerName =
+      payloadContainerName || this.defaultContainerName || DEFAULT_CONTAINER_NAME;
+
+    if (this.isPrivateContainer(containerName)) {
+      throw new BadRequestException(
+        'Invalid storage container: the private container is not reachable through a public operation.',
+      );
+    }
+
+    return containerName;
   }
 
+  // Reads the private container name without failing: a public-only deployment
+  // never configures it, and then there is no private container to protect.
+  private isPrivateContainer(containerName: string): boolean {
+    const privateContainerName =
+      process.env[AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME_ENV_KEY]?.trim();
+
+    return Boolean(privateContainerName) && containerName.trim() === privateContainerName;
+  }
+
+  // The single place every operation (read, stream, copy src and dest, delete,
+  // both upload branches) builds a blob path. The SDK collapses dot segments
+  // when it builds the blob URL, so `../<private-container>/x` from a public
+  // container would address the private one with a shared-key signature: each
+  // segment and the filename (also the id-derived one) must be a bare name.
   private toBlobPath(relativePathSegments: string[], filename: string): string {
+    if (!Array.isArray(relativePathSegments)) {
+      throw new BadRequestException('Invalid storage path: relativePathSegments must be an array.');
+    }
+    for (const segment of relativePathSegments) {
+      storageAccountAssertSafePathSegment(segment, 'storage path segment');
+    }
+    storageAccountAssertSafePathSegment(filename, 'storage filename');
+
     return [...relativePathSegments, filename].join('/');
   }
 
