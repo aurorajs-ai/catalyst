@@ -23,8 +23,7 @@ import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import {
   IamAccountLoaderAdapter,
-  IamAccountProvisionerAdapter,
-  IamOperatorAccountReaderAdapter,
+  IamAccountProvisionerAdapter
 } from '@bridges/iam/account/adapters/index.js';
 import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters/index.js';
 import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
@@ -97,7 +96,6 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
-    IamOperatorAccountReaderAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,
@@ -111,7 +109,6 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
-    IamOperatorAccountReaderAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,

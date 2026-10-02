@@ -4,4 +4,4 @@ Tip del día: "/review-module" analiza el árbol completo de componentes, servic
 Tip del día: Para ajustes rápidos, abre una sesión "/polish", podrás marcar en el navegador elementos para orientar a la IA.
 Tip del día: Usa "/annotate" para levantar un navegador que te permita dibujar y así poder guiar a la IA en medio de una sesión.
 Tip del día: si hoy vas a cerrar un módulo, /review-module antes del commit ahorra revisiones posteriores.
-Tip del día: No pagues tasa de orquestación, no abras TUIs a lo loco, perderás el foco de lo que haces.
+Tip del día: No pagues tasa de orquestación, usa claude-workspace para organizar tu trabajo o claude-monitor para monitorizar tus procesos.

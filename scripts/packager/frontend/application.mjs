@@ -89,7 +89,10 @@ async function copyApplication(boundedContextNames) {
 async function editPackageJson() {
   const pkg = await fse.readJson('frontend/package.json');
 
-  pkg.dependencies['@aurorajs.dev/core-front'] = '^1.0.9';
+  // 2.0.1 is the first published core-front that exports the Query DSL (`QueryStatement`,
+  // `WHERE_OPERATOR`, ...) the copied sources import. The 1.x line does not, and 2.0.0 was never
+  // published: a floor of ^1.0.9 resolved 1.1.0 and the scaffold failed with 22 build errors.
+  pkg.dependencies['@aurorajs.dev/core-front'] = '^2.0.1';
 
   // remove auth-related dependencies
   delete pkg.devDependencies['ts-morph'];
@@ -292,7 +295,10 @@ function cleanEnvironments() {
       'environments',
       envFile,
     ]);
-    codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
+    // Only these two declare `msEntraId`; removeObjectProperty throws on a file without it.
+    if (envFile === 'environment.ts' || envFile === 'environment.local.ts') {
+      codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
+    }
     codeWriter.setNestedObjectProperty(
       sourceFile,
       'environment',
@@ -308,6 +314,55 @@ function cleanEnvironments() {
     sourceFile.saveSync();
   }
   console.log('✓ Cleaned environment files');
+}
+
+// The provideIcons({...}) call expression lives inside the @Component providers array:
+// providers: [ provideIcons({ ...hubIcons, ...iamIcons, … }) ]
+function findProvideIconsObjectIn(sourceFile) {
+  const call = sourceFile
+    .getDescendantsOfKind(SyntaxKind.CallExpression)
+    .find((c) => c.getExpression().getText() === 'provideIcons');
+  const arg = call?.getArguments()[0];
+  return arg?.getKind() === SyntaxKind.ObjectLiteralExpression ? arg : undefined;
+}
+
+function getProvideIconsObjectOrThrow(sourceFile) {
+  const provideIconsObject = findProvideIconsObjectIn(sourceFile);
+  if (!provideIconsObject) {
+    throw new Error(
+      `nav-main cleanup: no provideIcons({...}) object literal in ${sourceFile.getFilePath()}`,
+    );
+  }
+  return provideIconsObject;
+}
+
+/**
+ * Drops the now-orphaned `lucideLayoutDashboard` entry and named import (its only consumer, the
+ * Dashboard nav item, is stripped from the scaffold). The other framework icons in the
+ * `@ng-icons/lucide` declaration stay — they back the sidebar chrome. Exported so
+ * `application.test.mjs` can drive it.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile
+ * @throws {Error} When any of the three elements to remove is absent, naming the file and element.
+ */
+export function removeLayoutDashboardIcon(sourceFile) {
+  const filePath = sourceFile.getFilePath();
+  const property = getProvideIconsObjectOrThrow(sourceFile).getProperty('lucideLayoutDashboard');
+  if (!property) {
+    throw new Error(`nav-main cleanup: no 'lucideLayoutDashboard' provideIcons entry in ${filePath}`);
+  }
+  property.remove();
+
+  const named = sourceFile
+    .getImportDeclarationOrThrow('@ng-icons/lucide')
+    .getNamedImports()
+    .find((namedImport) => namedImport.getName() === 'lucideLayoutDashboard');
+  if (!named) {
+    throw new Error(
+      `nav-main cleanup: no 'lucideLayoutDashboard' named import from '@ng-icons/lucide' in ${filePath}`,
+    );
+  }
+  named.remove();
 }
 
 /**
@@ -343,15 +398,7 @@ function cleanNavMainIcons() {
     'nav-main.ts',
   ]);
 
-  // The provideIcons({...}) call expression lives inside the @Component providers array:
-  // providers: [ provideIcons({ ...hubIcons, ...iamIcons, … }) ]
-  const findProvideIconsObject = () => {
-    const call = sourceFile
-      .getDescendantsOfKind(SyntaxKind.CallExpression)
-      .find((c) => c.getExpression().getText() === 'provideIcons');
-    const arg = call?.getArguments()[0];
-    return arg?.getKind() === SyntaxKind.ObjectLiteralExpression ? arg : undefined;
-  };
+  const findProvideIconsObject = () => findProvideIconsObjectIn(sourceFile);
 
   // FIRST: drop the stale comment that sits above `...hubIcons` (it explains a dev-only icon that
   // arrives through that spread) — once hubIcons is stripped the comment would reference nothing.
@@ -373,21 +420,11 @@ function cleanNavMainIcons() {
 
   const removedIconNames = codeWriter.removeAppsImports(sourceFile);
 
-  const provideIconsObject = findProvideIconsObject();
-  if (provideIconsObject) {
-    codeWriter.removeSpreadAssignmentsFromObjectLiteral(provideIconsObject, removedIconNames);
-    // Drop the now-orphaned lucideLayoutDashboard entry (its only consumer, the Dashboard nav
-    // item, is stripped from the scaffold). Optional chaining: no-op if a future dev app drops it.
-    provideIconsObject.getProperty('lucideLayoutDashboard')?.remove();
-  }
-
-  // Remove the now-unused lucideLayoutDashboard named import from @ng-icons/lucide. The other
-  // framework icons in that declaration stay — they back the sidebar chrome.
-  sourceFile
-    .getImportDeclarationOrThrow('@ng-icons/lucide')
-    .getNamedImports()
-    .find((named) => named.getName() === 'lucideLayoutDashboard')
-    ?.remove();
+  codeWriter.removeSpreadAssignmentsFromObjectLiteral(
+    getProvideIconsObjectOrThrow(sourceFile),
+    removedIconNames,
+  );
+  removeLayoutDashboardIcon(sourceFile);
 
   // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style.
   // The inline Angular template is a template literal: formatText never touches its content.

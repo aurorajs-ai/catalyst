@@ -8,7 +8,9 @@
  *
  * Helpers covered: `addDecoratorPropertyItem`, `removeSpreadAssignmentsFromObjectLiteral`,
  * `removeProviderFromArray`, `removeObjectItemsByPropertyValue`, `removeBcEntriesFromNavObject`,
- * `removeAppsImports`, `removeAppsReferencingElements`.
+ * `removeAppsImports`, `removeAppsReferencingElements`, and the missing-element contract of
+ * `removeDecoratorProperty`, `changeProviderUseClass`, `removeCallExpressionArgument`,
+ * `removeObjectProperty` and `removeArrayItemsByValue`.
  */
 
 import assert from 'node:assert/strict';
@@ -16,11 +18,16 @@ import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import {
   addDecoratorPropertyItem,
+  changeProviderUseClass,
   removeAppsImports,
   removeAppsReferencingElements,
+  removeArrayItemsByValue,
   removeBcEntriesFromNavObject,
+  removeCallExpressionArgument,
+  removeDecoratorProperty,
   removeImport,
   removeObjectItemsByPropertyValue,
+  removeObjectProperty,
   removeProviderFromArray,
   removeSpreadAssignmentsFromObjectLiteral,
 } from './code-writer.mjs';
@@ -184,15 +191,14 @@ describe('removeSpreadAssignmentsFromObjectLiteral (real helper)', () => {
     assert.ok(text.includes('base'), 'non-targeted property must remain');
   });
 
-  it('is a no-op for spreads not in the list', () => {
+  it('throws, naming the file and the spread, when a requested spread is not there', () => {
     const sf = createObjLiteralFile();
     const obj = getObjLiteral(sf);
 
-    removeSpreadAssignmentsFromObjectLiteral(obj, ['unknownIcons']);
-
-    const text = obj.getText();
-    assert.ok(text.includes('iamIcons'), 'untargeted spread must remain');
-    assert.ok(text.includes('oAuthIcons'), 'untargeted spread must remain');
+    assert.throws(
+      () => removeSpreadAssignmentsFromObjectLiteral(obj, ['iamIcons', 'unknownIcons']),
+      /removeSpreadAssignmentsFromObjectLiteral.*unknownIcons.*in-memory\.ts/s,
+    );
   });
 
   it('handles an empty spreadNames list without throwing', () => {
@@ -262,13 +268,15 @@ describe('removeProviderFromArray (real helper)', () => {
     assert.ok(arr.getText().includes('useClass: B'), 'second duplicate must remain');
   });
 
-  it('is a no-op when no element matches', () => {
+  it('throws, naming the file and the token, when no element matches', () => {
     const sf = createProviderArrayFile();
     const arr = getProviderArray(sf);
     const before = arr.getElements().length;
 
-    removeProviderFromArray(arr, 'NonExistentService');
-
+    assert.throws(
+      () => removeProviderFromArray(arr, 'NonExistentService'),
+      /removeProviderFromArray.*NonExistentService.*in-memory\.ts/s,
+    );
     assert.equal(arr.getElements().length, before, 'array length must be unchanged');
   });
 
@@ -330,11 +338,14 @@ describe('removeObjectItemsByPropertyValue (defensive: mixed array with spreads)
     assert.ok(text.includes("'/hub'"), "hub object must remain");
   });
 
-  it('does not remove object when no value matches', () => {
+  it('throws, naming the file and the value, when no object matches', () => {
     const sf = createMixedNavArray();
     const arr = getMixedNavArray(sf);
 
-    removeObjectItemsByPropertyValue(arr, 'url', ['/nonexistent']);
+    assert.throws(
+      () => removeObjectItemsByPropertyValue(arr, 'url', ['/nonexistent']),
+      /removeObjectItemsByPropertyValue.*\/nonexistent.*in-memory\.ts/s,
+    );
 
     assert.equal(arr.getElements().length, 3, 'no elements must be removed');
     // Pin the exact survivors: a wrongly-removed non-matching item would fail here even
@@ -398,6 +409,37 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
     assert.ok(!text.includes('bazNavigation'), 'bazNavigation spread must be gone');
     // navSecondary's support item preserved
     assert.ok(text.includes("'/support'"), 'navSecondary support item must be preserved');
+  });
+});
+
+describe('removeBcEntriesFromNavObject (missing names)', () => {
+  it('does not throw when a spread lives in only one of the arrays', () => {
+    const returnObj = getNavigationDataReturnObject(createNavigationDataFile());
+    assert.doesNotThrow(() =>
+      removeBcEntriesFromNavObject(returnObj, { spreadNames: ['bazNavigation'] }),
+    );
+    assert.ok(!returnObj.getText().includes('bazNavigation'));
+    assert.ok(returnObj.getText().includes('fooNavigation'), 'spreads in other arrays stay');
+  });
+
+  it('throws, naming the file and the spread, when no array holds it', () => {
+    const returnObj = getNavigationDataReturnObject(createNavigationDataFile());
+    assert.throws(
+      () => removeBcEntriesFromNavObject(returnObj, { spreadNames: ['fooNavigation', 'ghostNavigation'] }),
+      /removeBcEntriesFromNavObject.*\.\.\.ghostNavigation.*in-memory\.ts/s,
+    );
+  });
+
+  it('throws, naming the file and the url, when no array holds it', () => {
+    const returnObj = getNavigationDataReturnObject(createNavigationDataFile());
+    assert.throws(
+      () =>
+        removeBcEntriesFromNavObject(returnObj, {
+          spreadNames: [],
+          urlsToRemove: ['/ghost'],
+        }),
+      /removeBcEntriesFromNavObject.*\/ghost.*in-memory\.ts/s,
+    );
   });
 });
 
@@ -662,5 +704,109 @@ describe('removeImport (real helper)', () => {
 
     assert.throws(() => removeImport(sf, '@app/iam/iam.module'));
     assert.equal(sf.getImportDeclarations().length, 1, 'the import must still be there — untouched');
+  });
+});
+
+// ── Missing-element contract: helpers that receive a named element must not ignore it ────────
+
+const MODULE_SOURCE =
+  "@Module({ imports: [AModule, BModule], providers: [{ provide: TOKEN, useClass: OldImpl }] })\n" +
+  'class AppModule {}\n' +
+  "@UseGuards(GuardA, GuardB)\n" +
+  'class Controller {}\n' +
+  "export const environment = { api: 'x', msEntraId: { id: 1 } };\n" +
+  "const list = [...aSpread, ...bSpread, plain];\n";
+
+describe('removeDecoratorProperty (real helper)', () => {
+  it('removes the named element and keeps its siblings', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    removeDecoratorProperty(sf, 'AppModule', 'Module', 'imports', 'AModule');
+    const text = sf.getClassOrThrow('AppModule').getText();
+    assert.ok(!text.includes('AModule'));
+    assert.ok(text.includes('BModule'));
+  });
+
+  it('throws, naming the file, the property and the element, when it is not there', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    assert.throws(
+      () => removeDecoratorProperty(sf, 'AppModule', 'Module', 'imports', 'GhostModule'),
+      /removeDecoratorProperty.*GhostModule.*imports.*in-memory\.ts/s,
+    );
+    assert.ok(sf.getClassOrThrow('AppModule').getText().includes('AModule'));
+  });
+});
+
+describe('changeProviderUseClass (real helper)', () => {
+  it('rewrites useClass of the provider whose provide matches', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    changeProviderUseClass(sf, 'AppModule', 'Module', 'providers', 'TOKEN', 'NewImpl');
+    const text = sf.getClassOrThrow('AppModule').getText();
+    assert.ok(text.includes('useClass: NewImpl'));
+    assert.ok(!text.includes('OldImpl'));
+  });
+
+  it('throws, naming the file and the token, when no provider matches', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    assert.throws(
+      () => changeProviderUseClass(sf, 'AppModule', 'Module', 'providers', 'GHOST', 'NewImpl'),
+      /changeProviderUseClass.*GHOST.*in-memory\.ts/s,
+    );
+    assert.ok(sf.getClassOrThrow('AppModule').getText().includes('OldImpl'));
+  });
+});
+
+describe('removeCallExpressionArgument (real helper)', () => {
+  it('removes the named argument from the call', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    removeCallExpressionArgument(sf, 'UseGuards', 'GuardA');
+    const text = sf.getClassOrThrow('Controller').getText();
+    assert.ok(!text.includes('GuardA'));
+    assert.ok(text.includes('GuardB'));
+  });
+
+  it('throws, naming the file, the call and the argument, when it is not there', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    assert.throws(
+      () => removeCallExpressionArgument(sf, 'UseGuards', 'GhostGuard'),
+      /removeCallExpressionArgument.*GhostGuard.*UseGuards.*in-memory\.ts/s,
+    );
+  });
+});
+
+describe('removeObjectProperty (real helper)', () => {
+  it('removes the named property and keeps its siblings', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    removeObjectProperty(sf, 'environment', 'msEntraId');
+    const text = sf.getVariableDeclarationOrThrow('environment').getText();
+    assert.ok(!text.includes('msEntraId'));
+    assert.ok(text.includes("api: 'x'"));
+  });
+
+  it('throws, naming the file and the property, when it is not there', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    assert.throws(
+      () => removeObjectProperty(sf, 'environment', 'ghost'),
+      /removeObjectProperty.*ghost.*in-memory\.ts/s,
+    );
+  });
+});
+
+describe('removeArrayItemsByValue (real helper)', () => {
+  const getList = (sf) =>
+    sf.getVariableDeclarationOrThrow('list').getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+  it('removes every requested element and keeps the others', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    const list = getList(sf);
+    removeArrayItemsByValue(list, ['...aSpread', '...bSpread']);
+    assert.equal(list.getText().replace(/\s/g, ''), '[plain]');
+  });
+
+  it('throws, naming the file and the element, when one requested element is not there', () => {
+    const sf = createInMemorySourceFile(MODULE_SOURCE);
+    assert.throws(
+      () => removeArrayItemsByValue(getList(sf), ['...aSpread', '...ghostSpread']),
+      /removeArrayItemsByValue.*\.\.\.ghostSpread.*in-memory\.ts/s,
+    );
   });
 });

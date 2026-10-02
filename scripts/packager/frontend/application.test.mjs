@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
-import { applyAuroraProviderClean } from './application.mjs';
+import { applyAuroraProviderClean, removeLayoutDashboardIcon } from './application.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const REAL_SOURCE_PATH = path.join(REPO_ROOT, 'frontend', 'src', 'app', 'aurora.provider.ts');
@@ -112,5 +112,62 @@ describe('applyAuroraProviderClean — CurrentAccountService swap keeps working 
       cleaned.includes('provide: CurrentAccountService'),
       'CurrentAccountService itself must stay bound (to the anonymous adapter)',
     );
+  });
+});
+
+describe('the scaffold frontend dependency floor', () => {
+  it('requires a core-front that exports the Query DSL (2.0.1 or higher)', () => {
+    const mirrorPackageJson = path.join(
+      REPO_ROOT,
+      'packages',
+      'cli',
+      'src',
+      'templates',
+      'frontend',
+      'application',
+      'package.json',
+    );
+    const range = JSON.parse(fs.readFileSync(mirrorPackageJson, 'utf8')).dependencies['@aurorajs.dev/core-front'];
+    const match = /^[\^~]?(\d+)\.(\d+)\.(\d+)$/.exec(range);
+    assert.ok(match, `unexpected core-front range '${range}'`);
+    const [major, minor, patch] = match.slice(1).map(Number);
+    // Query DSL symbols (QueryStatement, WHERE_OPERATOR, ...) arrive with 2.0.1; the 1.x line lacks them.
+    const atLeast201 = major > 2 || (major === 2 && (minor > 0 || patch >= 1));
+    assert.ok(atLeast201, `core-front floor '${range}' resolves a version without the Query DSL`);
+  });
+});
+
+describe('removeLayoutDashboardIcon — a removal that finds nothing aborts', () => {
+  const FULL = [
+    "import { lucideLayoutDashboard, lucideHouse } from '@ng-icons/lucide';",
+    'const providers = [provideIcons({ lucideLayoutDashboard, lucideHouse })];',
+    '',
+  ].join('\n');
+
+  function load(code) {
+    return new Project({ useInMemoryFileSystem: true }).createSourceFile('nav-main.ts', code);
+  }
+
+  it('removes the property and the named import, and keeps the other icons', () => {
+    const sourceFile = load(FULL);
+    removeLayoutDashboardIcon(sourceFile);
+    const text = sourceFile.getFullText();
+    assert.ok(!text.includes('lucideLayoutDashboard'));
+    assert.ok(text.includes('lucideHouse'));
+  });
+
+  it('throws naming the file and the element when provideIcons has no object', () => {
+    const code = FULL.replace('provideIcons({ lucideLayoutDashboard, lucideHouse })', 'provideIcons()');
+    assert.throws(() => removeLayoutDashboardIcon(load(code)), /(?=.*nav-main\.ts)(?=.*provideIcons)/);
+  });
+
+  it('throws naming the file and the element when the provideIcons entry is missing', () => {
+    const code = FULL.replace('lucideLayoutDashboard, lucideHouse })', 'lucideHouse })');
+    assert.throws(() => removeLayoutDashboardIcon(load(code)), /(?=.*nav-main\.ts)(?=.*lucideLayoutDashboard)/);
+  });
+
+  it('throws naming the file and the element when the named import is missing', () => {
+    const code = FULL.replace('lucideLayoutDashboard, lucideHouse }', 'lucideHouse }');
+    assert.throws(() => removeLayoutDashboardIcon(load(code)), /(?=.*nav-main\.ts)(?=.*lucideLayoutDashboard)/);
   });
 });
