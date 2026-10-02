@@ -9,7 +9,7 @@ paths:
 Antes de escribir código, lee **`backend/CLAUDE.md`** — lleva la tabla
 `Skills (Auto-invoke based on context)` que enruta cada tarea a su skill.
 
-Las **11 skills de este ámbito** viven en `backend/.claude/skills/`. Se disparan por **tarea**:
+Las **12 skills de este ámbito** viven en `backend/.claude/skills/`. Se disparan por **tarea**:
 
 - **"dónde va este fichero"**, capas `@api`/`@app`/`@aurora`/`@bridges` → `catalyst-project-structure`
 - **lógica de negocio** dentro de un handler, o un handler compuesto de flujo de protocolo →
@@ -21,6 +21,8 @@ Las **11 skills de este ámbito** viven en `backend/.claude/skills/`. Se dispara
 - un BC necesita **leer o escribir en otro BC** → `catalyst-cross-bounded-context-ports`
 - elegir el **provider concreto** de un puerto propio del BC (storage, mailer, queue) por proyecto →
   `catalyst-provider-composition`
+- **subir, guardar, servir o firmar un fichero** desde otro BC (puertos de `storage-account`,
+  `visibility` pública o privada, columna JSON `file`) → `catalyst-storage-account`
 - **config en runtime / feature flags / secretos**, procedures de Postgres, migraciones declarativas
   → `catalyst-tools`
 - **ciclo de vida / máquina de estados, o reglas configurables (condiciones, acciones)** en una
