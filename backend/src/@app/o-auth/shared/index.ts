@@ -1,4 +1,3 @@
-export * from './functions/o-auth-assert-confidential-application-has-secret.function.js';
 export * from './functions/o-auth-authenticate-application.function.js';
 export * from './functions/o-auth-generate-application-secret.function.js';
 export * from './functions/o-auth-hash-refresh-token.function.js';
