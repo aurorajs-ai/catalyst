@@ -178,6 +178,19 @@ describe('oAuthAuthenticateApplication — declared token endpoint auth method',
     expect(bcryptCompareMock).toHaveBeenCalledTimes(1);
   });
 
+  it('CLIENT_SECRET_BASIC with a null stored secret: refused even when the dummy compare resolves true', async () => {
+    const findApplication = buildFind(
+      vi.fn().mockResolvedValue(buildApplication({ secret: null })),
+    );
+    // Someone who knows the dummy hash's preimage must not authenticate as the application
+    bcryptCompareMock.mockResolvedValue(true);
+
+    await expect(oAuthAuthenticateApplication(findApplication, args())).rejects.toBeInstanceOf(
+      InvalidClientError,
+    );
+    expect(bcryptCompareMock).toHaveBeenCalledTimes(1);
+  });
+
   it('unknown code with a body-only identification: invalid_client through a dummy compare', async () => {
     const findApplication = buildFind(vi.fn().mockResolvedValue(null));
     bcryptCompareMock.mockResolvedValue(false);

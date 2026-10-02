@@ -35,6 +35,7 @@ A public client is identified, not authenticated: the guarantees of a code excha
 
 - **WHEN** a token request presents valid-looking HTTP Basic credentials for an application that declares `CLIENT_SECRET_BASIC` but whose stored `secret` is null
 - **THEN** the response is HTTP 401 with `error: "invalid_client"` (never an HTTP 500)
+- **AND** the application is refused regardless of the presented secret; a dummy compare still runs
 
 #### Scenario: Missing client identification
 

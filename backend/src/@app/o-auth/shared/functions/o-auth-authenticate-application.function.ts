@@ -71,7 +71,8 @@ export const oAuthAuthenticateApplication = async (
     args.clientSecret ?? '',
     application.secret ?? DUMMY_BCRYPT_HASH,
   );
-  if (!secretMatches) {
+  // The dummy hash is public: its result is never trusted, it only equalizes timing.
+  if (!application.secret || !secretMatches) {
     throw new InvalidClientError();
   }
 
