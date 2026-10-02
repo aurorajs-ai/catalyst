@@ -1,10 +1,10 @@
 ---
 id: T-176
 title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-10-02 09:18'
+updated_date: '2026-10-02 09:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -113,3 +113,12 @@ Puertas: /security-review sin hallazgos ≥ 8; judgment-day (dos jueces + /code-
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #387
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-02 09:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
