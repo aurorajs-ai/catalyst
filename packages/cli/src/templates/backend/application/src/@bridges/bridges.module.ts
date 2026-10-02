@@ -1,11 +1,10 @@
-import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
-import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
-import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
-import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
-import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
-import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
-import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
+import {
+  ACCESS_TOKEN_STATE_READER,
+  ACCOUNT_CACHE_INVALIDATOR,
+  ACCOUNT_LOADER,
+  AuthenticationModule,
+  CREDENTIAL_VERIFIER,
+} from '@aurora/modules/index.js';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -30,27 +29,15 @@ import { Global, Module } from '@nestjs/common';
 @Global()
 @Module({
   imports: [
-    StorageAccountModule,
+    AuthenticationModule
   ],
   providers: [
-    iamTenantWriterBridge,
-    iamAccountProvisionerBridge,
-    productionPlanningOperatorAccountReaderBridge,
-    toolsKeyValueSeederBridge,
-    toolsCustomFieldDefinitionReaderBridge,
-    toolsCustomFieldEntityRegistrarBridge,
-    storageAccountFileManagerBridge,
-    storageAccountSignedUrlBridge,
-  ],
+],
   exports: [
-    TOOLS_CUSTOM_FIELD_DEFINITION_READER,
-    IAM_TENANT_WRITER,
-    IAM_ACCOUNT_PROVISIONER,
-    TOOLS_KEY_VALUE_SEEDER,
-    TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
-    STORAGE_ACCOUNT_FILE_MANAGER,
-    STORAGE_ACCOUNT_SIGNED_URL,
-    PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
+    CREDENTIAL_VERIFIER,
+    ACCOUNT_LOADER,
+    ACCESS_TOKEN_STATE_READER,
+    ACCOUNT_CACHE_INVALIDATOR
   ],
 })
 export class BridgesModule {}
