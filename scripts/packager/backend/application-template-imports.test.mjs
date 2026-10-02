@@ -106,39 +106,6 @@ function extractSpecifiers(source) {
   return [...specifiers];
 }
 
-/**
- * Resolves a relative or aliased specifier to the FILE backing it, or `null` when nothing
- * backs it (a bare package specifier — no leading `.` and no configured alias prefix — returns
- * `null` too, but callers skip those before asserting).
- */
-function resolveSpecifier(specifier, importingFile, aliases) {
-  let base;
-  if (specifier.startsWith('.')) {
-    base = path.resolve(path.dirname(importingFile), specifier);
-  } else {
-    const alias = aliases.find((a) => specifier === a.prefix || specifier.startsWith(`${a.prefix}/`));
-    if (!alias) return { bare: true };
-    const rest = specifier.slice(alias.prefix.length + 1);
-    base = path.join(alias.target, rest);
-  }
-
-  const candidates = [];
-  if (base.endsWith('.js')) {
-    candidates.push(base.replace(/\.js$/, '.ts'));
-  } else if (!path.extname(base)) {
-    candidates.push(`${base}.ts`, path.join(base, 'index.ts'));
-  } else {
-    candidates.push(base);
-  }
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return { bare: false, resolved: candidate };
-    }
-  }
-  return { bare: false, resolved: null };
-}
-
 /** Every `.ts` file under `dir`, as absolute paths. */
 function listTsFiles(dir) {
   const files = [];
@@ -173,7 +140,8 @@ const GENERATED_AT_ASSEMBLY = ['src/@api/graphql.ts'];
 
 /**
  * Every relative or aliased specifier of every file of the tree that resolves to no file of the
- * tree, as `<file> -> <specifier>`. No list of accepted exceptions: a gap is a defect.
+ * tree, as `<file> -> <specifier>`. The only files accepted as absent are those in
+ * `GENERATED_AT_ASSEMBLY`; any other gap is a defect.
  */
 function findUnresolvedSpecifiers(tree, aliases) {
   const exists = (candidate) => tree.has(candidate) || GENERATED_AT_ASSEMBLY.includes(candidate);
