@@ -173,7 +173,7 @@ grant_type=password|authorization_code|refresh_token
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51-54` — detección simétrica: `Object.keys(recomputed).length !== Object.keys(stored).length || Object.keys(Obj.diff(recomputed, stored)).length > 0` — cubre claves huérfanas y revocación.
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:56-63` — `updateAccountById.main({ id: accountId, dPermissions: recomputed }, ...)` + retorno del snapshot fresco.
 - `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:65-72` — catch fail-soft: log + fall-through a `mapToAuthenticatedAccount(account)` con snapshot almacenado.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts:59` — `accountLoader.loadById(verified.accountId, { refreshPermissions: true })` — password grant.
+- `o-auth-create-token-password.service.ts:59` (eliminado por `2026-10-02-spa-public-client-pkce-login`) — `accountLoader.loadById(verified.accountId, { refreshPermissions: true })` — password grant.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:105` — `accountLoader.loadById(authCode.accountId, { refreshPermissions: true })` — authorization_code grant.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:80` — `accountLoader.loadById(accountId, { refreshPermissions: true })` — refresh_token grant.
 
