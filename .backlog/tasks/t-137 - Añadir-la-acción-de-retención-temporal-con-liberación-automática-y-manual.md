@@ -1,10 +1,10 @@
 ---
 id: T-137
 title: Añadir la acción de retención temporal con liberación automática y manual
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-02 10:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
