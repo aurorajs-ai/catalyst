@@ -17,7 +17,7 @@
 import fg from 'fast-glob';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SyntaxKind } from 'ts-morph';
+import { Project, SyntaxKind } from 'ts-morph';
 
 // ============================================================================
 // R1. Copy
@@ -239,12 +239,14 @@ function referencesIn(node) {
  * anchor `catalyst generate` registers a bounded context in.
  *
  * @param {import('ts-morph').SourceFile} sourceFile
- * @param {{ rootDir: string, resolver: ReturnType<typeof createSpecifierResolver> }} options
- *   `rootDir` is the project root `sourceFile` lives under.
+ * @param {{ rootDir: string, resolver: ReturnType<typeof createSpecifierResolver>, alsoPrune?: string[] }} options
+ *   `rootDir` is the project root `sourceFile` lives under. `alsoPrune` names declarations the caller
+ *   removed from a module that still resolves (a barrel that stopped exporting them): their named
+ *   imports are removed like those of an unresolvable module.
  * @returns {string[]} The names pruned: those bound by a removed import and the undeclared ones.
  * @throws {Error} When a pruned name is used outside a composition member.
  */
-export function pruneCompositionFile(sourceFile, { rootDir, resolver }) {
+export function pruneCompositionFile(sourceFile, { rootDir, resolver, alsoPrune = [] }) {
   const fromPath = path.relative(rootDir, sourceFile.getFilePath());
   const isUnresolved = (specifier) => {
     const resolved = resolver.resolve(specifier, fromPath);
@@ -253,7 +255,22 @@ export function pruneCompositionFile(sourceFile, { rootDir, resolver }) {
 
   const prunedNames = new Set();
   for (const declaration of sourceFile.getImportDeclarations()) {
-    if (!isUnresolved(declaration.getModuleSpecifierValue())) continue;
+    if (!isUnresolved(declaration.getModuleSpecifierValue())) {
+      let removedAny = false;
+      for (const named of declaration.getNamedImports()) {
+        const localName = named.getAliasNode()?.getText() ?? named.getName();
+        if (!alsoPrune.includes(localName)) continue;
+        prunedNames.add(localName);
+        named.remove();
+        removedAny = true;
+      }
+      const emptied =
+        declaration.getNamedImports().length === 0 &&
+        !declaration.getDefaultImport() &&
+        !declaration.getNamespaceImport();
+      if (removedAny && emptied) declaration.remove();
+      continue;
+    }
     for (const named of declaration.getNamedImports()) {
       prunedNames.add(named.getAliasNode()?.getText() ?? named.getName());
     }
@@ -308,6 +325,113 @@ export function isBarrel(sourceFile) {
     statements.length > 0 &&
     statements.every((statement) => statement.getKind() === SyntaxKind.ExportDeclaration)
   );
+}
+
+// ============================================================================
+// D4. Packages
+// ============================================================================
+
+/**
+ * The bounded contexts the CLI distributes: those that own a publisher under `scripts/packager/backend/`.
+ *
+ * @param {{ publishersDir: string, boundedContexts: string[] }} options
+ * @returns {string[]} The subset of `boundedContexts` with a publisher.
+ */
+export function listDistributedBoundedContexts({ publishersDir, boundedContexts }) {
+  const publishers = fg
+    .sync('*.mjs', { cwd: publishersDir, ignore: ['*.test.mjs'] })
+    .map((file) => path.basename(file, '.mjs'));
+  return boundedContexts.filter((bc) => publishers.includes(bc));
+}
+
+const BOUNDED_CONTEXT_LAYERS = ['@app', '@api', '@bridges', '@config'];
+
+/**
+ * A package ships no file that imports a bounded context the CLI does not distribute: the supplier
+ * side of a cross-BC port exists because its consumer exists, and the consumer never ships. Such a
+ * file is deleted (with the specs that import it), and the names it declared are pruned from the
+ * composition files and from every barrel of the package tree.
+ *
+ * @param {{
+ *   rootDir: string,
+ *   boundedContexts: string[],
+ *   distributed: string[],
+ *   aliases: { prefix: string, target: string }[],
+ *   compositionFiles: string[],
+ * }} options `compositionFiles` are the package files that register the dropped names (project-relative).
+ * @returns {string[]} Project-relative paths of the files deleted, sorted, so the publisher can log each.
+ */
+export function prunePackageOfUndistributedBoundedContexts({
+  rootDir,
+  boundedContexts,
+  distributed,
+  aliases,
+  compositionFiles,
+}) {
+  const undistributedSubtrees = boundedContexts
+    .filter((bc) => !distributed.includes(bc))
+    .flatMap((bc) => BOUNDED_CONTEXT_LAYERS.map((layer) => `src/${layer}/${bc}`));
+  const resolver = createSpecifierResolver({ aliases, fileExists: () => true });
+  const specifiersOf = (file) =>
+    [...fs.readFileSync(path.join(rootDir, file), 'utf8').matchAll(SPECIFIER_PATTERN)].map((match) => match[2]);
+
+  const files = fg.sync('**/*.ts', { cwd: rootDir, ignore: ['node_modules/**'] });
+  const toDrop = new Set(
+    files.filter((file) =>
+      specifiersOf(file).some((specifier) => {
+        const resolved = resolver.resolve(specifier, file);
+        return resolved !== null && undistributedSubtrees.some((s) => resolved.base === s || resolved.base.startsWith(`${s}/`));
+      }),
+    ),
+  );
+  if (toDrop.size === 0) return [];
+
+  const project = new Project({ skipAddingFilesFromTsConfig: true });
+  const droppedNames = new Set();
+  for (const file of toDrop) {
+    for (const name of project.addSourceFileAtPath(path.join(rootDir, file)).getExportedDeclarations().keys()) {
+      droppedNames.add(name);
+    }
+  }
+  // A spec of a dropped file would import nothing: it goes with it.
+  const targetsOfDropped = new Set([...toDrop].map((file) => file.replace(/\.ts$/, '')));
+  for (const file of files) {
+    if (toDrop.has(file) || !file.endsWith('.spec.ts')) continue;
+    const importsDropped = specifiersOf(file).some((specifier) => {
+      const resolved = resolver.resolve(specifier, file);
+      return resolved !== null && targetsOfDropped.has(resolved.base.replace(/\.js$/, ''));
+    });
+    if (importsDropped) toDrop.add(file);
+  }
+  for (const file of toDrop) fs.rmSync(path.join(rootDir, file));
+
+  // The package tree alone cannot tell what resolves (`@aurora/*` lives in the application), so the
+  // only specifiers treated as unresolved here are those that point at a file just deleted.
+  const droppedPaths = new Set([...toDrop]);
+  const pruneResolver = createSpecifierResolver({
+    aliases,
+    fileExists: (candidate) => !droppedPaths.has(candidate),
+  });
+  const absoluteRoot = path.resolve(rootDir);
+  const pruneProject = new Project({ skipAddingFilesFromTsConfig: true });
+  const remainingFiles = fg.sync('src/**/*.ts', { cwd: rootDir });
+  const targets = [
+    ...compositionFiles.map((file) => pruneProject.addSourceFileAtPath(path.join(absoluteRoot, file))),
+    ...remainingFiles
+      .filter((file) => path.basename(file) === 'index.ts' && !compositionFiles.includes(file))
+      .map((file) => pruneProject.addSourceFileAtPath(path.join(absoluteRoot, file)))
+      .filter(isBarrel),
+  ];
+  for (const sourceFile of targets) {
+    pruneCompositionFile(sourceFile, {
+      rootDir: absoluteRoot,
+      resolver: pruneResolver,
+      alsoPrune: [...droppedNames],
+    });
+    if (!sourceFile.isSaved()) sourceFile.saveSync();
+  }
+
+  return [...toDrop].sort();
 }
 
 // ============================================================================

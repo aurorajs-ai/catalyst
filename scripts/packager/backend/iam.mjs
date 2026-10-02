@@ -4,6 +4,14 @@
  * Standalone ESM script — run with: node scripts/packager/backend/iam.mjs
  */
 import fse from 'fs-extra';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  listBoundedContexts,
+  listDistributedBoundedContexts,
+  prunePackageOfUndistributedBoundedContexts,
+  readTsconfigAliases,
+} from '../lib/bc-pruning.mjs';
 import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -25,10 +33,31 @@ async function copyIam() {
   console.log('✓ Copied iam files');
 }
 
+/**
+ * An adapter exists because its port's consumer exists. When that consumer's bounded context is not
+ * distributed by the CLI (today: the `production-planning` operator-account port), the adapter
+ * would import code nobody installs, so it stays out of the package. Each file left out is logged.
+ */
+function leaveOutAdaptersOfUndistributedBoundedContexts() {
+  const boundedContexts = listBoundedContexts('backend/src/@app');
+  const dropped = prunePackageOfUndistributedBoundedContexts({
+    rootDir: PUBLISH,
+    boundedContexts,
+    distributed: listDistributedBoundedContexts({
+      publishersDir: path.dirname(fileURLToPath(import.meta.url)),
+      boundedContexts,
+    }),
+    aliases: readTsconfigAliases('backend/tsconfig.json'),
+    compositionFiles: ['src/@api/iam/iam.module.ts'],
+  });
+  for (const file of dropped) console.log(`✓ Left out ${file}: it imports a bounded context the CLI does not distribute`);
+}
+
 // ── Execute pipeline ────────────────────────────────────────
 
 cleanSourceDirectory();
 await copyIam();
+leaveOutAdaptersOfUndistributedBoundedContexts();
 await copyToCLI(PUBLISH, CLI_DEST);
 cleanPublish(PUBLISH);
 

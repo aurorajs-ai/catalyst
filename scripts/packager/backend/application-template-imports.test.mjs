@@ -223,6 +223,29 @@ describe('every specifier of the backend application template resolves', () => {
   });
 });
 
+/** Packages `catalyst add identity` installs (`members` of `identity` in `generator/domain/config.ts`). */
+const IDENTITY_MEMBERS = ['iam', 'o-auth', 'tools'];
+
+describe('every specifier of the application template overlaid with the identity package resolves', () => {
+  it('iam, o-auth and tools bring no import into a bounded context nobody installs', () => {
+    const layers = [
+      { root: SRC_DIR, prefix: 'src' },
+      ...IDENTITY_MEMBERS.map((member) => ({
+        root: path.join(PACKAGES_DIR, member, 'src'),
+        prefix: 'src',
+      })),
+    ];
+    const tree = buildProjectTree(layers);
+    const unresolved = findUnresolvedSpecifiers(tree, loadVirtualAliasMap(TSCONFIG_PATH));
+
+    assert.deepEqual(
+      unresolved,
+      [],
+      `the identity overlay carries specifier(s) that resolve to no file:\n${unresolved.join('\n')}`,
+    );
+  });
+});
+
 // ── T-163 follow-up A: the fixture BC (cliter/fixture/, design D8: "exists only to prove
 // framework capabilities ... nothing depends on it") must never reach a scaffolded app, exactly
 // like AuthorizationCodeModule/IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
