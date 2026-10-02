@@ -10,7 +10,7 @@ import type { SapEvent, SapFetchSpec } from './sap-event-projector.types.js';
  *  4. Handling soft/hard removal of entities when a Deleted event arrives.
  *
  * The port lives in @bridges/sap-integration/ (consumer territory for the worker),
- * adapters live in @bridges/<consumer-bc>/ — HR-BRIDGES-001 COMPLY.
+ * adapters live in @bridges/<consumer-bc>/ — HR-BRIDGES-002 COMPLY.
  *
  * This file imports NOTHING from @app or any BC — HR-PORTS-001 COMPLY.
  */

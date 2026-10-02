@@ -7,7 +7,7 @@
  *
  * Design:
  *  - accountId comes exclusively from the JWT principal (@CurrentAccount()) passed in —
- *    never from the wire payload, never via a cross-BC iam read (HR-BRIDGES-001 safe).
+ *    never from the wire payload, never via a cross-BC iam read (HR-BRIDGES-002 safe).
  *  - SECURITY (IDOR): the layout is resolved ON THE SERVER from the principal's accountId
  *    (find WHERE accountId = principal AND roleId null). The client-supplied `payload.id` is
  *    IGNORED for locating/keying the layout — a caller cannot delete or overwrite another

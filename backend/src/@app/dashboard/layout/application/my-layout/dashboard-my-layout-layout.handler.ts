@@ -6,7 +6,7 @@
  * Re-apply after regen: currentAccount injection, account-scoped query, relations.items load.
  *
  * Design: accountId is resolved exclusively from the JWT principal (@CurrentAccount())
- * passed in as a plain string. No cross-BC read into iam (HR-BRIDGES-001 not triggered).
+ * passed in as a plain string. No cross-BC read into iam (HR-BRIDGES-002 not triggered).
  */
 import { DashboardLayout } from '@api/graphql.js';
 import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
