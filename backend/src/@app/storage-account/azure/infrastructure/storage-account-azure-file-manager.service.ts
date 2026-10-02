@@ -15,6 +15,7 @@ import { basename, extname } from 'node:path';
 import type { Readable } from 'node:stream';
 
 import {
+  AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME_ENV_KEY,
   storageAccountResolveAzureConnectionString,
   storageAccountResolveAzureContainerName,
   storageAccountResolveAzurePrivateContainerName,
@@ -53,7 +54,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
       );
     }
 
-    const containerName = this.resolveContainerName(src.containerName);
+    const containerName = this.resolvePublicContainerName(src.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
 
     const srcBlobPath = this.toBlobPath(src.relativePathSegments, src.filename);
@@ -81,7 +82,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   }
 
   async deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void> {
-    const containerName = this.resolveContainerName(filePayload.containerName);
+    const containerName = this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 
@@ -126,7 +127,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     const containerName =
       visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
         ? storageAccountResolveAzurePrivateContainerName()
-        : this.resolveContainerName(filePayload.containerName);
+        : this.resolvePublicContainerName(filePayload.containerName);
 
     const { stream, filename: originFilename, mimetype } = filePayload.file;
     const extension = this.resolveExtension(originFilename);
@@ -174,7 +175,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   }
 
   private async downloadStream(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
-    const containerName = this.resolveContainerName(filePayload.containerName);
+    const containerName = this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 
@@ -187,8 +188,31 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     return downloadResponse.readableStreamBody as Readable;
   }
 
-  private resolveContainerName(payloadContainerName?: string): string {
-    return payloadContainerName || this.defaultContainerName || DEFAULT_CONTAINER_NAME;
+  // Container for every PUBLIC operation (read, copy, delete, public upload).
+  // The private container is reachable only through the private-upload branch
+  // and a signed blob URL; a caller naming it here would bypass the signed-URL
+  // gate, so it is rejected the way the local provider rejects a path outside
+  // its public root.
+  private resolvePublicContainerName(payloadContainerName?: string): string {
+    const containerName =
+      payloadContainerName || this.defaultContainerName || DEFAULT_CONTAINER_NAME;
+
+    if (this.isPrivateContainer(containerName)) {
+      throw new BadRequestException(
+        'Invalid storage container: the private container is not reachable through a public operation.',
+      );
+    }
+
+    return containerName;
+  }
+
+  // Reads the private container name without failing: a public-only deployment
+  // never configures it, and then there is no private container to protect.
+  private isPrivateContainer(containerName: string): boolean {
+    const privateContainerName =
+      process.env[AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME_ENV_KEY]?.trim();
+
+    return Boolean(privateContainerName) && containerName.trim() === privateContainerName;
   }
 
   private toBlobPath(relativePathSegments: string[], filename: string): string {
