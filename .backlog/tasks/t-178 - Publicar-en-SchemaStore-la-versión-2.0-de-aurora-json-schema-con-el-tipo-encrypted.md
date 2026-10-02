@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-21 13:30'
-updated_date: '2026-10-01 11:09'
+updated_date: '2026-10-02 09:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -36,15 +36,15 @@ Se trabaja en /Users/carlos/Projects/aurora/aurora-json-schema, no en este repos
 <!-- AC:BEGIN -->
 - [x] #1 La PR que añade la línea pragma a los fixtures negativos de aurora-2.0 está en main de aurora-json-schema
 - [x] #2 npm run publish:schemastore -- --version=2.0 pasa la comprobación de SchemaStore y la PR de SchemaStore está abierta con la aprobación del propietario
-- [ ] #3 El aurora-2.0.json que sirve https://www.schemastore.org/aurora-2.0.json es igual al de main de aurora-json-schema (diff de jq -S vacío)
+- [x] #3 El aurora-2.0.json que sirve https://www.schemastore.org/aurora-2.0.json es igual al de main de aurora-json-schema (diff de jq -S vacío)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -68,6 +68,8 @@ PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/a
 - **Fuente:** PR #376
 
 2026-10-01: avvale/aurora-json-schema#9 y avvale/aurora-catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
+
+2026-10-02: criterio 3 cumplido. El despliegue por push de la PR #6439 (aab158f8) se canceló el 2026-10-01 en una ráfaga de merges (concurrency group 'pages'). Lo publicó el despliegue de 1fe6fe0f (push 22:53 UTC, cron 00:01 UTC del 2026-10-02). Medido a las 09:34 UTC: https://www.schemastore.org/aurora-2.0.json (last-modified 2026-10-02 00:02:28 GMT) es igual al aurora-2.0.json de main de aurora-json-schema; diff de jq -S vacío.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
