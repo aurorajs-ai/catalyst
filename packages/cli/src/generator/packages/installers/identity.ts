@@ -103,18 +103,27 @@ export default async function install(
 
   // Return the post-install banner so the caller can print it after
   // spinner.succeed() — avoids mixing banner lines with the spinner chrome.
+  const lines = [
+    'Identity (IAM + OAuth + Tools) installed — next steps required:',
+    '',
+    '1. Generate the RSA keypair (run from the project root):',
+    '     catalyst keys',
+    '',
+    '2. Set key paths in backend/.env:',
+    '     OAUTH_PRIVATE_KEY_PATH = <path>/oauth-private.key',
+    '     OAUTH_PUBLIC_KEY_PATH  = <path>/oauth-public.key',
+    '',
+    '3. Generate the first migration (run from the backend workspace):',
+    '     pnpm db:generate --name init',
+    '',
+    '4. Restart the backend (or run pnpm dev).',
+  ];
+  const width = Math.max(...lines.map((line) => line.length));
+  const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
+
   return `
-╔══════════════════════════════════════════════════════════════════════════╗
-║  Identity (IAM + OAuth + Tools) installed — next steps required:         ║
-║                                                                          ║
-║  1. Generate RSA keypair (run from the backend workspace):               ║
-║       catalyst keys                                                      ║
-║                                                                          ║
-║  2. Set key paths in .env:                                               ║
-║       OAUTH_PRIVATE_KEY_PATH = <path>/oauth-private.key                  ║
-║       OAUTH_PUBLIC_KEY_PATH  = <path>/oauth-public.key                   ║
-║                                                                          ║
-║  3. Restart the backend (or run pnpm dev).                               ║
-╚══════════════════════════════════════════════════════════════════════════╝
+╔${'═'.repeat(width + 4)}╗
+${lines.map((line) => row(line)).join('\n')}
+╚${'═'.repeat(width + 4)}╝
 `;
 }
