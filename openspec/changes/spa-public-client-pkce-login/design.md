@@ -220,6 +220,8 @@ Seeders act only on an empty table, so existing databases need a data migration.
    raises an exception, aborting the migration, when `aurora` already has an `AUTHORIZATION_CODE`
    client (a silent skip would leave the SPA broken and the grant→client resolution ambiguous);
    (c) re-point `iam_account.client_id` from every `PASSWORD` client to `aurora`'s `AUTHORIZATION_CODE` client;
+   (c2) re-point the tools key-value row `businessPartnerPortal.iamProvisioning.oAuthClientId` (raw STRING)
+   the same way when it holds a `PASSWORD` client id;
    (d) delete the pivots of every `PASSWORD` client; (e) delete every `PASSWORD` client.
    Both migrations run at boot, in one transaction, before any seeder.
 3. Bootstrap seeder (`o-auth-bootstrap.seeder.ts`): gate on an empty `o_auth_application`; create

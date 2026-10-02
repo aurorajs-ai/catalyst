@@ -1,8 +1,7 @@
 /**
  * Decodes the `Authorization: Basic <base64(clientId:clientSecret)>` header per RFC 6749
- * §2.3.1. Shared by the REST controller (`OAuthCreateTokenController`) and the GraphQL
- * resolver (`OAuthCreateTokenResolver`) so both transports authenticate clients with the
- * same wire format — there is ONE way to present client credentials to Aurora.
+ * §2.3.1. Used by `oAuthIdentifyClient`, the one place that authenticates a client at the
+ * token endpoints.
  *
  * Returns empty strings when the header is absent, the scheme is not `Basic`, or the
  * encoding is malformed. The handler downstream receives them and raises the canonical
