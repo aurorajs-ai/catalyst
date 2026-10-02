@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-02 07:09'
+updated_date: '2026-10-02 08:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,4 +53,6 @@ Test command: pnpm cli:test
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia medida en T-176 (2026-10-02, rama task/T-176, sobre a6a618ea3): un andamiaje de catalyst new + catalyst add identity compila (nest build y ng build con 0 errores) y su grafo carga, pero NestFactory.createApplicationContext falla con UnknownDependenciesException en OAuthRevokeTokenService: Symbol(ACCOUNT_CACHE_INVALIDATOR) (índice 3) y Symbol(HUB_SESSION_MANAGER) no tienen proveedor en OAuthModule. Ningún instalador cablea esos dos tokens: wireBridgesModule (packages/cli/src/generator/packages/package-helpers.ts) solo añade IAM_CLIENT_READER, CREDENTIAL_VERIFIER y ACCOUNT_LOADER, y el bridge accountCacheInvalidatorBridge vive en @bridges/providers de la aplicación de referencia, que no viaja en el andamiaje. Con catalyst new solo, el primer fallo es de conexión a la BD (CREATE SCHEMA IF NOT EXISTS drizzle), no de cableado.
+
+Segunda evidencia de T-176 (2026-10-02): en un andamiaje de catalyst new, src/@config/drizzle/aurora-drizzle-schema.ts y aurora-field-schemas.ts salen vacíos (correcto: los BC no viajan). Pero catalyst add identity no registra los agregados de iam ni de o-auth en ninguno de los dos; solo wireToolsBackend registra los de tools (registerBcInDrizzleAggregation / registerModuleInFieldSchemaRegistry en packages/cli/src/generator/packages/package-helpers.ts). Los repositorios consultan con connection.query[this.queryKey] (packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts:402 y :521), así que cualquier consulta a un agregado de iam u o-auth fallará en tiempo de ejecución hasta que el instalador los registre.
 <!-- SECTION:NOTES:END -->
