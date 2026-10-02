@@ -261,7 +261,7 @@ describe('IamPermissionWriterAdapter', () => {
   //
   // Intent method on top of attachToRole: hardcodes the target role to
   // BOOTSTRAP_ADMIN_ROLE_ID so consumers (e.g. HubCreateAppHandler) no longer
-  // need to import that iam constant across the BC boundary (HR-BRIDGES-001).
+  // need to import that iam constant across the BC boundary (HR-BRIDGES-002).
 
   describe('attachToBootstrapAdminRole', () => {
     const BOOTSTRAP_ADMIN_ROLE_ID = 'a0000000-0000-4000-8000-000000000003';

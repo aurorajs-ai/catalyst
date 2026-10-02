@@ -130,6 +130,24 @@
         "revisión adversarial",
         "doble revisión"
       ]
+    },
+    {
+      "name": "catalyst-storage-account",
+      "path": "backend/.claude/skills/catalyst-storage-account/SKILL.md",
+      "triggers": [
+        "storage-account",
+        "StorageAccount",
+        "STORAGE_ACCOUNT",
+        "file-manager",
+        "signed url",
+        "signed-url",
+        "URL firmada",
+        "shared access signature",
+        "shared-access-signature",
+        "subir fichero",
+        "subir archivo",
+        "upload"
+      ]
     }
   ]
 }

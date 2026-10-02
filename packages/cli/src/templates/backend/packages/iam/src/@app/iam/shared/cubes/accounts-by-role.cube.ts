@@ -17,7 +17,7 @@
  *
  * D1-bis: this cube joins iam_account, iam_role_account, and iam_role — all IAM tables, so
  * the joins below are intra-BC SQL, not a cross-BC concern. No cross-@app TypeScript imports
- * are made here (HR-PORTS-001 / HR-BRIDGES-001 COMPLY) — the engine finds this cube only
+ * are made here (HR-PORTS-001 / HR-BRIDGES-002 COMPLY) — the engine finds this cube only
  * through `ReportEngineModule.forFeature`, never by importing it directly.
  *
  * No soft-delete guard: Aurora IAM uses HARD delete. No model declares Sequelize `paranoid`
@@ -32,7 +32,7 @@
  * times, because a predicate on the primary table already scopes every joined row.
  *
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
- * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
+ * HR-BRIDGES-002 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
  */
 import type { ReportCube } from '@aurora/modules/index.js';
 
