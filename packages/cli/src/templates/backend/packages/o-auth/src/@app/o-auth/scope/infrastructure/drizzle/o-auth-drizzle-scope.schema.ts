@@ -8,7 +8,7 @@ export const oAuthScopeTable = pgTable(
   'o_auth_scope',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     code: varchar('code', { length: 64 }).notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     roleIds: uuid('role_ids').array(),

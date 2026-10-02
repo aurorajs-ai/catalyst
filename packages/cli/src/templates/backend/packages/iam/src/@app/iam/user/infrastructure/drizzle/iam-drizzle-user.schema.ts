@@ -19,7 +19,7 @@ export const iamUserTable = pgTable(
   'iam_user',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accountId: uuid('account_id')
       .notNull()
       .references(() => iamAccountTable.id),

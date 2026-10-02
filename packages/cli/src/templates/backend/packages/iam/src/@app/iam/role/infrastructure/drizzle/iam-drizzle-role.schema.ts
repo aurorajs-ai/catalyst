@@ -16,7 +16,7 @@ export const iamRoleTable = pgTable(
   'iam_role',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     code: varchar('code', { length: 64 }),
     defaultRedirection: varchar('default_redirection', { length: 2046 }),
