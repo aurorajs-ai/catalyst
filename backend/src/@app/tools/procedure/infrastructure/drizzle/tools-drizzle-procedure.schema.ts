@@ -20,7 +20,7 @@ export const toolsProcedureTable = pgTable(
   'tools_procedure',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     type: varchar('type').notNull(),
     version: integer('version').notNull(),
@@ -37,5 +37,9 @@ export const toolsProcedureTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('tools_procedure_row_id').on(table.rowId), index('tools_procedure_version').on(table.version)],
+  (table) => [
+    uniqueIndex('tools_procedure_row_id').on(table.rowId),
+    uniqueIndex('tools_procedure_name_version_unique').on(table.name, table.version),
+    index('tools_procedure_version').on(table.version),
+  ],
 );
