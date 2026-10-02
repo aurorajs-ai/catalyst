@@ -1,0 +1,84 @@
+# Fails the PR if the project that `catalyst new` + `catalyst add identity` assemble does not build.
+#
+# What each gate guarantees:
+#   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
+#   - this workflow: what the mirror emits SERVES — the backend of `new`, and both stacks of
+#     `new` + `add identity`, compile, and the backend module graph loads.
+# Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
+#
+# The CLI under test is the one built from this commit, never a published version; its stdin is
+# closed (`< /dev/null`) so a prompt opened by mistake fails the step instead of hanging it.
+# The scaffold carries no lockfile, so its install resolves against npm: a broken upstream release
+# turns this job red, which is the same thing a consumer would hit.
+# No database, no secret: `nest build` is `tsc`, and the frontend codegen reads the backend's
+# `.graphql` files from disk. Booting the application is out of scope.
+#
+# `paths:` lists what `catalyst new` and `catalyst add` read. `templates/{codegen,ai,pipeline}` are
+# left out on purpose: neither command reads them.
+name: Scaffold build check
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/packager/**'
+      - 'packages/cli/src/templates/backend/**'
+      - 'packages/cli/src/templates/frontend/**'
+      - 'packages/cli/src/templates/monorepo/**'
+      - 'packages/cli/src/commands/new/**'
+      - 'packages/cli/src/commands/add/**'
+      - 'packages/cli/src/generator/handlers/**'
+      - 'packages/cli/src/generator/packages/**'
+      - 'packages/cli/src/generator/domain/config.ts'
+      - '.github/workflows/scaffold-build-check.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `packages/cli` is not a workspace member: it has its own install and lockfile.
+      - name: Install the CLI's own dependencies
+        run: pnpm --dir packages/cli install --frozen-lockfile
+
+      - name: Build the CLI
+        run: pnpm cli:build
+
+      - name: Assemble the project with catalyst new
+        run: node packages/cli/bin/run.js new "$RUNNER_TEMP/app" < /dev/null
+
+      - name: Build the backend of catalyst new
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-back build
+
+      - name: Load the compiled backend module graph
+        working-directory: ${{ runner.temp }}/app/backend
+        run: node -e "await import('./dist/src/app.module.js')"
+
+      - name: Install the identity package with catalyst add
+        working-directory: ${{ runner.temp }}/app
+        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add identity < /dev/null
+
+      - name: Build the backend with identity installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-back build
+
+      - name: Build the frontend with identity installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-front build
