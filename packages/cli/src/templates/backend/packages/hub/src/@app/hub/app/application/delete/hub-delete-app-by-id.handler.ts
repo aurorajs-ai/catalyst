@@ -13,7 +13,7 @@
  *     4. Return the pre-fetched app (post-commit read not required; app is already gone).
  *
  *   Single-owner invariant: this handler is the ONLY route that deprovisions a
- *   satellite OAuth identity (HR-BRIDGES-001 / BR-HUB-APP derogated + new rules).
+ *   satellite OAuth identity (HR-BRIDGES-002 / BR-HUB-APP derogated + new rules).
  *
  *   Read transactionality: the Drizzle engine DOES thread
  *   `repositoryOptions.transaction` through reads (DrizzleRepositoryBase.
