@@ -11,12 +11,15 @@ vi.mock('node:crypto', async () => {
 
 import * as crypto from 'node:crypto';
 
+import { STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION } from '@app/storage-account/shared-access-signature/index.js';
 import {
-  SharedAccessSignatureExpiration,
   storageAccountCanonicalizePrivatePath,
   storageAccountSignPrivateUrl,
   storageAccountVerifyPrivateUrlSignature,
-} from '@app/storage-account/shared-access-signature/index.js';
+} from '@app/storage-account/shared/index.js';
+
+const TEN_MINUTES_MS = 10 * 60 * 1000;
+const TEN_SECONDS_MS = 10 * 1000;
 
 const SIGNING_SECRET_ENV_KEY = 'STORAGE_ACCOUNT_SIGNING_SECRET';
 
@@ -65,10 +68,7 @@ describe('storage-account private URL signature functions', () => {
     it('produces a signature that verifies against the same path and exp', () => {
       const relativePath = 'documents/invoices/inv-1.pdf';
 
-      const { exp, sig } = storageAccountSignPrivateUrl(
-        relativePath,
-        SharedAccessSignatureExpiration.TEN_MINUTES,
-      );
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
 
       expect(typeof sig).toBe('string');
       expect(sig).toMatch(/^[0-9a-f]+$/);
@@ -78,7 +78,7 @@ describe('storage-account private URL signature functions', () => {
 
     it('rejects a tampered signature', () => {
       const relativePath = 'documents/invoices/inv-1.pdf';
-      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, SharedAccessSignatureExpiration.TEN_MINUTES);
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
 
       // Flip the last hex digit while keeping the same length.
       const lastChar = sig.at(-1) === '0' ? '1' : '0';
@@ -90,16 +90,18 @@ describe('storage-account private URL signature functions', () => {
     it('rejects a signature bound to a different path', () => {
       const { exp, sig } = storageAccountSignPrivateUrl(
         'documents/invoices/inv-1.pdf',
-        SharedAccessSignatureExpiration.TEN_MINUTES,
+        TEN_MINUTES_MS,
       );
 
-      expect(storageAccountVerifyPrivateUrlSignature('documents/invoices/inv-2.pdf', exp, sig)).toBe(false);
+      expect(
+        storageAccountVerifyPrivateUrlSignature('documents/invoices/inv-2.pdf', exp, sig),
+      ).toBe(false);
     });
 
     it('rejects an expired signature (exp in the past)', () => {
       const relativePath = 'documents/invoices/inv-1.pdf';
       // Sign with a negative expiration so exp lands in the past.
-      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, -SharedAccessSignatureExpiration.TEN_SECONDS);
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, -TEN_SECONDS_MS);
 
       expect(exp).toBeLessThanOrEqual(Math.floor(Date.now() / 1000));
       expect(storageAccountVerifyPrivateUrlSignature(relativePath, exp, sig)).toBe(false);
@@ -107,14 +109,14 @@ describe('storage-account private URL signature functions', () => {
 
     it('rejects a signature of a different length without throwing', () => {
       const relativePath = 'documents/invoices/inv-1.pdf';
-      const { exp } = storageAccountSignPrivateUrl(relativePath, SharedAccessSignatureExpiration.TEN_MINUTES);
+      const { exp } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
 
       expect(storageAccountVerifyPrivateUrlSignature(relativePath, exp, 'deadbeef')).toBe(false);
     });
 
     it('compares signatures in constant time via crypto.timingSafeEqual', () => {
       const relativePath = 'documents/invoices/inv-1.pdf';
-      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, SharedAccessSignatureExpiration.TEN_MINUTES);
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
 
       const result = storageAccountVerifyPrivateUrlSignature(relativePath, exp, sig);
 
@@ -125,7 +127,7 @@ describe('storage-account private URL signature functions', () => {
     it('breaks the signature when the path is a traversal attempt (canonicalization throws on verify)', () => {
       const { exp, sig } = storageAccountSignPrivateUrl(
         'documents/invoices/inv-1.pdf',
-        SharedAccessSignatureExpiration.TEN_MINUTES,
+        TEN_MINUTES_MS,
       );
 
       expect(() =>
@@ -138,22 +140,18 @@ describe('storage-account private URL signature functions', () => {
     it('throws when the signing secret is missing on sign', () => {
       delete process.env[SIGNING_SECRET_ENV_KEY];
 
-      expect(() =>
-        storageAccountSignPrivateUrl('documents/inv-1.pdf', SharedAccessSignatureExpiration.TEN_MINUTES),
-      ).toThrow();
+      expect(() => storageAccountSignPrivateUrl('documents/inv-1.pdf', TEN_MINUTES_MS)).toThrow();
     });
 
     it('throws when the signing secret is empty on sign', () => {
       process.env[SIGNING_SECRET_ENV_KEY] = '';
 
-      expect(() =>
-        storageAccountSignPrivateUrl('documents/inv-1.pdf', SharedAccessSignatureExpiration.TEN_MINUTES),
-      ).toThrow();
+      expect(() => storageAccountSignPrivateUrl('documents/inv-1.pdf', TEN_MINUTES_MS)).toThrow();
     });
 
     it('throws when the signing secret is missing on verify (never silently passes)', () => {
       const relativePath = 'documents/inv-1.pdf';
-      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, SharedAccessSignatureExpiration.TEN_MINUTES);
+      const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
 
       delete process.env[SIGNING_SECRET_ENV_KEY];
 
@@ -161,12 +159,9 @@ describe('storage-account private URL signature functions', () => {
     });
   });
 
-  describe('SharedAccessSignatureExpiration enum', () => {
-    it('carries millisecond values', () => {
-      expect(SharedAccessSignatureExpiration.TEN_SECONDS).toBe(10 * 1000);
-      expect(SharedAccessSignatureExpiration.THIRTY_SECONDS).toBe(30 * 1000);
-      expect(SharedAccessSignatureExpiration.TEN_MINUTES).toBe(10 * 60 * 1000);
-      expect(SharedAccessSignatureExpiration.THREE_DAYS).toBe(3 * 24 * 60 * 60 * 1000);
+  describe('STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION default', () => {
+    it('carries the 30 seconds window in milliseconds', () => {
+      expect(STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.THIRTY_SECONDS).toBe(30 * 1000);
     });
   });
 });

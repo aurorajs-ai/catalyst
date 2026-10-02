@@ -1,9 +1,12 @@
-import { storageAccountVerifyPrivateUrlSignature } from '@app/storage-account/shared-access-signature/index.js';
-import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared/index.js';
+import {
+  storageAccountResolvePrivatePathWithinRoot,
+  storageAccountVerifyPrivateUrlSignature,
+} from '@app/storage-account/shared/index.js';
 import {
   Controller,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Query,
@@ -34,7 +37,14 @@ const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 export class StorageAccountGetPrivateFileController {
   // `*path` captures the whole relative path after `/private/`. Express may hand
   // it back as a string or an array of segments; both are normalized below.
+  //
+  // Stored content is never trusted as active: `script-src 'none'` keeps an
+  // uploaded `.svg`/`.html` from running script in the backend origin, and
+  // `nosniff` keeps the browser on the declared Content-Type. Same pair as the
+  // public root served by `ServerStaticModule`.
   @Get('private/*path')
+  @Header('Content-Security-Policy', "script-src 'none'")
+  @Header('X-Content-Type-Options', 'nosniff')
   async getPrivateFile(
     @Param('path') pathParam: string | string[],
     @Query('exp') expRaw: string,

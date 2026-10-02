@@ -171,6 +171,70 @@ describe('StorageAccountLocalFileManagerService', () => {
         BadRequestException,
       );
     });
+
+    // deleteFile is reached only through the cross-BC port, server side: a
+    // consumer passes back the visibility of the descriptor it stored.
+    it("deleteFile with visibility 'private' removes the file under the private root", async () => {
+      const input = buildUploadedInput('priv-del', 'top secret', 'invoice.pdf', 'application/pdf');
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+      const absolutePath = join(privateRootAbsolute, 'documents', 'priv-del.pdf');
+      expect(existsSync(absolutePath)).toBe(true);
+
+      await service.deleteFile({
+        filename: descriptor.filename,
+        relativePathSegments: descriptor.relativePathSegments,
+        visibility: descriptor.visibility,
+      });
+
+      expect(existsSync(absolutePath)).toBe(false);
+    });
+
+    it("deleteFile with visibility 'private' rejects segments escaping the private root", async () => {
+      await expect(
+        service.deleteFile({
+          filename: 'x.pdf',
+          relativePathSegments: ['..', '..', 'tmp'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // Only deleteFile honours `visibility`: a read or copy naming the private
+    // side is rejected, so private bytes are reachable only through a signed URL.
+    describe("public operations reject visibility 'private'", () => {
+      // `pub-1.png` exists in the public root (uploaded above), so a rejection
+      // can only come from the `visibility` field, never from a missing file.
+      const privateReference: StorageAccountFileManagerFileInput = {
+        filename: 'pub-1.png',
+        relativePathSegments: ['documents'],
+        visibility: 'private',
+      };
+      const publicReference: StorageAccountFileManagerFileInput = {
+        filename: 'copy-target.png',
+        relativePathSegments: ['documents'],
+      };
+
+      it('getBase64File', async () => {
+        await expect(service.getBase64File(privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+
+      it('getStreamFile', async () => {
+        await expect(service.getStreamFile(privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+
+      it('copy (source or destination)', async () => {
+        await expect(service.copy(privateReference, publicReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        await expect(service.copy(publicReference, privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+    });
   });
 
   describe('uploadFiles', () => {

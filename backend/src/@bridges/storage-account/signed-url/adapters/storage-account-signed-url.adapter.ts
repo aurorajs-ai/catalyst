@@ -1,7 +1,5 @@
-import {
-  storageAccountApplySharedAccessSignatureFunction,
-  StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature/index.js';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
+import { storageAccountApplySharedAccessSignature } from '@app/storage-account/shared/index.js';
 import { Injectable } from '@nestjs/common';
 
 import type { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-url/ports/index.js';
@@ -16,7 +14,7 @@ import type { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-u
  * This is the FIRST producer for `StorageAccountSharedAccessSignatureService
  * .generateReadSharedAccessSignature`, turning the previously dead-code
  * signing chain live. Delegates via
- * `storageAccountApplySharedAccessSignatureFunction`, which is fail-closed:
+ * `storageAccountApplySharedAccessSignature`, which is fail-closed:
  * any signing error propagates, never a raw/unsigned URL.
  */
 @Injectable()
@@ -26,12 +24,8 @@ export class StorageAccountSignedUrlAdapter implements IStorageAccountSignedUrl 
   ) {}
 
   signReadUrl(url: string, expiration: number): string {
-    return storageAccountApplySharedAccessSignatureFunction(
-      url,
-      this.sharedAccessSignatureService,
-      {
-        expiration,
-      },
-    );
+    return storageAccountApplySharedAccessSignature(url, this.sharedAccessSignatureService, {
+      expiration,
+    });
   }
 }

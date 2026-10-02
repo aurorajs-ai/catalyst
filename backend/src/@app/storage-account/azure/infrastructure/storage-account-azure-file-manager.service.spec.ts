@@ -2,6 +2,7 @@ import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
 } from '@app/storage-account/file-manager/index.js';
+import { BadRequestException } from '@nestjs/common';
 import { Readable } from 'node:stream';
 import type { Mock } from 'vitest';
 
@@ -173,5 +174,286 @@ describe('StorageAccountAzureFileManagerService (uploadFile visibility routing)'
         visibility: 'private',
       }),
     ).rejects.toThrow();
+  });
+});
+
+// The private container is reachable ONLY through the private-upload branch
+// and the signed blob URL. A caller-supplied `containerName` that names it on a
+// public operation (read, copy, delete, public upload) is rejected with the same
+// exception family the local provider throws for a path outside its public root
+// (`BadRequestException`), and no blob client is ever built for it.
+describe('StorageAccountAzureFileManagerService (private container is unreachable through public operations)', () => {
+  const PRIVATE_CONTAINER = 'private-documents';
+  const snapshot = {
+    connectionString: process.env[CONNECTION_STRING_ENV_KEY],
+    containerName: process.env[CONTAINER_NAME_ENV_KEY],
+    privateContainerName: process.env[PRIVATE_CONTAINER_NAME_ENV_KEY],
+  };
+
+  const restore = (key: string, value: string | undefined): void => {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  };
+
+  const privateReference = {
+    filename: 'invoice.pdf',
+    relativePathSegments: ['documents'],
+    containerName: PRIVATE_CONTAINER,
+  };
+
+  function buildService(): {
+    service: StorageAccountAzureFileManagerService;
+    getContainerClient: Mock;
+  } {
+    const service = new StorageAccountAzureFileManagerService();
+    const getContainerClient = vi.fn();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (service as any).blobServiceClient.getContainerClient = getContainerClient;
+    return { service, getContainerClient };
+  }
+
+  beforeEach(() => {
+    process.env[CONNECTION_STRING_ENV_KEY] = DUMMY_CONNECTION_STRING;
+    process.env[CONTAINER_NAME_ENV_KEY] = 'default-container';
+    process.env[PRIVATE_CONTAINER_NAME_ENV_KEY] = PRIVATE_CONTAINER;
+  });
+
+  afterEach(() => {
+    restore(CONNECTION_STRING_ENV_KEY, snapshot.connectionString);
+    restore(CONTAINER_NAME_ENV_KEY, snapshot.containerName);
+    restore(PRIVATE_CONTAINER_NAME_ENV_KEY, snapshot.privateContainerName);
+  });
+
+  it('rejects getBase64File on the private container', async () => {
+    const { service, getContainerClient } = buildService();
+
+    await expect(service.getBase64File(privateReference)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects getStreamFile on the private container', async () => {
+    const { service, getContainerClient } = buildService();
+
+    await expect(service.getStreamFile(privateReference)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects copy within the private container', async () => {
+    const { service, getContainerClient } = buildService();
+
+    await expect(
+      service.copy(privateReference, { ...privateReference, filename: 'copy.pdf' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects deleteFile on the private container', async () => {
+    const { service, getContainerClient } = buildService();
+
+    await expect(service.deleteFile(privateReference)).rejects.toBeInstanceOf(BadRequestException);
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects a PUBLIC upload that names the private container', async () => {
+    const { service, getContainerClient } = buildService();
+
+    await expect(
+      service.uploadFile({
+        id: 'pub-3',
+        file: {
+          stream: Readable.from(Buffer.from('bytes')),
+          filename: 'x.pdf',
+          mimetype: 'application/pdf',
+        },
+        relativePathSegments: ['documents'],
+        containerName: PRIVATE_CONTAINER,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  // deleteFile is reached only through the cross-BC port, server side: a
+  // consumer passes back the visibility of the descriptor it stored.
+  it("deleteFile with visibility 'private' deletes in the private container", async () => {
+    const { service, getContainerClient } = buildService();
+    const deleteIfExists = vi.fn().mockResolvedValue(undefined);
+    const getBlockBlobClient = vi.fn(() => ({ deleteIfExists }));
+    getContainerClient.mockReturnValue({ getBlockBlobClient });
+
+    await service.deleteFile({
+      filename: 'invoice.pdf',
+      relativePathSegments: ['documents'],
+      visibility: 'private',
+    });
+
+    expect(getContainerClient).toHaveBeenCalledWith(PRIVATE_CONTAINER);
+    expect(getBlockBlobClient).toHaveBeenCalledWith('documents/invoice.pdf');
+    expect(deleteIfExists).toHaveBeenCalled();
+  });
+
+  it("deleteFile with visibility 'private' fails closed when no private container is configured", async () => {
+    delete process.env[PRIVATE_CONTAINER_NAME_ENV_KEY];
+    const { service, getContainerClient } = buildService();
+
+    await expect(
+      service.deleteFile({
+        filename: 'invoice.pdf',
+        relativePathSegments: ['documents'],
+        visibility: 'private',
+      }),
+    ).rejects.toThrow();
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it("deleteFile with visibility 'private' still rejects escaping segments", async () => {
+    const { service, getContainerClient } = buildService();
+    getContainerClient.mockReturnValue({ getBlockBlobClient: vi.fn() });
+
+    await expect(
+      service.deleteFile({
+        filename: 'x.pdf',
+        relativePathSegments: ['..', 'default-container'],
+        visibility: 'private',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  // Only deleteFile honours `visibility`: a read or copy naming the private side
+  // is rejected, so private bytes are reachable only through a signed URL.
+  describe("public operations reject visibility 'private'", () => {
+    const privateVisibilityReference = {
+      filename: 'invoice.pdf',
+      relativePathSegments: ['documents'],
+      visibility: 'private' as const,
+    };
+
+    it('getBase64File', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(service.getBase64File(privateVisibilityReference)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+
+    it('getStreamFile', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(service.getStreamFile(privateVisibilityReference)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+
+    it('copy', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(
+        service.copy(privateVisibilityReference, {
+          filename: 'copy.pdf',
+          relativePathSegments: ['documents'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+  });
+
+  // The SDK collapses dot segments when it builds the blob URL:
+  // `getContainerClient('public').getBlockBlobClient('../private/secret.pdf').url` points at the
+  // private container, signed with the shared key. Every segment and filename is therefore
+  // rejected before a blob path is built.
+  describe('path segments that escape the container', () => {
+    function buildServiceWithBlobSpies(): {
+      service: StorageAccountAzureFileManagerService;
+      download: Mock;
+      beginCopyFromURL: Mock;
+      uploadStream: Mock;
+    } {
+      const service = new StorageAccountAzureFileManagerService();
+      const download = vi.fn();
+      const beginCopyFromURL = vi.fn();
+      const uploadStream = vi.fn();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (service as any).blobServiceClient.getContainerClient = vi.fn(() => ({
+        getBlockBlobClient: vi.fn(() => ({ download, uploadStream, url: 'https://x/blob' })),
+        getBlobClient: vi.fn(() => ({ beginCopyFromURL, url: 'https://x/blob' })),
+      }));
+      return { service, download, beginCopyFromURL, uploadStream };
+    }
+
+    it('rejects getBase64File with relativePathSegments climbing into the private container', async () => {
+      const { service, download } = buildServiceWithBlobSpies();
+
+      await expect(
+        service.getBase64File({
+          filename: 'secret.pdf',
+          relativePathSegments: ['..', PRIVATE_CONTAINER],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(download).not.toHaveBeenCalled();
+    });
+
+    it('rejects copy whose source escapes into the private container', async () => {
+      const { service, beginCopyFromURL } = buildServiceWithBlobSpies();
+
+      await expect(
+        service.copy(
+          { filename: 'secret.pdf', relativePathSegments: ['..', PRIVATE_CONTAINER] },
+          { filename: 'leak.pdf', relativePathSegments: ['public'] },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(beginCopyFromURL).not.toHaveBeenCalled();
+    });
+
+    it('rejects a public upload with `..` in relativePathSegments', async () => {
+      const { service, uploadStream } = buildServiceWithBlobSpies();
+
+      await expect(
+        service.uploadFile({
+          id: 'secret',
+          file: {
+            stream: Readable.from(Buffer.from('bytes')),
+            filename: 'x.pdf',
+            mimetype: 'application/pdf',
+          },
+          relativePathSegments: ['..', PRIVATE_CONTAINER],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(uploadStream).not.toHaveBeenCalled();
+    });
+
+    it('rejects a public upload whose id-derived filename carries a path separator', async () => {
+      const { service, uploadStream } = buildServiceWithBlobSpies();
+
+      await expect(
+        service.uploadFile({
+          id: `../${PRIVATE_CONTAINER}/secret`,
+          file: {
+            stream: Readable.from(Buffer.from('bytes')),
+            filename: 'x.pdf',
+            mimetype: 'application/pdf',
+          },
+          relativePathSegments: ['documents'],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(uploadStream).not.toHaveBeenCalled();
+    });
+  });
+
+  it('serves public operations on other containers when no private container is configured', async () => {
+    delete process.env[PRIVATE_CONTAINER_NAME_ENV_KEY];
+    const { service, getContainerClient } = buildService();
+    getContainerClient.mockReturnValue({
+      getBlockBlobClient: vi.fn(() => ({ deleteIfExists: vi.fn().mockResolvedValue(undefined) })),
+    });
+
+    await service.deleteFile({ ...privateReference, containerName: 'other-container' });
+
+    expect(getContainerClient).toHaveBeenCalledWith('other-container');
   });
 });

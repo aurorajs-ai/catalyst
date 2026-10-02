@@ -28,7 +28,7 @@
  * `usr` join reads an iam table.
  *
  * D1-bis: `usr` is an iam table joined by raw SQL for read-only aggregation.
- * This is a deliberate, documented relaxation (HR-BRIDGES-001 governs TypeScript
+ * This is a deliberate, documented relaxation (HR-BRIDGES-002 governs TypeScript
  * imports, not SQL) — no cross-@app TypeScript import is made here (HR-PORTS-001
  * COMPLY): the engine finds this cube only through `ReportEngineModule.forFeature`.
  *
@@ -44,7 +44,7 @@
  * accounts, so no tenant predicate is declared (owner decision — do not add one).
  *
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
- * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
+ * HR-BRIDGES-002 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
  */
 import type { ReportCube } from '@aurora/modules/index.js';
 

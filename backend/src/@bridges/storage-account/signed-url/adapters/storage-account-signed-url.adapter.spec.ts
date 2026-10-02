@@ -2,7 +2,7 @@
 //
 // Turns `generateReadSharedAccessSignature` (D4) from dead code into live
 // code: the adapter delegates to `StorageAccountSharedAccessSignatureService`
-// via `storageAccountApplySharedAccessSignatureFunction`, which is
+// via `storageAccountApplySharedAccessSignature`, which is
 // FAIL-CLOSED (a signing error propagates — the adapter never returns a raw
 // or unsigned URL).
 import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
