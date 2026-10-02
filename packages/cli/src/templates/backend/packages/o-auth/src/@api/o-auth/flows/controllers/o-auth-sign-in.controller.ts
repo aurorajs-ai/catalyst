@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
-const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT ?? 10);
+const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT ?? 5);
 const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_SIGN_IN_TTL_MS ?? 60_000);
 
 /**
