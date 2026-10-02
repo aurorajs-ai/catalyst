@@ -6,7 +6,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, ParamMap, Router, UrlTree } from '@angular/router';
+import type { GuardResult } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  ParamMap,
+  RedirectCommand,
+  Router,
+  UrlTree,
+} from '@angular/router';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -36,29 +43,30 @@ function makeRoute(params: Record<string, string>): ActivatedRouteSnapshot {
 
 function setup() {
   const setCredentials = vi.fn();
-  const apply = vi.fn();
+  const resolve = vi.fn((redirectURL: string) => Promise.resolve(redirectURL || '/'));
   const createUrlTree = vi.fn((commands: string[]) =>
     commands[0] === '/callback-error' ? ERROR_TREE : (commands as unknown as UrlTree),
   );
+  const parseUrl = vi.fn((url: string) => ({ parsed: url }) as unknown as UrlTree);
 
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: Router, useValue: { createUrlTree } },
+      { provide: Router, useValue: { createUrlTree, parseUrl } },
       { provide: TokenStore, useValue: { setCredentials } },
-      { provide: LandingResolverService, useValue: { apply } },
+      { provide: LandingResolverService, useValue: { resolve } },
     ],
   });
   const http = TestBed.inject(HttpTestingController);
 
-  const run = (params: Record<string, string>): Promise<boolean | UrlTree> =>
+  const run = (params: Record<string, string>): Promise<GuardResult> =>
     firstValueFrom(
       TestBed.runInInjectionContext(() =>
         localCallbackGuard(makeRoute(params), null!),
-      ) as Observable<boolean | UrlTree>,
+      ) as Observable<GuardResult>,
     );
-  return { http, setCredentials, apply, run };
+  return { http, setCredentials, resolve, parseUrl, run };
 }
 
 function pending(request: { state: string; codeVerifier: string; redirectURL: string }): void {
@@ -78,7 +86,7 @@ afterEach(() => {
 describe('localCallbackGuard', () => {
   it('redeems the code with one form-urlencoded POST and no Authorization header', async () => {
     pending({ state: 's1', codeVerifier: 'v1', redirectURL: '/iam/accounts' });
-    const { http, setCredentials, apply, run } = setup();
+    const { http, setCredentials, resolve, parseUrl, run } = setup();
 
     const result = run({ code: 'c1', state: 's1' });
 
@@ -96,25 +104,43 @@ describe('localCallbackGuard', () => {
       client_id: 'aurora',
     });
     req.flush({ access_token: 'a', refresh_token: 'r', token_type: 'Bearer', expires_in: 900 });
-    await result;
+    const outcome = await result;
 
     expect(setCredentials).toHaveBeenCalledWith({ accessToken: 'a', refreshToken: 'r' });
     expect(sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY)).toBeNull();
-    // The landing navigation replaces /auth/callback so Back never re-runs this guard.
-    expect(apply).toHaveBeenCalledWith('/iam/accounts', { replaceUrl: true });
+    expect(resolve).toHaveBeenCalledWith('/iam/accounts');
+    // The guard returns the landing as its redirect, replacing /auth/callback in history.
+    expect(outcome).toBeInstanceOf(RedirectCommand);
+    expect(parseUrl).toHaveBeenCalledWith('/iam/accounts');
+    expect((outcome as RedirectCommand).navigationBehaviorOptions).toEqual({ replaceUrl: true });
     http.verify();
+  });
+
+  it('redirects to / when the landing target is empty, instead of cancelling the navigation', async () => {
+    pending({ state: 's1', codeVerifier: 'v1', redirectURL: '' });
+    const { http, parseUrl, run } = setup();
+
+    const result = run({ code: 'c1', state: 's1' });
+    http
+      .expectOne('http://localhost:8080/api/o-auth/token')
+      .flush({ access_token: 'a', refresh_token: 'r', token_type: 'Bearer', expires_in: 900 });
+    const outcome = await result;
+
+    expect(outcome).toBeInstanceOf(RedirectCommand);
+    expect(parseUrl).toHaveBeenCalledWith('/');
+    expect((outcome as RedirectCommand).navigationBehaviorOptions).toEqual({ replaceUrl: true });
   });
 
   it('refuses a state mismatch without any token request', async () => {
     pending({ state: 's1', codeVerifier: 'v1', redirectURL: '/' });
-    const { http, setCredentials, apply, run } = setup();
+    const { http, setCredentials, resolve, run } = setup();
 
     const result = await run({ code: 'c1', state: 'forged' });
 
     http.expectNone('http://localhost:8080/api/o-auth/token');
     expect(result).toBe(ERROR_TREE);
     expect(setCredentials).not.toHaveBeenCalled();
-    expect(apply).not.toHaveBeenCalled();
+    expect(resolve).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY)).toBeNull();
   });
 
@@ -129,7 +155,7 @@ describe('localCallbackGuard', () => {
 
   it('goes to /callback-error without retrying when the exchange fails', async () => {
     pending({ state: 's1', codeVerifier: 'v1', redirectURL: '/iam/accounts' });
-    const { http, setCredentials, apply, run } = setup();
+    const { http, setCredentials, resolve, run } = setup();
 
     const result = run({ code: 'c1', state: 's1' });
     http
@@ -139,7 +165,7 @@ describe('localCallbackGuard', () => {
     expect(await result).toBe(ERROR_TREE);
     http.expectNone('http://localhost:8080/api/o-auth/token');
     expect(setCredentials).not.toHaveBeenCalled();
-    expect(apply).not.toHaveBeenCalled();
+    expect(resolve).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY)).toBeNull();
   });
 });
