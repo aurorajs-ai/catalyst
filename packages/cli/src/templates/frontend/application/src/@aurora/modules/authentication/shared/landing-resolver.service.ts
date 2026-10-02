@@ -80,13 +80,27 @@ export class LandingResolverService {
    * @param explicitRedirect - The raw `?redirectURL=` value the flow was bounced with (unvalidated
    *   — `resolveLandingRoute` decides), or `null` when the materialization has none (both
    *   impersonation transitions).
-   * @param options.replaceUrl - Replace the current history entry instead of pushing a new one.
-   *   For a caller whose current entry must not stay reachable with Back (the `/auth/callback`
-   *   page, whose guard cannot run twice for the same one-time code).
    */
-  apply(explicitRedirect: string | null, options?: { replaceUrl?: boolean }): void {
-    // A previous apply() might still be waiting (e.g. a second materialization request arrives
-    // before the first settled) — cancel it so at most one navigation is ever issued per apply().
+  apply(explicitRedirect: string | null): void {
+    this.awaitLanding(explicitRedirect, (route) => void this.router.navigateByUrl(route));
+  }
+
+  /**
+   * Same wait, sidebar intent and timeout as `apply()`, but hands the landing route back instead
+   * of navigating — for a caller that is itself inside a navigation (a route guard) and must
+   * return the route as its redirect: navigating on the side cancels the guard's navigation, and
+   * a landing equal to the current URL is then ignored as a same-URL navigation.
+   *
+   * A later `resolve()`/`apply()` supersedes this one: the promise then never settles, which is
+   * harmless for a guard because the router has already abandoned its navigation.
+   */
+  resolve(explicitRedirect: string | null): Promise<string> {
+    return new Promise((resolve) => this.awaitLanding(explicitRedirect, resolve));
+  }
+
+  private awaitLanding(explicitRedirect: string | null, onLanding: (route: string) => void): void {
+    // A previous wait might still be pending (e.g. a second materialization request arrives
+    // before the first settled) — cancel it so at most one landing is ever delivered per call.
     this.cancelPendingWait();
 
     // Clear any intent a PREVIOUS materialization raised but nothing ever consumed — e.g. a role
@@ -100,13 +114,13 @@ export class LandingResolverService {
     const ref = effect(
       () => {
         if (!this.currentAccount.loaded()) return;
-        this.settle(ref, explicitRedirect, false, options?.replaceUrl ?? false);
+        this.settle(ref, explicitRedirect, false, onLanding);
       },
       { injector: this.injector },
     );
     this.pendingWait = ref;
     this.pendingTimeout = setTimeout(() => {
-      this.settle(ref, explicitRedirect, true, options?.replaceUrl ?? false);
+      this.settle(ref, explicitRedirect, true, onLanding);
     }, LANDING_WAIT_TIMEOUT_MS);
   }
 
@@ -136,7 +150,7 @@ export class LandingResolverService {
     ref: EffectRef,
     explicitRedirect: string | null,
     timedOut: boolean,
-    replaceUrl: boolean,
+    onLanding: (route: string) => void,
   ): void {
     ref.destroy();
     this.pendingWait = null;
@@ -158,9 +172,7 @@ export class LandingResolverService {
         explicitRedirect,
         defaultRedirection: timedOut ? null : this.currentAccount.defaultRedirection(),
       });
-      void (replaceUrl
-        ? this.router.navigateByUrl(route, { replaceUrl })
-        : this.router.navigateByUrl(route));
+      onLanding(route);
     });
   }
 }

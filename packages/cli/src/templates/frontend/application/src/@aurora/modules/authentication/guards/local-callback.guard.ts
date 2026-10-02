@@ -1,9 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import type { CanActivateFn } from '@angular/router';
-import { Router } from '@angular/router';
+import { RedirectCommand, Router } from '@angular/router';
 import { environment } from 'environments/environment';
-import { catchError, map, of } from 'rxjs';
+import { catchError, from, map, of, switchMap } from 'rxjs';
 import { toOAuthTokens } from '../shared/authentication';
 import type { OAuthTokenResponse } from '../shared/authentication.types';
 import {
@@ -48,12 +48,15 @@ export const localCallbackGuard: CanActivateFn = (route) => {
   });
 
   return http.post<OAuthTokenResponse>(`${environment.api.rest}/o-auth/token`, body).pipe(
-    map((response) => {
+    switchMap((response) => {
       tokenStore.setCredentials(toOAuthTokens(response));
-      // The resolver navigates once the account load settles, so this navigation is cancelled.
-      // It replaces /auth/callback: Back there would re-run this guard with no pending request.
-      landingResolver.apply(pending.redirectURL, { replaceUrl: true });
-      return false;
+      // The landing is returned as this guard's redirect, never navigated on the side: that would
+      // cancel this navigation, and a landing equal to the current URL would be ignored as a
+      // same-URL navigation, leaving a blank page. replaceUrl keeps /auth/callback out of history,
+      // since its one-time code cannot be redeemed twice.
+      return from(landingResolver.resolve(pending.redirectURL)).pipe(
+        map((route) => new RedirectCommand(router.parseUrl(route), { replaceUrl: true })),
+      );
     }),
     catchError(() => of(failure())),
   );
