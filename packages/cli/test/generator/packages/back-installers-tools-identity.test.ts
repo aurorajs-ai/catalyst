@@ -362,6 +362,24 @@ describe('backend installers — tools and identity', () => {
     });
   });
 
+  describe('identity — post-install banner', () => {
+    it('tells the user to run catalyst keys from the project root, then pnpm db:generate', async () => {
+      const banner = (await installIdentity(buildContext())) as string;
+
+      const keysStep = banner.split('\n').find((line) => line.includes('RSA keypair'))!;
+      expect(keysStep).to.include('project root');
+      expect(keysStep).to.not.include('backend workspace');
+      expect(banner).to.match(/pnpm db:generate --name/);
+      expect(banner.indexOf('catalyst keys')).to.be.lessThan(banner.indexOf('pnpm db:generate'));
+    });
+
+    it('does not run keys, a migration generation or a seeder', async () => {
+      await installIdentity(buildContext());
+
+      expect(execCalls.join('\n')).to.not.match(/keys|db:generate|seed/);
+    });
+  });
+
   describe('identity — Drizzle aggregators', () => {
     const IAM_AGGREGATES = [
       ['IamAccount', 'account'],
