@@ -65,9 +65,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
               <hlm-select-item value="CLIENT_CREDENTIALS">
                 {{ t('o-auth.client.GrantType.CLIENT_CREDENTIALS') }}
               </hlm-select-item>
-              <hlm-select-item value="PASSWORD">
-                {{ t('o-auth.client.GrantType.PASSWORD') }}
-              </hlm-select-item>
               <hlm-select-item value="REFRESH_TOKEN">
                 {{ t('o-auth.client.GrantType.REFRESH_TOKEN') }}
               </hlm-select-item>

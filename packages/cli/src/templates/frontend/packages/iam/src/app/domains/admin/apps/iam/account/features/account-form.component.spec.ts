@@ -278,7 +278,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
     it('is hidden in new mode when only one client matches the selected type', () => {
       fixture.componentRef.setInput('mode', 'new');
       fixture.componentRef.setInput('clientOptions', [
-        { id: 'c1', grantType: 'PASSWORD', name: 'Client 1' } as OAuthClient,
+        { id: 'c1', grantType: 'AUTHORIZATION_CODE', name: 'Client 1' } as OAuthClient,
       ]);
       setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
       expect(component.showClientSelector()).toBe(false);
@@ -287,8 +287,8 @@ describe('AccountFormComponent (Signal Forms)', () => {
     it('is shown in new mode when multiple clients match the selected type', () => {
       fixture.componentRef.setInput('mode', 'new');
       fixture.componentRef.setInput('clientOptions', [
-        { id: 'c1', grantType: 'PASSWORD', name: 'Client 1' } as OAuthClient,
-        { id: 'c2', grantType: 'PASSWORD', name: 'Client 2' } as OAuthClient,
+        { id: 'c1', grantType: 'AUTHORIZATION_CODE', name: 'Client 1' } as OAuthClient,
+        { id: 'c2', grantType: 'AUTHORIZATION_CODE', name: 'Client 2' } as OAuthClient,
       ]);
       setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
       expect(component.showClientSelector()).toBe(true);
@@ -820,7 +820,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
       fixture.componentRef.setInput('clientOptions', [
         {
           id: 'client-edit',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Edit Client',
           scopeOptions: ['read', 'write'],
         } as unknown as OAuthClient,
@@ -834,7 +834,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
         clientId: 'client-edit',
         client: {
           id: 'client-edit',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Edit Client',
           scopeOptions: ['read', 'write'],
         },
@@ -861,13 +861,13 @@ describe('AccountFormComponent (Signal Forms)', () => {
       fixture.componentRef.setInput('clientOptions', [
         {
           id: 'client-edit',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Edit Client',
           scopeOptions: ['read', 'write'],
         } as unknown as OAuthClient,
         {
           id: 'client-other',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Other Client',
           scopeOptions: ['admin', 'super'],
         } as unknown as OAuthClient,
@@ -881,7 +881,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
         clientId: 'client-edit',
         client: {
           id: 'client-edit',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Edit Client',
           scopeOptions: ['read', 'write'],
         },
@@ -915,7 +915,7 @@ describe('AccountFormComponent (Signal Forms)', () => {
       fixture.componentRef.setInput('clientOptions', [
         {
           id: 'client-only',
-          grantType: 'PASSWORD',
+          grantType: 'AUTHORIZATION_CODE',
           name: 'Only Client',
           scopeOptions: ['scope-a'],
         } as unknown as OAuthClient,

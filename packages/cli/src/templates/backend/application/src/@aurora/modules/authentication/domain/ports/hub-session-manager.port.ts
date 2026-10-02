@@ -1,11 +1,11 @@
 /**
  * Hub session lifecycle: sign + verify the hub_session cookie JWT and verify
- * the access token posted to the session-establishment endpoint.
+ * access tokens (used to revoke a token and to authenticate WebSocket handshakes).
  *
  * Grouped in a dedicated port because these three operations belong to the same
  * concern — managing the authenticated session on the hub side — and are injected
- * by the same consumers (OAuthHubSessionService, OAuthAuthorizeController,
- * OAuthSessionController).
+ * by the same consumers (OAuthHubSessionService, which backs the sign-in and authorize
+ * endpoints, and OAuthRevokeTokenService).
  *
  * Separated from IJwtSigner, which is purely about issuing OAuth access/refresh
  * tokens, to keep each port's surface area minimal and its responsibility singular.

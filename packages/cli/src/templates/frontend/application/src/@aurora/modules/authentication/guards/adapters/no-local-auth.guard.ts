@@ -5,7 +5,7 @@ import { AUTH_STRATEGY } from '../../../../../environments/environment.type';
 /**
  * Gates the `/auth` route group based on the configured authentication strategy.
  *
- * - AUTH_STRATEGY.PASSWORD            → returns true (local login routes are reachable as usual).
+ * - AUTH_STRATEGY.LOCAL               → returns true (local login routes are reachable as usual).
  * - AUTH_STRATEGY.AUTHORIZATION_CODE  → redirects the browser to the hub launcher and returns
  *   false, preventing the local login form from ever rendering. In this mode the
  *   satellite has no local authentication UI; all credential exchange happens at

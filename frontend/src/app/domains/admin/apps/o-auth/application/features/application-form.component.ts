@@ -8,6 +8,7 @@ import { AuroraPasswordInput, HlmPasswordStrength, ValidationMessagePipe } from 
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
 
@@ -19,6 +20,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmSelectImports,
     HlmSwitchImports,
     AuroraPasswordInput,
     HlmPasswordStrength,
@@ -76,17 +78,50 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('o-auth.application.TokenEndpointAuthMethod') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <hlm-select [formField]="signalForm.tokenEndpointAuthMethod">
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="tokenEndpointAuthMethod"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('o-auth.application.TokenEndpointAuthMethod.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="NONE">
+                {{ t('o-auth.application.TokenEndpointAuthMethod.NONE') }}
+              </hlm-select-item>
+              <hlm-select-item value="CLIENT_SECRET_BASIC">
+                {{ t('o-auth.application.TokenEndpointAuthMethod.CLIENT_SECRET_BASIC') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.tokenEndpointAuthMethod().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <!-- #region customizations -->
         @if (mode() === 'new') {
           <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
               {{ t('o-auth.application.Secret') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
             </label>
             <aurora-password-input
               [inputId]="'secret'"
@@ -160,6 +195,7 @@ export class ApplicationFormComponent {
     id: string | null;
     code: string;
     name: string;
+    tokenEndpointAuthMethod: string | null;
     secret: string;
     isMaster: boolean;
   }>(() => {
@@ -168,6 +204,7 @@ export class ApplicationFormComponent {
       id: init?.id ?? null,
       code: init?.code ?? '',
       name: init?.name ?? '',
+      tokenEndpointAuthMethod: init?.tokenEndpointAuthMethod ?? null,
       secret: init?.secret ?? '',
       isMaster: init?.isMaster ?? false,
     };
@@ -178,7 +215,7 @@ export class ApplicationFormComponent {
     maxLength(path.code, 64);
     required(path.name);
     maxLength(path.name, 128);
-    required(path.secret, { when: () => this.mode() === 'new' });
+    required(path.tokenEndpointAuthMethod);
     maxLength(path.secret, 255);
   });
   protected readonly passwordRules = {

@@ -1,15 +1,12 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
-import { catchError, finalize, map, Observable, of, switchMap, throwError } from 'rxjs';
-import {
-  oAuthCreateImpersonateToken,
-  oAuthCreateToken,
-  oAuthRevokeToken,
-} from '../../data-access/authentication.graphql';
+import { environment } from 'environments/environment';
+import { catchError, finalize, map, Observable, of, switchMap } from 'rxjs';
+import { oAuthCreateImpersonateToken } from '../../data-access/authentication.graphql';
 import { AuthenticationService } from '../authentication.service';
-import { ClientGrantType, type OAuthTokens } from '../authentication.types';
 import { LandingResolverService } from '../landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from '../session-recovery-coordinator.service';
 import { TokenStore } from '../token-store.service';
@@ -24,36 +21,26 @@ interface OAuthImpersonateTokens {
 @Injectable()
 export class AuthenticationAuroraAdapterService extends AuthenticationService {
   private readonly apollo = inject(Apollo);
+  private readonly http = inject(HttpClient);
   private readonly tokenStore = inject(TokenStore);
   private readonly landingResolver = inject(LandingResolverService);
   private readonly transloco = inject(TranslocoService);
   private readonly coordinator = inject(SessionRecoveryCoordinatorService);
 
+  /**
+   * Creates the hub session: `POST /o-auth/sign-in` answers 204 and sets the `hub_session` cookie
+   * (hence `withCredentials`). It issues no token and never touches `TokenStore` — the tokens
+   * arrive when `/auth/callback` redeems the code the next `/authorize` produces. A rejection
+   * surfaces as the `HttpErrorResponse` (400 `invalid_grant`) for the form to render inline.
+   */
   signIn(credentials: { email: string; password: string }): Observable<boolean> {
-    if (this.tokenStore.authenticated()) {
-      return throwError(() => new Error('User is already logged in.'));
-    }
-
-    return this.apollo
-      .mutate<{ oAuthCreateToken: OAuthTokens }>({
-        mutation: oAuthCreateToken,
-        variables: {
-          payload: {
-            username: credentials.email,
-            password: credentials.password,
-            grantType: ClientGrantType.PASSWORD,
-          },
-        },
-        // Suppress the global toast for invalid_grant: the login form renders the error inline.
-        context: { skipGlobalErrors: ['invalid_grant'] },
-      })
-      .pipe(
-        switchMap((response) => {
-          const next = response.data?.oAuthCreateToken;
-          if (next) this.tokenStore.setCredentials(next);
-          return of(true);
-        }),
-      );
+    return this.http
+      .post(
+        `${environment.api.rest}/o-auth/sign-in`,
+        { username: credentials.email, password: credentials.password },
+        { withCredentials: true },
+      )
+      .pipe(map(() => true));
   }
 
   signOut(): Observable<boolean> {
@@ -79,20 +66,15 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       return of(true);
     }
 
-    // Best-effort server-side revocation (RFC 7009). The refresh token (read BEFORE clearing)
-    // travels in the payload; the client Basic credentials are attached per-operation by
-    // `auroraGraphqlAuthHandler`. Local credentials are cleared regardless of the outcome (finalize)
-    // so a network/server failure never leaves the user in a logged-in client state.
-    return this.apollo
-      .mutate<{ oAuthRevokeToken: boolean }>({
-        mutation: oAuthRevokeToken,
-        variables: { payload: { token: refreshToken } },
-      })
-      .pipe(
-        catchError(() => of(null)),
-        finalize(() => this.tokenStore.clear()),
-        map(() => true),
-      );
+    // Best-effort server-side revocation (RFC 7009), AWAITED so the caller's next navigation does
+    // not abort it. The refresh token is read BEFORE clearing. Local credentials are cleared
+    // regardless of the outcome (finalize) so a network/server failure never leaves the user in a
+    // logged-in client state.
+    return this.coordinator.revoke(refreshToken).pipe(
+      catchError(() => of(null)),
+      finalize(() => this.tokenStore.clear()),
+      map(() => true),
+    );
   }
 
   signUp(user: { name: string; email: string; password: string }): Observable<boolean> {

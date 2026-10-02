@@ -27,7 +27,7 @@ export class OAuthCredentialDto {
   @ApiProperty({
     enum: OAuthCredentialGrantTypeEnum,
     description:
-      'OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type.',
+      'OAuth2 grant type used in this issuance. PASSWORD = historical value of rows issued before the password grant was removed; no writer emits it any more and it is kept so those rows still serialize until retention purges them. REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type.',
   })
   grantType: OAuthCredentialGrantTypeEnum;
 

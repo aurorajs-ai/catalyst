@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
+import { OAuthApplicationTokenEndpointAuthMethodEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthUpdateApplicationsDto {
@@ -27,9 +28,16 @@ export class OAuthUpdateApplicationsDto {
   name?: string;
 
   @ApiProperty({
+    enum: OAuthApplicationTokenEndpointAuthMethodEnum,
+    description:
+      'How the application authenticates at the token and revocation endpoints (RFC 7591 token_endpoint_auth_method). NONE: public client, identified only by its client_id in the form body, no secret (authorization code + PKCE, e.g. the SPA). CLIENT_SECRET_BASIC: confidential client, presents its secret with HTTP Basic authentication.',
+  })
+  tokenEndpointAuthMethod?: OAuthApplicationTokenEndpointAuthMethodEnum;
+
+  @ApiProperty({
     type: String,
     description:
-      'Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically.',
+      'Application secret used for authentication by a CLIENT_SECRET_BASIC application; absent (null) for a NONE application. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically.',
   })
   secret?: string;
 

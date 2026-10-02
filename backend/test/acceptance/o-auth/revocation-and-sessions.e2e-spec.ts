@@ -9,9 +9,9 @@
  *   AC #3  a revoked access token is rejected on the very next request (RFC 6750 `invalid_token`)
  *   AC #4  deactivation and a password change end the hub session too
  *   AC #6  the database holds the refresh digest only, never a token value
- *   AC #7  an impersonation token cannot create a hub session
+ *   AC #7  sign-in issues no token: it creates the hub session only
  *   AC #8  N failed logins lock the account, answering the same body as a wrong password
- *   AC #9  `POST /o-auth/session` refuses a foreign or missing `Origin`
+ *   AC #9  `POST /o-auth/sign-in` refuses a foreign or missing `Origin`
  *   AC #10 logout revokes the session row, so a copied cookie is dead
  *   Retention: the purge keeps an expired access row that a live refresh token still references
  *
@@ -21,7 +21,8 @@
  * FIXTURE ISOLATION. Everything the suite touches is owned by it (own application, clients,
  * accounts, tokens, sessions) and keyed to ids generated per run; `afterAll` removes it. Bearers for
  * the IAM administrator are minted with the shared access-token fixture; the principals under test
- * authenticate through the real grants.
+ * authenticate through the real flow: `POST /o-auth/sign-in` -> `GET /o-auth/authorize` (cookie +
+ * PKCE) -> `POST /o-auth/token`. The application is a public client (`NONE`): no secret anywhere.
  */
 
 // Hoisted above the imports: the throttle limits and the lockout threshold are read when their
@@ -29,7 +30,7 @@
 // 5 requests per minute per IP by default, far below what this suite issues from one address.
 vi.hoisted(() => {
   process.env.THROTTLE_OAUTH_TOKEN_LIMIT = '1000';
-  process.env.THROTTLE_OAUTH_SESSION_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT = '1000';
   process.env.THROTTLE_OAUTH_AUTHORIZE_LIMIT = '1000';
   process.env.OAUTH_LOGIN_MAX_ATTEMPTS = '3';
   process.env.OAUTH_LOGIN_LOCK_SECONDS = '900';
@@ -63,7 +64,7 @@ const USER_UPDATE_PERMISSION = 'iam.user.update';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-revocation.test';
 const FOREIGN_ORIGIN = 'https://evil.e2e-revocation.test';
-const REDIRECT_URI = 'https://app.e2e-revocation.test/callback';
+const REDIRECT_URI = 'https://app.e2e-revocation.test/auth/callback';
 const POST_LOGOUT_URI = 'https://app.e2e-revocation.test/signed-out';
 
 const sha256Hex = (value: string): string => createHash('sha256').update(value).digest('hex');
@@ -77,12 +78,9 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
   const RUN_KEY = randomUUID().slice(0, 8);
   const APP_ID = randomUUID();
-  const PASSWORD_CLIENT_ID = randomUUID();
   const CODE_CLIENT_ID = randomUUID();
   const APP_CODE = `e2e-revocation-${RUN_KEY}`;
-  const APP_SECRET = `e2e-revocation-secret-${randomUUID()}`;
   const PASSWORD = 'e2e-revocation-password-123';
-  const basicAuth = `Basic ${Buffer.from(`${APP_CODE}:${APP_SECRET}`).toString('base64')}`;
 
   const ADMIN_ID = randomUUID();
   let adminToken: string;
@@ -114,7 +112,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
       VALUES (
         ${id}, 'USER', ${`e2e-revocation-${id}@test.local`}, ${`e2e-revocation-${id}`},
-        ${isActive}, ${PASSWORD_CLIENT_ID}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
+        ${isActive}, ${CODE_CLIENT_ID}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
         ARRAY[]::uuid[], NOW()
       )
     `);
@@ -135,38 +133,12 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     return principal;
   };
 
-  const passwordGrant = (username: string, password: string) =>
-    request(app.getHttpServer())
-      .post('/o-auth/token')
-      .set('Authorization', basicAuth)
-      .set('Content-Type', 'application/x-www-form-urlencoded')
-      .send(`grant_type=password&username=${username}&password=${password}`);
+  const form = (fields: Record<string, string>) => new URLSearchParams(fields).toString();
 
-  const refreshGrant = (refreshToken: string) =>
-    request(app.getHttpServer())
-      .post('/o-auth/token')
-      .set('Authorization', basicAuth)
-      .set('Content-Type', 'application/x-www-form-urlencoded')
-      .send(`grant_type=refresh_token&refresh_token=${refreshToken}`);
-
-  const login = async (principal: Principal) => {
-    const res = await passwordGrant(principal.username, PASSWORD);
-    expect([200, 201]).toContain(res.status);
-    return res.body as { access_token: string; refresh_token: string };
-  };
-
-  /** Any bearer-protected endpoint with no permission requirement. */
-  const me = (accessToken: string) =>
-    request(app.getHttpServer())
-      .get('/iam/account/me')
-      .set('Authorization', `Bearer ${accessToken}`);
-
-  const establishSession = (accessToken: string, origin?: string) => {
-    const req = request(app.getHttpServer())
-      .post('/o-auth/session')
-      .set('Content-Type', 'application/json');
+  const signIn = (username: string, password: string, origin: string | null = ALLOWED_ORIGIN) => {
+    const req = request(app.getHttpServer()).post('/o-auth/sign-in');
     if (origin) req.set('Origin', origin);
-    return req.send({ access_token: accessToken });
+    return req.send({ username, password });
   };
 
   const sessionCookieOf = (res: request.Response): string => {
@@ -195,6 +167,46 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       .expect(302);
     return new URL(res.headers.location);
   };
+
+  /** The public client's token call: form body with `client_id`, never an `Authorization` header. */
+  const tokenRequest = (fields: Record<string, string>) =>
+    request(app.getHttpServer())
+      .post('/o-auth/token')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send(form({ client_id: APP_CODE, ...fields }));
+
+  const refreshGrant = (refreshToken: string) =>
+    tokenRequest({ grant_type: 'refresh_token', refresh_token: refreshToken });
+
+  /** RFC 7009 revocation by the public client: form body with `client_id`, no secret. */
+  const revoke = (fields: Record<string, string>) =>
+    request(app.getHttpServer())
+      .post('/o-auth/revoke')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send(form({ client_id: APP_CODE, ...fields }));
+
+  /** The real flow: sign-in, authorize with the cookie and a PKCE challenge, token with the verifier. */
+  const login = async (principal: Principal) => {
+    const signedIn = await signIn(principal.username, PASSWORD).expect(204);
+    const sessionCookie = sessionCookieOf(signedIn);
+    const verifier = base64Url(randomBytes(32));
+    const code = (await authorize(sessionCookie, challengeOf(verifier))).searchParams.get('code');
+    expect(code).toEqual(expect.any(String));
+    const res = await tokenRequest({
+      grant_type: 'authorization_code',
+      code: code as string,
+      redirect_uri: REDIRECT_URI,
+      code_verifier: verifier,
+    });
+    expect([200, 201]).toContain(res.status);
+    return { ...(res.body as { access_token: string; refresh_token: string }), sessionCookie };
+  };
+
+  /** Any bearer-protected endpoint with no permission requirement. */
+  const me = (accessToken: string) =>
+    request(app.getHttpServer())
+      .get('/iam/account/me')
+      .set('Authorization', `Bearer ${accessToken}`);
 
   const updateAccount = (body: Record<string, unknown>) =>
     request(app.getHttpServer())
@@ -237,15 +249,11 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
 
-    // The application, its PASSWORD client (password + refresh grants) and its AUTHORIZATION_CODE
-    // client (authorize + logout), bound by the pivot. `row_id` is omitted, as in the sibling suites.
+    // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot.
+    // `row_id` is omitted, as in the sibling suites.
     await db.execute(sql`
-      INSERT INTO o_auth_application (id, code, name, secret, is_master, created_at)
-      VALUES (${APP_ID}, ${APP_CODE}, 'E2E Revocation', ${bcrypt.hashSync(APP_SECRET, 10)}, false, NOW())
-    `);
-    await db.execute(sql`
-      INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, created_at)
-      VALUES (${PASSWORD_CLIENT_ID}, 'PASSWORD', 'E2E Revocation Password Grant', false, true, NOW())
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
+      VALUES (${APP_ID}, ${APP_CODE}, 'E2E Revocation', 'NONE', false, NOW())
     `);
     await db.execute(sql`
       INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)
@@ -253,14 +261,14 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     `);
     await db.execute(sql`
       INSERT INTO o_auth_application_client (application_id, client_id)
-      VALUES (${APP_ID}, ${PASSWORD_CLIENT_ID}), (${APP_ID}, ${CODE_CLIENT_ID})
+      VALUES (${APP_ID}, ${CODE_CLIENT_ID})
     `);
 
     await insertAccount(ADMIN_ID, [ACCOUNT_UPDATE_PERMISSION, USER_UPDATE_PERMISSION]);
     adminToken = (
       await createAccessTokenFixture(db, jwtSigner, {
         accountId: ADMIN_ID,
-        clientId: PASSWORD_CLIENT_ID,
+        clientId: CODE_CLIENT_ID,
         clientCode: APP_CODE,
       })
     ).token;
@@ -286,7 +294,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
           sql`DELETE FROM iam_user WHERE account_id IN (${accounts})`,
           sql`DELETE FROM iam_account WHERE id IN (${accounts})`,
           sql`DELETE FROM o_auth_application_client WHERE application_id = ${APP_ID}`,
-          sql`DELETE FROM o_auth_client WHERE id IN (${PASSWORD_CLIENT_ID}, ${CODE_CLIENT_ID})`,
+          sql`DELETE FROM o_auth_client WHERE id = ${CODE_CLIENT_ID}`,
           sql`DELETE FROM o_auth_application WHERE id = ${APP_ID}`,
         ]);
       }
@@ -307,12 +315,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       await me(access_token).expect(200);
 
       // RFC 7009: revoking the refresh token revokes its paired access token.
-      await request(app.getHttpServer())
-        .post('/o-auth/revoke')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`token=${refresh_token}`)
-        .expect(200);
+      await revoke({ token: refresh_token }).expect(200);
 
       const res = await me(access_token).expect(401);
       expect(res.body).toMatchObject({ statusCode: 401, error: 'invalid_token' });
@@ -326,12 +329,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const { access_token } = await login(principal);
       await me(access_token).expect(200);
 
-      await request(app.getHttpServer())
-        .post('/o-auth/revoke')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(`token=${access_token}&token_type_hint=access_token`)
-        .expect(200);
+      await revoke({ token: access_token, token_type_hint: 'access_token' }).expect(200);
 
       const res = await me(access_token).expect(401);
       expect(res.body).toMatchObject({ statusCode: 401, error: 'invalid_token' });
@@ -368,10 +366,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
   describe('deactivation and password change (AC #1, #4)', () => {
     it('deactivating an account kills its access token, refresh token and hub session', async () => {
       const principal = await createPrincipal();
-      const { access_token, refresh_token } = await login(principal);
-      const sessionCookie = sessionCookieOf(
-        await establishSession(access_token, ALLOWED_ORIGIN).expect(204),
-      );
+      const { access_token, refresh_token, sessionCookie } = await login(principal);
       expect((await authorize(sessionCookie)).searchParams.get('code')).toEqual(expect.any(String));
 
       await updateAccount({ id: principal.accountId, isActive: false }).expect(200);
@@ -385,10 +380,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
     it('changing a password kills the tokens and the hub session; the new password logs in', async () => {
       const principal = await createPrincipal();
-      const { access_token, refresh_token } = await login(principal);
-      const sessionCookie = sessionCookieOf(
-        await establishSession(access_token, ALLOWED_ORIGIN).expect(204),
-      );
+      const { access_token, refresh_token, sessionCookie } = await login(principal);
 
       await updateUser({ id: principal.userId, password: `${PASSWORD}-changed` }).expect(200);
 
@@ -396,8 +388,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       await refreshGrant(refresh_token).expect(400);
       expect((await authorize(sessionCookie)).searchParams.get('code')).toBeNull();
 
-      const relogin = await passwordGrant(principal.username, `${PASSWORD}-changed`);
-      expect([200, 201]).toContain(relogin.status);
+      await signIn(principal.username, `${PASSWORD}-changed`).expect(204);
     });
 
     it('the refresh grant refuses an account deactivated behind the back of the revocation port', async () => {
@@ -415,10 +406,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
     it('the authorization_code grant refuses an account deactivated between authorize and exchange', async () => {
       const principal = await createPrincipal();
-      const { access_token } = await login(principal);
-      const sessionCookie = sessionCookieOf(
-        await establishSession(access_token, ALLOWED_ORIGIN).expect(204),
-      );
+      const sessionCookie = sessionCookieOf(await signIn(principal.username, PASSWORD).expect(204));
       const verifier = base64Url(randomBytes(32));
       const code = (await authorize(sessionCookie, challengeOf(verifier))).searchParams.get('code');
       expect(code).toEqual(expect.any(String));
@@ -427,14 +415,12 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
         sql`UPDATE iam_account SET is_active = false WHERE id = ${principal.accountId}`,
       );
 
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/token')
-        .set('Authorization', basicAuth)
-        .set('Content-Type', 'application/x-www-form-urlencoded')
-        .send(
-          `grant_type=authorization_code&code=${code}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&code_verifier=${verifier}`,
-        )
-        .expect(400);
+      const res = await tokenRequest({
+        grant_type: 'authorization_code',
+        code: code as string,
+        redirect_uri: REDIRECT_URI,
+        code_verifier: verifier,
+      }).expect(400);
       expect(res.body.error).toBe('invalid_grant');
     });
   });
@@ -486,7 +472,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const principal = await createPrincipal();
       const { jti } = await createAccessTokenFixture(db, jwtSigner, {
         accountId: principal.accountId,
-        clientId: PASSWORD_CLIENT_ID,
+        clientId: CODE_CLIENT_ID,
         clientCode: APP_CODE,
         ttlSeconds: -THIRTY_DAYS_SECONDS,
       });
@@ -498,15 +484,14 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     });
   });
 
-  describe('hub session establishment (AC #7, #9)', () => {
+  describe('sign-in (AC #7, #9)', () => {
     it('refuses a foreign Origin and a missing Origin with 403 and sets no cookie', async () => {
       const principal = await createPrincipal();
-      const { access_token } = await login(principal);
 
-      const foreign = await establishSession(access_token, FOREIGN_ORIGIN).expect(403);
+      const foreign = await signIn(principal.username, PASSWORD, FOREIGN_ORIGIN).expect(403);
       expect(foreign.headers['set-cookie']).toBeUndefined();
 
-      const missing = await establishSession(access_token).expect(403);
+      const missing = await signIn(principal.username, PASSWORD, null).expect(403);
       expect(missing.headers['set-cookie']).toBeUndefined();
 
       const { rows } = await db.execute(
@@ -515,28 +500,58 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       expect(rows).toHaveLength(0);
     });
 
-    it('refuses an impersonation token (it carries act) even from an allowed Origin', async () => {
+    it('creates the hub session and issues no token', async () => {
       const principal = await createPrincipal();
-      const { token } = await createAccessTokenFixture(db, jwtSigner, {
-        accountId: principal.accountId,
-        actorId: ADMIN_ID,
-        clientId: PASSWORD_CLIENT_ID,
-        clientCode: APP_CODE,
-      });
 
-      const res = await establishSession(token, ALLOWED_ORIGIN).expect(401);
-      expect(res.body.error).toBe('invalid_token');
-      expect(res.headers['set-cookie']).toBeUndefined();
+      const res = await signIn(principal.username, PASSWORD).expect(204);
+      expect(res.body).toEqual({});
+      expect(res.headers['cache-control']).toBe('no-store');
+      sessionCookieOf(res);
+
+      const sessions = await db.execute(
+        sql`SELECT id FROM o_auth_session WHERE account_id = ${principal.accountId}`,
+      );
+      expect(sessions.rows).toHaveLength(1);
+      const tokens = await db.execute(
+        sql`SELECT id FROM o_auth_access_token WHERE account_id = ${principal.accountId}`,
+      );
+      expect(tokens.rows).toHaveLength(0);
+    });
+  });
+
+  describe('public client without a secret (AC #4, #5)', () => {
+    it('refreshes and revokes with only its client_id', async () => {
+      const principal = await createPrincipal();
+      const { refresh_token } = await login(principal);
+
+      const refreshed = await refreshGrant(refresh_token);
+      expect([200, 201]).toContain(refreshed.status);
+      const rotated = refreshed.body.refresh_token as string;
+
+      await revoke({ token: rotated }).expect(200);
+      const reused = await refreshGrant(rotated).expect(400);
+      expect(reused.body.error).toBe('invalid_grant');
+    });
+
+    it('refuses client credentials presented through Authorization (NONE declares no secret)', async () => {
+      const principal = await createPrincipal();
+      const { refresh_token } = await login(principal);
+
+      const basic = `Basic ${Buffer.from(`${APP_CODE}:any-secret`).toString('base64')}`;
+      const res = await request(app.getHttpServer())
+        .post('/o-auth/token')
+        .set('Authorization', basic)
+        .set('Content-Type', 'application/x-www-form-urlencoded')
+        .send(form({ grant_type: 'refresh_token', refresh_token }))
+        .expect(401);
+      expect(res.body.error).toBe('invalid_client');
     });
   });
 
   describe('logout (AC #10)', () => {
     it('revokes the session row, so a copied cookie no longer authorizes', async () => {
       const principal = await createPrincipal();
-      const { access_token } = await login(principal);
-      const sessionCookie = sessionCookieOf(
-        await establishSession(access_token, ALLOWED_ORIGIN).expect(204),
-      );
+      const { sessionCookie } = await login(principal);
       expect((await authorize(sessionCookie)).searchParams.get('code')).toEqual(expect.any(String));
 
       await request(app.getHttpServer())
@@ -558,12 +573,12 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     it('locks the account after the configured failures and answers the same body as a wrong password', async () => {
       const principal = await createPrincipal();
 
-      const wrong = await passwordGrant(principal.username, 'not-the-password').expect(400);
-      await passwordGrant(principal.username, 'not-the-password').expect(400);
-      await passwordGrant(principal.username, 'not-the-password').expect(400);
+      const wrong = await signIn(principal.username, 'not-the-password').expect(400);
+      await signIn(principal.username, 'not-the-password').expect(400);
+      await signIn(principal.username, 'not-the-password').expect(400);
 
       // Locked now: even the right password is refused, with the body of a plain wrong password.
-      const locked = await passwordGrant(principal.username, PASSWORD).expect(400);
+      const locked = await signIn(principal.username, PASSWORD).expect(400);
       expect(locked.body).toEqual(wrong.body);
       expect(wrong.body.error).toBe('invalid_grant');
 

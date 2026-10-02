@@ -87,8 +87,8 @@ const ACCOUNT_ROOM_PREFIX = 'account:';
  * namespace middleware registered in `afterInit` (D5), not inside `handleConnection`: the JWT
  * carried in the handshake (`auth.token`, falling back to an `Authorization: Bearer` header) is
  * verified via `IHubSessionManager.verifyAccessToken` — the SAME RS256 verifier
- * `OAuthSessionController`/`OAuthHubSessionService` already use for the hub session-establishment
- * flow (`@aurora/modules/authentication`) — and then through `AccessTokenLivenessService`, the
+ * `OAuthRevokeTokenService` already uses to check the token it revokes
+ * (`@aurora/modules/authentication`) — and then through `AccessTokenLivenessService`, the
  * same row/account check the HTTP guard applies, so a token revoked by logout, deactivation or
  * password change no longer opens a socket. A missing, invalid or not-live token calls `next(new
  * Error('unauthorized'))`: Socket.IO 4 turns that into a `connect_error` on the client BEFORE the

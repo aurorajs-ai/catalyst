@@ -5,7 +5,11 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import {
+  OAuthApplicationTokenEndpointAuthMethodEnum,
+  OAuthClientGrantTypeEnum,
+  OAuthCredentialGrantTypeEnum,
+} from '@api/graphql.js';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
@@ -19,7 +23,7 @@ import type { Mock } from 'vitest';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
-import { InvalidGrantError } from '../../../domain/errors/index.js';
+import { InvalidClientError, InvalidGrantError } from '../../../domain/errors/index.js';
 import type { OAuthCreateTokenAuthorizationCodeInput } from '../../../domain/flows.types.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './o-auth-create-token-authorization-code.service.js';
 
@@ -43,6 +47,7 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-2222-2222-2222-222222222222',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
   clients: [{ id: CLIENT_ID, grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE }],
   ...overrides,
 });
@@ -66,7 +71,8 @@ const buildInput = (
 ): OAuthCreateTokenAuthorizationCodeInput => ({
   code: CODE_VALUE,
   clientId: APPLICATION_CODE,
-  clientSecret: APPLICATION_SECRET,
+  clientSecret: APPLICATION_SECRET as string | null,
+  clientAuthMethod: 'basic',
   redirectUri: REDIRECT_URI,
   codeVerifier: PKCE_VERIFIER,
   ipAddress: '10.0.0.1',
@@ -128,6 +134,32 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   // ────────────────────────────────────────────────────────────────────────────
   // Golden path
   // ────────────────────────────────────────────────────────────────────────────
+
+  describe('public client (tokenEndpointAuthMethod NONE)', () => {
+    const publicApplication = () =>
+      buildApplication({
+        secret: null,
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+      });
+
+    it('exchanges the code with the client_id alone and no secret', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      const result = await service.main(
+        buildInput({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+
+      expect(result.access_token).toBe('access.jwt.token');
+      expect(authCodeRepo.consumeCode).toHaveBeenCalledWith(AUTH_CODE_ID);
+    });
+
+    it('rejects a public client that presents Basic credentials without consuming the code', async () => {
+      findApplication.main.mockResolvedValue(publicApplication());
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidClientError);
+      expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
+    });
+  });
 
   describe('golden path', () => {
     it('returns the RFC 6749 §5.1 response shape on success', async () => {

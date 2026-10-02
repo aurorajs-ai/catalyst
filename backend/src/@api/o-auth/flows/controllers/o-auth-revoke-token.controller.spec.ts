@@ -71,27 +71,59 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: 'aurora-cli', clientSecret: 'top-secret-12345' }),
+        expect.objectContaining({
+          clientId: 'aurora-cli',
+          clientSecret: 'top-secret-12345',
+          clientAuthMethod: 'basic',
+        }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization header is missing', async () => {
+    it('identifies a public client by the client_id form parameter when there is no Authorization header', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, { token: 't', client_id: 'aurora' });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientId: 'aurora',
+          clientSecret: null,
+          clientAuthMethod: 'none',
+        }),
+      );
+    });
+
+    it('never reads a client_secret form parameter', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, {
+        token: 't',
+        client_id: 'aurora',
+        client_secret: 'smuggled-in-the-body',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+    });
+
+    it('forwards an EMPTY client_id when there is neither an Authorization header nor a client_id', async () => {
       await buildModule();
 
       await controller.main(undefined, FORM_URLENCODED, { token: 't' });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: null, clientAuthMethod: 'none' }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization scheme is not Basic', async () => {
+    it('forwards EMPTY Basic credentials when Authorization scheme is not Basic', async () => {
       await buildModule();
 
       await controller.main('Bearer some-token', FORM_URLENCODED, { token: 't' });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: '', clientAuthMethod: 'basic' }),
       );
     });
   });
@@ -136,6 +168,20 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       const result = await controller.main(basic('cli', 'sec'), FORM_URLENCODED, { token: 't' });
 
       expect(result).toEqual({ revoked: true });
+    });
+  });
+
+  describe('rate limiting', () => {
+    it('attaches ThrottlerGuard to the handler', () => {
+      // `overrideGuard` above passes even when the guard is gone, so assert the metadata itself.
+      const guards: unknown[] = Reflect.getMetadata('__guards__', controller.main) ?? [];
+
+      expect(guards).toContain(ThrottlerGuard);
+    });
+
+    it('declares the default budget of 5 requests per 60 seconds', () => {
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(5);
+      expect(Reflect.getMetadata('THROTTLER:TTLdefault', controller.main)).toBe(60_000);
     });
   });
 });

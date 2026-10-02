@@ -1,7 +1,5 @@
 import type { GraphQLFormattedError } from 'graphql';
 
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
-
 import type { GraphQLOriginalError, GraphQLTranslationError } from './graphql.types';
 
 type ErrorTranslator = (translationKey: string, params?: Record<string, unknown>) => string;
@@ -63,18 +61,6 @@ export const getOAuthErrorCode = (error: GraphQLFormattedError | undefined): str
   if (!original || typeof original !== 'object') return undefined;
   const code = (original as Record<string, unknown>)['error'];
   return typeof code === 'string' ? code : undefined;
-};
-
-/**
- * Returns `true` when `err` is a `CombinedGraphQLErrors` instance that carries at
- * least one error with the given RFC 6749 error code in `originalError.error`.
- *
- * Encapsulates the Apollo internals so domain code (e.g. login-form.ts) stays
- * clean and does not need to import `CombinedGraphQLErrors` directly.
- */
-export const isGraphqlErrorWithCode = (err: unknown, code: string): boolean => {
-  if (!CombinedGraphQLErrors.is(err)) return false;
-  return err.errors.some((e) => getOAuthErrorCode(e) === code);
 };
 
 /**
