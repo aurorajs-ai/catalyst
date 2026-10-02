@@ -129,7 +129,9 @@ with the top-level array or object member that uses it.
 
 - **WHEN** `pnpm test:packager` runs
 - **THEN** it asserts that every relative and aliased specifier under the application template's
-  `src/` resolves to a file in the template, with no list of accepted exceptions
+  `src/` resolves to a file in the template; the only files accepted as absent are those
+  `catalyst new` writes after copying the template, each named in the test together with the
+  command that produces it
 
 ### Requirement: A package ships no adapter for a bounded context the CLI does not distribute
 
