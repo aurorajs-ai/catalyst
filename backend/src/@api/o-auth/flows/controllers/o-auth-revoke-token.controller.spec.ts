@@ -170,4 +170,18 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       expect(result).toEqual({ revoked: true });
     });
   });
+
+  describe('rate limiting', () => {
+    it('attaches ThrottlerGuard to the handler', () => {
+      // `overrideGuard` above passes even when the guard is gone, so assert the metadata itself.
+      const guards: unknown[] = Reflect.getMetadata('__guards__', controller.main) ?? [];
+
+      expect(guards).toContain(ThrottlerGuard);
+    });
+
+    it('declares the default budget of 5 requests per 60 seconds', () => {
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(5);
+      expect(Reflect.getMetadata('THROTTLER:TTLdefault', controller.main)).toBe(60_000);
+    });
+  });
 });
