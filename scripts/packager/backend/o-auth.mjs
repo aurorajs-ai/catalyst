@@ -16,7 +16,15 @@ async function copyOAuth() {
     fse.copy('backend/src/@api/o-auth', `${PUBLISH}/src/@api/o-auth`),
     fse.copy('backend/src/@app/o-auth', `${PUBLISH}/src/@app/o-auth`),
     fse.copy('backend/src/@bridges/o-auth', `${PUBLISH}/src/@bridges/o-auth`),
-    fse.copy('backend/src/@bridges/providers/iam-client-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-client-reader.bridge.ts`),
+    // The identity install wires these bridges; each binds a token to an adapter the o-auth tree ships.
+    ...[
+      'iam-client-reader',
+      'account-cache-invalidator',
+      'iam-account-session-revoker',
+      'access-token-state-reader',
+    ].map((bridge) =>
+      fse.copy(`backend/src/@bridges/providers/${bridge}.bridge.ts`, `${PUBLISH}/src/@bridges/providers/${bridge}.bridge.ts`),
+    ),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/o-auth', `${PUBLISH}/test/acceptance/o-auth`),
     copyIfExists('backend/postman/o-auth', `${PUBLISH}/postman/o-auth`),

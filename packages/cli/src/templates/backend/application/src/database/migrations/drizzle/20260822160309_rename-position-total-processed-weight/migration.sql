@@ -1,1 +1,0 @@
-ALTER TABLE "production_planning_production_order_position" RENAME COLUMN "total_kilos_processed" TO "total_processed_weight";
