@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/authorization-code
-last_updated: 2026-06-08
+last_updated: 2026-10-02
 keywords:
   - código de autorización
   - authorization code
@@ -16,12 +16,16 @@ keywords:
   - redirect_uri
   - invalid_grant
   - open redirect
+  - loopback
+  - puerto loopback
+  - RFC 8252
 paths:
   - backend/src/@app/o-auth/authorization-code/**
   - backend/src/@app/o-auth/flows/application/authorize/**
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/o-auth/flows/shared/pkce/**
   - backend/src/@api/o-auth/flows/**
+  - backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts
 ---
 
 # Reglas de Authorization Code
@@ -176,7 +180,7 @@ El canje exige PKCE S256: `BASE64URL(SHA256(code_verifier))` debe igualar el `co
 
 | Campo     | Valor                                                                          |
 | --------- | ------------------------------------------------------------------------------ |
-| Estado    | `active`                                                                       |
+| Estado    | `derogated`                                                                       |
 | Severidad | `blocking`                                                                     |
 | Origen    | openspec/changes/archive/2026-06-08-add-oauth-authorization-code-flow/spec.md  |
 
@@ -216,3 +220,79 @@ En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`
 
 - **BR-OAUTH-AUTHCODE-003** — el binding de `redirect_uri` validado aquí se reconfirma en el canje.
 - **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
+
+### Derogación
+
+Derogada el 2026-10-02 a partir del cambio archivado `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+---
+
+## BR-OAUTH-AUTHCODE-006 — `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005)
+
+| Campo     | Valor                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                       |
+| Severidad | `blocking`                                                                                     |
+| Origen    | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
+
+### Enunciado
+
+En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`; `state` debe ser no vacío; PKCE (`code_challenge` + `code_challenge_method=S256`) es obligatorio; y el `redirect_uri` presentado debe coincidir **exactamente** con el registrado en el `OAuthClient` (absoluto `http(s)`, sin fragmento `#`), con una única excepción: si el registrado es una URL `http` de loopback (`localhost`, `127.0.0.1`, `[::1]`), se ignora **solo el puerto** (RFC 8252 §7.3); esquema, host, ruta y query siguen siendo iguales. Un cliente desconocido o un `redirect_uri` inválido se rechazan con **400 SIN redirigir**. El código guarda el valor PRESENTADO, así que el binding exacto del canje (BR-OAUTH-AUTHCODE-003) no cambia.
+
+### Casos exhaustivos
+
+| #  | Condición en `/authorize` | Resultado |
+| -- | ------------------------- | --------- |
+| 1  | Petición válida + sesión presente | Emite código y redirige a `redirect_uri?code=&state=` |
+| 2  | `response_type` distinto de `code` | `BadRequestException` (400) |
+| 3  | `state` vacío | `BadRequestException` (400) |
+| 4  | Falta `code_challenge` o el método no es `S256` (incluido `plain`) | `InvalidRequestError` (400) |
+| 5  | Cliente desconocido | `BadRequestException` (400), **sin redirect** |
+| 6  | `redirect_uri` presentado distinto del registrado y registro NO loopback `http` | `BadRequestException` (400), **sin redirect** |
+| 7  | `redirect_uri` registrado relativo o presentado vacío | `BadRequestException` (400), **sin redirect** |
+| 8  | `redirect_uri` registrado con fragmento `#` | `BadRequestException` (400), **sin redirect** |
+| 9  | Registro `http` loopback; el presentado difiere solo en el puerto (p. ej. `:4200` registrado, `:4215` presentado) | Aceptado; el código queda ligado al valor presentado, con su puerto |
+| 10 | Registro `http` loopback; el presentado difiere en ruta, query, host o esquema, o trae usuario/contraseña | `BadRequestException` (400), **sin redirect** |
+| 11 | Registro `https` en loopback, o `http` en un host que no es loopback, con otro puerto | `BadRequestException` (400): el puerto nunca se relaja |
+| 12 | Petición válida pero sin sesión | 302 a `{OAUTH_SIGN_IN_FRONTEND_URL}{OAUTH_SIGN_IN_PATH}?continue=<authorizeUrl>` (por defecto `http://localhost:4200/auth/sign-in`) |
+| 13 | Cliente público (`NONE`) | Se identifica solo por `client_id`: el `/authorize` no autentica secreto en ningún método |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:46` — `response_type` debe ser `code`.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:51` — `state` no vacío.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:56` — PKCE obligatorio (`code_challenge` presente y método `S256`).
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:69` — resuelve el cliente SIN secreto.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:77` — registrado o presentado vacío; `:85` registrado debe ser absoluto `http(s)`.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:89` — `oAuthRedirectUriMatches(client.redirect, input.redirectUri)`; fallo es 400 sin redirect.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:97` — registrado con fragmento: 400.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:104` — sin sesión: redirección a la pantalla de login con `continue`.
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:138` — el código guarda `input.redirectUri` (el presentado).
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts:16` — `sameLoopbackHost`: registro `http` loopback, mismo esquema y host, sin userinfo.
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts:43` — `oAuthRedirectUriMatches`: igualdad exacta, o loopback con ruta, query y hash iguales.
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when response_type is not "code"'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when state is empty'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallenge is missing'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallengeMethod is plain'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (HTTP 400, not 401) when client is unknown — resolver throws InvalidRequestError'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when redirect_uri does not match client'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (not 500) when the registered redirect_uri is a relative path'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when the registered client redirect contains a fragment'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'accepts another port on an http loopback registration and binds the code to the presented value'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another path on a loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another host on a loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'does not relax the port of a non-loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'returns kind=redirect with signInUrl containing continue param when accountId is null'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'ignores only the port: %s accepts %s'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of an https loopback registration'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of a non-loopback http registration'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-AUTHCODE-005** — derogada. Conserva todas las validaciones; solo cambia la igualdad exacta del `redirect_uri`, que gana la excepción de puerto loopback.
+- **BR-OAUTH-AUTHCODE-003** — el binding exacto de `redirect_uri` se reconfirma en el canje, contra el valor presentado y guardado.
+- **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
+- **BR-OAUTH-HUBSESSION-006** — gemela para el destino post-logout: mismo origen, con la misma excepción de puerto.
