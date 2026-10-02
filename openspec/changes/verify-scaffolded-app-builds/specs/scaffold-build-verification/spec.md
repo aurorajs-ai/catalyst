@@ -53,8 +53,8 @@ the job.
 #### Scenario: A pull request that touches the scaffold runs the job
 
 - **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
-  `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/{handlers,packages}/**`,
-  `packages/cli/src/generator/domain/config.ts` or the workflow itself
+  `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/**`,
+  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml` or the workflow itself
 - **THEN** the job runs on that pull request
 
 #### Scenario: A scaffold that does not compile fails the job
