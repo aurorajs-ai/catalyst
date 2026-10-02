@@ -175,15 +175,21 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   ImportDriver.createImportItems(
     sourceFile,
     '@aurora/modules/authentication/domain/ports/index.js',
-    ['ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
+    ['ACCESS_TOKEN_STATE_READER', 'ACCOUNT_CACHE_INVALIDATOR', 'ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
   );
   // The `iam` package ships no root `@bridges/iam/index.js`; the token lives in the `client` barrel.
   ImportDriver.createImportItems(sourceFile, '@bridges/iam/client/index.js', [
     'IAM_CLIENT_READER',
   ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/iam/account-session/index.js', [
+    'IAM_ACCOUNT_SESSION_REVOKER',
+  ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
+    'accessTokenStateReaderBridge',
+    'accountCacheInvalidatorBridge',
     'accountLoaderBridge',
     'credentialVerifierBridge',
+    'iamAccountSessionRevokerBridge',
     'iamClientReaderBridge',
   ]);
 
@@ -225,6 +231,13 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'providers',
     'accountLoaderBridge',
   );
+  for (const bridge of [
+    'accountCacheInvalidatorBridge',
+    'iamAccountSessionRevokerBridge',
+    'accessTokenStateReaderBridge',
+  ]) {
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', bridge);
+  }
 
   // ── @Module.exports ──────────────────────────────────────────────────────────
   // HR-BRIDGES-001: export ONLY Symbol tokens — never adapter classes.
@@ -249,8 +262,57 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'exports',
     'ACCOUNT_LOADER',
   );
+  for (const token of ['ACCOUNT_CACHE_INVALIDATOR', 'IAM_ACCOUNT_SESSION_REVOKER', 'ACCESS_TOKEN_STATE_READER']) {
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', token);
+  }
 
   sourceFile.saveSync();
+}
+
+/** The identity bounded contexts and their aggregates, as `registerModuleInFieldSchemaRegistry` takes them. */
+const IDENTITY_AGGREGATES = [
+  ['iam', 'IamAccount', 'account'],
+  ['iam', 'IamBoundedContext', 'bounded-context'],
+  ['iam', 'IamPermission', 'permission'],
+  ['iam', 'IamPermissionRole', 'permission-role'],
+  ['iam', 'IamRole', 'role'],
+  ['iam', 'IamRoleAccount', 'role-account'],
+  ['iam', 'IamTag', 'tag'],
+  ['iam', 'IamTenant', 'tenant'],
+  ['iam', 'IamTenantAccount', 'tenant-account'],
+  ['iam', 'IamUser', 'user'],
+  ['o-auth', 'OAuthAccessToken', 'access-token'],
+  ['o-auth', 'OAuthApplication', 'application'],
+  ['o-auth', 'OAuthApplicationClient', 'application-client'],
+  ['o-auth', 'OAuthAuthorizationCode', 'authorization-code'],
+  ['o-auth', 'OAuthClient', 'client'],
+  ['o-auth', 'OAuthCredential', 'credential'],
+  ['o-auth', 'OAuthRefreshToken', 'refresh-token'],
+  ['o-auth', 'OAuthScope', 'scope'],
+  ['o-auth', 'OAuthSession', 'session'],
+] as const;
+
+/**
+ * Register `iam` and `o-auth` in both Drizzle aggregators. The first lets their repositories query;
+ * the second feeds the masked-property query guard, which does not walk an unregistered aggregate
+ * (a masked property reachable by relation from it becomes queryable again, BR-IAM-USER-002).
+ * The packages ship no `*.aurora.yaml`, so the aggregates are declared here.
+ */
+export async function wireIdentityDrizzle(ctx: PackageInstallerContext): Promise<void> {
+  for (const boundedContextName of ['iam', 'o-auth']) {
+    // eslint-disable-next-line no-await-in-loop
+    await ctx.codeWriterFor(boundedContextName).registerBcInDrizzleAggregation(boundedContextName);
+  }
+
+  for (const [boundedContextName, aggregateName, moduleName] of IDENTITY_AGGREGATES) {
+    // eslint-disable-next-line no-await-in-loop
+    await ctx.codeWriterFor(boundedContextName).registerModuleInFieldSchemaRegistry({
+      aggregateName,
+      boundedContextName,
+      hasCustomFields: false,
+      moduleName,
+    });
+  }
 }
 
 const DISABLED_GUARDS = ['AuthenticationDisabledAdapterGuard', 'AuthorizationDisabledAdapterGuard'];
