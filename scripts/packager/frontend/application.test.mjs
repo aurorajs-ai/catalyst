@@ -114,3 +114,25 @@ describe('applyAuroraProviderClean — CurrentAccountService swap keeps working 
     );
   });
 });
+
+describe('the scaffold frontend dependency floor', () => {
+  it('requires a core-front that exports the Query DSL (2.0.1 or higher)', () => {
+    const mirrorPackageJson = path.join(
+      REPO_ROOT,
+      'packages',
+      'cli',
+      'src',
+      'templates',
+      'frontend',
+      'application',
+      'package.json',
+    );
+    const range = JSON.parse(fs.readFileSync(mirrorPackageJson, 'utf8')).dependencies['@aurorajs.dev/core-front'];
+    const match = /^[\^~]?(\d+)\.(\d+)\.(\d+)$/.exec(range);
+    assert.ok(match, `unexpected core-front range '${range}'`);
+    const [major, minor, patch] = match.slice(1).map(Number);
+    // Query DSL symbols (QueryStatement, WHERE_OPERATOR, ...) arrive with 2.0.1; the 1.x line lacks them.
+    const atLeast201 = major > 2 || (major === 2 && (minor > 0 || patch >= 1));
+    assert.ok(atLeast201, `core-front floor '${range}' resolves a version without the Query DSL`);
+  });
+});
