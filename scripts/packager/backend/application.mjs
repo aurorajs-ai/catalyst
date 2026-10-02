@@ -6,12 +6,26 @@
 import fg from 'fast-glob';
 import fse from 'fs-extra';
 import fs from 'node:fs';
+import path from 'node:path';
+import {
+  applicationCopyExclusions,
+  createSpecifierResolver,
+  dropSpecsOfExcludedSubtrees,
+  isBarrel,
+  listBoundedContexts,
+  pruneCompositionFile,
+  pruneCrossBcRelations,
+  readTsconfigAliases,
+} from '../lib/bc-pruning.mjs';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/application';
+
+// A bounded context is a directory of `backend/src/@app/`; the application ships none of them.
+const BOUNDED_CONTEXTS = listBoundedContexts('backend/src/@app');
 
 // ── Reusable functions ──────────────────────────────────────
 async function copyApplication() {
@@ -28,17 +42,9 @@ async function copyApplication() {
       '!package-lock.json',
       '!postman/**',
       '!public/**',
-      '!src/@api/**',
-      '!src/@app/**',
-      '!src/@bridges/automation',
-      '!src/@bridges/common',
-      '!src/@bridges/fiscal',
-      '!src/@bridges/iam',
-      '!src/@bridges/o-auth',
-      '!src/@bridges/partner',
-      '!src/@bridges/providers',
-      '!src/@bridges/sap-integration',
-      '!src/@bridges/tools',
+      // `src/@app`, `src/@api`, `src/@bridges/providers` and the `@bridges/<bc>` / `@config/<bc>`
+      // subtree of every bounded context, derived from the directories of `backend/src/@app/`.
+      ...applicationCopyExclusions(BOUNDED_CONTEXTS),
       // BullMQ queue config for SAP integration; pulls @nestjs/bullmq, which
       // editPackageJson() strips from the published package.json. The barrel is
       // re-stubbed empty by stubBullmqConfig() so @config/index.ts keeps resolving.
@@ -57,6 +63,13 @@ async function copyApplication() {
     await fse.copy(`backend/${file}`, `${PUBLISH}/${file}`);
   }
   console.log(`✓ Copied ${files.length} application files`);
+
+  const dropped = dropSpecsOfExcludedSubtrees({
+    rootDir: PUBLISH,
+    boundedContexts: BOUNDED_CONTEXTS,
+    aliases: readTsconfigAliases(`${PUBLISH}/tsconfig.json`),
+  });
+  for (const spec of dropped) console.log(`✓ Left out ${spec}: it imports a bounded context that does not ship`);
 }
 
 function createDirectories() {
@@ -162,87 +175,40 @@ async function editNestCli() {
   console.log('✓ Edited nest-cli.json');
 }
 
-function cleanAppModule() {
+/**
+ * Prune every file that composes the application from bounded contexts: the root module, the
+ * bridges module, the two Drizzle aggregators and every barrel (R2), then the cross-BC relation
+ * entries whose tables left the schema (R3). No bounded-context name is written here: what goes is
+ * whatever imports no longer resolve against the copied tree.
+ */
+function cleanCompositionFiles() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app.module.ts',
-  ]);
+  const rootDir = path.resolve(PUBLISH);
+  const resolver = createSpecifierResolver({
+    aliases: readTsconfigAliases(`${PUBLISH}/tsconfig.json`),
+    fileExists: (relative) => fs.existsSync(path.join(rootDir, relative)),
+  });
 
-  // remove AuthorizationCodeModule
-  codeWriter.removeImport(sourceFile, '@api/authorization-code/authorization-code.module.js');
-  codeWriter.removeDecoratorProperty(
-    sourceFile,
-    'AppModule',
-    'Module',
-    'imports',
-    'AuthorizationCodeModule',
-  );
+  const compositionRoles = [
+    'src/app.module.ts',
+    'src/@bridges/bridges.module.ts',
+    'src/@config/drizzle/aurora-drizzle-schema.ts',
+    'src/@config/drizzle/aurora-field-schemas.ts',
+  ].map((relative) => project.getSourceFileOrThrow(path.join(rootDir, relative)));
+  const barrels = project
+    .getSourceFiles()
+    .filter((sourceFile) => sourceFile.getFilePath().startsWith(`${rootDir}/src/`) && isBarrel(sourceFile));
 
-  // remove IamModule
-  codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'IamModule');
-
-  // remove OAuthModule
-  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'OAuthModule');
-
-  // remove HubModule
-  codeWriter.removeImport(sourceFile, '@api/hub/hub.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'HubModule');
-
-  // No `@api/library` BC exists and app.module.ts imports no LibraryModule — nothing
-  // left here for this script to remove.
-
-  // remove DashboardModule (reference-app module, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/dashboard/dashboard.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'DashboardModule');
-
-  // remove LacremModule (reference-app sample BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/lacrem/lacrem.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LacremModule');
-
-  // remove SapIntegrationModule (reference-app custom BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/sap-integration/sap-integration.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapIntegrationModule');
-
-  // SapQueueModule now lives only inside sap-integration.module.ts's own `imports` (not
-  // here) — removing SapIntegrationModule above already drops that whole file from the
-  // copy, so app.module.ts itself has no SapQueueModule import or decorator entry to
-  // remove. @config/bullmq stays excluded from the copy regardless (see
-  // stubBullmqConfig()): @config/index.ts re-exports it, so the barrel needs a stub even
-  // with no consumer left in app.module.ts.
-
-  // remove PartnerModule (SAP integration companion BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'PartnerModule');
-
-  // remove QueueManagerModule
-  codeWriter.removeImport(sourceFile, '@api/queue-manager/queue-manager.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'QueueManagerModule');
-
-  // remove ToolsModule
-  codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'ToolsModule');
-
-  // remove AutomationModule (workflow-capability BC, shipped with no scaffold, like `tools`)
-  codeWriter.removeImport(sourceFile, '@api/automation/automation.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'AutomationModule');
-
-  // remove FixtureModule (T-163 follow-up A — design D8: the fixture BC exists only to prove
-  // framework capabilities end to end, has no business logic, and must never reach a scaffolded
-  // app; removing it is explicitly reversible — deleting the BC plus a drop migration)
-  codeWriter.removeImport(sourceFile, '@api/fixture/fixture.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'FixtureModule');
-
-  // remove FiscalModule (reference-app BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/fiscal/fiscal.module.js');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'FiscalModule');
-
-  // Currently no modules to remove in catalyst — placeholder for future use
-  sourceFile.saveSync();
-  console.log('✓ Cleaned app.module.ts');
+  for (const sourceFile of [...compositionRoles, ...barrels]) {
+    const pruned = pruneCompositionFile(sourceFile, { rootDir, resolver });
+    if (sourceFile.getBaseName() === 'aurora-drizzle-schema.ts') pruneCrossBcRelations(sourceFile);
+    if (!sourceFile.isSaved()) {
+      sourceFile.saveSync();
+      console.log(
+        `✓ Pruned ${path.relative(rootDir, sourceFile.getFilePath())} (${pruned.length} names)`,
+      );
+    }
+  }
 }
 
 function cleanSharedModule() {
@@ -280,87 +246,6 @@ function cleanSharedModule() {
 
   sourceFile.saveSync();
   console.log('✓ Cleaned shared.module.ts');
-}
-
-function cleanBridgesModule() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    '@bridges',
-    'bridges.module.ts',
-  ]);
-
-  codeWriter.removeImport(sourceFile, '@api/automation/automation.module.js');
-  codeWriter.removeImport(sourceFile, '@api/common/common.module.js');
-  codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
-  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
-  codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
-  codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
-
-  codeWriter.removeImport(sourceFile, '@bridges/automation/rules-engine/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/automation/state-machine/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/fiscal/geography/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/account-session/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/client/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/permission/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/o-auth/application/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/providers/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/sap-integration/index.js');
-  codeWriter.removeImport(sourceFile, '@bridges/tools/key-value/index.js');
-
-  // The base template needs no cross-BC auth wiring: dropping the cache-invalidator bridge
-  // (below) leaves every symbol this file reads from the `@aurora/modules` barrel unused, so
-  // remove the whole import.
-  codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
-
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AuthenticationModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AutomationModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'CommonModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'PartnerModule');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'ToolsModule');
-
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accessTokenStateReaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountCacheInvalidatorBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationRulesEngineEvaluatorBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationRulesEngineRegistrarBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineReaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineRegistrarBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineTransitionerBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'businessPartnerProjectorBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'fiscalGeographyReaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamAccountSessionRevokerBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextWriterBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamPermissionWriterBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'oAuthApplicationProvisionerBridge');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'toolsKeyValueConfigBridge');
-
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCESS_TOKEN_STATE_READER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_RULES_ENGINE_EVALUATOR');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_RULES_ENGINE_REGISTRAR');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_READER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_REGISTRAR');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_TRANSITIONER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'FISCAL_GEOGRAPHY_READER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_ACCOUNT_SESSION_REVOKER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_WRITER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_PERMISSION_WRITER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'OAUTH_APPLICATION_PROVISIONER');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'SAP_EVENT_PROJECTOR_TOKEN');
-  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'TOOLS_KEY_VALUE_CONFIG');
-
-  sourceFile.saveSync();
-  console.log('✓ Cleaned bridges.module.ts');
 }
 
 function cleanAuthenticationModule() {
@@ -470,9 +355,8 @@ createDirectories();
 stubBullmqConfig();
 await editPackageJson();
 await editNestCli();
-cleanAppModule();
+cleanCompositionFiles();
 cleanSharedModule();
-cleanBridgesModule();
 cleanAuthenticationModule();
 cleanAuthGuard();
 await copyToCLI(PUBLISH, CLI_DEST);

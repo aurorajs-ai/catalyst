@@ -39,24 +39,24 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 3. Limpieza estructural de la aplicación (criterios 1 y 4, design D3)
 
-- [ ] 3.1 Test rojo sobre el espejo: en `scripts/packager/backend/application-template-imports.test.mjs`
+- [x] 3.1 Test rojo sobre el espejo: en `scripts/packager/backend/application-template-imports.test.mjs`
       borrar `KNOWN_UNRESOLVABLE` y recorrer todo `src/` de la plantilla de la aplicación (no solo los
       ficheros de composición), incluidos los agregadores de `@config/drizzle`; hoy falla
-- [ ] 3.2 Test rojo en `scripts/packager/lib/` (módulo nuevo con su test al lado, patrón de
+- [x] 3.2 Test rojo en `scripts/packager/lib/` (módulo nuevo con su test al lado, patrón de
       `code-writer.mjs`) para R2 sobre fixtures: poda el import no resoluble y cada miembro de nivel
       superior que lo usa (elemento de array de decorador, spread, propiedad); poda un identificador sin
       declaración ni import en esas posiciones; conserva los imports que resuelven (`@aurora/*`,
       `@nestjs/*`, relativos); conserva las declaraciones de los agregadores aunque queden vacías; lanza
       con fichero e identificador ante un uso en posición de tipo, argumento o cuerpo de función
-- [ ] 3.3 Test rojo para R3: quita las entradas de `crossBcRelations` que nombran una tabla que ya no
+- [x] 3.3 Test rojo para R3: quita las entradas de `crossBcRelations` que nombran una tabla que ya no
       aporta ningún spread superviviente, y conserva la declaración
-- [ ] 3.4 Test rojo para R1: la lista de exclusión de la copia se deriva de los directorios de
+- [x] 3.4 Test rojo para R1: la lista de exclusión de la copia se deriva de los directorios de
       `backend/src/@app/` (un BC de fixture nuevo queda fuera de `@bridges/` y `@config/` sin editar
       nada) y siempre excluye `@app/**`, `@api/**` y `@bridges/providers/**`
-- [ ] 3.5 Implementar R1, R2 y R3 hasta verde y cablearlos en `scripts/packager/backend/application.mjs`:
+- [x] 3.5 Implementar R1, R2 y R3 hasta verde y cablearlos en `scripts/packager/backend/application.mjs`:
       `copyApplication()` sin líneas `!src/@bridges/<nombre>`; `cleanAppModule()` y
       `cleanBridgesModule()` sin listas de nombres
-- [ ] 3.6 Regenerar el espejo (`node scripts/packager/publish.mjs`) y poner verde 3.1; el espejo ya no
+- [x] 3.6 Regenerar el espejo (`node scripts/packager/publish.mjs`) y poner verde 3.1; el espejo ya no
       contiene `src/@bridges/production-planning`, `src/@bridges/storage-account`,
       `src/@config/storage-account` ni `src/@config/business-partner-portal`
 

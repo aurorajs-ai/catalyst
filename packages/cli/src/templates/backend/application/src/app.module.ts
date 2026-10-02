@@ -1,8 +1,3 @@
-import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
-import { CommonModule } from '@api/common/common.module.js';
-import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
-import { ReportingModule } from '@api/reporting/reporting.module.js';
-import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { CoreModule } from '@aurora/core.module.js';
 import {
   AuthenticationModule,
@@ -40,12 +35,7 @@ import { AppService } from './app.service.js';
     AuthenticationModule,
     BridgesModule,
     HandlerRegistryModule,
-    HealthModule,
-    ReportingModule,
-    BusinessPartnerPortalModule,
-    StorageAccountModule,
-    ProductionPlanningModule,
-    CommonModule
+    HealthModule
   ],
   controllers: [AppController],
   providers: [AppService],
