@@ -108,8 +108,8 @@ If either check fails the application throws `InternalServerErrorException` and 
 ## Cross-BC SQL Joins (D1-bis)
 
 The design explicitly permits SQL-level cross-BC joins inside a `ReportCube` definition
-(read-only, declared in `joins[]`). This is NOT a violation of `HR-BRIDGES-001` which
-governs TypeScript imports, not SQL joins.
+(read-only, declared in `joins[]`). This is NOT a violation of `HR-BRIDGES-002` which
+governs behavioral cross-BC dependencies (TypeScript imports), not SQL joins.
 
 `tenantColumns` is **optional per alias**: declare an entry only for a table
 that actually carries its own tenant column in its owning bounded context; a pivot, a lookup,

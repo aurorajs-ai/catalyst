@@ -99,7 +99,7 @@ HR are NOT enforced uniformly. A rule's enforcement level is decided by its
 | Level               | Which rules                                                              | How enforced                                                          |
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `cliter/harness-rules-index.json` — not a list in prose; today `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
-| **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
+| **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-002`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
 
 ### Why the semantic rules are advisory, not blocked by path
 
@@ -108,7 +108,7 @@ A path glob cannot encode intent:
 - `HR-MODULES-001` prohibits a **shadow module**, not the creation of
   `*.module.ts` (catalyst generates them; devs add legitimate flows). A glob
   cannot tell a legitimate new flow from a shadow module.
-- `HR-BRIDGES-001` prohibits cross-BC code in `@app/`, but legitimate within-BC
+- `HR-BRIDGES-002` prohibits cross-BC code in `@app/`, but legitimate within-BC
   adapters also live there. A glob cannot tell them apart.
 
 Blocking these by path would over-block normal operations (false positives). Their
