@@ -62,24 +62,24 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 4. Identity compila (criterio 2, design D4 y D5)
 
-- [ ] 4.1 Test rojo sobre el espejo en `application-template-imports.test.mjs`: todo especificador de la
+- [x] 4.1 Test rojo sobre el espejo en `application-template-imports.test.mjs`: todo especificador de la
       plantilla de la aplicación superpuesta con los árboles `iam`, `o-auth` y `tools` resuelve; tras el
       grupo 3 falla por `iam-operator-account-reader.adapter.ts`
-- [ ] 4.2 Test rojo en `scripts/packager/lib/`: dado un árbol de paquete de fixture, se descarta el
+- [x] 4.2 Test rojo en `scripts/packager/lib/`: dado un árbol de paquete de fixture, se descarta el
       fichero que importa de un BC sin publicador en `scripts/packager/backend/`, se poda su nombre de
       los ficheros de composición y barrels, y se registra el fichero descartado; el conjunto de BCs
       distribuidos se descubre por glob, no por lista
-- [ ] 4.3 Implementar 4.2 hasta verde y aplicarlo en `scripts/packager/backend/iam.mjs` (fichero de
+- [x] 4.3 Implementar 4.2 hasta verde y aplicarlo en `scripts/packager/backend/iam.mjs` (fichero de
       composición: `src/@api/iam/iam.module.ts`; barrel: `src/@bridges/iam/account/adapters/index.ts`)
-- [ ] 4.4 Subir el suelo a `'^2.0.1'` en `editPackageJson()` de
+- [x] 4.4 Subir el suelo a `'^2.0.1'` en `editPackageJson()` de
       `scripts/packager/frontend/application.mjs`, con el motivo en el comentario (1.x no exporta el
       Query DSL; 2.0.0 no se publicó)
-- [ ] 4.5 Regenerar el espejo y poner verde 4.1
+- [x] 4.5 Regenerar el espejo y poner verde 4.1
 
 ## 5. Aviso de release (criterio 6, design D8)
 
-- [ ] 5.1 Eliminar el bloque `⚠️ NO PUBLICAR TODAVÍA` de la cabecera de `scripts/release-cli.ts`
-- [ ] 5.2 `pnpm test:release-helpers` en verde
+- [x] 5.1 Eliminar el bloque `⚠️ NO PUBLICAR TODAVÍA` de la cabecera de `scripts/release-cli.ts`
+- [x] 5.2 `pnpm test:release-helpers` en verde
 
 ## 6. Documentación de estado presente
 
