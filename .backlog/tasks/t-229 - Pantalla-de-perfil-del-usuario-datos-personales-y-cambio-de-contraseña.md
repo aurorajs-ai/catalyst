@@ -1,10 +1,10 @@
 ---
 id: T-229
 title: 'Pantalla de perfil del usuario: datos personales y cambio de contraseña'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-01 09:47'
+updated_date: '2026-10-02 12:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
