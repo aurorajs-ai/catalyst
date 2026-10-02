@@ -292,7 +292,10 @@ function cleanEnvironments() {
       'environments',
       envFile,
     ]);
-    codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
+    // Only these two declare `msEntraId`; removeObjectProperty throws on a file without it.
+    if (envFile === 'environment.ts' || envFile === 'environment.local.ts') {
+      codeWriter.removeObjectProperty(sourceFile, 'environment', 'msEntraId');
+    }
     codeWriter.setNestedObjectProperty(
       sourceFile,
       'environment',

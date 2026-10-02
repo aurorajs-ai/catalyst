@@ -6,17 +6,17 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 - Ensamblar a mano para comprobar: `pnpm --dir packages/cli install`, `pnpm cli:build`, y desde un
   directorio fuera del repositorio `node <worktree>/packages/cli/bin/run.js new app`.
 
-- [ ] 0.1 `bash scripts/worktree-link.sh`, `pnpm install` y `pnpm --dir packages/cli install`
+- [x] 0.1 `bash scripts/worktree-link.sh`, `pnpm install` y `pnpm --dir packages/cli install`
 
 ## 1. Job de CI, primero en rojo (criterio 3, design D1, D2 y D7)
 
-- [ ] 1.1 Crear `.github/workflows/scaffold-build-check.yml` con el filtro de rutas de design D7 y una
+- [x] 1.1 Crear `.github/workflows/scaffold-build-check.yml` con el filtro de rutas de design D7 y una
       cabecera breve: qué garantiza (las unidades de D1 compilan) frente al drift check (el espejo está
       fresco)
-- [ ] 1.2 Pasos con nombre propio: checkout; pnpm; Node 24 con caché; `pnpm install --frozen-lockfile`;
+- [x] 1.2 Pasos con nombre propio: checkout; pnpm; Node 24 con caché; `pnpm install --frozen-lockfile`;
       `pnpm --dir packages/cli install --frozen-lockfile`; `pnpm cli:build`;
       `node packages/cli/bin/run.js new "$RUNNER_TEMP/app" < /dev/null`
-- [ ] 1.3 Pasos de verificación en `$RUNNER_TEMP/app`, en este orden: `pnpm --filter aurora-back build`;
+- [x] 1.3 Pasos de verificación en `$RUNNER_TEMP/app`, en este orden: `pnpm --filter aurora-back build`;
       `node -e "await import('./dist/src/app.module.js')"` desde `backend/`;
       `node <repo>/packages/cli/bin/run.js add identity < /dev/null`; `pnpm --filter aurora-back build`;
       `pnpm --filter aurora-front build`. Sin base de datos, sin `secrets`
@@ -25,16 +25,16 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 2. Funciones del empaquetador que no callan (criterio 5, design D6)
 
-- [ ] 2.1 Test rojo en `scripts/packager/lib/code-writer.test.mjs`: cada una de las nueve funciones de
+- [x] 2.1 Test rojo en `scripts/packager/lib/code-writer.test.mjs`: cada una de las nueve funciones de
       D6 lanza, con fichero y elemento en el mensaje, cuando el elemento nombrado no está; sustituye los
       tests que hoy fijan el no-op (`is a no-op for spreads not in the list` y equivalentes)
-- [ ] 2.2 Test rojo: `removeBcEntriesFromNavObject` no lanza si el nombre está en algún array del
+- [x] 2.2 Test rojo: `removeBcEntriesFromNavObject` no lanza si el nombre está en algún array del
       objeto de navegación, y lanza si no está en ninguno
-- [ ] 2.3 Implementar en `scripts/packager/lib/code-writer.mjs` hasta verde
+- [x] 2.3 Implementar en `scripts/packager/lib/code-writer.mjs` hasta verde
       (`node --test scripts/packager/lib/code-writer.test.mjs`)
-- [ ] 2.4 `cleanEnvironments()` de `scripts/packager/frontend/application.mjs`: quitar `msEntraId`
+- [x] 2.4 `cleanEnvironments()` de `scripts/packager/frontend/application.mjs`: quitar `msEntraId`
       solo de `environment.ts` y `environment.local.ts`
-- [ ] 2.5 `node scripts/packager/publish.mjs` termina sin error (ninguna eliminación con nombre cae en
+- [x] 2.5 `node scripts/packager/publish.mjs` termina sin error (ninguna eliminación con nombre cae en
       vacío)
 
 ## 3. Limpieza estructural de la aplicación (criterios 1 y 4, design D3)
