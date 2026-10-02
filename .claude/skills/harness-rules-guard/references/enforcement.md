@@ -77,7 +77,7 @@ is the EXISTING structural gate that blocks the first `Write` to a NEW file unde
 **rule-aware**: when it already blocks, it resolves the active HR ids whose
 `byPath` matches the target file (reusing `rulesByPath`/`globToRegex` from
 `scripts/_catalog-runtime/glob.ts`) and APPENDS them to the message ("Reglas
-harness que gobiernan este path: HR-BRIDGES-001 — consúltalas"). It introduces
+harness que gobiernan este path: HR-BRIDGES-002 — consúltalas"). It introduces
 **no new blocking condition** — the `exit 2` is still governed solely by the
 existing structural gate. If the HR index is missing, the message degrades to the
 prior structural text.
