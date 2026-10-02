@@ -29,7 +29,17 @@ import {
 } from '@app/o-auth/application/index.js';
 import { OAuthCreateClientHandler } from '@app/o-auth/client/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { DRIZZLE_CONNECTION, type HandlerMeta } from '@aurorajs.dev/core-back';
+import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+
+/**
+ * Minimal transaction-opening surface of the Drizzle connection this seeder needs (structural,
+ * so unit tests mock it without Postgres). The callback-scoped `tx` travels through every
+ * write's `handlerMeta.repositoryOptions.transaction`.
+ */
+interface OAuthTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 // ---------------------------------------------------------------------------
 // Shared bootstrap constants — must match IamBootstrapSeeder exactly.
@@ -46,6 +56,8 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
   private readonly logger = new Logger(OAuthBootstrapSeeder.name);
 
   constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: OAuthTransactionalConnection,
     private readonly findApplicationService: OAuthFindApplicationService,
     private readonly createApplicationHandler: OAuthCreateApplicationHandler,
     private readonly createClientHandler: OAuthCreateClientHandler,
@@ -70,9 +82,18 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
         return;
       }
 
-      await this.seedOAuthApplication();
-      await this.seedOAuthClient();
-      await this.seedOAuthApplicationClient();
+      // ONE transaction: a failure partway leaves the table empty, so the next boot retries
+      // instead of the empty-table gate skipping a half-seeded installation forever.
+      await this.db.transaction(async (tx) => {
+        const handlerMeta: HandlerMeta = {
+          timezone: process.env.TZ,
+          repositoryOptions: { transaction: tx },
+        };
+
+        await this.seedOAuthApplication(handlerMeta);
+        await this.seedOAuthClient(handlerMeta);
+        await this.seedOAuthApplicationClient(handlerMeta);
+      });
       this.logger.log('OAuthBootstrapSeeder done.');
     } catch (err) {
       // Non-fatal: a seeder failure must not prevent the application from starting.
@@ -82,42 +103,51 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     }
   }
 
-  private async seedOAuthApplication(): Promise<void> {
+  private async seedOAuthApplication(handlerMeta: HandlerMeta): Promise<void> {
     this.logger.log('Creating OAuthApplication (public client)...');
-    await this.createApplicationHandler.main({
-      id: BOOTSTRAP_OAUTH_APP_ID,
-      code: BOOTSTRAP_OAUTH_APP_CODE,
-      name: 'Aurora',
-      tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
-      isMaster: true,
-      clientIds: [],
-    });
+    await this.createApplicationHandler.main(
+      {
+        id: BOOTSTRAP_OAUTH_APP_ID,
+        code: BOOTSTRAP_OAUTH_APP_CODE,
+        name: 'Aurora',
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+        isMaster: true,
+        clientIds: [],
+      },
+      handlerMeta,
+    );
   }
 
-  private async seedOAuthClient(): Promise<void> {
+  private async seedOAuthClient(handlerMeta: HandlerMeta): Promise<void> {
     const frontendUrl = process.env.OAUTH_SIGN_IN_FRONTEND_URL ?? 'http://localhost:4200';
 
     this.logger.log('Creating OAuthClient (AUTHORIZATION_CODE grant)...');
-    await this.createClientHandler.main({
-      id: BOOTSTRAP_OAUTH_CLIENT_ID,
-      grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
-      name: 'Aurora SPA Client',
-      isMaster: true,
-      isActive: true,
-      scopeOptions: null,
-      applicationIds: [],
-      authUrl: null,
-      redirect: `${frontendUrl}/auth/callback`,
-      accessTokenLifetimeSeconds: null,
-      refreshTokenLifetimeSeconds: null,
-    });
+    await this.createClientHandler.main(
+      {
+        id: BOOTSTRAP_OAUTH_CLIENT_ID,
+        grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
+        name: 'Aurora SPA Client',
+        isMaster: true,
+        isActive: true,
+        scopeOptions: null,
+        applicationIds: [],
+        authUrl: null,
+        redirect: `${frontendUrl}/auth/callback`,
+        accessTokenLifetimeSeconds: null,
+        refreshTokenLifetimeSeconds: null,
+      },
+      handlerMeta,
+    );
   }
 
-  private async seedOAuthApplicationClient(): Promise<void> {
+  private async seedOAuthApplicationClient(handlerMeta: HandlerMeta): Promise<void> {
     this.logger.log('Creating OAuthApplicationClient pivot...');
-    await this.createApplicationClientService.main({
-      applicationId: BOOTSTRAP_OAUTH_APP_ID,
-      clientId: BOOTSTRAP_OAUTH_CLIENT_ID,
-    });
+    await this.createApplicationClientService.main(
+      {
+        applicationId: BOOTSTRAP_OAUTH_APP_ID,
+        clientId: BOOTSTRAP_OAUTH_CLIENT_ID,
+      },
+      handlerMeta,
+    );
   }
 }
