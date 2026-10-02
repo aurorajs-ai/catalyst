@@ -28,6 +28,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -184,7 +188,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     await db.execute(
       sql`INSERT INTO iam_role_account (role_id, account_id) VALUES (${ROLE_ID}, ${ACCOUNT_ID})`,
     );
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
 
     machineId = (
       await rows(
@@ -207,6 +211,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     await db.execute(
       sql`DELETE FROM business_partner_portal_purchase_invoice_header WHERE id IN (${list})`,
     );
+    await deleteAccessTokenFixtures(db);
     await db.execute(sql`DELETE FROM iam_role_account WHERE account_id = ${ACCOUNT_ID}`);
     await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
     await db.execute(sql`DELETE FROM iam_role WHERE id = ${ROLE_ID}`);
