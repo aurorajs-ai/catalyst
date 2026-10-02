@@ -196,9 +196,9 @@ on:
       - 'packages/cli/src/templates/monorepo/**'
       - 'packages/cli/src/commands/new/**'
       - 'packages/cli/src/commands/add/**'
-      - 'packages/cli/src/generator/handlers/**'
-      - 'packages/cli/src/generator/packages/**'
-      - 'packages/cli/src/generator/domain/config.ts'
+      - 'packages/cli/src/generator/**'
+      - 'packages/cli/package.json'
+      - 'packages/cli/pnpm-lock.yaml'
       - '.github/workflows/scaffold-build-check.yml'
 ```
 

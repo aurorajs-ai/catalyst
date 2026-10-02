@@ -20,8 +20,10 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
       `node -e "await import('./dist/src/app.module.js')"` desde `backend/`;
       `node <repo>/packages/cli/bin/run.js add identity < /dev/null`; `pnpm --filter aurora-back build`;
       `pnpm --filter aurora-front build`. Sin base de datos, sin `secrets`
-- [ ] 1.4 Subir la rama y dejar enlazada en la tarea la ejecución en rojo (falla en el build del
-      backend de `new`): es la evidencia de que el gate falla cuando el andamiaje no compila
+- [x] 1.4 Subir la rama y dejar enlazada en la tarea la ejecución en rojo (falla en el build del
+      backend de `new`): es la evidencia de que el gate falla cuando el andamiaje no compila.
+      Evidencia: run https://github.com/avvale/aurora-catalyst/actions/runs/36978042824 sobre `e2b13d6f3`
+      (solo el workflow), falla en «Build the backend of catalyst new» con 237 errores
 
 ## 2. Funciones del empaquetador que no callan (criterio 5, design D6)
 
@@ -87,8 +89,9 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 7. Espejo y push
 
-- [ ] 7.1 Antes de cada push que toque `scripts/packager/`, `backend/` o `frontend/`: `node scripts/packager/publish.mjs`,
-      revisar `git status packages/cli/src/templates` y commitear el espejo con el cambio que lo provoca
+- [x] 7.1 Antes de cada push que toque `scripts/packager/`, `backend/` o `frontend/`: `node scripts/packager/publish.mjs`,
+      revisar `git status packages/cli/src/templates` y commitear el espejo con el cambio que lo provoca.
+      Evidencia: `publish.mjs` antes de cada push, sin deriva en `packages/cli/src/templates`
 - [x] 7.2 `pnpm test:packager` y `pnpm cli:test` en verde; prettier y `pnpm hr:lint-barrels` sobre el diff
 
 ## 8. Verificación por criterio de aceptación (con evidencia en la tarea)
@@ -98,8 +101,9 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
       `node -e "await import('./dist/src/app.module.js')"` sale 0
 - [x] 8.2 Criterio 2: en ese mismo `app`, `node <worktree>/packages/cli/bin/run.js add identity < /dev/null`;
       `pnpm --dir app/backend build` y `pnpm --dir app/frontend build` salen 0
-- [ ] 8.3 Criterio 3: enlace a la ejecución en rojo de 1.4 y a la ejecución en verde del mismo workflow
-      sobre el último commit del PR
+- [x] 8.3 Criterio 3: enlace a la ejecución en rojo de 1.4 y a la ejecución en verde del mismo workflow
+      sobre el último commit del PR. Evidencia: rojo en el run 36978042824 (`e2b13d6f3`); verde en el run
+      36978357638 (`4d4cd5686`); el run verde del último commit de la PR queda enlazado en T-176
 - [x] 8.4 Criterio 4: `grep -nE "'@(api|app|bridges)/[a-z-]+/" scripts/packager/backend/application.mjs`
       no devuelve ningún especificador de BC, y el test de 3.4 (BC nuevo sin editar el empaquetador)
       está en verde
@@ -109,12 +113,15 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
 
 ## 9. Puertas de calidad (contexto FRESCO, no el implementador)
 
-- [ ] 9.1 SPEC CONFORMITY: un verificador de solo lectura recorre cada requirement y escenario de
+- [x] 9.1 SPEC CONFORMITY: un verificador de solo lectura recorre cada requirement y escenario de
       `specs/scaffold-build-verification/spec.md` y los clasifica como implementado, parcial o ausente,
       con evidencia (fichero:línea y el test que lo cubre). Lo parcial o ausente vuelve a implementación
-      antes de 9.2
-- [ ] 9.2 `/security-review` sobre el diff: toca lo que viaja en el paquete `iam`. Corregir lo
-      confirmado
-- [ ] 9.3 `judgment-day` (dos jueces a ciegas, hallazgos graves verificados por el orquestador, un
+      antes de 9.2. Evidencia: los 27 escenarios y los 6 criterios, implementados; ninguno parcial ni ausente
+- [x] 9.2 `/security-review` sobre el diff: toca lo que viaja en el paquete `iam`. Corregir lo
+      confirmado. Evidencia: sin hallazgos con confianza ≥ 8; el recorte no quita ninguna pieza de
+      autenticación ni de autorización
+- [x] 9.3 `judgment-day` (dos jueces a ciegas, hallazgos graves verificados por el orquestador, un
       re-juicio acotado) más `/code-review high` (el espejo regenerado vive en `packages/`). Para cada
-      test nuevo: ¿fallaría si se rompiera la lógica que cubre?
+      test nuevo: ¿fallaría si se rompiera la lógica que cubre? Evidencia: 5 hallazgos verificados y
+      corregidos (`231b20556`..`d4a11e236`); re-juicio con un juez: los 5 resueltos, sin defectos nuevos.
+      JUDGMENT: APPROVED
