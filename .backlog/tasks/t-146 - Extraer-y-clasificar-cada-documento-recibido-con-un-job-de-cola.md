@@ -1,10 +1,10 @@
 ---
 id: T-146
 title: Extraer y clasificar cada documento recibido con un job de cola
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 21:12'
+updated_date: '2026-10-02 11:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
