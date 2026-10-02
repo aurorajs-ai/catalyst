@@ -341,12 +341,18 @@ function pruneOrphanModuleExports(sourceFile) {
   const arrayOf = (options, name) => unwrapExpression(options.getProperty(name)?.getInitializer?.());
   const provideOf = (provider) => {
     const expression = unwrapExpression(provider);
+    // An imported bridge const resolves to the import alias, which has no value declaration: follow
+    // it to the declaring file.
+    const declarationOf = (identifier) => {
+      const symbol = identifier.getSymbol();
+      return (symbol?.isAlias() ? symbol.getAliasedSymbol() : symbol)?.getValueDeclaration();
+    };
     const literal =
       expression.getKind() === SyntaxKind.ObjectLiteralExpression
         ? expression
         : unwrapExpression(
             expression.getKind() === SyntaxKind.Identifier
-              ? expression.getSymbol()?.getValueDeclaration()?.getInitializer?.()
+              ? declarationOf(expression)?.getInitializer?.()
               : undefined,
           );
     return literal?.getKind() === SyntaxKind.ObjectLiteralExpression
