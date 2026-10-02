@@ -218,34 +218,71 @@ export function addArrayItem(arrayToManage, item, finder) {
 }
 
 /**
- * Remove every array element whose text (stripped of single quotes) is listed in
- * `valuesToDelete`. Recursive: it restarts after each removal to sidestep the
- * index shift caused by mutating the array while iterating.
+ * Throw when any of the `requested` names was not found. The packager asks for a removal because
+ * the source is known to carry the element: a miss means the source drifted from the packager,
+ * and silently shipping the element makes the scaffold fail downstream for an unrelated-looking
+ * reason.
  *
- * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Target array.
- * @param {string[]} valuesToDelete - Element texts to remove, e.g. `['TagComponent']`.
+ * @param {string} helperName - Public helper reporting the miss.
+ * @param {import('ts-morph').Node} node - Any node of the file that was searched.
+ * @param {string[]} requested - Names the caller asked to remove.
+ * @param {Set<string>} found - Names that were actually found and removed.
+ * @param {string} [where] - Extra location detail, e.g. the decorator property.
+ * @throws {Error} When `requested` holds a name absent from `found`.
  */
-export function removeArrayItemsByValue(arrayToManage, valuesToDelete) {
-  for (const [index, value] of arrayToManage.getElements().entries()) {
-    const valueName = value.getText();
-    if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
-      arrayToManage.removeElement(index);
-      removeArrayItemsByValue(arrayToManage, valuesToDelete);
-      break;
-    }
+function assertAllFound(helperName, node, requested, found, where = '') {
+  const missing = requested.filter((name) => !found.has(name));
+  if (missing.length > 0) {
+    throw new Error(
+      `${helperName}: '${missing.join("', '")}' not found${where} in ${node.getSourceFile().getFilePath()}`,
+    );
   }
 }
 
 /**
- * Remove object elements from an array literal when the string value of one of
- * their properties matches a value to delete. Recursive for the same reason as
- * {@link removeArrayItemsByValue}.
+ * Remove matching elements and report which of `valuesToDelete` were found. Recursive: it
+ * restarts after each removal to sidestep the index shift caused by mutating the array while
+ * iterating.
  *
- * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Array of object literals.
- * @param {string} propertyName - Property whose value is matched, e.g. `'path'`.
- * @param {string[]} valuesToDelete - Property values to remove, e.g. `['tags', 'roles']`.
+ * @returns {Set<string>} The values that matched at least one element.
  */
-export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete) {
+function deleteArrayItemsByValue(arrayToManage, valuesToDelete, found = new Set()) {
+  for (const [index, value] of arrayToManage.getElements().entries()) {
+    const valueName = value.getText().replaceAll("'", '');
+    if (valuesToDelete.includes(valueName)) {
+      found.add(valueName);
+      arrayToManage.removeElement(index);
+      return deleteArrayItemsByValue(arrayToManage, valuesToDelete, found);
+    }
+  }
+  return found;
+}
+
+/**
+ * Remove every array element whose text (stripped of single quotes) is listed in
+ * `valuesToDelete`.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Target array.
+ * @param {string[]} valuesToDelete - Element texts to remove, e.g. `['TagComponent']`.
+ * @throws {Error} When a listed value matches no element.
+ */
+export function removeArrayItemsByValue(arrayToManage, valuesToDelete) {
+  const found = deleteArrayItemsByValue(arrayToManage, valuesToDelete);
+  assertAllFound('removeArrayItemsByValue', arrayToManage, valuesToDelete, found);
+}
+
+/**
+ * Remove matching object elements and report which of `valuesToDelete` were found. Recursive for
+ * the same reason as {@link deleteArrayItemsByValue}.
+ *
+ * @returns {Set<string>} The values that matched at least one element.
+ */
+function deleteObjectItemsByPropertyValue(
+  arrayToManage,
+  propertyName,
+  valuesToDelete,
+  found = new Set(),
+) {
   for (const [index, value] of arrayToManage.getElements().entries()) {
     // Defense-in-depth: skip spread elements (e.g. `...fooNavigation`) and any
     // non-object-literal element — they have no properties to match. Without this
@@ -261,11 +298,32 @@ export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, va
       .getText();
 
     if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
+      found.add(valueName.replaceAll("'", ''));
       arrayToManage.removeElement(index);
-      removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete);
-      break;
+      return deleteObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete, found);
     }
   }
+  return found;
+}
+
+/**
+ * Remove object elements from an array literal when the string value of one of
+ * their properties matches a value to delete.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Array of object literals.
+ * @param {string} propertyName - Property whose value is matched, e.g. `'path'`.
+ * @param {string[]} valuesToDelete - Property values to remove, e.g. `['tags', 'roles']`.
+ * @throws {Error} When a listed value matches no element.
+ */
+export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete) {
+  const found = deleteObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete);
+  assertAllFound(
+    'removeObjectItemsByPropertyValue',
+    arrayToManage,
+    valuesToDelete,
+    found,
+    ` (property '${propertyName}')`,
+  );
 }
 
 /**
@@ -380,22 +438,31 @@ export function unwrapArrayInitializer(initializer) {
  * @param {{ spreadNames: string[], urlsToRemove?: string[] }} options
  *   `spreadNames` are BC spread identifiers WITHOUT the `...` prefix (e.g. `'iamNavigation'`);
  *   `urlsToRemove` are `url` values of hardcoded items to drop (e.g. `'/dashboard'`).
+ * @throws {Error} When a requested spread or url is held by no array of the object.
  */
 export function removeBcEntriesFromNavObject(
   returnObjectLiteral,
   { spreadNames, urlsToRemove = [] },
 ) {
   const spreadElements = spreadNames.map((name) => `...${name}`);
+  const foundSpreads = new Set();
+  const foundUrls = new Set();
 
   for (const prop of returnObjectLiteral.getProperties()) {
     const arrayNode = unwrapArrayInitializer(prop.getInitializer?.());
     if (!arrayNode) continue;
 
-    removeArrayItemsByValue(arrayNode, spreadElements);
+    for (const name of deleteArrayItemsByValue(arrayNode, spreadElements)) foundSpreads.add(name);
     if (urlsToRemove.length > 0) {
-      removeObjectItemsByPropertyValue(arrayNode, 'url', urlsToRemove);
+      for (const url of deleteObjectItemsByPropertyValue(arrayNode, 'url', urlsToRemove)) {
+        foundUrls.add(url);
+      }
     }
   }
+
+  // A name only has to live in ONE of the arrays, so the check runs after walking all of them.
+  assertAllFound('removeBcEntriesFromNavObject', returnObjectLiteral, spreadElements, foundSpreads);
+  assertAllFound('removeBcEntriesFromNavObject', returnObjectLiteral, urlsToRemove, foundUrls, ' (url)');
 }
 
 // ============================================================================
@@ -441,6 +508,7 @@ export function addDecoratorPropertyItem(
  * @param {string} decoratorName - Decorator name, e.g. `'NgModule'`.
  * @param {string} propertyName - Array property to edit, e.g. `'imports'`.
  * @param {string} valueName - Exact element text to remove, e.g. `'IamModule'`.
+ * @throws {Error} When the property array holds no element with that text.
  */
 export function removeDecoratorProperty(
   sourceFile,
@@ -460,9 +528,12 @@ export function removeDecoratorProperty(
   for (const [index, value] of importsArray.getElements().entries()) {
     if (value.getText() === valueName) {
       importsArray.removeElement(index);
-      break;
+      return;
     }
   }
+  throw new Error(
+    `removeDecoratorProperty: '${valueName}' not found in ${moduleName} @${decoratorName} '${propertyName}' of ${sourceFile.getFilePath()}`,
+  );
 }
 
 // ============================================================================
@@ -480,6 +551,7 @@ export function removeDecoratorProperty(
  * @param {string} provide - Text of the `provide` token to match, e.g. `'CurrentAccountService'`.
  * @param {string} adapter - New `useClass` value, e.g. `'IamCurrentAccountAdapter'`.
  * @remarks Assumes `provide` appears before `useClass` in the object's property order.
+ * @throws {Error} When no provider with that `provide` and a `useClass` is found.
  */
 export function changeProviderUseClass(
   sourceFile,
@@ -497,6 +569,7 @@ export function changeProviderUseClass(
     SyntaxKind.ArrayLiteralExpression,
   );
 
+  let changed = false;
   for (const value of providersArray.getElements()) {
     if (value instanceof ObjectLiteralExpression) {
       const properties = value.getProperties();
@@ -507,10 +580,16 @@ export function changeProviderUseClass(
         }
         if (isProvideWanted && property.getName() === 'useClass') {
           property.setInitializer(adapter);
+          changed = true;
           break;
         }
       }
     }
+  }
+  if (!changed) {
+    throw new Error(
+      `changeProviderUseClass: no provider with 'provide: ${provide}' and a useClass in ${moduleName} @${decoratorName} '${propertyName}' of ${sourceFile.getFilePath()}`,
+    );
   }
 }
 
@@ -524,6 +603,7 @@ export function changeProviderUseClass(
  * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - The array to modify.
  * @param {string} provideValue - The text of the `provide` value to match,
  *   e.g. `'CurrentAccountService'` removes `{ provide: CurrentAccountService, ... }`.
+ * @throws {Error} When no element provides that token.
  */
 export function removeProviderFromArray(arrayToManage, provideValue) {
   for (const [index, element] of arrayToManage.getElements().entries()) {
@@ -538,6 +618,9 @@ export function removeProviderFromArray(arrayToManage, provideValue) {
       }
     }
   }
+  throw new Error(
+    `removeProviderFromArray: no provider with 'provide: ${provideValue}' in ${arrayToManage.getSourceFile().getFilePath()}`,
+  );
 }
 
 // ============================================================================
@@ -572,19 +655,27 @@ export function addCallExpressionArgument(sourceFile, functionName, argumentName
  * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
  * @param {string} functionName - Callee identifier, e.g. `'provideAurora'`.
  * @param {string} argumentName - Argument text to remove, e.g. `'withIam()'`.
+ * @throws {Error} When no call to `functionName` carries that argument.
  */
 export function removeCallExpressionArgument(sourceFile, functionName, argumentName) {
   const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
+  let removed = false;
 
   for (const callExpression of callExpressions) {
     if (callExpression.getExpression().getText() === functionName) {
       for (const [index, value] of callExpression.getArguments().entries()) {
         if (value.getText() === argumentName) {
           callExpression.removeArgument(index);
+          removed = true;
           break;
         }
       }
     }
+  }
+  if (!removed) {
+    throw new Error(
+      `removeCallExpressionArgument: argument '${argumentName}' not found in any ${functionName}(...) call of ${sourceFile.getFilePath()}`,
+    );
   }
 }
 
@@ -623,12 +714,18 @@ export function setNestedObjectProperty(sourceFile, variableInitializer, propert
  * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
  * @param {string} variableInitializer - Variable name holding the object.
  * @param {string} propertyName - Property to remove.
+ * @throws {Error} When the object has no such property.
  */
 export function removeObjectProperty(sourceFile, variableInitializer, propertyName) {
   const variable = sourceFile.getVariableDeclarationOrThrow(variableInitializer);
   const obj = variable.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression);
   const property = obj.getProperty(propertyName);
-  if (property) property.remove();
+  if (!property) {
+    throw new Error(
+      `removeObjectProperty: property '${propertyName}' not found in '${variableInitializer}' of ${sourceFile.getFilePath()}`,
+    );
+  }
+  property.remove();
 }
 
 /**
@@ -638,16 +735,26 @@ export function removeObjectProperty(sourceFile, variableInitializer, propertyNa
  * @param {ObjectLiteralExpression} objectLiteral - The object literal to modify.
  * @param {string[]} spreadNames - Names of the spreads to remove (without the `...` prefix).
  *   e.g. `['iamIcons', 'oAuthIcons']` removes `...iamIcons` and `...oAuthIcons`.
+ * @throws {Error} When a listed spread is not in the object literal.
  */
 export function removeSpreadAssignmentsFromObjectLiteral(objectLiteral, spreadNames) {
   const properties = objectLiteral.getProperties();
+  const found = new Set();
   for (let i = properties.length - 1; i >= 0; i--) {
     const prop = properties[i];
     if (prop.getKind() === SyntaxKind.SpreadAssignment) {
       const expressionText = prop.getExpression().getText();
       if (spreadNames.includes(expressionText)) {
+        found.add(expressionText);
         prop.remove();
       }
     }
   }
+  assertAllFound(
+    'removeSpreadAssignmentsFromObjectLiteral',
+    objectLiteral,
+    spreadNames,
+    found,
+    ' (spread)',
+  );
 }
