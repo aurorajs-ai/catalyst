@@ -103,11 +103,17 @@ Sign at read time, in the read handler, right before the response leaves the ser
 expiration. A signing failure propagates: the caller never receives the record with an unsigned
 private reference.
 
+To delete a stored file, pass the stored descriptor's `filename`, `relativePathSegments`,
+`containerName` AND `visibility` to `deleteFile`. Without `visibility: PRIVATE` the delete targets
+public storage and a private file stays orphaned. `deleteFile` is the only operation that honours
+`visibility: PRIVATE`; every read and copy rejects it with `BadRequestException`.
+
 **Worked example — `business-partner-portal/supplier-document`:**
 
 - Upload: `business-partner-portal-upload-files-supplier-document.handler.ts` pins the path
   server-side, validates the mimetype, uploads with `STORAGE_ACCOUNT_VISIBILITY.PRIVATE` and stores
-  the descriptor in `file`.
+  the descriptor in `file`. If persisting fails after the upload, it deletes the blob with the
+  descriptor's `visibility`, so the private file is not orphaned.
 - Read: `business-partner-portal-find-supplier-document-by-id.handler.ts` (and its tenant variant)
   call `businessPartnerPortalSignSupplierDocumentFileUrl`
   (`@app/business-partner-portal/supplier-document/shared/functions/`), which signs `file.url` only

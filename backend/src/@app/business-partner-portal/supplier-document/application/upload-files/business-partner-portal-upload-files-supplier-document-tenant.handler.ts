@@ -172,6 +172,8 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
           filename: uploadedFile.filename,
           relativePathSegments: uploadedFile.relativePathSegments,
           containerName: uploadedFile.containerName,
+          // The upload was private: deleteFile must target the private side.
+          visibility: uploadedFile.visibility,
         })
         .catch(() => undefined);
       throw error;
