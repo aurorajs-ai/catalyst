@@ -69,6 +69,4 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
 }));
 
 export const auroraDrizzleRelations = {
-  // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
-  // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
 };

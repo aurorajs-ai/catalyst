@@ -200,7 +200,7 @@ function cleanCompositionFiles() {
     .filter((sourceFile) => sourceFile.getFilePath().startsWith(`${rootDir}/src/`) && isBarrel(sourceFile));
 
   for (const sourceFile of [...compositionRoles, ...barrels]) {
-    const pruned = pruneCompositionFile(sourceFile, { rootDir, resolver });
+    const pruned = pruneCompositionFile(sourceFile, { rootDir, resolver, pruneOrphanExports: true });
     if (sourceFile.getBaseName() === 'aurora-drizzle-schema.ts') pruneCrossBcRelations(sourceFile);
     if (!sourceFile.isSaved()) {
       sourceFile.saveSync();
