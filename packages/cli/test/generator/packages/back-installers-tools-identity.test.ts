@@ -196,7 +196,7 @@ describe('backend installers — tools and identity', () => {
   });
 
   describe('identity', () => {
-    it('wires the three identity bridges and the four tools bridges, with no seeder bridge', async () => {
+    it('wires the six identity bridges and the four tools bridges, with no seeder bridge', async () => {
       await installIdentity(buildContext());
 
       const text = read('@bridges', 'bridges.module.ts');
@@ -207,6 +207,9 @@ describe('backend installers — tools and identity', () => {
         'iamClientReaderBridge',
         'credentialVerifierBridge',
         'accountLoaderBridge',
+        'accountCacheInvalidatorBridge',
+        'iamAccountSessionRevokerBridge',
+        'accessTokenStateReaderBridge',
         'toolsKeyValueConfigBridge',
         'toolsCustomFieldEntityRegistrarBridge',
         'TOOLS_KEY_VALUE_CONFIG',
@@ -219,14 +222,17 @@ describe('backend installers — tools and identity', () => {
       expect(text).to.not.match(/IAM_(BOUNDED_CONTEXT|PERMISSION)_SEEDER|iam(BoundedContext|Permission)SeederBridge/);
     });
 
-    it('registers the three identity bridge files and the four tools ones in the providers barrel', async () => {
+    it('registers the six identity bridge files and the four tools ones in the providers barrel', async () => {
       await installIdentity(buildContext());
 
       const lines = read('@bridges', 'providers', 'index.ts')
         .split('\n')
         .filter((l) => l.startsWith('export'));
-      expect(lines).to.have.length(7);
+      expect(lines).to.have.length(10);
       expect(lines).to.include("export * from './iam-client-reader.bridge.js';");
+      expect(lines).to.include("export * from './account-cache-invalidator.bridge.js';");
+      expect(lines).to.include("export * from './iam-account-session-revoker.bridge.js';");
+      expect(lines).to.include("export * from './access-token-state-reader.bridge.js';");
       expect(lines).to.include("export * from './tools-key-value-seeder.bridge.js';");
     });
 
@@ -353,6 +359,68 @@ describe('backend installers — tools and identity', () => {
 
       expect(error?.message).to.include('authentication.module.ts');
       expect(error?.message).to.include('ACCOUNT_LOADER');
+    });
+  });
+
+  describe('identity — Drizzle aggregators', () => {
+    const IAM_AGGREGATES = [
+      ['IamAccount', 'account'],
+      ['IamBoundedContext', 'bounded-context'],
+      ['IamPermission', 'permission'],
+      ['IamPermissionRole', 'permission-role'],
+      ['IamRole', 'role'],
+      ['IamRoleAccount', 'role-account'],
+      ['IamTag', 'tag'],
+      ['IamTenant', 'tenant'],
+      ['IamTenantAccount', 'tenant-account'],
+      ['IamUser', 'user'],
+    ] as const;
+    const OAUTH_AGGREGATES = [
+      ['OAuthAccessToken', 'access-token'],
+      ['OAuthApplication', 'application'],
+      ['OAuthApplicationClient', 'application-client'],
+      ['OAuthAuthorizationCode', 'authorization-code'],
+      ['OAuthClient', 'client'],
+      ['OAuthCredential', 'credential'],
+      ['OAuthRefreshToken', 'refresh-token'],
+      ['OAuthScope', 'scope'],
+      ['OAuthSession', 'session'],
+    ] as const;
+    const SCHEMA = ['@config', 'drizzle', 'aurora-drizzle-schema.ts'] as const;
+    const FIELD_SCHEMAS = ['@config', 'drizzle', 'aurora-field-schemas.ts'] as const;
+
+    it('spreads the iam and o-auth schemas and relations into aurora-drizzle-schema.ts', async () => {
+      await installIdentity(buildContext());
+
+      const text = read(...SCHEMA);
+      for (const spread of ['...iamSchema', '...iamRelations', '...oAuthSchema', '...oAuthRelations']) {
+        expect(text, spread).to.include(spread);
+      }
+
+      expect(text).to.include("from '@app/iam/iam.relations.js'");
+      expect(text).to.include("from '@app/o-auth/o-auth.relations.js'");
+    });
+
+    it('registers one field-schema entry per iam and o-auth aggregate, keyed by its aggregate name', async () => {
+      await installIdentity(buildContext());
+
+      const text = read(...FIELD_SCHEMAS);
+      for (const [aggregate, module] of [...IAM_AGGREGATES, ...OAUTH_AGGREGATES]) {
+        const bc = aggregate.startsWith('OAuth') ? 'o-auth' : 'iam';
+        expect(text, aggregate).to.include(`${aggregate}: ${aggregate}FieldSchema`);
+        expect(text, `${aggregate} import`).to.include(`@app/${bc}/${module}/domain/index.js`);
+      }
+    });
+
+    it('duplicates no spread and no field-schema entry on a second run', async () => {
+      await installIdentity(buildContext());
+      const schema = read(...SCHEMA);
+      const fieldSchemas = read(...FIELD_SCHEMAS);
+
+      await installIdentity(buildContext());
+
+      expect(read(...SCHEMA)).to.equal(schema);
+      expect(read(...FIELD_SCHEMAS)).to.equal(fieldSchemas);
     });
   });
 

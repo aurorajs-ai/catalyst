@@ -8,6 +8,7 @@ import {
   runGraphqlTypes,
   setEnvValue,
   wireBridgesModule,
+  wireIdentityDrizzle,
   wireToolsBackend,
 } from '../package-helpers.js';
 
@@ -19,17 +20,20 @@ import {
  *
  * 1. Installing the union of runtime dependencies.
  * 2. Wiring `@bridges/bridges.module.ts` to the golden-reference shape.
- * 3. Extending the `@bridges/providers/index.ts` barrel with the identity bridges.
- * 4. Wiring `tools` through `wireToolsBackend`, the function the `tools` installer also runs
+ * 3. Extending the `@bridges/providers/index.ts` barrel with the six identity bridges.
+ * 4. Undoing the no-IAM defaults the application packager wrote: the disabled guards of
+ *    `@aurora/decorators/auth.decorator.ts` and the local `ACCOUNT_LOADER` /
+ *    `ACCESS_TOKEN_STATE_READER` bindings of `AuthenticationModule`. Any unexpected state fails
+ *    naming the file (a silent skip would ship open endpoints).
+ * 5. Wiring `tools` through `wireToolsBackend`, the function the `tools` installer also runs
  *    (`o-auth` reads the `tools` key-value store at runtime).
- * 5. Formatting the touched files with the consumer's own Prettier (so
+ * 6. Registering `iam` and `o-auth` in both Drizzle aggregators.
+ * 7. Formatting the touched files with the consumer's own Prettier (so
  *    eslint-plugin-prettier/recommended passes without further changes).
- * 6. Setting `OAUTH_STRATEGY=local-provider` in `.env`.
- * 7. Running GraphQL typings regeneration last (D6).
+ * 8. Setting `OAUTH_STRATEGY=local-provider` in `.env`.
+ * 9. Running GraphQL typings regeneration last (D6).
  *
- * MUST NOT:
- * - Edit `@aurora/decorators/auth.decorator.ts`.
- * - Auto-run `catalyst keys` or any seeder.
+ * MUST NOT auto-run `catalyst keys`, `pnpm db:generate` or any seeder.
  *
  * Returns the "Next steps" banner as a string so the `add` command can print
  * it AFTER `spinner.succeed()`, keeping spinner output clean.
@@ -61,6 +65,9 @@ export default async function install(
     'account-loader.bridge',
     'credential-verifier.bridge',
     'iam-client-reader.bridge',
+    'account-cache-invalidator.bridge',
+    'iam-account-session-revoker.bridge',
+    'access-token-state-reader.bridge',
   ]);
 
   // 3b. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`
@@ -72,6 +79,7 @@ export default async function install(
 
   // 4. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
   await wireToolsBackend(ctx);
+  await wireIdentityDrizzle(ctx);
 
   // 5. Format the touched files with the consumer's Prettier so that
   //    eslint-plugin-prettier/recommended + prettier-plugin-organize-imports
@@ -81,6 +89,8 @@ export default async function install(
     'src/@bridges/providers/index.ts',
     'src/@config/drizzle/aurora-drizzle-schema.ts',
     'src/@config/drizzle/aurora-field-schemas.ts',
+    'src/@aurora/decorators/auth.decorator.ts',
+    'src/@aurora/modules/authentication/authentication.module.ts',
   ]);
 
   // 6. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).
