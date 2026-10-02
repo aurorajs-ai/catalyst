@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-09-30 21:51'
+updated_date: '2026-10-02 07:09'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,3 +48,9 @@ Test command: pnpm cli:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia medida en T-176 (2026-10-02, rama task/T-176, sobre a6a618ea3): un andamiaje de catalyst new + catalyst add identity compila (nest build y ng build con 0 errores) y su grafo carga, pero NestFactory.createApplicationContext falla con UnknownDependenciesException en OAuthRevokeTokenService: Symbol(ACCOUNT_CACHE_INVALIDATOR) (índice 3) y Symbol(HUB_SESSION_MANAGER) no tienen proveedor en OAuthModule. Ningún instalador cablea esos dos tokens: wireBridgesModule (packages/cli/src/generator/packages/package-helpers.ts) solo añade IAM_CLIENT_READER, CREDENTIAL_VERIFIER y ACCOUNT_LOADER, y el bridge accountCacheInvalidatorBridge vive en @bridges/providers de la aplicación de referencia, que no viaja en el andamiaje. Con catalyst new solo, el primer fallo es de conexión a la BD (CREATE SCHEMA IF NOT EXISTS drizzle), no de cableado.
+<!-- SECTION:NOTES:END -->
