@@ -5,7 +5,7 @@ TBD - created by archiving change add-storage-account-bc. Update Purpose after a
 ## Requirements
 ### Requirement: Signed-URL contract and expiration windows
 
-The system SHALL expose an abstract `StorageAccountSharedAccessSignatureService` contract with `generateReadSharedAccessSignature(url, expiration)` returning a signed URL string, and SHALL expose the `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION` const map with the values `TEN_SECONDS: 10 * 1000`, `THIRTY_SECONDS: 30 * 1000`, `TEN_MINUTES: 10 * 60 * 1000`, `THREE_DAYS: 3 * 24 * 60 * 60 * 1000` (milliseconds).
+The system SHALL expose an abstract `StorageAccountSharedAccessSignatureService` contract with `generateReadSharedAccessSignature(url, expiration)` returning a signed URL string, and SHALL expose the `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION` const map with the single value `THIRTY_SECONDS: 30 * 1000` (milliseconds), the default window production code reads. Any other window is passed by the caller as a plain millisecond number.
 
 #### Scenario: Contract signs a URL for reading
 

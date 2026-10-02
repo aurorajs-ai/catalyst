@@ -1,11 +1,9 @@
-// Expiration windows for a shared access signature, expressed in MILLISECONDS.
-// Migrated from the legacy BC. The unused `SharedAccessSignatureAccessType` is
-// intentionally not migrated (no consumer needs it).
+// Default expiration window for a shared access signature, in MILLISECONDS. Only
+// the window production code reads is kept; other windows are passed by callers
+// as plain millisecond numbers. The unused `SharedAccessSignatureAccessType` of
+// the legacy BC is intentionally not migrated.
 export const STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION = {
-  TEN_SECONDS: 10 * 1000,
   THIRTY_SECONDS: 30 * 1000,
-  TEN_MINUTES: 10 * 60 * 1000,
-  THREE_DAYS: 3 * 24 * 60 * 60 * 1000,
 } as const;
 
 // SAS permission flags. Only the permission a read signature grants is kept: the
