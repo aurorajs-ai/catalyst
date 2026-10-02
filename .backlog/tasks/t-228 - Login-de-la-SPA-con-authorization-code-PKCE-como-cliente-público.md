@@ -1,10 +1,10 @@
 ---
 id: T-228
 title: Login de la SPA con authorization code + PKCE como cliente público
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-02 08:42'
+updated_date: '2026-10-02 08:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,6 +51,21 @@ Test command: pnpm --filter aurora-back test src/@app/o-auth/
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #388
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -71,5 +86,10 @@ Puertas: conformidad de specs, /security-review (2 hallazgos corregidos), judgme
 created: 2026-10-02 08:42
 ---
 PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/388 (marcado para revisión humana por tocar packages/cli).
+---
+
+created: 2026-10-02 08:57
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
