@@ -82,7 +82,7 @@ import {
   // AuthenticationModule: direct import (same pattern as OAuthModule) so the
   // production-dashboard gateway can @Inject(HUB_SESSION_MANAGER). BridgesModule must NOT
   // re-export this token — a NestJS module can only export providers it registers itself,
-  // and per HR-BRIDGES-001 its export surface is restricted to bridge tokens it provides.
+  // and per HR-BRIDGES-002 its export surface is restricted to bridge tokens it provides.
   imports: [
     SharedModule,
     AuthenticationModule,

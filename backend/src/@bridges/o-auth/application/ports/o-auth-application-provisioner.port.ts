@@ -70,7 +70,7 @@ export interface IOAuthApplicationProvisioner {
    * TokenRetentionService). Refresh tokens ARE hard-deleted because they are the
    * renewal vector and would allow a deleted app's session to be renewed indefinitely.
    *
-   * Single-owner invariant (HR-BRIDGES-001): HubDeleteAppByIdHandler is the ONLY
+   * Single-owner invariant (HR-BRIDGES-002): HubDeleteAppByIdHandler is the ONLY
    * caller; no other handler/service/script may deprovision a satellite OAuth identity.
    *
    * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D5, D6
