@@ -110,6 +110,21 @@ describe('LandingResolverService — apply() owns the re-arm', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/production');
   });
 
+  it('replaces the current history entry when apply() asks for replaceUrl', () => {
+    const { loadedSig, navigateByUrl } = configureTestBed({
+      loaded: false,
+      defaultRedirection: '/production',
+      hasHiddenVerticalNavigation: false,
+    });
+    const service = TestBed.inject(LandingResolverService);
+
+    service.apply(null, { replaceUrl: true });
+    loadedSig.set(true);
+    flush();
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/production', { replaceUrl: true });
+  });
+
   it('a stale TRUE readiness buffered from a PREVIOUS session cannot short-circuit the wait — apply() re-arms it itself via load()', () => {
     const { loadedSig, defaultRedirectionSig, navigateByUrl, load } = configureTestBed({
       loaded: true,
@@ -383,7 +398,7 @@ describe('LandingResolverService — a forced collapse is undone by the next mat
     expect(service.sidebarIntent()).toEqual({ kind: 'restore', open: true });
   });
 
-  it('a materialization with no collapse request and no pending snapshot raises no intent (the user\'s own cookie keeps ruling)', () => {
+  it("a materialization with no collapse request and no pending snapshot raises no intent (the user's own cookie keeps ruling)", () => {
     const { loadedSig } = configureTestBed({
       loaded: false,
       defaultRedirection: null,

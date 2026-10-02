@@ -63,6 +63,28 @@ WHERE "client_id" IN (SELECT "id" FROM "o_auth_client" WHERE "grant_type" = 'PAS
   );
 --> statement-breakpoint
 
+-- (c2) Same re-point for the business-partner portal's provisioning client id, stored raw (type
+-- STRING) in the tools key-value store: a deleted PASSWORD client id would leave new contacts with a
+-- dangling client and make deprovision/sync skip or reject their accounts.
+UPDATE "tools_key_value"
+SET "value" = (
+  SELECT c."id"::text
+  FROM "o_auth_application_client" p
+  JOIN "o_auth_application" a ON a."id" = p."application_id"
+  JOIN "o_auth_client" c ON c."id" = p."client_id"
+  WHERE a."code" = 'aurora' AND c."grant_type" = 'AUTHORIZATION_CODE'
+)
+WHERE "key" = 'businessPartnerPortal.iamProvisioning.oAuthClientId'
+  AND "value" IN (SELECT "id"::text FROM "o_auth_client" WHERE "grant_type" = 'PASSWORD')
+  AND EXISTS (
+    SELECT 1
+    FROM "o_auth_application_client" p
+    JOIN "o_auth_application" a ON a."id" = p."application_id"
+    JOIN "o_auth_client" c ON c."id" = p."client_id"
+    WHERE a."code" = 'aurora' AND c."grant_type" = 'AUTHORIZATION_CODE'
+  );
+--> statement-breakpoint
+
 -- (d) + (e) Delete the PASSWORD clients and their pivots. Tokens they issued stop refreshing.
 DELETE FROM "o_auth_application_client"
 WHERE "client_id" IN (SELECT "id" FROM "o_auth_client" WHERE "grant_type" = 'PASSWORD');

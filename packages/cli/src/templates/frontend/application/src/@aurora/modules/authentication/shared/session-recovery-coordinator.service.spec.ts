@@ -1021,15 +1021,16 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
           : coordinator.recoverForGuard();
       result$.subscribe((r) => (result = r));
       await flush();
-      return { post, clear, result, tokenStore };
+      return { post, clear, result, tokenStore, coordinator };
     }
 
     it.each(['operation', 'guard'] as const)(
       'reloads the tab and neither refreshes, signs out nor clears (%s path)',
       async (via) => {
-        const { post, clear, result } = await run(via);
+        const { post, clear, result, coordinator } = await run(via);
 
         expect(reload).toHaveBeenCalledTimes(1);
+        expect(coordinator.isReloadingTab()).toBe(true);
         expect(post).not.toHaveBeenCalled();
         expect(clear).not.toHaveBeenCalled();
         expect(toastInfo).not.toHaveBeenCalled();
