@@ -276,6 +276,93 @@ describe('StorageAccountAzureFileManagerService (private container is unreachabl
     expect(getContainerClient).not.toHaveBeenCalled();
   });
 
+  // deleteFile is reached only through the cross-BC port, server side: a
+  // consumer passes back the visibility of the descriptor it stored.
+  it("deleteFile with visibility 'private' deletes in the private container", async () => {
+    const { service, getContainerClient } = buildService();
+    const deleteIfExists = vi.fn().mockResolvedValue(undefined);
+    const getBlockBlobClient = vi.fn(() => ({ deleteIfExists }));
+    getContainerClient.mockReturnValue({ getBlockBlobClient });
+
+    await service.deleteFile({
+      filename: 'invoice.pdf',
+      relativePathSegments: ['documents'],
+      visibility: 'private',
+    });
+
+    expect(getContainerClient).toHaveBeenCalledWith(PRIVATE_CONTAINER);
+    expect(getBlockBlobClient).toHaveBeenCalledWith('documents/invoice.pdf');
+    expect(deleteIfExists).toHaveBeenCalled();
+  });
+
+  it("deleteFile with visibility 'private' fails closed when no private container is configured", async () => {
+    delete process.env[PRIVATE_CONTAINER_NAME_ENV_KEY];
+    const { service, getContainerClient } = buildService();
+
+    await expect(
+      service.deleteFile({
+        filename: 'invoice.pdf',
+        relativePathSegments: ['documents'],
+        visibility: 'private',
+      }),
+    ).rejects.toThrow();
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it("deleteFile with visibility 'private' still rejects escaping segments", async () => {
+    const { service, getContainerClient } = buildService();
+    getContainerClient.mockReturnValue({ getBlockBlobClient: vi.fn() });
+
+    await expect(
+      service.deleteFile({
+        filename: 'x.pdf',
+        relativePathSegments: ['..', 'default-container'],
+        visibility: 'private',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  // Only deleteFile honours `visibility`: a read or copy naming the private side
+  // is rejected, so private bytes are reachable only through a signed URL.
+  describe("public operations reject visibility 'private'", () => {
+    const privateVisibilityReference = {
+      filename: 'invoice.pdf',
+      relativePathSegments: ['documents'],
+      visibility: 'private' as const,
+    };
+
+    it('getBase64File', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(service.getBase64File(privateVisibilityReference)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+
+    it('getStreamFile', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(service.getStreamFile(privateVisibilityReference)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+
+    it('copy', async () => {
+      const { service, getContainerClient } = buildService();
+
+      await expect(
+        service.copy(privateVisibilityReference, {
+          filename: 'copy.pdf',
+          relativePathSegments: ['documents'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(getContainerClient).not.toHaveBeenCalled();
+    });
+  });
+
   // The SDK collapses dot segments when it builds the blob URL:
   // `getContainerClient('public').getBlockBlobClient('../private/secret.pdf').url` points at the
   // private container, signed with the shared key. Every segment and filename is therefore

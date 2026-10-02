@@ -8,7 +8,10 @@ import {
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
 } from '@app/storage-account/file-manager/domain/index.js';
-import { storageAccountAssertSafePathSegment } from '@app/storage-account/shared/index.js';
+import {
+  storageAccountAssertPublicFileReference,
+  storageAccountAssertSafePathSegment,
+} from '@app/storage-account/shared/index.js';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -49,6 +52,9 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     src: StorageAccountFileManagerFileInput,
     dest: StorageAccountFileManagerFileInput,
   ): Promise<StorageAccountFileManagerFile> {
+    storageAccountAssertPublicFileReference(src);
+    storageAccountAssertPublicFileReference(dest);
+
     if (src.containerName !== dest.containerName) {
       throw new BadRequestException(
         `The names of the source and destination containers must be the same, src: ${src.containerName} dest: ${dest.containerName}`,
@@ -82,8 +88,15 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     };
   }
 
+  // The one operation that honours `visibility: 'private'`: a consumer deletes
+  // a private file it stored by passing back its descriptor's visibility. The
+  // private container is resolved fail-closed, as in the private upload, and a
+  // caller-supplied containerName is ignored on that branch.
   async deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void> {
-    const containerName = this.resolvePublicContainerName(filePayload.containerName);
+    const containerName =
+      filePayload.visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? storageAccountResolveAzurePrivateContainerName()
+        : this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 
@@ -176,6 +189,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   }
 
   private async downloadStream(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
+    storageAccountAssertPublicFileReference(filePayload);
     const containerName = this.resolvePublicContainerName(filePayload.containerName);
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
