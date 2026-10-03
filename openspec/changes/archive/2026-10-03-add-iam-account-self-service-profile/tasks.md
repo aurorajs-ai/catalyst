@@ -110,4 +110,4 @@
 
 - [x] 17.1 Run `/opsx:archive add-iam-account-self-service-profile`; verify the change moved under `openspec/changes/archive/` and the delta specs merged into `openspec/specs/`.
 - [x] 17.2 Run `/business-rules:promote` to derogate BR-IAM-ACCOUNT-005 and scaffold the four new rules declared in the proposal, then fill their bodies with the owner; verify `pnpm br:generate && pnpm br:validate` exit 0.
-- [ ] 17.3 Regenerate the CLI mirror AFTER the rule promotion: `node scripts/packager/publish.mjs`, then `pnpm test:packager`; verify `git status --porcelain -- packages/cli/src/templates` shows only the expected template changes and the drift gate stays green before pushing.
+- [x] 17.3 Regenerate the CLI mirror AFTER the rule promotion: `node scripts/packager/publish.mjs`, then `pnpm test:packager`; verify `git status --porcelain -- packages/cli/src/templates` shows only the expected template changes and the drift gate stays green before pushing.

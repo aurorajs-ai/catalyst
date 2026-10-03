@@ -1,5 +1,5 @@
 {
-  "Feedback": "Feedback",
+  "Account": "Account",
   "Impersonation": {
     "Tooltip": "You are impersonating this account — click to return to your own session",
     "EndedNotice": "Impersonation ended. You are back in your own session.",
@@ -16,12 +16,12 @@
       "Unavailable": "Impersonation is not available with the current authentication mode."
     }
   },
+  "LogOut": "Log out",
   "Platform": "Platform",
   "Projects": "Projects",
   "Session": {
     "ExpiredNotice": "Your session has expired. Please sign in again.",
     "OperationNotCompletedNotice": "This action could not be completed. Please try again."
   },
-  "Support": "Support",
   "Tags": "Tags"
 }

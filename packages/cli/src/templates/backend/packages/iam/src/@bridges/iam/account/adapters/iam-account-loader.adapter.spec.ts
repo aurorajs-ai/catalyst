@@ -416,6 +416,41 @@ describe('IamAccountLoaderAdapter', () => {
 
       expect(result!.hasAddChildTenants).toBe(true);
     });
+
+    // The profile dialog is filled from `iamMeAccount`, which serves this principal: `mobile`
+    // must travel with it. The photo must NOT (it would sit in the per-account cache).
+    it('carries user.mobile onto the mapped principal and never the avatar', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          user: {
+            id: 'user-1',
+            name: 'Ada',
+            surname: 'Lovelace',
+            langId: 'lang-1',
+            mobile: '+34600111222',
+            avatar: 'data:image/png;base64,AAAA',
+            meta: null,
+          },
+        }),
+      );
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(result!.user).toMatchObject({ id: 'user-1', mobile: '+34600111222' });
+      expect(result!.user).not.toHaveProperty('avatar');
+    });
+
+    it('maps user.mobile to null when the user has none', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({
+          user: { id: 'user-1', name: 'Ada', surname: null, langId: null, meta: null },
+        }),
+      );
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(result!.user!.mobile).toBeNull();
+    });
   });
 
   // ─── Finding 1: Revocation (shrink) — permissions removed from live role ──

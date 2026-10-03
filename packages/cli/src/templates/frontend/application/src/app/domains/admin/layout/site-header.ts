@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import {
   AuthenticationService,
@@ -259,7 +260,10 @@ export class SiteHeader {
   private readonly router = inject(Router);
 
   // signals
-  readonly currentLang = signal(this.transloco.getActiveLang());
+  // Derived from Transloco so a language set elsewhere (e.g. the profile preference) shows up.
+  readonly currentLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
   readonly langs = this.langService.panel;
   readonly isFullscreen = signal(false);
   readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'system');
@@ -297,7 +301,6 @@ export class SiteHeader {
 
   setLang(lang: string) {
     this.transloco.setActiveLang(lang);
-    this.currentLang.set(lang);
   }
 
   toggleFullscreen() {

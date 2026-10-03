@@ -2,32 +2,33 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamUpdateAccountByIdDto } from '@api/iam/account/index.js';
+import { IamAccount } from '@api/graphql.js';
+import { IamAccountDto, IamUpdateMeAccountDto } from '@api/iam/account/index.js';
 import { IamUpdateMeAccountHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[iam] account')
 @Controller('iam/account/update-me')
-@Auth('iam.account.update')
+@Auth()
 export class IamUpdateMeAccountController {
   constructor(private readonly handler: IamUpdateMeAccountHandler) {}
 
   @Post()
-  @ApiOperation({ summary: 'update-me account' })
+  @ApiOperation({ summary: 'Update the personal data of the authenticated account' })
   @ApiCreatedResponse({
     description: 'The operation has been successfully executed.',
-    type: Boolean,
+    type: IamAccountDto,
   })
   async main(
-    @Body() payload: IamUpdateAccountByIdDto,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body() payload: IamUpdateMeAccountDto,
+    @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
-  ) {
-    return await this.handler.main(payload, constraint, {
+  ): Promise<IamAccount> {
+    return await this.handler.main(payload, currentAccount, {
       timezone,
       repositoryOptions: { auditing },
     });
