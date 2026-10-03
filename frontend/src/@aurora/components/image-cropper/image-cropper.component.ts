@@ -112,7 +112,7 @@ export class ImageCropper {
   // outputs
   readonly cropped = output<Blob>();
   readonly cancelled = output<void>();
-  /** The selection could not be exported (no encoder produced a Blob, or the export threw). */
+  /** The cropper could not load, or the selection could not be exported (no Blob, or it threw). */
   readonly failed = output<void>();
 
   // signals
@@ -126,7 +126,11 @@ export class ImageCropper {
   private readonly selection = viewChild<ElementRef<HTMLElement>>('selection');
 
   constructor() {
-    void this.engine.load().then(() => this.ready.set(true));
+    // A failed load (a stale lazy chunk after a deploy) would leave the cropper blank for good.
+    this.engine.load().then(
+      () => this.ready.set(true),
+      () => this.failed.emit(),
+    );
 
     effect((onCleanup) => {
       const source = this.src();

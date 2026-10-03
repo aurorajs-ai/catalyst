@@ -125,6 +125,29 @@ describe('ImageCropper', () => {
     });
   });
 
+  describe('loading', () => {
+    it('emits failed, renders no canvas and keeps Confirm disabled when the engine cannot load', async () => {
+      const engine = makeEngine();
+      engine.load.mockRejectedValueOnce(new Error('chunk gone'));
+      TestBed.configureTestingModule({
+        imports: [ImageCropper],
+        providers: [{ provide: IMAGE_CROPPER_ENGINE, useValue: engine }],
+      });
+      const fixture = TestBed.createComponent(ImageCropper);
+      fixture.componentRef.setInput('src', 'blob:test-image');
+      const failed = vi.fn();
+      fixture.componentInstance.failed.subscribe(failed);
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(failed).toHaveBeenCalledOnce();
+      expect(fixture.nativeElement.querySelector('cropper-canvas')).toBeNull();
+      expect(button(fixture, 'confirm').disabled).toBe(true);
+    });
+  });
+
   describe('cancelling', () => {
     it('emits cancelled and never exports or emits a Blob', async () => {
       const engine = makeEngine();

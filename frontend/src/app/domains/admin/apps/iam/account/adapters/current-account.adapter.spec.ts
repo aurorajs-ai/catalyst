@@ -760,6 +760,23 @@ describe('CurrentAccountIamAdapter — profile language preference', () => {
     expect(setActiveLang).toHaveBeenCalledExactlyOnceWith('eng');
   });
 
+  it('drops a pending language when a later load clears the langId', () => {
+    panel.set([]);
+    apolloMock.query.mockReturnValueOnce(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+    adapter.load();
+    TestBed.tick();
+
+    apolloMock.query.mockReturnValueOnce(of(accountWithLang(null)));
+    adapter.load();
+    TestBed.tick();
+
+    panel.set([es, en]);
+    TestBed.tick();
+
+    expect(setActiveLang).not.toHaveBeenCalled();
+  });
+
   it('applies the pending language only once when the panel changes again', () => {
     apolloMock.query.mockReturnValue(of(accountWithLang('lang-en')));
     const adapter = makeLangAdapter();

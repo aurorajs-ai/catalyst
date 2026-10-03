@@ -190,7 +190,7 @@ describe('AccountProfileDialog', () => {
   });
 
   describe('saving the account data', () => {
-    it('sends only the personal fields and no id, then reloads the session', async () => {
+    it('sends only the personal fields that changed and no id, then reloads the session', async () => {
       const { fixture, apollo, account, dialogRef } = await open();
       type(fixture, '#profile-name', 'Ana María');
 
@@ -201,14 +201,37 @@ describe('AccountProfileDialog', () => {
       expect(mutation).toBe(updateMeAccountMutation);
       expect(variables).toEqual({
         payload: {
-          email: 'ana@example.com',
-          username: 'ana',
           user: { name: 'Ana María', surname: 'López', mobile: '600123123', langId: 'lang-es' },
         },
       });
       expect(account.load).toHaveBeenCalledOnce();
       expect(toast.success).toHaveBeenCalledOnce();
       expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('compares against what was last saved: reverting the email after a save sends it again', async () => {
+      const { fixture, apollo } = await open();
+      type(fixture, '#profile-email', 'b@example.com');
+      await click(fixture, '[data-testid="save-profile"]');
+      type(fixture, '#profile-email', 'ana@example.com');
+
+      await click(fixture, '[data-testid="save-profile"]');
+
+      expect(apollo.mutate.mock.calls[0][0].variables.payload.email).toBe('b@example.com');
+      expect(apollo.mutate.mock.calls[1][0].variables.payload.email).toBe('ana@example.com');
+    });
+
+    it('keeps the old baseline when the save fails', async () => {
+      const { fixture, apollo } = await open({
+        mutate: throwError(() => new Error('uniqueEmail')),
+      });
+      type(fixture, '#profile-email', 'b@example.com');
+      await click(fixture, '[data-testid="save-profile"]');
+      type(fixture, '#profile-email', 'ana@example.com');
+
+      await click(fixture, '[data-testid="save-profile"]');
+
+      expect(apollo.mutate.mock.calls[1][0].variables.payload).not.toHaveProperty('email');
     });
 
     it('does not send a photo with the personal fields', async () => {
@@ -257,10 +280,11 @@ describe('AccountProfileDialog', () => {
       });
 
       expect(el(fixture, '#profile-name')).toBeNull();
+      type(fixture, '#profile-email', 'Svc.New@Example.com');
       await click(fixture, '[data-testid="save-profile"]');
 
       expect(apollo.mutate.mock.calls[0][0].variables).toEqual({
-        payload: { email: 'svc@example.com', username: 'svc' },
+        payload: { email: 'svc.new@example.com' },
       });
     });
   });
