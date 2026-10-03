@@ -1,10 +1,10 @@
 ---
 id: T-230
 title: 'Recordar contraseña: enlace por email y nueva contraseña'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-01 09:47'
+updated_date: '2026-10-03 23:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
