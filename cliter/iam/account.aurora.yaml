@@ -276,9 +276,12 @@ additionalApis:
   - path: iam/account/update-me
     resolverType: mutation
     httpMethod: post
-  - path: iam/account/check-password-me
-    resolverType: query
+  - path: iam/account/change-password-me
+    resolverType: mutation
     httpMethod: post
+  - path: iam/account/me-avatar
+    resolverType: query
+    httpMethod: get
   - path: iam/account/check-unique-username
     resolverType: query
     httpMethod: post

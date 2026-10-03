@@ -13,7 +13,9 @@
  * logic were inverted or removed.
  */
 import '@angular/compiler';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -24,7 +26,12 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
+import { LangService } from '@aurora/modules/lang';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
+import { type CoreLang } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
+import { ACCOUNT_PROFILE_DESCRIPTION_ID } from '../data-access/account-profile.derive';
+import { AccountProfileDialog } from '../features/account-profile-dialog.component';
 import { CurrentAccountIamAdapter } from './current-account.adapter';
 
 // ── Test helpers ──────────────────────────────────────────────────────────────
@@ -51,7 +58,12 @@ function makeIamAccountResponse(permissions: string[] = [], roles: RoleUiPrefere
 
 function makeAdapter(apolloMock: { query: ReturnType<typeof vi.fn> }): CurrentAccountIamAdapter {
   TestBed.configureTestingModule({
-    providers: [CurrentAccountIamAdapter, { provide: Apollo, useValue: apolloMock }],
+    providers: [
+      CurrentAccountIamAdapter,
+      { provide: Apollo, useValue: apolloMock },
+      { provide: TranslocoService, useValue: { setActiveLang: vi.fn() } },
+      { provide: LangService, useValue: { panel: signal([]), load: vi.fn() } },
+    ],
   });
   return TestBed.inject(CurrentAccountIamAdapter);
 }
@@ -469,5 +481,295 @@ describe('CurrentAccountIamAdapter — load() switchMap semantics (latest load w
     secondObserver?.complete();
 
     expect(adapter.loaded()).toBe(true);
+  });
+});
+
+// ── Avatar surface and profile action (frontend-current-user-display, change
+//    add-iam-account-self-service-profile) ──────────────────────────────────────────────────────
+
+const PHOTO = 'data:image/webp;base64,UklGRg==';
+
+function makeProfileResponse(
+  overrides: { user?: Record<string, unknown> | null; avatar?: string | null } = {},
+) {
+  const { user, avatar } = {
+    user: { id: 'u1', name: 'Ana', surname: 'López', mobile: null, langId: null },
+    avatar: PHOTO,
+    ...overrides,
+  };
+  return {
+    data: {
+      iamMeAccount: {
+        id: 'acc-1',
+        email: 'ana@example.com',
+        username: 'svc-sync',
+        user,
+        dPermissions: { all: [], roles: {} },
+        roles: [],
+      },
+      iamMeAvatarAccount: avatar,
+    },
+  };
+}
+
+function makeAdapterWithDialog(
+  apolloMock: { query: ReturnType<typeof vi.fn> },
+  dialogMock: { open: ReturnType<typeof vi.fn> } = { open: vi.fn() },
+): CurrentAccountIamAdapter {
+  TestBed.configureTestingModule({
+    providers: [
+      CurrentAccountIamAdapter,
+      { provide: Apollo, useValue: apolloMock },
+      { provide: HlmDialogService, useValue: dialogMock },
+      { provide: TranslocoService, useValue: { setActiveLang: vi.fn() } },
+      { provide: LangService, useValue: { panel: signal([]), load: vi.fn() } },
+    ],
+  });
+  return TestBed.inject(CurrentAccountIamAdapter);
+}
+
+describe('CurrentAccountIamAdapter — avatar surface', () => {
+  it('is blank before load()', () => {
+    const adapter = makeAdapterWithDialog({ query: vi.fn() });
+
+    expect(adapter.accountId()).toBeNull();
+    expect(adapter.avatarSrc()).toBeNull();
+    expect(adapter.initials()).toBe('');
+  });
+
+  it('exposes the account id, the photo data URI and the initials after load()', () => {
+    const apolloMock = { query: vi.fn().mockReturnValue(of(makeProfileResponse())) };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+
+    expect(adapter.accountId()).toBe('acc-1');
+    expect(adapter.avatarSrc()).toBe(PHOTO);
+    expect(adapter.initials()).toBe('AL');
+  });
+
+  it('keeps avatarSrc null when the user has no photo, and still derives the initials', () => {
+    const apolloMock = {
+      query: vi.fn().mockReturnValue(of(makeProfileResponse({ avatar: null }))),
+    };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+
+    expect(adapter.avatarSrc()).toBeNull();
+    expect(adapter.initials()).toBe('AL');
+  });
+
+  it('falls back to the username initial for an account without user', () => {
+    const apolloMock = {
+      query: vi.fn().mockReturnValue(of(makeProfileResponse({ user: null, avatar: null }))),
+    };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+
+    expect(adapter.initials()).toBe('S');
+  });
+
+  it('replaces the photo when a later load() brings another one', () => {
+    const apolloMock = {
+      query: vi
+        .fn()
+        .mockReturnValueOnce(of(makeProfileResponse()))
+        .mockReturnValueOnce(of(makeProfileResponse({ avatar: null }))),
+    };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+    adapter.load();
+
+    expect(adapter.avatarSrc()).toBeNull();
+  });
+
+  it('loads the account and the photo in ONE document (one HTTP request per session load)', () => {
+    const apolloMock = { query: vi.fn().mockReturnValue(of(makeProfileResponse())) };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+
+    expect(apolloMock.query).toHaveBeenCalledOnce();
+    const document = apolloMock.query.mock.calls[0][0].query as {
+      definitions: { selectionSet: { selections: { name: { value: string } }[] } }[];
+    };
+    const roots = document.definitions[0].selectionSet.selections.map((s) => s.name.value);
+    expect(roots).toEqual(expect.arrayContaining(['iamMeAccount', 'iamMeAvatarAccount']));
+  });
+
+  it('stays blank when the query fails', () => {
+    const apolloMock = { query: vi.fn().mockReturnValue(throwError(() => new Error('500'))) };
+    const adapter = makeAdapterWithDialog(apolloMock);
+
+    adapter.load();
+
+    expect(adapter.accountId()).toBeNull();
+    expect(adapter.avatarSrc()).toBeNull();
+    expect(adapter.initials()).toBe('');
+  });
+});
+
+describe('CurrentAccountIamAdapter — openProfile()', () => {
+  it('opens the profile dialog with the loaded account as its context', async () => {
+    const apolloMock = { query: vi.fn().mockReturnValue(of(makeProfileResponse())) };
+    const dialogMock = { open: vi.fn() };
+    const adapter = makeAdapterWithDialog(apolloMock, dialogMock);
+    adapter.load();
+
+    adapter.openProfile();
+
+    await vi.waitFor(() => expect(dialogMock.open).toHaveBeenCalledOnce());
+    const [component, options] = dialogMock.open.mock.calls[0];
+    expect(component).toBe(AccountProfileDialog);
+    expect(options.context.account).toEqual(makeProfileResponse().data.iamMeAccount);
+  });
+
+  // Spartan registers the description after the container's first check (NG0100 in dev mode);
+  // a fixed aria-describedby passed at open time keeps the container binding stable.
+  it('opens the dialog already described by the profile description', async () => {
+    const dialogMock = { open: vi.fn() };
+    const adapter = makeAdapterWithDialog(
+      { query: vi.fn().mockReturnValue(of(makeProfileResponse())) },
+      dialogMock,
+    );
+    adapter.load();
+
+    adapter.openProfile();
+
+    await vi.waitFor(() => expect(dialogMock.open).toHaveBeenCalledOnce());
+    expect(dialogMock.open.mock.calls[0][1].ariaDescribedBy).toBe(ACCOUNT_PROFILE_DESCRIPTION_ID);
+  });
+
+  it('opens nothing until it is called', () => {
+    const dialogMock = { open: vi.fn() };
+    makeAdapterWithDialog({ query: vi.fn() }, dialogMock);
+
+    expect(dialogMock.open).not.toHaveBeenCalled();
+  });
+});
+
+// ── Profile language as the panel language ────────────────────────────────────
+
+describe('CurrentAccountIamAdapter — profile language preference', () => {
+  const es = { id: 'lang-es', iso6392: 'spa' } as CoreLang;
+  const en = { id: 'lang-en', iso6392: 'eng' } as CoreLang;
+
+  let apolloMock: { query: ReturnType<typeof vi.fn> };
+  let setActiveLang: ReturnType<typeof vi.fn>;
+  let panel: ReturnType<typeof signal<CoreLang[]>>;
+  let langLoad: ReturnType<typeof vi.fn>;
+
+  function accountWithLang(langId: string | null) {
+    const response = makeIamAccountResponse();
+    return { data: { iamMeAccount: { ...response.data.iamMeAccount, user: { langId } } } };
+  }
+
+  function makeLangAdapter(): CurrentAccountIamAdapter {
+    TestBed.configureTestingModule({
+      providers: [
+        CurrentAccountIamAdapter,
+        { provide: Apollo, useValue: apolloMock },
+        { provide: TranslocoService, useValue: { setActiveLang } },
+        { provide: LangService, useValue: { panel, load: langLoad } },
+      ],
+    });
+    return TestBed.inject(CurrentAccountIamAdapter);
+  }
+
+  beforeEach(() => {
+    apolloMock = { query: vi.fn() };
+    setActiveLang = vi.fn();
+    panel = signal<CoreLang[]>([es, en]);
+    langLoad = vi.fn().mockResolvedValue(undefined);
+  });
+
+  it('applies the mapped panel language on the first load', () => {
+    apolloMock.query.mockReturnValue(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+
+    adapter.load();
+    TestBed.tick();
+
+    expect(setActiveLang).toHaveBeenCalledExactlyOnceWith('eng');
+  });
+
+  it('does not re-apply when a later load carries the same langId', () => {
+    apolloMock.query.mockReturnValue(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+    adapter.load();
+    TestBed.tick();
+    setActiveLang.mockClear();
+
+    adapter.load();
+    TestBed.tick();
+
+    // A temporary header switch must survive a reload (photo change, unchanged save).
+    expect(setActiveLang).not.toHaveBeenCalled();
+  });
+
+  it('applies a later load that carries a different langId', () => {
+    apolloMock.query.mockReturnValueOnce(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+    adapter.load();
+    TestBed.tick();
+    setActiveLang.mockClear();
+
+    apolloMock.query.mockReturnValueOnce(of(accountWithLang('lang-es')));
+    adapter.load();
+    TestBed.tick();
+
+    expect(setActiveLang).toHaveBeenCalledExactlyOnceWith('spa');
+  });
+
+  it('keeps the active language when the user has no langId', () => {
+    apolloMock.query.mockReturnValue(of(accountWithLang(null)));
+    const adapter = makeLangAdapter();
+
+    adapter.load();
+    TestBed.tick();
+
+    expect(setActiveLang).not.toHaveBeenCalled();
+  });
+
+  it('keeps the active language when the langId is not a panel language', () => {
+    apolloMock.query.mockReturnValue(of(accountWithLang('lang-xx')));
+    const adapter = makeLangAdapter();
+
+    adapter.load();
+    TestBed.tick();
+
+    expect(setActiveLang).not.toHaveBeenCalled();
+  });
+
+  it('applies the language once the panel langs arrive after the account', () => {
+    panel.set([]);
+    apolloMock.query.mockReturnValue(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+
+    adapter.load();
+    TestBed.tick();
+    expect(setActiveLang).not.toHaveBeenCalled();
+    expect(langLoad).toHaveBeenCalled();
+
+    panel.set([es, en]);
+    TestBed.tick();
+
+    expect(setActiveLang).toHaveBeenCalledExactlyOnceWith('eng');
+  });
+
+  it('applies the pending language only once when the panel changes again', () => {
+    apolloMock.query.mockReturnValue(of(accountWithLang('lang-en')));
+    const adapter = makeLangAdapter();
+    adapter.load();
+    TestBed.tick();
+    setActiveLang.mockClear();
+
+    panel.set([en, es]);
+    TestBed.tick();
+
+    expect(setActiveLang).not.toHaveBeenCalled();
   });
 });

@@ -109,3 +109,22 @@ describe('AppSidebar — consumes the landing resolver sidebar intent', () => {
     expect(acknowledgeSidebarIntent).not.toHaveBeenCalled();
   });
 });
+
+describe('AppSidebar — the user shown in the footer', () => {
+  it('carries the real name and email and nothing else (no hardcoded avatar file)', () => {
+    configureTestBed(null, true);
+    TestBed.overrideProvider(CurrentAccountService, {
+      useValue: {
+        displayName: signal('Ana López'),
+        email: signal('ana@example.com'),
+        permissions: signal([]),
+        permissionsLoaded: signal(true),
+      },
+    });
+
+    const sidebar = TestBed.inject(AppSidebar);
+
+    // Non-tautological: the pre-change computed also returned `avatar: '/assets/avatar.png'`.
+    expect(sidebar.user()).toEqual({ name: 'Ana López', email: 'ana@example.com' });
+  });
+});
