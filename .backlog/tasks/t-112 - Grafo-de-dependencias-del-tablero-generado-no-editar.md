@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-02 23:08'
+updated_date: '2026-10-03 07:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -56,6 +56,7 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
   T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
+  T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario  espera a: T-229
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-147
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura  espera a: T-147
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto  espera a: T-147, T-164
