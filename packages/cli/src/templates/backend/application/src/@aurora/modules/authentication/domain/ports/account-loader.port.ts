@@ -15,6 +15,7 @@ export interface AuthenticatedAccountUser {
   name: string;
   surname: string | null;
   langId: string | null;
+  mobile: string | null;
   meta: Record<string, unknown> | null;
 }
 

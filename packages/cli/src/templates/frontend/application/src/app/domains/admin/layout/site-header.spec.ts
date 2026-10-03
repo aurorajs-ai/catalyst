@@ -16,7 +16,7 @@ import {
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { of } from 'rxjs';
 import { SiteHeader } from './site-header';
@@ -62,8 +62,9 @@ function configureTestBed(
               },
             },
           },
+          es: {},
         },
-        translocoConfig: { defaultLang: 'en' },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
       }),
     ],
     providers: [
@@ -149,5 +150,27 @@ describe('SiteHeader — impersonation indicator', () => {
     expect(toastInfo).toHaveBeenCalledOnce();
     expect(signOut).toHaveBeenCalledOnce();
     expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
+  });
+});
+
+describe('SiteHeader — selected language', () => {
+  it('follows the active language when something else changes it', () => {
+    const { fixture } = configureTestBed(false);
+    expect(fixture.componentInstance.currentLang()).toBe('en');
+
+    // E.g. the profile language applied by the account adapter, not the header's own setLang().
+    TestBed.inject(TranslocoService).setActiveLang('es');
+
+    // Non-tautological: a signal read once at construction would still report 'en'.
+    expect(fixture.componentInstance.currentLang()).toBe('es');
+  });
+
+  it('setLang() switches the active language', () => {
+    const { fixture } = configureTestBed(false);
+
+    fixture.componentInstance.setLang('es');
+
+    expect(TestBed.inject(TranslocoService).getActiveLang()).toBe('es');
+    expect(fixture.componentInstance.currentLang()).toBe('es');
   });
 });

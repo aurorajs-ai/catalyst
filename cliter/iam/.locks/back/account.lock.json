@@ -97,7 +97,7 @@
       "path": "backend/src/@app/iam/account/domain/index.ts"
     },
     {
-      "integrity": "sha1:a7346e10edefc73dd2b0ac1225f0bef5481b84b1",
+      "integrity": "sha1:f51ae2ef5aa743254603f020c1be3c242eb23d9b",
       "path": "backend/src/@app/iam/account/index.ts"
     },
     {
@@ -309,10 +309,6 @@
       "path": "backend/src/@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.ts"
     },
     {
-      "integrity": "sha1:0c7cb00e367406cdfc772eb7ac91295af31df13d",
-      "path": "backend/src/@api/iam/iam.seeder.ts"
-    },
-    {
       "integrity": "sha1:e496e9cc9334261d748df822f17e37792b2b9b68",
       "path": "backend/src/@api/iam/account/controllers/iam-count-account.controller.ts"
     },
@@ -373,11 +369,11 @@
       "path": "backend/src/@api/iam/account/dto/index.ts"
     },
     {
-      "integrity": "sha1:9ff0f26a002caa5282552574f3efdfe5775bd31b",
+      "integrity": "sha1:777437aefa50893c73d70d74ec4dfdee63a05e67",
       "path": "backend/src/@api/iam/account/graphql/iam-account.graphql"
     },
     {
-      "integrity": "sha1:713866a16b02f3a5c2fb907fbfe1e6c476b2afbe",
+      "integrity": "sha1:644d525da0402ddf10a098c627911ea2660da852",
       "path": "backend/src/@api/iam/account/index.ts"
     },
     {
@@ -419,10 +415,6 @@
     {
       "integrity": "sha1:8caabf6b6165f869d690f266554910519addf6e6",
       "path": "backend/src/@api/iam/account/resolvers/iam-update-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:0c7cb00e367406cdfc772eb7ac91295af31df13d",
-      "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
       "integrity": "sha1:057929767a4f0b9f3266490a5d33d84928abd359",
@@ -531,10 +523,6 @@
     {
       "integrity": "sha1:8a6ea39d6e78f22513edf94a10549a4658b3c5e9",
       "path": "backend/src/@api/iam/role-account/resolvers/iam-update-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:0c7cb00e367406cdfc772eb7ac91295af31df13d",
-      "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
       "integrity": "sha1:c50f3e827df65cea5dc4275af25c5925f11eb604",
@@ -669,18 +657,6 @@
       "path": "backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts"
     },
     {
-      "integrity": "sha1:fd720511085ca94dbf2c01c97cea985fe11b5862",
-      "path": "backend/src/@api/iam/account/controllers/iam-check-password-me-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:d65cd702efad2a3e077a23d5b642b43891a6e0ab",
-      "path": "backend/src/@api/iam/account/resolvers/iam-check-password-me-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:a37de238a957f74f3be24e2d347dadf1050711af",
-      "path": "backend/src/@app/iam/account/application/check-password-me/iam-check-password-me-account.handler.ts"
-    },
-    {
       "integrity": "sha1:b67b9bf42b25ed458ab75a656bd73cc787cdafb1",
       "path": "backend/src/@api/iam/account/controllers/iam-check-unique-username-account.controller.ts"
     },
@@ -715,6 +691,30 @@
     {
       "integrity": "sha1:ae12b5ae05d14d1df69c511a9dd2f6d79e9ac0ff",
       "path": "backend/src/@app/iam/account/application/iam-account.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:f359cb6d41ee0cf0458d2bc5af80d19108a603f1",
+      "path": "backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts"
+    },
+    {
+      "integrity": "sha1:51d0f9ba41cce6c5d53f2533910b5bb4448f7c12",
+      "path": "backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts"
+    },
+    {
+      "integrity": "sha1:303461a0db768c537daab1a7ee4b38453f139a81",
+      "path": "backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts"
+    },
+    {
+      "integrity": "sha1:4e9a9bb8761aa62316426b66db1386b706570537",
+      "path": "backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts"
+    },
+    {
+      "integrity": "sha1:de967996a5e923cd9b193c5d0c25170b407230df",
+      "path": "backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3ff80c95a33ffac877a23d4eb603542de427726e",
+      "path": "backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts"
     }
   ],
   "version": "0.2.0"

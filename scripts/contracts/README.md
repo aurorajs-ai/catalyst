@@ -61,6 +61,11 @@ almost always belongs to one of the two sides it spans.
   `frontend/public/i18n/navigation/{en,es}.json`. Checks both directions: every thrown key resolves
   in both catalogs, and every catalog key is thrown by some class (an orphan key is dead copy). The
   count is pinned at seven on all three sides, so an eighth error without its copy fails.
+- `iam-self-service-i18n.test.ts` — the seven `iam.error.*` keys the account self-service operations
+  send (`wrongCurrentPassword`, the four `avatar*` photo refusals, `uniqueEmail`, `uniqueUsername`)
+  resolve in `frontend/public/i18n/iam/{en,es}.json` and `backend/src/i18n/{en,es}/iam.json`, each is
+  thrown by a non-spec file under `backend/src/@app/iam`, and the frontend text interpolates the same
+  params (`{{ name }}`) as the backend text (`{name}`).
 - `openspec-spec-headers.test.ts` — every `openspec/specs/<capability>/spec.md` carries the two
   top-level sections the `openspec validate` CLI requires, `## Purpose` and `## Requirements`. The
   `openspec` CLI is a global install (`pnpm add -g @fission-ai/openspec`), not a project dependency,

@@ -150,8 +150,9 @@ export const getAccountStandaloneColumns = (properties?: {
     {
       accessorKey: 'managedBy',
       id: 'managedBy',
+      // Rigid (no minSize): an elastic column shrinks to its minimum and cuts module names such as
+      // "business-partner-portal" and the translated header.
       size: 200,
-      minSize: 120,
       label: () => translator?.translate('iam.account.ManagedBy') ?? 'ManagedBy',
       sortable: true,
       searchable: true,

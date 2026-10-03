@@ -5,8 +5,8 @@
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type IamAccountFieldsFragment,
-  type IamCheckPasswordMeAccountQuery,
-  type IamCheckPasswordMeAccountQueryVariables,
+  type IamChangePasswordMeAccountMutation,
+  type IamChangePasswordMeAccountMutationVariables,
   type IamCheckUniqueEmailAccountQuery,
   type IamCheckUniqueEmailAccountQueryVariables,
   type IamCheckUniqueUsernameAccountQuery,
@@ -25,6 +25,8 @@ import {
   type IamGetAccountsQueryVariables,
   type IamMeAccountQuery,
   type IamMeAccountQueryVariables,
+  type IamMeAvatarAccountQuery,
+  type IamMeAvatarAccountQueryVariables,
   type IamPaginateAccountsQuery,
   type IamPaginateAccountsQueryVariables,
   type IamPaginateWithTenantConstraintAccountsQuery,
@@ -91,7 +93,6 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       rowId
       name
       surname
-      avatar
       mobile
       langId
       isTwoFactorAuthenticationEnabled
@@ -220,12 +221,16 @@ export const deleteMutation: TypedDocumentNode<
 export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQueryVariables> = gql`
   query IamMeAccount {
     iamMeAccount {
+      id
       email
       username
       dPermissions
       user {
+        id
         name
         surname
+        mobile
+        langId
       }
       roles {
         id
@@ -233,18 +238,16 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
         hasHiddenVerticalNavigation
       }
     }
+    iamMeAvatarAccount
   }
 `;
-export const checkPasswordMeAccountQuery: TypedDocumentNode<
-  IamCheckPasswordMeAccountQuery,
-  IamCheckPasswordMeAccountQueryVariables
+export const meAvatarAccountQuery: TypedDocumentNode<
+  IamMeAvatarAccountQuery,
+  IamMeAvatarAccountQueryVariables
 > = gql`
-  query IamCheckPasswordMeAccount($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    iamCheckPasswordMeAccount(query: $query, constraint: $constraint) {
-      ...IamAccountFields
-    }
+  query IamMeAvatarAccount {
+    iamMeAvatarAccount
   }
-  ${iamAccountFields}
 `;
 export const checkUniqueUsernameAccountQuery: TypedDocumentNode<
   IamCheckUniqueUsernameAccountQuery,
@@ -281,10 +284,26 @@ export const updateMeAccountMutation: TypedDocumentNode<
   IamUpdateMeAccountMutation,
   IamUpdateMeAccountMutationVariables
 > = gql`
-  mutation IamUpdateMeAccount(
-    $payload: IamUpdateAccountByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateMeAccount(payload: $payload, constraint: $constraint)
+  mutation IamUpdateMeAccount($payload: IamUpdateMeAccountInput!) {
+    iamUpdateMeAccount(payload: $payload) {
+      id
+      email
+      username
+      user {
+        id
+        name
+        surname
+        mobile
+        langId
+      }
+    }
+  }
+`;
+export const changePasswordMeAccountMutation: TypedDocumentNode<
+  IamChangePasswordMeAccountMutation,
+  IamChangePasswordMeAccountMutationVariables
+> = gql`
+  mutation IamChangePasswordMeAccount($currentPassword: String!, $newPassword: String!) {
+    iamChangePasswordMeAccount(currentPassword: $currentPassword, newPassword: $newPassword)
   }
 `;

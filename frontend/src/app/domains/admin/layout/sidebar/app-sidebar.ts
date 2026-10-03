@@ -53,10 +53,12 @@ import type { NavItem, NavSubItem } from './types';
             [label]="platformLabel()"
             [items]="navMain()"
           />
-          <app-nav-secondary
-            class="mt-auto"
-            [items]="navSecondary()"
-          />
+          @if (navSecondary().length) {
+            <app-nav-secondary
+              class="mt-auto"
+              [items]="navSecondary()"
+            />
+          }
         </hlm-sidebar-content>
 
         <hlm-sidebar-footer>
@@ -89,7 +91,6 @@ export class AppSidebar {
   readonly user = computed(() => ({
     name: this.currentAccount.displayName(),
     email: this.currentAccount.email(),
-    avatar: '/assets/avatar.png',
   }));
 
   // Reactive translated data — updated on language change.

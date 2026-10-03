@@ -43,9 +43,8 @@ export const IamUserFieldSchema: FieldSchema[] = [
   },
   {
     name: 'avatar',
-    type: 'varchar',
+    type: 'text',
     nullable: true,
-    maxLength: 255,
   },
   {
     name: 'mobile',

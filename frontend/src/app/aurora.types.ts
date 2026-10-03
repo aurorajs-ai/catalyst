@@ -3565,6 +3565,20 @@ export type IamUpdateBoundedContextsInput = {
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
+export type IamUpdateMeAccountInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  user?: InputMaybe<IamUpdateMeUserInput>;
+  username?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type IamUpdateMeUserInput = {
+  avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
+  langId?: InputMaybe<Scalars['ID']['input']>;
+  mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  surname?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type IamUpdatePermissionByIdInput = {
   boundedContextId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
@@ -3698,7 +3712,7 @@ export type IamUser = {
   account?: Maybe<IamAccount>;
   /** Reference to the associated account entity (one-to-one relationship). Each user must be linked to exactly one account, which handles authentication, authorization, and role assignments. The account contains type, email, username, and OAuth client information. This separation allows service accounts to exist without user profiles, while user accounts always have profile data. Must reference an existing active account. */
   accountId: Scalars['ID']['output'];
-  /** URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png. */
+  /** User's profile photo as an inline data URI (`data:<mimetype>;base64,<payload>`). Only PNG, JPEG and WebP are accepted, at most 64 KB once decoded; the self-service write (iamUpdateMeAccount) validates the declared type, the magic number and the size, and NULL removes the photo. NULL indicates no photo set (the UI shows initials on a colour derived from the account id). Never carried in listings or in the cached principal; read through iamMeAvatarAccount. Used in the user menu and the account profile dialog. */
   avatar?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the user profile was created. Automatically set on record insertion. Part of audit trail for compliance and user lifecycle tracking. Used for reporting on user registration patterns and account age calculations. Important for GDPR data retention policies and user activity analysis. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -3972,6 +3986,7 @@ export type Mutation = {
   hubToggleFavoriteApp: HubToggleFavoriteResult;
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
+  iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
   iamCreateBoundedContexts: Scalars['Boolean']['output'];
@@ -4014,7 +4029,7 @@ export type Mutation = {
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
   iamUpdateBoundedContexts: Array<Maybe<IamBoundedContext>>;
-  iamUpdateMeAccount: Scalars['Boolean']['output'];
+  iamUpdateMeAccount: IamAccount;
   iamUpdatePermissionById?: Maybe<IamPermission>;
   iamUpdatePermissionRoleById?: Maybe<IamPermissionRole>;
   iamUpdatePermissions: Array<Maybe<IamPermission>>;
@@ -5014,6 +5029,11 @@ export type MutationHubUpdateAppByIdArgs = {
   payload: HubUpdateAppByIdInput;
 };
 
+export type MutationIamChangePasswordMeAccountArgs = {
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
+};
+
 export type MutationIamCreateAccountArgs = {
   payload: IamCreateAccountInput;
 };
@@ -5214,8 +5234,7 @@ export type MutationIamUpdateBoundedContextsArgs = {
 };
 
 export type MutationIamUpdateMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  payload: IamUpdateMeAccountInput;
 };
 
 export type MutationIamUpdatePermissionByIdArgs = {
@@ -7475,7 +7494,6 @@ export type Query = {
   hubMyPreferencesApp: Array<HubAppPreference>;
   hubPaginateApps: Pagination;
   hubPaginateAppsAccounts: Pagination;
-  iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
@@ -7512,6 +7530,7 @@ export type Query = {
   iamGetUsers: Array<Maybe<IamUser>>;
   iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
   iamMeAccount: IamAccount;
+  iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -8608,11 +8627,6 @@ export type QueryHubPaginateAppsArgs = {
 };
 
 export type QueryHubPaginateAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamCheckPasswordMeAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -26113,7 +26127,6 @@ export type IamAccountFieldsFragment = {
     rowId: number;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -26199,7 +26212,6 @@ export type IamGetAccountsQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26276,7 +26288,6 @@ export type IamFindAccountByIdQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26353,7 +26364,6 @@ export type IamFindAccountQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26428,7 +26438,6 @@ export type IamCreateAccountMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26504,7 +26513,6 @@ export type IamUpdateAccountByIdMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26581,7 +26589,6 @@ export type IamUpdateAccountsMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26657,7 +26664,6 @@ export type IamDeleteAccountByIdMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26733,7 +26739,6 @@ export type IamDeleteAccountsMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26746,12 +26751,21 @@ export type IamMeAccountQueryVariables = Exact<{ [key: string]: never }>;
 
 export type IamMeAccountQuery = {
   __typename?: 'Query';
+  iamMeAvatarAccount?: string | null;
   iamMeAccount: {
     __typename?: 'IamAccount';
+    id: string;
     email?: string | null;
     username: string;
     dPermissions: any;
-    user?: { __typename?: 'IamUser'; name: string; surname?: string | null } | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      name: string;
+      surname?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+    } | null;
     roles?: Array<{
       __typename?: 'IamRole';
       id: string;
@@ -26761,81 +26775,9 @@ export type IamMeAccountQuery = {
   };
 };
 
-export type IamCheckPasswordMeAccountQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
+export type IamMeAvatarAccountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type IamCheckPasswordMeAccountQuery = {
-  __typename?: 'Query';
-  iamCheckPasswordMeAccount: Array<{
-    __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      avatar?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
+export type IamMeAvatarAccountQuery = { __typename?: 'Query'; iamMeAvatarAccount?: string | null };
 
 export type IamCheckUniqueUsernameAccountQueryVariables = Exact<{
   username: Scalars['String']['input'];
@@ -26924,7 +26866,6 @@ export type IamPaginateWithTenantConstraintAccountsQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
@@ -26934,11 +26875,36 @@ export type IamPaginateWithTenantConstraintAccountsQuery = {
 };
 
 export type IamUpdateMeAccountMutationVariables = Exact<{
-  payload: IamUpdateAccountByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateMeAccountInput;
 }>;
 
-export type IamUpdateMeAccountMutation = { __typename?: 'Mutation'; iamUpdateMeAccount: boolean };
+export type IamUpdateMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamUpdateMeAccount: {
+    __typename?: 'IamAccount';
+    id: string;
+    email?: string | null;
+    username: string;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      name: string;
+      surname?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+    } | null;
+  };
+};
+
+export type IamChangePasswordMeAccountMutationVariables = Exact<{
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
+}>;
+
+export type IamChangePasswordMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamChangePasswordMeAccount: boolean;
+};
 
 export type IamBoundedContextFieldsFragment = {
   __typename?: 'IamBoundedContext';
@@ -29560,7 +29526,6 @@ export type IamUserFieldsFragment = {
   accountId: string;
   name: string;
   surname?: string | null;
-  avatar?: string | null;
   mobile?: string | null;
   langId?: string | null;
   isTwoFactorAuthenticationEnabled: boolean;
@@ -29611,7 +29576,6 @@ export type IamGetUsersQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29653,7 +29617,6 @@ export type IamFindUserByIdQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29695,7 +29658,6 @@ export type IamFindUserQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29736,7 +29698,6 @@ export type IamUpdateUserByIdMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29778,7 +29739,6 @@ export type IamUpdateUsersMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29819,7 +29779,6 @@ export type IamDeleteUserByIdMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
@@ -29860,7 +29819,6 @@ export type IamDeleteUsersMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;

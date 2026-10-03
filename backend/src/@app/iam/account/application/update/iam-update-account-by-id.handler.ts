@@ -59,7 +59,7 @@ export class IamUpdateAccountByIdHandler {
 
   /**
    * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
-   * @rule BR-IAM-ACCOUNT-005 — a record managed by another module refuses this write with a 409.
+   * @rule BR-IAM-ACCOUNT-008 — a record managed by another module refuses this write with a 409.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
