@@ -53,7 +53,9 @@ server error.
 
 The "Account" section SHALL let the user pick an image file, crop it to a square with a circular
 guide using the image cropper (capability `frontend-image-cropper`), encode the cropped result
-(256 × 256 pixels, WebP) as a data URI and save it as `user.avatar` through `iamUpdateMeAccount`. It
+(256 × 256 pixels, WebP, or JPEG when the browser cannot encode WebP) as a data URI and save it as
+`user.avatar` through `iamUpdateMeAccount`. When the cropped photo cannot be prepared the section SHALL
+show a translated message, send nothing and keep the cropper usable. It
 SHALL let the user remove the current photo, which sends `user.avatar: null`. After a save or a
 removal the dialog and the user menu SHALL show the new photo or the initials avatar. A file the
 browser reports as a type other than PNG, JPEG or WebP SHALL be refused before cropping with a
@@ -64,6 +66,18 @@ translated message, and a server refusal of the photo SHALL show its translated 
 - **WHEN** the user picks a JPEG, adjusts the circular crop and confirms
 - **THEN** `iamUpdateMeAccount` is called with `user.avatar` = a `data:image/webp;base64,` URI of a 256 × 256 image
 - **AND** the dialog and the user menu show the new photo
+
+#### Scenario: A browser that cannot encode WebP sends a JPEG
+
+- **GIVEN** a browser whose canvas cannot encode WebP
+- **WHEN** the user picks a photo, crops it and confirms
+- **THEN** `iamUpdateMeAccount` is called with `user.avatar` = a `data:image/jpeg;base64,` URI of a 256 × 256 image, never a PNG
+
+#### Scenario: A photo that cannot be prepared shows a message
+
+- **WHEN** the user confirms a crop and no image can be produced from it
+- **THEN** the section shows a translated message and nothing is sent
+- **AND** the cropper stays open so the user can confirm again or cancel
 
 #### Scenario: Removing the photo
 

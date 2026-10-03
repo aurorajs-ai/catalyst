@@ -128,7 +128,8 @@ const EMPTY_VALUES: ProfileValues = {
               [cancelLabel]="t('Cancel')"
               shape="circle"
               (cropped)="onCropped($event)"
-              (cancelled)="cropSource.set(null)"
+              (cancelled)="onCropCancelled()"
+              (failed)="photoError.set('iam.profile.PhotoExportFailed')"
             />
           }
         </div>
@@ -313,8 +314,14 @@ export class AccountProfileAccountSection {
     this.cropSource.set(file);
   }
 
+  protected onCropCancelled(): void {
+    this.cropSource.set(null);
+    this.photoError.set(null);
+  }
+
   protected async onCropped(blob: Blob): Promise<void> {
     this.cropSource.set(null);
+    this.photoError.set(null);
     this.avatarChange.emit(await blobToDataUri(blob));
   }
 }

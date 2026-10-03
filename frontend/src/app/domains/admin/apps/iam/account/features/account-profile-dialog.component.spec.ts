@@ -324,6 +324,52 @@ describe('AccountProfileDialog', () => {
       expect(el(fixture, 'au-image-cropper')).toBeNull();
     });
 
+    it('shows a translated message, sends nothing and keeps the cropper when the photo cannot be exported', async () => {
+      const { fixture, apollo, engine } = await open();
+      engine.export.mockResolvedValueOnce(null);
+      pickFile(fixture, new File(['png-bytes'], 'me.png', { type: 'image/png' }));
+      await settle(fixture);
+
+      await click(fixture, '[data-testid="confirm"]');
+      await settle(fixture);
+
+      expect(el(fixture, '[data-testid="photo-error"]').textContent).toContain('PhotoExportFailed');
+      expect(el(fixture, 'au-image-cropper')).not.toBeNull();
+      expect(apollo.mutate).not.toHaveBeenCalled();
+    });
+
+    it('clears the export failure message once a retry succeeds', async () => {
+      const { fixture, apollo, engine } = await open();
+      engine.export.mockResolvedValueOnce(null);
+      pickFile(fixture, new File(['png-bytes'], 'me.png', { type: 'image/png' }));
+      await settle(fixture);
+      await click(fixture, '[data-testid="confirm"]');
+      await settle(fixture);
+      expect(el(fixture, '[data-testid="photo-error"]')).not.toBeNull();
+
+      await click(fixture, '[data-testid="confirm"]');
+      await vi.waitFor(() => expect(apollo.mutate).toHaveBeenCalledOnce());
+      await settle(fixture);
+
+      expect(el(fixture, '[data-testid="photo-error"]')).toBeNull();
+    });
+
+    it('clears the export failure message when the crop is cancelled', async () => {
+      const { fixture, engine } = await open();
+      engine.export.mockResolvedValueOnce(null);
+      pickFile(fixture, new File(['png-bytes'], 'me.png', { type: 'image/png' }));
+      await settle(fixture);
+      await click(fixture, '[data-testid="confirm"]');
+      await settle(fixture);
+      expect(el(fixture, '[data-testid="photo-error"]')).not.toBeNull();
+
+      await click(fixture, '[data-testid="cancel"]');
+      await settle(fixture);
+
+      expect(el(fixture, '[data-testid="photo-error"]')).toBeNull();
+      expect(el(fixture, 'au-image-cropper')).toBeNull();
+    });
+
     it('discarding the crop sends nothing and closes the cropper', async () => {
       const { fixture, apollo } = await open();
       pickFile(fixture, new File(['png-bytes'], 'me.png', { type: 'image/png' }));
