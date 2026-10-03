@@ -94,7 +94,7 @@
 
 ## 14. Spec conformity (fresh context, read-only verifier)
 
-- [ ] 14.1 In FRESH context, NOT by the implementer, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never editing code) walks every requirement and scenario of `specs/iam-account-self-service`, `specs/iam-me-account`, `specs/iam-managed-records`, `specs/iam-login-protection`, `specs/oauth-token-revocation`, `specs/frontend-current-user-display`, `specs/frontend-account-profile` and `specs/frontend-image-cropper`, and classifies each as implemented, partial or missing with file:line and covering-test evidence (checked boxes are not evidence); any partial or missing item goes back to implementation before task 15.
+- [x] 14.1 In FRESH context, NOT by the implementer, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never editing code) walks every requirement and scenario of `specs/iam-account-self-service`, `specs/iam-me-account`, `specs/iam-managed-records`, `specs/iam-login-protection`, `specs/oauth-token-revocation`, `specs/frontend-current-user-display`, `specs/frontend-account-profile` and `specs/frontend-image-cropper`, and classifies each as implemented, partial or missing with file:line and covering-test evidence (checked boxes are not evidence); any partial or missing item goes back to implementation before task 15.
 
 ## 15. Security review (fresh context)
 
