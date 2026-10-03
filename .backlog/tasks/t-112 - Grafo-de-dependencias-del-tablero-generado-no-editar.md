@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-03 18:02'
+updated_date: '2026-10-03 23:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,10 +43,10 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-225 [Blocked] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
-  T-229 [In Progress] - Pantalla de perfil del usuario: datos personales y cambio de contraseña
   T-230 [To Do] - Recordar contraseña: enlace por email y nueva contraseña
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
+  T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
   T-239 [To Do] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
 EN ESPERA
@@ -58,7 +58,6 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
   T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
-  T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario  espera a: T-229
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-147
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura  espera a: T-147
   T-167 [To Do] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto  espera a: T-147, T-164
