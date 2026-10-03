@@ -168,6 +168,8 @@ export class AccountProfileDialog {
 
   // prefill: a snapshot taken when the dialog opens
   protected readonly values = profileValuesFromAccount(this.context.account);
+  /** What the server holds for email and username: the baseline `saveProfile` compares against. */
+  private readonly persisted = signal(this.values);
   protected readonly hasUser = this.context.account?.user != null;
 
   // state
@@ -177,10 +179,20 @@ export class AccountProfileDialog {
   protected readonly changingPassword = signal(false);
 
   protected saveProfile(values: ProfileValues): void {
+    const payload = buildProfilePayload(values, this.hasUser, this.persisted());
     this.run(
-      () => mutateUpdateMeAccount(buildProfilePayload(values, this.hasUser)),
+      () => mutateUpdateMeAccount(payload),
       this.savingProfile,
-      () => this.afterProfileWrite('iam.profile.Saved'),
+      (saved) => {
+        if (saved) {
+          this.persisted.update((current) => ({
+            ...current,
+            email: payload.email ?? current.email,
+            username: payload.username ?? current.username,
+          }));
+        }
+        this.afterProfileWrite('iam.profile.Saved');
+      },
     );
   }
 

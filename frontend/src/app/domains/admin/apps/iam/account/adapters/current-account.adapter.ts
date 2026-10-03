@@ -135,8 +135,10 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
   private preferProfileLang(langId: string | null): void {
     const changed = langId !== this.lastProfileLangId;
     this.lastProfileLangId = langId;
-    if (!changed || !langId) return;
+    if (!changed) return;
+    // `null` clears a still-pending language and applies nothing.
     this.pendingLangId.set(langId);
+    if (!langId) return;
     // Panel langs hydrate from the session cache; a cold start needs the fetch.
     void this.langService.load().catch(() => undefined);
   }

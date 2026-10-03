@@ -68,24 +68,29 @@ describe('profileValuesFromAccount', () => {
 
 describe('buildProfilePayload', () => {
   it('holds only personal fields and never an id', () => {
-    const payload = buildProfilePayload(values(), true);
+    const payload = buildProfilePayload(
+      values({ email: 'new@example.com', username: 'new' }),
+      true,
+      values(),
+    );
 
     expect(payload).toEqual({
-      email: 'ana@example.com',
-      username: 'ana',
+      email: 'new@example.com',
+      username: 'new',
       user: { name: 'Ana', surname: 'López', mobile: '600123123', langId: 'lang-es' },
     });
     expect(JSON.stringify(payload)).not.toMatch(/"(id|accountId|roleIds|tenantIds|password)"/);
   });
 
   it('does not touch the photo: a profile save leaves user.avatar out', () => {
-    expect(buildProfilePayload(values(), true).user).not.toHaveProperty('avatar');
+    expect(buildProfilePayload(values(), true, values()).user).not.toHaveProperty('avatar');
   });
 
-  it('lower-cases and trims email and username, trims the name', () => {
+  it('lower-cases and trims a changed email and username, trims the name', () => {
     const payload = buildProfilePayload(
       values({ email: '  Ana@Example.COM ', username: ' ANA ', name: ' Ana ' }),
       true,
+      values({ email: 'old@example.com', username: 'old' }),
     );
 
     expect(payload.email).toBe('ana@example.com');
@@ -93,17 +98,44 @@ describe('buildProfilePayload', () => {
     expect(payload.user?.name).toBe('Ana');
   });
 
+  it('omits email and username when they are unchanged, so a stored mixed-case value survives', () => {
+    const original = values({ email: 'John.Doe@Acme.com', username: 'John.Doe@Acme.com' });
+
+    const payload = buildProfilePayload(values({ ...original, surname: 'Smith' }), true, original);
+
+    expect(payload).not.toHaveProperty('email');
+    expect(payload).not.toHaveProperty('username');
+    expect(payload.user?.surname).toBe('Smith');
+  });
+
+  it('treats surrounding whitespace alone as no change', () => {
+    const original = values({ username: 'John.Doe' });
+
+    const payload = buildProfilePayload(values({ username: ' John.Doe ' }), true, original);
+
+    expect(payload).not.toHaveProperty('username');
+  });
+
+  it('sends only the one of email and username that changed', () => {
+    const original = values({ email: 'John.Doe@Acme.com' });
+
+    const payload = buildProfilePayload(values({ email: 'john@acme.com' }), true, original);
+
+    expect(payload.email).toBe('john@acme.com');
+    expect(payload).not.toHaveProperty('username');
+  });
+
   it('sends null for a blank optional field so the column is cleared, not set to blanks', () => {
-    const payload = buildProfilePayload(values({ surname: '  ', mobile: '' }), true);
+    const payload = buildProfilePayload(values({ surname: '  ', mobile: '' }), true, values());
 
     expect(payload.user?.surname).toBeNull();
     expect(payload.user?.mobile).toBeNull();
   });
 
   it('omits the user block for an account that has no user', () => {
-    const payload = buildProfilePayload(values(), false);
+    const payload = buildProfilePayload(values({ email: 'new@example.com' }), false, values());
 
-    expect(payload).toEqual({ email: 'ana@example.com', username: 'ana' });
+    expect(payload).toEqual({ email: 'new@example.com' });
   });
 });
 

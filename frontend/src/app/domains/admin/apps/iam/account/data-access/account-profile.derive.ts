@@ -47,8 +47,8 @@ export function profileValuesFromAccount(
 // ─── Payloads ───────────────────────────────────────────────────────────────
 
 export interface UpdateMeProfilePayload {
-  email: string;
-  username: string;
+  email?: string;
+  username?: string;
   user?: { name: string; surname: string | null; mobile: string | null; langId: string | null };
 }
 
@@ -61,17 +61,20 @@ const blankToNull = (value: string): string | null => (value.trim() === '' ? nul
 /**
  * The write behind "Save": personal fields only, never an id (the server acts on the token's
  * account). The photo is not part of it; it is saved on its own (`buildAvatarPayload`). Email and
- * username are lower-cased like the administration form does. An account without a user (a
- * service account) has no personal block to write.
+ * username travel only when they differ from the `original` account values, lower-cased like the
+ * administration form does: login compares the username exactly, so re-sending an untouched
+ * mixed-case value in lower case would lock the user out. An account without a user (a service
+ * account) has no personal block to write.
  */
 export function buildProfilePayload(
   values: ProfileValues,
   hasUser: boolean,
+  original: ProfileValues,
 ): UpdateMeProfilePayload {
-  const account = {
-    email: values.email.trim().toLowerCase(),
-    username: values.username.trim().toLowerCase(),
-  };
+  const account: UpdateMeProfilePayload = {};
+  if (values.email.trim() !== original.email) account.email = values.email.trim().toLowerCase();
+  if (values.username.trim() !== original.username)
+    account.username = values.username.trim().toLowerCase();
   if (!hasUser) return account;
 
   return {

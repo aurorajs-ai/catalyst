@@ -102,8 +102,8 @@
 
 ## 16. Final verification (fresh context)
 
-- [ ] 16.1 In FRESH context, NOT by the implementer, run `judgment-day` (two blind judges, orchestrator-verified findings, fix, one scoped re-judge), judging test quality ("would this test fail if the logic broke?") as well as code; fix verified findings.
-- [ ] 16.2 Because the packager mirror under `packages/cli/src/templates/` changes, run `/code-review high` over the diff in fresh context; fix verified findings.
+- [x] 16.1 In FRESH context, NOT by the implementer, run `judgment-day` (two blind judges, orchestrator-verified findings, fix, one scoped re-judge), judging test quality ("would this test fail if the logic broke?") as well as code; fix verified findings.
+- [x] 16.2 Because the packager mirror under `packages/cli/src/templates/` changes, run `/code-review high` over the diff in fresh context; fix verified findings.
 - [ ] 16.3 Tick every acceptance criterion of T-229 with its evidence (#1 view/edit own data, #2 current password required with i18n error, #3 every token and session revoked including the current one and return to login, #4 JWT account only with payload id ignored, plus photo crop/validation/initials and managed-account profile) before opening the PR.
 
 ## 17. Close: archive, rules, mirror
