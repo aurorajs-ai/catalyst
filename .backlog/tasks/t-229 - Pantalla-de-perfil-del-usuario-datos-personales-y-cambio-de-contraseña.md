@@ -1,10 +1,10 @@
 ---
 id: T-229
 title: 'Pantalla de perfil del usuario: datos personales y cambio de contraseña'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-03 21:31'
+updated_date: '2026-10-03 23:20'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -81,5 +81,10 @@ Revisiones: conformidad 14.1 sin parciales ni ausentes; seguridad 15.1 sin halla
 created: 2026-10-03 07:25
 ---
 Alcance ajustado con el propietario en la sesión de exploración (2026-10-03): revocación total incluida la sesión actual (#3), foto con recorte e iniciales (#5) y edición desde el perfil de cuentas con managedBy (#6). La sincronización del contacto del portal se separa en T-238. Cambio de OpenSpec: add-iam-account-self-service-profile.
+---
+
+created: 2026-10-03 23:20
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
