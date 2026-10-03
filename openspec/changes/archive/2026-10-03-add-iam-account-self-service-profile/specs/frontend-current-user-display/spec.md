@@ -70,6 +70,8 @@ When no IAM bounded context is installed (clean scaffold / none-mode), the shell
 - **THEN** `accountId` and `avatarSrc` are null and `initials` is blank
 - **AND** calling `openProfile()` opens nothing and raises no error
 
+## ADDED Requirements
+
 ### Requirement: The profile language is applied as the active panel language when it changes
 
 `CurrentAccountIamAdapter` SHALL set the user's profile language (`IamUser.langId`, resolved against `LangService.panel` to the panel language `iso6392`) as the active Transloco language on the first successful session load and on any later load whose `langId` differs from the one applied before. It MUST NOT re-apply it on other reloads, so a temporary switch from the header selector survives them. The header selector SHALL remain session-only and never write to the profile.
