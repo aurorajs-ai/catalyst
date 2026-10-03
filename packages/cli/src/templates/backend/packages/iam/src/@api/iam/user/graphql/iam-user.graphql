@@ -24,7 +24,7 @@ type IamUser {
   """
   surname: GraphQLString
   """
-  URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png.
+  User's profile photo as an inline data URI (`data:<mimetype>;base64,<payload>`). Only PNG, JPEG and WebP are accepted, at most 64 KB once decoded; the self-service write (iamUpdateMeAccount) validates the declared type, the magic number and the size, and NULL removes the photo. NULL indicates no photo set (the UI shows initials on a colour derived from the account id). Never carried in listings or in the cached principal; read through iamMeAvatarAccount. Used in the user menu and the account profile dialog.
   """
   avatar: GraphQLString
   """

@@ -9,7 +9,9 @@ PERCENT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d.
 GIT_SEGMENT=""
 BRANCH=$(git -C "$CWD" branch --show-current 2>/dev/null)
 if [ -n "$BRANCH" ]; then
-  CHANGES=$(git -C "$CWD" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+  # --no-optional-locks: a plain `status` takes index.lock to refresh the index, and this runs on
+  # every status refresh, so it kept the lock busy and made `git add`/`git commit` fail.
+  CHANGES=$(git --no-optional-locks -C "$CWD" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
   GIT_SEGMENT=" 🌿 $BRANCH"
   [ "$CHANGES" -gt 0 ] && GIT_SEGMENT="$GIT_SEGMENT ✚$CHANGES"
   GIT_SEGMENT="$GIT_SEGMENT |"

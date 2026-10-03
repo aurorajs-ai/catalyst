@@ -256,6 +256,7 @@ export function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAcc
           name: account.user.name,
           surname: account.user.surname ?? null,
           langId: account.user.langId ?? null,
+          mobile: account.user.mobile ?? null,
           meta: (account.user.meta ?? null) as Record<string, unknown> | null,
         }
       : null,

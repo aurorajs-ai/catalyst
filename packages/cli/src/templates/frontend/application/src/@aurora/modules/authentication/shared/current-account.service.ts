@@ -82,6 +82,20 @@ export abstract class CurrentAccountService {
    * unconditionally: the sidebar and the permission guard depend on it never resetting mid-session.
    */
   abstract readonly loaded: Signal<boolean>;
+  /** Id of the session's account, `null` until `load()` resolves (and without an IAM adapter). */
+  abstract readonly accountId: Signal<string | null>;
+  /**
+   * The user's photo as an `<img src>` value (a `data:` URI), `null` when the user has none, the
+   * load has not resolved, or there is no IAM adapter.
+   */
+  abstract readonly avatarSrc: Signal<string | null>;
+  /** Initials for the avatar fallback (`'AL'`), blank until `load()` resolves. */
+  abstract readonly initials: Signal<string>;
+  /**
+   * Opens the account profile (the IAM-owned dialog) for the session's account. The shell calls
+   * this from the user menu without importing any IAM code; the anonymous adapter does nothing.
+   */
+  abstract openProfile(): void;
   /** Best-effort load of the current account; failures leave the signals blank. */
   abstract load(): void;
 }
