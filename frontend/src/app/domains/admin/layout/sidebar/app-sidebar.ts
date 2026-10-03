@@ -53,10 +53,12 @@ import type { NavItem, NavSubItem } from './types';
             [label]="platformLabel()"
             [items]="navMain()"
           />
-          <app-nav-secondary
-            class="mt-auto"
-            [items]="navSecondary()"
-          />
+          @if (navSecondary().length) {
+            <app-nav-secondary
+              class="mt-auto"
+              [items]="navSecondary()"
+            />
+          }
         </hlm-sidebar-content>
 
         <hlm-sidebar-footer>
