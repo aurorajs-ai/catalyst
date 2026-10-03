@@ -25,7 +25,10 @@ import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { of } from 'rxjs';
 import { AppSidebar } from './app-sidebar';
 
-function configureTestBed(sidebarIntent: { kind: 'collapse' } | { kind: 'restore'; open: boolean } | null, sidebarOpen: boolean) {
+function configureTestBed(
+  sidebarIntent: { kind: 'collapse' } | { kind: 'restore'; open: boolean } | null,
+  sidebarOpen: boolean,
+) {
   const setOpen = vi.fn();
   const acknowledgeSidebarIntent = vi.fn();
 
@@ -83,7 +86,10 @@ describe('AppSidebar — consumes the landing resolver sidebar intent', () => {
   });
 
   it('on {kind:"restore", open}: applies setOpen(open) FIRST, then acknowledges with no snapshot', () => {
-    const { setOpen, acknowledgeSidebarIntent } = configureTestBed({ kind: 'restore', open: true }, false);
+    const { setOpen, acknowledgeSidebarIntent } = configureTestBed(
+      { kind: 'restore', open: true },
+      false,
+    );
     const callOrder: string[] = [];
     setOpen.mockImplementation(() => callOrder.push('setOpen'));
     acknowledgeSidebarIntent.mockImplementation(() => callOrder.push('ack'));

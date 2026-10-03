@@ -388,6 +388,27 @@ Load-bearing assertions, each able to fail if the logic breaks:
   navigation to `/sign-out`; server error keeps the dialog), `nav-user` (Account → `openProfile()`;
   initials fallback), both adapters' new members, and the cropper's export seam.
 
+### Adjacent fixes approved by the owner during the manual check
+
+Found while testing the profile in the running app; each one was surfaced and approved before it was
+made, and none changes an acceptance criterion of T-229.
+
+- **Dead root Transloco scope.** `@aurora/modules/graphql/apollo.provider.ts` declared a root
+  `TRANSLOCO_SCOPE` `'error'` with no `public/i18n/error/` catalog and no `error.*` key anywhere. Any
+  `*transloco` without its own scope inherited it, requested `i18n/error/<lang>.json`, got a 404 and
+  rendered nothing: that is why the user menu opened empty. The provider is removed at its source;
+  `nav-user` also declares its own `navigation` scope, as `site-header` does.
+- **`managedBy` column cut in the IAM lists.** In `account.columns.ts` and `tenant.columns.ts` the
+  column was elastic (`minSize: 120`) and shrank below its header and `business-partner-portal`; it
+  is now rigid at `size: 200`. A future regen of those modules proposes `minSize` back as an `.origin`
+  hunk; reject it.
+- **Secondary navigation.** "Support" and "Feedback" pointed to `/support` and `/feedback`, routes
+  that do not exist; both entries and their `navigation` keys are removed, and `app-sidebar` renders
+  the secondary group only when it has items.
+- **Harness status line.** `.claude/scripts/status-line.sh` ran a plain `git status` on every refresh,
+  which takes `index.lock` and made `git add`/`git commit` fail in this worktree; it now uses
+  `git --no-optional-locks`.
+
 ## Risks / Trade-offs
 
 - [The fragment trim is undone by every future regen of the IAM front modules] → each regen proposes
