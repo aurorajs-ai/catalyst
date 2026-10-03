@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-10-02
+last_updated: 2026-10-03
 keywords:
   - dTenants
   - hasAddChildTenants
@@ -64,6 +64,14 @@ keywords:
   - iamAssertManagedRecordWritable
   - iamForeignManagedWhere
   - iamCallerManagedBy
+  - autoservicio
+  - self-service profile
+  - avatar
+  - data URI
+  - iamUpdateMeAccount
+  - iamChangePasswordMeAccount
+  - iamMeAvatarAccount
+  - wrongCurrentPassword
 paths:
   - backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
@@ -88,6 +96,20 @@ paths:
   - backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts
   - backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts
   - backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts
+  - backend/src/@app/iam/account/application/update-me/**
+  - backend/src/@app/iam/account/application/change-password-me/**
+  - backend/src/@app/iam/account/application/me-avatar/**
+  - backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts
+  - backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts
+  - backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts
+  - backend/src/@api/iam/account/controllers/iam-update-me-account.controller.ts
+  - backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts
+  - backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts
+  - backend/src/@api/iam/account/dto/iam-update-me-account.dto.ts
+  - backend/src/@api/iam/account/dto/iam-change-password-me-account.dto.ts
+  - backend/src/@api/iam/account/graphql/iam-account.graphql
+  - backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts
+  - backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts
 ---
 
 # Reglas de IamAccount
@@ -466,7 +488,7 @@ pueden comprobar en vez de aplicarlo sin control.
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-09-27-add-iam-managed-by/proposal.md`   |
 
@@ -521,6 +543,9 @@ crear, desde `meta`; el cliente nunca lo envía (400). Los transportes REST y Gr
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-03 a partir del cambio archivado `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-IAM-ACCOUNT-006 — Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones
 
 | Campo     | Valor                                                                  |
@@ -668,3 +693,269 @@ grant authorization_code | refresh_token
 - **BR-OAUTH-ACCESSTOKEN-006** — tras el recálculo el grant comprueba que la cuenta esté activa.
 - **BR-OAUTH-AUTHCODE-001** a **BR-OAUTH-AUTHCODE-004** — el recálculo ocurre tras superar todas las validaciones del código y no las altera.
 - **BR-HUB-APP-004** — los permisos que se mantienen frescos incluyen `hub.launchpad.access`.
+
+---
+
+## BR-IAM-ACCOUNT-008 — Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona, salvo el titular desde su propio perfil (sucesora de BR-IAM-ACCOUNT-005)
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/proposal.md`                  |
+| Trigger en | iam/account — actualizar o borrar (por id o en masa) y operaciones de autoservicio del perfil           |
+| Efecto en  | iam/account — acceso de escritura a registros con `managedBy`                                           |
+
+### Enunciado
+
+`managedBy` identifica el módulo que gestiona la cuenta; `null` significa que la gestiona IAM. Si tiene
+valor, solo un llamante que declare esa misma identidad en `HandlerMeta.meta.managedBy` puede actualizarla
+o borrarla, por id o en masa; cualquier otro recibe 409 (`iam.error.managedRecordLocked` /
+`iam.error.managedRecordLockedBulk`). El valor solo se escribe al crear, desde `meta`; el cliente nunca lo
+envía (400). Los transportes REST y GraphQL nunca escriben `meta.managedBy`; solo lo hacen los adaptadores
+de `@bridges/iam` del módulo dueño.
+
+**Excepción — el titular desde su propio perfil.** Las operaciones de autoservicio (`iamUpdateMeAccount`,
+`iamChangePasswordMeAccount`) NO aplican la reserva: el titular de una cuenta gestionada puede editar sus
+datos personales y cambiar su contraseña aunque `managedBy` tenga valor. La excepción no abre la API de
+administración: `iamUpdateAccountById` sobre la propia cuenta del titular sigue dando 409. La excepción es
+posible porque esas operaciones solo actúan sobre la cuenta del token (BR-IAM-ACCOUNT-009).
+
+### Casos exhaustivos
+
+| # | `managedBy` del registro | `meta.managedBy` del llamante | Operación | Resultado |
+| - | ------------------------- | ------------------------------ | --------- | --------- |
+| 1 | `null`                     | cualquiera o ninguno            | actualizar o borrar | Se permite |
+| 2 | `X`                        | ninguno (API de IAM)            | actualizar o borrar por id | 409 |
+| 3 | `X`                        | `Y` distinto de `X`             | actualizar o borrar por id | 409 |
+| 4 | `X`                        | `X`                              | actualizar o borrar por id | Se permite |
+| 5 | el filtro incluye al menos un registro con `X` | distinto de `X` | actualizar o borrar en masa | 409, sin escribir nada |
+| 6 | —                          | el cliente envía `managedBy`    | crear o actualizar | 400 |
+| 7 | —                          | declara `X`                     | crear | Se guarda `managedBy = X` |
+| 8 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateMeAccount` o `iamChangePasswordMeAccount` | Se permite; `managedBy` no se toca |
+| 9 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateAccountById` sobre su propia cuenta | 409 (`iam.error.managedRecordLocked`); no se escribe nada |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22` — `iamCallerManagedBy`: extrae `handlerMeta.meta.managedBy` sin confiar en un valor no-string.
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33` — `iamAssertManagedRecordWritable`: lanza 409 si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4, 9).
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:54` — `iamForeignManagedWhere`: construye el WHERE que detecta registros ajenos dentro de un filtro masivo (caso 5).
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:71` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda para que la paginación del llamante no oculte un infractor.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:204` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 7).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:88` — invoca la guarda antes de cualquier otro chequeo al actualizar por id (casos 2, 3, 4, 9).
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:48` — invoca la guarda antes de borrar por id.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts:48-49` — compone el WHERE de detección de infractores en la actualización masiva (caso 5).
+- `backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts:40-41` — compone el WHERE de detección de infractores en el borrado masivo (caso 5).
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:50-56` — el handler de autoservicio NO invoca la guarda, a propósito: la cuenta destino es la del token (caso 8).
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-56` — tampoco aplica la guarda; lee la cuenta del token y delega la escritura en `IamUpdateUserByIdHandler`, que no conoce `managedBy` (caso 8).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.spec.ts` — `'throws a 409 ConflictException (iam.error.managedRecordLocked) when the caller declares a DIFFERENT identity'`, `'throws when the record is managed and the caller declares NO identity at all'`, `'matches managed records NOT owned by the caller when the caller declares an identity'`.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` — `'persists managedBy from handlerMeta.meta.managedBy when the caller declares one'`, `'persists managedBy = null when no caller identity is declared'`, `'rejects a client-supplied managedBy on create'`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts` — `'rejects an update on a managed record when the caller declares a DIFFERENT identity'`, `'proceeds when the caller declares the SAME identity as the managed record'`, `'rejects a client-supplied managedBy on update'`.
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts` — `'rejects a delete on a managed record when the caller declares NO identity'`, `'proceeds when the record has managedBy = null, regardless of caller identity'`.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts` — `'rejects a bulk update whose filter matches a foreign-managed account'`, `'still rejects with constraint: { limit: 0 } — pagination cannot hide a managed record'`, `'rejects a client-supplied managedBy on bulk update'`.
+- `backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.spec.ts` — `'rejects a bulk delete whose filter matches a foreign-managed account'`, `'proceeds when the caller declares the SAME identity as every matched managed row'`.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > managed accounts, result and event > succeeds for an account managed by another module (the owner is not blocked)'` (caso 8)
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > writing the new password > succeeds for an account managed by another module (the owner is not blocked)'` (caso 8)
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > managed accounts > lets a managed account edit its own profile while iamUpdateAccountById on itself stays 409'` (casos 8 y 9)
+- `backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts` — Scenario 9: `'the provisioned tenant is persisted with managedBy = business-partner-portal'`, `'the provisioned account is persisted with managedBy = business-partner-portal'`.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-005** — derogada; esta regla conserva sus siete casos tal cual y añade los casos 8 y 9.
+- **BR-IAM-ACCOUNT-009** — el alcance acotado a la cuenta del token es lo que permite la excepción del titular sin abrir la administración.
+- **BR-IAM-TENANT-001** — la misma reserva aplicada a `iam/tenant`; vive en [`tenant.md`](./tenant.md). No tiene excepción de autoservicio: un tenant no tiene "titular" que se edite a sí mismo.
+- **BR-IAM-ACCOUNT-003** — mismo patrón de columna no escribible por el cliente; `managedBy` es una columna más que sigue ese contrato.
+- **BR-IAM-ACCOUNT-006** — una cuenta gestionada se desactiva a través de su dueño; la revocación sigue a esa escritura.
+- **BR-BPP-003** — el contacto del portal puede editar sus propios datos desde el perfil; mantener sincronizado el contacto queda fuera del alcance (T-238).
+
+---
+
+## BR-IAM-ACCOUNT-009 — Las operaciones de autoservicio del perfil actúan solo sobre la cuenta del token; cualquier id del payload se ignora y no admiten roles, tenants, scopes, estado ni contraseña
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/proposal.md`                  |
+| Trigger en | iam/account — `iamUpdateMeAccount`, `iamChangePasswordMeAccount`, `iamMeAvatarAccount` (GraphQL y REST) |
+| Efecto en  | iam/account y iam/user — solo la cuenta del token y su usuario                                          |
+
+### Enunciado
+
+`iamUpdateMeAccount`, `iamChangePasswordMeAccount` e `iamMeAvatarAccount` exigen autenticación pero ningún
+permiso (`@Auth()` sin argumento) y actúan siempre sobre la cuenta del token (`@CurrentAccount()`): un `id`
+en el payload se ignora, nunca selecciona el destino. Lo que el titular puede escribir es una lista cerrada:
+`email`, `username` y, en `user`, `name`, `surname`, `mobile`, `langId` y `avatar`. Roles, tenants, scopes,
+`isActive`, `managedBy`, las columnas derivadas y `user.password` no pueden llegar a la escritura: el input
+GraphQL no los declara (validación de documento) y el handler copia solo las claves de la lista, de modo que
+una clave de más en un cuerpo REST se descarta sin error. La contraseña solo se cambia por
+`iamChangePasswordMeAccount` (BR-IAM-ACCOUNT-010).
+
+### Casos exhaustivos
+
+| # | Operación | Entrada | Resultado |
+| - | --------- | ------- | --------- |
+| 1 | `iamUpdateMeAccount` (REST) | cuerpo con `id` de otra cuenta | Cambia la cuenta del token; la otra cuenta no se toca |
+| 2 | `iamUpdateMeAccount` (REST) | cuerpo con `isActive`, `scopes` o `user.password` | Esas claves se descartan; la cuenta sigue activa, sin scopes y el hash no cambia; no se revoca ninguna sesión |
+| 3 | `iamUpdateMeAccount` (GraphQL) | input con `id`, `roleIds`, `tenantIds`, `scopes`, `isActive` o `user.password` | Error de validación de documento (campo desconocido); la operación no se ejecuta |
+| 4 | `iamUpdateMeAccount` | `email` o `username` ya usado por otra cuenta | 409 (`iam.error.uniqueEmail` / `iam.error.uniqueUsername`); no se escribe nada |
+| 5 | `iamUpdateMeAccount` | conserva su propio `email` y `username` | No se trata como colisión |
+| 6 | `iamUpdateMeAccount` | `username` más largo que el máximo del esquema | Rechazado por el field schema; no se escribe nada |
+| 7 | `iamChangePasswordMeAccount` (REST) | cuerpo con `id` de otra cuenta | El `id` se descarta; el `username` se lee de la cuenta del token, nunca de la petición |
+| 8 | `iamMeAvatarAccount` | cualquier petición autenticada | Devuelve la foto del usuario de la cuenta del token, o `null` si no la tiene; nada de la petición puede nombrar otra fila |
+| 9 | Cualquiera de las tres | cuenta autenticada sin ningún permiso `iam.account.*` | Se permite |
+| 10 | Cualquiera de las tres | sin token | 401; no se escribe nada |
+| 11 | `iamUpdateMeAccount` | la escritura se completa | Se emite `iam.account.updated` con el id de la cuenta, que expulsa el principal cacheado |
+
+### Implementa
+
+- `backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts:12` — `@Auth()` sin permiso; `:19` — la cuenta destino sale de `@CurrentAccount()`.
+- `backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts:12` — `@Auth()` sin permiso; `:20` — `@CurrentAccount()`.
+- `backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts:12` — `@Auth()` sin permiso; `:17` — `@CurrentAccount()`.
+- `backend/src/@api/iam/account/controllers/iam-update-me-account.controller.ts:15` — `@Auth()` sin permiso; `:26` — el cuerpo se tipa con el DTO estrecho.
+- `backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts:35-39` — solo se reenvían `currentPassword` y `newPassword`; cualquier otra clave del cuerpo se descarta.
+- `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:14` — `@Auth()` sin permiso.
+- `backend/src/@api/iam/account/dto/iam-update-me-account.dto.ts:8-42` — DTO REST estrecho: sin id, contraseña, roles, tenants, scopes ni estado.
+- `backend/src/@api/iam/account/graphql/iam-account.graphql:136-148` — `IamUpdateMeUserInput` e `IamUpdateMeAccountInput`, escritos a mano; `:210-212` — firmas de `iamUpdateMeAccount` e `iamChangePasswordMeAccount`; `:179` — `iamMeAvatarAccount`.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:25-26` — listas cerradas de claves escribibles; `:28-38` — `pick`.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:64-69` — se copian solo las claves de la lista (lo que mantiene fuera las claves extra de un cuerpo REST).
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:76-84` — la cuenta destino se lee por `currentAccount.id`.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:86-118` — unicidad de `email` y `username` excluyendo la propia cuenta.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:120-135` — delta con `Obj.diffAtomic`; el usuario se escribe por `IamUpdateUserByIdHandler` sin contraseña, así que no se revoca nada.
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:57-58` — `@EmitEvent('iam.account.updated')` y `@ApplySchema` (field schema de la cuenta).
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:51-56` — el `username` se toma de la cuenta almacenada del token.
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — la fila de usuario se selecciona solo por el `user.id` del principal.
+- `cliter/iam/account.aurora.yaml:276-282` — `additionalApis` `update-me`, `change-password-me` y `me-avatar`.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > target and accepted data > targets the JWT account and its own user, never an id from the payload'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > target and accepted data > persists email, username and the user personal data together'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > target and accepted data > ignores id, roleIds, tenantIds, scopes, isActive and user.password: they reach no service and revoke nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > target and accepted data > rejects an over-length username through the field schema, writing nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > refuses a taken email with the 409 body (statusCode, translation, params) and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > refuses a taken username with the 409 body and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > uniqueness > does not treat keeping its own email and username as a collision'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > managed accounts, result and event > returns the re-read account with its user, and emits iam.account.updated carrying its id'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > hands the login verifier the STORED username of the JWT account and the current password'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > reads the user by the principal\'s user id and returns its avatar'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > returns null without reading anything when the account has no user'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > the token account is the only target > ignores a REST body id and privileged keys: only the token account changes, and only its personal data'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > the token account is the only target > needs no iam.account.* permission'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > the token account is the only target > rejects an unauthenticated call with 401 and writes nothing'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-008** — la excepción del titular a la reserva de `managedBy` descansa en que estas operaciones solo tocan la cuenta del token.
+- **BR-IAM-ACCOUNT-003** — el input estrecho tampoco lleva ninguna columna derivada (`dApplicationCodes`, `dPermissions`, `dTenants`).
+- **BR-IAM-ACCOUNT-010** — la contraseña solo se cambia por `iamChangePasswordMeAccount`, con la actual verificada.
+- **BR-IAM-USER-005** — la foto que `iamUpdateMeAccount` acepta se valida con las reglas de esa regla.
+
+---
+
+## BR-IAM-ACCOUNT-010 — Cambiar la propia contraseña exige la contraseña actual verificada en servidor; un fallo cuenta como intento de login y responde igual que una cuenta bloqueada
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/proposal.md`                  |
+| Trigger en | iam/account — `iamChangePasswordMeAccount` (GraphQL) y `POST iam/account/change-password-me` (REST)     |
+| Efecto en  | iam/user — contraseña y contador de intentos; o-auth — tokens y sesiones de la cuenta                   |
+
+### Enunciado
+
+`iamChangePasswordMeAccount` no escribe la contraseña nueva sin antes comprobar la actual en servidor,
+con el mismo verificador del login (`IamFindUserByUsernamePasswordService`), usando el `username` de la
+cuenta almacenada del token. Esa comprobación es un intento de login: un fallo cuenta para el bloqueo
+temporal (BR-IAM-USER-003) y una cuenta bloqueada se rechaza ahí también. El verificador reduce a `null`
+tanto la contraseña errónea como la cuenta bloqueada o inactiva, así que ambas responden igual, un 400 con
+`iam.error.wrongCurrentPassword`, sin pista de la causa. Si la comprobación pasa, el hash de la contraseña
+nueva lo escribe `IamUpdateUserByIdHandler` (el único camino que aplica el hash), y en la misma petición se
+revocan todos los tokens y sesiones de la cuenta, **incluida la del llamante**: tras el cambio hay que volver
+a iniciar sesión (BR-IAM-ACCOUNT-006). Una contraseña actual o nueva vacía se rechaza con 400 antes de
+llamar al verificador, para no gastar un intento ni devolver `true` sin haber escrito ni revocado.
+
+### Diagrama de cascada
+
+```
+iamChangePasswordMeAccount(currentPassword, newPassword)
+  │
+  ▼ ¿currentPassword o newPassword vacíos?
+  │     sí → 400 (sin traducción); no se gasta intento
+  ▼ no
+  ▼ IamFindUserByUsernamePasswordService.main(username de la cuenta del token, currentPassword)
+  │     ├─ contraseña errónea → intento reservado (BR-IAM-USER-003) → null
+  │     ├─ cuenta bloqueada o inactiva → null; contador intacto
+  │     └─ contraseña correcta → usuario; contador a 0
+  ▼ ¿null?
+  │     sí → 400 iam.error.wrongCurrentPassword; nada escrito ni revocado
+  ▼ no
+  ▼ IamUpdateUserByIdHandler.main({ id, password: newPassword })   (aplica el hash)
+  │
+  ▼ payload.password presente
+  ▼ IAM_ACCOUNT_SESSION_REVOKER.revokeAllForAccounts([accountId])    (BR-IAM-ACCOUNT-006)
+  │
+  ▼ o-auth: access tokens, refresh tokens y sesiones del hub revocados, el token del llamante incluido
+  ▼ el access token usado en esta petición falla con 401 en la siguiente
+```
+
+### Casos exhaustivos
+
+| # | Escenario | Verificador | Resultado |
+| - | --------- | ----------- | --------- |
+| 1 | Contraseña actual correcta, nueva no vacía | Devuelve el usuario; contador a 0 | Se escribe el hash nuevo; `true`; se revocan todos los tokens y sesiones, el del llamante incluido |
+| 2 | Contraseña actual errónea | Reserva un intento; `null` | 400 `iam.error.wrongCurrentPassword` sin `placeholders`; no se escribe ni revoca nada; `failedLoginAttempts` sube en 1 |
+| 3 | El intento fallido es el N-ésimo | Contador a 0 y `lockedUntil` fijado; `null` | Igual que el caso 2; las comprobaciones siguientes devuelven `null` aunque la contraseña sea la correcta |
+| 4 | Cuenta bloqueada, contraseña actual correcta | `null`; contador intacto | 400 `iam.error.wrongCurrentPassword`, idéntico al caso 2 |
+| 5 | Contraseña nueva vacía o ausente | No se llama | 400 antes de verificar; no se gasta intento; nada escrito |
+| 6 | Contraseña actual vacía o ausente | No se llama | 400 antes de verificar; no se gasta intento; nada escrito |
+| 7 | La cuenta del token ya no existe | No se llama | 404; no se verifica nada |
+| 8 | El revocador lanza tras la escritura | — | La petición falla; el hash nuevo ya está guardado y el cliente reintenta |
+| 9 | Cuenta con `managedBy` informado | Igual que el caso 1 | Se permite (BR-IAM-ACCOUNT-008) |
+| 10 | Tras el caso 1, el cliente reutiliza el access token, el refresh token o la cookie de sesión del hub | — | 401 `invalid_token`, `invalid_grant` y sesión sin código de autorización; solo entra con la contraseña nueva |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el caso 4 (cuenta bloqueada) no tiene test propio en el flujo de cambio de contraseña. Se deriva del verificador, que reduce a `null` el bloqueo (BR-IAM-USER-003, caso 2) y cuyo test lo cubre; el handler solo ve `null`. Si se quiere un test directo, es una tarea aparte (YAGNI hasta que haya incidente).
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:44-49` — rechazo de contraseñas vacías antes del verificador (casos 5 y 6).
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:52-60` — lee la cuenta del token y lanza `NotFoundException` si no existe (caso 7).
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:63-74` — verificación con el verificador del login y 400 `iam.error.wrongCurrentPassword` cuando devuelve `null` (casos 2, 3, 4).
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:77-83` — escribe el hash por `IamUpdateUserByIdHandler`; devuelve `true`. Sin `@ApplySchema` en este handler a propósito, para que el hash se aplique una sola vez.
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:62-75` — el verificador: reserva el intento (`:66`), una sola comparación bcrypt (`:70`) y `null` en todo fallo (`:75`).
+- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts:28` — `@ApplySchema` del usuario: aquí se aplica el hash; `:58-59` — `revokeAllForAccounts([user.accountId])` tras la escritura, síncrono, sin pasar por evento.
+- `backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts:16-28` — mutación GraphQL; `backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts:14-40` — `POST iam/account/change-password-me`.
+- `backend/src/@api/iam/account/graphql/iam-account.graphql:212` — firma `iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!`.
+- `backend/src/i18n/es/iam.json:28` y `backend/src/i18n/en/iam.json:28` — clave `wrongCurrentPassword`.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-45` — transacción de revocación al otro lado del puerto (ver BR-IAM-ACCOUNT-006).
+
+### Tests
+
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > hands the login verifier the STORED username of the JWT account and the current password'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > refuses with the translated 400 when the verifier answers null, and writes and revokes nothing'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > throws NotFound and never verifies when the token account no longer exists'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > verification of the current password > refuses %s with a 400 before spending a login attempt'` (`it.each`: nueva vacía, nueva ausente, actual ausente)
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > writing the new password > stores a bcrypt hash of the new password, never the plain text'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > writing the new password > revokes every session of the JWT account, after the write'`
+- `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > writing the new password > fails the request when the revocation fails (the new password is already stored)'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > change password > refuses a wrong current password with the translated 400 and counts a failed login attempt'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > change password > stores the new hash and ends the access token, the refresh token and the hub session'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-006** — fijar una contraseña nueva revoca todos los tokens y sesiones; este camino es una escritura más de las que esa regla cubre, y revoca también la sesión del llamante.
+- **BR-IAM-USER-003** — el verificador y su contador de intentos se reutilizan sin cambios; el contador ahora también ve la comprobación del autoservicio.
+- **BR-IAM-USER-004** — una única comparación bcrypt asíncrona en todos los caminos, también aquí.
+- **BR-IAM-USER-001** — la contraseña sigue enmascarada en toda lectura; el hash nuevo nunca se devuelve.
+- **BR-IAM-ACCOUNT-008** — una cuenta gestionada puede cambiar su propia contraseña.
+- **BR-IAM-ACCOUNT-009** — el cambio actúa solo sobre la cuenta del token.
+- **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
+
+---
