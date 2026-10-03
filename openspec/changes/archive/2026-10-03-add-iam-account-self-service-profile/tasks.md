@@ -104,10 +104,10 @@
 
 - [x] 16.1 In FRESH context, NOT by the implementer, run `judgment-day` (two blind judges, orchestrator-verified findings, fix, one scoped re-judge), judging test quality ("would this test fail if the logic broke?") as well as code; fix verified findings.
 - [x] 16.2 Because the packager mirror under `packages/cli/src/templates/` changes, run `/code-review high` over the diff in fresh context; fix verified findings.
-- [ ] 16.3 Tick every acceptance criterion of T-229 with its evidence (#1 view/edit own data, #2 current password required with i18n error, #3 every token and session revoked including the current one and return to login, #4 JWT account only with payload id ignored, plus photo crop/validation/initials and managed-account profile) before opening the PR.
+- [x] 16.3 Tick every acceptance criterion of T-229 with its evidence (#1 view/edit own data, #2 current password required with i18n error, #3 every token and session revoked including the current one and return to login, #4 JWT account only with payload id ignored, plus photo crop/validation/initials and managed-account profile) before opening the PR.
 
 ## 17. Close: archive, rules, mirror
 
-- [ ] 17.1 Run `/opsx:archive add-iam-account-self-service-profile`; verify the change moved under `openspec/changes/archive/` and the delta specs merged into `openspec/specs/`.
+- [x] 17.1 Run `/opsx:archive add-iam-account-self-service-profile`; verify the change moved under `openspec/changes/archive/` and the delta specs merged into `openspec/specs/`.
 - [ ] 17.2 Run `/business-rules:promote` to derogate BR-IAM-ACCOUNT-005 and scaffold the four new rules declared in the proposal, then fill their bodies with the owner; verify `pnpm br:generate && pnpm br:validate` exit 0.
 - [ ] 17.3 Regenerate the CLI mirror AFTER the rule promotion: `node scripts/packager/publish.mjs`, then `pnpm test:packager`; verify `git status --porcelain -- packages/cli/src/templates` shows only the expected template changes and the drift gate stays green before pushing.
