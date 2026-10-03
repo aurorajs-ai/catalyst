@@ -105,6 +105,7 @@
     "CropPhotoTitle": "Adjust your photo",
     "CropPhotoConfirm": "Use photo",
     "UnsupportedPhotoType": "This file type is not supported. Use a PNG, JPEG or WebP image.",
+    "PhotoExportFailed": "The photo could not be prepared. Try again or choose another image.",
     "SaveChanges": "Save changes",
     "CurrentPassword": "Current password",
     "NewPassword": "New password",

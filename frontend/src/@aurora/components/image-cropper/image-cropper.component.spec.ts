@@ -79,17 +79,49 @@ describe('ImageCropper', () => {
       });
     });
 
-    it('emits nothing when the engine cannot produce a Blob', async () => {
+    it('emits failed, and no Blob, when the engine cannot produce a Blob', async () => {
       const engine = makeEngine(null);
       const { fixture } = await render(engine);
       const cropped = vi.fn();
+      const failed = vi.fn();
       fixture.componentInstance.cropped.subscribe(cropped);
+      fixture.componentInstance.failed.subscribe(failed);
 
       button(fixture, 'confirm').click();
       await fixture.whenStable();
 
       expect(engine.export).toHaveBeenCalledOnce();
       expect(cropped).not.toHaveBeenCalled();
+      expect(failed).toHaveBeenCalledOnce();
+    });
+
+    it('emits failed, and no Blob, when the export rejects, and can confirm again', async () => {
+      const engine = makeEngine();
+      engine.export.mockRejectedValueOnce(new Error('boom'));
+      const { fixture } = await render(engine);
+      const cropped = vi.fn();
+      const failed = vi.fn();
+      fixture.componentInstance.cropped.subscribe(cropped);
+      fixture.componentInstance.failed.subscribe(failed);
+
+      button(fixture, 'confirm').click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(failed).toHaveBeenCalledOnce();
+      expect(cropped).not.toHaveBeenCalled();
+      expect(button(fixture, 'confirm').disabled).toBe(false);
+    });
+
+    it('does not emit failed when a Blob is produced', async () => {
+      const { fixture } = await render(makeEngine());
+      const failed = vi.fn();
+      fixture.componentInstance.failed.subscribe(failed);
+
+      button(fixture, 'confirm').click();
+      await fixture.whenStable();
+
+      expect(failed).not.toHaveBeenCalled();
     });
   });
 

@@ -112,6 +112,8 @@ export class ImageCropper {
   // outputs
   readonly cropped = output<Blob>();
   readonly cancelled = output<void>();
+  /** The selection could not be exported (no encoder produced a Blob, or the export threw). */
+  readonly failed = output<void>();
 
   // signals
   protected readonly ready = signal(false);
@@ -151,6 +153,9 @@ export class ImageCropper {
         quality: this.outputQuality(),
       });
       if (blob) this.cropped.emit(blob);
+      else this.failed.emit();
+    } catch {
+      this.failed.emit();
     } finally {
       this.exporting.set(false);
     }

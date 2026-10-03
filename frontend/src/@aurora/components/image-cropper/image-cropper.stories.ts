@@ -45,7 +45,7 @@ const meta: Meta<ImageCropper> = {
     outputType: {
       control: 'text',
       description:
-        'MIME type of the exported image. If the browser cannot encode it, nothing is emitted.',
+        'MIME type of the exported image. If the browser cannot encode it, the image is exported as `image/jpeg` instead; the emitted Blob carries its real type.',
     },
     outputQuality: {
       control: { type: 'number', min: 0, max: 1, step: 0.05 },
@@ -67,6 +67,11 @@ const meta: Meta<ImageCropper> = {
     cancelled: {
       action: 'cancelled',
       description: 'Emitted with no payload when the user discards the crop. No Blob is emitted.',
+    },
+    failed: {
+      action: 'failed',
+      description:
+        'Emitted with no payload instead of `cropped` when the selection cannot be exported. The consumer shows its own message; the cropper stays usable.',
     },
   },
   args: {

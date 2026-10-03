@@ -98,7 +98,7 @@
 
 ## 15. Security review (fresh context)
 
-- [ ] 15.1 In FRESH context, NOT by the implementer, run `/security-review` over the change's diff (untrusted image bytes: data-URI parsing, mimetype allowlist, magic-number check, size limit and SVG refusal; password change; self-service authorization; session revocation; `iam/` and `@Auth` wiring); fix every confirmed finding and re-run the affected specs before task 16.
+- [x] 15.1 In FRESH context, NOT by the implementer, run `/security-review` over the change's diff (untrusted image bytes: data-URI parsing, mimetype allowlist, magic-number check, size limit and SVG refusal; password change; self-service authorization; session revocation; `iam/` and `@Auth` wiring); fix every confirmed finding and re-run the affected specs before task 16.
 
 ## 16. Final verification (fresh context)
 

@@ -15,7 +15,11 @@ export interface ImageCropperExportOptions {
 export interface ImageCropperEngine {
   /** Registers the cropperjs custom elements; resolves once `<cropper-*>` tags are upgradable. */
   load(): Promise<void>;
-  /** Rasterises the selection, or resolves `null` when the browser cannot encode `type`. */
+  /**
+   * Rasterises the selection as `type`, or as `image/jpeg` when the browser cannot encode `type`
+   * (`toBlob` then falls back to PNG, far heavier). Resolves `null` only when no blob of an
+   * accepted type can be produced.
+   */
   export(selection: HTMLElement, options: ImageCropperExportOptions): Promise<Blob | null>;
 }
 
@@ -33,9 +37,32 @@ export const cropperjsEngine: ImageCropperEngine = {
     if (!(selection instanceof CropperSelection)) return null;
 
     const canvas = await selection.$toCanvas({ width, height });
-    return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+    return encodeCanvas(canvas, type, quality);
   },
 };
+
+const FALLBACK_TYPE = 'image/jpeg';
+
+const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
+  new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+
+/**
+ * Per the HTML spec an unsupported `type` does not yield `null`: the browser encodes PNG instead
+ * (Safari cannot encode WebP). A blob whose type differs from the requested one is therefore
+ * discarded and the canvas encoded again as JPEG, which every browser supports.
+ */
+export async function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality: number,
+): Promise<Blob | null> {
+  const blob = await toBlob(canvas, type, quality);
+  if (blob?.type === type) return blob;
+  if (type === FALLBACK_TYPE) return null;
+
+  const fallback = await toBlob(canvas, FALLBACK_TYPE, quality);
+  return fallback?.type === FALLBACK_TYPE ? fallback : null;
+}
 
 export const IMAGE_CROPPER_ENGINE = new InjectionToken<ImageCropperEngine>('IMAGE_CROPPER_ENGINE', {
   providedIn: 'root',

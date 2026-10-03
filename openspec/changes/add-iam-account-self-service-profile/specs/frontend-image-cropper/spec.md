@@ -14,14 +14,27 @@ emits the selected area as a `Blob`. The component SHALL accept the aspect ratio
 (default 1:1), the selection shape (`circle` or `rect`), the output size in pixels, the output image
 type (default `image/webp`) and its quality. With shape `circle` the selection SHALL be shown as a
 circle while the emitted image stays rectangular with the requested size. The component SHALL emit a
-cancel event when the user discards the crop. Its visible texts SHALL come from inputs so the consumer
-translates them.
+cancel event when the user discards the crop. When the browser cannot encode the requested type the
+component SHALL export `image/jpeg` instead (the emitted `Blob` carries its real type), and when no
+image can be produced at all it SHALL emit a failure event instead of the `Blob`. Its visible texts
+SHALL come from inputs so the consumer translates them.
 
 #### Scenario: Confirming emits a Blob of the requested size and type
 
 - **GIVEN** a 1200 × 800 JPEG, aspect ratio 1, shape `circle`, output 256 × 256 `image/webp`
 - **WHEN** the user confirms the crop
 - **THEN** the component emits one `Blob` of type `image/webp` that decodes to a 256 × 256 image
+
+#### Scenario: An unsupported output type falls back to JPEG
+
+- **GIVEN** output type `image/webp` and a browser whose canvas cannot encode WebP
+- **WHEN** the user confirms the crop
+- **THEN** the component emits one `Blob` of type `image/jpeg` with the same dimensions
+
+#### Scenario: An export that produces no image emits a failure
+
+- **WHEN** the user confirms the crop and no image can be produced
+- **THEN** the component emits the failure event and no `Blob`
 
 #### Scenario: Dragging moves the image, not the selection
 
