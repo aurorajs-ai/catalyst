@@ -24,6 +24,11 @@
         "tenantIdReusedAsParent": "El id de tenant {id} ya está referenciado como el padre de un tenant existente",
         "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta",
         "managedRecordLocked": "Este registro está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
-        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo"
+        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
+        "wrongCurrentPassword": "La contraseña actual no es correcta",
+        "avatarMalformed": "La foto no es una imagen válida",
+        "avatarInvalidType": "El tipo de foto {mimetype} no está permitido. Use PNG, JPEG o WebP",
+        "avatarContentMismatch": "El contenido de la foto no coincide con su tipo declarado",
+        "avatarTooLarge": "La foto es demasiado grande. El tamaño máximo es de {maxBytes} bytes"
     }
 }

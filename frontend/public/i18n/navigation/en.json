@@ -1,5 +1,6 @@
 {
   "AccessTokens": "AccessTokens",
+  "Account": "Account",
   "Accounts": "Accounts",
   "Active": "Active",
   "AdministrativeAreasLevel1": "Administrative Areas Level 1",
@@ -72,6 +73,7 @@
   "Langs": "Langs",
   "Launch": "Launch study",
   "LegalEntities": "Legal Entities",
+  "LogOut": "Log out",
   "MarketShares": "Market Shares",
   "Master": "Master",
   "Members": "Members",

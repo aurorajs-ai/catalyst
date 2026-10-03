@@ -30,7 +30,7 @@ import { IamUpdateAccountByIdService } from './application/update/iam-update-acc
 import { IamUpdateAccountsService } from './application/update/iam-update-accounts.service.js';
 
 // 4 - import handlers
-import { IamCheckPasswordMeAccountHandler } from './application/check-password-me/iam-check-password-me-account.handler.js';
+import { IamChangePasswordMeAccountHandler } from './application/change-password-me/iam-change-password-me-account.handler.js';
 import { IamCheckUniqueEmailAccountHandler } from './application/check-unique-email/iam-check-unique-email-account.handler.js';
 import { IamCheckUniqueUsernameAccountHandler } from './application/check-unique-username/iam-check-unique-username-account.handler.js';
 import { IamCountAccountHandler } from './application/count/iam-count-account.handler.js';
@@ -40,6 +40,7 @@ import { IamDeleteAccountsHandler } from './application/delete/iam-delete-accoun
 import { IamFindAccountByIdHandler } from './application/find/iam-find-account-by-id.handler.js';
 import { IamFindAccountHandler } from './application/find/iam-find-account.handler.js';
 import { IamGetAccountsHandler } from './application/get/iam-get-accounts.handler.js';
+import { IamMeAvatarAccountHandler } from './application/me-avatar/iam-me-avatar-account.handler.js';
 import { IamMeAccountHandler } from './application/me/iam-me-account.handler.js';
 import { IamPaginateWithTenantConstraintAccountsHandler } from './application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.js';
 import { IamPaginateAccountsHandler } from './application/paginate/iam-paginate-accounts.handler.js';
@@ -64,7 +65,7 @@ export {
 
 // 6 - export handlers
 export {
-  IamCheckPasswordMeAccountHandler,
+  IamChangePasswordMeAccountHandler,
   IamCheckUniqueEmailAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
   IamCountAccountHandler,
@@ -75,6 +76,7 @@ export {
   IamFindAccountHandler,
   IamGetAccountsHandler,
   IamMeAccountHandler,
+  IamMeAvatarAccountHandler,
   IamPaginateAccountsHandler,
   IamPaginateWithTenantConstraintAccountsHandler,
   IamUpdateAccountByIdHandler,
@@ -95,7 +97,8 @@ export const IamAccountHandlers = [
   IamDeleteAccountsHandler,
   IamMeAccountHandler,
   IamUpdateMeAccountHandler,
-  IamCheckPasswordMeAccountHandler,
+  IamChangePasswordMeAccountHandler,
+  IamMeAvatarAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
   IamCheckUniqueEmailAccountHandler,
   IamPaginateWithTenantConstraintAccountsHandler,
