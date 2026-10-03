@@ -4,7 +4,7 @@ title: 'Pantalla de perfil del usuario: datos personales y cambio de contraseña
 status: In Progress
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-03 18:55'
+updated_date: '2026-10-03 21:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,10 +43,10 @@ Test command: pnpm --filter aurora-back test src/@app/iam/
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -62,6 +62,17 @@ Test command: pnpm --filter aurora-back test src/@app/iam/
 - #6 Cuenta con managedBy editable desde el perfil y CRUD bloqueado: update-me y change-password-me sin la guarda; e2e «lets a managed account edit its own profile» con 409 en `iamUpdateAccountById`.
 
 Revisiones: conformidad 14.1 sin parciales ni ausentes; seguridad 15.1 sin hallazgos confirmados; judgment-day 16.1 APPROVED; /code-review high 16.2 con 3 hallazgos verificados y corregidos (re-juicio limpio).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex con decisiones de diseño del propietario y prueba manual en el navegador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 12 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #393
 <!-- SECTION:NOTES:END -->
 
 ## Comments
