@@ -42,6 +42,9 @@ on:
       # Guarded by test:contracts — see the note above.
       - 'backend/src/@app/o-auth/flows/domain/errors/**'
       - 'frontend/public/i18n/navigation/**'
+      # iam-self-service-i18n.test.ts: the iam.error.* keys the account self-service operations
+      # send ↔ the IAM catalogs. The backend side is already covered by backend/src/**/*.ts.
+      - 'frontend/public/i18n/iam/**'
       # masked-property-guard.test.ts (guard-masked-properties-in-query-dsl): the registry ↔
       # repository/field-schema coverage check and the exemption call-site allowlist. The filter is
       # the WHOLE of backend/src on purpose, not a handful of paths: an exemption can be added in

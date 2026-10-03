@@ -244,9 +244,13 @@ class FakeCurrentAccount implements CurrentAccountService {
   readonly defaultRedirection: Signal<string | null> = signal(null);
   readonly hasHiddenVerticalNavigation: Signal<boolean> = signal(false);
   readonly loaded: Signal<boolean> = signal(true);
+  readonly accountId: Signal<string | null> = signal(null);
+  readonly avatarSrc: Signal<string | null> = signal(null);
+  readonly initials: Signal<string> = signal('');
   hasPermission(): boolean {
     return true;
   }
+  openProfile(): void {}
   load(): void {}
 }
 

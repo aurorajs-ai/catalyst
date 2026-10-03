@@ -3,7 +3,7 @@ bounded_contexts:
   - iam
 aggregates:
   - iam/user
-last_updated: 2026-10-01
+last_updated: 2026-10-03
 keywords:
   - campos sensibles
   - sensitive fields
@@ -18,6 +18,10 @@ keywords:
   - lectura cruda por repositorio
   - raw repository read
   - IamUser
+  - foto de perfil
+  - profile photo
+  - avatar
+  - data URI
 paths:
   - cliter/iam/user.aurora.yaml
   - backend/src/@app/iam/user/domain/iam-user.field-schema.ts
@@ -25,6 +29,11 @@ paths:
   - backend/src/@app/iam/user/application/get/**
   - backend/src/@app/iam/user/application/paginate/**
   - backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts
+  - backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts
+  - backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts
+  - backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts
+  - backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts
+  - backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**
 ---
 
 # Reglas de IamUser
@@ -266,3 +275,99 @@ Cada intento de login de un usuario existente, de cuenta activa y no bloqueada *
 ### Reglas relacionadas
 
 - **BR-IAM-USER-003** — bloqueo temporal y misma respuesta que una contraseña errónea.
+
+---
+
+## BR-IAM-USER-005 — La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/proposal.md`                  |
+| Trigger en | iam/account — `iamUpdateMeAccount` con `user.avatar`                                                    |
+| Efecto en  | iam/user — columna `avatar`                                                                             |
+
+### Enunciado
+
+`IamUser.avatar` es un `text` que guarda la foto como data URI `data:<tipo>;base64,<payload>`. Solo se
+aceptan `image/png`, `image/jpeg` e `image/webp`: SVG y cualquier otro tipo se rechazan, porque un SVG puede
+llevar script. El payload debe ser base64 estricto, su tamaño decodificado no puede superar 64 KB
+(65 536 bytes) y sus primeros bytes deben coincidir con la firma del tipo declarado. `null` quita la foto.
+Cada rechazo es un 400 con `statusCode`, `message`, `translation` y `params`:
+`iam.error.avatarMalformed`, `iam.error.avatarInvalidType`, `iam.error.avatarContentMismatch` e
+`iam.error.avatarTooLarge`. La validación se hace antes de cualquier lectura o escritura, así que una foto
+rechazada no deja nada.
+
+La foto no viaja en los listados (`paginate` de usuarios y de cuentas la omiten) ni en el principal
+cacheado: se lee con `iamMeAvatarAccount`, que lee la base de datos por el usuario de la cuenta del token.
+
+**Alcance de la validación.** Se aplica solo en el camino de autoservicio (`iamUpdateMeAccount`). Las
+escrituras de administración de `IamUser` / `IamAccount` no validan la foto: es un no-objetivo declarado
+del cambio, no un olvido.
+
+### Casos exhaustivos
+
+| # | `user.avatar` recibido | Resultado |
+| - | ---------------------- | --------- |
+| 1 | Data URI base64 válido de PNG, JPEG o WebP, ≤ 64 KB decodificado, firma coincidente | Se guarda tal cual se recibió |
+| 2 | `null` | Se guarda `NULL`: la foto se quita |
+| 3 | `image/svg+xml`, `image/gif`, `application/pdf`, `text/plain` u otro tipo | 400 `iam.error.avatarInvalidType` con `params.mimetype` |
+| 4 | Una URL, cadena vacía, data URI sin `;base64`, payload vacío, caracteres fuera del alfabeto base64, longitud no múltiplo de 4, relleno mal colocado o en exceso, espacios, base64 no canónico | 400 `iam.error.avatarMalformed` |
+| 5 | Tipo permitido pero los bytes no tienen su firma (PNG con bytes JPEG, JPEG con WebP, WebP con PNG, contenedor RIFF que no es WEBP) | 400 `iam.error.avatarContentMismatch` |
+| 6 | Exactamente 65 536 bytes decodificados | Se acepta |
+| 7 | 65 537 bytes decodificados | 400 `iam.error.avatarTooLarge` con `params.maxBytes = 65536` |
+| 8 | Cadena más larga que el data URI máximo posible | 400 `iam.error.avatarTooLarge` (o `avatarMalformed` si no empieza por `data:`), sin decodificar |
+| 9 | Foto rechazada en `iamUpdateMeAccount` | No se escribe nada, ni siquiera `email` o `username` del mismo payload |
+| 10 | `paginate` de usuarios o de cuentas con `relations: { user: true }` | Las filas no llevan `avatar`; el resto de campos y los contadores de página no cambian |
+| 11 | `iamMeAvatarAccount` | Devuelve la foto del usuario de la cuenta del token, o `null` si no tiene foto o no tiene usuario |
+| 12 | Escritura de administración (`iamUpdateUserById`, `iamUpdateAccountById`) con `avatar` | Sin validación de la foto (no-objetivo declarado) |
+| 13 | Valor previo a la migración que no es un data URI PNG, JPEG o WebP | La migración lo convierte en `NULL` |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:4` — `IAM_AVATAR_MAX_BYTES = 65_536`.
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:10-20` — tipos permitidos y firma de cada uno (casos 3 y 5).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:40-47` — corte por longitud antes de decodificar (caso 8).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:49-60` — patrón del data URI y lista de tipos (casos 3 y 4).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:62-68` — base64 estricto con ida y vuelta (caso 4).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:70-81` — tamaño decodificado y firma (casos 5, 6, 7).
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:71-74` — único punto que invoca la validación, antes de cualquier lectura o escritura (casos 1, 9, 12); `null` no se valida (caso 2).
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts:9` — `iamOmitAvatarFromRows`: copia las filas sin la foto en la ruta indicada.
+- `backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts:25` y `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplican la omisión en los dos listados (caso 10).
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
+- `backend/src/@api/iam/account/graphql/iam-account.graphql:179` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:13-18` — `GET iam/account/me-avatar`.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
+- `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
+- `backend/src/i18n/es/iam.json:29-32` y `backend/src/i18n/en/iam.json:29-32` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > accepted images > accepts a real %s image'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > type allowlist > refuses SVG, which can carry script, and reports the mimetype'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > type allowlist > refuses %s'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > content must match the declared type > refuses a PNG label on JPEG bytes'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > content must match the declared type > refuses a WebP label on a RIFF container that is not WEBP (offset 8 is checked)'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > accepts exactly 65 536 decoded bytes'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > refuses 65 537 decoded bytes and reports the limit'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > refuses an oversized string without decoding it'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > malformed input > refuses %s'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > refuses an invalid avatar with the avatar-rule 400 and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > writes a valid data URI exactly as received'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > writes null when the avatar is null (the photo is removed)'`
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.spec.ts:'iamOmitAvatarFromRows > drops a top-level avatar from every row and keeps the other fields'`
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.spec.ts:'iamOmitAvatarFromRows > drops user.avatar from every account row and keeps the rest of the user'`
+- `backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.spec.ts:'IamPaginateUsersHandler > returns rows without avatar and keeps the other fields and the page counters'`
+- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.spec.ts:'IamPaginateAccountsHandler > returns rows whose user has no avatar and keeps the other fields and the page counters'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > reads the user by the principal\'s user id and returns its avatar'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > returns null when the user has no avatar'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > profile photo > refuses an SVG data URI with the translated 400 and stores nothing'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > profile photo > stores a valid WebP data URI as received and returns it through iamMeAvatarAccount and REST'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > light listings > carries no avatar on a user page nor on an account page that loads the user'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-009** — `iamUpdateMeAccount`, el único camino que valida la foto, solo actúa sobre la cuenta del token.
+- **BR-IAM-USER-001** — otro campo de `IamUser` que no viaja en la lectura; allí por ser secreto, aquí por peso.
+
+---

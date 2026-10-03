@@ -73,7 +73,7 @@
       "path": "backend/src/@app/iam/user/application/update/iam-update-users.service.ts"
     },
     {
-      "integrity": "sha1:e68d91ee517513817f97e3aacab03e9d3ad1965e",
+      "integrity": "sha1:9f7c0e8ebdb503eaf6f3adc16b027b515334c452",
       "path": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts"
     },
     {
@@ -89,12 +89,8 @@
       "path": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts"
     },
     {
-      "integrity": "sha1:1ff181e29a84b7b1579b254719f24a62698d3511",
+      "integrity": "sha1:0ff0d2e5eadb834fd670fb943e3b605e530ac747",
       "path": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts"
-    },
-    {
-      "integrity": "sha1:0c7cb00e367406cdfc772eb7ac91295af31df13d",
-      "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
       "integrity": "sha1:92e392f52c393027ecfe49ff40ce34abdd03565e",
@@ -133,19 +129,19 @@
       "path": "backend/src/@api/iam/user/controllers/iam-update-users.controller.ts"
     },
     {
-      "integrity": "sha1:1944e4c93a2d5c3be21ea64007b54c441c51f949",
+      "integrity": "sha1:9ececc856372a742a9f49a14c0995f8dc7f15602",
       "path": "backend/src/@api/iam/user/dto/iam-user.dto.ts"
     },
     {
-      "integrity": "sha1:d323df22f864695b25cc01721efc2661373983a2",
+      "integrity": "sha1:75e92887af8f8af6873959ff0f9542f7b0f8fab0",
       "path": "backend/src/@api/iam/user/dto/iam-create-user.dto.ts"
     },
     {
-      "integrity": "sha1:0a846572fa39305f7c258f90a5055e6fef3e5921",
+      "integrity": "sha1:29b3c200b9e51638fe9b8f3fecef6a0fdbedb7bb",
       "path": "backend/src/@api/iam/user/dto/iam-update-user-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:2ee2f982ea375f23812c3ca968a83882d014a94e",
+      "integrity": "sha1:aff28b7fcd92f8e362317fb5e0aea4b937ca103c",
       "path": "backend/src/@api/iam/user/dto/iam-update-users.dto.ts"
     },
     {
@@ -153,7 +149,7 @@
       "path": "backend/src/@api/iam/user/dto/index.ts"
     },
     {
-      "integrity": "sha1:7e8e4394d6d1f142c8f786b1e0351cfa2ed0eac0",
+      "integrity": "sha1:d710bc4ff50f69034bc32d629c51cfd6de8be417",
       "path": "backend/src/@api/iam/user/graphql/iam-user.graphql"
     },
     {

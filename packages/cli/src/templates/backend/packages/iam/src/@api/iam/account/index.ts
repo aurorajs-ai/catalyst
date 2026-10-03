@@ -4,13 +4,15 @@
  */
 // 1 - export DTOs
 export { IamAccountDto } from './dto/iam-account.dto.js';
+export { IamChangePasswordMeAccountDto } from './dto/iam-change-password-me-account.dto.js';
 export { IamCreateAccountDto } from './dto/iam-create-account.dto.js';
 export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto.js';
 export { IamUpdateAccountsDto } from './dto/iam-update-accounts.dto.js';
+export { IamUpdateMeAccountDto, IamUpdateMeUserDto } from './dto/iam-update-me-account.dto.js';
 
 // 2 - export controllers
 export {
-  IamCheckPasswordMeAccountController,
+  IamChangePasswordMeAccountController,
   IamCheckUniqueEmailAccountController,
   IamCheckUniqueUsernameAccountController,
   IamCountAccountController,
@@ -21,6 +23,7 @@ export {
   IamFindAccountController,
   IamGetAccountsController,
   IamMeAccountController,
+  IamMeAvatarAccountController,
   IamPaginateAccountsController,
   IamPaginateWithTenantConstraintAccountsController,
   IamUpdateAccountByIdController,
@@ -30,7 +33,7 @@ export {
 
 // 3 - export resolvers
 export {
-  IamCheckPasswordMeAccountResolver,
+  IamChangePasswordMeAccountResolver,
   IamCheckUniqueEmailAccountResolver,
   IamCheckUniqueUsernameAccountResolver,
   IamCountAccountResolver,
@@ -41,6 +44,7 @@ export {
   IamFindAccountResolver,
   IamGetAccountsResolver,
   IamMeAccountResolver,
+  IamMeAvatarAccountResolver,
   IamPaginateAccountsResolver,
   IamPaginateWithTenantConstraintAccountsResolver,
   IamUpdateAccountByIdResolver,
@@ -49,7 +53,7 @@ export {
 };
 
 // 4 - import controllers
-import { IamCheckPasswordMeAccountController } from './controllers/iam-check-password-me-account.controller.js';
+import { IamChangePasswordMeAccountController } from './controllers/iam-change-password-me-account.controller.js';
 import { IamCheckUniqueEmailAccountController } from './controllers/iam-check-unique-email-account.controller.js';
 import { IamCheckUniqueUsernameAccountController } from './controllers/iam-check-unique-username-account.controller.js';
 import { IamCountAccountController } from './controllers/iam-count-account.controller.js';
@@ -60,6 +64,7 @@ import { IamFindAccountByIdController } from './controllers/iam-find-account-by-
 import { IamFindAccountController } from './controllers/iam-find-account.controller.js';
 import { IamGetAccountsController } from './controllers/iam-get-accounts.controller.js';
 import { IamMeAccountController } from './controllers/iam-me-account.controller.js';
+import { IamMeAvatarAccountController } from './controllers/iam-me-avatar-account.controller.js';
 import { IamPaginateAccountsController } from './controllers/iam-paginate-accounts.controller.js';
 import { IamPaginateWithTenantConstraintAccountsController } from './controllers/iam-paginate-with-tenant-constraint-accounts.controller.js';
 import { IamUpdateAccountByIdController } from './controllers/iam-update-account-by-id.controller.js';
@@ -67,7 +72,7 @@ import { IamUpdateAccountsController } from './controllers/iam-update-accounts.c
 import { IamUpdateMeAccountController } from './controllers/iam-update-me-account.controller.js';
 
 // 5 - import resolvers
-import { IamCheckPasswordMeAccountResolver } from './resolvers/iam-check-password-me-account.resolver.js';
+import { IamChangePasswordMeAccountResolver } from './resolvers/iam-change-password-me-account.resolver.js';
 import { IamCheckUniqueEmailAccountResolver } from './resolvers/iam-check-unique-email-account.resolver.js';
 import { IamCheckUniqueUsernameAccountResolver } from './resolvers/iam-check-unique-username-account.resolver.js';
 import { IamCountAccountResolver } from './resolvers/iam-count-account.resolver.js';
@@ -78,6 +83,7 @@ import { IamFindAccountByIdResolver } from './resolvers/iam-find-account-by-id.r
 import { IamFindAccountResolver } from './resolvers/iam-find-account.resolver.js';
 import { IamGetAccountsResolver } from './resolvers/iam-get-accounts.resolver.js';
 import { IamMeAccountResolver } from './resolvers/iam-me-account.resolver.js';
+import { IamMeAvatarAccountResolver } from './resolvers/iam-me-avatar-account.resolver.js';
 import { IamPaginateAccountsResolver } from './resolvers/iam-paginate-accounts.resolver.js';
 import { IamPaginateWithTenantConstraintAccountsResolver } from './resolvers/iam-paginate-with-tenant-constraint-accounts.resolver.js';
 import { IamUpdateAccountByIdResolver } from './resolvers/iam-update-account-by-id.resolver.js';
@@ -97,7 +103,8 @@ export const IamAccountApiControllers = [
   IamCountAccountController,
   IamMeAccountController,
   IamUpdateMeAccountController,
-  IamCheckPasswordMeAccountController,
+  IamChangePasswordMeAccountController,
+  IamMeAvatarAccountController,
   IamCheckUniqueUsernameAccountController,
   IamCheckUniqueEmailAccountController,
   IamPaginateWithTenantConstraintAccountsController,
@@ -116,7 +123,8 @@ export const IamAccountApiResolvers = [
   IamCountAccountResolver,
   IamMeAccountResolver,
   IamUpdateMeAccountResolver,
-  IamCheckPasswordMeAccountResolver,
+  IamChangePasswordMeAccountResolver,
+  IamMeAvatarAccountResolver,
   IamCheckUniqueUsernameAccountResolver,
   IamCheckUniqueEmailAccountResolver,
   IamPaginateWithTenantConstraintAccountsResolver,

@@ -3,9 +3,9 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **147**
-  - Activas: 124
-  - Derogadas: 23
+- Reglas totales: **151**
+  - Activas: 127
+  - Derogadas: 24
   - Propuestas: 0
 - Archivos: 30
 
@@ -66,21 +66,25 @@
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `derogated` | `informational` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
-| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, tenant, tenant-account, application | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-004` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-005` | Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-006` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-007` | `dPermissions` se recalcula en cada emisión de token (authorization_code, refresh_token) (sucesora de BR-IAM-ACCOUNT-001) | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-02 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, tenant, tenant-account, application | `derogated` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-004` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-005` | Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona | iam, o-auth | account, tenant, tenant-account, application | `derogated` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-006` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-007` | `dPermissions` se recalcula en cada emisión de token (authorization_code, refresh_token) (sucesora de BR-IAM-ACCOUNT-001) | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-008` | Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona, salvo el titular desde su propio perfil (sucesora de BR-IAM-ACCOUNT-005) | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-009` | Las operaciones de autoservicio del perfil actúan solo sobre la cuenta del token; cualquier id del payload se ignora y no admiten roles, tenants, scopes, estado ni contraseña | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-010` | Cambiar la propia contraseña exige la contraseña actual verificada en servidor; un fallo cuenta como intento de login y responde igual que una cuenta bloqueada | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role, permission, account | `active` | `informational` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-TENANT-001` | Un tenant con `managedBy` informado solo lo modifica o borra el módulo que lo gestiona | iam | tenant | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/tenant.md) |
-| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-003` | Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-004` | La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio) | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-003` | Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-004` | La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio) | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-005` | La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-NORTHWIND-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |

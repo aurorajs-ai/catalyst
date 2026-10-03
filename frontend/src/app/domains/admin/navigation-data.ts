@@ -42,14 +42,6 @@ export const navigationData = () => ({
     ...fiscalNavigation,
     ...automationNavigation,
   ] satisfies NavItem[],
-  navSecondary: [
-    {
-      title: 'Support',
-      translation: 'navigation.Support',
-      url: '/support',
-      icon: 'lucideLifeBuoy',
-    },
-    { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
-  ] satisfies NavItem[],
+  navSecondary: [] satisfies NavItem[],
   packages: [] satisfies NavItem[],
 });

@@ -49,7 +49,6 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
     }
     name
     surname
-    avatar
     mobile
     langId
     isTwoFactorAuthenticationEnabled

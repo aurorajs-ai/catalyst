@@ -7,14 +7,6 @@ export const navigationData = () => ({
   // "Platform": cross-functional modules for platform administration.
   navMain: [
   ] satisfies NavItem[],
-  navSecondary: [
-    {
-      title: 'Support',
-      translation: 'navigation.Support',
-      url: '/support',
-      icon: 'lucideLifeBuoy',
-    },
-    { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
-  ] satisfies NavItem[],
+  navSecondary: [] satisfies NavItem[],
   packages: [] satisfies NavItem[],
 });

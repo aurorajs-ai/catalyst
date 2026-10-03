@@ -46,6 +46,18 @@ export class AnonymousCurrentAccountAdapter extends CurrentAccountService {
    * landing resolution must not stall waiting for a readiness signal that would never flip.
    */
   readonly loaded = signal(true);
+  /** No account is ever loaded, so there is no id, no photo and nothing to take initials from. */
+  readonly accountId = signal<string | null>(null);
+  readonly avatarSrc = signal<string | null>(null);
+  readonly initials = signal('');
+
+  /**
+   * Opens nothing: the profile dialog belongs to the IAM bounded context, which this adapter
+   * stands in for. The user menu still renders the "Account" item; it simply does nothing.
+   */
+  openProfile(): void {
+    // No-op by contract.
+  }
 
   /**
    * Always returns `false`. The anonymous session holds no permissions and no query is ever

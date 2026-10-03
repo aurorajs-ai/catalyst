@@ -1,5 +1,5 @@
 {
-  "Feedback": "Comentarios",
+  "Account": "Cuenta",
   "Impersonation": {
     "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
     "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
@@ -16,12 +16,12 @@
       "Unavailable": "La suplantación no está disponible con el modo de autenticación actual."
     }
   },
+  "LogOut": "Cerrar sesión",
   "Platform": "Plataforma",
   "Projects": "Proyectos",
   "Session": {
     "ExpiredNotice": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
   },
-  "Support": "Soporte",
   "Tags": "Etiquetas"
 }

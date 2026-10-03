@@ -21,5 +21,4 @@ export interface NavItem {
 export interface NavUser {
   name: string;
   email: string;
-  avatar: string;
 }
