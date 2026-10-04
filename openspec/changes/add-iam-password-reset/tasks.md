@@ -14,10 +14,10 @@
 
 ## 3. Forgot-password flow (test-first)
 
-- [ ] 3.1 RED: spec for the password-reset email service beside the handler (`application/forgot-password/`): link = `OAUTH_SIGN_IN_FRONTEND_URL + '/auth/reset-password/' + token`; `template: 'forgot-password.mjml'`; subject key `iam.PasswordRecovery`; context `{ lang, resetLink, username, email, validHours = ttlMinutes / 60 }`; language from `langId` with fallback; a send failure is logged with the user id and never with token or link. Verify it fails with `pnpm --filter aurora-back test src/@app/iam/user/application/forgot-password/`.
-- [ ] 3.2 GREEN: implement the service (MailerService, I18nService, CoreGetLangsService, CoreGetFallbackLangService, ConfigService, IamFindAccountByIdService). Verify the spec passes.
-- [ ] 3.3 RED: rewrite `iam-forgot-password-user.handler.spec.ts`: empty/missing email → 400 and no work; existing AND unknown email both call the generator, the digest and `storePasswordResetToken` exactly once and resolve `true`; with a never-settling send the handler still resolves; send only when a row returned; TTL default 60 from `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES`. Verify it fails.
-- [ ] 3.4 GREEN: implement `IamForgotPasswordUserHandler.main({ email })` (design D6), fire-and-forget email with caught rejection. Verify the spec passes.
+- [x] 3.1 RED: spec for the password-reset email service beside the handler (`application/forgot-password/`): link = `OAUTH_SIGN_IN_FRONTEND_URL + '/auth/reset-password/' + token`; `template: 'forgot-password.mjml'`; subject key `iam.PasswordRecovery`; context `{ lang, resetLink, username, email, validHours = ttlMinutes / 60 }`; language from `langId` with fallback; a send failure is logged with the user id and never with token or link. Verify it fails with `pnpm --filter aurora-back test src/@app/iam/user/application/forgot-password/`.
+- [x] 3.2 GREEN: implement the service (MailerService, I18nService, CoreGetLangsService, CoreGetFallbackLangService, ConfigService, IamFindAccountByIdService). Verify the spec passes.
+- [x] 3.3 RED: rewrite `iam-forgot-password-user.handler.spec.ts`: empty/missing email → 400 and no work; existing AND unknown email both call the generator, the digest and `storePasswordResetToken` exactly once and resolve `true`; with a never-settling send the handler still resolves; send only when a row returned; TTL default 60 from `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES`. Verify it fails.
+- [x] 3.4 GREEN: implement `IamForgotPasswordUserHandler.main({ email })` (design D6), fire-and-forget email with caught rejection. Verify the spec passes.
 
 ## 4. Reset-password flow (test-first)
 
