@@ -4,6 +4,8 @@
  */
 // 1 - export DTOs
 export { IamCreateUserDto } from './dto/iam-create-user.dto.js';
+export { IamForgotPasswordUserDto } from './dto/iam-forgot-password-user.dto.js';
+export { IamResetPasswordUserDto } from './dto/iam-reset-password-user.dto.js';
 export { IamUpdateUserByIdDto } from './dto/iam-update-user-by-id.dto.js';
 export { IamUpdateUsersDto } from './dto/iam-update-users.dto.js';
 export { IamUserDto } from './dto/iam-user.dto.js';

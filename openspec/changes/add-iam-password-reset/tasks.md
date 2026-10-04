@@ -28,9 +28,9 @@
 
 ## 5. REST transport
 
-- [ ] 5.1 RED: controller specs for both endpoints: no `@Auth` metadata; `ThrottlerGuard` + `@Throttle` metadata with defaults 5 / 60000 overridable by `THROTTLE_IAM_PASSWORD_RESET_LIMIT` / `THROTTLE_IAM_PASSWORD_RESET_TTL_MS`; only the declared keys are forwarded to the handler (an extra `id` is dropped); no auditing/timezone/constraint parameter. Verify they fail with `pnpm --filter aurora-back test src/@api/iam/user/`.
-- [ ] 5.2 GREEN: create `IamForgotPasswordUserDto { email }` and `IamResetPasswordUserDto { token, password }` in `backend/src/@api/iam/user/dto/`, export them from the dto and module barrels, and rewrite both controllers (design D8, D9; `@HttpCode(200)`). Verify the controller specs pass and `pnpm --filter aurora-back build` compiles.
-- [ ] 5.3 Document `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES`, `THROTTLE_IAM_PASSWORD_RESET_LIMIT`, `THROTTLE_IAM_PASSWORD_RESET_TTL_MS` (and the reuse of `OAUTH_SIGN_IN_FRONTEND_URL` for the link) in the env block of `backend/README.md`. Verify by reading the section.
+- [x] 5.1 RED: controller specs for both endpoints: no `@Auth` metadata; `ThrottlerGuard` + `@Throttle` metadata with defaults 5 / 60000 overridable by `THROTTLE_IAM_PASSWORD_RESET_LIMIT` / `THROTTLE_IAM_PASSWORD_RESET_TTL_MS`; only the declared keys are forwarded to the handler (an extra `id` is dropped); no auditing/timezone/constraint parameter. Verify they fail with `pnpm --filter aurora-back test src/@api/iam/user/`.
+- [x] 5.2 GREEN: create `IamForgotPasswordUserDto { email }` and `IamResetPasswordUserDto { token, password }` in `backend/src/@api/iam/user/dto/`, export them from the dto and module barrels, and rewrite both controllers (design D8, D9; `@HttpCode(200)`). Verify the controller specs pass and `pnpm --filter aurora-back build` compiles.
+- [x] 5.3 Document `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES`, `THROTTLE_IAM_PASSWORD_RESET_LIMIT`, `THROTTLE_IAM_PASSWORD_RESET_TTL_MS` (and the reuse of `OAUTH_SIGN_IN_FRONTEND_URL` for the link) in the env block of `backend/README.md`. Verify by reading the section.
 
 ## 6. Backend acceptance
 
