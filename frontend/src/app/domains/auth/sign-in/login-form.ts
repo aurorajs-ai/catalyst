@@ -144,7 +144,7 @@ const isInvalidGrant = (err: unknown): boolean =>
               <a
                 class="ml-auto text-sm underline-offset-4 hover:underline"
                 hlmFieldDescription
-                routerLink="."
+                routerLink="/auth/forgot-password"
               >
                 {{ t('auth.signIn.ForgotPassword') }}
               </a>

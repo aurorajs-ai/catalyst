@@ -96,6 +96,13 @@ To run this backend as the identity authority:
 
    # Origins allowed to call POST /o-auth/sign-in (comma-separated; unset = the backend's own origin)
    APP_CORS_ORIGIN=http://localhost:4200
+
+   # Password reset (public REST endpoints POST /iam/user/forgot-password and /iam/user/reset-password).
+   # The emailed link is OAUTH_SIGN_IN_FRONTEND_URL (above) + /auth/reset-password/<token>; the
+   # origin is never taken from the request. Defaults shown.
+   IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES=60   # lifetime of the link; the email shows it in hours
+   THROTTLE_IAM_PASSWORD_RESET_LIMIT=5       # per IP, applied to both endpoints
+   THROTTLE_IAM_PASSWORD_RESET_TTL_MS=60000
    ```
 
 3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per RFC 6749

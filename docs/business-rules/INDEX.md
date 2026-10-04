@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-03T21:22:40.088Z`
-- Reglas totales: **151**
-  - Activas: 127
+- Generado: `2026-10-04T16:06:23.872Z`
+- Reglas totales: **154**
+  - Activas: 130
   - Derogadas: 24
   - Propuestas: 0
 - Archivos: 30
@@ -80,11 +80,14 @@
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-TENANT-001` | Un tenant con `managedBy` informado solo lo modifica o borra el módulo que lo gestiona | iam | tenant | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/tenant.md) |
-| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-003` | Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-004` | La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio) | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-005` | La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado | iam | user | `active` | `blocking` | 2026-10-03 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-003` | Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-004` | La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio) | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-005` | La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-006` | Un único enlace de restablecimiento vivo por usuario: solo se guarda el hash SHA-256 del token, caduca y se consume una sola vez de forma atómica | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-007` | La solicitud de restablecimiento no revela si el email existe: misma respuesta y mismo trabajo síncrono, y el correo sale sin esperarlo | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-008` | Un restablecimiento correcto desbloquea la cuenta en la misma escritura que la contraseña y revoca todos sus tokens y sesiones | iam | user | `active` | `blocking` | 2026-10-04 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-NORTHWIND-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |

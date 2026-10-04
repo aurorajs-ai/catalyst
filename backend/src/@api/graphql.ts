@@ -3794,8 +3794,6 @@ export interface IMutation {
     iamUpdateUsers(payload: IamUpdateUsersInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     iamDeleteUserById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     iamDeleteUsers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamForgotPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    iamResetPasswordUser(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     northwindCreateShipment(payload: NorthwindCreateShipmentInput): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthCreateApplicationClient(payload: OAuthCreateApplicationClientInput): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
@@ -4879,6 +4877,7 @@ export interface IamUser {
     isTwoFactorAuthenticationEnabled: GraphQLBoolean;
     twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
+    rememberTokenExpiresAt?: Nullable<GraphQLISODateTime>;
     meta?: Nullable<JSON>;
     failedLoginAttempts: GraphQLInt;
     lockedUntil?: Nullable<GraphQLISODateTime>;

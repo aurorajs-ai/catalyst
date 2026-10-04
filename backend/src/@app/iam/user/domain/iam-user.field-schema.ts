@@ -82,6 +82,12 @@ export const IamUserFieldSchema: FieldSchema[] = [
     maxLength: 255,
   },
   {
+    name: 'rememberTokenExpiresAt',
+    type: 'dateTime',
+    nullable: true,
+    readOnly: true,
+  },
+  {
     name: 'meta',
     type: 'jsonb',
     nullable: true,
