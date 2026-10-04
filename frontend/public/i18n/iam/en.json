@@ -180,6 +180,7 @@
     "UserDetails": "User details",
     "UserDetailsDescription": "Fill in the user information.",
     "FailedLoginAttempts": "FailedLoginAttempts",
-    "LockedUntil": "LockedUntil"
+    "LockedUntil": "LockedUntil",
+    "RememberTokenExpiresAt": "RememberTokenExpiresAt"
   }
 }

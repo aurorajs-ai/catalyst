@@ -30,10 +30,8 @@ export {
   IamDeleteUsersResolver,
   IamFindUserByIdResolver,
   IamFindUserResolver,
-  IamForgotPasswordUserResolver,
   IamGetUsersResolver,
   IamPaginateUsersResolver,
-  IamResetPasswordUserResolver,
   IamUpdateUserByIdResolver,
   IamUpdateUsersResolver,
 };
@@ -57,10 +55,8 @@ import { IamDeleteUserByIdResolver } from './resolvers/iam-delete-user-by-id.res
 import { IamDeleteUsersResolver } from './resolvers/iam-delete-users.resolver.js';
 import { IamFindUserByIdResolver } from './resolvers/iam-find-user-by-id.resolver.js';
 import { IamFindUserResolver } from './resolvers/iam-find-user.resolver.js';
-import { IamForgotPasswordUserResolver } from './resolvers/iam-forgot-password-user.resolver.js';
 import { IamGetUsersResolver } from './resolvers/iam-get-users.resolver.js';
 import { IamPaginateUsersResolver } from './resolvers/iam-paginate-users.resolver.js';
-import { IamResetPasswordUserResolver } from './resolvers/iam-reset-password-user.resolver.js';
 import { IamUpdateUserByIdResolver } from './resolvers/iam-update-user-by-id.resolver.js';
 import { IamUpdateUsersResolver } from './resolvers/iam-update-users.resolver.js';
 
@@ -88,6 +84,4 @@ export const IamUserApiResolvers = [
   IamDeleteUserByIdResolver,
   IamDeleteUsersResolver,
   IamCountUserResolver,
-  IamForgotPasswordUserResolver,
-  IamResetPasswordUserResolver,
 ];

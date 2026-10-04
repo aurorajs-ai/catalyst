@@ -3736,8 +3736,10 @@ export type IamUser = {
   name: Scalars['GraphQLString']['output'];
   /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   password?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  /** SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   rememberToken?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Instant after which the password-reset link stored in rememberToken is no longer accepted. NULL when no reset is pending. Computed from the database clock when the link is issued and compared against the same clock when it is used, so application-server clock skew cannot extend a link. Written only by the backend, never by a client. Cleared together with rememberToken when the link is used. */
+  rememberTokenExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Auto-incrementing sequential identifier for the user. Used for internal ordering, optimized queries, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
   rowId: Scalars['GraphQLInt']['output'];
   /** User's last name or family name. Optional field (NULL allowed) as some cultures may not use surnames. Maximum 255 characters to accommodate compound or hyphenated surnames. Used together with 'name' for full name display and formal communications. NULL indicates no surname provided or applicable. */
@@ -4022,9 +4024,7 @@ export type Mutation = {
   iamDeleteTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamDeleteUserById?: Maybe<IamUser>;
   iamDeleteUsers: Array<Maybe<IamUser>>;
-  iamForgotPasswordUser: Scalars['Boolean']['output'];
   iamInheritPermissionsRoleRole: Scalars['Boolean']['output'];
-  iamResetPasswordUser: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -5196,19 +5196,9 @@ export type MutationIamDeleteUsersArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type MutationIamForgotPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUserByIdInput;
-};
-
 export type MutationIamInheritPermissionsRoleRoleArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
-};
-
-export type MutationIamResetPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUserByIdInput;
 };
 
 export type MutationIamUpdateAccountByIdArgs = {
@@ -29529,6 +29519,7 @@ export type IamUserFieldsFragment = {
   mobile?: string | null;
   langId?: string | null;
   isTwoFactorAuthenticationEnabled: boolean;
+  rememberTokenExpiresAt?: string | null;
   meta?: any | null;
   failedLoginAttempts: number;
   lockedUntil?: string | null;
@@ -29579,6 +29570,7 @@ export type IamGetUsersQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29620,6 +29612,7 @@ export type IamFindUserByIdQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29661,6 +29654,7 @@ export type IamFindUserQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29701,6 +29695,7 @@ export type IamUpdateUserByIdMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29742,6 +29737,7 @@ export type IamUpdateUsersMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29782,6 +29778,7 @@ export type IamDeleteUserByIdMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29822,6 +29819,7 @@ export type IamDeleteUsersMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29844,26 +29842,6 @@ export type IamDeleteUsersMutation = {
       meta?: any | null;
     } | null;
   } | null>;
-};
-
-export type IamForgotPasswordUserMutationVariables = Exact<{
-  payload: IamUpdateUserByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamForgotPasswordUserMutation = {
-  __typename?: 'Mutation';
-  iamForgotPasswordUser: boolean;
-};
-
-export type IamResetPasswordUserMutationVariables = Exact<{
-  payload: IamUpdateUserByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamResetPasswordUserMutation = {
-  __typename?: 'Mutation';
-  iamResetPasswordUser: boolean;
 };
 
 export type IamCountAccountsQueryVariables = Exact<{
