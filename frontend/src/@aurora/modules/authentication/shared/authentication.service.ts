@@ -15,7 +15,7 @@ export abstract class AuthenticationService {
   abstract signOut(): Observable<boolean>;
   abstract signUp(user: { name: string; email: string; password: string }): Observable<boolean>;
 
-  abstract forgotPassword(email: string, origin?: string): Observable<boolean>;
+  abstract forgotPassword(email: string): Observable<boolean>;
   abstract resetPassword(password: string, token: string): Observable<boolean>;
 
   /** Delegates every recovery decision to `SessionRecoveryCoordinatorService`. MUST NOT navigate —

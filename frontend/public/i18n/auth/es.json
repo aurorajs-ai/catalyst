@@ -30,5 +30,34 @@
       "PasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
       "InvalidCredentials": "Correo o contraseña incorrectos."
     }
+  },
+  "forgotPassword": {
+    "Headline": "¿Has olvidado la contraseña?",
+    "Subheadline": "Introduce tu correo electrónico y te enviaremos un enlace para restablecerla",
+    "EmailLabel": "Correo electrónico",
+    "EmailPlaceholder": "admin@example.com",
+    "SubmitButton": "Enviar enlace",
+    "SubmitButtonLoading": "Enviando…",
+    "BackToSignIn": "Volver a iniciar sesión",
+    "ConfirmationHeadline": "Revisa tu correo",
+    "ConfirmationMessage": "Si existe una cuenta con ese correo electrónico, te hemos enviado un enlace para restablecer la contraseña.",
+    "errors": {
+      "EmailRequired": "El correo electrónico es obligatorio.",
+      "EmailInvalid": "Introduce una dirección de correo electrónico válida."
+    }
+  },
+  "resetPassword": {
+    "Headline": "Elige una contraseña nueva",
+    "Subheadline": "Introduce la contraseña nueva dos veces para terminar el restablecimiento",
+    "PasswordLabel": "Contraseña nueva",
+    "ConfirmPasswordLabel": "Confirma la contraseña nueva",
+    "SubmitButton": "Restablecer contraseña",
+    "SubmitButtonLoading": "Guardando…",
+    "BackToSignIn": "Volver a iniciar sesión",
+    "errors": {
+      "PasswordRequired": "La contraseña es obligatoria.",
+      "PasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+      "PasswordMismatch": "Las contraseñas no coinciden."
+    }
   }
 }
