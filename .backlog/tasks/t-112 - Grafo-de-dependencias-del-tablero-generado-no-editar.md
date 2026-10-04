@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-03 23:37'
+updated_date: '2026-10-04 16:57'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,7 +43,6 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-225 [Blocked] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
-  T-230 [In Progress] - Recordar contraseña: enlace por email y nueva contraseña
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
