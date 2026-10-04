@@ -56,4 +56,4 @@
 
 ## 10. After archive
 
-- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `iam/user` rules and the `extiende` actions on BR-IAM-USER-002 and BR-IAM-USER-003; then `pnpm br:generate && pnpm br:validate` passes.
+- [x] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `iam/user` rules and the `extiende` actions on BR-IAM-USER-002 and BR-IAM-USER-003; then `pnpm br:generate && pnpm br:validate` passes.
