@@ -1,3 +1,11 @@
+import { iamRelations } from '@app/iam/iam.relations.js';
+import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
+import {
+  DrizzleCriteria,
+  MaskedPropertyQueryError,
+  registerMaskedPropertySchemas,
+  unsafeAllowMaskedPropertyQuery,
+} from '@aurorajs.dev/core-back';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
@@ -107,6 +115,159 @@ describe('IamDrizzleUserRepository', () => {
       const { sql, params } = render(db.where.mock.calls[0][0] as SQL);
       expect(sql).toContain('"id" = $1');
       expect(params).toEqual([USER_ID]);
+    });
+  });
+
+  describe('password-reset token', () => {
+    const DIGEST = 'a'.repeat(64);
+    const HASH = '$2b$10$hashhashhashhashhashhashhashhashhashhashhashhashhashha';
+    const ROW = { id: USER_ID, accountId: 'acc-1', langId: 'lang-1' };
+
+    // The REAL criteria and the REAL relations registry: the relation predicate and the
+    // masked-property guard are exactly what these methods rely on, a mock would assert nothing.
+    const buildRealRepository = (db: FakeDb): IamDrizzleUserRepository => {
+      const repository = new IamDrizzleUserRepository(
+        db as never,
+        new DrizzleCriteria(),
+        {} as never,
+      );
+      repository.relationsContext = {
+        tableRelations: iamRelations.iamUser.relations as never,
+        tablesRelations: iamRelations as never,
+      };
+      return repository;
+    };
+
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'IamUser',
+      properties: ['rememberToken'],
+      reason: 'spec',
+    });
+
+    beforeAll(() => registerMaskedPropertySchemas({ IamUser: IamUserFieldSchema }));
+    afterAll(() => registerMaskedPropertySchemas({}));
+
+    describe('storePasswordResetToken', () => {
+      it('is ONE UPDATE that writes the digest and a database-clock expiry', async () => {
+        const db = buildDb([ROW]);
+
+        await buildRealRepository(db).storePasswordResetToken('ana@example.com', DIGEST, 60);
+
+        expect(db.update).toHaveBeenCalledTimes(1);
+        expect(db.where).toHaveBeenCalledTimes(1);
+        expect(db.returning).toHaveBeenCalledTimes(1);
+        const assignments = db.set.mock.calls[0][0] as {
+          rememberToken: string;
+          rememberTokenExpiresAt: SQL;
+        };
+        expect(Object.keys(assignments).sort()).toEqual([
+          'rememberToken',
+          'rememberTokenExpiresAt',
+        ]);
+        expect(assignments.rememberToken).toBe(DIGEST);
+        const { sql, params } = render(assignments.rememberTokenExpiresAt);
+        expect(sql).toContain('now() + make_interval(mins => $1)');
+        expect(params).toEqual([60]);
+      });
+
+      it('matches only an ACTIVE account with that email, through a relation predicate', async () => {
+        const db = buildDb([ROW]);
+
+        await buildRealRepository(db).storePasswordResetToken('ana@example.com', DIGEST, 60);
+
+        const { sql, params } = render(db.where.mock.calls[0][0] as SQL);
+        expect(sql).toMatch(/exists/i);
+        expect(sql).toContain('"email" = $');
+        expect(sql).toContain('"is_active"');
+        expect(params).toContain('ana@example.com');
+        expect(params).toContain(true);
+        expect(params).not.toContain(DIGEST);
+      });
+
+      it('returns the user id, account id and language, or null when no row matched', async () => {
+        await expect(
+          buildRealRepository(buildDb([ROW])).storePasswordResetToken('a@b.c', DIGEST, 60),
+        ).resolves.toEqual(ROW);
+        await expect(
+          buildRealRepository(buildDb([])).storePasswordResetToken('a@b.c', DIGEST, 60),
+        ).resolves.toBeNull();
+      });
+    });
+
+    describe('consumePasswordResetToken', () => {
+      const CONSUMED = { id: USER_ID, accountId: 'acc-1' };
+
+      it('is ONE UPDATE: new hash, token and expiry cleared, failed logins and lock reset', async () => {
+        const db = buildDb([CONSUMED]);
+
+        await buildRealRepository(db).consumePasswordResetToken(DIGEST, HASH, exemption);
+
+        expect(db.update).toHaveBeenCalledTimes(1);
+        expect(db.where).toHaveBeenCalledTimes(1);
+        expect(db.set).toHaveBeenCalledWith({
+          password: HASH,
+          rememberToken: null,
+          rememberTokenExpiresAt: null,
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+        });
+      });
+
+      it('matches the digest AND an expiry still in the future by the database clock', async () => {
+        const db = buildDb([CONSUMED]);
+
+        await buildRealRepository(db).consumePasswordResetToken(DIGEST, HASH, exemption);
+
+        const { sql, params } = render(db.where.mock.calls[0][0] as SQL);
+        expect(sql).toContain('"remember_token" = $');
+        expect(sql).toContain('"remember_token_expires_at" > now()');
+        expect(params).toContain(DIGEST);
+        expect(params).not.toContain(HASH);
+      });
+
+      it('returns the user id and account id, or null for unknown, used, expired or superseded', async () => {
+        await expect(
+          buildRealRepository(buildDb([CONSUMED])).consumePasswordResetToken(
+            DIGEST,
+            HASH,
+            exemption,
+          ),
+        ).resolves.toEqual(CONSUMED);
+        await expect(
+          buildRealRepository(buildDb([])).consumePasswordResetToken(DIGEST, HASH, exemption),
+        ).resolves.toBeNull();
+      });
+
+      it('REJECTS the rememberToken predicate without the exemption and writes nothing', async () => {
+        const db = buildDb([CONSUMED]);
+
+        await expect(
+          buildRealRepository(db).consumePasswordResetToken(DIGEST, HASH, undefined),
+        ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+        expect(db.update).not.toHaveBeenCalled();
+      });
+
+      it('REJECTS an exemption scoped to another aggregate or property', async () => {
+        const db = buildDb([CONSUMED]);
+        const wrongProperty = unsafeAllowMaskedPropertyQuery({
+          aggregate: 'IamUser',
+          properties: ['password'],
+          reason: 'spec',
+        });
+        const wrongAggregate = unsafeAllowMaskedPropertyQuery({
+          aggregate: 'OAuthAccessToken',
+          properties: ['rememberToken'],
+          reason: 'spec',
+        });
+
+        await expect(
+          buildRealRepository(db).consumePasswordResetToken(DIGEST, HASH, wrongProperty),
+        ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+        await expect(
+          buildRealRepository(db).consumePasswordResetToken(DIGEST, HASH, wrongAggregate),
+        ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+        expect(db.update).not.toHaveBeenCalled();
+      });
     });
   });
 });
