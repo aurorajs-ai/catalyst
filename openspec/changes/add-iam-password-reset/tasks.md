@@ -50,7 +50,7 @@
 
 ## 9. Verification gates
 
-- [ ] 9.1 SPEC CONFORMITY — fresh context, read-only verifier (not the implementer): walk every requirement and scenario of `specs/iam-password-reset/spec.md`, classify each as implemented / partial / missing with file:line and the covering test; checked boxes are not evidence. Send any partial/missing item back to implementation before 9.2.
+- [x] 9.1 SPEC CONFORMITY — fresh context, read-only verifier (not the implementer): walk every requirement and scenario of `specs/iam-password-reset/spec.md`, classify each as implemented / partial / missing with file:line and the covering test; checked boxes are not evidence. Send any partial/missing item back to implementation before 9.2.
 - [ ] 9.2 `/security-review` over the change's diff in fresh context (new public endpoints, token handling, masked-property exemption, session revocation, rate limiting); fix confirmed findings before 9.3.
 - [ ] 9.3 `judgment-day` (Complex: two blind judges → orchestrator verifies every severe finding → fix → one scoped re-judge), judging test quality ("would this test fail if the logic broke?"). Verify the final verdict is clean.
 
