@@ -33,6 +33,7 @@ const SELF_SERVICE_ERROR_KEYS = [
   'avatarTooLarge',
   'uniqueEmail',
   'uniqueUsername',
+  'invalidPasswordResetToken',
 ] as const;
 
 type Catalog = Record<string, unknown>;

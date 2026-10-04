@@ -26,6 +26,7 @@
         "managedRecordLocked": "This record is managed by \"{managedBy}\" and can only be updated or deleted by that module",
         "managedRecordLockedBulk": "Record {id} is managed by \"{managedBy}\" and can only be updated or deleted by that module",
         "wrongCurrentPassword": "The current password is not correct",
+        "invalidPasswordResetToken": "The password reset link is invalid or has expired",
         "avatarMalformed": "The photo is not a valid image",
         "avatarInvalidType": "The photo type {mimetype} is not allowed. Use PNG, JPEG or WebP",
         "avatarContentMismatch": "The photo content does not match its declared type",
