@@ -46,7 +46,7 @@
 
 ## 8. Documentation
 
-- [ ] 8.1 Rewrite the password-reset flow in `cliter/iam/CONTEXT.md` (Main Flows #5, the `user` module row) to the implemented flow, present tense only. Verify by reading it against the spec.
+- [x] 8.1 Rewrite the password-reset flow in `cliter/iam/CONTEXT.md` (Main Flows #5, the `user` module row) to the implemented flow, present tense only. Verify by reading it against the spec.
 
 ## 9. Verification gates
 
