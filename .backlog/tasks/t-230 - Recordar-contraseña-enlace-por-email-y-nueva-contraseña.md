@@ -1,10 +1,10 @@
 ---
 id: T-230
 title: 'Recordar contraseña: enlace por email y nueva contraseña'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 09:47'
-updated_date: '2026-10-04 16:09'
+updated_date: '2026-10-04 16:55'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -61,4 +61,24 @@ Evidencia de los criterios (rama task/T-230, change archivado 2026-10-04-add-iam
 Puertas: conformidad con la spec OK, /security-review sin hallazgos, judgment-day APPROVED.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/394
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised (tier:complex, path:sdd); SDD en modo interactivo
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #394
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-04 16:55
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
