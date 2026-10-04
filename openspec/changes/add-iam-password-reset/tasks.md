@@ -7,10 +7,10 @@
 
 ## 2. Token digest and repository (test-first)
 
-- [ ] 2.1 RED: spec for the iam-local digest function in `backend/src/@app/iam/shared/functions/` (known SHA-256 hex vector, 64 lowercase chars). Verify it fails: `pnpm --filter aurora-back test src/@app/iam/shared/`.
-- [ ] 2.2 GREEN: implement the function and export it from the `@app/iam/shared` barrel (HR-BARRELS-004). Verify the spec passes.
-- [ ] 2.3 RED: extend `iam-drizzle-user.repository.spec.ts` for `storePasswordResetToken` (single UPDATE filtered by active account email through the DSL relation predicate, DB-clock expiry, returns `{ id, accountId, langId }` or `null`) and `consumePasswordResetToken` (single UPDATE setting password, clearing token/expiry, `failedLoginAttempts = 0`, `lockedUntil = null`, WHERE digest AND expiry `> now()`, returns `{ id, accountId }` or `null`; the masked-property guard REJECTS the predicate without the exemption and accepts it with an `IamUser`/`rememberToken` exemption). Verify it fails: `pnpm --filter aurora-back test src/@app/iam/user/infrastructure/`.
-- [ ] 2.4 GREEN: implement both methods in `IamDrizzleUserRepository` ("Manually maintained", design D3/D4). Verify the spec passes.
+- [x] 2.1 RED: spec for the iam-local digest function in `backend/src/@app/iam/shared/functions/` (known SHA-256 hex vector, 64 lowercase chars). Verify it fails: `pnpm --filter aurora-back test src/@app/iam/shared/`.
+- [x] 2.2 GREEN: implement the function and export it from the `@app/iam/shared` barrel (HR-BARRELS-004). Verify the spec passes.
+- [x] 2.3 RED: extend `iam-drizzle-user.repository.spec.ts` for `storePasswordResetToken` (single UPDATE filtered by active account email through the DSL relation predicate, DB-clock expiry, returns `{ id, accountId, langId }` or `null`) and `consumePasswordResetToken` (single UPDATE setting password, clearing token/expiry, `failedLoginAttempts = 0`, `lockedUntil = null`, WHERE digest AND expiry `> now()`, returns `{ id, accountId }` or `null`; the masked-property guard REJECTS the predicate without the exemption and accepts it with an `IamUser`/`rememberToken` exemption). Verify it fails: `pnpm --filter aurora-back test src/@app/iam/user/infrastructure/`.
+- [x] 2.4 GREEN: implement both methods in `IamDrizzleUserRepository` ("Manually maintained", design D3/D4). Verify the spec passes.
 
 ## 3. Forgot-password flow (test-first)
 
