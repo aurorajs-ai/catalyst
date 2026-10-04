@@ -79,7 +79,7 @@ export class IamUpdateUsersDto {
   @ApiProperty({
     type: String,
     description:
-      'Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages.',
+      'SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses.',
   })
   rememberToken?: string;
 

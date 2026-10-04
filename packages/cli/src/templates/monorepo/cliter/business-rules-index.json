@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 30,
-  "totalRules": 151,
-  "activeRules": 127,
+  "totalRules": 154,
+  "activeRules": 130,
   "derogatedRules": 24,
   "proposedRules": 0,
   "byId": {
@@ -4804,7 +4804,15 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
         "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
         "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
-        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**"
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
       ],
       "keywords": [
         "campos sensibles",
@@ -4823,11 +4831,18 @@
         "foto de perfil",
         "profile photo",
         "avatar",
-        "data URI"
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-04"
     },
     "BR-IAM-USER-002": {
       "id": "BR-IAM-USER-002",
@@ -4850,7 +4865,15 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
         "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
         "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
-        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**"
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
       ],
       "keywords": [
         "campos sensibles",
@@ -4869,11 +4892,18 @@
         "foto de perfil",
         "profile photo",
         "avatar",
-        "data URI"
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-04"
     },
     "BR-IAM-USER-003": {
       "id": "BR-IAM-USER-003",
@@ -4896,7 +4926,15 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
         "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
         "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
-        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**"
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
       ],
       "keywords": [
         "campos sensibles",
@@ -4915,11 +4953,18 @@
         "foto de perfil",
         "profile photo",
         "avatar",
-        "data URI"
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-04"
     },
     "BR-IAM-USER-004": {
       "id": "BR-IAM-USER-004",
@@ -4942,7 +4987,15 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
         "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
         "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
-        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**"
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
       ],
       "keywords": [
         "campos sensibles",
@@ -4961,11 +5014,18 @@
         "foto de perfil",
         "profile photo",
         "avatar",
-        "data URI"
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-04"
     },
     "BR-IAM-USER-005": {
       "id": "BR-IAM-USER-005",
@@ -4988,7 +5048,15 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
         "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
         "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
-        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**"
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
       ],
       "keywords": [
         "campos sensibles",
@@ -5007,11 +5075,201 @@
         "foto de perfil",
         "profile photo",
         "avatar",
-        "data URI"
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-04"
+    },
+    "BR-IAM-USER-006": {
+      "id": "BR-IAM-USER-006",
+      "title": "Un único enlace de restablecimiento vivo por usuario: solo se guarda el hash SHA-256 del token, caduca y se consume una sola vez de forma atómica",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-04"
+    },
+    "BR-IAM-USER-007": {
+      "id": "BR-IAM-USER-007",
+      "title": "La solicitud de restablecimiento no revela si el email existe: misma respuesta y mismo trabajo síncrono, y el correo sale sin esperarlo",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-04"
+    },
+    "BR-IAM-USER-008": {
+      "id": "BR-IAM-USER-008",
+      "title": "Un restablecimiento correcto desbloquea la cuenta en la misma escritura que la contraseña y revoca todos sus tokens y sesiones",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-04"
     },
     "BR-NORTHWIND-SHIPMENT-001": {
       "id": "BR-NORTHWIND-SHIPMENT-001",
@@ -8819,7 +9077,10 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "o-auth": [
       "BR-HUB-APP-001",
@@ -9337,7 +9598,10 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "northwind/shipment": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -9970,7 +10234,10 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "account lifecycle": [
       "BR-BPP-003",
@@ -12223,7 +12490,10 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "data uri": [
       "BR-IAM-ACCOUNT-001",
@@ -12240,7 +12510,10 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "iamupdatemeaccount": [
       "BR-IAM-ACCOUNT-001",
@@ -12396,14 +12669,20 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "sensitive fields": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "enmascarado": [
       "BR-IAM-USER-001",
@@ -12411,6 +12690,9 @@
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
       "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -12427,6 +12709,9 @@
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
       "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -12440,6 +12725,9 @@
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
       "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -12452,63 +12740,160 @@
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "twofactorauthenticationsecret": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "remembertoken": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "secreto totp": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "totp secret": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "lectura cruda por repositorio": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "raw repository read": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "foto de perfil": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "profile photo": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
-      "BR-IAM-USER-005"
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "restablecimiento de contraseña": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "password reset": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "enlace de restablecimiento": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "reset link": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "remembertokenexpiresat": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "forgot-password": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
+    ],
+    "reset-password": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008"
     ],
     "sincronización de stock": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -15974,7 +16359,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -15994,7 +16382,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16118,7 +16509,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16128,7 +16522,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16138,7 +16535,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16148,7 +16548,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16158,7 +16561,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16168,7 +16574,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16178,7 +16587,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16188,7 +16600,10 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {
@@ -16198,7 +16613,114 @@
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
         "BR-IAM-USER-004",
-        "BR-IAM-USER-005"
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/forgot-password/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/reset-password/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/forgot-password/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/reset-password/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008"
       ]
     },
     {

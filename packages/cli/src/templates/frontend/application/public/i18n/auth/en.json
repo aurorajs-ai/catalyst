@@ -30,5 +30,34 @@
       "PasswordTooShort": "Password must be at least 8 characters long.",
       "InvalidCredentials": "Email or password is incorrect."
     }
+  },
+  "forgotPassword": {
+    "Headline": "Forgot your password?",
+    "Subheadline": "Enter your email and we'll send you a link to reset it",
+    "EmailLabel": "Email",
+    "EmailPlaceholder": "admin@example.com",
+    "SubmitButton": "Send reset link",
+    "SubmitButtonLoading": "Sending…",
+    "BackToSignIn": "Back to sign in",
+    "ConfirmationHeadline": "Check your email",
+    "ConfirmationMessage": "If an account exists for that email, we have sent a link to reset your password.",
+    "errors": {
+      "EmailRequired": "Email is required.",
+      "EmailInvalid": "Enter a valid email address."
+    }
+  },
+  "resetPassword": {
+    "Headline": "Choose a new password",
+    "Subheadline": "Enter your new password twice to finish the reset",
+    "PasswordLabel": "New password",
+    "ConfirmPasswordLabel": "Confirm new password",
+    "SubmitButton": "Reset password",
+    "SubmitButtonLoading": "Saving…",
+    "BackToSignIn": "Back to sign in",
+    "errors": {
+      "PasswordRequired": "Password is required.",
+      "PasswordTooShort": "Password must be at least 8 characters long.",
+      "PasswordMismatch": "The passwords do not match."
+    }
   }
 }

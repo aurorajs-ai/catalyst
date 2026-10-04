@@ -35,6 +35,10 @@ export const iamUserTable = pgTable(
       .default(false),
     twoFactorAuthenticationSecret: varchar('two_factor_authentication_secret', { length: 32 }),
     rememberToken: varchar('remember_token', { length: 255 }),
+    rememberTokenExpiresAt: timestamp('remember_token_expires_at', {
+      mode: 'string',
+      withTimezone: true,
+    }),
     meta: jsonb('meta'),
     failedLoginAttempts: integer('failed_login_attempts').notNull().default(0),
     lockedUntil: timestamp('locked_until', { mode: 'string', withTimezone: true }),
