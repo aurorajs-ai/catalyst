@@ -34,8 +34,8 @@
 
 ## 6. Backend acceptance
 
-- [ ] 6.1 Write `backend/test/acceptance/iam/password-reset.e2e-spec.ts` with the mailer overridden to capture the link: stored digest ≠ token; existing vs unknown email same answer; superseded link refused; expired link refused (expiry set in the past by SQL); single use; concurrent use succeeds once; short password keeps the link usable; unlock of a locked user then sign-in; access/refresh/hub session revoked; sixth request → 429; GraphQL has no `iamForgotPasswordUser`/`iamResetPasswordUser`; `rememberToken` filter via API → 403. The user launches it (`pnpm --filter aurora-back test:e2e test/acceptance/iam/password-reset.e2e-spec.ts`, shared database); verify it passes.
-- [ ] 6.2 Run the scoped backend suite `pnpm --filter aurora-back test src/@app/iam/` and `pnpm --filter aurora-back test src/@api/iam/`; verify green.
+- [x] 6.1 Write `backend/test/acceptance/iam/password-reset.e2e-spec.ts` with the mailer overridden to capture the link: stored digest ≠ token; existing vs unknown email same answer; superseded link refused; expired link refused (expiry set in the past by SQL); single use; concurrent use succeeds once; short password keeps the link usable; unlock of a locked user then sign-in; access/refresh/hub session revoked; sixth request → 429; GraphQL has no `iamForgotPasswordUser`/`iamResetPasswordUser`; `rememberToken` filter via API → 403. The user launches it (`pnpm --filter aurora-back test:e2e test/acceptance/iam/password-reset.e2e-spec.ts`, shared database); verify it passes.
+- [x] 6.2 Run the scoped backend suite `pnpm --filter aurora-back test src/@app/iam/` and `pnpm --filter aurora-back test src/@api/iam/`; verify green.
 
 ## 7. Frontend (test-first)
 
