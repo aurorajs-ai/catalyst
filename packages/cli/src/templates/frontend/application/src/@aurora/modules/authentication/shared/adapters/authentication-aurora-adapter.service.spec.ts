@@ -630,3 +630,49 @@ describe('AuthenticationAuroraAdapterService — signIn()', () => {
     expect(clear).not.toHaveBeenCalled();
   });
 });
+
+/** Both password-reset endpoints are public REST calls answering 200 `true`. */
+describe('AuthenticationAuroraAdapterService — password reset', () => {
+  function setup(post: ReturnType<typeof vi.fn>) {
+    return makeServiceWithStore(new TokenStore(), post).service;
+  }
+
+  it('forgotPassword POSTs { email } to /iam/user/forgot-password and maps the answer to true', async () => {
+    const post = vi.fn().mockReturnValue(of(true));
+    const service = setup(post);
+
+    const result = await firstValueFrom(service.forgotPassword('user@example.com'));
+
+    expect(result).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith('http://localhost:8080/api/iam/user/forgot-password', {
+      email: 'user@example.com',
+    });
+  });
+
+  it('resetPassword POSTs { token, password } to /iam/user/reset-password and maps the answer to true', async () => {
+    const post = vi.fn().mockReturnValue(of(true));
+    const service = setup(post);
+
+    const result = await firstValueFrom(service.resetPassword('new-secret-pass', 'tok-123'));
+
+    expect(result).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith('http://localhost:8080/api/iam/user/reset-password', {
+      token: 'tok-123',
+      password: 'new-secret-pass',
+    });
+  });
+
+  it('resetPassword surfaces the HTTP error so the form can read its translation key', async () => {
+    const refusal = new HttpErrorResponse({
+      status: 400,
+      error: { statusCode: 400, translation: 'iam.error.invalidPasswordResetToken' },
+    });
+    const service = setup(vi.fn().mockReturnValue(throwError(() => refusal)));
+
+    await expect(firstValueFrom(service.resetPassword('new-secret-pass', 'bad'))).rejects.toBe(
+      refusal,
+    );
+  });
+});

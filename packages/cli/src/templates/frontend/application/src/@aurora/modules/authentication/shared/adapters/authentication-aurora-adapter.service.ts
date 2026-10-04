@@ -82,14 +82,18 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
     return of(true);
   }
 
-  forgotPassword(email: string, origin: string = window.location.origin): Observable<boolean> {
-    // TODO: implement with actual iamForgotPasswordUserMutation
-    return of(true);
+  /** Always answers 200 `true`, whether or not the email exists; the emailed link is built server-side. */
+  forgotPassword(email: string): Observable<boolean> {
+    return this.http
+      .post(`${environment.api.rest}/iam/user/forgot-password`, { email })
+      .pipe(map(() => true));
   }
 
+  /** A refused token surfaces as an `HttpErrorResponse` whose body carries the `translation` key. */
   resetPassword(password: string, token: string): Observable<boolean> {
-    // TODO: implement with actual iamResetPasswordUserMutation
-    return of(true);
+    return this.http
+      .post(`${environment.api.rest}/iam/user/reset-password`, { token, password })
+      .pipe(map(() => true));
   }
 
   /**

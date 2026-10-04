@@ -11,16 +11,19 @@ import { IamCreateUserInput, IamUpdateUserByIdInput, IamUpdateUsersInput } from 
  * resolvers and controllers keep the narrower public input (design.md D8).
  */
 export type IamCreateUserPayload = IamCreateUserInput & {
+  rememberTokenExpiresAt?: string;
   failedLoginAttempts?: number;
   lockedUntil?: string;
 };
 
 export type IamUpdateUserByIdPayload = IamUpdateUserByIdInput & {
+  rememberTokenExpiresAt?: string;
   failedLoginAttempts?: number;
   lockedUntil?: string;
 };
 
 export type IamUpdateUsersPayload = IamUpdateUsersInput & {
+  rememberTokenExpiresAt?: string;
   failedLoginAttempts?: number;
   lockedUntil?: string;
 };

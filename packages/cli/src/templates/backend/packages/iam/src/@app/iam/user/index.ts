@@ -23,6 +23,7 @@ import { IamDeleteUsersService } from './application/delete/iam-delete-users.ser
 import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.service.js';
 /* #region customizations */
 import { IamFindUserByUsernamePasswordService } from './application/find/iam-find-user-by-username-password.service.js';
+import { IamSendPasswordResetEmailService } from './application/forgot-password/iam-send-password-reset-email.service.js';
 /* #endregion customizations */
 import { IamFindUserService } from './application/find/iam-find-user.service.js';
 import { IamGetUsersService } from './application/get/iam-get-users.service.js';
@@ -59,6 +60,7 @@ export {
   IamFindUserService,
   IamGetUsersService,
   IamPaginateUsersService,
+  IamSendPasswordResetEmailService,
   IamUpdateUserByIdService,
   IamUpdateUsersService,
 };
@@ -103,6 +105,7 @@ export const IamUserServices = [
   IamFindUserByIdService,
   /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  IamSendPasswordResetEmailService,
   /* #endregion customizations */
   IamCountUserService,
   IamUpdateUserByIdService,

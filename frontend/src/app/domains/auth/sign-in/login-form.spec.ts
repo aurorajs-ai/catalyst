@@ -11,8 +11,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { AuthenticationService, readPendingAuthorizationRequest } from '@aurora';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
@@ -244,5 +246,34 @@ describe('LoginForm', () => {
       expect(assignedHref).toBe('');
       expect(component.loading()).toBe(false);
     });
+  });
+});
+
+describe('LoginForm — forgot-password link', () => {
+  it('links "Forgot password?" to the request screen', async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        LoginForm,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { auth: { signIn: { ForgotPassword: 'Forgot password?' } } } },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: { signIn: vi.fn() } },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginForm);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const link = fixture.debugElement
+      .queryAll(By.css('a'))
+      .find((a) => a.nativeElement.textContent.includes('Forgot password?'));
+
+    expect(link?.nativeElement.getAttribute('href')).toBe('/auth/forgot-password');
   });
 });

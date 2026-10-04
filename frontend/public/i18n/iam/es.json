@@ -65,6 +65,7 @@
   },
   "error": {
     "wrongCurrentPassword": "La contraseña actual no es correcta",
+    "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",
     "avatarMalformed": "La foto no es una imagen válida",
     "avatarInvalidType": "El tipo de foto {{ mimetype }} no está permitido. Usa PNG, JPEG o WebP",
     "avatarContentMismatch": "El contenido de la foto no coincide con su tipo declarado",
@@ -180,6 +181,7 @@
     "UserDetails": "User details",
     "UserDetailsDescription": "Fill in the user information.",
     "FailedLoginAttempts": "FailedLoginAttempts",
-    "LockedUntil": "LockedUntil"
+    "LockedUntil": "LockedUntil",
+    "RememberTokenExpiresAt": "RememberTokenExpiresAt"
   }
 }

@@ -12,11 +12,3 @@ export const oAuthCreateImpersonateToken = gql`
     }
   }
 `;
-
-// `iamForgotPasswordUserMutation`/`iamResetPasswordUserMutation` were removed here — they
-// duplicated the `IamForgotPasswordUser`/`IamResetPasswordUser` operation names now emitted by the
-// GENERATED `iam/user` module (its `additionalApis` config), which is validated correct against the
-// schema and already has zero consumers here (both were unused stubs — see
-// `authentication-aurora-adapter.service.ts`'s `forgotPassword`/`resetPassword` TODOs). When those
-// TODOs get implemented, import `forgotPasswordUserMutation`/`resetPasswordUserMutation` from
-// `iam/user/data-access/user.graphql` instead of redeclaring them here.
