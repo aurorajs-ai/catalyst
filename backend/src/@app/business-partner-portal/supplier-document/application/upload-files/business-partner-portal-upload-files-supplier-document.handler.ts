@@ -10,10 +10,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
-import {
-  BusinessPartnerPortalSupplierDocumentEnqueueError,
-  BusinessPartnerPortalSupplierDocumentReceptionService,
-} from '@app/business-partner-portal/supplier-document/shared/index.js';
+import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
@@ -223,9 +220,6 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
         handlerMeta,
       );
     } catch (error) {
-      // The document is persisted and references the blob: only its extraction job is missing.
-      if (error instanceof BusinessPartnerPortalSupplierDocumentEnqueueError) throw error;
-
       // The blob is already written at this point — delete it (best-effort,
       // never masking the original error) instead of leaving an orphan file
       // with no aggregate referencing it.

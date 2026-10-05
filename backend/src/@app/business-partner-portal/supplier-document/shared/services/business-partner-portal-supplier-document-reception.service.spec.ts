@@ -1,9 +1,8 @@
 import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 
-import {
-  BusinessPartnerPortalSupplierDocumentEnqueueError,
-  BusinessPartnerPortalSupplierDocumentReceptionService,
-} from './business-partner-portal-supplier-document-reception.service.js';
+import { Logger } from '@nestjs/common';
+
+import { BusinessPartnerPortalSupplierDocumentReceptionService } from './business-partner-portal-supplier-document-reception.service.js';
 
 describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
   const payload = {
@@ -14,6 +13,7 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
 
   const calls: string[] = [];
   const createService = { main: vi.fn() };
+  const deleteService = { main: vi.fn() };
   const queue = { add: vi.fn() };
   let service: BusinessPartnerPortalSupplierDocumentReceptionService;
 
@@ -25,8 +25,12 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
     queue.add.mockImplementation(async () => {
       calls.push('enqueue');
     });
+    deleteService.main.mockImplementation(async () => {
+      calls.push('delete');
+    });
     service = new BusinessPartnerPortalSupplierDocumentReceptionService(
       createService as never,
+      deleteService as never,
       queue as never,
     );
   });
@@ -51,14 +55,46 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
     expect(queue.add).not.toHaveBeenCalled();
   });
 
-  it('surfaces a failed enqueue as a distinguishable error, since the document is already persisted', async () => {
+  it('deletes the just-created document and rethrows the original error when the enqueue fails', async () => {
     const failure = new Error('redis went away');
     queue.add.mockRejectedValue(failure);
 
-    const error = await service.main(payload, handlerMeta).catch((e: unknown) => e);
+    await expect(service.main(payload, handlerMeta)).rejects.toBe(failure);
 
-    expect(error).toBeInstanceOf(BusinessPartnerPortalSupplierDocumentEnqueueError);
-    expect((error as Error).cause).toBe(failure);
+    expect(deleteService.main).toHaveBeenCalledWith(
+      'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+      undefined,
+      handlerMeta,
+    );
+    expect(calls).toEqual(['create', 'delete']);
+  });
+
+  it('still throws the original enqueue error, and logs both, when the compensating delete fails', async () => {
+    const enqueueFailure = new Error('redis went away');
+    const deleteFailure = new Error('db went away');
+    queue.add.mockRejectedValue(enqueueFailure);
+    deleteService.main.mockRejectedValue(deleteFailure);
+    const logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    await expect(service.main(payload, handlerMeta)).rejects.toBe(enqueueFailure);
+
+    const logged = logError.mock.calls.flat().join(' ');
+    expect(logged).toContain('f47ac10b-58cc-4372-a567-0e02b2c3d479');
+    expect(logged).toContain('redis went away');
+    expect(logged).toContain('db went away');
+  });
+
+  it('deletes nothing when the enqueue succeeds', async () => {
+    await service.main(payload, handlerMeta);
+
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('deletes nothing when the creation fails', async () => {
+    createService.main.mockRejectedValue(new Error('duplicate key'));
+
+    await expect(service.main(payload, handlerMeta)).rejects.toThrow('duplicate key');
+    expect(deleteService.main).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -73,5 +109,6 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
 
     expect(createService.main).toHaveBeenCalledWith(created, handlerMeta);
     expect(queue.add).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
   });
 });
