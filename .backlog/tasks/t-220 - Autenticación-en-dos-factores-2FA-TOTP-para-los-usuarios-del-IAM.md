@@ -1,10 +1,10 @@
 ---
 id: T-220
 title: Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-29 10:46'
-updated_date: '2026-10-01 09:47'
+updated_date: '2026-10-05 14:13'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

@@ -3,10 +3,10 @@ id: T-147
 title: >-
   Volcar la extracción a la factura estructurada y emitir el evento factura
   extraída
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 09:59'
+updated_date: '2026-10-05 14:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

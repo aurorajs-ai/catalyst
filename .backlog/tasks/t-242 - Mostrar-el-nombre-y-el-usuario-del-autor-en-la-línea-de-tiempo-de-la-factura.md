@@ -1,10 +1,10 @@
 ---
 id: T-242
 title: Mostrar el nombre y el usuario del autor en la línea de tiempo de la factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:26'
-updated_date: '2026-10-05 12:56'
+updated_date: '2026-10-05 14:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,4 +76,24 @@ Verificación: front 34/34, back aurora-drizzle-schema.spec 64/64, test:packager
 Revisión: judgment-day (1 juez) + /code-review medium; 2 hallazgos verificados y corregidos (autor pegado «John Doejdoe» y plantilla sin test); re-juicio APPROVED.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/403
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #403
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 14:12
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
