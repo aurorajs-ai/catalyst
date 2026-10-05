@@ -4,7 +4,7 @@ title: Crear el registro de trazabilidad de la factura
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-05 09:59'
+updated_date: '2026-10-05 10:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,7 +42,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 El módulo de traza es hijo de la cabecera y guarda tipo de evento, momento, autor o sistema, y un detalle jsonb
-- [ ] #2 Cada ejecución del motor de reglas deja una fila por acción con sus parámetros y su resultado
+- [ ] #2 Un servicio registra el resultado de una ejecución del motor de reglas como una fila por acción, con sus parámetros y su resultado
 - [ ] #3 La traza no admite update ni delete por la API
 - [ ] #4 La ficha de la factura muestra en orden temporal la traza propia junto con el historial de estados
 <!-- AC:END -->
