@@ -3258,8 +3258,6 @@ export interface IQuery {
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalPaginatePartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    businessPartnerPortalPaginatePartnerContactTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
-    businessPartnerPortalFindByIdPartnerContactTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalFindPartnerPaymentMethod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalFindPartnerPaymentMethodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalGetPartnerPaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod>[] | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
@@ -3306,7 +3304,6 @@ export interface IQuery {
     commonFindCountryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
     commonGetCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
     commonPaginateCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    commonAdministrativeAreasCountry(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
     commonFindLang(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonFindLangById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonGetLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang>[] | Promise<Nullable<CommonLang>[]>;
@@ -3366,7 +3363,6 @@ export interface IQuery {
     iamMeAvatarAccount(): Nullable<string> | Promise<Nullable<string>>;
     iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
     iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
-    iamPaginateWithTenantConstraintAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamFindBoundedContext(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamGetBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
@@ -3399,8 +3395,6 @@ export interface IQuery {
     iamFindTenantById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamGetTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
     iamPaginateTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamGetWithTenantConstraintTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamPaginateWithTenantConstraintTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
     iamFindUser(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     iamFindUserById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     iamGetUsers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
@@ -3634,9 +3628,6 @@ export interface IMutation {
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalDeletePartnerContactById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
-    businessPartnerPortalCreatePartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalUpdateByIdPartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalDeleteByIdPartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalCreatePartnerPaymentMethod(payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalUpdatePartnerPaymentMethodById(payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalDeletePartnerPaymentMethodById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
@@ -3659,8 +3650,6 @@ export interface IMutation {
     businessPartnerPortalCreateSupplierDocument(payload: BusinessPartnerPortalCreateSupplierDocumentInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalUpdateSupplierDocumentById(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalDeleteSupplierDocumentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
-    businessPartnerPortalCreateSupplierDocumentTenant(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalDeleteByIdSupplierDocumentTenant(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalUploadFilesSupplierDocumentTenant(payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalUploadFilesSupplierDocument(payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalRejectSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
@@ -3774,7 +3763,6 @@ export interface IMutation {
     iamUpdateRoles(payload: IamUpdateRolesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
     iamDeleteRoleById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
     iamDeleteRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
-    iamInheritPermissionsRoleRole(payload: IamUpdateRoleByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;

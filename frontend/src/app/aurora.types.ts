@@ -3865,7 +3865,6 @@ export type Mutation = {
   businessPartnerPortalCreateLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
-  businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreatePartnerPaymentMethod?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
   businessPartnerPortalCreatePaymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalCreatePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
@@ -3873,14 +3872,11 @@ export type Mutation = {
   businessPartnerPortalCreatePurchaseInvoicePositionTax?: Maybe<BusinessPartnerPortalPurchaseInvoicePositionTax>;
   businessPartnerPortalCreatePurchaseInvoiceTaxBreakdown?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
   businessPartnerPortalCreateSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
-  businessPartnerPortalCreateSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalDeleteBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalDeleteBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
-  businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -3899,7 +3895,6 @@ export type Mutation = {
   businessPartnerPortalUpdateBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalUpdateLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalUpdateLegalEntityContacts: Array<
@@ -4024,7 +4019,6 @@ export type Mutation = {
   iamDeleteTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamDeleteUserById?: Maybe<IamUser>;
   iamDeleteUsers: Array<Maybe<IamUser>>;
-  iamInheritPermissionsRoleRole: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -4469,11 +4463,6 @@ export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
 
-export type MutationBusinessPartnerPortalCreatePartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-};
-
 export type MutationBusinessPartnerPortalCreatePartnerPaymentMethodArgs = {
   payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput;
 };
@@ -4502,11 +4491,6 @@ export type MutationBusinessPartnerPortalCreateSupplierDocumentArgs = {
   payload: BusinessPartnerPortalCreateSupplierDocumentInput;
 };
 
-export type MutationBusinessPartnerPortalCreateSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-};
-
 export type MutationBusinessPartnerPortalDeleteBusinessPartnerByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -4521,16 +4505,6 @@ export type MutationBusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdArg
 export type MutationBusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-};
-
-export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
 export type MutationBusinessPartnerPortalDeleteLegalEntityByIdArgs = {
@@ -4611,11 +4585,6 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesArgs
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
 
 export type MutationBusinessPartnerPortalUpdateLegalEntityByIdArgs = {
@@ -5194,11 +5163,6 @@ export type MutationIamDeleteUserByIdArgs = {
 export type MutationIamDeleteUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamInheritPermissionsRoleRoleArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateRoleByIdInput;
 };
 
 export type MutationIamUpdateAccountByIdArgs = {
@@ -7342,12 +7306,7 @@ export type Query = {
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalFindBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
-  businessPartnerPortalFindByIdPartnerContactTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerContact>
-  >;
-  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<
-    Maybe<BusinessPartnerPortalSupplierDocument>
-  >;
+  businessPartnerPortalFindByIdSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
@@ -7398,9 +7357,6 @@ export type Query = {
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
-  businessPartnerPortalPaginatePartnerContactTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerContact>
-  >;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePartnerPaymentMethods: Pagination;
   businessPartnerPortalPaginatePaymentMethods: Pagination;
@@ -7408,11 +7364,8 @@ export type Query = {
   businessPartnerPortalPaginatePurchaseInvoicePositionTaxes: Pagination;
   businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
   businessPartnerPortalPaginatePurchaseInvoiceTaxBreakdowns: Pagination;
-  businessPartnerPortalPaginateSupplierDocumentTenant: Array<
-    Maybe<BusinessPartnerPortalSupplierDocument>
-  >;
+  businessPartnerPortalPaginateSupplierDocumentTenant: Pagination;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
-  commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
   commonFindAdministrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
   commonFindAdministrativeAreaLevel1ById?: Maybe<CommonAdministrativeAreaLevel1>;
   commonFindAdministrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
@@ -7518,7 +7471,6 @@ export type Query = {
   iamGetTenants: Array<Maybe<IamTenant>>;
   iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamGetUsers: Array<Maybe<IamUser>>;
-  iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
   iamMeAccount: IamAccount;
   iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
   iamPaginateAccounts: Pagination;
@@ -7531,8 +7483,6 @@ export type Query = {
   iamPaginateTenants: Pagination;
   iamPaginateTenantsAccounts: Pagination;
   iamPaginateUsers: Pagination;
-  iamPaginateWithTenantConstraintAccounts: Array<Maybe<IamAccount>>;
-  iamPaginateWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
   northwindFindShipment?: Maybe<NorthwindShipment>;
   northwindFindShipmentById?: Maybe<NorthwindShipment>;
   northwindGetShipments: Array<Maybe<NorthwindShipment>>;
@@ -8043,14 +7993,9 @@ export type QueryBusinessPartnerPortalFindBusinessPartnerLegalEntityByIdArgs = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryBusinessPartnerPortalFindByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type QueryBusinessPartnerPortalFindLegalEntityArgs = {
@@ -8233,11 +8178,6 @@ export type QueryBusinessPartnerPortalPaginateLegalEntityContactsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryBusinessPartnerPortalPaginatePartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryBusinessPartnerPortalPaginatePartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8279,11 +8219,6 @@ export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryCommonAdministrativeAreasCountryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8794,11 +8729,6 @@ export type QueryIamGetUsersArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamGetWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamPaginateAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8845,16 +8775,6 @@ export type QueryIamPaginateTenantsAccountsArgs = {
 };
 
 export type QueryIamPaginateUsersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -17056,182 +16976,6 @@ export type BusinessPartnerPortalDeletePartnerContactByIdMutation = {
   } | null;
 };
 
-export type BusinessPartnerPortalPaginatePartnerContactTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalPaginatePartnerContactTenantQuery = {
-  __typename?: 'Query';
-  businessPartnerPortalPaginatePartnerContactTenant: Array<{
-    __typename?: 'BusinessPartnerPortalPartnerContact';
-    rowId: number;
-    tenantId: string;
-    businessPartnerId: string;
-    firstName: string;
-    lastName: string;
-    position?: string | null;
-    department?: string | null;
-    email: string;
-    phone?: string | null;
-    phoneCountryPrefix?: string | null;
-    phoneSanitized?: string | null;
-    mobile?: string | null;
-    mobileCountryPrefix?: string | null;
-    mobileSanitized?: string | null;
-    isPrincipal: boolean;
-    isActive: boolean;
-    isUser: boolean;
-    accountId?: string | null;
-    notes?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalFindByIdPartnerContactTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalFindByIdPartnerContactTenantQuery = {
-  __typename?: 'Query';
-  businessPartnerPortalFindByIdPartnerContactTenant: Array<{
-    __typename?: 'BusinessPartnerPortalPartnerContact';
-    rowId: number;
-    tenantId: string;
-    businessPartnerId: string;
-    firstName: string;
-    lastName: string;
-    position?: string | null;
-    department?: string | null;
-    email: string;
-    phone?: string | null;
-    phoneCountryPrefix?: string | null;
-    phoneSanitized?: string | null;
-    mobile?: string | null;
-    mobileCountryPrefix?: string | null;
-    mobileSanitized?: string | null;
-    isPrincipal: boolean;
-    isActive: boolean;
-    isUser: boolean;
-    accountId?: string | null;
-    notes?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalCreatePartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalCreatePartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalCreatePartnerContactTenant: boolean;
-};
-
-export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalUpdateByIdPartnerContactTenant: boolean;
-};
-
-export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalDeleteByIdPartnerContactTenant: boolean;
-};
-
 export type BusinessPartnerPortalPartnerPaymentMethodFieldsFragment = {
   __typename?: 'BusinessPartnerPortalPartnerPaymentMethod';
   rowId: number;
@@ -21246,129 +20990,22 @@ export type BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables = 
 
 export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = {
   __typename?: 'Query';
-  businessPartnerPortalPaginateSupplierDocumentTenant: Array<{
-    __typename?: 'BusinessPartnerPortalSupplierDocument';
-    rowId: number;
-    tenantId?: string | null;
-    businessPartnerId?: string | null;
-    legalEntityId?: string | null;
-    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
-    documentNumber?: string | null;
-    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
-    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
-    file?: any | null;
-    fileHash?: string | null;
-    supplierInvoiceNumber?: string | null;
-    supplierInvoiceDate?: string | null;
-    supplierInvoiceAmount?: number | null;
-    currencyCode?: string | null;
-    externalDocumentId?: string | null;
-    externalCompanyCode?: string | null;
-    externalProcessingStatus?: string | null;
-    purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
-    ocrData?: any | null;
-    sentForProcessingAt?: string | null;
-    processedAt?: string | null;
-    linkedAt?: string | null;
-    errorCode?: string | null;
-    errorMessage?: string | null;
-    retryCount: number;
-    lastRetryAt?: string | null;
-    notes?: string | null;
-    supplierNotes?: string | null;
-    rejectionNotes?: string | null;
-    isArchived: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    legalEntity?: {
-      __typename?: 'BusinessPartnerPortalLegalEntity';
-      id: string;
-      rowId: number;
-      code: string;
-      externalId?: string | null;
-      name: string;
-      legalName?: string | null;
-      tin: string;
-      registrationNumber?: string | null;
-      addressLine1?: string | null;
-      addressLine2?: string | null;
-      city?: string | null;
-      postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    purchaseInvoiceHeader?: {
-      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
-      id: string;
-      rowId: number;
-      invoiceNumber: string;
-      supplierInvoiceNumber?: string | null;
-      externalId?: string | null;
-      supplierLegalName?: string | null;
-      supplierTin?: string | null;
-      supplierAddressLine1?: string | null;
-      supplierAddressLine2?: string | null;
-      supplierCity?: string | null;
-      supplierPostalCode?: string | null;
-      supplierProvince?: string | null;
-      supplierCountryCode?: string | null;
-      legalEntityLegalName?: string | null;
-      legalEntityTin?: string | null;
-      invoiceDate: string;
-      registrationDate?: string | null;
-      receivedDate?: string | null;
-      dueDate?: string | null;
-      stateId: string;
-      subtotal: number;
-      taxAmount: number;
-      discountAmount: number;
-      totalAmount: number;
-      paidAmount: number;
-      currencyCode: string;
-      paymentMethodLabel?: string | null;
-      paymentTermDays?: number | null;
-      notes?: string | null;
-      approvalNotes?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null>;
+  businessPartnerPortalPaginateSupplierDocumentTenant: {
+    __typename?: 'Pagination';
+    total: number;
+    count: number;
+    rows: Array<any | null>;
+  };
 };
 
 export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
   __typename?: 'Query';
-  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<{
+  businessPartnerPortalFindByIdSupplierDocumentTenant?: {
     __typename?: 'BusinessPartnerPortalSupplierDocument';
     rowId: number;
     tenantId?: string | null;
@@ -21480,27 +21117,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalCreateSupplierDocumentTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalCreateSupplierDocumentTenant: boolean;
-};
-
-export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalDeleteByIdSupplierDocumentTenant: boolean;
+  } | null;
 };
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables = Exact<{
@@ -23366,39 +22983,6 @@ export type CommonDeleteCountriesMutationVariables = Exact<{
 export type CommonDeleteCountriesMutation = {
   __typename?: 'Mutation';
   commonDeleteCountries: Array<{
-    __typename?: 'CommonCountry';
-    rowId: number;
-    iso3166Alpha2: string;
-    iso3166Alpha3: string;
-    iso3166Numeric: string;
-    externalId?: string | null;
-    prefix?: string | null;
-    image?: string | null;
-    sort?: number | null;
-    administrativeAreas?: any | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    zoom?: number | null;
-    mapType?: CommonCountryMapTypeEnum | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    name?: string | null;
-    slug?: string | null;
-    administrativeAreaLevel1?: string | null;
-    administrativeAreaLevel2?: string | null;
-    administrativeAreaLevel3?: string | null;
-    translatedLocales?: Array<string> | null;
-  } | null>;
-};
-
-export type CommonAdministrativeAreasCountryQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type CommonAdministrativeAreasCountryQuery = {
-  __typename?: 'Query';
-  commonAdministrativeAreasCountry: Array<{
     __typename?: 'CommonCountry';
     rowId: number;
     iso3166Alpha2: string;
@@ -26789,81 +26373,6 @@ export type IamCheckUniqueEmailAccountQuery = {
   iamCheckUniqueEmailAccount: boolean;
 };
 
-export type IamPaginateWithTenantConstraintAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateWithTenantConstraintAccountsQuery = {
-  __typename?: 'Query';
-  iamPaginateWithTenantConstraintAccounts: Array<{
-    __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
 export type IamUpdateMeAccountMutationVariables = Exact<{
   payload: IamUpdateMeAccountInput;
 }>;
@@ -28424,16 +27933,6 @@ export type IamDeleteRolesMutation = {
   } | null>;
 };
 
-export type IamInheritPermissionsRoleRoleMutationVariables = Exact<{
-  payload: IamUpdateRoleByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamInheritPermissionsRoleRoleMutation = {
-  __typename?: 'Mutation';
-  iamInheritPermissionsRoleRole: boolean;
-};
-
 export type IamTagFieldsFragment = {
   __typename?: 'IamTag';
   rowId: number;
@@ -29365,108 +28864,6 @@ export type IamDeleteTenantsMutationVariables = Exact<{
 export type IamDeleteTenantsMutation = {
   __typename?: 'Mutation';
   iamDeleteTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
-};
-
-export type IamGetWithTenantConstraintTenantsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetWithTenantConstraintTenantsQuery = {
-  __typename?: 'Query';
-  iamGetWithTenantConstraintTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
-};
-
-export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateWithTenantConstraintTenantsQuery = {
-  __typename?: 'Query';
-  iamPaginateWithTenantConstraintTenants: Array<{
     __typename?: 'IamTenant';
     rowId: number;
     parentId?: string | null;
