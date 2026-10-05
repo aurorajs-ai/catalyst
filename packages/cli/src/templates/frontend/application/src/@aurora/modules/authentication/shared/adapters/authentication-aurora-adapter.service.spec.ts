@@ -602,7 +602,7 @@ describe('AuthenticationAuroraAdapterService — signIn()', () => {
       service.signIn({ email: 'user@example.com', password: 'secret-pass' }),
     );
 
-    expect(result).toBe(true);
+    expect(result).toEqual({ status: 'signed-in' });
     expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith(
       'http://localhost:8080/api/o-auth/sign-in',
@@ -626,6 +626,114 @@ describe('AuthenticationAuroraAdapterService — signIn()', () => {
       firstValueFrom(service.signIn({ email: 'user@example.com', password: 'wrong-pass' })),
     ).rejects.toBe(rejection);
 
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Second factor (design D11): a 200 from `/sign-in` carries `{ step, challenge }`; the three
+ * follow-up endpoints are cookie-setting REST calls. None of them may touch the token store: the
+ * tokens still arrive through the authorization code redeemed at `/auth/callback`.
+ */
+describe('AuthenticationAuroraAdapterService — second factor', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  function setup(post: ReturnType<typeof vi.fn>) {
+    const store = new TokenStore();
+    const setCredentials = vi.spyOn(store, 'setCredentials');
+    const clear = vi.spyOn(store, 'clear');
+    const { service } = makeServiceWithStore(store, post);
+    return { store, setCredentials, clear, service };
+  }
+
+  it('signIn resolves second-factor with the step and the challenge when the answer is 200', async () => {
+    const post = vi.fn().mockReturnValue(of({ step: 'totp', challenge: 'chal-1' }));
+    const { service } = setup(post);
+
+    const outcome = await firstValueFrom(
+      service.signIn({ email: 'user@example.com', password: 'secret-pass' }),
+    );
+
+    expect(outcome).toEqual({ status: 'second-factor', step: 'totp', challenge: 'chal-1' });
+  });
+
+  it('signIn resolves signed-in when the answer is 204 (empty body)', async () => {
+    const { service } = setup(vi.fn().mockReturnValue(of(null)));
+
+    const outcome = await firstValueFrom(
+      service.signIn({ email: 'user@example.com', password: 'secret-pass' }),
+    );
+
+    expect(outcome).toEqual({ status: 'signed-in' });
+  });
+
+  it('verifySecondFactor posts the challenge and the code to /sign-in/two-factor with cookies', async () => {
+    const post = vi.fn().mockReturnValue(of(null));
+    const { service, setCredentials, clear } = setup(post);
+
+    const result = await firstValueFrom(service.verifySecondFactor('chal-1', { code: '123456' }));
+
+    expect(result).toBe(true);
+    expect(post).toHaveBeenCalledWith(
+      'http://localhost:8080/api/o-auth/sign-in/two-factor',
+      { challenge: 'chal-1', code: '123456' },
+      { withCredentials: true },
+    );
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  it('verifySecondFactor sends a recovery code without a code key', async () => {
+    const post = vi.fn().mockReturnValue(of(null));
+    const { service } = setup(post);
+
+    await firstValueFrom(service.verifySecondFactor('chal-1', { recoveryCode: 'ABCD-EFGH' }));
+
+    const body = post.mock.calls[0][1] as Record<string, unknown>;
+    expect(body).toEqual({ challenge: 'chal-1', recoveryCode: 'ABCD-EFGH' });
+    expect('code' in body).toBe(false);
+  });
+
+  it('verifySecondFactor surfaces the HTTP error for the form to map', async () => {
+    const refusal = new HttpErrorResponse({ status: 400, error: { error: 'invalid_code' } });
+    const { service } = setup(vi.fn().mockReturnValue(throwError(() => refusal)));
+
+    await expect(firstValueFrom(service.verifySecondFactor('c', { code: '000000' }))).rejects.toBe(
+      refusal,
+    );
+  });
+
+  it('startTwoFactorEnrollment posts the challenge and returns the otpauth URI and the secret', async () => {
+    const post = vi
+      .fn()
+      .mockReturnValue(of({ otpauthUri: 'otpauth://totp/x?secret=S', secret: 'S' }));
+    const { service, setCredentials } = setup(post);
+
+    const enrollment = await firstValueFrom(service.startTwoFactorEnrollment('chal-1'));
+
+    expect(enrollment).toEqual({ otpauthUri: 'otpauth://totp/x?secret=S', secret: 'S' });
+    expect(post).toHaveBeenCalledWith(
+      'http://localhost:8080/api/o-auth/sign-in/two-factor/enrollment',
+      { challenge: 'chal-1' },
+      { withCredentials: true },
+    );
+    expect(setCredentials).not.toHaveBeenCalled();
+  });
+
+  it('confirmTwoFactorEnrollment posts challenge and code and returns the recovery codes', async () => {
+    const post = vi.fn().mockReturnValue(of({ recoveryCodes: ['A', 'B'] }));
+    const { service, setCredentials, clear } = setup(post);
+
+    const codes = await firstValueFrom(service.confirmTwoFactorEnrollment('chal-1', '654321'));
+
+    expect(codes).toEqual(['A', 'B']);
+    expect(post).toHaveBeenCalledWith(
+      'http://localhost:8080/api/o-auth/sign-in/two-factor/enrollment/confirmation',
+      { challenge: 'chal-1', code: '654321' },
+      { withCredentials: true },
+    );
     expect(setCredentials).not.toHaveBeenCalled();
     expect(clear).not.toHaveBeenCalled();
   });

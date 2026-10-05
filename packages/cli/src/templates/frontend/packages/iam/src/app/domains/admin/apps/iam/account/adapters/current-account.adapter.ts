@@ -164,7 +164,7 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
  * explicit because the overlay pane shrinks to its content, so a max-width alone would let the
  * dialog resize when the user switches between the Account and Security sections.
  */
-const PROFILE_DIALOG_CLASS = 'w-[min(92vw,56rem)] sm:max-w-none';
+const PROFILE_DIALOG_CLASS = 'max-h-[90vh] w-[min(92vw,56rem)] overflow-y-auto sm:max-w-none';
 
 /**
  * Narrows `roles` (typed by the generated `IamMeAccountQuery`, already non-`any`) to the two

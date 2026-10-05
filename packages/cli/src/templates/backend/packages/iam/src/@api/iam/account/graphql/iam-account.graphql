@@ -147,6 +147,25 @@ input IamUpdateMeAccountInput {
   user: IamUpdateMeUserInput
 }
 
+# Hand-written (not generated): results of the self-service two-factor operations. They carry
+# no stored secret, digest or challenge: the secret and the recovery codes appear only in the
+# response of the operation that generated them.
+type IamTwoFactorStatus {
+  isAvailable: Boolean!
+  isRequired: Boolean!
+  isEnabled: Boolean!
+  remainingRecoveryCodes: Int!
+}
+
+type IamTwoFactorEnrollment {
+  otpauthUri: String!
+  secret: String!
+}
+
+type IamTwoFactorRecoveryCodes {
+  recoveryCodes: [String!]!
+}
+
 input IamUpdateAccountsInput {
   id: ID
   type: IamAccountTypeEnum
@@ -181,6 +200,8 @@ type Query {
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
   iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
+
+  iamMeTwoFactorAccount: IamTwoFactorStatus!
 }
 
 type Mutation {
@@ -205,4 +226,14 @@ type Mutation {
   iamUpdateMeAccount(payload: IamUpdateMeAccountInput!): IamAccount!
 
   iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!
+
+  iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment!
+
+  iamActivateTwoFactorMeAccount(code: String!): IamTwoFactorRecoveryCodes!
+
+  iamDisableTwoFactorMeAccount(code: String, recoveryCode: String): Boolean!
+
+  iamRegenerateTwoFactorRecoveryCodesMeAccount(code: String!): IamTwoFactorRecoveryCodes!
+
+  iamResetTwoFactorAccount(id: ID!): Boolean!
 }
