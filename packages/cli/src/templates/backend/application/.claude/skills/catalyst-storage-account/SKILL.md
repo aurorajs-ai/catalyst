@@ -50,7 +50,7 @@ bridge or `bridges.module.ts` edit.
 
 | Token                          | Port interface               | Methods                                                                               |
 | ------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------- |
-| `STORAGE_ACCOUNT_FILE_MANAGER` | `IStorageAccountFileManager` | `uploadFiles(files, props?) → StorageAccountFileManagerFile[]`, `deleteFile(reference)` |
+| `STORAGE_ACCOUNT_FILE_MANAGER` | `IStorageAccountFileManager` | `uploadFiles(files, props?) → StorageAccountFileManagerFile[]`, `deleteFile(reference)`, `readFile(reference) → Buffer` |
 | `STORAGE_ACCOUNT_SIGNED_URL`   | `IStorageAccountSignedUrl`   | `signReadUrl(url, expirationMs) → string`                                              |
 
 Import every type and value from `@bridges/storage-account/file-manager/index.js` or
@@ -118,8 +118,11 @@ orphaned in storage.
 
 To delete a stored file, pass the stored descriptor's `filename`, `relativePathSegments`,
 `containerName` AND `visibility` to `deleteFile`. Without `visibility: PRIVATE` the delete targets
-public storage and a private file stays orphaned. `deleteFile` is the only operation that honours
-`visibility: PRIVATE`; every read and copy rejects it with `BadRequestException`.
+public storage and a private file stays orphaned. `deleteFile` and `readFile` are the only operations that honour
+`visibility: PRIVATE`; every other read and copy rejects it with `BadRequestException`. `readFile` is the
+server-side read for internal processing (the OCR job reads a supplier document with it): it returns
+the bytes to the calling process and no HTTP route exposes it, so private bytes still reach a client
+only through a signed URL.
 
 **Worked example — `business-partner-portal/supplier-document`:**
 
