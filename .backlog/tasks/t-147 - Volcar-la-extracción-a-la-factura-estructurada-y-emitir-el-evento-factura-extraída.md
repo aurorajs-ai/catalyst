@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 18:33'
+updated_date: '2026-10-05 18:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,21 +43,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La cabecera, las líneas y el enlace 1:1 con el documento se crean en una sola transacción
-- [ ] #2 fiscalPositionId queda NULL al crear la factura; T-142 aplica el purchasesFiscalPositionId del proveedor al identificarlo y el campo sigue editable
-- [ ] #3 El evento factura extraída lleva el id de la factura y los campos adicionales que el OCR encontró y los que no
-- [ ] #4 El flujo no avanza a identificación ni a reglas hasta que todos los manejadores del evento terminan, con test de orden
-- [ ] #5 Un manejador que falla no pierde la factura: queda en revisión con el error en la traza
-- [ ] #6 El núcleo no nombra ningún campo de cliente
-- [ ] #7 El flujo espera a todos los oyentes del EventEmitter2 con Promise.allSettled y las extensiones escuchan con el decorador BusinessPartnerPortalOnPurchaseInvoiceExtracted (suppressErrors: false): EmitEvent usa emit y no espera, y emitAsync rechaza en el primer fallo sin esperar al resto (decisión 6 de la revisión)
+- [x] #1 La cabecera, las líneas y el enlace 1:1 con el documento se crean en una sola transacción
+- [x] #2 fiscalPositionId queda NULL al crear la factura; T-142 aplica el purchasesFiscalPositionId del proveedor al identificarlo y el campo sigue editable
+- [x] #3 El evento factura extraída lleva el id de la factura y los campos adicionales que el OCR encontró y los que no
+- [x] #4 El flujo no avanza a identificación ni a reglas hasta que todos los manejadores del evento terminan, con test de orden
+- [x] #5 Un manejador que falla no pierde la factura: queda en revisión con el error en la traza
+- [x] #6 El núcleo no nombra ningún campo de cliente
+- [x] #7 El flujo espera a todos los oyentes del EventEmitter2 con Promise.allSettled y las extensiones escuchan con el decorador BusinessPartnerPortalOnPurchaseInvoiceExtracted (suppressErrors: false): EmitEvent usa emit y no espera, y emitAsync rechaza en el primer fallo sin esperar al resto (decisión 6 de la revisión)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -91,4 +91,16 @@ Revisión (2 jueces + code-review medium), decisión 6: el BC exporta el decorad
 
 Decisión 7 (hallazgo 3): una factura que queda en RECEIVED si algo falla tras el commit no se corrige ahora; es visible en el listado y no hay incidente. Límite documentado en BR-BPP-PURCHASE-INVOICE-HEADER-002.
 Decisión 8 (hallazgo 4): invoice_number sigue NOT NULL. Tras el merge se activan y ejecutan en la BD de desarrollo la migración 0005 y los dos procedimientos (no antes: el trigger reescribiría los números que envían los tests de main). T-169 recibe el criterio de activarlos en instalaciones nuevas. Las suites e2e purchase-invoice-trace y purchase-invoice-header-state-machine no pueden pasar en el PR hasta entonces.
+
+Evidencia de los criterios (2026-10-05, rama task/T-147):
+#1 backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:68 (un db.transaction: enter, cabecera, líneas, impuestos, desglose y enlace del documento); spec con transacción simulada que rechaza escrituras fuera de tx.
+#2 el mapper no asigna fiscalPositionId; spec map...function.spec.ts:96. Campo editable en los inputs de update.
+#3 backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/...completion.service.ts:72 (missingExtraFieldNames); event.ts (purchaseInvoiceHeaderId, extraFields, missingExtraFieldNames); spec :80 y :100.
+#4 completion.service.ts:78 (Promise.allSettled) antes de :90 (EXTRACTED); tests de orden spec :113 y :202.
+#5 completion.service.ts:87 (traza EXTRACTION_HANDLER_ERROR por oyente fallido) y :93 (IN_REVIEW); spec :170, :188, :217 y :244 (TestingModule real con el decorador).
+#6 los nombres de campos extra solo vienen de key-value (worker extraFieldNames); el núcleo no nombra campos de cliente.
+#7 completion.service.ts:78 Promise.allSettled; event.ts:22 decorador con suppressErrors: false.
+DoD: tests acotados 26 ficheros / 365 tests en verde; prettier aplicado; hr:lint-barrels sin bloqueos (HR-BARRELS-004 consultivo, a propósito por ciclo de barrel). Revisión: 2 jueces + /code-review medium; hallazgos 1, 2 y 6 corregidos, 5 refutado, 3 y 4 decididos por el dueño; re-juicio APPROVED (un hallazgo teórico: oyentes once/onAny).
+
+PR #404 abierto a main: https://github.com/avvale/aurora-catalyst/pull/404
 <!-- SECTION:NOTES:END -->
