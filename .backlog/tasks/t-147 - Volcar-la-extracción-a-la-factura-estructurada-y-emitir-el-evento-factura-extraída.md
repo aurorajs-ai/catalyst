@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 17:10'
+updated_date: '2026-10-05 17:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,4 +78,6 @@ Decisiones del 2026-10-05 (sesión interactiva):
 2. Criterio #2 reescrito: fiscalPositionId queda NULL en T-147; la preselección desde purchasesFiscalPositionId del proveedor pasa a T-142. No se desnormaliza la posición fiscal: el desglose de impuestos ya guarda label, percentage, base y amount.
 
 3. Ruta de estados: la factura nace en RECEIVED (misma transacción); pasa a EXTRACTED cuando terminan todos los manejadores del evento (punto de entrega a T-142); si el documento era DOUBTFUL o un manejador falla, pasa después a IN_REVIEW (con el error en la traza). Sin transición nueva: la siembra es configuración del cliente.
+
+4. La factura nace dentro de extract() de T-146, con el resultado mapeado en memoria: una sola transacción escribe el resultado del documento (ocrData, classification, status), la cabecera con sus líneas y el enlace purchaseInvoiceHeaderId. Si falla, el reintento repite el OCR. El evento y sus manejadores van después del commit. Corrección a la decisión 1: el OCR solo da supplierName, supplierTaxId y customerTaxId; el resto de supplier* queda NULL.
 <!-- SECTION:NOTES:END -->
