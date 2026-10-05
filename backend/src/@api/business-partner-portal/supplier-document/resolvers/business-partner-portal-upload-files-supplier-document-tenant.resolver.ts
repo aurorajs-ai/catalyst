@@ -21,16 +21,15 @@ import { businessPartnerPortalMapResolverFilesWithStream } from '../shared/index
  *    The handler derives businessPartnerId/tenantId from the caller's linked
  *    partner-contact; it is NEVER read from the payload (mirrors
  *    business-partner-portal-create-partner-contact.resolver.ts).
- *  - @Auth('businessPartnerPortal.supplierDocument.update') — NOT `.create`.
- *    Every other tenant-facing mutation on this aggregate (create-tenant,
- *    delete-by-id-tenant, recover, reject, update, validate) uses `.update`;
- *    `.create` is reserved for the ADMIN resolver, which trusts a
- *    client-supplied businessPartnerId/tenantId. Sharing `.create` between
- *    both would let any supplier holding the tenant permission also call the
- *    admin endpoint and forge cross-tenant documents.
+ *  - @Auth('businessPartnerPortal.tenantSupplierDocument.create') — the portal's own permission,
+ *    separate from the admin `businessPartnerPortal.supplierDocument.*` set. The admin resolver
+ *    (`.supplierDocument.create`) trusts a client-supplied businessPartnerId/tenantId; sharing a
+ *    permission between both transports would let any supplier holding the tenant permission also
+ *    call the admin endpoint and forge cross-tenant documents. `.supplierDocument.update` stays
+ *    admin-only (validate / reject / recover / update).
  */
 @Resolver()
-@Auth('businessPartnerPortal.supplierDocument.update')
+@Auth('businessPartnerPortal.tenantSupplierDocument.create')
 export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver {
   constructor(
     private readonly handler: BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler,
