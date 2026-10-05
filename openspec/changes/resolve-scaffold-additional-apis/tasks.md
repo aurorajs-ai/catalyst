@@ -7,8 +7,8 @@ Never run `catalyst generate` in this change (design D2).
 
 ## 1. Baseline and already-implemented flows
 
-- [ ] 1.1 Record the baseline: `grep -rl "TODO: implement business logic" backend/src` (expect the 14 handlers of design D1 plus one spec) and `pnpm back:lint` (expect exit 1); keep both outputs for the PR.
-- [ ] 1.2 VERIFY T-175 AC2 (no code change): read `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts`, `.../reset-password/iam-reset-password-user.handler.ts`, `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts`, `.../change-password-me/iam-change-password-me-account.handler.ts`; confirm none returns an empty/stub response and none contains the scaffold body; cite file:line of each `main()` and the commits `a3c75a88d`, `c024f4906`, `d7b2c6ed8` (`git log --oneline -1 <sha>`).
+- [x] 1.1 Record the baseline: `grep -rl "TODO: implement business logic" backend/src` (expect the 14 handlers of design D1 plus one spec) and `pnpm back:lint` (expect exit 1); keep both outputs for the PR.
+- [x] 1.2 VERIFY T-175 AC2 (no code change): read `backend/src/@app/iam/user/application/forgot-password/iam-forgot-password-user.handler.ts`, `.../reset-password/iam-reset-password-user.handler.ts`, `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts`, `.../change-password-me/iam-change-password-me-account.handler.ts`; confirm none returns an empty/stub response and none contains the scaffold body; cite file:line of each `main()` and the commits `a3c75a88d`, `c024f4906`, `d7b2c6ed8` (`git log --oneline -1 <sha>`).
 
 ## 2. Supplier-document tenant reads (design D3)
 
