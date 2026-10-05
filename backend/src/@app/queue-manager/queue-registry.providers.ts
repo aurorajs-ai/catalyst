@@ -1,6 +1,6 @@
 /**
  * QUEUE_REGISTRY_PROVIDERS — the canonical provider array that wires
- * QUEUE_NAMES_TOKEN (value: [SAP_SYNC_QUEUE]) and QUEUE_REGISTRY_AGGREGATOR_TOKEN
+ * QUEUE_NAMES_TOKEN (value: every registered queue name) and QUEUE_REGISTRY_AGGREGATOR_TOKEN
  * (factory: deduped string[]).
  *
  * Also provides QUEUE_RETENTION_TOKEN: a Record<string, QueueRetentionPolicy>
@@ -20,6 +20,11 @@
  * module also registers.
  */
 import {
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+} from '@config/bullmq/business-partner-portal-queue.constants.js';
+import {
   SAP_SYNC_COMPLETED_RETENTION,
   SAP_SYNC_FAILED_RETENTION,
   SAP_SYNC_QUEUE,
@@ -34,7 +39,10 @@ import {
 } from './domain/ports/index.js';
 
 export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
-  { provide: QUEUE_NAMES_TOKEN, useValue: [SAP_SYNC_QUEUE] },
+  {
+    provide: QUEUE_NAMES_TOKEN,
+    useValue: [SAP_SYNC_QUEUE, BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE],
+  },
   {
     provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
     useFactory: (names: string[]) => [...new Set(names)],
@@ -46,6 +54,10 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
       [SAP_SYNC_QUEUE]: {
         completed: SAP_SYNC_COMPLETED_RETENTION,
         failed: SAP_SYNC_FAILED_RETENTION,
+      },
+      [BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE]: {
+        completed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
+        failed: BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
       },
     } satisfies Record<string, QueueRetentionPolicy>,
   },

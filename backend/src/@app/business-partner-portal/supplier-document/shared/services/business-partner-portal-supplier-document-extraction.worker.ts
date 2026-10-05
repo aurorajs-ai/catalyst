@@ -1,0 +1,277 @@
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import {
+  BusinessPartnerPortalSupplierDocument,
+  BusinessPartnerPortalSupplierDocumentClassificationEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+} from '@api/graphql.js';
+import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
+import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
+import {
+  IStorageAccountFileManager,
+  STORAGE_ACCOUNT_FILE_MANAGER,
+} from '@bridges/storage-account/file-manager/index.js';
+import {
+  IToolsKeyValueConfig,
+  TOOLS_KEY_VALUE_CONFIG,
+} from '@bridges/tools/key-value/ports/index.js';
+import { BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE } from '@config/bullmq/index.js';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Job, UnrecoverableError } from 'bullmq';
+
+import type { BusinessPartnerPortalSupplierDocumentExtractionJobPayload } from './business-partner-portal-supplier-document-extraction.types.js';
+
+const ERROR_CODE_OCR_FAILED = 'OCR_FAILED';
+
+type ExtractionErrorCode =
+  'CONFIG_MISSING' | 'CONFIG_INVALID' | 'DOCUMENT_NOT_FOUND' | 'FILE_MISSING';
+
+/**
+ * A failure that retrying cannot fix (missing configuration, missing document or file): BullMQ
+ * fails the job at once instead of burning the remaining attempts.
+ */
+export class BusinessPartnerPortalSupplierDocumentExtractionError extends UnrecoverableError {
+  constructor(
+    readonly code: ExtractionErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+interface ExtractionConfig {
+  discardThreshold: number;
+  doubtThreshold: number;
+  extraFieldNames: string[];
+}
+
+const isUnitInterval = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+/**
+ * Extraction job of a received supplier-document: reads the stored file, runs the OCR port,
+ * classifies the document against the key-value thresholds and persists the outcome.
+ * T-146 creates no purchase invoice: the invoice creation reads `classification` afterwards.
+ *
+ * The three configuration keys are read on every job (key-value caches them and invalidates
+ * on update), so an operator's change applies to the next job without a restart.
+ *
+ * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-005
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-006
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-007
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-008
+ */
+@Injectable()
+@Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE)
+export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends WorkerHost {
+  private readonly logger = new Logger(BusinessPartnerPortalSupplierDocumentExtractionWorker.name);
+
+  constructor(
+    private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
+    private readonly updateByIdService: BusinessPartnerPortalUpdateSupplierDocumentByIdService,
+    @Inject(STORAGE_ACCOUNT_FILE_MANAGER) private readonly fileManager: IStorageAccountFileManager,
+    private readonly ocr: BusinessPartnerPortalInvoiceOcrService,
+    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
+  ) {
+    super();
+  }
+
+  async process(
+    job: Job<BusinessPartnerPortalSupplierDocumentExtractionJobPayload>,
+  ): Promise<void> {
+    await this.extract(job.data.documentId);
+  }
+
+  async extract(documentId: string): Promise<void> {
+    const document = await this.findByIdService.main(documentId);
+
+    if (!document) {
+      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'DOCUMENT_NOT_FOUND',
+        `Supplier document ${documentId} does not exist`,
+      );
+    }
+
+    // BR-005: ocrData is write-once. A document that already carries one was extracted before
+    // (or filled by an operator), so the job has nothing left to do and must not call the OCR.
+    if (document.ocrData !== null && document.ocrData !== undefined) {
+      this.logger.log(`Supplier document ${documentId} already has ocrData — skipping extraction.`);
+      return;
+    }
+
+    const config = await this.readConfig();
+    const file = this.storedFileOf(document);
+
+    await this.updateByIdService.main({
+      id: documentId,
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING,
+      sentForProcessingAt: new Date(),
+    });
+
+    const content = await this.fileManager.readFile(file);
+    const result = await this.ocr.analyze({
+      content,
+      extraFieldNames: config.extraFieldNames,
+    });
+
+    const { isInvoice, confidence } = result.classification;
+    const { classification, status } = this.classify(isInvoice, confidence, config);
+
+    await this.updateByIdService.main({
+      id: documentId,
+      ocrData: result.rawResponse,
+      // The column is decimal(5,2) on a 0..100 scale.
+      ocrConfidenceScore: Math.round(confidence * 10000) / 100,
+      classification,
+      status,
+      processedAt: new Date(),
+      errorCode: null,
+      errorMessage: null,
+    });
+  }
+
+  /**
+   * Fires on every failed attempt. Records the failure on the document; only an exhausted job
+   * (or an unrecoverable error, which BullMQ never retries) moves the document to ERROR.
+   * It runs inside a worker event listener, so a failed write is logged, never thrown.
+   */
+  @OnWorkerEvent('failed')
+  async onWorkerFailed(
+    job: Job<BusinessPartnerPortalSupplierDocumentExtractionJobPayload> | undefined,
+    error: Error,
+  ): Promise<void> {
+    if (!job?.data?.documentId) {
+      this.logger.error(`onWorkerFailed: job has no document id. error=${error.message}`);
+      return;
+    }
+
+    const exhausted =
+      error instanceof UnrecoverableError || job.attemptsMade >= (job.opts?.attempts ?? 1);
+    const now = new Date();
+
+    try {
+      await this.updateByIdService.main({
+        id: job.data.documentId,
+        errorCode:
+          error instanceof BusinessPartnerPortalSupplierDocumentExtractionError
+            ? error.code
+            : ERROR_CODE_OCR_FAILED,
+        errorMessage: error.message,
+        retryCount: job.attemptsMade,
+        lastRetryAt: now,
+        ...(exhausted
+          ? {
+              status: BusinessPartnerPortalSupplierDocumentStatusEnum.ERROR,
+              processedAt: now,
+            }
+          : {}),
+      });
+    } catch (writeError) {
+      this.logger.error(
+        `Could not record the extraction failure of supplier document ${job.data.documentId}: ${(writeError as Error).message}`,
+      );
+    }
+  }
+
+  private classify(
+    isInvoice: boolean,
+    confidence: number,
+    { discardThreshold, doubtThreshold }: ExtractionConfig,
+  ): {
+    classification: BusinessPartnerPortalSupplierDocumentClassificationEnum;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  } {
+    if (!isInvoice || confidence < discardThreshold) {
+      return {
+        classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.NOT_INVOICE,
+        status: BusinessPartnerPortalSupplierDocumentStatusEnum.DISCARDED,
+      };
+    }
+
+    return {
+      classification:
+        confidence < doubtThreshold
+          ? BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL
+          : BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSED,
+    };
+  }
+
+  private storedFileOf(document: BusinessPartnerPortalSupplierDocument): {
+    filename: string;
+    relativePathSegments: string[];
+    containerName?: string;
+    visibility?: 'public' | 'private';
+  } {
+    const file = document.file as {
+      filename: string;
+      relativePathSegments: string[];
+      containerName?: string;
+      visibility?: 'public' | 'private';
+    } | null;
+
+    if (!file) {
+      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'FILE_MISSING',
+        `Supplier document ${document.id} has no stored file`,
+      );
+    }
+
+    return {
+      filename: file.filename,
+      relativePathSegments: file.relativePathSegments,
+      containerName: file.containerName,
+      visibility: file.visibility,
+    };
+  }
+
+  private async readConfig(): Promise<ExtractionConfig> {
+    return {
+      discardThreshold: await this.readKey(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
+        isUnitInterval,
+        'a number between 0 and 1',
+      ),
+      doubtThreshold: await this.readKey(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
+        isUnitInterval,
+        'a number between 0 and 1',
+      ),
+      extraFieldNames: await this.readKey(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES,
+        isStringArray,
+        'an array of strings',
+      ),
+    };
+  }
+
+  private async readKey<T>(
+    key: BusinessPartnerKeysEnum,
+    isValid: (value: unknown) => value is T,
+    expected: string,
+  ): Promise<T> {
+    const value = await this.keyValueConfig.getKeyValue(key);
+
+    if (value === null || value === undefined) {
+      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'CONFIG_MISSING',
+        `Key-value "${key}" has no value; set it in the key-value configuration`,
+      );
+    }
+
+    if (!isValid(value)) {
+      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'CONFIG_INVALID',
+        `Key-value "${key}" must be ${expected}`,
+      );
+    }
+
+    return value;
+  }
+}

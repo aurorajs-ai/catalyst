@@ -216,8 +216,18 @@ describe('StorageAccountLocalFileManagerService', () => {
     });
 
     it('readFile without visibility reads the public root, not the private one', async () => {
-      const privateInput = buildUploadedInput('same-name', 'private bytes', 'a.pdf', 'application/pdf');
-      const publicInput = buildUploadedInput('same-name', 'public bytes', 'a.pdf', 'application/pdf');
+      const privateInput = buildUploadedInput(
+        'same-name',
+        'private bytes',
+        'a.pdf',
+        'application/pdf',
+      );
+      const publicInput = buildUploadedInput(
+        'same-name',
+        'public bytes',
+        'a.pdf',
+        'application/pdf',
+      );
       await service.uploadFile(privateInput, { visibility: 'private' });
       const publicDescriptor = await service.uploadFile(publicInput);
 

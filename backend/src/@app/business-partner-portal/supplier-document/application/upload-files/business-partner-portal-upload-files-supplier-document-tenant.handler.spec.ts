@@ -15,10 +15,11 @@ import {
   IamAccount,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
 import {
-  BusinessPartnerPortalCreateSupplierDocumentService,
-  BusinessPartnerPortalFindSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document/index.js';
+  BusinessPartnerPortalSupplierDocumentEnqueueError,
+  BusinessPartnerPortalSupplierDocumentReceptionService,
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   StorageAccountFileManagerFile,
@@ -75,7 +76,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
   let handler: BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler;
   const fileManager = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
   const getPartnerContactsService = { main: vi.fn() };
-  const createService = { main: vi.fn() };
+  const receptionService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
@@ -88,7 +89,10 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
           provide: BusinessPartnerPortalGetPartnerContactsService,
           useValue: getPartnerContactsService,
         },
-        { provide: BusinessPartnerPortalCreateSupplierDocumentService, useValue: createService },
+        {
+          provide: BusinessPartnerPortalSupplierDocumentReceptionService,
+          useValue: receptionService,
+        },
         {
           provide: BusinessPartnerPortalFindSupplierDocumentByIdService,
           useValue: findByIdService,
@@ -124,7 +128,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     expect(fileManager.uploadFiles).toHaveBeenCalledWith(expect.anything(), {
       visibility: 'private',
     });
-    expect(createService.main).toHaveBeenCalledWith(
+    expect(receptionService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DOCUMENT_ID,
         tenantId: TENANT_ID,
@@ -161,7 +165,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
       { currentAccount },
     );
 
-    expect(createService.main).toHaveBeenCalledWith(
+    expect(receptionService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         businessPartnerId: BUSINESS_PARTNER_ID,
         tenantId: TENANT_ID,
@@ -179,7 +183,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     ).rejects.toThrow(ForbiddenException);
 
     expect(fileManager.uploadFiles).not.toHaveBeenCalled();
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 
   it('throws ConflictException and never uploads when the authenticated account has MORE THAN ONE linked partner-contact (ambiguous owner)', async () => {
@@ -198,7 +202,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     ).rejects.toThrow(ConflictException);
 
     expect(fileManager.uploadFiles).not.toHaveBeenCalled();
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 
   it('throws UnauthorizedException and never looks up a partner-contact when no authenticated account is present', async () => {
@@ -218,7 +222,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     );
 
     expect(fileManager.uploadFiles).not.toHaveBeenCalled();
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 
   it('NEVER trusts a client-smuggled id/relativePathSegments/containerName — pins them server-side from the resolved owner', async () => {
@@ -266,7 +270,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     ).rejects.toThrow(BadRequestException);
 
     expect(fileManager.uploadFiles).not.toHaveBeenCalled();
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 
   it('pins the stored extension from the VALIDATED mimetype, never the client-chosen filename extension (stored-XSS guard)', async () => {
@@ -312,15 +316,15 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
 
     expect(getPartnerContactsService.main).not.toHaveBeenCalled();
     expect(fileManager.uploadFiles).not.toHaveBeenCalled();
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 
-  it('deletes the just-uploaded blob when createService.main throws after a successful upload', async () => {
+  it('deletes the just-uploaded blob when receptionService.main throws after a successful upload', async () => {
     getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
     fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
     fileManager.deleteFile.mockResolvedValue(undefined);
     const createError = new Error('persistence failed');
-    createService.main.mockRejectedValue(createError);
+    receptionService.main.mockRejectedValue(createError);
 
     await expect(
       handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
@@ -333,5 +337,21 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
       visibility: 'private',
     });
     expect(findByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('keeps the blob when the document was persisted but its extraction job could not be enqueued', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    const enqueueError = new BusinessPartnerPortalSupplierDocumentEnqueueError(
+      DOCUMENT_ID,
+      new Error('redis went away'),
+    );
+    receptionService.main.mockRejectedValue(enqueueError);
+
+    await expect(
+      handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+    ).rejects.toBe(enqueueError);
+
+    expect(fileManager.deleteFile).not.toHaveBeenCalled();
   });
 });
