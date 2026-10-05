@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 17:18'
+updated_date: '2026-10-05 17:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,4 +80,6 @@ Decisiones del 2026-10-05 (sesión interactiva):
 3. Ruta de estados: la factura nace en RECEIVED (misma transacción); pasa a EXTRACTED cuando terminan todos los manejadores del evento (punto de entrega a T-142); si el documento era DOUBTFUL o un manejador falla, pasa después a IN_REVIEW (con el error en la traza). Sin transición nueva: la siembra es configuración del cliente.
 
 4. La factura nace dentro de extract() de T-146, con el resultado mapeado en memoria: una sola transacción escribe el resultado del documento (ocrData, classification, status), la cabecera con sus líneas y el enlace purchaseInvoiceHeaderId. Si falla, el reintento repite el OCR. El evento y sus manejadores van después del commit. Corrección a la decisión 1: el OCR solo da supplierName, supplierTaxId y customerTaxId; el resto de supplier* queda NULL.
+
+5a. invoiceDate y currencyCode pasan a nullable (regen + migración): son datos leídos; si faltan, la factura entra en IN_REVIEW y el revisor los completa. Las relaciones (businessPartnerId, legalEntityId, fiscalPositionId, paymentMethodId) nacen pendientes; T-142 las resuelve por CIF.
 <!-- SECTION:NOTES:END -->
