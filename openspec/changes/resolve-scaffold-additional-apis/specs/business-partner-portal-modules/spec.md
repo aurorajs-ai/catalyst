@@ -14,7 +14,7 @@ La generación SHALL emitir los `additionalApis` declarados en `supplier-documen
 ## ADDED Requirements
 
 ### Requirement: Lecturas tenant de supplier-document acotadas al tenant del llamante
-Las operaciones tenant de lectura de `supplier-document` (`tenant/paginate` y `tenant/find-by-id`, en GraphQL y REST) SHALL devolver solo documentos cuyo `tenantId` pertenece a los `dTenants` de la cuenta autenticada, y SHALL excluir los documentos de otros tenants y los que tienen `tenantId` nulo. El filtro lo compone el servidor y se combina con AND con el `constraint` que envíe el cliente, de modo que el cliente no puede ampliarlo. `tenant/paginate` SHALL responder con la misma forma paginada que la paginación estándar; `tenant/find-by-id` SHALL recibir el `id` como la búsqueda por id estándar y SHALL responder "no encontrado" cuando el documento no existe o queda fuera del alcance del llamante. `tenant/find-by-id` SHALL devolver `file.url` firmada por lectura (implementa BR-BPP-SUPPLIER-DOCUMENT-004, caso 9).
+Las operaciones tenant de lectura de `supplier-document` (`tenant/paginate` y `tenant/find-by-id`, en GraphQL y REST) SHALL devolver solo documentos cuyo `tenantId` pertenece a los `dTenants` de la cuenta autenticada, y SHALL excluir los documentos de otros tenants y los que tienen `tenantId` nulo. El filtro lo compone el servidor y se combina con AND con el `constraint` que envíe el cliente, de modo que el cliente no puede ampliarlo. `tenant/paginate` SHALL responder con la misma forma paginada que la paginación estándar; `tenant/find-by-id` SHALL recibir el `id` como la búsqueda por id estándar y SHALL responder "no encontrado" cuando el documento no existe o queda fuera del alcance del llamante. `tenant/find-by-id` SHALL devolver `file.url` firmada por lectura (implementa BR-BPP-SUPPLIER-DOCUMENT-004, caso 9). Ambas operaciones SHALL rechazar con error 400 cualquier petición cuya `query` o `constraint` incluya `relations` (o la clave heredada `include`), porque las relaciones anidadas no se acotan por tenant.
 
 #### Scenario: La paginación tenant solo devuelve documentos del tenant del llamante
 - **WHEN** existen documentos del tenant A, del tenant B y uno sin tenant, y una cuenta con `dTenants = [A]` invoca `tenant/paginate` sin filtro propio
@@ -39,6 +39,10 @@ Las operaciones tenant de lectura de `supplier-document` (`tenant/paginate` y `t
 #### Scenario: Una cuenta sin tenants no ve nada
 - **WHEN** una cuenta con `dTenants = []` invoca `tenant/paginate`
 - **THEN** la respuesta paginada está vacía
+
+#### Scenario: Una petición con relations se rechaza
+- **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` con `relations` anidadas (p. ej. `legalEntity` → `businessPartners` → `partnerPaymentMethods`) en la `query` o en el `constraint`
+- **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadRelationsNotAllowed`, no consulta datos y no devuelve ningún dato de otro tenant
 
 ### Requirement: Permisos de portal propios para los endpoints tenant de supplier-document
 El BC SHALL sembrar los permisos `businessPartnerPortal.tenantSupplierDocument.access`, `businessPartnerPortal.tenantSupplierDocument.get` y `businessPartnerPortal.tenantSupplierDocument.create`, separados de los permisos de administración `businessPartnerPortal.supplierDocument.*`, con ids deterministas y sin roles asignados (la asignación a roles es manual). `tenant/paginate` y `tenant/find-by-id` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.get`; `tenant/upload-files` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.create`. Un permiso tenant SHALL NOT abrir ningún endpoint de administración de `supplier-document`.
