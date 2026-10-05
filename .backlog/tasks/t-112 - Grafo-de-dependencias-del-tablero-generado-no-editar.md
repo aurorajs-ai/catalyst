@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 07:53'
+updated_date: '2026-10-05 08:34'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -50,7 +50,7 @@ LISTAS — sin dependencias abiertas
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
 EN ESPERA
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
-  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
+  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-146, T-150
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal  espera a: T-146
   T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-156, T-171
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-144, T-158
