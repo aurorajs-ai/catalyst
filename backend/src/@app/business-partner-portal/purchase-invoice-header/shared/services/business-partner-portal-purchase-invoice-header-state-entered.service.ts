@@ -12,9 +12,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice {
   legalEntityId?: string | null;
   supplierLegalName?: string | null;
   supplierTin?: string | null;
-  invoiceDate: string;
+  invoiceDate?: string | null;
   totalAmount: number;
-  currencyCode: string;
+  currencyCode?: string | null;
 }
 
 // These review states carry their own notice (PRD F13), emitted by the flow that enters them.
@@ -52,9 +52,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
         invoiceNumber: invoice.invoiceNumber,
         supplierLegalName: invoice.supplierLegalName ?? null,
         supplierTin: invoice.supplierTin ?? null,
-        invoiceDate: invoice.invoiceDate,
+        invoiceDate: invoice.invoiceDate ?? null,
         totalAmount: invoice.totalAmount,
-        currencyCode: invoice.currencyCode,
+        currencyCode: invoice.currencyCode ?? null,
       },
     });
   }

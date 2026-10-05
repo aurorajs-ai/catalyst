@@ -131,7 +131,6 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
       {
         payload: {
           id: INVOICE_ID,
-          invoiceNumber: `E2E-${RUN_KEY}-TRACE`,
           businessPartnerId: BUSINESS_PARTNER_ID,
           invoiceDate: '2026-09-01',
           subtotal: 100,
