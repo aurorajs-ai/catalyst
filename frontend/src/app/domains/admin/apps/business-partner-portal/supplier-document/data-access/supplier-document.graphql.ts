@@ -89,6 +89,7 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
     documentNumber
     documentType
     status
+    classification
     file
     fileHash
     supplierInvoiceNumber

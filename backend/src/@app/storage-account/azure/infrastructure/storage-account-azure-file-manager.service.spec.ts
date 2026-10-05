@@ -322,7 +322,66 @@ describe('StorageAccountAzureFileManagerService (private container is unreachabl
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  // Only deleteFile honours `visibility`: a read or copy naming the private side
+  it("readFile with visibility 'private' downloads from the private container into a Buffer", async () => {
+    const { service, getContainerClient } = buildService();
+    const download = vi.fn().mockResolvedValue({
+      readableStreamBody: Readable.from([Buffer.from('top '), Buffer.from('secret')]),
+    });
+    const getBlockBlobClient = vi.fn(() => ({ download }));
+    getContainerClient.mockReturnValue({ getBlockBlobClient });
+
+    const content = await service.readFile({
+      filename: 'invoice.pdf',
+      relativePathSegments: ['documents'],
+      visibility: 'private',
+    });
+
+    expect(getContainerClient).toHaveBeenCalledWith(PRIVATE_CONTAINER);
+    expect(getBlockBlobClient).toHaveBeenCalledWith('documents/invoice.pdf');
+    expect(content.toString()).toBe('top secret');
+  });
+
+  it('readFile without visibility keeps using the public container and still rejects the private one', async () => {
+    const { service, getContainerClient } = buildService();
+    const download = vi
+      .fn()
+      .mockResolvedValue({ readableStreamBody: Readable.from([Buffer.from('x')]) });
+    getContainerClient.mockReturnValue({ getBlockBlobClient: vi.fn(() => ({ download })) });
+
+    await service.readFile({ filename: 'a.pdf', relativePathSegments: ['documents'] });
+    expect(getContainerClient).toHaveBeenCalledWith('default-container');
+
+    await expect(service.readFile(privateReference)).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("readFile with visibility 'private' fails closed when no private container is configured", async () => {
+    delete process.env[PRIVATE_CONTAINER_NAME_ENV_KEY];
+    const { service, getContainerClient } = buildService();
+
+    await expect(
+      service.readFile({
+        filename: 'invoice.pdf',
+        relativePathSegments: ['documents'],
+        visibility: 'private',
+      }),
+    ).rejects.toThrow();
+    expect(getContainerClient).not.toHaveBeenCalled();
+  });
+
+  it("readFile with visibility 'private' still rejects escaping segments", async () => {
+    const { service, getContainerClient } = buildService();
+    getContainerClient.mockReturnValue({ getBlockBlobClient: vi.fn() });
+
+    await expect(
+      service.readFile({
+        filename: 'x.pdf',
+        relativePathSegments: ['..', 'default-container'],
+        visibility: 'private',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  // Only deleteFile and readFile honour `visibility`: a read or copy naming the private side
   // is rejected, so private bytes are reachable only through a signed URL.
   describe("public operations reject visibility 'private'", () => {
     const privateVisibilityReference = {

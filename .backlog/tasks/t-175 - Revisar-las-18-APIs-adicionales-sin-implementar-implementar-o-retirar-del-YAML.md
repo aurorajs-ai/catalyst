@@ -3,16 +3,16 @@ id: T-175
 title: >-
   Revisar las 18 APIs adicionales sin implementar: implementar o retirar del
   YAML
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-09-22 10:35'
+updated_date: '2026-10-05 09:38'
 labels:
-  - 'tier:medium'
   - 'lane:frontier'
-  - 'path:direct'
   - 'mode:supervised'
   - 'bc:iam'
+  - 'tier:complex'
+  - 'path:sdd'
 dependencies: []
 references:
   - T-174
@@ -72,4 +72,6 @@ Consecuencia: el criterio pnpm back:lint con código 0 no se puede cumplir retir
 Criterio 5 recibido de T-128 el 2026-09-21 por decisión del propietario. En T-128 no se podía probar: las dos lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas pasa con el fallo presente o sin él. T-128 hace opcionales tenantId y businessPartnerId, así que la implementación de estas lecturas debe excluir las filas sin tenant.
 
 Hallazgo de security-review de T-128 (2026-09-22), para decidir al implementar los endpoints -tenant de supplier-document o al configurar el rol del portal: la subida del proveedor (upload-files-tenant) exige businessPartnerPortal.supplierDocument.update, el mismo permiso que el update-by-id de administración, que no filtra por tenant. Un rol de portal con ese permiso podría editar cualquier documento cuyo id conozca, incluidos los que no tienen tenant; con la guarda de escritura única de ocrData (BR-BPP-SUPPLIER-DOCUMENT-005), una primera escritura hostil quedaría fija. Medido hoy en la base de datos de desarrollo: solo Administrator tiene permisos de supplier-document. Anterior a T-128 (commit 8b7857011).
+
+Sesión interactiva 2026-10-05. Reclasificada a tier:complex, path:sdd (7 decisiones abiertas, 3 sobre autorización). Medido hoy: quedan 14 andamios; los cuatro flujos de cuenta ya los implementaron otras tareas (check-password-me ya no existe; existe change-password-me). Decisión del dueño, que sustituye a la del 2026-09-20: se retira del YAML toda API sin necesidad medida hoy y se vuelve a declarar cuando se migre su flujo. Motivo: el contrato que se conservaba lo inventó el CLI, no es el del legacy. Se implementan solo tenant/paginate y tenant/find-by-id de supplier-document, con @TenantConstraint nullable:false y permisos propios businessPartnerPortal.tenantSupplierDocument.{access,get,create}; upload-files-tenant pasa a tenantSupplierDocument.create (cierra el hallazgo de T-128). Se retiran las otras 12: partner-contact tenant x5 (los estándar ya filtran por tenant), supplier-document tenant create y delete-by-id, administrative-areas, los tres with-tenant-constraint de iam e inherit-permissions-role. La brecha de lectura de cuentas de T-26 está en el paginate estándar y queda fuera. Cambio OpenSpec: resolve-scaffold-additional-apis.
 <!-- SECTION:NOTES:END -->

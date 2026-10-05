@@ -22,7 +22,11 @@ import {
 // (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
 // supplier-document create + update handlers; registered here (not in the
 // generated Services array) per HR-MODULES-001 (no parallel module).
-import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
+import {
+  BusinessPartnerPortalSupplierDocumentExtractionWorker,
+  BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+  BusinessPartnerPortalSupplierDocumentReceptionService,
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
 // its create + update handlers. The state machine registration declares the invoice lifecycle at
 // boot; the state-entered service decides what entering a state implies (the review notice) and is
@@ -32,9 +36,14 @@ import {
   BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// Records the actions of one rules-engine execution in the invoice trace; the rules engine caller
+// (T-135) injects it right after `evaluate()`.
+import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
+// Queue of the document extraction job (the worker below consumes it, the reception service fills it).
+import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -89,12 +98,21 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiResolvers,
 } from './purchase-invoice-tax-breakdown/index.js';
 import {
+  BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
+  BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
+} from './purchase-invoice-trace/index.js';
+import {
   BusinessPartnerPortalSupplierDocumentApiControllers,
   BusinessPartnerPortalSupplierDocumentApiResolvers,
 } from './supplier-document/index.js';
 
 @Module({
-  imports: [SharedModule],
+  imports: [
+    SharedModule,
+    /* #region customizations */
+    BusinessPartnerPortalQueueModule,
+    /* #endregion customizations */
+  ],
   controllers: [
     ...BusinessPartnerPortalBusinessPartnerApiControllers,
     ...BusinessPartnerPortalPartnerContactApiControllers,
@@ -108,6 +126,7 @@ import {
     ...BusinessPartnerPortalPartnerPaymentMethodApiControllers,
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiControllers,
+    ...BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
   ],
   providers: [
     {
@@ -123,9 +142,13 @@ import {
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    // Single reception service (persists + enqueues) and the worker of the extraction queue.
+    BusinessPartnerPortalSupplierDocumentReceptionService,
+    BusinessPartnerPortalSupplierDocumentExtractionWorker,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
@@ -143,6 +166,7 @@ import {
     ...BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiResolvers,
+    ...BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

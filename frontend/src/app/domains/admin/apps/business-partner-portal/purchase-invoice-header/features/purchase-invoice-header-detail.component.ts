@@ -23,6 +23,8 @@ import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-inv
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
 // #region customizations
 import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-document.view';
+import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timeline.component';
+import { buildPurchaseInvoiceTimeline } from './purchase-invoice-header-timeline.view';
 // #endregion
 
 @Component({
@@ -33,6 +35,7 @@ import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-
     HlmCardImports,
     HlmSpinnerImports,
     PurchaseInvoiceHeaderFormComponent,
+    PurchaseInvoiceHeaderTimeline,
   ],
   providers: [provideIcons({ lucideReceipt }), provideTranslocoScope('business-partner-portal')],
   template: `
@@ -161,6 +164,23 @@ import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-
             </div>
           </section>
         }
+
+        <!-- Trace card: state history and trace events, newest first -->
+        @if (mode() === 'edit') {
+          <section hlmCard>
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.Timeline') }}
+              </h3>
+              <p hlmCardDescription>
+                {{ t('business-partner-portal.purchase-invoice-header.TimelineDescription') }}
+              </p>
+            </div>
+            <div hlmCardContent>
+              <au-purchase-invoice-header-timeline [entries]="timelineEntries()" />
+            </div>
+          </section>
+        }
         <!-- #endregion -->
       </div>
     </ng-container>
@@ -182,6 +202,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
   // #region customizations
   readonly supplierDocumentView = computed(() => resolveSupplierDocumentView(this.shell.initial()));
+  readonly timelineEntries = computed(() => buildPurchaseInvoiceTimeline(this.shell.initial()));
   // #endregion
 
   readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>([]);

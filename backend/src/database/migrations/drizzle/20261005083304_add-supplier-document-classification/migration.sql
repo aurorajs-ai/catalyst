@@ -1,0 +1,1 @@
+ALTER TABLE "business_partner_portal_supplier_document" ADD COLUMN "classification" varchar;

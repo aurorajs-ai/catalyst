@@ -11,10 +11,10 @@ import { StorageAccountFileManagerAdapter } from './storage-account-file-manager
 
 describe('StorageAccountFileManagerAdapter', () => {
   let adapter: StorageAccountFileManagerAdapter;
-  let fileManagerService: { uploadFiles: Mock; deleteFile: Mock };
+  let fileManagerService: { uploadFiles: Mock; deleteFile: Mock; readFile: Mock };
 
   beforeEach(async () => {
-    fileManagerService = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
+    fileManagerService = { uploadFiles: vi.fn(), deleteFile: vi.fn(), readFile: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -78,6 +78,23 @@ describe('StorageAccountFileManagerAdapter', () => {
 
       expect(fileManagerService.deleteFile).toHaveBeenCalledTimes(1);
       expect(fileManagerService.deleteFile).toHaveBeenCalledWith(filePayload);
+    });
+  });
+
+  describe('readFile', () => {
+    it('returns the bytes the internal service read for the same reference', async () => {
+      const filePayload: StorageAccountFileManagerFileInput = {
+        filename: 'uuid-1.pdf',
+        relativePathSegments: ['supplier-document'],
+        visibility: 'private',
+      };
+      const bytes = Buffer.from('%PDF-1.7');
+      fileManagerService.readFile.mockResolvedValue(bytes);
+
+      const result = await adapter.readFile(filePayload);
+
+      expect(fileManagerService.readFile).toHaveBeenCalledWith(filePayload);
+      expect(result).toBe(bytes);
     });
   });
 

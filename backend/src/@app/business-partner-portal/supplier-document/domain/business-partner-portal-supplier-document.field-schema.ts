@@ -87,7 +87,14 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
       'LINKED',
       'ERROR',
       'REJECTED',
+      'DISCARDED',
     ],
+  },
+  {
+    name: 'classification',
+    type: 'enum',
+    nullable: true,
+    enumOptions: ['INVOICE', 'DOUBTFUL', 'NOT_INVOICE'],
   },
   {
     name: 'file',

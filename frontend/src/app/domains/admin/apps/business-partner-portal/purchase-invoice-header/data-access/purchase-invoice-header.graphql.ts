@@ -224,6 +224,35 @@ export const findByIdQuery: TypedDocumentNode<
     object: businessPartnerPortalFindPurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
       id
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+      # #region customizations
+      # The generator does not emit one-to-many navigations: the invoice detail reads its state
+      # history (written by the automation state machine) and its trace for the timeline.
+      stateHistories {
+        id
+        rowId
+        isAutomatic
+        accountId
+        createdAt
+        fromState {
+          id
+          name
+          color
+        }
+        toState {
+          id
+          name
+          color
+        }
+      }
+      traces {
+        id
+        rowId
+        eventType
+        accountId
+        detail
+        createdAt
+      }
+      # #endregion customizations
     }
   }
   ${businessPartnerPortalPurchaseInvoiceHeaderFields}
