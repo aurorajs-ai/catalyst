@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 14:14'
+updated_date: '2026-10-05 14:19'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas
-  T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída
+  T-147 [In Progress] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
@@ -40,7 +40,7 @@ LISTAS — sin dependencias abiertas
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
-  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
+  T-220 [In Progress] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
   T-225 [Blocked] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
