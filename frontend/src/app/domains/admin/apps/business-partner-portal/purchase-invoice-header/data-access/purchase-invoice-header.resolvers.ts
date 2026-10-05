@@ -97,10 +97,12 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   // Drizzle `with`, otherwise `item.supplierDocument` comes back null.
   // The state history and the trace are one-to-many navigations the columns never declare, so
   // they are added by hand; the history is read together with the states it moves between.
+  // Both carry the account that acted and, through it, the user whose name the timeline shows.
+  const author = { account: { relations: { user: true } } } as const;
   const relations = {
     ...getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns()),
-    stateHistories: { relations: { fromState: true, toState: true } },
-    traces: true,
+    stateHistories: { relations: { fromState: true, toState: true, ...author } },
+    traces: { relations: author },
   } as const;
   const item$ = queryFindById(queryObject, objectKey, id, { constraint: { relations } }).pipe(
     map((item) => (item ?? null) as BusinessPartnerPortalPurchaseInvoiceHeader | null),

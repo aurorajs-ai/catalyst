@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -39,6 +40,12 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
     type: 'id',
     nullable: true,
     maxLength: 36,
+  },
+  {
+    name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
   },
   {
     name: 'detail',

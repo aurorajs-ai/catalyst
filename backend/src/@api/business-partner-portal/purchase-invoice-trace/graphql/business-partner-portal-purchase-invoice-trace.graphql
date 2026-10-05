@@ -23,9 +23,10 @@ type BusinessPartnerPortalPurchaseInvoiceTrace {
   """
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum!
   """
-  Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Deliberately no relationship and no foreign key, as in the state machine history: the trace must survive the deletion of an account, and only internal code writes it.
+  Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Has a relationship to the iam account so the trace can show who acted, but deliberately NO foreign key (avoidConstraint), as in the state machine history: the trace must survive the deletion of an account, and the relationship then resolves to null. Only internal code writes it.
   """
   accountId: ID
+  account: IamAccount
   """
   Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted.
   """
