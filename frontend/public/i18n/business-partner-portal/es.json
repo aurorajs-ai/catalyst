@@ -281,7 +281,12 @@
     "ReceptionChannel": "Canal de recepción",
     "ReceptionChannel.EMAIL": "Email",
     "ReceptionChannel.MANUAL": "Manual",
-    "ReceptionChannel.PORTAL": "Portal"
+    "ReceptionChannel.PORTAL": "Portal",
+    "Classification": "Clasificación",
+    "Status.DISCARDED": "Descartado",
+    "Classification.INVOICE": "Factura",
+    "Classification.DOUBTFUL": "Dudosa",
+    "Classification.NOT_INVOICE": "No es factura"
   },
   "legal-entity": {
     "RowId": "ID de fila",

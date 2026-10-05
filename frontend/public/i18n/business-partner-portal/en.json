@@ -281,7 +281,12 @@
     "ReceptionChannel": "Reception Channel",
     "ReceptionChannel.EMAIL": "Email",
     "ReceptionChannel.MANUAL": "Manual",
-    "ReceptionChannel.PORTAL": "Portal"
+    "ReceptionChannel.PORTAL": "Portal",
+    "Classification": "Classification",
+    "Status.DISCARDED": "Discarded",
+    "Classification.INVOICE": "Invoice",
+    "Classification.DOUBTFUL": "Doubtful",
+    "Classification.NOT_INVOICE": "Not Invoice"
   },
   "legal-entity": {
     "RowId": "Row ID",
