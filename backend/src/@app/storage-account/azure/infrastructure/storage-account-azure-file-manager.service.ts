@@ -217,7 +217,10 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   private async downloadPrivateStream(
     filePayload: StorageAccountFileManagerFileInput,
   ): Promise<Readable> {
-    return this.downloadFromContainer(storageAccountResolveAzurePrivateContainerName(), filePayload);
+    return this.downloadFromContainer(
+      storageAccountResolveAzurePrivateContainerName(),
+      filePayload,
+    );
   }
 
   private async downloadFromContainer(
