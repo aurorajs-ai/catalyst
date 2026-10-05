@@ -50,6 +50,7 @@
     "ManagedNoticeTitle": "Managed record",
     "ManagedNoticeDescription": "This account is managed by {{managedBy}}. Edit and delete it from that module.",
     "TwoFactor": "Two-step verification",
+    "TwoFactorSection": "2FA",
     "TwoFactorActive": "Active",
     "TwoFactorInactive": "Not active",
     "ResetTwoFactor": "Reset 2FA",
