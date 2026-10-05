@@ -25,9 +25,10 @@ security-review finding).
 - **Implement the 2 supplier-document tenant reads** (`tenant/paginate`, `tenant/find-by-id`): scoped
   to the caller's `dTenants` with `@TenantConstraint` (`nullable: false`), excluding other tenants and
   documents with no tenant; signatures mirror the standard paginate (`Pagination`) and find-by-id
-  (`id`, NotFound when out of scope); find-by-id keeps signing `file.url`. **BREAKING** for the two
+  (`id`, NotFound when out of scope); find-by-id keeps signing `file.url`; both reads omit the internal
+  `notes` column and reject it in `where`/`order` (design D8). **BREAKING** for the two
   scaffold operations' wire shape (no consumer exists).
-- **Separate portal permissions** `businessPartnerPortal.tenantSupplierDocument.{access,get,create}`,
+- **Separate portal permissions** `businessPartnerPortal.tenantSupplierDocument.{get,create}`,
   hand-written in the BC seed; the tenant reads use `.get`, `tenant/upload-files` moves from
   `businessPartnerPortal.supplierDocument.update` to `.create` (closes the T-128 finding).
 - Re-anchor the `catalyst-handler-composer` skill's `additionalApis` example (it cites the retired
@@ -89,5 +90,5 @@ None.
   regenerated with `node scripts/packager/publish.mjs`.
 - **Security surface**: `@Auth` permissions, tenant scoping and new permission seeds —
   `/security-review` applies.
-- **Roles**: the three new permissions are seeded with `roleIds: []`; assigning them to the portal
+- **Roles**: the two new permissions are seeded with `roleIds: []`; assigning them to the portal
   role is a manual step in the IAM panel.

@@ -43,6 +43,27 @@ describe('BusinessPartnerPortalPaginateSupplierDocumentTenantHandler', () => {
     expect(result).toEqual(pagination);
   });
 
+  it('omits the internal notes from every row even when the service returns them', async () => {
+    const pagination = {
+      total: 2,
+      count: 2,
+      rows: [
+        { id: 'doc-1', status: 'UPLOADED', notes: 'internal remark' },
+        { id: 'doc-2', status: 'VALIDATED', notes: null },
+      ],
+    };
+    paginateService.main.mockResolvedValue(pagination);
+
+    const result = await handler.main(account, { limit: 10 }, undefined, handlerMeta);
+
+    expect(result.rows).toEqual([
+      { id: 'doc-1', status: 'UPLOADED' },
+      { id: 'doc-2', status: 'VALIDATED' },
+    ]);
+    expect(result.rows.every((row) => !('notes' in row))).toBe(true);
+    expect(result.total).toBe(2);
+  });
+
   // Tenant reads are exposed to supplier accounts and `@TenantConstraint` scopes only the root
   // `where`: nested relations are not tenant-scoped, so they must be rejected, never stripped.
   it.each<[string, unknown, unknown]>([

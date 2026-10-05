@@ -7,6 +7,7 @@ import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/busin
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import {
   businessPartnerPortalAssertTenantReadStatement,
+  businessPartnerPortalOmitNotesFromSupplierDocument,
   businessPartnerPortalSignSupplierDocumentFileUrl,
   SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
 } from '@app/business-partner-portal/supplier-document/shared/index.js';
@@ -49,10 +50,13 @@ export class BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler {
     // #region customizations
     // Signs the persisted UNSIGNED `file.url` per-read (BR-BPP-SUPPLIER-DOCUMENT-004). A signing
     // error propagates (fail-closed): the caller never receives the raw unsigned reference.
-    return businessPartnerPortalSignSupplierDocumentFileUrl(
-      supplierDocument,
-      this.signedUrl,
-      SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
+    // Internal notes never reach a supplier account (YAML: `notes` "Not visible to supplier").
+    return businessPartnerPortalOmitNotesFromSupplierDocument(
+      businessPartnerPortalSignSupplierDocumentFileUrl(
+        supplierDocument,
+        this.signedUrl,
+        SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
+      ),
     );
     // #endregion
   }

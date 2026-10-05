@@ -5,7 +5,10 @@
 import { IamAccount, Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginateSupplierDocumentsService } from '@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
-import { businessPartnerPortalAssertTenantReadStatement } from '@app/business-partner-portal/supplier-document/shared/index.js';
+import {
+  businessPartnerPortalAssertTenantReadStatement,
+  businessPartnerPortalOmitNotesFromSupplierDocument,
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -26,6 +29,14 @@ export class BusinessPartnerPortalPaginateSupplierDocumentTenantHandler {
     businessPartnerPortalAssertTenantReadStatement(queryStatement, constraint);
     // #endregion
 
-    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+    const pagination = await this.paginateService.main(queryStatement, constraint, handlerMeta);
+
+    // #region customizations
+    // Internal notes never reach a supplier account (YAML: `notes` "Not visible to supplier").
+    return {
+      ...pagination,
+      rows: pagination.rows.map(businessPartnerPortalOmitNotesFromSupplierDocument),
+    };
+    // #endregion
   }
 }
