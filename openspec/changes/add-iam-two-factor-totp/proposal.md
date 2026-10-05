@@ -49,7 +49,7 @@ T-228 (`OAuthCompleteSignInService`) is the place a second factor was designed t
   factor converges on the same session-creation point.
 - `frontend-local-provider-login`: the login form resolves the sign-in outcome and gains the code step
   and the forced-enrollment step.
-- `frontend-account-profile`: the Security section gains the two-factor management (activation with QR,
+- `frontend-account-profile`: a dedicated "2FA" section of the profile dialog holds the two-factor management (activation with QR,
   recovery codes, regeneration, deactivation).
 - `iam-account-form`: the form never writes the 2FA fields and offers the administrator reset action.
 
@@ -117,7 +117,7 @@ T-228 (`OAuthCompleteSignInService`) is the place a second factor was designed t
   `business-partner-portal-iam-provisioning.service.ts`) stop sending them.
 - **Backend o-auth**: sign-in handler/controller contract, three new endpoints, the second-factor port.
 - **Frontend**: `AuthenticationService` port and adapters, login form, a shared enrollment component,
-  profile Security section, account form reset action, `auth` and `iam` i18n catalogs, one QR-encoding
+  profile "2FA" section, account form reset action, `auth` and `iam` i18n catalogs, one QR-encoding
   dependency.
 - **Configuration**: `IAM_TWO_FACTOR_ENABLED`, `IAM_TWO_FACTOR_MAX_ATTEMPTS`,
   `IAM_TWO_FACTOR_LOCK_SECONDS`, `IAM_TWO_FACTOR_ISSUER`; key-value `iam.twoFactor.required`.

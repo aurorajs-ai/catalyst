@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { avatarFallbackClass, CurrentAccountService, LangService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideShieldCheck, lucideUserRound } from '@ng-icons/lucide';
+import { lucideShieldCheck, lucideSmartphone, lucideUserRound } from '@ng-icons/lucide';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -29,22 +29,28 @@ import {
   mutateChangePasswordMeAccount,
   mutateUpdateMeAccount,
 } from '../data-access/account-profile.fetcher';
+import {
+  queryTwoFactorStatus,
+  type TwoFactorStatus,
+} from '../data-access/account-two-factor.fetcher';
 import { AccountProfileAccountSection } from './account-profile-account.component';
 import {
   AccountProfileSecuritySection,
   type ChangePasswordRequest,
 } from './account-profile-security.component';
+import { AccountProfileTwoFactor } from './account-profile-two-factor.component';
 
 /** What `CurrentAccountIamAdapter.openProfile()` hands the dialog to prefill its forms. */
 export interface AccountProfileDialogContext {
   account: ProfileAccountSource | null;
 }
 
-type ProfileSection = 'account' | 'security';
+type ProfileSection = 'account' | 'security' | 'two-factor';
 
 /**
- * The account profile: a modal over the current screen with two sections, "Account" (photo and
- * personal data) and "Security" (password). It is the container: sections are presentational and
+ * The account profile: a modal over the current screen with up to three sections, "Account"
+ * (photo and personal data), "Security" (password) and "2FA" (only when the backend reports two-factor
+ * authentication as available). It is the container: sections are presentational and
  * emit what the owner asked for; this component sends it, reloads the session surface after a
  * profile or photo write and, after a password change, signs the user out.
  *
@@ -59,8 +65,12 @@ type ProfileSection = 'account' | 'security';
     HlmDialogImports,
     AccountProfileAccountSection,
     AccountProfileSecuritySection,
+    AccountProfileTwoFactor,
   ],
-  providers: [provideTranslocoScope('iam'), provideIcons({ lucideShieldCheck, lucideUserRound })],
+  providers: [
+    provideTranslocoScope('iam'),
+    provideIcons({ lucideShieldCheck, lucideSmartphone, lucideUserRound }),
+  ],
   template: `
     <div
       *transloco="let t; scope: 'iam'"
@@ -117,6 +127,21 @@ type ProfileSection = 'account' | 'security';
             <ng-icon name="lucideShieldCheck" />
             {{ t('iam.profile.Security') }}
           </button>
+          <!-- Only offered when the backend reports two-factor authentication as available. -->
+          @if (twoFactorAvailable()) {
+            <button
+              data-testid="nav-two-factor"
+              type="button"
+              class="justify-start"
+              [attr.aria-current]="section() === 'two-factor' ? 'page' : null"
+              [variant]="section() === 'two-factor' ? 'secondary' : 'ghost'"
+              hlmBtn
+              (click)="section.set('two-factor')"
+            >
+              <ng-icon name="lucideSmartphone" />
+              {{ t('iam.profile.TwoFactorSection') }}
+            </button>
+          }
         </nav>
 
         <div>
@@ -142,6 +167,13 @@ type ProfileSection = 'account' | 'security';
             [saving]="changingPassword()"
             (changePassword)="changePassword($event)"
           />
+          @if (twoFactorAvailable()) {
+            <iam-account-profile-two-factor
+              data-testid="section-two-factor"
+              [(status)]="twoFactorStatus"
+              [hidden]="section() !== 'two-factor'"
+            />
+          }
         </div>
       </div>
     </div>
@@ -177,6 +209,19 @@ export class AccountProfileDialog {
   protected readonly savingProfile = signal(false);
   protected readonly savingPhoto = signal(false);
   protected readonly changingPassword = signal(false);
+
+  /** The one read of the two-factor status: it decides whether the section exists, and the block keeps it fresh. */
+  protected readonly twoFactorStatus = signal<TwoFactorStatus | null>(null);
+  protected readonly twoFactorAvailable = computed(
+    () => this.twoFactorStatus()?.isAvailable === true,
+  );
+
+  constructor() {
+    queryTwoFactorStatus().subscribe({
+      next: (status) => this.twoFactorStatus.set(status),
+      error: () => this.twoFactorStatus.set(null),
+    });
+  }
 
   protected saveProfile(values: ProfileValues): void {
     const payload = buildProfilePayload(values, this.hasUser, this.persisted());

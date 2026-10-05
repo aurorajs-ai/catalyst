@@ -108,7 +108,7 @@
     "Account": "Account",
     "AccountDescription": "Your personal data and your photo.",
     "Security": "Security",
-    "SecurityDescription": "Change your password and manage two-step verification. Changing the password signs you out.",
+    "SecurityDescription": "Change the password you use to sign in. You will have to sign in again afterwards.",
     "Name": "Name",
     "Surname": "Surname",
     "Username": "Username",
@@ -151,7 +151,8 @@
     "TwoFactorDeactivatePrompt": "Enter a code from your authenticator app, or a recovery code, to turn two-step verification off.",
     "TwoFactorActivated": "Two-step verification activated",
     "TwoFactorRegenerated": "New recovery codes generated",
-    "TwoFactorDeactivated": "Two-step verification deactivated"
+    "TwoFactorDeactivated": "Two-step verification deactivated",
+    "TwoFactorSection": "2FA"
   },
   "role": {
     "Accounts": "Accounts",

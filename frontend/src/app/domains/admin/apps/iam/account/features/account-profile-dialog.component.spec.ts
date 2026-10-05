@@ -215,14 +215,48 @@ describe('AccountProfileDialog', () => {
     });
   });
 
-  describe('two-factor block', () => {
-    it('is absent from Security when the capability is unavailable', async () => {
+  describe('2FA section', () => {
+    const navEntry = (fixture: ComponentFixture<unknown>) =>
+      fixture.nativeElement.querySelector('[data-testid="nav-two-factor"]') as HTMLElement | null;
+
+    it('has no "2FA" entry when the capability is unavailable', async () => {
       const { fixture } = await open();
 
-      expect(fixture.nativeElement.querySelector('[data-testid="two-factor"]')).toBeNull();
+      expect(navEntry(fixture)).toBeNull();
+      expect(fixture.nativeElement.querySelector('iam-account-profile-two-factor')).toBeNull();
     });
 
-    it('appears in Security when available, and starting an enrollment neither closes the dialog nor signs out', async () => {
+    it('adds a third navigation entry, labelled with its own key, when available', async () => {
+      const { fixture } = await open({ twoFactor: { isAvailable: true } });
+
+      expect(fixture.nativeElement.querySelectorAll('nav button')).toHaveLength(3);
+      expect(navEntry(fixture)?.textContent).toContain('iam.profile.TwoFactorSection');
+    });
+
+    it('selecting it shows the block in its own section, never inside Security', async () => {
+      const { fixture } = await open({ twoFactor: { isAvailable: true } });
+
+      await click(fixture, '[data-testid="nav-two-factor"]');
+
+      const section = el(fixture, '[data-testid="section-two-factor"]');
+      expect(section.hidden).toBe(false);
+      expect(section.localName).toBe('iam-account-profile-two-factor');
+      expect(section.querySelector('[data-testid="two-factor"]')).not.toBeNull();
+      expect(el(fixture, '[data-testid="section-security"]').hidden).toBe(true);
+      expect(
+        el(fixture, '[data-testid="section-security"]').querySelector(
+          'iam-account-profile-two-factor',
+        ),
+      ).toBeNull();
+    });
+
+    it('reads the availability once: the dialog asks the status a single time', async () => {
+      const { apollo } = await open({ twoFactor: { isAvailable: true } });
+
+      expect(apollo.query).toHaveBeenCalledOnce();
+    });
+
+    it('starting an enrollment neither closes the dialog nor signs out', async () => {
       const { fixture, apollo, dialogRef, navigate } = await open({
         twoFactor: { isAvailable: true },
       });
@@ -231,6 +265,7 @@ describe('AccountProfileDialog', () => {
           data: { iamEnrollTwoFactorMeAccount: { otpauthUri: 'otpauth://totp/x', secret: 'S' } },
         }),
       );
+      await click(fixture, '[data-testid="nav-two-factor"]');
 
       await click(fixture, '[data-testid="activate"]');
 

@@ -1,6 +1,6 @@
 /**
- * Specs for the two-factor block of the profile "Security" section (capability
- * `frontend-account-profile`, requirement "The Security section manages two-factor authentication").
+ * Specs for the two-factor section of the profile dialog (capability `frontend-account-profile`,
+ * requirement "The profile dialog has a two-factor section").
  *
  * Drives the real block, the real shared enrollment component and the real fetchers; only the
  * edges are fake: Apollo, `qrcode` (jsdom has no canvas) and the toast. A server refusal reaches
@@ -78,13 +78,17 @@ describe('AccountProfileTwoFactor', () => {
   const sentWith = (mutation: unknown) =>
     mutate.mock.calls.filter(([options]) => options.mutation === mutation).map(([o]) => o);
 
-  /** Starts the block with the statuses the server will answer, in order (the last one repeats). */
+  /**
+   * Starts the block with the status the dialog hands in (the first one); the following ones are
+   * what the server answers, in order, when the block re-reads it (the last one repeats).
+   */
   async function open(
     statuses: Status[],
     answers: Record<string, Observable<unknown>> = {},
   ): Promise<void> {
+    const rereads = statuses.slice(1);
     let call = 0;
-    query = vi.fn(() => answer(statuses[Math.min(call++, statuses.length - 1)]));
+    query = vi.fn(() => answer(rereads[Math.min(call++, rereads.length - 1)]));
     const responses: Record<string, Observable<unknown>> = {
       IamEnrollTwoFactorMeAccount: of({
         data: {
@@ -113,6 +117,7 @@ describe('AccountProfileTwoFactor', () => {
       providers: [{ provide: Apollo, useValue: { query, mutate } }],
     });
     fixture = TestBed.createComponent(AccountProfileTwoFactor);
+    fixture.componentRef.setInput('status', statuses[0]);
     await settle();
   }
 
@@ -253,7 +258,7 @@ describe('AccountProfileTwoFactor', () => {
 
     expect(el('prompt-input')).not.toBeNull();
     expect((el('prompt-submit') as HTMLButtonElement).disabled).toBe(false);
-    expect(query).toHaveBeenCalledTimes(1);
+    expect(query).not.toHaveBeenCalled();
 
     await click('cancel-prompt');
     expect(el('remaining-codes')?.textContent?.trim()).toBe('10');
