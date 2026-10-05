@@ -195,6 +195,24 @@ read, so marking case 9 as exercised and refreshing `### Asunciones a verificar`
 separate portal permissions) are declared in the proposal and crystallized by
 `/business-rules:promote` after archive.
 
+### D8 — Tenant reads reject `relations`
+
+`@TenantConstraint` composes the tenant predicate into the root `where` only. A client `relations`
+block in `query` or in `constraint` is merged by core-back's criteria (`drizzle.criteria.ts`) into the
+RQB `with`, and nested relations are not tenant-scoped: a supplier holding
+`tenantSupplierDocument.get` could walk `legalEntity -> businessPartners -> partnerPaymentMethods /
+contacts` and read other tenants' IBAN/SWIFT and contacts.
+
+Decision (owner, 2026-10-05): both tenant handlers (paginate, find-by-id) reject a `query` or
+`constraint` carrying `relations` (or the legacy `include`) with a 400 `BadRequestException`
+(`translation: businessPartnerPortal.error.tenantReadRelationsNotAllowed`, i18n en/es in
+`backend/src/i18n/`). Rejected, not stripped: a silent strip hides the mistake from the caller
+(golden rule 2). The guard sits in a `#region customizations` of the handlers, through the BC-local
+helper `businessPartnerPortalAssertNoTenantReadRelations` in `supplier-document/shared/functions/`;
+the handlers are shared by GraphQL and REST and run after `@TenantConstraint`. `@TenantConstraint`
+in core-back is not touched. If a portal screen ever needs a related row, add a one-level allow-list
+then, not before.
+
 ## Risks / Trade-offs
 
 - [An external client calls a retired operation] → None exists in this repo (measured); the YAML line
