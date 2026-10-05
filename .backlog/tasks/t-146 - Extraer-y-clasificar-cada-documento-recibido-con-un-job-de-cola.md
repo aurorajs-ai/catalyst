@@ -1,10 +1,10 @@
 ---
 id: T-146
 title: Extraer y clasificar cada documento recibido con un job de cola
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 09:37'
+updated_date: '2026-10-05 09:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -83,6 +83,17 @@ Verificación: 419 tests de business-partner-portal en verde; tsc backend y fron
 PR: https://github.com/avvale/aurora-catalyst/pull/396
 
 Compensación del encolado (2026-10-05, aprobada por el propietario): si el encolado falla, la recepción borra el documento y relanza el error (b5ed06a98, f92ee3242). El job atascado ya lo cubre BullMQ 5.79 con su fallo diferido.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — In Progress huérfana desbloqueada y trabajada en sesión interactiva con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #396
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -96,5 +107,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-10-05 07:48
 ---
 Bloqueo resuelto 2026-10-05: la sesión anterior reservó la tarea sin producir trabajo (worktree limpio, sin commits ni PR). Se trabaja en una sesión interactiva sobre el worktree existente.
+---
+
+created: 2026-10-05 09:46
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
