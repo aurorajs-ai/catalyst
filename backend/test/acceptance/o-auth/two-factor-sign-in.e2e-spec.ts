@@ -52,7 +52,6 @@ const ENV_BEFORE = vi.hoisted(() => {
 });
 
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import {
   IAM_TOTP_PERIOD_SECONDS,
   iamBase32Decode,
@@ -73,7 +72,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -84,6 +83,13 @@ import { AppModule } from '../../../src/app.module.js';
 const ALLOWED_ORIGIN = 'https://hub.e2e-two-factor-sign-in.test';
 const FOREIGN_ORIGIN = 'https://evil.example';
 const PASSWORD = 'e2e-two-factor-password-123';
+const RUN_KEY = randomUUID().slice(0, 8);
+const APP_ID = randomUUID();
+const CODE_CLIENT_ID = randomUUID();
+const APP_CODE = `e2e-two-factor-${RUN_KEY}`;
+const REDIRECT_URI = 'https://app.e2e-two-factor.test/auth/callback';
+// Any well-formed S256 challenge: these tests only need /authorize to find the session and mint a code.
+const PKCE_CHALLENGE = createHash('sha256').update('e2e-two-factor-verifier').digest('base64url');
 const MAX_ATTEMPTS = 5;
 const POLICY_KEY = 'iam.twoFactor.required';
 
@@ -159,7 +165,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
       INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
       VALUES (
         ${accountId}, 'USER', ${`${username}@test.local`}, ${username},
-        true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[]::varchar[], ${JSON.stringify({ all: [] })}::jsonb,
+        true, ${CODE_CLIENT_ID}, ARRAY[]::varchar[], ${JSON.stringify({ all: [] })}::jsonb,
         ARRAY[]::uuid[], NOW()
       )
     `);
@@ -241,6 +247,25 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
   const submit = (challenge: string, proof: { code: string } | { recoveryCode: string }) =>
     post(SECOND_STEP, { challenge, ...proof });
 
+  /** `GET /o-auth/authorize` presenting the hub_session cookie of a sign-in. */
+  const authorize = (cookie: string) =>
+    request(app.getHttpServer()).get('/o-auth/authorize').set('Cookie', cookie).query({
+      client_id: APP_CODE,
+      redirect_uri: REDIRECT_URI,
+      response_type: 'code',
+      state: 'e2e-state',
+      code_challenge: PKCE_CHALLENGE,
+      code_challenge_method: 'S256',
+    });
+
+  /** The session still works when /authorize mints a code instead of sending the user to sign-in. */
+  const expectAuthorizeIssuesCode = async (cookie: string): Promise<void> => {
+    const res = await authorize(cookie).expect(302);
+    const location = new URL(res.headers.location);
+    expect(`${location.origin}${location.pathname}`).toBe(REDIRECT_URI);
+    expect(location.searchParams.get('code')).toEqual(expect.any(String));
+  };
+
   const setPolicy = async (value: boolean): Promise<void> => {
     await keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN);
     // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
@@ -291,6 +316,21 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     keyValue = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
 
+    // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot, so
+    // `/o-auth/authorize` can be exercised with a real hub_session cookie.
+    await db.execute(sql`
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
+      VALUES (${APP_ID}, ${APP_CODE}, 'E2E Two Factor', 'NONE', false, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)
+      VALUES (${CODE_CLIENT_ID}, 'AUTHORIZATION_CODE', 'E2E Two Factor Code Grant', false, true, ${REDIRECT_URI}, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO o_auth_application_client (application_id, client_id)
+      VALUES (${APP_ID}, ${CODE_CLIENT_ID})
+    `);
+
     originalPolicyRow = await readPolicyRow();
     await db.execute(sql`UPDATE tools_key_value SET is_active = true WHERE key = ${POLICY_KEY}`);
     await setPolicy(false);
@@ -322,6 +362,12 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
             sql`DELETE FROM iam_account WHERE id IN (${accounts})`,
           ]);
         }
+        await deleteAllScoped([
+          sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${CODE_CLIENT_ID}`,
+          sql`DELETE FROM o_auth_application_client WHERE application_id = ${APP_ID}`,
+          sql`DELETE FROM o_auth_client WHERE id = ${CODE_CLIENT_ID}`,
+          sql`DELETE FROM o_auth_application WHERE id = ${APP_ID}`,
+        ]);
       }
     } finally {
       for (const [key, value] of Object.entries(ENV_BEFORE)) {
@@ -454,6 +500,43 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
       `);
 
       await submit(challenge, { code: codeAt(principal.secret!) }).expect(204);
+      expect(await sessionCount(principal.accountId)).toBe(1);
+    });
+
+    it('leaves the password lockout untouched: the password counters keep their values and the password still reaches the step once the 2FA lock lifts', async () => {
+      const principal = await createPrincipal({ twoFactor: true });
+      const challenge = await startChallenge(principal);
+      // A non-default password counter makes "untouched" observable (a reset or an increment shows).
+      await db.execute(
+        sql`UPDATE iam_user SET failed_login_attempts = 2 WHERE id = ${principal.userId}`,
+      );
+      const passwordState = async () => {
+        const { rows } = await db.execute<{ failed: number; locked: string | null }>(
+          sql`SELECT failed_login_attempts AS failed, locked_until AS locked FROM iam_user WHERE id = ${principal.userId}`,
+        );
+        return rows[0];
+      };
+      const before = await passwordState();
+      expect(before).toEqual({ failed: 2, locked: null });
+
+      const wrong = wrongCodeFor(principal.secret!);
+      for (let attempt = 1; attempt < MAX_ATTEMPTS; attempt++) {
+        await submit(challenge, { code: wrong }).expect(400);
+      }
+      const locking = await submit(challenge, { code: wrong }).expect(400);
+      expect(locking.body.error).toBe('two_factor_locked');
+      expect((await userRow(principal.userId)).locked_until).not.toBeNull();
+      expect(await passwordState()).toEqual(before);
+
+      await db.execute(sql`
+        UPDATE iam_user
+        SET two_factor_authentication_locked_until = NOW() - INTERVAL '1 minute'
+        WHERE id = ${principal.userId}
+      `);
+
+      // The correct password reaches the second step again, and the correct code finishes it.
+      const next = await startChallenge(principal);
+      await submit(next, { code: codeAt(principal.secret!) }).expect(204);
       expect(await sessionCount(principal.accountId)).toBe(1);
     });
 
@@ -657,6 +740,19 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
 
       expect(res.body.error).toBe('invalid_challenge');
       expect((await userRow(principal.userId)).secret).toBe(before.secret);
+    });
+
+    it('keeps a live session alive when the policy is turned on: the same cookie still gets a code from /authorize', async () => {
+      const principal = await createPrincipal();
+      const signedIn = await signIn(principal).expect(204);
+      const cookie = hubSessionOf(signedIn)!.split(';')[0];
+      await expectAuthorizeIssuesCode(cookie);
+
+      await setPolicy(true);
+
+      await expectAuthorizeIssuesCode(cookie);
+      // A NEW sign-in of the same user is where the policy bites.
+      expect((await signIn(principal).expect(200)).body.step).toBe('enroll');
     });
 
     it('a user who already has two-factor still gets the totp step under the policy', async () => {
