@@ -10,7 +10,6 @@ export { CommonUpdateCountryByIdDto } from './dto/common-update-country-by-id.dt
 
 // 2 - export controllers
 export {
-  CommonAdministrativeAreasCountryController,
   CommonCreateCountriesController,
   CommonCreateCountryController,
   CommonDeleteCountriesController,
@@ -25,7 +24,6 @@ export {
 
 // 3 - export resolvers
 export {
-  CommonAdministrativeAreasCountryResolver,
   CommonCreateCountriesResolver,
   CommonCreateCountryResolver,
   CommonDeleteCountriesResolver,
@@ -39,7 +37,6 @@ export {
 };
 
 // 4 - import controllers
-import { CommonAdministrativeAreasCountryController } from './controllers/common-administrative-areas-country.controller.js';
 import { CommonCreateCountriesController } from './controllers/common-create-countries.controller.js';
 import { CommonCreateCountryController } from './controllers/common-create-country.controller.js';
 import { CommonDeleteCountriesController } from './controllers/common-delete-countries.controller.js';
@@ -52,7 +49,6 @@ import { CommonUpdateCountriesController } from './controllers/common-update-cou
 import { CommonUpdateCountryByIdController } from './controllers/common-update-country-by-id.controller.js';
 
 // 5 - import resolvers
-import { CommonAdministrativeAreasCountryResolver } from './resolvers/common-administrative-areas-country.resolver.js';
 import { CommonCreateCountriesResolver } from './resolvers/common-create-countries.resolver.js';
 import { CommonCreateCountryResolver } from './resolvers/common-create-country.resolver.js';
 import { CommonDeleteCountriesResolver } from './resolvers/common-delete-countries.resolver.js';
@@ -75,7 +71,6 @@ export const CommonCountryApiControllers = [
   CommonUpdateCountriesController,
   CommonDeleteCountryByIdController,
   CommonDeleteCountriesController,
-  CommonAdministrativeAreasCountryController,
 ];
 
 export const CommonCountryApiResolvers = [
@@ -89,5 +84,4 @@ export const CommonCountryApiResolvers = [
   CommonUpdateCountriesResolver,
   CommonDeleteCountryByIdResolver,
   CommonDeleteCountriesResolver,
-  CommonAdministrativeAreasCountryResolver,
 ];

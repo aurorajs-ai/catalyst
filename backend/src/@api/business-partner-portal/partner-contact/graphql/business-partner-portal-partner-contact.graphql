@@ -184,17 +184,6 @@ type Query {
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): Pagination!
-
-  # additionalApis
-  businessPartnerPortalPaginatePartnerContactTenant(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [BusinessPartnerPortalPartnerContact]!
-
-  businessPartnerPortalFindByIdPartnerContactTenant(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [BusinessPartnerPortalPartnerContact]!
 }
 
 type Mutation {
@@ -217,20 +206,4 @@ type Mutation {
     id: ID!
     constraint: QueryStatementInput
   ): BusinessPartnerPortalPartnerContact
-
-  # additionalApis
-  businessPartnerPortalCreatePartnerContactTenant(
-    payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
-
-  businessPartnerPortalUpdateByIdPartnerContactTenant(
-    payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
-
-  businessPartnerPortalDeleteByIdPartnerContactTenant(
-    payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
 }

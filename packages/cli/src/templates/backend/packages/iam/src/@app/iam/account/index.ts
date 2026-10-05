@@ -42,7 +42,6 @@ import { IamFindAccountHandler } from './application/find/iam-find-account.handl
 import { IamGetAccountsHandler } from './application/get/iam-get-accounts.handler.js';
 import { IamMeAvatarAccountHandler } from './application/me-avatar/iam-me-avatar-account.handler.js';
 import { IamMeAccountHandler } from './application/me/iam-me-account.handler.js';
-import { IamPaginateWithTenantConstraintAccountsHandler } from './application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.js';
 import { IamPaginateAccountsHandler } from './application/paginate/iam-paginate-accounts.handler.js';
 import { IamUpdateMeAccountHandler } from './application/update-me/iam-update-me-account.handler.js';
 import { IamUpdateAccountByIdHandler } from './application/update/iam-update-account-by-id.handler.js';
@@ -78,7 +77,6 @@ export {
   IamMeAccountHandler,
   IamMeAvatarAccountHandler,
   IamPaginateAccountsHandler,
-  IamPaginateWithTenantConstraintAccountsHandler,
   IamUpdateAccountByIdHandler,
   IamUpdateAccountsHandler,
   IamUpdateMeAccountHandler,
@@ -101,7 +99,6 @@ export const IamAccountHandlers = [
   IamMeAvatarAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
   IamCheckUniqueEmailAccountHandler,
-  IamPaginateWithTenantConstraintAccountsHandler,
 ];
 
 export const IamAccountServices = [
