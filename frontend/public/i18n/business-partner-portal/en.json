@@ -404,6 +404,7 @@
     "PurchaseInvoiceTraceDetails": "Purchase Invoice Trace details",
     "PurchaseInvoiceTraceDetailsDescription": "Event recorded for the purchase invoice.",
     "RowId": "Row ID",
-    "Title": "Purchase Invoice Traces"
+    "Title": "Purchase Invoice Traces",
+    "EventType.EXTRACTION_HANDLER_ERROR": "Extraction handler error"
   }
 }

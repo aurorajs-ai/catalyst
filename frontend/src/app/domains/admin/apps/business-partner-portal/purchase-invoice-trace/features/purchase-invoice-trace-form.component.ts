@@ -56,6 +56,13 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
               <hlm-select-item value="RULE_ACTION">
                 {{ t('business-partner-portal.purchase-invoice-trace.EventType.RULE_ACTION') }}
               </hlm-select-item>
+              <hlm-select-item value="EXTRACTION_HANDLER_ERROR">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.EXTRACTION_HANDLER_ERROR'
+                  )
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.eventType().errors(); track error.kind) {

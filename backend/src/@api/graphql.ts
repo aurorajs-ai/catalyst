@@ -43,7 +43,8 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
-    RULE_ACTION = "RULE_ACTION"
+    RULE_ACTION = "RULE_ACTION",
+    EXTRACTION_HANDLER_ERROR = "EXTRACTION_HANDLER_ERROR"
 }
 
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
