@@ -63,6 +63,23 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
     expect(variables?.constraint?.relations?.['supplierDocument']).toBe(true);
   });
 
+  it('sends constraint.relations for the state history (with its states) and the trace', async () => {
+    await runResolver('inv-1');
+
+    const findByIdCall = query.mock.calls.find(
+      ([options]) => (options?.variables as { id?: string } | undefined)?.id === 'inv-1',
+    );
+    const relations = (
+      findByIdCall?.[0]?.variables as { constraint?: { relations?: Record<string, unknown> } }
+    )?.constraint?.relations;
+
+    // Selecting the fields in the GraphQL document does not eager-load a one-to-many.
+    expect(relations?.['stateHistories']).toEqual({
+      relations: { fromState: true, toState: true },
+    });
+    expect(relations?.['traces']).toBe(true);
+  });
+
   it('does not query at all when the route carries no id', async () => {
     const result = await runResolver(null);
 

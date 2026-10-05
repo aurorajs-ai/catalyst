@@ -311,6 +311,31 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it.
+  - name: traces
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: trace
+      aggregateName: BusinessPartnerPortalPurchaseInvoiceTrace
+      modulePath: business-partner-portal/purchase-invoice-trace
+      key: purchaseInvoiceHeaderId
+      field: purchaseInvoiceHeader
+      avoidConstraint: true
+    description: |
+      One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order.
+  - name: stateHistories
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: stateHistory
+      aggregateName: AutomationStateMachineHistory
+      modulePath: automation/state-machine-history
+      key: itemId
+      avoidConstraint: true
+    description: |
+      One-to-many navigation to the state history of the invoice, which the automation state machine writes on entry and on every transition. The invoice reads its own history through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the history row is a soft reference to this invoice, so it carries no constraint. Used in the invoice detail to show the state changes next to the trace.
   - name: supplierDocument
     type: relationship
     nullable: true
