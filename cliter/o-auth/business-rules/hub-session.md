@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/hub-session
-last_updated: 2026-10-02
+last_updated: 2026-10-05
 keywords:
   - logout
   - cierre de sesión
@@ -22,6 +22,11 @@ keywords:
   - sign-in
   - login CSRF
   - punto de convergencia
+  - segundo factor
+  - two-factor
+  - 2FA
+  - reto de inicio de sesión
+  - sign-in challenge
   - loopback
 paths:
   - backend/src/@app/o-auth/flows/application/session/**
@@ -31,6 +36,11 @@ paths:
   - backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts
   - backend/src/@app/o-auth/flows/application/sign-in/**
   - backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts
+  - backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts
+  - backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts
+  - backend/src/@bridges/o-auth/second-factor/**
+  - backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts
+  - frontend/src/app/domains/auth/sign-in/**
   - backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts
 ---
 
@@ -328,9 +338,10 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 
 ### Implementa
 
-- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:38` — calcula el origen propio y comprueba `Origin`; `:46` lanza el 403 `access_denied` antes de llamar al handler.
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:39` — llama a `oAuthAssertAllowedOrigin` con `APP_CORS_ORIGIN` antes de llamar al handler; el 403 `access_denied` sale de esa función.
 - `backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts:8` — función pura de decisión: `Origin` ausente nunca se admite; lista no vacía exige coincidencia exacta; lista ausente o vacía exige el origen propio.
-- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:30` — solo se ejecuta tras superar el control de origen.
+- `backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts:9` — comprobación común a los cuatro controladores que pueden crear sesión: calcula el origen propio y lanza el 403 `access_denied`.
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:41` — solo se ejecuta tras superar el control de origen.
 
 ### Tests
 
@@ -347,7 +358,8 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 ### Reglas relacionadas
 
 - **BR-OAUTH-HUBSESSION-004** — derogada. Conserva la lista permitida, el rechazo sin `Origin` y el orden (antes de todo); cambia el sujeto: `POST /o-auth/session` ya no existe y el control se aplica a `POST /o-auth/sign-in`.
-- **BR-OAUTH-HUBSESSION-008** — lo que ocurre tras superar el control: verificar el factor y crear la sesión en el punto de convergencia.
+- **BR-OAUTH-HUBSESSION-008** — derogada; lo que ocurre tras superar el control lo cubre su sucesora **BR-OAUTH-HUBSESSION-009**: verificar el factor (contraseña o segundo factor) y crear la sesión en el punto de convergencia.
+- **BR-OAUTH-HUBSESSION-009** — el mismo control de `Origin` guarda los tres endpoints del segundo factor (`POST /o-auth/sign-in/two-factor`, `.../two-factor/enrollment` y `.../two-factor/enrollment/confirmation`), que también fijan la cookie o entregan el secreto; se evalúa primero, antes de mirar reto, código o credencial. Extensión sin cambio de ningún caso de esta tabla.
 - **BR-IAM-USER-003** y **BR-IAM-USER-004** — el verificador de credenciales que el handler reutiliza (bloqueo y tiempo igualado).
 
 ---
@@ -356,7 +368,7 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 
 | Campo     | Valor                                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                       |
+| Estado    | `derogated`                                                                                       |
 | Severidad | `blocking`                                                                                     |
 | Origen    | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
 
@@ -431,3 +443,150 @@ POST /o-auth/sign-in { username, password }
 - **BR-IAM-USER-003** y **BR-IAM-USER-004** — bloqueo e igualación de tiempo del verificador reutilizado.
 - **BR-OAUTH-ACCESSTOKEN-006** — la cuenta inactiva tampoco obtiene sesión.
 - **BR-OAUTH-CREDENTIAL-004** — el token de impersonación es solo access token y de TTL corto.
+
+### Derogación
+
+Derogada el 2026-10-05 a partir del cambio archivado `openspec/changes/archive/2026-10-05-add-iam-two-factor-totp/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+---
+
+## BR-OAUTH-HUBSESSION-009 — La sesión de un usuario con 2FA nace en el punto de convergencia solo tras verificar su código con un reto de un solo uso y vida corta (sucesora de BR-OAUTH-HUBSESSION-008)
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-05-add-iam-two-factor-totp/proposal.md`                               |
+| Trigger en | o-auth/hub-session — `POST /o-auth/sign-in`, `/sign-in/two-factor`, `/sign-in/two-factor/enrollment` y `/sign-in/two-factor/enrollment/confirmation` |
+| Efecto en  | iam/user — reto, contadores, último paso y códigos de recuperación (por el puerto `OAUTH_SECOND_FACTOR`) |
+
+Severidad `blocking`: es el punto donde nace la sesión; una sesión sin factor verificado es un bypass de autenticación.
+
+### Enunciado
+
+Toda fila `o_auth_session` sigue naciendo en un único punto de entrada, `OAuthCompleteSignInService`, con
+un `accountId` ya verificado, y sin emitir tokens. Si tras la contraseña el usuario necesita un segundo
+factor (2FA activo, o alta forzada por la política, con la capacidad encendida), `POST /o-auth/sign-in` no
+crea sesión: responde 200 `{ step, challenge }` sin cookie. La sesión se crea solo cuando el segundo paso
+(`sign-in/two-factor` con código o código de recuperación, o la confirmación del alta forzada) verifica la
+prueba contra un reto de un solo uso y 10 minutos a través del puerto `OAUTH_SECOND_FACTOR`; los cuatro
+endpoints comparten el control de `Origin` (BR-OAUTH-HUBSESSION-007), el presupuesto de throttling y la
+respuesta no enumerante de la regla anterior.
+
+### Diagrama de cascada
+
+```
+POST /o-auth/sign-in { username, password }
+  │
+  ▼ control de Origin (BR-OAUTH-HUBSESSION-007)  → 403 sin tocar nada
+  ▼ OAuthSignInHandler: CREDENTIAL_VERIFIER.verify → null → invalid_grant (idéntico para todo fallo)
+  ▼ OAUTH_SECOND_FACTOR.begin(accountId)
+  │     'none'                → OAuthCompleteSignInService → fila + cookie → 204
+  │     'totp' | 'enroll'     → 200 { step, challenge }   (sin cookie, sin fila)
+  │
+POST /o-auth/sign-in/two-factor { challenge, code | recoveryCode }
+  ▼ Origin primero → OAUTH_SECOND_FACTOR.verify  (reto vivo + código + bloqueo; una transacción en IAM)
+  │     accepted              → OAuthCompleteSignInService → fila + cookie → 204
+  │     invalid-code | locked | invalid-challenge → 400, sin cookie ni fila
+  │
+POST .../enrollment/confirmation { challenge, code }
+  ▼ OAUTH_SECOND_FACTOR.confirmEnrollment → accepted → convergencia → 200 { recoveryCodes } + cookie
+```
+
+### Casos exhaustivos
+
+| # | Petición | Situación | Resultado |
+| - | -------- | --------- | --------- |
+| 1 | `POST /o-auth/sign-in` | Credenciales correctas, usuario sin necesidad de segundo factor (sin 2FA, capacidad apagada o sin política) | 204, una fila `o_auth_session` nueva y cookie `hub_session` `httpOnly`, `Cache-Control: no-store`; sin tokens |
+| 2 | `POST /o-auth/sign-in` | Credenciales correctas, 2FA activo y capacidad encendida | 200 `{ step: 'totp', challenge }` con `no-store`; sin cookie ni fila; sin tokens |
+| 3 | `POST /o-auth/sign-in` | Credenciales correctas, USER sin 2FA, política obligatoria | 200 `{ step: 'enroll', challenge }`; sin cookie ni fila |
+| 4 | `POST /o-auth/sign-in` | Usuario inexistente, contraseña errónea, cuenta inactiva o bloqueada | 400 `invalid_grant` idéntico en todos; sin cookie, fila ni reto |
+| 5 | `POST /o-auth/sign-in` | `username` o `password` ausente, vacío o no cadena | 400 `invalid_request` antes de verificar nada |
+| 6 | `POST /sign-in/two-factor` | Reto vivo y código TOTP válido | 204, cookie y exactamente una fila para la cuenta del reto; el reto se consume |
+| 7 | `POST /sign-in/two-factor` | Reto vivo y código de recuperación sin usar | 204 y cookie; el código se consume (BR-IAM-USER-012) |
+| 8 | `POST /sign-in/two-factor` | Código erróneo o ya usado (BR-IAM-USER-010) | 400 `invalid_code`; sin cookie; el reto sigue vivo y cuenta un fallo |
+| 9 | `POST /sign-in/two-factor` | Paso bloqueado (BR-IAM-USER-011), aunque el código sea correcto | 400 `two_factor_locked`; sin cookie |
+| 10 | `POST /sign-in/two-factor` | Reto desconocido, caducado (> 10 min), consumido, sustituido por un login posterior, malformado o de una cuenta ya inactiva | 400 `invalid_challenge`; sin sesión |
+| 11 | `POST /sign-in/two-factor` | Cuerpo con ambas pruebas, con ninguna o sin `challenge` | 400 `invalid_request`; nada se verifica ni se cuenta |
+| 12 | `POST /sign-in/two-factor` | Dos envíos simultáneos del mismo código y el mismo reto | Exactamente una sesión; el otro envío da 400 |
+| 13 | `POST .../enrollment` | Reto `enroll` vivo | 200 `{ otpauthUri, secret }` con `no-store`; sin cookie; no consume el reto |
+| 14 | `POST .../enrollment/confirmation` | Código válido del secreto pendiente | 200 `{ recoveryCodes }` con `no-store` y cookie; una fila de sesión; 2FA activo (BR-IAM-USER-014) |
+| 15 | Endpoints de enrolamiento o de código | Reto de la clase equivocada, o código erróneo en la confirmación | 400 `invalid_challenge` / `invalid_code`; sin cookie; el 2FA sigue inactivo |
+| 16 | Cualquiera de los cuatro | `Origin` ausente o no permitido | 403 `access_denied` antes de mirar credencial, reto o código; el reto no se consume |
+| 17 | Cualquiera de los cuatro | Más peticiones por IP que `THROTTLE_OAUTH_SIGN_IN_LIMIT` (5) en `THROTTLE_OAUTH_SIGN_IN_TTL_MS` (60000) | 429 antes del handler; el presupuesto se cuenta por endpoint |
+| 18 | Cualquiera que cree la sesión | La creación de la fila falla | El error se propaga: sin sesión no hay inicio de sesión |
+| 19 | — | Un access token (con o sin `act`) como prueba de sesión | Ningún endpoint lo acepta |
+| 20 | — | Callers de `createSession` | Uno solo: el punto de convergencia, para todos los factores |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/sign-in/services/o-auth-complete-sign-in.service.ts:19-24` — punto de convergencia; único llamador de producción de `createSession`.
+- `backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts:104-117` — `createSession`: inserta la fila con su caducidad.
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:41-56` — contraseña (`:46-47`), `begin` (`:49`), rama de segundo factor sin sesión (`:50-52`) y convergencia (`:54`).
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in-two-factor.handler.ts:25-41` — exactamente una prueba (`:30`), `verify` (`:36`), error OAuth en cualquier rechazo (`:37`), convergencia solo tras aceptar (`:39`).
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-start-two-factor-enrollment.handler.ts:25-35` y `o-auth-confirm-two-factor-enrollment.handler.ts:27-43` — alta forzada.
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts:31-64` — `ThrottlerGuard` (`:32-33`), Origin primero (`:39`), 200 con reto sin cookie (`:52-55`), cookie y 204 (`:57-63`).
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.ts:30-53` — Origin (`:38`), handler (`:40`), cookie y 204 (`:51-52`).
+- `backend/src/@api/o-auth/flows/controllers/o-auth-start-two-factor-enrollment.controller.ts:26-43` y `o-auth-confirm-two-factor-enrollment.controller.ts:30-50` — Origin y throttling en ambos; la cookie solo en la confirmación.
+- `backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts:9-26` — control de `Origin` común a los cuatro controladores.
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.throttle.ts:5-10` — presupuesto compartido por los cuatro endpoints.
+- `backend/src/@app/o-auth/flows/domain/errors/o-auth-second-factor-refusal.function.ts:7-18` — `invalid-code`, `locked` e `invalid-challenge` a `invalid_code`, `two_factor_locked` e `invalid_challenge` (400).
+- `backend/src/@bridges/o-auth/second-factor/ports/o-auth-second-factor.port.ts:31-45` — puerto `OAUTH_SECOND_FACTOR` en el vocabulario de o-auth (HR-BRIDGES-002).
+- `backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts:44-102` — adaptador de IAM: `begin`, `verify`, `startEnrollment`, `confirmEnrollment`.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:201-240` — la verificación del reto, el código y el bloqueo ocurre en una transacción con la fila bloqueada.
+- `backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.ts:88-95` y `:168-170` — reto vivo: cuenta activa, no caducado, verificador coincidente; primera comprobación de las operaciones de login.
+- `frontend/src/app/domains/auth/sign-in/login-form.ts:455-476` y `:482-495` — el formulario resuelve el resultado del login y envía el código (el reto vive solo en un signal).
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/sign-in/services/o-auth-complete-sign-in.service.spec.ts:'OAuthCompleteSignInService (session convergence point) > creates exactly one session for the verified account id'`
+- `backend/src/@app/o-auth/flows/application/sign-in/services/o-auth-complete-sign-in.service.spec.ts:'OAuthCompleteSignInService (session convergence point) > lets a session creation failure propagate: no session means no sign-in'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.spec.ts:'OAuthSignInHandler > invalid_grant > throws InvalidGrantError when the verifier returns null (unknown user, wrong password, inactive or locked account)'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.spec.ts:'OAuthSignInHandler > success > calls the convergence service once with the verified account id'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.spec.ts:'OAuthSignInHandler > success > asks the second-factor port about the VERIFIED account, after the password check'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in-two-factor.handler.spec.ts:'OAuthSignInTwoFactorHandler > accepted > verifies a TOTP code and creates the session through the convergence point exactly once'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in-two-factor.handler.spec.ts:'OAuthSignInTwoFactorHandler > accepted > verifies a recovery code the same way'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-confirm-two-factor-enrollment.handler.spec.ts:'OAuthConfirmTwoFactorEnrollmentHandler > on acceptance creates the session once and returns it with the recovery codes'`
+- `backend/src/@app/o-auth/flows/application/sign-in/o-auth-start-two-factor-enrollment.handler.spec.ts:'OAuthStartTwoFactorEnrollmentHandler > returns the URI and the secret, and never creates a session (the challenge is not consumed)'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.spec.ts:'OAuthSignInController > a second factor is needed > answers 200 with the step and the challenge as JSON, and nothing else'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.spec.ts:'OAuthSignInController > a second factor is needed > sets NO hub_session cookie: a challenge is not a session'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.spec.ts:'OAuthSignInController > successful sign-in > answers 204 with Cache-Control: no-store and Pragma: no-cache and no body'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.spec.ts:'OAuthSignInTwoFactorController > on acceptance signs the cookie with the session, answers 204 no-store and sends no body'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.spec.ts:'OAuthSignInTwoFactorController > rejects a foreign Origin with 403 BEFORE the handler: the code is not checked, the challenge not consumed'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.spec.ts:'OAuthSignInTwoFactorController > on a refusal lets the error propagate: no cookie, no status'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-sign-in-two-factor.controller.spec.ts:'OAuthSignInTwoFactorController > is throttled with the sign-in budget: ThrottlerGuard attached, limit 5 per 60 s by default'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-confirm-two-factor-enrollment.controller.spec.ts:'OAuthConfirmTwoFactorEnrollmentController > on acceptance sets the cookie and answers 200 JSON with the recovery codes, no-store'`
+- `backend/src/@api/o-auth/flows/controllers/o-auth-start-two-factor-enrollment.controller.spec.ts:'OAuthStartTwoFactorEnrollmentController > answers 200 JSON with the URI and the secret, no-store, and sets no cookie'`
+- `backend/src/@app/o-auth/flows/domain/errors/oauth-flow.errors.spec.ts:'oAuthSecondFactorRefusalError > maps the port status %s to its OAuth error'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the password step > leaves a user without two-factor unchanged: 204 and the session cookie'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the password step > answers a two-factor user with 200 { step: totp, challenge } and creates no cookie and no session'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the password step > with a wrong password a two-factor user gets no challenge at all'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the code step > a valid code ends in the session cookie and a session row, and consumes the challenge'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the code step > a body with both proofs, with none, or with a malformed challenge creates nothing'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the challenge > an expired challenge is invalid_challenge even with the correct code'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the challenge > a newer sign-in replaces the previous challenge'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the challenge > an account deactivated between the two steps gets no session'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the challenge > two parallel submissions of one valid code with one challenge create exactly one session'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the Origin check on the new endpoints > refuses a foreign or missing Origin with 403 before consuming the challenge or the code'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'creates the hub session and issues no token'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'locks the account after the configured failures and answers the same body as a wrong password'`
+- `frontend/src/app/domains/auth/sign-in/login-form.spec.ts:'LoginForm — second factor > shows the code step, without navigating, when the sign-in asks for a TOTP'`
+- `frontend/src/app/domains/auth/sign-in/login-form.spec.ts:'LoginForm — second factor > keeps the challenge out of storage and out of the URL'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-HUBSESSION-008** — derogada. Conserva el punto de convergencia único, la ausencia de tokens, la respuesta no enumerante de fallos de contraseña, el `invalid_request` y el throttling; cambia que una contraseña correcta ya no siempre produce sesión: un usuario con 2FA recibe antes un reto.
+- **BR-OAUTH-HUBSESSION-007** — extendida: el mismo control de `Origin` guarda los tres endpoints nuevos y se evalúa primero.
+- **BR-OAUTH-HUBSESSION-003** — la sesión creada por cualquier factor sigue siendo una fila revocable; `/authorize` exige fila viva.
+- **BR-IAM-USER-003** y **BR-IAM-USER-004** — el verificador de contraseña reutilizado; los fallos del segundo factor no tocan su contador.
+- **BR-IAM-USER-009**, **BR-IAM-USER-010**, **BR-IAM-USER-011**, **BR-IAM-USER-012** — qué se guarda del reto, un solo uso del código, bloqueo y códigos de recuperación (los invariantes de IAM detrás de `verify`).
+- **BR-IAM-USER-014** — el alta forzada dentro del login.
+- **BR-IAM-USER-015** — con la capacidad apagada el sign-in se comporta como en la regla derogada.
+
+---
+
+## Cascadas que dispara este agregado
+
+- **`POST /o-auth/sign-in/two-factor` (código o código de recuperación)** → ver **BR-IAM-USER-010**, **BR-IAM-USER-011** y **BR-IAM-USER-012** (un solo uso del código, bloqueo y códigos de recuperación; viven en
+  [`user.md`](../../iam/business-rules/user.md)).
+- **`POST /o-auth/sign-in/two-factor/enrollment*` (alta forzada)** → ver **BR-IAM-USER-014** (vive en [`user.md`](../../iam/business-rules/user.md)).
