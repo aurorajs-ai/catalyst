@@ -293,6 +293,10 @@ describe('iamDecideTwoFactor — confirm-enrollment (forced policy, inside the s
 
     expect(result.outcome).toBe('invalid-code');
   });
+
+  it('answers locked, consuming nothing, while locked even with a valid code', () => {
+    expect(confirm({ lockedUntilMs: NOW_MS + 1000 })).toEqual({ outcome: 'locked', patch: null });
+  });
 });
 
 describe('iamDecideTwoFactor — start-enrollment', () => {
@@ -399,6 +403,15 @@ describe('iamDecideTwoFactor — disable (profile)', () => {
     expect(result).toEqual({ outcome: 'not-enabled', patch: null });
   });
 
+  it.each([
+    ['a valid TOTP code', { code: codeOfStep(STEP) }],
+    ['a valid recovery code', { recoveryCode: RECOVERY_A }],
+  ])('answers locked, consuming nothing, while locked even with %s', (_label, proof) => {
+    const result = decide(makeState({ lockedUntilMs: NOW_MS + 1000 }), { kind: 'disable', proof });
+
+    expect(result).toEqual({ outcome: 'locked', patch: null });
+  });
+
   it('keeps 2FA active and counts the failure on a wrong code', () => {
     const result = decide(makeState(), { kind: 'disable', proof: { code: '000000' } });
 
@@ -426,6 +439,16 @@ describe('iamDecideTwoFactor — regenerate (profile)', () => {
         twoFactorAuthenticationLockedUntil: null,
       },
     });
+  });
+
+  it('answers locked, consuming nothing, while locked even with a valid code', () => {
+    const result = decide(makeState({ lockedUntilMs: NOW_MS + 1000 }), {
+      kind: 'regenerate',
+      code: codeOfStep(STEP),
+      newRecoveryDigests: NEW_DIGESTS,
+    });
+
+    expect(result).toEqual({ outcome: 'locked', patch: null });
   });
 
   it('does NOT accept a recovery code: it is an invalid code and the stored set is untouched', () => {
