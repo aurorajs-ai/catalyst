@@ -559,3 +559,86 @@ El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplier
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; el handler de creación comprueba el vínculo 1:1 antes de llamar al servicio de recepción.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-010 — Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y solo admiten en la `query` y el `constraint` filtros y ordenaciones sobre columnas propias del documento: rechazan `relations` y cualquier filtro sobre una relación porque las relaciones no se acotan por tenant
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-10-05-resolve-scaffold-additional-apis/proposal.md` |
+
+### Enunciado
+
+Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devuelven solo documentos cuyo `tenantId` está en los `dTenants` de quien llama; los documentos de otro tenant y los que no tienen tenant (`tenantId` nulo) nunca aparecen. Como `@TenantConstraint` solo acota la fila raíz, la `query` y el `constraint` solo admiten `where`, `order`, `limit` y `offset` sobre columnas propias del documento; cualquier otra forma (`relations`, `include`, `aggregation`, un filtro sobre una relación dentro de `where`, una ruta con punto en `order`, un valor que no sea un objeto) se rechaza con 400 `businessPartnerPortal.error.tenantReadStatementNotAllowed`. La columna `notes` es interna: no se puede filtrar ni ordenar por ella y nunca sale en la respuesta.
+
+### Casos exhaustivos
+
+| #   | Petición | Resultado |
+| --- | -------- | --------- |
+| 1   | Documento del tenant de quien llama | Se devuelve, sin `notes` |
+| 2   | Documento de otro tenant | `paginate` no lo incluye; `find-by-id` responde not-found |
+| 3   | Documento con `tenantId` nulo | Igual que el caso 2 |
+| 4   | Cuenta con `dTenants = []` | Página vacía |
+| 5   | `constraint` del cliente que nombra otro tenant | Estrecha el resultado y nunca lo amplía (se combina con AND) |
+| 6   | `relations` o `include` en `query` o `constraint` | 400 |
+| 7   | Filtro sobre una relación dentro de `where`, también anidado en `and`/`or`/`not` | 400 |
+| 8   | `order` con ruta de punto, o `aggregation` | 400 |
+| 9   | `where` u `order` sobre `notes` | 400 |
+| 10  | `query` o `constraint` que no es un objeto | 400 (`null` cuenta como ausente) |
+
+### Implementa
+
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-paginate-supplier-document-tenant.resolver.ts:24` y `.../business-partner-portal-find-by-id-supplier-document-tenant.resolver.ts:24` — `@TenantConstraint` sobre `tenantId` con `nullable: false`.
+- `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-paginate-supplier-document-tenant.controller.ts:32` y `.../business-partner-portal-find-by-id-supplier-document-tenant.controller.ts:33` — lo mismo en REST.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.ts:8-10,55-61` — lista permitida de columnas propias (sin `notes`) y rechazo con 400.
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-document-tenant.handler.ts:29,38` — valida `query` y `constraint` antes del servicio y quita `notes` de las filas.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39,54` — valida el `constraint` y quita `notes` del documento.
+
+### Tests
+
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloques «tenant/paginate returns only the documents of the caller tenant» (:194), «tenant/find-by-id resolves only a document of the caller tenant» (:246) y «tenant reads reject relations instead of walking into other tenants» (:356).
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-supplier-document-tenant-isolation.spec.ts`.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.spec.ts`.
+- Specs de los handlers `business-partner-portal-paginate-supplier-document-tenant.handler.spec.ts` y `business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts`.
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-004** — `find-by-id` tenant firma `file.url` antes de devolver el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-011** — los permisos de portal que abren estas lecturas.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-011 — Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-10-05-resolve-scaffold-additional-apis/proposal.md` |
+
+### Enunciado
+
+Los endpoints tenant de `supplier-document` se autorizan con permisos propios del portal, `businessPartnerPortal.tenantSupplierDocument.get` (lecturas tenant) y `.create` (subida `upload-files` tenant), separados de los de administración (`supplierDocument.*`). Así, un rol de proveedor recibe solo esos permisos y no puede llamar a las lecturas de administración, que no filtran por tenant. Los permisos se siembran con `roleIds: []`; asignarlos a un rol es manual.
+
+### Casos exhaustivos
+
+| #   | Cuenta con | Llama a | Resultado |
+| --- | ---------- | ------- | --------- |
+| 1   | `tenantSupplierDocument.get` | `tenant/paginate`, `tenant/find-by-id` | Permitido (y acotado por BR-BPP-SUPPLIER-DOCUMENT-010) |
+| 2   | solo `tenantSupplierDocument.get` | `paginate` de administración | 403 |
+| 3   | `tenantSupplierDocument.create` | `upload-files` tenant | Permitido |
+| 4   | solo `supplierDocument.update` | `upload-files` tenant | 403 |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts:189,195` — siembra de los dos permisos.
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-{paginate,find-by-id}-supplier-document-tenant.resolver.ts:17` y `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-{paginate,find-by-id}-supplier-document-tenant.controller.ts:20` — `@Auth('businessPartnerPortal.tenantSupplierDocument.get')`.
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-upload-files-supplier-document-tenant.resolver.ts:32` y `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-upload-files-supplier-document-tenant.controller.ts:17` — `@Auth('businessPartnerPortal.tenantSupplierDocument.create')`.
+
+### Tests
+
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-supplier-document-tenant-auth-metadata.spec.ts`.
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloque «the tenant permission does not open the admin reads» (:331).
