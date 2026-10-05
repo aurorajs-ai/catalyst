@@ -349,16 +349,6 @@ type Mutation {
   ): BusinessPartnerPortalSupplierDocument
 
   # additionalApis
-  businessPartnerPortalCreateSupplierDocumentTenant(
-    payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
-
-  businessPartnerPortalDeleteByIdSupplierDocumentTenant(
-    payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
-
   # Payload/return refined by hand (Phase 1/3, catalyst-handler-composer
   # additional-apis-workflow): the CLI's generic Update-by-id scaffold has no
   # `Upload` slot. `files` reuses storage-account's global input type verbatim
