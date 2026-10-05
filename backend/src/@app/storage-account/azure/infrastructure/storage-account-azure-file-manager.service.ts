@@ -88,7 +88,7 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
     };
   }
 
-  // The one operation that honours `visibility: 'private'`: a consumer deletes
+  // With `readFile`, the only operations that honour `visibility: 'private'`: a consumer deletes
   // a private file it stored by passing back its descriptor's visibility. The
   // private container is resolved fail-closed, as in the private upload, and a
   // caller-supplied containerName is ignored on that branch.
@@ -125,6 +125,24 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
   async getStreamFile(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
     this.assertReadableReference(filePayload);
     return this.downloadStream(filePayload);
+  }
+
+  // Server-side read that honours `visibility: 'private'`, like `deleteFile`: the
+  // private container is resolved fail-closed and a caller-supplied containerName
+  // is ignored on that branch. The bytes go to the calling process only.
+  async readFile(filePayload: StorageAccountFileManagerFileInput): Promise<Buffer> {
+    this.assertReadableReference(filePayload);
+    const stream =
+      filePayload.visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? await this.downloadPrivateStream(filePayload)
+        : await this.downloadStream(filePayload);
+
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+
+    return Buffer.concat(chunks);
   }
 
   async uploadFile(
@@ -190,7 +208,22 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
 
   private async downloadStream(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
     storageAccountAssertPublicFileReference(filePayload);
-    const containerName = this.resolvePublicContainerName(filePayload.containerName);
+    return this.downloadFromContainer(
+      this.resolvePublicContainerName(filePayload.containerName),
+      filePayload,
+    );
+  }
+
+  private async downloadPrivateStream(
+    filePayload: StorageAccountFileManagerFileInput,
+  ): Promise<Readable> {
+    return this.downloadFromContainer(storageAccountResolveAzurePrivateContainerName(), filePayload);
+  }
+
+  private async downloadFromContainer(
+    containerName: string,
+    filePayload: StorageAccountFileManagerFileInput,
+  ): Promise<Readable> {
     const containerClient = this.blobServiceClient.getContainerClient(containerName);
     const blobPath = this.toBlobPath(filePayload.relativePathSegments, filePayload.filename);
 

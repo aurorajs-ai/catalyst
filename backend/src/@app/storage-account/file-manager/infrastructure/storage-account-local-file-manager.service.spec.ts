@@ -199,7 +199,57 @@ describe('StorageAccountLocalFileManagerService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    // Only deleteFile honours `visibility`: a read or copy naming the private
+    // readFile is the server-side read for internal consumers (e.g. OCR): like
+    // deleteFile it honours the visibility stored in the descriptor, and it
+    // returns bytes to the caller process only, never over HTTP.
+    it("readFile with visibility 'private' returns the bytes stored under the private root", async () => {
+      const input = buildUploadedInput('priv-read', 'top secret', 'invoice.pdf', 'application/pdf');
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+
+      const content = await service.readFile({
+        filename: descriptor.filename,
+        relativePathSegments: descriptor.relativePathSegments,
+        visibility: descriptor.visibility,
+      });
+
+      expect(content.toString()).toBe('top secret');
+    });
+
+    it('readFile without visibility reads the public root, not the private one', async () => {
+      const privateInput = buildUploadedInput('same-name', 'private bytes', 'a.pdf', 'application/pdf');
+      const publicInput = buildUploadedInput('same-name', 'public bytes', 'a.pdf', 'application/pdf');
+      await service.uploadFile(privateInput, { visibility: 'private' });
+      const publicDescriptor = await service.uploadFile(publicInput);
+
+      const content = await service.readFile({
+        filename: publicDescriptor.filename,
+        relativePathSegments: publicDescriptor.relativePathSegments,
+      });
+
+      expect(content.toString()).toBe('public bytes');
+    });
+
+    it("readFile with visibility 'private' rejects segments escaping the private root", async () => {
+      await expect(
+        service.readFile({
+          filename: 'x.pdf',
+          relativePathSegments: ['..', '..', 'tmp'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('readFile rejects a missing file with a generic message', async () => {
+      await expect(
+        service.readFile({
+          filename: 'does-not-exist.pdf',
+          relativePathSegments: ['documents'],
+          visibility: 'private',
+        }),
+      ).rejects.toThrow('Attachment file not found');
+    });
+
+    // Only deleteFile and readFile honour `visibility`: a read or copy naming the private
     // side is rejected, so private bytes are reachable only through a signed URL.
     describe("public operations reject visibility 'private'", () => {
       // `pub-1.png` exists in the public root (uploaded above), so a rejection

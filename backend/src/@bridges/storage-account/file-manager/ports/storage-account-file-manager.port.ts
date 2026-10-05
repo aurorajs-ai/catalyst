@@ -13,8 +13,8 @@
  * promise into a stream (mirroring `storageAccountMapResolverFilesWithStream`)
  * BEFORE calling this port.
  *
- * Kept lean on purpose: only the operations the first consumer needs
- * (upload + delete). Extend later if a consumer needs base64/stream/copy reads.
+ * Kept lean on purpose: only the operations consumers need (upload, delete and
+ * the server-side `readFile`). Extend later if a consumer needs base64/stream/copy reads.
  *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
  */
@@ -54,4 +54,12 @@ export interface IStorageAccountFileManager {
   ): Promise<StorageAccountFileManagerFile[]>;
 
   deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void>;
+
+  /**
+   * Reads a stored file into memory, for server-side processing (e.g. OCR). Pass back
+   * the stored descriptor's `filename`, `relativePathSegments`, `containerName` and
+   * `visibility`: like `deleteFile`, it honours `PRIVATE`. The bytes never leave the
+   * server process through this port.
+   */
+  readFile(filePayload: StorageAccountFileManagerFileInput): Promise<Buffer>;
 }
