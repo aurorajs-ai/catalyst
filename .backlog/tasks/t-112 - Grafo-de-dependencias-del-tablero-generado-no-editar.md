@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 12:29'
+updated_date: '2026-10-05 12:39'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,7 +48,7 @@ LISTAS — sin dependencias abiertas
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
   T-239 [To Do] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
-  T-242 [To Do] - Mostrar el nombre y el usuario del autor en la línea de tiempo de la factura
+  T-242 [In Progress] - Mostrar el nombre y el usuario del autor en la línea de tiempo de la factura
 EN ESPERA
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-147
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura  espera a: T-147

@@ -1,10 +1,10 @@
 ---
 id: T-242
 title: Mostrar el nombre y el usuario del autor en la línea de tiempo de la factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-05 12:26'
-updated_date: '2026-10-05 12:26'
+updated_date: '2026-10-05 12:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
