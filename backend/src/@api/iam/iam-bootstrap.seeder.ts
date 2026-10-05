@@ -249,8 +249,6 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         mobile: null,
         langId: null,
         password: BOOTSTRAP_ADMIN_PASSWORD,
-        isTwoFactorAuthenticationEnabled: false,
-        twoFactorAuthenticationSecret: null,
         rememberToken: null,
         meta: null,
       },

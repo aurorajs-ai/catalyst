@@ -23,15 +23,21 @@ import { OAuthCreateTokenHandler } from './application/create-token/o-auth-creat
 import { OAuthGetJwksHandler } from './application/get-jwks/o-auth-get-jwks.handler.js';
 import { OAuthCreateImpersonateTokenHandler } from './application/impersonate-token/o-auth-create-impersonate-token.handler.js';
 import { OAuthRevokeTokenHandler } from './application/revoke-token/o-auth-revoke-token.handler.js';
+import { OAuthConfirmTwoFactorEnrollmentHandler } from './application/sign-in/o-auth-confirm-two-factor-enrollment.handler.js';
+import { OAuthSignInTwoFactorHandler } from './application/sign-in/o-auth-sign-in-two-factor.handler.js';
 import { OAuthSignInHandler } from './application/sign-in/o-auth-sign-in.handler.js';
+import { OAuthStartTwoFactorEnrollmentHandler } from './application/sign-in/o-auth-start-two-factor-enrollment.handler.js';
 
 export const OAuthFlowsHandlers = [
   OAuthAuthorizeHandler,
+  OAuthConfirmTwoFactorEnrollmentHandler,
   OAuthCreateImpersonateTokenHandler,
   OAuthCreateTokenHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
   OAuthSignInHandler,
+  OAuthSignInTwoFactorHandler,
+  OAuthStartTwoFactorEnrollmentHandler,
 ];
 
 export const OAuthFlowsServices = [
@@ -57,9 +63,12 @@ export {
 // 6 - export handlers
 export {
   OAuthAuthorizeHandler,
+  OAuthConfirmTwoFactorEnrollmentHandler,
   OAuthCreateImpersonateTokenHandler,
   OAuthCreateTokenHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
   OAuthSignInHandler,
+  OAuthSignInTwoFactorHandler,
+  OAuthStartTwoFactorEnrollmentHandler,
 };

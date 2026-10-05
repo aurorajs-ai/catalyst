@@ -71,11 +71,13 @@ describe('auroraFieldSchemas', () => {
     }
   });
 
-  it('registers IamUser with password, twoFactorAuthenticationSecret and rememberToken masked', () => {
+  it('registers IamUser with its credential, two-factor and rememberToken columns masked', () => {
     expect(auroraFieldSchemas.IamUser).toBe(IamUserFieldSchema);
     expect(maskedNames(auroraFieldSchemas.IamUser)).toEqual([
       'password',
       'twoFactorAuthenticationSecret',
+      'twoFactorAuthenticationRecoveryCodes',
+      'twoFactorAuthenticationChallengeHash',
       'rememberToken',
     ]);
   });

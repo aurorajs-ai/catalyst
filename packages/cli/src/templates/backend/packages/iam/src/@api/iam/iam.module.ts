@@ -10,6 +10,7 @@
  *     reporting's module: `ReportRegistry` finds this contribution via discovery. If this
  *     import is ever removed, `accounts-by-role`'s report rows are deleted as orphans at the
  *     next boot (see `ReportingSystemReportLoaderService`).
+ *   - IamSeeder: seeds the `iam.twoFactor.required` key-value (forced two-factor policy).
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
@@ -28,7 +29,10 @@ import {
 import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters/index.js';
 import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
 import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
-import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/index.js';
+import {
+  IamCredentialVerifierAdapter,
+  IamSecondFactorAdapter,
+} from '@bridges/iam/user/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account/index.js';
@@ -37,6 +41,7 @@ import {
   IamBoundedContextApiResolvers,
 } from './bounded-context/index.js';
 import { IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
+import { IamSeeder } from './iam.seeder.js';
 import {
   IamPermissionRoleApiControllers,
   IamPermissionRoleApiResolvers,
@@ -72,6 +77,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
       useValue: new BoundedContextDeclaration(boundedContexts, permissions),
     },
     IamBootstrapSeeder,
+    IamSeeder,
     // Registers every BoundedContextDeclaration in the app. Not exported: nothing injects it.
     IamBoundedContextDeclarationCollector,
     ...IamHandlers,
@@ -94,6 +100,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     // IamFindAccountService) intra-module — no leaky exports needed. Only the adapters are
     // exported below; BridgesModule's bridge providers map the port tokens via `useExisting`.
     IamCredentialVerifierAdapter,
+    IamSecondFactorAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
     IamBoundedContextWriterAdapter,
@@ -107,6 +114,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
   ],
   exports: [
     IamCredentialVerifierAdapter,
+    IamSecondFactorAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
     IamBoundedContextWriterAdapter,

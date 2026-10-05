@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 31,
-  "totalRules": 163,
-  "activeRules": 138,
-  "derogatedRules": 25,
+  "totalRules": 172,
+  "activeRules": 145,
+  "derogatedRules": 27,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -4185,6 +4185,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4224,6 +4227,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4290,7 +4298,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-002": {
       "id": "BR-IAM-ACCOUNT-002",
@@ -4307,6 +4315,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4346,6 +4357,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4412,7 +4428,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-003": {
       "id": "BR-IAM-ACCOUNT-003",
@@ -4429,6 +4445,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4468,6 +4487,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4534,7 +4558,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-004": {
       "id": "BR-IAM-ACCOUNT-004",
@@ -4551,6 +4575,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4590,6 +4617,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4656,7 +4688,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-005": {
       "id": "BR-IAM-ACCOUNT-005",
@@ -4673,6 +4705,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4712,6 +4747,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4778,7 +4818,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-006": {
       "id": "BR-IAM-ACCOUNT-006",
@@ -4795,6 +4835,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4834,6 +4877,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -4900,7 +4948,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-007": {
       "id": "BR-IAM-ACCOUNT-007",
@@ -4917,6 +4965,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -4956,6 +5007,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -5022,7 +5078,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-008": {
       "id": "BR-IAM-ACCOUNT-008",
@@ -5039,6 +5095,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -5078,6 +5137,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -5144,7 +5208,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-009": {
       "id": "BR-IAM-ACCOUNT-009",
@@ -5161,6 +5225,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -5200,6 +5267,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -5266,7 +5338,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ACCOUNT-010": {
       "id": "BR-IAM-ACCOUNT-010",
@@ -5283,6 +5355,9 @@
         "o-auth/application"
       ],
       "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
         "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
@@ -5322,6 +5397,11 @@
         "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
       ],
       "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
         "dTenants",
         "hasAddChildTenants",
         "alcance de tenants",
@@ -5388,7 +5468,137 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-03"
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-ACCOUNT-011": {
+      "id": "BR-IAM-ACCOUNT-011",
+      "title": "El restablecimiento del 2FA por un administrador exige su propio permiso, borra secreto, códigos y contadores, y no revoca sesiones",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "iam/tenant",
+        "iam/tenant-account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@app/iam/account/application/*two-factor*/**",
+        "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+        "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+        "backend/src/@app/iam/account/domain/iam-account.field-schema.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
+        "backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
+        "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
+        "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts",
+        "backend/src/@app/iam/account/application/update-me/**",
+        "backend/src/@app/iam/account/application/change-password-me/**",
+        "backend/src/@app/iam/account/application/me-avatar/**",
+        "backend/src/@api/iam/account/resolvers/iam-update-me-account.resolver.ts",
+        "backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts",
+        "backend/src/@api/iam/account/resolvers/iam-me-avatar-account.resolver.ts",
+        "backend/src/@api/iam/account/controllers/iam-update-me-account.controller.ts",
+        "backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts",
+        "backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts",
+        "backend/src/@api/iam/account/dto/iam-update-me-account.dto.ts",
+        "backend/src/@api/iam/account/dto/iam-change-password-me-account.dto.ts",
+        "backend/src/@api/iam/account/graphql/iam-account.graphql",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts"
+      ],
+      "keywords": [
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "restablecimiento de 2FA",
+        "reset two-factor",
+        "dTenants",
+        "hasAddChildTenants",
+        "alcance de tenants",
+        "tenant scope",
+        "subárbol",
+        "subtree",
+        "escalada de privilegios",
+        "privilege escalation",
+        "iamResolveAccountTenants",
+        "adopción de huérfanos",
+        "orphan adoption",
+        "re-parentar",
+        "re-parenting",
+        "refreshTenants",
+        "membresía directa",
+        "direct membership",
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row",
+        "columnas derivadas",
+        "derived columns",
+        "solo lectura",
+        "readonly",
+        "dApplicationCodes",
+        "readonly-property-semantics",
+        "sanitizeRecord",
+        "contrato público de escritura",
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy",
+        "autoservicio",
+        "self-service profile",
+        "avatar",
+        "data URI",
+        "iamUpdateMeAccount",
+        "iamChangePasswordMeAccount",
+        "iamMeAvatarAccount",
+        "wrongCurrentPassword"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -5609,7 +5819,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5635,11 +5855,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-002": {
       "id": "BR-IAM-USER-002",
@@ -5670,7 +5902,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5696,11 +5938,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-003": {
       "id": "BR-IAM-USER-003",
@@ -5731,7 +5985,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5757,11 +6021,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-004": {
       "id": "BR-IAM-USER-004",
@@ -5792,7 +6068,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5818,11 +6104,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-005": {
       "id": "BR-IAM-USER-005",
@@ -5853,7 +6151,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5879,11 +6187,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-006": {
       "id": "BR-IAM-USER-006",
@@ -5914,7 +6234,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -5940,11 +6270,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-007": {
       "id": "BR-IAM-USER-007",
@@ -5975,7 +6317,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -6001,11 +6353,23 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
     },
     "BR-IAM-USER-008": {
       "id": "BR-IAM-USER-008",
@@ -6036,7 +6400,17 @@
         "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
         "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
         "frontend/src/app/domains/auth/forgot-password/**",
-        "frontend/src/app/domains/auth/reset-password/**"
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
       ],
       "keywords": [
         "campos sensibles",
@@ -6062,11 +6436,604 @@
         "reset link",
         "rememberTokenExpiresAt",
         "forgot-password",
-        "reset-password"
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-04"
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-009": {
+      "id": "BR-IAM-USER-009",
+      "title": "Los campos sensibles del usuario se enmascaran en toda lectura; el secreto TOTP se guarda cifrado y los códigos de recuperación y el reto de inicio de sesión solo como hash (sucesora de BR-IAM-USER-001)",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-010": {
+      "id": "BR-IAM-USER-010",
+      "title": "Un código TOTP se acepta una sola vez: se rechaza todo paso de tiempo igual o anterior al último aceptado",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-011": {
+      "id": "BR-IAM-USER-011",
+      "title": "Tras N códigos de segundo factor fallidos el paso se bloquea temporalmente, con contadores propios separados del bloqueo de contraseña",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-012": {
+      "id": "BR-IAM-USER-012",
+      "title": "Diez códigos de recuperación de un solo uso, mostrados una única vez y guardados como hash; usar uno lo elimina",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-013": {
+      "id": "BR-IAM-USER-013",
+      "title": "El titular activa el 2FA solo tras validar un primer código y lo desactiva solo con la política obligatoria apagada y un código válido",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-014": {
+      "id": "BR-IAM-USER-014",
+      "title": "Con la política obligatoria activa, un usuario sin 2FA que inicia sesión con contraseña se da de alta dentro del login antes de tener sesión",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-IAM-USER-015": {
+      "id": "BR-IAM-USER-015",
+      "title": "Con la variable de capacidad desactivada el login no pide código, el perfil no ofrece el 2FA y la política obligatoria no tiene efecto",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+        "backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts",
+        "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts",
+        "backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts",
+        "backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**",
+        "backend/src/@app/iam/user/application/forgot-password/**",
+        "backend/src/@app/iam/user/application/reset-password/**",
+        "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts",
+        "backend/src/@app/iam/shared/functions/iam-hash-password-reset-token.function.ts",
+        "backend/src/@api/iam/user/controllers/iam-forgot-password-user.controller.ts",
+        "backend/src/@api/iam/user/controllers/iam-reset-password-user.controller.ts",
+        "frontend/src/app/domains/auth/forgot-password/**",
+        "frontend/src/app/domains/auth/reset-password/**",
+        "backend/src/@app/iam/user/application/two-factor/**",
+        "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+        "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+        "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+        "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser",
+        "foto de perfil",
+        "profile photo",
+        "avatar",
+        "data URI",
+        "restablecimiento de contraseña",
+        "password reset",
+        "enlace de restablecimiento",
+        "reset link",
+        "rememberTokenExpiresAt",
+        "forgot-password",
+        "reset-password",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "TOTP",
+        "códigos de recuperación",
+        "recovery codes",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "política obligatoria",
+        "forced policy",
+        "IAM_TWO_FACTOR_ENABLED",
+        "iam.twoFactor.required"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
     },
     "BR-NORTHWIND-SHIPMENT-001": {
       "id": "BR-NORTHWIND-SHIPMENT-001",
@@ -7040,6 +8007,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7060,11 +8032,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-002": {
       "id": "BR-OAUTH-HUBSESSION-002",
@@ -7084,6 +8061,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7104,11 +8086,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-003": {
       "id": "BR-OAUTH-HUBSESSION-003",
@@ -7128,6 +8115,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7148,11 +8140,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-004": {
       "id": "BR-OAUTH-HUBSESSION-004",
@@ -7172,6 +8169,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7192,11 +8194,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-005": {
       "id": "BR-OAUTH-HUBSESSION-005",
@@ -7216,6 +8223,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7236,11 +8248,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-006": {
       "id": "BR-OAUTH-HUBSESSION-006",
@@ -7260,6 +8277,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7280,11 +8302,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-007": {
       "id": "BR-OAUTH-HUBSESSION-007",
@@ -7304,6 +8331,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7324,11 +8356,16 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-HUBSESSION-008": {
       "id": "BR-OAUTH-HUBSESSION-008",
@@ -7348,6 +8385,11 @@
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
         "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
       ],
       "keywords": [
@@ -7368,11 +8410,70 @@
         "sign-in",
         "login CSRF",
         "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
+        "loopback"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-OAUTH-HUBSESSION-009": {
+      "id": "BR-OAUTH-HUBSESSION-009",
+      "title": "La sesión de un usuario con 2FA nace en el punto de convergencia solo tras verificar su código con un reto de un solo uso y vida corta (sucesora de BR-OAUTH-HUBSESSION-008)",
+      "filePath": "cliter/o-auth/business-rules/hub-session.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/hub-session"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/flows/application/session/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+        "backend/src/@api/authorization-code/controllers/**",
+        "frontend/src/app/domains/auth/sign-out/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-is-allowed-origin.function.ts",
+        "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+        "backend/src/@bridges/o-auth/second-factor/**",
+        "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+        "frontend/src/app/domains/auth/sign-in/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts"
+      ],
+      "keywords": [
+        "logout",
+        "cierre de sesión",
+        "hub session",
+        "hub_session",
+        "RP-initiated logout",
+        "logout iniciado por RP",
+        "front-channel logout",
+        "post_logout_redirect_uri",
+        "same-origin",
+        "mismo origen",
+        "open redirect",
+        "redirección abierta",
+        "cookie httpOnly",
+        "clearCookie",
+        "sign-in",
+        "login CSRF",
+        "punto de convergencia",
+        "segundo factor",
+        "two-factor",
+        "2FA",
+        "reto de inicio de sesión",
+        "sign-in challenge",
         "loopback"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-02"
+      "last_updated": "2026-10-05"
     },
     "BR-OAUTH-REFRESHTOKEN-001": {
       "id": "BR-OAUTH-REFRESHTOKEN-001",
@@ -9875,6 +10976,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
@@ -9886,7 +10988,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "o-auth": [
       "BR-HUB-APP-001",
@@ -9916,6 +11025,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -9943,6 +11053,7 @@
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
       "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "northwind": [
@@ -10265,6 +11376,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -10297,6 +11409,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -10391,6 +11504,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "iam/tenant-account": [
@@ -10403,7 +11517,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
@@ -10418,7 +11533,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "northwind/shipment": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -10464,7 +11586,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "production-planning/equipment": [
       "BR-PROD-EQUIPMENT-001",
@@ -11068,7 +12191,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "account lifecycle": [
       "BR-BPP-003",
@@ -11128,7 +12258,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "alcance de tenant": [
       "BR-BPP-003",
@@ -13188,7 +14319,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -13266,6 +14398,143 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "segundo factor": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
+      "BR-IAM-ACCOUNT-008",
+      "BR-IAM-ACCOUNT-009",
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
+    ],
+    "two-factor": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
+      "BR-IAM-ACCOUNT-008",
+      "BR-IAM-ACCOUNT-009",
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
+    ],
+    "2fa": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
+      "BR-IAM-ACCOUNT-008",
+      "BR-IAM-ACCOUNT-009",
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
+    ],
+    "restablecimiento de 2fa": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
+      "BR-IAM-ACCOUNT-008",
+      "BR-IAM-ACCOUNT-009",
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
+    ],
+    "reset two-factor": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-ACCOUNT-006",
+      "BR-IAM-ACCOUNT-007",
+      "BR-IAM-ACCOUNT-008",
+      "BR-IAM-ACCOUNT-009",
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
+    ],
     "dtenants": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
@@ -13277,6 +14546,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -13303,7 +14573,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "alcance de tenants": [
       "BR-IAM-ACCOUNT-001",
@@ -13315,7 +14586,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "subárbol": [
       "BR-IAM-ACCOUNT-001",
@@ -13327,7 +14599,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "subtree": [
       "BR-IAM-ACCOUNT-001",
@@ -13339,7 +14612,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "escalada de privilegios": [
       "BR-IAM-ACCOUNT-001",
@@ -13352,6 +14626,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -13367,6 +14642,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -13381,7 +14657,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "adopción de huérfanos": [
       "BR-IAM-ACCOUNT-001",
@@ -13393,7 +14670,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "orphan adoption": [
       "BR-IAM-ACCOUNT-001",
@@ -13405,7 +14683,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "re-parentar": [
       "BR-IAM-ACCOUNT-001",
@@ -13417,7 +14696,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "re-parenting": [
       "BR-IAM-ACCOUNT-001",
@@ -13429,7 +14709,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "refreshtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -13441,7 +14722,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "membresía directa": [
       "BR-IAM-ACCOUNT-001",
@@ -13453,7 +14735,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "direct membership": [
       "BR-IAM-ACCOUNT-001",
@@ -13465,7 +14748,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "permisos denormalizados": [
       "BR-IAM-ACCOUNT-001",
@@ -13477,7 +14761,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "denormalized permissions": [
       "BR-IAM-ACCOUNT-001",
@@ -13489,7 +14774,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "emisión de token": [
       "BR-IAM-ACCOUNT-001",
@@ -13501,7 +14787,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "token issuance": [
       "BR-IAM-ACCOUNT-001",
@@ -13513,7 +14800,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "recompute": [
       "BR-IAM-ACCOUNT-001",
@@ -13525,7 +14813,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "recálculo de permisos": [
       "BR-IAM-ACCOUNT-001",
@@ -13537,7 +14826,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "permission refresh": [
       "BR-IAM-ACCOUNT-001",
@@ -13549,7 +14839,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "write-only-if-changed": [
       "BR-IAM-ACCOUNT-001",
@@ -13561,7 +14852,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "fail-soft": [
       "BR-IAM-ACCOUNT-001",
@@ -13573,7 +14865,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "snapshot": [
       "BR-IAM-ACCOUNT-001",
@@ -13585,7 +14878,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iamcreatepermissionsfromroles": [
       "BR-IAM-ACCOUNT-001",
@@ -13597,7 +14891,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iaccountloader": [
       "BR-IAM-ACCOUNT-001",
@@ -13609,7 +14904,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iamaccountloaderadapter": [
       "BR-IAM-ACCOUNT-001",
@@ -13621,7 +14917,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "orphan key": [
       "BR-IAM-ACCOUNT-001",
@@ -13633,7 +14930,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -13645,7 +14943,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "tipo de cuenta inmutable": [
       "BR-IAM-ACCOUNT-001",
@@ -13657,7 +14956,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "immutable account type": [
       "BR-IAM-ACCOUNT-001",
@@ -13669,7 +14969,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "user vs service": [
       "BR-IAM-ACCOUNT-001",
@@ -13681,7 +14982,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "cuenta de servicio": [
       "BR-IAM-ACCOUNT-001",
@@ -13693,7 +14995,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "service account": [
       "BR-IAM-ACCOUNT-001",
@@ -13705,7 +15008,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "fila de usuario huérfana": [
       "BR-IAM-ACCOUNT-001",
@@ -13717,7 +15021,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "orphan user row": [
       "BR-IAM-ACCOUNT-001",
@@ -13729,7 +15034,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "columnas derivadas": [
       "BR-IAM-ACCOUNT-001",
@@ -13741,7 +15047,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "derived columns": [
       "BR-IAM-ACCOUNT-001",
@@ -13753,7 +15060,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "solo lectura": [
       "BR-IAM-ACCOUNT-001",
@@ -13765,7 +15073,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "readonly": [
       "BR-IAM-ACCOUNT-001",
@@ -13777,7 +15086,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "dapplicationcodes": [
       "BR-IAM-ACCOUNT-001",
@@ -13789,7 +15099,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "readonly-property-semantics": [
       "BR-IAM-ACCOUNT-001",
@@ -13801,7 +15112,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "sanitizerecord": [
       "BR-IAM-ACCOUNT-001",
@@ -13813,7 +15125,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "contrato público de escritura": [
       "BR-IAM-ACCOUNT-001",
@@ -13825,7 +15138,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "public write contract": [
       "BR-IAM-ACCOUNT-001",
@@ -13837,7 +15151,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "managedby": [
       "BR-IAM-ACCOUNT-001",
@@ -13850,6 +15165,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "managed_by": [
@@ -13863,6 +15179,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "registro gestionado": [
@@ -13876,6 +15193,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "managed record": [
@@ -13889,6 +15207,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "iamassertmanagedrecordwritable": [
@@ -13902,6 +15221,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "iamforeignmanagedwhere": [
@@ -13915,6 +15235,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "iamcallermanagedby": [
@@ -13928,6 +15249,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-TENANT-001"
     ],
     "autoservicio": [
@@ -13940,7 +15262,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "self-service profile": [
       "BR-IAM-ACCOUNT-001",
@@ -13952,7 +15275,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "avatar": [
       "BR-IAM-ACCOUNT-001",
@@ -13965,6 +15289,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -13972,7 +15297,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "data uri": [
       "BR-IAM-ACCOUNT-001",
@@ -13985,6 +15317,7 @@
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
       "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
       "BR-IAM-USER-003",
@@ -13992,7 +15325,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "iamupdatemeaccount": [
       "BR-IAM-ACCOUNT-001",
@@ -14004,7 +15344,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iamchangepasswordmeaccount": [
       "BR-IAM-ACCOUNT-001",
@@ -14016,7 +15357,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iammeavataraccount": [
       "BR-IAM-ACCOUNT-001",
@@ -14028,7 +15370,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "wrongcurrentpassword": [
       "BR-IAM-ACCOUNT-001",
@@ -14040,7 +15383,8 @@
       "BR-IAM-ACCOUNT-007",
       "BR-IAM-ACCOUNT-008",
       "BR-IAM-ACCOUNT-009",
-      "BR-IAM-ACCOUNT-010"
+      "BR-IAM-ACCOUNT-010",
+      "BR-IAM-ACCOUNT-011"
     ],
     "iam.sudo": [
       "BR-IAM-ROLE-001",
@@ -14151,7 +15495,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "sensitive fields": [
       "BR-IAM-USER-001",
@@ -14161,7 +15512,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "enmascarado": [
       "BR-IAM-USER-001",
@@ -14172,6 +15530,13 @@
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
       "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -14191,6 +15556,13 @@
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
       "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -14207,6 +15579,13 @@
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
       "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-ACCESSTOKEN-003",
@@ -14222,7 +15601,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "twofactorauthenticationsecret": [
       "BR-IAM-USER-001",
@@ -14232,7 +15618,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "remembertoken": [
       "BR-IAM-USER-001",
@@ -14242,7 +15635,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "secreto totp": [
       "BR-IAM-USER-001",
@@ -14252,7 +15652,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "totp secret": [
       "BR-IAM-USER-001",
@@ -14262,7 +15669,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "lectura cruda por repositorio": [
       "BR-IAM-USER-001",
@@ -14272,7 +15686,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "raw repository read": [
       "BR-IAM-USER-001",
@@ -14282,7 +15703,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "foto de perfil": [
       "BR-IAM-USER-001",
@@ -14292,7 +15720,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "profile photo": [
       "BR-IAM-USER-001",
@@ -14302,7 +15737,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "restablecimiento de contraseña": [
       "BR-IAM-USER-001",
@@ -14312,7 +15754,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "password reset": [
       "BR-IAM-USER-001",
@@ -14322,7 +15771,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "enlace de restablecimiento": [
       "BR-IAM-USER-001",
@@ -14332,7 +15788,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "reset link": [
       "BR-IAM-USER-001",
@@ -14342,7 +15805,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "remembertokenexpiresat": [
       "BR-IAM-USER-001",
@@ -14352,7 +15822,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "forgot-password": [
       "BR-IAM-USER-001",
@@ -14362,7 +15839,14 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "reset-password": [
       "BR-IAM-USER-001",
@@ -14372,7 +15856,185 @@
       "BR-IAM-USER-005",
       "BR-IAM-USER-006",
       "BR-IAM-USER-007",
-      "BR-IAM-USER-008"
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "totp": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "códigos de recuperación": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "recovery codes": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "reto de inicio de sesión": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
+    ],
+    "sign-in challenge": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002",
+      "BR-OAUTH-HUBSESSION-003",
+      "BR-OAUTH-HUBSESSION-004",
+      "BR-OAUTH-HUBSESSION-005",
+      "BR-OAUTH-HUBSESSION-006",
+      "BR-OAUTH-HUBSESSION-007",
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
+    ],
+    "política obligatoria": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "forced policy": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "iam_two_factor_enabled": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
+    ],
+    "iam.twofactor.required": [
+      "BR-IAM-USER-001",
+      "BR-IAM-USER-002",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-005",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-009",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015"
     ],
     "sincronización de stock": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -14790,7 +16452,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "loopback": [
       "BR-OAUTH-AUTHCODE-001",
@@ -14806,7 +16469,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "puerto loopback": [
       "BR-OAUTH-AUTHCODE-001",
@@ -14880,7 +16544,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "cierre de sesión": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14890,7 +16555,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "hub session": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14900,7 +16566,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "hub_session": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14910,7 +16577,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "rp-initiated logout": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14920,7 +16588,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "logout iniciado por rp": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14930,7 +16599,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "front-channel logout": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14940,7 +16610,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "post_logout_redirect_uri": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14950,7 +16621,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "same-origin": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14960,7 +16632,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "mismo origen": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14970,7 +16643,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "redirección abierta": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14980,7 +16654,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "cookie httponly": [
       "BR-OAUTH-HUBSESSION-001",
@@ -14990,7 +16665,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "clearcookie": [
       "BR-OAUTH-HUBSESSION-001",
@@ -15000,7 +16676,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "sign-in": [
       "BR-OAUTH-HUBSESSION-001",
@@ -15010,7 +16687,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "login csrf": [
       "BR-OAUTH-HUBSESSION-001",
@@ -15020,7 +16698,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "punto de convergencia": [
       "BR-OAUTH-HUBSESSION-001",
@@ -15030,7 +16709,8 @@
       "BR-OAUTH-HUBSESSION-005",
       "BR-OAUTH-HUBSESSION-006",
       "BR-OAUTH-HUBSESSION-007",
-      "BR-OAUTH-HUBSESSION-008"
+      "BR-OAUTH-HUBSESSION-008",
+      "BR-OAUTH-HUBSESSION-009"
     ],
     "refresh token": [
       "BR-OAUTH-REFRESHTOKEN-001"
@@ -17378,6 +19058,54 @@
       ]
     },
     {
+      "pattern": "backend/src/@app/iam/account/application/*two-factor*/**",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
+        "BR-IAM-ACCOUNT-008",
+        "BR-IAM-ACCOUNT-009",
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/iam/account/controllers/*two-factor*.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
+        "BR-IAM-ACCOUNT-008",
+        "BR-IAM-ACCOUNT-009",
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/iam/account/resolvers/*two-factor*.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-ACCOUNT-006",
+        "BR-IAM-ACCOUNT-007",
+        "BR-IAM-ACCOUNT-008",
+        "BR-IAM-ACCOUNT-009",
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
+      ]
+    },
+    {
       "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001",
@@ -17389,7 +19117,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17404,7 +19133,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17419,7 +19149,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17435,6 +19166,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
@@ -17455,7 +19187,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17470,7 +19203,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17485,7 +19219,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17500,7 +19235,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17515,7 +19251,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17530,7 +19267,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17545,7 +19283,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17560,7 +19299,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17576,6 +19316,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -17591,7 +19332,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17607,6 +19349,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -17623,6 +19366,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -17638,7 +19382,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17653,7 +19398,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17668,7 +19414,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17684,6 +19431,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -17699,7 +19447,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17714,7 +19463,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17730,6 +19480,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -17745,7 +19496,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17760,7 +19512,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17775,7 +19528,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17790,7 +19544,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17805,7 +19560,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17820,7 +19576,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17835,7 +19592,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17850,7 +19608,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17865,7 +19624,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17880,7 +19640,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17895,7 +19656,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17910,7 +19672,8 @@
         "BR-IAM-ACCOUNT-007",
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
-        "BR-IAM-ACCOUNT-010"
+        "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011"
       ]
     },
     {
@@ -17926,6 +19689,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-USER-001",
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
@@ -17933,7 +19697,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -17949,6 +19720,7 @@
         "BR-IAM-ACCOUNT-008",
         "BR-IAM-ACCOUNT-009",
         "BR-IAM-ACCOUNT-010",
+        "BR-IAM-ACCOUNT-011",
         "BR-IAM-USER-001",
         "BR-IAM-USER-002",
         "BR-IAM-USER-003",
@@ -17956,7 +19728,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18083,7 +19862,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18096,7 +19882,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18109,7 +19902,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18122,7 +19922,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18135,7 +19942,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18148,7 +19962,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18161,7 +19982,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18174,7 +20002,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18187,7 +20022,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18200,7 +20042,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18213,7 +20062,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18226,7 +20082,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18239,7 +20102,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18252,7 +20122,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18265,7 +20142,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18278,7 +20162,14 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18291,7 +20182,232 @@
         "BR-IAM-USER-005",
         "BR-IAM-USER-006",
         "BR-IAM-USER-007",
-        "BR-IAM-USER-008"
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/two-factor/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-totp.function.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-two-factor-*.function.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-is-two-factor-available.function.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/iam-two-factor.constants.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/user/adapters/iam-second-factor.adapter.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015",
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
+      "pattern": "backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/sign-in/**",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015",
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/iam/account/features/account-profile-two-factor.component.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001",
+        "BR-IAM-USER-002",
+        "BR-IAM-USER-003",
+        "BR-IAM-USER-004",
+        "BR-IAM-USER-005",
+        "BR-IAM-USER-006",
+        "BR-IAM-USER-007",
+        "BR-IAM-USER-008",
+        "BR-IAM-USER-009",
+        "BR-IAM-USER-010",
+        "BR-IAM-USER-011",
+        "BR-IAM-USER-012",
+        "BR-IAM-USER-013",
+        "BR-IAM-USER-014",
+        "BR-IAM-USER-015"
       ]
     },
     {
@@ -18465,7 +20581,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18632,7 +20749,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18690,7 +20808,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18703,7 +20822,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18716,7 +20836,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18729,7 +20850,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18742,7 +20864,8 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {
@@ -18755,7 +20878,50 @@
         "BR-OAUTH-HUBSESSION-005",
         "BR-OAUTH-HUBSESSION-006",
         "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008"
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-assert-allowed-origin.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-*two-factor*.ts",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/o-auth/second-factor/**",
+      "ruleIds": [
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
       ]
     },
     {

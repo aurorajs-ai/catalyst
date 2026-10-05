@@ -45,9 +45,16 @@ const PHOTO = 'data:image/webp;base64,UklGRg==';
 const WEBP_BLOB = () =>
   new Blob([new Uint8Array([0x52, 0x49, 0x46, 0x46])], { type: 'image/webp' });
 
+interface TwoFactorStatusFixture {
+  isAvailable: boolean;
+  isRequired: boolean;
+  isEnabled: boolean;
+  remainingRecoveryCodes: number;
+}
+
 interface Harness {
   fixture: ComponentFixture<AccountProfileDialog>;
-  apollo: { mutate: ReturnType<typeof vi.fn> };
+  apollo: { mutate: ReturnType<typeof vi.fn>; query: ReturnType<typeof vi.fn> };
   dialogRef: { close: ReturnType<typeof vi.fn> };
   account: { load: ReturnType<typeof vi.fn>; avatarSrc: ReturnType<typeof signal<string | null>> };
   navigate: ReturnType<typeof vi.spyOn>;
@@ -55,12 +62,31 @@ interface Harness {
 }
 
 async function open(
-  options: { account?: unknown; avatarSrc?: string | null; mutate?: unknown } = {},
+  options: {
+    account?: unknown;
+    avatarSrc?: string | null;
+    mutate?: unknown;
+    twoFactor?: Partial<TwoFactorStatusFixture>;
+  } = {},
 ): Promise<Harness> {
   const apollo = {
     mutate: vi
       .fn()
       .mockReturnValue(options.mutate ?? of({ data: { iamUpdateMeAccount: ACCOUNT } })),
+    // The Security section reads the two-factor status when it mounts; unavailable by default.
+    query: vi.fn().mockReturnValue(
+      of({
+        data: {
+          iamMeTwoFactorAccount: {
+            isAvailable: false,
+            isRequired: false,
+            isEnabled: false,
+            remainingRecoveryCodes: 0,
+            ...options.twoFactor,
+          },
+        },
+      }),
+    ),
   };
   // `registerDescription`/`unregisterDescription`: the title and description directives of the
   // dialog header register themselves with their dialog reference.
@@ -186,6 +212,66 @@ describe('AccountProfileDialog', () => {
 
       await click(fixture, '[data-testid="nav-account"]');
       expect(el<HTMLInputElement>(fixture, '#profile-name').value).toBe('Ana María');
+    });
+  });
+
+  describe('2FA section', () => {
+    const navEntry = (fixture: ComponentFixture<unknown>) =>
+      fixture.nativeElement.querySelector('[data-testid="nav-two-factor"]') as HTMLElement | null;
+
+    it('has no "2FA" entry when the capability is unavailable', async () => {
+      const { fixture } = await open();
+
+      expect(navEntry(fixture)).toBeNull();
+      expect(fixture.nativeElement.querySelector('iam-account-profile-two-factor')).toBeNull();
+    });
+
+    it('adds a third navigation entry, labelled with its own key, when available', async () => {
+      const { fixture } = await open({ twoFactor: { isAvailable: true } });
+
+      expect(fixture.nativeElement.querySelectorAll('nav button')).toHaveLength(3);
+      expect(navEntry(fixture)?.textContent).toContain('iam.profile.TwoFactorSection');
+    });
+
+    it('selecting it shows the block in its own section, never inside Security', async () => {
+      const { fixture } = await open({ twoFactor: { isAvailable: true } });
+
+      await click(fixture, '[data-testid="nav-two-factor"]');
+
+      const section = el(fixture, '[data-testid="section-two-factor"]');
+      expect(section.hidden).toBe(false);
+      expect(section.localName).toBe('iam-account-profile-two-factor');
+      expect(section.querySelector('[data-testid="two-factor"]')).not.toBeNull();
+      expect(el(fixture, '[data-testid="section-security"]').hidden).toBe(true);
+      expect(
+        el(fixture, '[data-testid="section-security"]').querySelector(
+          'iam-account-profile-two-factor',
+        ),
+      ).toBeNull();
+    });
+
+    it('reads the availability once: the dialog asks the status a single time', async () => {
+      const { apollo } = await open({ twoFactor: { isAvailable: true } });
+
+      expect(apollo.query).toHaveBeenCalledOnce();
+    });
+
+    it('starting an enrollment neither closes the dialog nor signs out', async () => {
+      const { fixture, apollo, dialogRef, navigate } = await open({
+        twoFactor: { isAvailable: true },
+      });
+      apollo.mutate.mockReturnValue(
+        of({
+          data: { iamEnrollTwoFactorMeAccount: { otpauthUri: 'otpauth://totp/x', secret: 'S' } },
+        }),
+      );
+      await click(fixture, '[data-testid="nav-two-factor"]');
+
+      await click(fixture, '[data-testid="activate"]');
+
+      expect(el(fixture, 'au-two-factor-enrollment')).not.toBeNull();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 

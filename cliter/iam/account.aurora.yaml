@@ -288,6 +288,24 @@ additionalApis:
   - path: iam/account/check-unique-email
     resolverType: query
     httpMethod: post
+  - path: iam/account/me-two-factor
+    resolverType: query
+    httpMethod: get
+  - path: iam/account/enroll-two-factor-me
+    resolverType: mutation
+    httpMethod: post
+  - path: iam/account/activate-two-factor-me
+    resolverType: mutation
+    httpMethod: post
+  - path: iam/account/disable-two-factor-me
+    resolverType: mutation
+    httpMethod: post
+  - path: iam/account/regenerate-two-factor-recovery-codes-me
+    resolverType: mutation
+    httpMethod: post
+  - path: iam/account/reset-two-factor
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - createBatch
   - getRaw

@@ -10,7 +10,19 @@
  * D4: custom validate() callbacks for passwordRule + matchOther.
  * D5: au-multiple-search-select for tenantIds/roleIds/tags/scopes.
  */
-import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  runInInjectionContext,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   debounce,
@@ -27,6 +39,7 @@ import {
 } from '@angular/forms/signals';
 import {
   AuroraPasswordInput,
+  CurrentAccountService,
   HlmPasswordStrength,
   HlmPasswordStrengthRules,
   itemLabelOf,
@@ -34,7 +47,10 @@ import {
   ToOptionsPipe,
   ValidationMessagePipe,
 } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -50,11 +66,12 @@ import {
   type OAuthClient,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { map } from 'rxjs';
+import { finalize, map } from 'rxjs';
 import {
   checkUniqueEmailAccountQuery,
   checkUniqueUsernameAccountQuery,
 } from '../../account/data-access/account.graphql';
+import { mutateResetTwoFactorAccount } from '../data-access/account-two-factor.fetcher';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -77,7 +94,6 @@ interface AccountFormUser {
   langId: string | null;
   password: string;
   repeatPassword: string;
-  isTwoFactorAuthenticationEnabled: boolean;
 }
 
 interface AccountFormModel {
@@ -110,6 +126,8 @@ interface AccountFormModel {
     HlmPasswordStrength,
     MultipleSearchSelect,
     ToOptionsPipe,
+    HlmAlertDialogImports,
+    HlmButtonImports,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
@@ -513,8 +531,76 @@ interface AccountFormModel {
               }
             </hlm-field>
           }
+
+          <!-- Two-factor state is shown here but never edited by this form: the only write is the
+               dedicated reset, so it stays out of the model and out of the submit payload. -->
+          @if (showTwoFactor()) {
+            <div
+              data-testid="two-factor-section"
+              class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold md:col-span-6 md:col-start-1"
+            >
+              {{ t('iam.account.TwoFactorSection') }}
+            </div>
+            <div
+              class="col-span-12 flex flex-wrap items-center justify-between gap-2 md:col-span-6 md:col-start-1"
+            >
+              <p class="text-sm">
+                <span class="font-medium">{{ t('iam.account.TwoFactor') }}:</span>
+                <span
+                  data-testid="two-factor-state"
+                  class="text-muted-foreground"
+                >
+                  {{
+                    twoFactorEnabled()
+                      ? t('iam.account.TwoFactorActive')
+                      : t('iam.account.TwoFactorInactive')
+                  }}
+                </span>
+              </p>
+              @if (canResetTwoFactor()) {
+                <button
+                  data-testid="reset-two-factor"
+                  type="button"
+                  [disabled]="!twoFactorEnabled() || resettingTwoFactor()"
+                  variant="outline"
+                  size="sm"
+                  hlmBtn
+                  (click)="resetDialog()?.open()"
+                >
+                  {{ t('iam.account.ResetTwoFactor') }}
+                </button>
+              }
+            </div>
+          }
         }
         <!-- #endregion USER block -->
+
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>{{ t('iam.account.ResetTwoFactorTitle') }}</h2>
+              <p hlmAlertDialogDescription>{{ t('iam.account.ResetTwoFactorDescription') }}</p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                data-testid="reset-two-factor-cancel"
+                type="button"
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('iam.account.ResetTwoFactorCancel') }}
+              </button>
+              <button
+                data-testid="reset-two-factor-confirm"
+                type="button"
+                hlmAlertDialogAction
+                (click)="resetTwoFactor(); ctx.close()"
+              >
+                {{ t('iam.account.ResetTwoFactorConfirm') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
       </form>
     </ng-container>
   `,
@@ -522,6 +608,9 @@ interface AccountFormModel {
 export class AccountFormComponent {
   // injections
   private readonly apollo = inject(Apollo);
+  private readonly injector = inject(Injector);
+  private readonly transloco = inject(TranslocoService);
+  private readonly currentAccount = inject(CurrentAccountService);
 
   // inputs
   readonly initial = input<IamAccount | null>(null);
@@ -573,11 +662,29 @@ export class AccountFormComponent {
         langId: (userInit?.['langId'] as string | null) ?? null,
         password: '',
         repeatPassword: '',
-        isTwoFactorAuthenticationEnabled:
-          (userInit?.['isTwoFactorAuthenticationEnabled'] as boolean) ?? false,
       },
     };
   });
+
+  // ─── Two-factor state (read-only here; the administrator reset is its only write) ──────────
+
+  /** Seeds from the loaded user; the reset flips it locally, a new `initial` re-seeds it. */
+  protected readonly twoFactorEnabled = linkedSignal<boolean>(
+    () =>
+      (this.initial() as (IamAccount & { user?: Record<string, unknown> | null }) | null)?.user?.[
+        'isTwoFactorAuthenticationEnabled'
+      ] === true,
+  );
+  protected readonly resettingTwoFactor = signal(false);
+  protected readonly resetDialog = viewChild(HlmAlertDialog);
+  protected readonly showTwoFactor = computed(
+    () => this.mode() === 'edit' && this.accountType() === IamAccountTypeEnum.USER,
+  );
+  // Permission is the only gate: the reset is not an account update, so a managed (locked)
+  // record keeps it (design D-reset, BR-IAM-ACCOUNT-008).
+  protected readonly canResetTwoFactor = computed(() =>
+    this.currentAccount.hasPermission('iam.account.resetTwoFactor'),
+  );
 
   // ─── Avoid-values for edit mode (async uniqueness) ───────────────────────
 
@@ -852,6 +959,24 @@ export class AccountFormComponent {
       ...m,
       user: { ...m.user, repeatPassword: generated },
     }));
+  }
+
+  /** Confirmed in the dialog. A refusal needs no handling: the Apollo error link shows it. */
+  protected resetTwoFactor(): void {
+    const id = this.model().id;
+    if (!id) return;
+
+    this.resettingTwoFactor.set(true);
+    runInInjectionContext(this.injector, () => mutateResetTwoFactorAccount(id))
+      .pipe(finalize(() => this.resettingTwoFactor.set(false)))
+      .subscribe({
+        next: (reset) => {
+          if (!reset) return;
+          this.twoFactorEnabled.set(false);
+          toast.success(this.transloco.translate('iam.account.ResetTwoFactorDone'));
+        },
+        error: () => undefined,
+      });
   }
 
   // ─── Submit (D2, UUID generation, sanitization) ──────────────────────────
