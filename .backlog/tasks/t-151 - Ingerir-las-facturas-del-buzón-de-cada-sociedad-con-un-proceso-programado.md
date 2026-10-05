@@ -4,7 +4,7 @@ title: Ingerir las facturas del buzón de cada sociedad con un proceso programad
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-10-05 08:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ dependencies:
   - T-128
   - T-129
   - T-132
+  - T-146
 documentation:
   - PRD del portal
 priority: high
@@ -47,6 +48,7 @@ Files to touch:
 - [ ] #3 El correo se marca como procesado solo después de guardar todos sus adjuntos
 - [ ] #4 Una sociedad con credenciales ausentes o inválidas se salta, queda con configuración incompleta y emite ese aviso, sin parar a las demás
 - [ ] #5 La ficha de la sociedad prueba la conexión al buzón con una additionalApi declarada en el YAML
+- [ ] #6 Cada adjunto crea su documento con el servicio de recepción de T-146, que encola la extracción
 <!-- AC:END -->
 
 ## Definition of Done
