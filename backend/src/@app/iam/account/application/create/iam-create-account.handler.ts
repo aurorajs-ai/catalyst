@@ -231,8 +231,6 @@ export class IamCreateAccountHandler {
         mobile: payload.user.mobile,
         langId: payload.user.langId,
         password: payload.user.password,
-        isTwoFactorAuthenticationEnabled: false,
-        twoFactorAuthenticationSecret: null,
         rememberToken: null,
         meta: null,
       };

@@ -48,6 +48,10 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
     mobile
     langId
     isTwoFactorAuthenticationEnabled
+    twoFactorAuthenticationLastUsedStep
+    twoFactorAuthenticationFailedAttempts
+    twoFactorAuthenticationLockedUntil
+    twoFactorAuthenticationChallengeExpiresAt
     rememberTokenExpiresAt
     meta
     failedLoginAttempts

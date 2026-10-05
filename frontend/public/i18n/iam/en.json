@@ -182,6 +182,12 @@
     "UserDetailsDescription": "Fill in the user information.",
     "FailedLoginAttempts": "FailedLoginAttempts",
     "LockedUntil": "LockedUntil",
-    "RememberTokenExpiresAt": "RememberTokenExpiresAt"
+    "RememberTokenExpiresAt": "RememberTokenExpiresAt",
+    "TwoFactorAuthenticationLastUsedStep": "TwoFactorAuthenticationLastUsedStep",
+    "TwoFactorAuthenticationFailedAttempts": "TwoFactorAuthenticationFailedAttempts",
+    "TwoFactorAuthenticationLockedUntil": "TwoFactorAuthenticationLockedUntil",
+    "TwoFactorAuthenticationRecoveryCodes": "TwoFactorAuthenticationRecoveryCodes",
+    "TwoFactorAuthenticationChallengeHash": "TwoFactorAuthenticationChallengeHash",
+    "TwoFactorAuthenticationChallengeExpiresAt": "TwoFactorAuthenticationChallengeExpiresAt"
   }
 }

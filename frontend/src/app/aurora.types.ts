@@ -3449,7 +3449,6 @@ export type IamCreateUserInput = {
   accountId: Scalars['ID']['input'];
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isTwoFactorAuthenticationEnabled: Scalars['GraphQLBoolean']['input'];
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3457,7 +3456,6 @@ export type IamCreateUserInput = {
   password: Scalars['GraphQLString']['input'];
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamPermission = {
@@ -3750,7 +3748,6 @@ export type IamUpdateUserByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isTwoFactorAuthenticationEnabled?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3758,14 +3755,12 @@ export type IamUpdateUserByIdInput = {
   password?: InputMaybe<Scalars['GraphQLString']['input']>;
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamUpdateUsersInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isTwoFactorAuthenticationEnabled?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3773,7 +3768,6 @@ export type IamUpdateUsersInput = {
   password?: InputMaybe<Scalars['GraphQLString']['input']>;
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamUser = {
@@ -3791,7 +3785,7 @@ export type IamUser = {
   failedLoginAttempts: Scalars['GraphQLInt']['output'];
   /** Unique identifier for the user. UUID v4 format, generated automatically on creation. Used as primary key for referencing this user across the system. */
   id: Scalars['ID']['output'];
-  /** Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover. */
+  /** True when the user must present a TOTP code (or a recovery code) after the password to sign in. Written only by the dedicated two-factor operations (activate, disable, administrator reset), never by a generic create or update, so a client cannot switch the factor off or on without proving possession of the authenticator. Defaults to false; it becomes true only after the enrollment is confirmed with a valid code, so it never points at a secret the user has not installed. */
   isTwoFactorAuthenticationEnabled: Scalars['GraphQLBoolean']['output'];
   /** Reference to the user's preferred language/locale for UI and communications. Links to common/lang module for internationalization (i18n) support. NULL indicates system default language should be used. When set, all emails, notifications, and UI elements should be rendered in this language. Example: links to 'en-US', 'es-ES', 'fr-FR' language records. Used by frontend for locale selection and backend for localized email templates. */
   langId?: Maybe<Scalars['ID']['output']>;
@@ -3813,7 +3807,19 @@ export type IamUser = {
   rowId: Scalars['GraphQLInt']['output'];
   /** User's last name or family name. Optional field (NULL allowed) as some cultures may not use surnames. Maximum 255 characters to accommodate compound or hyphenated surnames. Used together with 'name' for full name display and formal communications. NULL indicates no surname provided or applicable. */
   surname?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  /** Instant after which the challenge stored in twoFactorAuthenticationChallengeHash is no longer accepted. Computed from the database clock when the challenge is issued and compared against the same clock when it is used, so application-server clock skew cannot extend it. NULL when no challenge is pending. Written only together with the challenge hash. */
+  twoFactorAuthenticationChallengeExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SHA-256 hex digest of the verifier of the live sign-in challenge issued after a correct password when a second factor is required; the verifier itself is never stored. One live challenge per user: a new password sign-in overwrites it. Cleared when the second factor is accepted. NULL when no sign-in is waiting for its second factor. Written only by the sign-in flow and the second-factor verification. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  twoFactorAuthenticationChallengeHash?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Consecutive wrong second-factor codes since the last success or lock. Separate from failedLoginAttempts so a second-factor failure never touches the password lock. When it reaches IAM_TWO_FACTOR_MAX_ATTEMPTS the second factor is locked and the counter returns to zero. Written only by the second-factor verification. */
+  twoFactorAuthenticationFailedAttempts: Scalars['GraphQLInt']['output'];
+  /** Time step (Unix seconds divided by 30) of the last TOTP code accepted for this user. A code whose step is not greater than this value is refused, so a code observed once cannot be replayed within its validity window. NULL until the first accepted code. Written only by the second-factor verification, inside the same transaction that checks the code. */
+  twoFactorAuthenticationLastUsedStep?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Instant until which second-factor verification is refused for this user. NULL means not locked; a past instant behaves as unlocked. Independent from lockedUntil, which only governs the password. Written only by the second-factor verification. */
+  twoFactorAuthenticationLockedUntil?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** JSON array of SHA-256 hex digests of the unused recovery codes; the plaintext codes are shown once at activation or regeneration and never stored. A used code is removed from the array, so it works once. NULL when two-factor authentication is not active. A secret column (not jsonb) because it is masked on read and unreachable from the query DSL; writes are serialized per user, so no atomic JSON operator is needed. Written only by the dedicated two-factor operations. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  twoFactorAuthenticationRecoveryCodes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Base32 secret (RFC 4648, up to 32 characters of plaintext) of the TOTP authenticator, pending or active. Encrypted at rest with the OAuth RSA public key and decrypted only server-side when a code is verified; masked on every read. NULL when the user never started enrollment or an administrator reset it. Written only by the dedicated two-factor operations, which encrypt it themselves because readOnly keeps it out of the generic write pipeline. Rotating the OAuth key pair makes every stored secret undecryptable; the administrator reset is the recovery path. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   twoFactorAuthenticationSecret?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with hasAuditing=true for tracking who made changes. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -4052,6 +4058,7 @@ export type Mutation = {
   hubToggleFavoriteApp: HubToggleFavoriteResult;
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
+  iamActivateTwoFactorMeAccount: Scalars['Boolean']['output'];
   iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
@@ -4088,6 +4095,10 @@ export type Mutation = {
   iamDeleteTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamDeleteUserById?: Maybe<IamUser>;
   iamDeleteUsers: Array<Maybe<IamUser>>;
+  iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
+  iamEnrollTwoFactorMeAccount: Scalars['Boolean']['output'];
+  iamRegenerateTwoFactorRecoveryCodesMeAccount: Scalars['Boolean']['output'];
+  iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -5067,6 +5078,11 @@ export type MutationHubUpdateAppByIdArgs = {
   payload: HubUpdateAppByIdInput;
 };
 
+export type MutationIamActivateTwoFactorMeAccountArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateAccountByIdInput;
+};
+
 export type MutationIamChangePasswordMeAccountArgs = {
   currentPassword: Scalars['String']['input'];
   newPassword: Scalars['String']['input'];
@@ -5232,6 +5248,26 @@ export type MutationIamDeleteUserByIdArgs = {
 export type MutationIamDeleteUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationIamDisableTwoFactorMeAccountArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateAccountByIdInput;
+};
+
+export type MutationIamEnrollTwoFactorMeAccountArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateAccountByIdInput;
+};
+
+export type MutationIamRegenerateTwoFactorRecoveryCodesMeAccountArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateAccountByIdInput;
+};
+
+export type MutationIamResetTwoFactorAccountArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateAccountByIdInput;
 };
 
 export type MutationIamUpdateAccountByIdArgs = {
@@ -7548,6 +7584,7 @@ export type Query = {
   iamGetUsers: Array<Maybe<IamUser>>;
   iamMeAccount: IamAccount;
   iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
+  iamMeTwoFactorAccount: Array<Maybe<IamAccount>>;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -8820,6 +8857,11 @@ export type QueryIamGetTenantsAccountsArgs = {
 };
 
 export type QueryIamGetUsersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryIamMeTwoFactorAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -26063,6 +26105,10 @@ export type IamAccountFieldsFragment = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     meta?: any | null;
   } | null;
 };
@@ -26148,6 +26194,10 @@ export type IamGetAccountsQuery = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -26224,6 +26274,10 @@ export type IamFindAccountByIdQuery = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26300,6 +26354,10 @@ export type IamFindAccountQuery = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26374,6 +26432,10 @@ export type IamCreateAccountMutation = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26449,6 +26511,10 @@ export type IamUpdateAccountByIdMutation = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26525,6 +26591,10 @@ export type IamUpdateAccountsMutation = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -26600,6 +26670,10 @@ export type IamDeleteAccountByIdMutation = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26675,6 +26749,10 @@ export type IamDeleteAccountsMutation = {
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -29275,6 +29353,10 @@ export type IamUserFieldsFragment = {
   mobile?: string | null;
   langId?: string | null;
   isTwoFactorAuthenticationEnabled: boolean;
+  twoFactorAuthenticationLastUsedStep?: number | null;
+  twoFactorAuthenticationFailedAttempts: number;
+  twoFactorAuthenticationLockedUntil?: string | null;
+  twoFactorAuthenticationChallengeExpiresAt?: string | null;
   rememberTokenExpiresAt?: string | null;
   meta?: any | null;
   failedLoginAttempts: number;
@@ -29326,6 +29408,10 @@ export type IamGetUsersQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29368,6 +29454,10 @@ export type IamFindUserByIdQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29410,6 +29500,10 @@ export type IamFindUserQuery = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29451,6 +29545,10 @@ export type IamUpdateUserByIdMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29493,6 +29591,10 @@ export type IamUpdateUsersMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29534,6 +29636,10 @@ export type IamDeleteUserByIdMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
@@ -29575,6 +29681,10 @@ export type IamDeleteUsersMutation = {
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;

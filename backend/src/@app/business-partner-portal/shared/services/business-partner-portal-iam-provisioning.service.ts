@@ -589,7 +589,6 @@ export class BusinessPartnerPortalIamProvisioningService {
           name: contact.firstName ?? '',
           surname: contact.lastName ?? undefined,
           password,
-          isTwoFactorAuthenticationEnabled: false,
         },
       },
       currentAccount,
