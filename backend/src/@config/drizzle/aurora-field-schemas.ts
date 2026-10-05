@@ -56,6 +56,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/busi
 import { BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema } from '@app/business-partner-portal/purchase-invoice-position-tax/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema } from '@app/business-partner-portal/purchase-invoice-trace/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
@@ -227,4 +228,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineRule: AutomationRulesEngineRuleFieldSchema,
   AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
   AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,
+  BusinessPartnerPortalPurchaseInvoiceTrace: BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema,
 };

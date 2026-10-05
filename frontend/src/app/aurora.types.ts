@@ -939,8 +939,17 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput = {
   taxId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type BusinessPartnerPortalCreatePurchaseInvoiceTraceInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail: Scalars['JSON']['input'];
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  id: Scalars['ID']['input'];
+  purchaseInvoiceHeaderId: Scalars['ID']['input'];
+};
+
 export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1285,6 +1294,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Auto-incrementing sequential identifier for the purchase invoice. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
   state?: Maybe<AutomationStateMachineState>;
+  /** One-to-many navigation to the state history of the invoice, which the automation state machine writes on entry and on every transition. The invoice reads its own history through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the history row is a soft reference to this invoice, so it carries no constraint. Used in the invoice detail to show the state changes next to the trace. */
+  stateHistories?: Maybe<Array<Maybe<AutomationStateMachineHistory>>>;
   /** Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited. */
   stateId: Scalars['ID']['output'];
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
@@ -1315,6 +1326,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   taxBreakdowns?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>>>;
   /** Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. */
   totalAmount: Scalars['GraphQLFloat']['output'];
+  /** One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order. */
+  traces?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>>>;
   /** Timestamp of the last modification to this purchase invoice. Automatically updated on any field change. Used for tracking invoice data evolution, cache invalidation, audit compliance, and workflow monitoring. Important for identifying pending approvals and ensuring timely processing. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -1412,11 +1425,40 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type BusinessPartnerPortalPurchaseInvoiceTrace = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+  /** Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Deliberately no relationship and no foreign key, as in the state machine history: the trace must survive the deletion of an account, and only internal code writes it. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Instant of the event. Automatically set when the row is written, in the same transaction as the operation that caused it. This is the moment shown in the invoice trace. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  detail: Scalars['JSON']['output'];
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  /** Foreign key linking to the invoice this event happened to. Required: every trace row belongs to one invoice. Used to read the whole trace of an invoice. Declared without a database constraint, like the other children of the invoice. */
+  purchaseInvoiceHeaderId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant, which is the normal case for the actions of one rules-engine run. Unique across all trace records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. The trace is append-only, so it always equals createdAt. Kept for schema consistency. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
+  RULE_ACTION = 'RULE_ACTION',
+}
+
 export type BusinessPartnerPortalSupplierDocument = {
   __typename?: 'BusinessPartnerPortalSupplierDocument';
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   /** Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR. */
   businessPartnerId?: Maybe<Scalars['ID']['output']>;
+  /** Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step. */
+  classification?: Maybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   /** Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** ISO 4217 currency code for the invoice amount (e.g., "USD", "EUR", "MXN"). As declared by supplier or extracted by OCR. NULL if not specified. Used for amount validation and purchase invoice creation. */
@@ -1458,7 +1500,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   ocrConfidenceScore?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
   ocrData?: Maybe<Scalars['JSON']['output']>;
-  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
+  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
   processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   /** Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED. */
@@ -1473,7 +1515,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING. */
   sentForProcessingAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. */
+  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (or the classifier's confidence is below the discard threshold); the pipeline stops there and no purchase invoice is created. */
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
   /** Total invoice amount as declared by supplier on upload. Used for initial validation and matching against OCR results. NULL if not provided. Discrepancies between declared and OCR-extracted amounts may trigger review workflow. Stored in supplier's declared currency. */
   supplierInvoiceAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
@@ -1490,6 +1532,12 @@ export type BusinessPartnerPortalSupplierDocument = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export enum BusinessPartnerPortalSupplierDocumentClassificationEnum {
+  DOUBTFUL = 'DOUBTFUL',
+  INVOICE = 'INVOICE',
+  NOT_INVOICE = 'NOT_INVOICE',
+}
+
 export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
   CREDIT_NOTE = 'CREDIT_NOTE',
   DEBIT_NOTE = 'DEBIT_NOTE',
@@ -1505,6 +1553,7 @@ export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
 }
 
 export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
+  DISCARDED = 'DISCARDED',
   ERROR = 'ERROR',
   LINKED = 'LINKED',
   PENDING_UPLOAD = 'PENDING_UPLOAD',
@@ -1901,8 +1950,25 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownsInput = {
   taxId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type BusinessPartnerPortalUpdatePurchaseInvoiceTraceByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail?: InputMaybe<Scalars['JSON']['input']>;
+  eventType?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+  id: Scalars['ID']['input'];
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceTracesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail?: InputMaybe<Scalars['JSON']['input']>;
+  eventType?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1937,6 +2003,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
 
 export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -7325,6 +7392,8 @@ export type Query = {
   businessPartnerPortalFindPurchaseInvoicePositionTaxById?: Maybe<BusinessPartnerPortalPurchaseInvoicePositionTax>;
   businessPartnerPortalFindPurchaseInvoiceTaxBreakdown?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
   businessPartnerPortalFindPurchaseInvoiceTaxBreakdownById?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
+  businessPartnerPortalFindPurchaseInvoiceTrace?: Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>;
+  businessPartnerPortalFindPurchaseInvoiceTraceById?: Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>;
   businessPartnerPortalFindSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
@@ -7352,6 +7421,9 @@ export type Query = {
   businessPartnerPortalGetPurchaseInvoiceTaxBreakdowns: Array<
     Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>
   >;
+  businessPartnerPortalGetPurchaseInvoiceTraces: Array<
+    Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>
+  >;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
@@ -7364,6 +7436,7 @@ export type Query = {
   businessPartnerPortalPaginatePurchaseInvoicePositionTaxes: Pagination;
   businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
   businessPartnerPortalPaginatePurchaseInvoiceTaxBreakdowns: Pagination;
+  businessPartnerPortalPaginatePurchaseInvoiceTraces: Pagination;
   businessPartnerPortalPaginateSupplierDocumentTenant: Pagination;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
   commonFindAdministrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
@@ -8088,6 +8161,16 @@ export type QueryBusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdArgs = 
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceTraceArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceTraceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryBusinessPartnerPortalFindSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8153,6 +8236,11 @@ export type QueryBusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryBusinessPartnerPortalGetPurchaseInvoiceTracesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8209,6 +8297,11 @@ export type QueryBusinessPartnerPortalPaginatePurchaseInvoicePositionsArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceTaxBreakdownsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceTracesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -17965,6 +18058,35 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     meta?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    stateHistories?: Array<{
+      __typename?: 'AutomationStateMachineHistory';
+      id: string;
+      rowId: number;
+      isAutomatic: boolean;
+      accountId?: string | null;
+      createdAt?: string | null;
+      fromState?: {
+        __typename?: 'AutomationStateMachineState';
+        id: string;
+        name: string;
+        color?: string | null;
+      } | null;
+      toState?: {
+        __typename?: 'AutomationStateMachineState';
+        id: string;
+        name: string;
+        color?: string | null;
+      } | null;
+    } | null> | null;
+    traces?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+      id: string;
+      rowId: number;
+      eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+      accountId?: string | null;
+      detail: any;
+      createdAt?: string | null;
+    } | null> | null;
     businessPartner?: {
       __typename?: 'BusinessPartnerPortalBusinessPartner';
       id: string;
@@ -20125,6 +20247,219 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
   } | null;
 };
 
+export type BusinessPartnerPortalPurchaseInvoiceTraceFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+  rowId: number;
+  purchaseInvoiceHeaderId: string;
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  accountId?: string | null;
+  detail: any;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  purchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate: string;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentMethodLabel?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    meta?: any | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceTracesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceTracesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type BusinessPartnerPortalGetPurchaseInvoiceTracesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalGetPurchaseInvoiceTracesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate: string;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate: string;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate: string;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
+
 export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   __typename?: 'BusinessPartnerPortalSupplierDocument';
   rowId: number;
@@ -20135,6 +20470,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   documentNumber?: string | null;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
   file?: any | null;
   fileHash?: string | null;
   supplierInvoiceNumber?: string | null;
@@ -20267,6 +20603,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20390,6 +20727,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20513,6 +20851,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20634,6 +20973,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20756,6 +21096,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20878,6 +21219,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21015,6 +21357,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21136,6 +21479,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21257,6 +21601,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;

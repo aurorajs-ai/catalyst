@@ -176,7 +176,17 @@
     "TaxAmount": "Tax Amount",
     "TaxBreakdowns": "Tax Breakdown",
     "Title": "Purchase Invoices",
-    "TotalAmount": "Total Amount"
+    "TotalAmount": "Total Amount",
+    "Timeline": "Trace",
+    "TimelineDescription": "Everything that happened to this invoice, newest first.",
+    "TimelineEmpty": "Nothing has happened to this invoice yet.",
+    "TimelineSystem": "System",
+    "TimelineUser": "User",
+    "TimelineEntered": "Entered",
+    "TimelineAutomatic": "Automatic",
+    "TimelineManual": "Manual",
+    "TimelineStatus.succeeded": "Succeeded",
+    "TimelineStatus.failed": "Failed"
   },
   "purchase-invoice-position": {
     "Description": "Description",
@@ -281,7 +291,12 @@
     "ReceptionChannel": "Reception Channel",
     "ReceptionChannel.EMAIL": "Email",
     "ReceptionChannel.MANUAL": "Manual",
-    "ReceptionChannel.PORTAL": "Portal"
+    "ReceptionChannel.PORTAL": "Portal",
+    "Classification": "Classification",
+    "Status.DISCARDED": "Discarded",
+    "Classification.INVOICE": "Invoice",
+    "Classification.DOUBTFUL": "Doubtful",
+    "Classification.NOT_INVOICE": "Not Invoice"
   },
   "legal-entity": {
     "RowId": "Row ID",
@@ -376,5 +391,19 @@
     "Tax": "Tax",
     "TaxId": "Tax",
     "Title": "Purchase Invoice Tax Breakdowns"
+  },
+  "purchase-invoice-trace": {
+    "AccountId": "Account",
+    "Detail": "Detail",
+    "EventType": "Event type",
+    "EventType.RULE_ACTION": "Rule action",
+    "NoPurchaseInvoiceTracesFound": "No purchase invoice traces found.",
+    "PurchaseInvoiceHeader": "Purchase Invoice",
+    "PurchaseInvoiceHeaderId": "Purchase Invoice",
+    "PurchaseInvoiceTrace": "Purchase Invoice Trace",
+    "PurchaseInvoiceTraceDetails": "Purchase Invoice Trace details",
+    "PurchaseInvoiceTraceDetailsDescription": "Event recorded for the purchase invoice.",
+    "RowId": "Row ID",
+    "Title": "Purchase Invoice Traces"
   }
 }
