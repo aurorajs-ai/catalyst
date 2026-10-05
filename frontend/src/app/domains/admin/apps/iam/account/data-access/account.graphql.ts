@@ -94,6 +94,10 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       mobile
       langId
       isTwoFactorAuthenticationEnabled
+      twoFactorAuthenticationLastUsedStep
+      twoFactorAuthenticationFailedAttempts
+      twoFactorAuthenticationLockedUntil
+      twoFactorAuthenticationChallengeExpiresAt
       meta
     }
     managedBy

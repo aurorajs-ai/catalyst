@@ -3,9 +3,11 @@
  *
  * Closes follow-up 7.6 of the archived change
  * `openspec/changes/archive/2026-07-26-add-secret-property-type` and its
- * archive-memo's pending manual verification: `twoFactorAuthenticationSecret` and
- * `rememberToken` are declared `type: 'secret'` (masked to `undefined` on EVERY read via
- * `@Format`, persisted VERBATIM — no sanitize transform, whitespace included); `password` is
+ * archive-memo's pending manual verification: `rememberToken` is declared `type: 'secret'`
+ * (masked to `undefined` on EVERY read via `@Format`, persisted VERBATIM — no sanitize
+ * transform, whitespace included); `twoFactorAuthenticationSecret` is `type: 'encrypted'` +
+ * `readOnly` (masked on read, persisted as ciphertext that only the OAuth private key decrypts,
+ * written by the dedicated two-factor operations, never by a generic create); `password` is
  * `type: 'password'` (bcrypt-hashed on write, masked on read) — the contrastive case that proves
  * masking and persistence are two independent concerns, not "the field is simply absent".
  *
@@ -43,10 +45,12 @@
 // import is deferred to a post-`app.init()` `import()`.
 import type { IamCreateAccountPayload } from '@app/iam/account/index.js';
 import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js';
+import type { IamUpdateUserByIdPayload } from '@app/iam/user/application/iam-user.payload-types.js';
 import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler.js';
 import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 
 import { IamAccountTypeEnum } from '@api/graphql.js';
+import { Crypt } from '@aurorajs.dev/core-back';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { INestApplication } from '@nestjs/common';
@@ -65,7 +69,8 @@ const TEST_JWT_SECRET = 'iam-user-sensitive-fields-masking-e2e-secret';
 
 // ---------------------------------------------------------------------------
 // Sentinel fixture values — interior + boundary whitespace proves verbatim
-// persistence (the `secret` type handler has NO sanitize step, unlike `password`).
+// persistence of the `secret` rememberToken (no sanitize step, unlike `password`); the
+// two-factor sentinel is stored as ciphertext and must decrypt back to it byte-for-byte.
 // ---------------------------------------------------------------------------
 const TWO_FA_SENTINEL = '  SENTINEL-TOTP  ';
 const REMEMBER_TOKEN_SENTINEL = '  SENTINEL REMEMBER TOKEN  ';
@@ -86,6 +91,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
   let app: INestApplication<App>;
   let moduleRef: TestingModule;
   let tmpKeysDir: string;
+  let previousPublicKeyPath: string | undefined;
 
   let tokenNoPerms: string;
   let tokenWithUserGet: string;
@@ -104,7 +110,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     // reads a real RSA key from disk at DI-container compile time regardless of the overridden
     // LocalProviderAdapter below.
     tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-keys-'));
-    const { privateKey } = generateKeyPairSync('rsa', {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
       modulusLength: 2048,
       privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
       publicKeyEncoding: { type: 'spki', format: 'pem' },
@@ -112,6 +118,11 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
     writeFileSync(privateKeyPath, privateKey);
     process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+    // `encrypted` columns are written with the public key; keep the pair consistent.
+    previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
+    const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
+    writeFileSync(publicKeyPath, publicKey);
+    process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
 
     const accountsBySub: Record<string, unknown> = {
       [accountNoPerms.id]: accountNoPerms,
@@ -184,12 +195,20 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
         accountId: sentinelAccountId,
         name: 'E2E Sentinel',
         password: PLAINTEXT_PASSWORD,
-        isTwoFactorAuthenticationEnabled: true,
-        twoFactorAuthenticationSecret: TWO_FA_SENTINEL,
         rememberToken: REMEMBER_TOKEN_SENTINEL,
       },
       { timezone: 'UTC' },
     );
+
+    // The two-factor columns are `readOnly`: the generic create handler rejects them, so this
+    // stands in for the dedicated two-factor writer — it encrypts the secret itself and writes
+    // the ciphertext through the repository.
+    const twoFactorState: IamUpdateUserByIdPayload = {
+      id: sentinelUserId,
+      isTwoFactorAuthenticationEnabled: true,
+      twoFactorAuthenticationSecret: Crypt.encryptWithAuroraPublicKey(TWO_FA_SENTINEL),
+    };
+    await userRepository.updateById(twoFactorState);
 
     const jwt = new JwtService({ secret: TEST_JWT_SECRET });
     tokenNoPerms = jwt.sign({ sub: accountNoPerms.id });
@@ -203,17 +222,24 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
 
     delete process.env.OAUTH_STRATEGY;
     delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
+    else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
     rmSync(tmpKeysDir, { recursive: true, force: true });
     await app?.close();
   }, 30_000);
 
   const authHeader = (token: string) => `Bearer ${token}`;
 
-  it('case 1 — write verbatim: raw repository read matches the sentinels byte-for-byte, in contrast with the bcrypt-hashed password', async () => {
+  it('case 1 — persistence: ciphertext at rest for the TOTP secret, verbatim rememberToken, bcrypt-hashed password', async () => {
     const raw = await userRepository.findById(sentinelUserId);
 
     expect(raw).toBeDefined();
-    expect(raw!.twoFactorAuthenticationSecret).toBe(TWO_FA_SENTINEL);
+    // `encrypted`: never the plaintext at rest, and only the OAuth private key recovers it.
+    expect(raw!.twoFactorAuthenticationSecret).toBeTruthy();
+    expect(raw!.twoFactorAuthenticationSecret).not.toBe(TWO_FA_SENTINEL);
+    expect(Crypt.decryptWithAuroraPrivateKey(raw!.twoFactorAuthenticationSecret!)).toBe(
+      TWO_FA_SENTINEL,
+    );
     expect(raw!.rememberToken).toBe(REMEMBER_TOKEN_SENTINEL);
 
     // Contrast: `password` is type:'password' — hashed on write, NOT verbatim.
