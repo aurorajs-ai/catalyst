@@ -109,5 +109,5 @@ Runners used below (measured forms; see design D13):
 
 - [ ] 15.1 `/opsx:archive add-iam-two-factor-totp` once every gate of groups 13-14 is green; verify the five specs synced under `openspec/specs/` with requirement/scenario parity
 - [ ] 15.2 `/business-rules:promote <archive-folder>` (dry-run first, check the titles are not truncated), write the bodies of the new rules (Spanish prose, English ids), add the back-links of the `extiende` rules by hand (BR-OAUTH-HUBSESSION-007, BR-IAM-ACCOUNT-009), then `pnpm br:generate && pnpm br:validate` with zero `proposed` rules left
-- [ ] 15.3 Assign `iam.account.resetTwoFactor` to the intended role in the IAM panel (manual, human) and verify `pnpm exec tsx scripts/iam/permissions-without-role.ts` from `backend/` no longer lists it
+- [x] 15.3 Assign `iam.account.resetTwoFactor` to the intended role in the IAM panel (manual, human) and verify `pnpm exec tsx scripts/iam/permissions-without-role.ts` from `backend/` no longer lists it
 - [ ] 15.4 Regenerate the packager mirror LAST: `node scripts/packager/publish.mjs`, then `pnpm test:packager`; verify `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo` shows only the expected mirror changes, then push
