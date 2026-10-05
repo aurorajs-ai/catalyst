@@ -228,6 +228,9 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(error).toBeInstanceOf(UnrecoverableError);
       expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
       expect((error as Error).message).toContain('too many extra fields');
+      expect((error as Error).message).toContain(
+        'businessPartnerPortal.documentExtraction.extraFieldNames',
+      );
     });
   });
 
