@@ -3,10 +3,10 @@ id: T-147
 title: >-
   Volcar la extracción a la factura estructurada y emitir el evento factura
   extraída
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 18:36'
+updated_date: '2026-10-05 18:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -103,4 +103,24 @@ Evidencia de los criterios (2026-10-05, rama task/T-147):
 DoD: tests acotados 26 ficheros / 365 tests en verde; prettier aplicado; hr:lint-barrels sin bloqueos (HR-BARRELS-004 consultivo, a propósito por ciclo de barrel). Revisión: 2 jueces + /code-review medium; hallazgos 1, 2 y 6 corregidos, 5 refutado, 3 y 4 decididos por el dueño; re-juicio APPROVED (un hallazgo teórico: oyentes once/onAny).
 
 PR #404 abierto a main: https://github.com/avvale/aurora-catalyst/pull/404
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #404
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 18:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
