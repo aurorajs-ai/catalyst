@@ -63,20 +63,6 @@ export class IamUpdateUsersDto {
   password?: string;
 
   @ApiProperty({
-    type: Boolean,
-    description:
-      'Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover.',
-  })
-  isTwoFactorAuthenticationEnabled?: boolean;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled.',
-  })
-  twoFactorAuthenticationSecret?: string;
-
-  @ApiProperty({
     type: String,
     description:
       'SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses.',

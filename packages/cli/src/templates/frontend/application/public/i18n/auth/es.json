@@ -28,8 +28,23 @@
       "EmailInvalid": "Introduce una dirección de correo electrónico válida.",
       "PasswordRequired": "La contraseña es obligatoria.",
       "PasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
-      "InvalidCredentials": "Correo o contraseña incorrectos."
-    }
+      "InvalidCredentials": "Correo o contraseña incorrectos.",
+      "InvalidCode": "El código no es válido. Inténtalo de nuevo.",
+      "TwoFactorLocked": "Demasiados códigos erróneos. Espera unos minutos e inténtalo de nuevo.",
+      "ChallengeExpired": "La verificación ha caducado. Inicia sesión de nuevo."
+    },
+    "CodeHeadline": "Verificación en dos pasos",
+    "CodeSubheadline": "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
+    "CodeLabel": "Código de autenticación",
+    "RecoveryCodeLabel": "Código de recuperación",
+    "UseRecoveryCode": "Usar un código de recuperación",
+    "UseAuthenticatorCode": "Usar el código de la aplicación",
+    "VerifyButton": "Verificar",
+    "VerifyButtonLoading": "Verificando…",
+    "BackToCredentials": "Volver al inicio de sesión",
+    "EnrollHeadline": "Configura la verificación en dos pasos",
+    "EnrollSubheadline": "Tu organización exige un segundo paso para iniciar sesión.",
+    "EnrollLoading": "Preparando la configuración…"
   },
   "forgotPassword": {
     "Headline": "¿Has olvidado la contraseña?",
@@ -59,5 +74,19 @@
       "PasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
       "PasswordMismatch": "Las contraseñas no coinciden."
     }
+  },
+  "twoFactor": {
+    "ScanInstruction": "Escanea este código QR con tu aplicación de autenticación e introduce el código de 6 dígitos que muestra.",
+    "QrAlt": "Código QR para añadir la cuenta a tu aplicación de autenticación. Clave manual: {{ secret }}",
+    "ManualKey": "¿No puedes escanearlo? Introduce esta clave manualmente",
+    "CodeLabel": "Código de 6 dígitos",
+    "CodeInvalid": "Introduce el código de 6 dígitos.",
+    "Submit": "Verificar código",
+    "RecoveryCodesTitle": "Tus códigos de recuperación",
+    "RecoveryCodesWarning": "Guárdalos ahora: solo se muestran una vez. Cada código se puede usar una sola vez si pierdes el acceso a tu aplicación de autenticación.",
+    "CopyCodes": "Copiar códigos",
+    "Copied": "Copiados",
+    "CopyFailed": "No se pudo copiar",
+    "Done": "Ya he guardado mis códigos"
   }
 }

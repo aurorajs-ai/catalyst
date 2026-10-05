@@ -7,8 +7,13 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-10-03
+last_updated: 2026-10-05
 keywords:
+  - segundo factor
+  - two-factor
+  - 2FA
+  - restablecimiento de 2FA
+  - reset two-factor
   - dTenants
   - hasAddChildTenants
   - alcance de tenants
@@ -73,6 +78,9 @@ keywords:
   - iamMeAvatarAccount
   - wrongCurrentPassword
 paths:
+  - backend/src/@app/iam/account/application/*two-factor*/**
+  - backend/src/@api/iam/account/controllers/*two-factor*.ts
+  - backend/src/@api/iam/account/resolvers/*two-factor*.ts
   - backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts
@@ -854,6 +862,8 @@ una clave de más en un cuerpo REST se descarta sin error. La contraseña solo s
 - **BR-IAM-ACCOUNT-003** — el input estrecho tampoco lleva ninguna columna derivada (`dApplicationCodes`, `dPermissions`, `dTenants`).
 - **BR-IAM-ACCOUNT-010** — la contraseña solo se cambia por `iamChangePasswordMeAccount`, con la actual verificada.
 - **BR-IAM-USER-005** — la foto que `iamUpdateMeAccount` acepta se valida con las reglas de esa regla.
+- **BR-IAM-USER-013** — extiende la lista de operaciones de autoservicio: `iamMeTwoFactorAccount`, `iamEnrollTwoFactorMeAccount`, `iamActivateTwoFactorMeAccount`, `iamDisableTwoFactorMeAccount` e `iamRegenerateTwoFactorRecoveryCodesMeAccount` usan `@Auth()` sin permiso y toman el destino de `@CurrentAccount()`; su payload no lleva `id`. Los casos de esta tabla no cambian.
+- **BR-IAM-ACCOUNT-011** — contrapartida con permiso propio: el administrador restablece el 2FA de otra cuenta, que el titular no puede escribir.
 
 ---
 
@@ -959,3 +969,106 @@ iamChangePasswordMeAccount(currentPassword, newPassword)
 - **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
 
 ---
+
+---
+
+## BR-IAM-ACCOUNT-011 — El restablecimiento del 2FA por un administrador exige su propio permiso, borra secreto, códigos y contadores, y no revoca sesiones
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-05-add-iam-two-factor-totp/proposal.md`                               |
+| Trigger en | iam/account — `iamResetTwoFactorAccount` (GraphQL) y `POST iam/account/reset-two-factor` (REST)         |
+| Efecto en  | iam/user — flag, secreto, último paso, contadores, códigos de recuperación y reto                       |
+
+Severidad `blocking`: es la vía de recuperación de un usuario bloqueado fuera y, a la vez, una operación que quita una defensa a una cuenta ajena; ambos fallos son de dominio.
+
+### Enunciado
+
+`iamResetTwoFactorAccount` (`@Auth('iam.account.resetTwoFactor')`) deja el 2FA del usuario de una cuenta como
+si nunca se hubiera configurado: flag a `false` y a vacío el secreto, el último paso aceptado, el
+contador y el bloqueo, los códigos de recuperación y el reto de inicio de sesión. El permiso es propio y no
+lo concede `iam.account.update`; se siembra sin roles. No es una actualización de cuenta, así que no pasa
+por la reserva de `managedBy` (BR-IAM-ACCOUNT-008) y funciona también con la capacidad apagada, y no revoca
+ningún token ni sesión (BR-IAM-ACCOUNT-006 no se amplía). Una cuenta SERVICE no tiene usuario y se rechaza.
+
+### Diagrama de cascada
+
+```
+iamResetTwoFactorAccount(id)         [@Auth('iam.account.resetTwoFactor')]
+  │
+  ▼ id no vacío → cuenta existe (404) → no SERVICE (400) → tiene usuario (400)
+  │
+  ▼ IamDrizzleUserRepository.resetTwoFactor(userId)   (un UPDATE incondicional)
+  │   flag=false, secreto=NULL, paso=NULL, intentos=0, bloqueo=NULL,
+  │   códigos=NULL, digest del reto=NULL, caducidad del reto=NULL
+  ▼
+  iam/user queda sin 2FA; sesiones y tokens vivos NO se tocan
+  un reto pendiente del usuario deja de ser válido (invalid_challenge)
+```
+
+### Casos exhaustivos
+
+| # | Escenario | Resultado |
+| - | --------- | --------- |
+| 1 | Llamante con `iam.account.resetTwoFactor`, cuenta USER con 2FA, usuario con intentos, bloqueo, paso y reto cargados | `true`; las ocho columnas de 2FA quedan limpias; contraseña y cuenta intactas; un reto en vuelo deja de valer |
+| 2 | Llamante sin el permiso (aunque tenga `iam.account.update` y `iam.account.get`) | 403 (o 401 sin token); no cambia nada |
+| 3 | Cuenta con `managedBy` informado | Permitido; `managedBy` no cambia (no es una actualización de cuenta) |
+| 4 | Capacidad apagada | Permitido: el estado almacenado siempre se puede limpiar |
+| 5 | Cuenta con sesiones vivas (bearer y cookie del hub) | Siguen funcionando tras el restablecimiento; la cookie sigue obteniendo código en `/authorize` |
+| 6 | Cuenta SERVICE | 400; nada cambia |
+| 7 | Id desconocido | 404 |
+| 8 | `id` ausente, vacío o no cadena | 400 antes de leer nada |
+| 9 | Cuenta USER sin fila de usuario | 400 |
+| 10 | Restablecimiento concurrente con una verificación del mismo usuario | No se serializa con ella a propósito (sin test propio): gana la última escritura confirmada y ambos estados finales son válidos (restablecido o recién verificado) |
+| 11 | Formulario de cuenta (frontend) | El botón "Restablecer 2FA" solo aparece con el permiso, se habilita solo con el 2FA activo, pide confirmación en un diálogo, se ofrece también en cuentas gestionadas y no ensucia el formulario |
+
+### Implementa
+
+- `backend/src/@api/iam/account/resolvers/iam-reset-two-factor-account.resolver.ts:11-18` — mutación GraphQL con `@Auth('iam.account.resetTwoFactor')`.
+- `backend/src/@api/iam/account/controllers/iam-reset-two-factor-account.controller.ts:13-29` — `POST iam/account/reset-two-factor` con el mismo permiso.
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.ts:28-53` — validación del `id` (`:29`), 404 (`:34`), rechazo SERVICE (`:35-40`), usuario (`:42-48`) y reinicio; no inyecta revocador ni usa la guarda `managedBy`.
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:217-220` — `reset`, independiente del interruptor de la capacidad.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:277-298` — `resetTwoFactor`: `UPDATE` incondicional que limpia las ocho columnas.
+- `backend/src/@app/iam/iam.seed.ts:110-118` — permiso `iam.account.resetTwoFactor` sembrado con `roleIds: []`.
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:560-600` — botón y diálogo de confirmación; `:685-687` — `canResetTwoFactor`; `:965-980` — llamada a la mutación.
+- `frontend/src/app/domains/admin/apps/iam/account/data-access/account-two-factor.fetcher.ts` — `mutateResetTwoFactorAccount`.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > resets the user of the account named in the payload and answers true'`
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > applies to an account with managedBy as well: it is not an account update'`
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > refuses a SERVICE account with 400 and resets nothing'`
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > answers NotFound for an unknown account and resets nothing'`
+- `backend/src/@app/iam/account/application/reset-two-factor/iam-reset-two-factor-account.handler.spec.ts:'IamResetTwoFactorAccountHandler > refuses a USER account that has no user row with 400'`
+- `backend/src/@app/iam/iam.seed.spec.ts:'iam seed > permission iam.account.resetTwoFactor > ships inert: no role holds it until an administrator assigns it'`
+- `backend/src/@app/iam/iam.seed.spec.ts:'iam seed > permission iam.account.resetTwoFactor > is a different permission from iam.account.update, so update does not grant it'`
+- `backend/src/@api/iam/account/controllers/iam-two-factor-account.controllers.spec.ts:'self-service two-factor controllers > reset forwards the account id of the payload and is guarded by its own permission'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > is refused without iam.account.resetTwoFactor and changes nothing'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > with the permission clears every second-factor column'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > works on a managed account (the managedBy reservation is for updates, not for this)'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > works while the capability is off, so stored state can always be cleared'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > keeps the live session of the target: its bearer still works after the reset'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > keeps the live hub session of the target: its cookie still gets a code from /authorize after the reset'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > is available over GraphQL'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > administrator reset > refuses a SERVICE account and an unknown id'`
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.spec.ts:'Reset 2FA (admin) > renders the action with the permission, enabled only while 2FA is active'`
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.spec.ts:'Reset 2FA (admin) > confirming calls the reset with the account id and shows 2FA as inactive'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-008** — el restablecimiento no es una actualización de cuenta, así que la reserva de `managedBy` no lo alcanza.
+- **BR-IAM-ACCOUNT-006** — no se amplía: restablecer el 2FA no revoca tokens ni sesiones.
+- **BR-IAM-ACCOUNT-009** — contrapartida: las operaciones de autoservicio no piden permiso y actúan sobre la cuenta del token; esta actúa sobre otra cuenta y sí lo pide.
+- **BR-IAM-USER-009** — secreto cifrado: si deja de descifrarse (rotación del par RSA), esta es la vía de recuperación.
+- **BR-IAM-USER-011** — el restablecimiento pone a cero contador y bloqueo de 2FA.
+- **BR-IAM-USER-013** — bajo la política obligatoria el titular no puede desactivar; el administrador sí puede restablecer.
+- **BR-IAM-USER-015** — funciona con la capacidad apagada.
+
+---
+
+## Cascadas que dispara este agregado
+
+- **`iamEnrollTwoFactorMeAccount` / `iamActivateTwoFactorMeAccount` / `iamDisableTwoFactorMeAccount` / `iamRegenerateTwoFactorRecoveryCodesMeAccount`** → ver **BR-IAM-USER-013** y **BR-IAM-USER-012** (viven en [`user.md`](./user.md)).
+- **`iamMeTwoFactorAccount`** (estado) → ver **BR-IAM-USER-015** (vive en [`user.md`](./user.md)).

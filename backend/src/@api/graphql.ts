@@ -2123,8 +2123,6 @@ export interface IamCreateUserInput {
     mobile?: Nullable<GraphQLString>;
     langId?: Nullable<string>;
     password: GraphQLString;
-    isTwoFactorAuthenticationEnabled: GraphQLBoolean;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
 }
@@ -2138,8 +2136,6 @@ export interface IamUpdateUserByIdInput {
     mobile?: Nullable<GraphQLString>;
     langId?: Nullable<string>;
     password?: Nullable<GraphQLString>;
-    isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
 }
@@ -2153,8 +2149,6 @@ export interface IamUpdateUsersInput {
     mobile?: Nullable<GraphQLString>;
     langId?: Nullable<string>;
     password?: Nullable<GraphQLString>;
-    isTwoFactorAuthenticationEnabled?: Nullable<GraphQLBoolean>;
-    twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
 }
@@ -3403,6 +3397,7 @@ export interface IQuery {
     iamMeAvatarAccount(): Nullable<string> | Promise<Nullable<string>>;
     iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
     iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
+    iamMeTwoFactorAccount(): IamTwoFactorStatus | Promise<IamTwoFactorStatus>;
     iamFindBoundedContext(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamGetBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
@@ -3773,6 +3768,11 @@ export interface IMutation {
     iamDeleteAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamUpdateMeAccount(payload: IamUpdateMeAccountInput): IamAccount | Promise<IamAccount>;
     iamChangePasswordMeAccount(currentPassword: string, newPassword: string): boolean | Promise<boolean>;
+    iamEnrollTwoFactorMeAccount(): IamTwoFactorEnrollment | Promise<IamTwoFactorEnrollment>;
+    iamActivateTwoFactorMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
+    iamDisableTwoFactorMeAccount(code?: Nullable<string>, recoveryCode?: Nullable<string>): boolean | Promise<boolean>;
+    iamRegenerateTwoFactorRecoveryCodesMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
+    iamResetTwoFactorAccount(id: string): boolean | Promise<boolean>;
     iamCreateBoundedContext(payload: IamCreateBoundedContextInput): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamCreateBoundedContexts(payload: Nullable<IamCreateBoundedContextInput>[]): boolean | Promise<boolean>;
     iamUpdateBoundedContextById(payload: IamUpdateBoundedContextByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
@@ -4822,6 +4822,22 @@ export interface IamAccount {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface IamTwoFactorStatus {
+    isAvailable: boolean;
+    isRequired: boolean;
+    isEnabled: boolean;
+    remainingRecoveryCodes: number;
+}
+
+export interface IamTwoFactorEnrollment {
+    otpauthUri: string;
+    secret: string;
+}
+
+export interface IamTwoFactorRecoveryCodes {
+    recoveryCodes: string[];
+}
+
 export interface IamBoundedContext {
     id: string;
     rowId: GraphQLInt;
@@ -4922,6 +4938,12 @@ export interface IamUser {
     password?: Nullable<GraphQLString>;
     isTwoFactorAuthenticationEnabled: GraphQLBoolean;
     twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
+    twoFactorAuthenticationLastUsedStep?: Nullable<GraphQLInt>;
+    twoFactorAuthenticationFailedAttempts: GraphQLInt;
+    twoFactorAuthenticationLockedUntil?: Nullable<GraphQLISODateTime>;
+    twoFactorAuthenticationRecoveryCodes?: Nullable<GraphQLString>;
+    twoFactorAuthenticationChallengeHash?: Nullable<GraphQLString>;
+    twoFactorAuthenticationChallengeExpiresAt?: Nullable<GraphQLISODateTime>;
     rememberToken?: Nullable<GraphQLString>;
     rememberTokenExpiresAt?: Nullable<GraphQLISODateTime>;
     meta?: Nullable<JSON>;

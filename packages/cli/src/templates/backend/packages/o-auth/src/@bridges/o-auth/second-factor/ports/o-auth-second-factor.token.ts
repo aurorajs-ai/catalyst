@@ -1,0 +1,1 @@
+export const OAUTH_SECOND_FACTOR = Symbol('OAUTH_SECOND_FACTOR');

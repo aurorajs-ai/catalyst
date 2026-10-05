@@ -48,7 +48,17 @@
     "HasAddChildTenants": "HasAddChildTenants",
     "ManagedBy": "Gestionado por",
     "ManagedNoticeTitle": "Registro gestionado",
-    "ManagedNoticeDescription": "Esta cuenta está gestionada por {{managedBy}}. Edítala o elimínala desde ese módulo."
+    "ManagedNoticeDescription": "Esta cuenta está gestionada por {{managedBy}}. Edítala o elimínala desde ese módulo.",
+    "TwoFactor": "Verificación en dos pasos",
+    "TwoFactorSection": "2FA",
+    "TwoFactorActive": "Activada",
+    "TwoFactorInactive": "No activada",
+    "ResetTwoFactor": "Restablecer 2FA",
+    "ResetTwoFactorTitle": "¿Restablecer la verificación en dos pasos?",
+    "ResetTwoFactorDescription": "El usuario tendrá que configurar de nuevo la verificación en dos pasos. Las sesiones que ya estén abiertas se mantienen.",
+    "ResetTwoFactorConfirm": "Restablecer",
+    "ResetTwoFactorCancel": "Cancelar",
+    "ResetTwoFactorDone": "Verificación en dos pasos restablecida"
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
@@ -71,7 +81,14 @@
     "avatarContentMismatch": "El contenido de la foto no coincide con su tipo declarado",
     "avatarTooLarge": "La foto es demasiado grande. El tamaño máximo es de {{ maxBytes }} bytes",
     "uniqueEmail": "El email {{ email }} ya está en uso",
-    "uniqueUsername": "El nombre de usuario {{ username }} ya está en uso"
+    "uniqueUsername": "El nombre de usuario {{ username }} ya está en uso",
+    "twoFactorUnavailable": "La autenticación en dos pasos no está disponible",
+    "twoFactorAlreadyEnabled": "La autenticación en dos pasos ya está activada",
+    "twoFactorNotEnrolled": "Inicia primero el alta de la autenticación en dos pasos",
+    "twoFactorNotEnabled": "La autenticación en dos pasos no está activada",
+    "twoFactorRequired": "La autenticación en dos pasos es obligatoria y no se puede desactivar",
+    "invalidTwoFactorCode": "El código no es válido",
+    "twoFactorLocked": "Demasiados códigos incorrectos. Inténtalo de nuevo más tarde"
   },
   "permission": {
     "BoundedContext": "Bounded Context",
@@ -115,7 +132,28 @@
     "Saved": "Perfil actualizado",
     "PhotoSaved": "Foto actualizada",
     "PhotoRemoved": "Foto eliminada",
-    "PasswordChanged": "Contraseña cambiada. Inicia sesión de nuevo con tu nueva contraseña."
+    "PasswordChanged": "Contraseña cambiada. Inicia sesión de nuevo con tu nueva contraseña.",
+    "TwoFactor": "Verificación en dos pasos",
+    "TwoFactorDescription": "Pide un código de tu aplicación de autenticación cada vez que inicias sesión.",
+    "TwoFactorActive": "Activada",
+    "TwoFactorInactive": "No está activada. Actívala para proteger tu cuenta con un código de tu aplicación de autenticación.",
+    "TwoFactorRequiredNotice": "Tu organización la exige, por lo que no se puede desactivar.",
+    "RecoveryCodesRemaining": "Códigos de recuperación restantes",
+    "TwoFactorActivate": "Activar",
+    "TwoFactorRegenerate": "Regenerar códigos de recuperación",
+    "TwoFactorDeactivate": "Desactivar",
+    "TwoFactorCancel": "Cancelar",
+    "TwoFactorConfirm": "Confirmar",
+    "TwoFactorCodeLabel": "Código de autenticación",
+    "TwoFactorRecoveryCodeLabel": "Código de recuperación",
+    "TwoFactorUseRecoveryCode": "Usar un código de recuperación",
+    "TwoFactorUseAuthenticatorCode": "Usar el código de la aplicación",
+    "TwoFactorRegeneratePrompt": "Introduce un código de tu aplicación de autenticación para generar nuevos códigos de recuperación. Los anteriores dejarán de funcionar.",
+    "TwoFactorDeactivatePrompt": "Introduce un código de tu aplicación de autenticación, o un código de recuperación, para desactivar la verificación en dos pasos.",
+    "TwoFactorActivated": "Verificación en dos pasos activada",
+    "TwoFactorRegenerated": "Nuevos códigos de recuperación generados",
+    "TwoFactorDeactivated": "Verificación en dos pasos desactivada",
+    "TwoFactorSection": "2FA"
   },
   "role": {
     "Accounts": "Cuentas",
@@ -182,6 +220,12 @@
     "UserDetailsDescription": "Fill in the user information.",
     "FailedLoginAttempts": "FailedLoginAttempts",
     "LockedUntil": "LockedUntil",
-    "RememberTokenExpiresAt": "RememberTokenExpiresAt"
+    "RememberTokenExpiresAt": "RememberTokenExpiresAt",
+    "TwoFactorAuthenticationLastUsedStep": "TwoFactorAuthenticationLastUsedStep",
+    "TwoFactorAuthenticationFailedAttempts": "TwoFactorAuthenticationFailedAttempts",
+    "TwoFactorAuthenticationLockedUntil": "TwoFactorAuthenticationLockedUntil",
+    "TwoFactorAuthenticationRecoveryCodes": "TwoFactorAuthenticationRecoveryCodes",
+    "TwoFactorAuthenticationChallengeHash": "TwoFactorAuthenticationChallengeHash",
+    "TwoFactorAuthenticationChallengeExpiresAt": "TwoFactorAuthenticationChallengeExpiresAt"
   }
 }

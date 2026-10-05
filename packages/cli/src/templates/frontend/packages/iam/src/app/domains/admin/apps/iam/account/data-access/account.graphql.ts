@@ -5,6 +5,8 @@
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type IamAccountFieldsFragment,
+  type IamActivateTwoFactorMeAccountMutation,
+  type IamActivateTwoFactorMeAccountMutationVariables,
   type IamChangePasswordMeAccountMutation,
   type IamChangePasswordMeAccountMutationVariables,
   type IamCheckUniqueEmailAccountQuery,
@@ -17,6 +19,10 @@ import {
   type IamDeleteAccountByIdMutationVariables,
   type IamDeleteAccountsMutation,
   type IamDeleteAccountsMutationVariables,
+  type IamDisableTwoFactorMeAccountMutation,
+  type IamDisableTwoFactorMeAccountMutationVariables,
+  type IamEnrollTwoFactorMeAccountMutation,
+  type IamEnrollTwoFactorMeAccountMutationVariables,
   type IamFindAccountByIdQuery,
   type IamFindAccountByIdQueryVariables,
   type IamFindAccountQuery,
@@ -27,8 +33,14 @@ import {
   type IamMeAccountQueryVariables,
   type IamMeAvatarAccountQuery,
   type IamMeAvatarAccountQueryVariables,
+  type IamMeTwoFactorAccountQuery,
+  type IamMeTwoFactorAccountQueryVariables,
   type IamPaginateAccountsQuery,
   type IamPaginateAccountsQueryVariables,
+  type IamRegenerateTwoFactorRecoveryCodesMeAccountMutation,
+  type IamRegenerateTwoFactorRecoveryCodesMeAccountMutationVariables,
+  type IamResetTwoFactorAccountMutation,
+  type IamResetTwoFactorAccountMutationVariables,
   type IamUpdateAccountByIdMutation,
   type IamUpdateAccountByIdMutationVariables,
   type IamUpdateAccountsMutation,
@@ -94,6 +106,10 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       mobile
       langId
       isTwoFactorAuthenticationEnabled
+      twoFactorAuthenticationLastUsedStep
+      twoFactorAuthenticationFailedAttempts
+      twoFactorAuthenticationLockedUntil
+      twoFactorAuthenticationChallengeExpiresAt
       meta
     }
     managedBy
@@ -289,5 +305,65 @@ export const changePasswordMeAccountMutation: TypedDocumentNode<
 > = gql`
   mutation IamChangePasswordMeAccount($currentPassword: String!, $newPassword: String!) {
     iamChangePasswordMeAccount(currentPassword: $currentPassword, newPassword: $newPassword)
+  }
+`;
+export const meTwoFactorAccountQuery: TypedDocumentNode<
+  IamMeTwoFactorAccountQuery,
+  IamMeTwoFactorAccountQueryVariables
+> = gql`
+  query IamMeTwoFactorAccount {
+    iamMeTwoFactorAccount {
+      isAvailable
+      isRequired
+      isEnabled
+      remainingRecoveryCodes
+    }
+  }
+`;
+export const enrollTwoFactorMeAccountMutation: TypedDocumentNode<
+  IamEnrollTwoFactorMeAccountMutation,
+  IamEnrollTwoFactorMeAccountMutationVariables
+> = gql`
+  mutation IamEnrollTwoFactorMeAccount {
+    iamEnrollTwoFactorMeAccount {
+      otpauthUri
+      secret
+    }
+  }
+`;
+export const activateTwoFactorMeAccountMutation: TypedDocumentNode<
+  IamActivateTwoFactorMeAccountMutation,
+  IamActivateTwoFactorMeAccountMutationVariables
+> = gql`
+  mutation IamActivateTwoFactorMeAccount($code: String!) {
+    iamActivateTwoFactorMeAccount(code: $code) {
+      recoveryCodes
+    }
+  }
+`;
+export const disableTwoFactorMeAccountMutation: TypedDocumentNode<
+  IamDisableTwoFactorMeAccountMutation,
+  IamDisableTwoFactorMeAccountMutationVariables
+> = gql`
+  mutation IamDisableTwoFactorMeAccount($code: String, $recoveryCode: String) {
+    iamDisableTwoFactorMeAccount(code: $code, recoveryCode: $recoveryCode)
+  }
+`;
+export const regenerateTwoFactorRecoveryCodesMeAccountMutation: TypedDocumentNode<
+  IamRegenerateTwoFactorRecoveryCodesMeAccountMutation,
+  IamRegenerateTwoFactorRecoveryCodesMeAccountMutationVariables
+> = gql`
+  mutation IamRegenerateTwoFactorRecoveryCodesMeAccount($code: String!) {
+    iamRegenerateTwoFactorRecoveryCodesMeAccount(code: $code) {
+      recoveryCodes
+    }
+  }
+`;
+export const resetTwoFactorAccountMutation: TypedDocumentNode<
+  IamResetTwoFactorAccountMutation,
+  IamResetTwoFactorAccountMutationVariables
+> = gql`
+  mutation IamResetTwoFactorAccount($id: ID!) {
+    iamResetTwoFactorAccount(id: $id)
   }
 `;
