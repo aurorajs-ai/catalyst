@@ -195,23 +195,38 @@ read, so marking case 9 as exercised and refreshing `### Asunciones a verificar`
 separate portal permissions) are declared in the proposal and crystallized by
 `/business-rules:promote` after archive.
 
-### D8 — Tenant reads reject `relations`
+### D8 — Tenant reads accept an allow-list of own-column statements
 
-`@TenantConstraint` composes the tenant predicate into the root `where` only. A client `relations`
-block in `query` or in `constraint` is merged by core-back's criteria (`drizzle.criteria.ts`) into the
-RQB `with`, and nested relations are not tenant-scoped: a supplier holding
-`tenantSupplierDocument.get` could walk `legalEntity -> businessPartners -> partnerPaymentMethods /
-contacts` and read other tenants' IBAN/SWIFT and contacts.
+`@TenantConstraint` composes the tenant predicate into the root `where` only. Two paths walk past it:
+a client `relations` block (merged by core-back's criteria into the RQB `with`; nested relations are
+not tenant-scoped) and a relation key INSIDE `where`. The DSL validator accepts the latter
+(`packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts:201-205`) and
+`drizzle.criteria.ts:490-497` compiles it to an untenanted EXISTS. A supplier holding
+`tenantSupplierDocument.get` could send `where: { legalEntity: { businessPartners: {
+partnerPaymentMethods: { iban: { iLike: 'ES12%' } } } } }` and use `total` / found-or-not as a boolean
+oracle over other tenants' IBAN and contacts. A block-list of `relations` / `include` (the first D8,
+2026-10-05) missed it: a block-list must enumerate every way to reach a relation, an allow-list
+enumerates only what is safe.
 
-Decision (owner, 2026-10-05): both tenant handlers (paginate, find-by-id) reject a `query` or
-`constraint` carrying `relations` (or the legacy `include`) with a 400 `BadRequestException`
-(`translation: businessPartnerPortal.error.tenantReadRelationsNotAllowed`, i18n en/es in
+Decision (owner, 2026-10-05): both tenant handlers (paginate, find-by-id) accept in `query` and in
+`constraint` ONLY:
+
+- top-level keys `where`, `order`, `limit`, `offset`;
+- in `where`: `and` / `or` / `not` (core-back `LOGICAL_OPERATOR`) or an own scalar column of
+  supplier-document whose value is a leaf operator object (keys in core-back `WHERE_OPERATOR`);
+- in `order`: own columns, no dot-path.
+
+Own columns are derived from `BusinessPartnerPortalSupplierDocumentFieldSchema` (entries whose `type`
+is not `relation`), so a new column needs no edit to the guard. Anything else, including a statement
+that is not a plain object, is rejected with a 400 `BadRequestException`
+(`translation: businessPartnerPortal.error.tenantReadStatementNotAllowed`, i18n en/es in
 `backend/src/i18n/`). Rejected, not stripped: a silent strip hides the mistake from the caller
-(golden rule 2). The guard sits in a `#region customizations` of the handlers, through the BC-local
-helper `businessPartnerPortalAssertNoTenantReadRelations` in `supplier-document/shared/functions/`;
-the handlers are shared by GraphQL and REST and run after `@TenantConstraint`. `@TenantConstraint`
-in core-back is not touched. If a portal screen ever needs a related row, add a one-level allow-list
-then, not before.
+(golden rule 2). The shape `@TenantConstraint` itself emits (`and` + `tenantId` `in`) is an own-column
+filter and passes. The guard sits in a `#region customizations` of the handlers, through the BC-local
+helper `businessPartnerPortalAssertTenantReadStatement` in `supplier-document/shared/functions/`; the
+handlers are shared by GraphQL and REST and run after `@TenantConstraint`. `@TenantConstraint` in
+core-back is not touched. If a portal screen ever needs a related row or a relation filter, widen the
+allow-list then, not before.
 
 ## Risks / Trade-offs
 

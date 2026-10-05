@@ -312,8 +312,17 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
 
   // `@TenantConstraint` scopes only the root `where`; nested relations are not tenant-scoped, so a
   // supplier could walk legalEntity -> businessPartners -> payment methods / contacts of OTHER
-  // tenants. The tenant handlers reject any `relations` outright (400), never strip them.
+  // tenants. The tenant handlers accept only own-column filters/sorts and reject the rest (400),
+  // never strip it: `relations`, and also a relation key inside `where`, which compiles to an
+  // untenanted EXISTS usable as a boolean oracle over other tenants' data.
   describe('tenant reads reject relations instead of walking into other tenants', () => {
+    const IBAN_ORACLE = {
+      where: {
+        legalEntity: {
+          businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } },
+        },
+      },
+    };
     const NESTED_RELATIONS = {
       relations: {
         legalEntity: {
@@ -325,7 +334,7 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         },
       },
     };
-    const RELATIONS_ERROR = 'businessPartnerPortal.error.tenantReadRelationsNotAllowed';
+    const RELATIONS_ERROR = 'businessPartnerPortal.error.tenantReadStatementNotAllowed';
 
     const expectNoLeak = (body: unknown) => {
       const serialized = JSON.stringify(body).toLowerCase();
@@ -392,6 +401,32 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
       expect(res.status).toBe(400);
       expect(res.body.translation).toBe(RELATIONS_ERROR);
       expectNoLeak(res.body);
+    });
+
+    it('GraphQL tenant/paginate: a relation filter inside `where` is rejected', async () => {
+      const res = await graphql(tokenA, {
+        query: `query ($query: QueryStatementInput) {
+          businessPartnerPortalPaginateSupplierDocumentTenant(query: $query) { total rows }
+        }`,
+        variables: { query: IBAN_ORACLE },
+      });
+
+      expect(res.body.errors?.[0]?.extensions?.originalError?.translation).toBe(RELATIONS_ERROR);
+      expectNoLeak(res.body);
+    });
+
+    it('REST tenant/paginate: a relation filter inside `where` in `query` and in `constraint` answers 400', async () => {
+      for (const body of [{ query: IBAN_ORACLE }, { constraint: IBAN_ORACLE }]) {
+        const res = await rest(
+          tokenA,
+          '/business-partner-portal/supplier-document/tenant/paginate',
+          body,
+        );
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe(RELATIONS_ERROR);
+        expectNoLeak(res.body);
+      }
     });
   });
 });

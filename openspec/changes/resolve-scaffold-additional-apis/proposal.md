@@ -60,7 +60,7 @@ None.
 
 ### Nuevas
 
-- en `business-partner-portal/supplier-document` — Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y rechazan cualquier `relations` en la `query` o el `constraint` porque las relaciones anidadas no se acotan por tenant
+- en `business-partner-portal/supplier-document` — Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y solo admiten en la `query` y el `constraint` filtros y ordenaciones sobre columnas propias del documento: rechazan `relations` y cualquier filtro sobre una relación porque las relaciones no se acotan por tenant
 - en `business-partner-portal/supplier-document` — Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración
 
 ## Harness rules applicable

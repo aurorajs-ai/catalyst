@@ -3,7 +3,7 @@
     "businessPartnerIdBulkNotAllowed": "businessPartnerId no se puede modificar mediante una actualización masiva — actualice el contacto de forma individual",
     "provisioningOwnedPropertyBulkNotAllowed": "{property} no se puede modificar mediante una actualización masiva — actualice el contacto de forma individual",
     "foreignAccountNotAllowed": "La cuenta vinculada a este contacto no fue aprovisionada por este portal para el tenant del contacto, por lo que no se puede modificar",
-    "tenantReadRelationsNotAllowed": "Las lecturas de tenant no admiten relations en la query ni en el constraint"
+    "tenantReadStatementNotAllowed": "Las lecturas de tenant solo admiten filtros y ordenaciones sobre columnas propias del documento, en la query y en el constraint"
   },
   "notice": {
     "subject": {
