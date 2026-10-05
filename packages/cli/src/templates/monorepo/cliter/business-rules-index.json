@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 30,
-  "totalRules": 158,
-  "activeRules": 134,
+  "totalRules": 160,
+  "activeRules": 136,
   "derogatedRules": 24,
   "proposedRules": 0,
   "byId": {
@@ -1657,6 +1657,166 @@
     "BR-BPP-SUPPLIER-DOCUMENT-009": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-009",
       "title": "Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED`",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "private file",
+        "archivo privado",
+        "signed url",
+        "url firmada",
+        "short ttl",
+        "expiración corta",
+        "file visibility",
+        "visibilidad de archivo",
+        "download link",
+        "enlace de descarga",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "extraction job",
+        "job de extracción",
+        "classification",
+        "clasificación",
+        "discard threshold",
+        "umbral de descarte",
+        "doubt threshold",
+        "umbral de duda",
+        "discarded document",
+        "documento descartado",
+        "extraction retry",
+        "reintento de extracción",
+        "missing configuration",
+        "configuración ausente",
+        "reception service",
+        "servicio de recepción",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-010": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "title": "Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y solo admiten en la `query` y el `constraint` filtros y ordenaciones sobre columnas propias del documento: rechazan `relations` y cualquier filtro sobre una relación porque las relaciones no se acotan por tenant",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "private file",
+        "archivo privado",
+        "signed url",
+        "url firmada",
+        "short ttl",
+        "expiración corta",
+        "file visibility",
+        "visibilidad de archivo",
+        "download link",
+        "enlace de descarga",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "extraction job",
+        "job de extracción",
+        "classification",
+        "clasificación",
+        "discard threshold",
+        "umbral de descarte",
+        "doubt threshold",
+        "umbral de duda",
+        "discarded document",
+        "documento descartado",
+        "extraction retry",
+        "reintento de extracción",
+        "missing configuration",
+        "configuración ausente",
+        "reception service",
+        "servicio de recepción",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-05"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-011": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-011",
+      "title": "Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración",
       "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -9412,7 +9572,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "common": [
       "BR-COMMON-LANG-001",
@@ -9807,7 +9969,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "common/lang": [
       "BR-COMMON-LANG-001",
@@ -10559,7 +10723,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "sociedad": [
       "BR-BPP-LEGAL-ENTITY-001",
@@ -10572,7 +10738,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "configuration complete": [
       "BR-BPP-LEGAL-ENTITY-001",
@@ -10759,7 +10927,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10770,7 +10940,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "private file": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10781,7 +10953,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "archivo privado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10792,7 +10966,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "signed url": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10803,7 +10979,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "url firmada": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10814,7 +10992,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "short ttl": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10825,7 +11005,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "expiración corta": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10836,7 +11018,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "file visibility": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10847,7 +11031,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "visibilidad de archivo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10858,7 +11044,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "download link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10869,7 +11057,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "enlace de descarga": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10880,7 +11070,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "supplier document status": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10891,7 +11083,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "estado de documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10902,7 +11096,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "validate supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10913,7 +11109,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "validar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10924,7 +11122,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "reject supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10935,7 +11135,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "rechazar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10946,7 +11148,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "recover supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10957,7 +11161,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "recuperar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10968,7 +11174,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "validation transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10979,7 +11187,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "guard de transición de validación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -10990,7 +11200,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "recovery transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11001,7 +11213,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "guard de transición de recuperación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11012,7 +11226,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "rejection notes cleanup": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11023,7 +11239,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "limpieza de notas de rechazo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11034,7 +11252,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "one to one purchase invoice": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11045,7 +11265,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "uno a uno factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11056,7 +11278,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "unique purchase invoice link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11067,7 +11291,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "vínculo único con factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11078,7 +11304,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "duplicate link guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11089,7 +11317,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "guard de vínculo duplicado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11100,7 +11330,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "raw received document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11111,7 +11343,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "documento recibido en bruto": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11122,7 +11356,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "reception channel": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11133,7 +11369,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "canal de recepción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11144,7 +11382,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "ocr data write once": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11155,7 +11395,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "extraction job": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11166,7 +11408,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "job de extracción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11177,7 +11421,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "classification": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11188,7 +11434,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "clasificación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11199,7 +11447,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "discard threshold": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11210,7 +11460,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "umbral de descarte": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11221,7 +11473,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "doubt threshold": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11232,7 +11486,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "umbral de duda": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11243,7 +11499,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "discarded document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11254,7 +11512,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "documento descartado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11265,7 +11525,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "extraction retry": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11276,7 +11538,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "reintento de extracción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11287,7 +11551,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "missing configuration": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11298,7 +11564,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "configuración ausente": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11309,7 +11577,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "reception service": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11320,7 +11590,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "servicio de recepción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11331,7 +11603,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "ocrdata de escritura única": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11342,7 +11616,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "unidentified document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11353,7 +11629,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "documento sin identificar": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -11364,7 +11642,9 @@
       "BR-BPP-SUPPLIER-DOCUMENT-006",
       "BR-BPP-SUPPLIER-DOCUMENT-007",
       "BR-BPP-SUPPLIER-DOCUMENT-008",
-      "BR-BPP-SUPPLIER-DOCUMENT-009"
+      "BR-BPP-SUPPLIER-DOCUMENT-009",
+      "BR-BPP-SUPPLIER-DOCUMENT-010",
+      "BR-BPP-SUPPLIER-DOCUMENT-011"
     ],
     "catálogo de idiomas": [
       "BR-COMMON-LANG-001",
@@ -15898,7 +16178,9 @@
         "BR-BPP-SUPPLIER-DOCUMENT-006",
         "BR-BPP-SUPPLIER-DOCUMENT-007",
         "BR-BPP-SUPPLIER-DOCUMENT-008",
-        "BR-BPP-SUPPLIER-DOCUMENT-009"
+        "BR-BPP-SUPPLIER-DOCUMENT-009",
+        "BR-BPP-SUPPLIER-DOCUMENT-010",
+        "BR-BPP-SUPPLIER-DOCUMENT-011"
       ]
     },
     {
@@ -15912,7 +16194,9 @@
         "BR-BPP-SUPPLIER-DOCUMENT-006",
         "BR-BPP-SUPPLIER-DOCUMENT-007",
         "BR-BPP-SUPPLIER-DOCUMENT-008",
-        "BR-BPP-SUPPLIER-DOCUMENT-009"
+        "BR-BPP-SUPPLIER-DOCUMENT-009",
+        "BR-BPP-SUPPLIER-DOCUMENT-010",
+        "BR-BPP-SUPPLIER-DOCUMENT-011"
       ]
     },
     {
@@ -15926,7 +16210,9 @@
         "BR-BPP-SUPPLIER-DOCUMENT-006",
         "BR-BPP-SUPPLIER-DOCUMENT-007",
         "BR-BPP-SUPPLIER-DOCUMENT-008",
-        "BR-BPP-SUPPLIER-DOCUMENT-009"
+        "BR-BPP-SUPPLIER-DOCUMENT-009",
+        "BR-BPP-SUPPLIER-DOCUMENT-010",
+        "BR-BPP-SUPPLIER-DOCUMENT-011"
       ]
     },
     {
@@ -15940,7 +16226,9 @@
         "BR-BPP-SUPPLIER-DOCUMENT-006",
         "BR-BPP-SUPPLIER-DOCUMENT-007",
         "BR-BPP-SUPPLIER-DOCUMENT-008",
-        "BR-BPP-SUPPLIER-DOCUMENT-009"
+        "BR-BPP-SUPPLIER-DOCUMENT-009",
+        "BR-BPP-SUPPLIER-DOCUMENT-010",
+        "BR-BPP-SUPPLIER-DOCUMENT-011"
       ]
     },
     {
