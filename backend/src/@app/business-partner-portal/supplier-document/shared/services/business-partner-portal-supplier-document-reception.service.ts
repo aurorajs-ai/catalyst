@@ -1,4 +1,7 @@
-import { BusinessPartnerPortalCreateSupplierDocumentInput } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalCreateSupplierDocumentInput,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+} from '@api/graphql.js';
 import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE } from '@config/bullmq/index.js';
@@ -25,7 +28,7 @@ export class BusinessPartnerPortalSupplierDocumentEnqueueError extends Error {
 
 /**
  * Single entry point that every reception channel uses to receive a document: it persists the
- * supplier-document and then enqueues its extraction job.
+ * supplier-document and, when it was created UPLOADED, enqueues its extraction job.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-009
  */
@@ -41,6 +44,12 @@ export class BusinessPartnerPortalSupplierDocumentReceptionService {
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
     await this.createService.main(payload, handlerMeta);
+
+    // Only a document that already has its file (UPLOADED) has something to extract; a document
+    // created without one (PENDING_UPLOAD) or in an advanced status is persisted and left alone.
+    if (payload.status !== BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED) {
+      return;
+    }
 
     try {
       // jobId = document id: the queue holds at most one live job per document.

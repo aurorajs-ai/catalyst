@@ -1,10 +1,15 @@
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
+
 import {
   BusinessPartnerPortalSupplierDocumentEnqueueError,
   BusinessPartnerPortalSupplierDocumentReceptionService,
 } from './business-partner-portal-supplier-document-reception.service.js';
 
 describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
-  const payload = { id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' } as never;
+  const payload = {
+    id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
+  } as never;
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
 
   const calls: string[] = [];
@@ -54,5 +59,19 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
 
     expect(error).toBeInstanceOf(BusinessPartnerPortalSupplierDocumentEnqueueError);
     expect((error as Error).cause).toBe(failure);
+  });
+
+  it.each([
+    ['without status (the PENDING_UPLOAD default)', undefined],
+    ['PENDING_UPLOAD', BusinessPartnerPortalSupplierDocumentStatusEnum.PENDING_UPLOAD],
+    ['VALIDATED', BusinessPartnerPortalSupplierDocumentStatusEnum.VALIDATED],
+    ['REJECTED', BusinessPartnerPortalSupplierDocumentStatusEnum.REJECTED],
+  ])('only creates, enqueuing nothing, a document created %s', async (_label, status) => {
+    const created = { id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479', status } as never;
+
+    await service.main(created, handlerMeta);
+
+    expect(createService.main).toHaveBeenCalledWith(created, handlerMeta);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 });
