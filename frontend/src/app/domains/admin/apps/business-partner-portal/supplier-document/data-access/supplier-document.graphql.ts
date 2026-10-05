@@ -269,20 +269,18 @@ export const paginateSupplierDocumentTenantQuery: TypedDocumentNode<
     $constraint: QueryStatementInput
   ) {
     businessPartnerPortalPaginateSupplierDocumentTenant(query: $query, constraint: $constraint) {
-      ...BusinessPartnerPortalSupplierDocumentFields
+      total
+      count
+      rows
     }
   }
-  ${businessPartnerPortalSupplierDocumentFields}
 `;
 export const findByIdSupplierDocumentTenantQuery: TypedDocumentNode<
   BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables
 > = gql`
-  query BusinessPartnerPortalFindByIdSupplierDocumentTenant(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalFindByIdSupplierDocumentTenant(query: $query, constraint: $constraint) {
+  query BusinessPartnerPortalFindByIdSupplierDocumentTenant($id: ID, $constraint: QueryStatementInput) {
+    businessPartnerPortalFindByIdSupplierDocumentTenant(id: $id, constraint: $constraint) {
       ...BusinessPartnerPortalSupplierDocumentFields
     }
   }

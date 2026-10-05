@@ -38,9 +38,9 @@ Never run `catalyst generate` in this change (design D2).
 
 ## 5. Derived artifacts
 
-- [ ] 5.1 Update the supplier-document tenant read documents in `frontend/.../supplier-document/data-access/supplier-document.graphql.ts` to the new signatures (paginate selects `total count rows`; find-by-id takes `$id`).
-- [ ] 5.2 Regenerate types: `pnpm back:graphql:types` and `pnpm front:graphql:types`; verify no retired operation remains in `backend/src/@api/graphql.ts` or `frontend/src/app/aurora.types.ts` and both builds compile (`pnpm --filter aurora-back build`, `pnpm --filter aurora-front build`).
-- [ ] 5.3 Regenerate the CLI mirror: `node scripts/packager/publish.mjs`; verify `pnpm test:packager` passes and the iam retirements appear under `packages/cli/src/templates/{backend,frontend}/packages/iam/`.
+- [x] 5.1 Update the supplier-document tenant read documents in `frontend/.../supplier-document/data-access/supplier-document.graphql.ts` to the new signatures (paginate selects `total count rows`; find-by-id takes `$id`).
+- [x] 5.2 Regenerate types: `pnpm back:graphql:types` and `pnpm front:graphql:types`; verify no retired operation remains in `backend/src/@api/graphql.ts` or `frontend/src/app/aurora.types.ts` and both builds compile (`pnpm --filter aurora-back build`, `pnpm --filter aurora-front build`).
+- [x] 5.3 Regenerate the CLI mirror: `node scripts/packager/publish.mjs`; verify `pnpm test:packager` passes and the iam retirements appear under `packages/cli/src/templates/{backend,frontend}/packages/iam/`.
 
 ## 6. Lint and repository-wide acceptance
 

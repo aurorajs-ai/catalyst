@@ -25,7 +25,6 @@ export {
   IamMeAccountController,
   IamMeAvatarAccountController,
   IamPaginateAccountsController,
-  IamPaginateWithTenantConstraintAccountsController,
   IamUpdateAccountByIdController,
   IamUpdateAccountsController,
   IamUpdateMeAccountController,
@@ -46,7 +45,6 @@ export {
   IamMeAccountResolver,
   IamMeAvatarAccountResolver,
   IamPaginateAccountsResolver,
-  IamPaginateWithTenantConstraintAccountsResolver,
   IamUpdateAccountByIdResolver,
   IamUpdateAccountsResolver,
   IamUpdateMeAccountResolver,
@@ -66,7 +64,6 @@ import { IamGetAccountsController } from './controllers/iam-get-accounts.control
 import { IamMeAccountController } from './controllers/iam-me-account.controller.js';
 import { IamMeAvatarAccountController } from './controllers/iam-me-avatar-account.controller.js';
 import { IamPaginateAccountsController } from './controllers/iam-paginate-accounts.controller.js';
-import { IamPaginateWithTenantConstraintAccountsController } from './controllers/iam-paginate-with-tenant-constraint-accounts.controller.js';
 import { IamUpdateAccountByIdController } from './controllers/iam-update-account-by-id.controller.js';
 import { IamUpdateAccountsController } from './controllers/iam-update-accounts.controller.js';
 import { IamUpdateMeAccountController } from './controllers/iam-update-me-account.controller.js';
@@ -85,7 +82,6 @@ import { IamGetAccountsResolver } from './resolvers/iam-get-accounts.resolver.js
 import { IamMeAccountResolver } from './resolvers/iam-me-account.resolver.js';
 import { IamMeAvatarAccountResolver } from './resolvers/iam-me-avatar-account.resolver.js';
 import { IamPaginateAccountsResolver } from './resolvers/iam-paginate-accounts.resolver.js';
-import { IamPaginateWithTenantConstraintAccountsResolver } from './resolvers/iam-paginate-with-tenant-constraint-accounts.resolver.js';
 import { IamUpdateAccountByIdResolver } from './resolvers/iam-update-account-by-id.resolver.js';
 import { IamUpdateAccountsResolver } from './resolvers/iam-update-accounts.resolver.js';
 import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.resolver.js';
@@ -107,7 +103,6 @@ export const IamAccountApiControllers = [
   IamMeAvatarAccountController,
   IamCheckUniqueUsernameAccountController,
   IamCheckUniqueEmailAccountController,
-  IamPaginateWithTenantConstraintAccountsController,
 ];
 
 export const IamAccountApiResolvers = [
@@ -127,5 +122,4 @@ export const IamAccountApiResolvers = [
   IamMeAvatarAccountResolver,
   IamCheckUniqueUsernameAccountResolver,
   IamCheckUniqueEmailAccountResolver,
-  IamPaginateWithTenantConstraintAccountsResolver,
 ];
