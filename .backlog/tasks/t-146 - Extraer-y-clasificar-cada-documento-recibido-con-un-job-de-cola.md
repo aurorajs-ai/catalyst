@@ -4,7 +4,7 @@ title: Extraer y clasificar cada documento recibido con un job de cola
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 09:17'
+updated_date: '2026-10-05 09:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -81,6 +81,8 @@ Evidencia de los criterios (rama task/T-146):
 Verificación: 419 tests de business-partner-portal en verde; tsc backend y frontend exit 0; br:validate 0 errores 0 avisos; test:packager 289/289; /security-review sin hallazgos; judgment-day con dos jueces APROBADO tras una ronda de correcciones (estado del worker, encolado solo desde UPLOADED, errores de configuración).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/396
+
+Compensación del encolado (2026-10-05, aprobada por el propietario): si el encolado falla, la recepción borra el documento y relanza el error (b5ed06a98, f92ee3242). El job atascado ya lo cubre BullMQ 5.79 con su fallo diferido.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
