@@ -8,7 +8,7 @@
 import { BusinessPartnerPortalSupplierDocumentStatusEnum, IamAccount } from '@api/graphql.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from './business-partner-portal-find-by-id-supplier-document-tenant.handler.js';
@@ -92,5 +92,21 @@ describe('BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler', () => {
     await expect(handler.main(account, DOCUMENT_ID, undefined, handlerMeta)).rejects.toThrow(
       signingError,
     );
+  });
+
+  // Tenant reads are exposed to supplier accounts and `@TenantConstraint` scopes only the root
+  // `where`: nested relations are not tenant-scoped, so they must be rejected, never stripped.
+  it.each([
+    ['constraint.relations', { relations: { legalEntity: true } }],
+    ['constraint.include', { include: { legalEntity: true } }],
+  ])('rejects %s with a 400 and never calls the service', async (_label, constraint) => {
+    const call = handler.main(account, DOCUMENT_ID, constraint, handlerMeta);
+
+    await expect(call).rejects.toThrow(BadRequestException);
+    await expect(call).rejects.toMatchObject({
+      response: { translation: 'businessPartnerPortal.error.tenantReadRelationsNotAllowed' },
+    });
+    expect(findByIdService.main).not.toHaveBeenCalled();
+    expect(signedUrl.signReadUrl).not.toHaveBeenCalled();
   });
 });
