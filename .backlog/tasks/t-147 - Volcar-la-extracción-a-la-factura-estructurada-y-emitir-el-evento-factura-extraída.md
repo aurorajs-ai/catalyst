@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 15:13'
+updated_date: '2026-10-05 17:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,4 +76,6 @@ Sesión 2026-10-05 (mapa del código, sin cambios): T-147 se aparca hasta que T-
 Decisiones del 2026-10-05 (sesión interactiva):
 1. businessPartnerId de la cabecera pasa a nullable (regen + migración). T-147 rellena los datos leídos del proveedor (supplier*) y de la sociedad (legalEntityLegalName, legalEntityTin); T-142 resuelve businessPartnerId y legalEntityId a partir de supplierTin y legalEntityTin.
 2. Criterio #2 reescrito: fiscalPositionId queda NULL en T-147; la preselección desde purchasesFiscalPositionId del proveedor pasa a T-142. No se desnormaliza la posición fiscal: el desglose de impuestos ya guarda label, percentage, base y amount.
+
+3. Ruta de estados: la factura nace en RECEIVED (misma transacción); pasa a EXTRACTED cuando terminan todos los manejadores del evento (punto de entrega a T-142); si el documento era DOUBTFUL o un manejador falla, pasa después a IN_REVIEW (con el error en la traza). Sin transición nueva: la siembra es configuración del cliente.
 <!-- SECTION:NOTES:END -->
