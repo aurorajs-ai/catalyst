@@ -19,6 +19,7 @@ const EXTRA_KEY =
   BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES;
 
 const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const INVOICE_ID = '33333333-3333-4333-8333-333333333333';
 const FILE_BYTES = Buffer.from('%PDF-1.7 fake');
 const RAW_RESPONSE = { analyzeResult: { content: 'fake' } };
 
@@ -37,6 +38,7 @@ const storedDocument = (overrides: Record<string, unknown> = {}) => ({
 
 const ocrResult = (isInvoice: boolean, confidence: number) => ({
   classification: { isInvoice, confidence },
+  extraFields: [],
   rawResponse: RAW_RESPONSE,
 });
 
@@ -46,6 +48,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   const fileManager = { readFile: vi.fn() };
   const ocr = { analyze: vi.fn() };
   const keyValueConfig = { getKeyValue: vi.fn() };
+  const invoiceCreator = { main: vi.fn() };
+  const completion = { main: vi.fn() };
   let config: Record<string, unknown>;
   let worker: BusinessPartnerPortalSupplierDocumentExtractionWorker;
   let stored: ReturnType<typeof storedDocument>;
@@ -58,6 +62,13 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   const writes = (): Array<Record<string, unknown>> =>
     updateByIdService.main.mock.calls.map(([payload]) => payload);
 
+  // What the extraction decided about the document: an INVOICE or DOUBTFUL document hands it to
+  // the invoice creator (one transaction with the invoice), any other one is a plain write.
+  const documentOutcome = (): Record<string, unknown> =>
+    invoiceCreator.main.mock.calls.length > 0
+      ? invoiceCreator.main.mock.calls[0][0].documentOutcome
+      : writes().at(-1)!;
+
   beforeEach(() => {
     vi.clearAllMocks();
     config = { [DISCARD_KEY]: 0.3, [DOUBT_KEY]: 0.7, [EXTRA_KEY]: ['PO Number'] };
@@ -69,30 +80,32 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
     fileManager.readFile.mockResolvedValue(FILE_BYTES);
     ocr.analyze.mockResolvedValue(ocrResult(true, 0.95));
+    invoiceCreator.main.mockResolvedValue(INVOICE_ID);
+    completion.main.mockResolvedValue(undefined);
     worker = new BusinessPartnerPortalSupplierDocumentExtractionWorker(
       findByIdService as never,
       updateByIdService as never,
       fileManager as never,
       ocr as never,
       keyValueConfig as never,
+      invoiceCreator as never,
+      completion as never,
     );
   });
 
   describe('classification', () => {
-    it('stores ocrData, the 0..100 score, the classification and the final status in ONE write', async () => {
+    it('marks PROCESSING first and hands the INVOICE outcome (ocrData, 0..100 score, classification, final status) to the invoice creator, not to a separate write', async () => {
       ocr.analyze.mockResolvedValue(ocrResult(true, 0.87654));
 
       await worker.extract(DOCUMENT_ID);
 
-      const [processing, final] = writes();
-      expect(writes()).toHaveLength(2);
-      expect(processing).toMatchObject({
+      expect(writes()).toHaveLength(1);
+      expect(writes()[0]).toMatchObject({
         id: DOCUMENT_ID,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING,
         sentForProcessingAt: expect.any(Date),
       });
-      expect(final).toEqual({
-        id: DOCUMENT_ID,
+      expect(documentOutcome()).toEqual({
         ocrData: RAW_RESPONSE,
         ocrConfidenceScore: 87.65,
         classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.INVOICE,
@@ -101,6 +114,28 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         errorCode: null,
         errorMessage: null,
       });
+    });
+
+    it('stores a NOT_INVOICE outcome in ONE plain write and creates no invoice', async () => {
+      ocr.analyze.mockResolvedValue(ocrResult(false, 0.87654));
+
+      await worker.extract(DOCUMENT_ID);
+
+      const [processing, final] = writes();
+      expect(writes()).toHaveLength(2);
+      expect(processing).toMatchObject({ status: 'PROCESSING' });
+      expect(final).toEqual({
+        id: DOCUMENT_ID,
+        ocrData: RAW_RESPONSE,
+        ocrConfidenceScore: 87.65,
+        classification: BusinessPartnerPortalSupplierDocumentClassificationEnum.NOT_INVOICE,
+        status: BusinessPartnerPortalSupplierDocumentStatusEnum.DISCARDED,
+        processedAt: expect.any(Date),
+        errorCode: null,
+        errorMessage: null,
+      });
+      expect(invoiceCreator.main).not.toHaveBeenCalled();
+      expect(completion.main).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -118,7 +153,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
         await worker.extract(DOCUMENT_ID);
 
-        expect(writes().at(-1)).toMatchObject({ classification, status });
+        expect(documentOutcome()).toMatchObject({ classification, status });
+        expect(invoiceCreator.main).toHaveBeenCalledTimes(classification === 'NOT_INVOICE' ? 0 : 1);
       },
     );
 
@@ -127,7 +163,82 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       await worker.extract(DOCUMENT_ID);
 
-      expect(writes().at(-1)).toMatchObject({ ocrData: RAW_RESPONSE, ocrConfidenceScore: 90 });
+      expect(documentOutcome()).toMatchObject({ ocrData: RAW_RESPONSE, ocrConfidenceScore: 90 });
+    });
+  });
+
+  describe('purchase invoice creation (INVOICE and DOUBTFUL)', () => {
+    const result = (confidence: number) => ({
+      ...ocrResult(true, confidence),
+      extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+    });
+
+    it('creates the invoice of an INVOICE document from the in-memory OCR result and the document legal entity', async () => {
+      stored = storedDocument({ legalEntityId: 'le-1' });
+      ocr.analyze.mockResolvedValue(result(0.95));
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
+      expect(invoiceCreator.main).toHaveBeenCalledWith({
+        documentId: DOCUMENT_ID,
+        legalEntityId: 'le-1',
+        documentOutcome: expect.objectContaining({ classification: 'INVOICE' }),
+        result: result(0.95),
+      });
+    });
+
+    it('passes a null legal entity when the document has none', async () => {
+      stored = storedDocument({ legalEntityId: null });
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(invoiceCreator.main.mock.calls[0][0].legalEntityId).toBeNull();
+    });
+
+    it('creates the invoice of a DOUBTFUL document and tells the completion to leave it in review', async () => {
+      ocr.analyze.mockResolvedValue(result(0.5));
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(invoiceCreator.main.mock.calls[0][0].documentOutcome).toMatchObject({
+        classification: 'DOUBTFUL',
+      });
+      expect(completion.main).toHaveBeenCalledWith(expect.objectContaining({ isDoubtful: true }));
+    });
+
+    it('completes the created invoice with the extra fields found and the configured names, after the commit', async () => {
+      const order: string[] = [];
+      invoiceCreator.main.mockImplementation(async () => {
+        order.push('created');
+        return INVOICE_ID;
+      });
+      completion.main.mockImplementation(async () => {
+        order.push('completed');
+      });
+      config[EXTRA_KEY] = ['PO Number', 'Delivery Note'];
+      ocr.analyze.mockResolvedValue(result(0.95));
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(order).toEqual(['created', 'completed']);
+      expect(completion.main).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        isDoubtful: false,
+        extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+        configuredExtraFieldNames: ['PO Number', 'Delivery Note'],
+      });
+    });
+
+    it('lets a failed creation propagate as a retryable error: no completion, no further write', async () => {
+      invoiceCreator.main.mockRejectedValue(new Error('position insert failed'));
+
+      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
+
+      expect(error).toMatchObject({ message: 'position insert failed' });
+      expect(error).not.toBeInstanceOf(UnrecoverableError);
+      expect(completion.main).not.toHaveBeenCalled();
+      expect(writes()).toHaveLength(1); // only the PROCESSING write: the retry repeats the OCR
     });
   });
 
@@ -155,12 +266,13 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       ocr.analyze.mockResolvedValue(ocrResult(true, 0.5));
 
       await worker.extract(DOCUMENT_ID);
-      expect(writes().at(-1)).toMatchObject({ classification: 'DOUBTFUL' });
+      expect(documentOutcome()).toMatchObject({ classification: 'DOUBTFUL' });
 
       config[DOUBT_KEY] = 0.4;
+      invoiceCreator.main.mockClear();
       stored = storedDocument(); // a second document: the first one is already PROCESSED
       await worker.extract(DOCUMENT_ID);
-      expect(writes().at(-1)).toMatchObject({ classification: 'INVOICE' });
+      expect(documentOutcome()).toMatchObject({ classification: 'INVOICE' });
     });
 
     it.each([DISCARD_KEY, DOUBT_KEY, EXTRA_KEY])(
@@ -256,7 +368,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       await worker.extract(DOCUMENT_ID);
 
       expect(ocr.analyze).toHaveBeenCalledTimes(1);
-      expect(writes().at(-1)).toMatchObject({ status: 'PROCESSED' });
+      expect(documentOutcome()).toMatchObject({ status: 'PROCESSED' });
     });
 
     it('skips the final write when an operator changed the status while the OCR ran', async () => {
@@ -270,6 +382,8 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       expect(writes()).toHaveLength(1); // only the PROCESSING write
       expect(writes()[0]).toMatchObject({ status: 'PROCESSING' });
+      expect(invoiceCreator.main).not.toHaveBeenCalled();
+      expect(completion.main).not.toHaveBeenCalled();
     });
   });
 
@@ -307,10 +421,14 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         order.push('read');
         return FILE_BYTES;
       });
+      invoiceCreator.main.mockImplementation(async () => {
+        order.push('create-invoice');
+        return INVOICE_ID;
+      });
 
       await worker.extract(DOCUMENT_ID);
 
-      expect(order).toEqual(['write:PROCESSING', 'read', 'write:PROCESSED']);
+      expect(order).toEqual(['write:PROCESSING', 'read', 'create-invoice']);
     });
 
     it('fails unrecoverably with DOCUMENT_NOT_FOUND when the document no longer exists', async () => {

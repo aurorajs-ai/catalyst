@@ -31,6 +31,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     nullable: false,
     maxLength: 64,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
     name: 'supplierInvoiceNumber',
@@ -47,7 +48,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'businessPartnerId',
     type: 'id',
-    nullable: false,
+    nullable: true,
     maxLength: 36,
   },
   {
@@ -143,7 +144,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'invoiceDate',
     type: 'date',
-    nullable: false,
+    nullable: true,
   },
   {
     name: 'registrationDate',
@@ -206,9 +207,8 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'currencyCode',
     type: 'char',
-    nullable: false,
+    nullable: true,
     maxLength: 3,
-    rules: { minLength: 1 },
   },
   {
     name: 'paymentMethodLabel',

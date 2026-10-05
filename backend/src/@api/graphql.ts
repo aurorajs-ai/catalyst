@@ -43,7 +43,8 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
-    RULE_ACTION = "RULE_ACTION"
+    RULE_ACTION = "RULE_ACTION",
+    EXTRACTION_HANDLER_ERROR = "EXTRACTION_HANDLER_ERROR"
 }
 
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
@@ -942,10 +943,9 @@ export interface BusinessPartnerPortalUpdatePaymentMethodsInput {
 
 export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     id: string;
-    invoiceNumber: GraphQLString;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    businessPartnerId: string;
+    businessPartnerId?: Nullable<string>;
     legalEntityId?: Nullable<string>;
     fiscalPositionId?: Nullable<string>;
     supplierLegalName?: Nullable<GraphQLString>;
@@ -958,7 +958,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     supplierCountryCode?: Nullable<GraphQLString>;
     legalEntityLegalName?: Nullable<GraphQLString>;
     legalEntityTin?: Nullable<GraphQLString>;
-    invoiceDate: GraphQLISODateTime;
+    invoiceDate?: Nullable<GraphQLISODateTime>;
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
@@ -967,7 +967,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
-    currencyCode: GraphQLString;
+    currencyCode?: Nullable<GraphQLString>;
     paymentMethodLabel?: Nullable<GraphQLString>;
     paymentMethodId?: Nullable<string>;
     paymentTermDays?: Nullable<GraphQLInt>;
@@ -979,7 +979,6 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     id: string;
-    invoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
@@ -1021,7 +1020,6 @@ export interface BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput {
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     id?: Nullable<string>;
-    invoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
@@ -4339,7 +4337,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     invoiceNumber: GraphQLString;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    businessPartnerId: string;
+    businessPartnerId?: Nullable<string>;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
     legalEntityId?: Nullable<string>;
     legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
@@ -4355,7 +4353,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     supplierCountryCode?: Nullable<GraphQLString>;
     legalEntityLegalName?: Nullable<GraphQLString>;
     legalEntityTin?: Nullable<GraphQLString>;
-    invoiceDate: GraphQLISODateTime;
+    invoiceDate?: Nullable<GraphQLISODateTime>;
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
@@ -4366,7 +4364,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     discountAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
-    currencyCode: GraphQLString;
+    currencyCode?: Nullable<GraphQLString>;
     paymentMethodLabel?: Nullable<GraphQLString>;
     paymentMethodId?: Nullable<string>;
     paymentMethod?: Nullable<BusinessPartnerPortalPaymentMethod>;

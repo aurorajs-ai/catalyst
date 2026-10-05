@@ -33,7 +33,7 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
     name: 'eventType',
     type: 'enum',
     nullable: false,
-    enumOptions: ['RULE_ACTION'],
+    enumOptions: ['RULE_ACTION', 'EXTRACTION_HANDLER_ERROR'],
   },
   {
     name: 'accountId',
