@@ -537,12 +537,12 @@ interface AccountFormModel {
           @if (showTwoFactor()) {
             <div
               data-testid="two-factor-section"
-              class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold"
+              class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold md:col-span-6 md:col-start-1"
             >
               {{ t('iam.account.TwoFactorSection') }}
             </div>
             <div
-              class="col-span-12 flex flex-wrap items-center justify-between gap-2 md:col-span-6"
+              class="col-span-12 flex flex-wrap items-center justify-between gap-2 md:col-span-6 md:col-start-1"
             >
               <p class="text-sm">
                 <span class="font-medium">{{ t('iam.account.TwoFactor') }}:</span>
