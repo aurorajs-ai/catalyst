@@ -232,6 +232,14 @@ export const findByIdQuery: TypedDocumentNode<
         rowId
         isAutomatic
         accountId
+        account {
+          id
+          username
+          user {
+            id
+            name
+          }
+        }
         createdAt
         fromState {
           id
@@ -249,6 +257,14 @@ export const findByIdQuery: TypedDocumentNode<
         rowId
         eventType
         accountId
+        account {
+          id
+          username
+          user {
+            id
+            name
+          }
+        }
         detail
         createdAt
       }

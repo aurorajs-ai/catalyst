@@ -4130,6 +4130,7 @@ export interface AutomationStateMachineHistory {
     toStateId: string;
     toState?: Nullable<AutomationStateMachineState>;
     accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
     isAutomatic: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
@@ -4454,6 +4455,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceTrace {
     purchaseInvoiceHeader?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>;
     eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
     accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
     detail: JSON;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
