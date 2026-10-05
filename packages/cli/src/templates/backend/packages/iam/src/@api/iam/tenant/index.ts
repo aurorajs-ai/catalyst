@@ -17,9 +17,7 @@ export {
   IamFindTenantByIdController,
   IamFindTenantController,
   IamGetTenantsController,
-  IamGetWithTenantConstraintTenantsController,
   IamPaginateTenantsController,
-  IamPaginateWithTenantConstraintTenantsController,
   IamUpdateTenantByIdController,
   IamUpdateTenantsController,
 };
@@ -33,9 +31,7 @@ export {
   IamFindTenantByIdResolver,
   IamFindTenantResolver,
   IamGetTenantsResolver,
-  IamGetWithTenantConstraintTenantsResolver,
   IamPaginateTenantsResolver,
-  IamPaginateWithTenantConstraintTenantsResolver,
   IamUpdateTenantByIdResolver,
   IamUpdateTenantsResolver,
 };
@@ -48,9 +44,7 @@ import { IamDeleteTenantsController } from './controllers/iam-delete-tenants.con
 import { IamFindTenantByIdController } from './controllers/iam-find-tenant-by-id.controller.js';
 import { IamFindTenantController } from './controllers/iam-find-tenant.controller.js';
 import { IamGetTenantsController } from './controllers/iam-get-tenants.controller.js';
-import { IamGetWithTenantConstraintTenantsController } from './controllers/iam-get-with-tenant-constraint-tenants.controller.js';
 import { IamPaginateTenantsController } from './controllers/iam-paginate-tenants.controller.js';
-import { IamPaginateWithTenantConstraintTenantsController } from './controllers/iam-paginate-with-tenant-constraint-tenants.controller.js';
 import { IamUpdateTenantByIdController } from './controllers/iam-update-tenant-by-id.controller.js';
 import { IamUpdateTenantsController } from './controllers/iam-update-tenants.controller.js';
 
@@ -62,9 +56,7 @@ import { IamDeleteTenantsResolver } from './resolvers/iam-delete-tenants.resolve
 import { IamFindTenantByIdResolver } from './resolvers/iam-find-tenant-by-id.resolver.js';
 import { IamFindTenantResolver } from './resolvers/iam-find-tenant.resolver.js';
 import { IamGetTenantsResolver } from './resolvers/iam-get-tenants.resolver.js';
-import { IamGetWithTenantConstraintTenantsResolver } from './resolvers/iam-get-with-tenant-constraint-tenants.resolver.js';
 import { IamPaginateTenantsResolver } from './resolvers/iam-paginate-tenants.resolver.js';
-import { IamPaginateWithTenantConstraintTenantsResolver } from './resolvers/iam-paginate-with-tenant-constraint-tenants.resolver.js';
 import { IamUpdateTenantByIdResolver } from './resolvers/iam-update-tenant-by-id.resolver.js';
 import { IamUpdateTenantsResolver } from './resolvers/iam-update-tenants.resolver.js';
 
@@ -79,8 +71,6 @@ export const IamTenantApiControllers = [
   IamUpdateTenantsController,
   IamDeleteTenantByIdController,
   IamDeleteTenantsController,
-  IamGetWithTenantConstraintTenantsController,
-  IamPaginateWithTenantConstraintTenantsController,
 ];
 
 export const IamTenantApiResolvers = [
@@ -94,6 +84,4 @@ export const IamTenantApiResolvers = [
   IamUpdateTenantsResolver,
   IamDeleteTenantByIdResolver,
   IamDeleteTenantsResolver,
-  IamGetWithTenantConstraintTenantsResolver,
-  IamPaginateWithTenantConstraintTenantsResolver,
 ];

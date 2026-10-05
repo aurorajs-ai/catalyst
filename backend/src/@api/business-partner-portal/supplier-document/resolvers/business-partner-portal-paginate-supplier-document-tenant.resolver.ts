@@ -2,26 +2,39 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
+import { IamAccount, Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginateSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  CurrentAccount,
+  QueryStatement,
+  TenantConstraint,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('businessPartnerPortal.supplierDocument.get')
+@Auth('businessPartnerPortal.tenantSupplierDocument.get')
 export class BusinessPartnerPortalPaginateSupplierDocumentTenantResolver {
   constructor(
     private readonly handler: BusinessPartnerPortalPaginateSupplierDocumentTenantHandler,
   ) {}
 
   @Query('businessPartnerPortalPaginateSupplierDocumentTenant')
+  @TenantConstraint({
+    accountIndex: 0,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
+    @CurrentAccount() account: IamAccount,
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-  ): Promise<BusinessPartnerPortalSupplierDocument[]> {
-    return await this.handler.main(queryStatement, constraint, {
+  ): Promise<Pagination> {
+    return await this.handler.main(account, queryStatement, constraint, {
       timezone,
     });
   }

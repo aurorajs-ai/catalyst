@@ -291,18 +291,9 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 | 6   | find-by-id admin              | `visibility: 'private'` sin `url`     | OK — pasa sin tocar (el gate exige ambas condiciones)                           |
 | 7   | find-by-id admin              | fallo al firmar                       | El error se propaga — no se devuelve url cruda ni sin firmar (fail-closed)      |
 | 8   | find-by-id admin              | documento inexistente                 | `NotFoundException` — y nunca se intenta firmar                                 |
-| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | Firma cableada pero INERTE — ver asunción abajo                                 |
+| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con el mismo gate y TTL que el admin           |
 | 10  | detalle en frontend           | url root-relativa (provider local)    | Enlace de descarga con el ORIGEN de la API prefijado (evita resolver contra el origen de la SPA) |
 | 11  | detalle en frontend           | url absoluta (p. ej. Azure)           | Enlace de descarga con la url tal cual, sin tocar                               |
-
-### Asunciones a verificar
-
-- **[ASUNCIÓN]**: el handler de lectura tenant
-  (`business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:31`) sigue
-  siendo un scaffold con `TODO: implement business logic` que devuelve siempre `[]`.
-  La firma está inyectada y mapeada sobre el resultado, así que se activa sola en
-  cuanto se implemente la query — pero HOY el caso 9 no se ejerce en ejecución. No es
-  un hueco de esta regla, sino del módulo tenant.
 
 ### Implementa
 
@@ -312,14 +303,14 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
-- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39-45` — lectura tenant: firma cableada sobre el resultado (inerte, ver asunción)
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:47` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:39` sin firmar)
 - `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
 
 ### Tests
 
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — 4 casos: firma una url privada vía el puerto; pasa sin tocar un documento sin `file` (sin invocar el puerto); pasa sin tocar un `file` público (sin invocar el puerto); propaga el error de firma sin devolver url sin firmar.
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — 4 casos: devuelve `file.url` firmada y nunca la referencia cruda; propaga el error de firma (fail-closed); no intenta firmar si el documento no tiene `file`; lanza `NotFoundException` sin firmar cuando el documento no existe.
-- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 1 caso: resuelve con `STORAGE_ACCOUNT_SIGNED_URL` inyectado, preservando el comportamiento del scaffold (array vacío).
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 3 casos: delega en el servicio estándar con el `constraint` recibido y devuelve `file.url` firmada; lanza `NotFoundException` sin firmar cuando el servicio no encuentra nada; propaga el error de firma (fail-closed).
 
 ### Reglas relacionadas
 
