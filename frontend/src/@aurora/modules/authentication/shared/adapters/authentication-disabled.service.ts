@@ -2,11 +2,24 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import { AuthenticationService } from '../authentication.service';
+import type { SignInOutcome, TwoFactorEnrollment } from '../authentication.types';
 
 @Injectable()
 export class AuthenticationDisabledService extends AuthenticationService {
-  signIn(): Observable<boolean> {
+  signIn(): Observable<SignInOutcome> {
+    return of({ status: 'signed-in' });
+  }
+
+  verifySecondFactor(): Observable<boolean> {
     return of(true);
+  }
+
+  startTwoFactorEnrollment(): Observable<TwoFactorEnrollment> {
+    return of({ otpauthUri: '', secret: '' });
+  }
+
+  confirmTwoFactorEnrollment(): Observable<string[]> {
+    return of([]);
   }
 
   signOut(): Observable<boolean> {
