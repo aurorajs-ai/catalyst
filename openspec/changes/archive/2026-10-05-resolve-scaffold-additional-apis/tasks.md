@@ -74,4 +74,4 @@ Never run `catalyst generate` in this change (design D2).
 
 ## 10. After archive
 
-- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in the proposal (tenant read scope; separate portal permissions) into `cliter/business-partner-portal/business-rules/supplier-document.md`.
+- [x] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in the proposal (tenant read scope; separate portal permissions) into `cliter/business-partner-portal/business-rules/supplier-document.md`.
