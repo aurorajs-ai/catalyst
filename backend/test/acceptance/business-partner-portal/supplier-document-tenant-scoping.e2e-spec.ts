@@ -58,6 +58,9 @@ const ACCOUNT_NO_TENANTS_ID = randomUUID();
 
 const DOCUMENT_FIELDS = 'id tenantId';
 
+// Seeded on the tenant A document: `notes` is internal per the YAML and must never reach a tenant read.
+const INTERNAL_NOTES = `internal-notes-${RUN_KEY}`;
+
 async function insertAccount(
   db: NodePgDatabase,
   id: string,
@@ -124,6 +127,9 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
     await insertDocument(db, DOC_A_ID, TENANT_A_ID);
     await insertDocument(db, DOC_B_ID, TENANT_B_ID);
     await insertDocument(db, DOC_NULL_TENANT_ID, null);
+    await db.execute(
+      sql`UPDATE business_partner_portal_supplier_document SET notes = ${INTERNAL_NOTES} WHERE id = ${DOC_A_ID}`,
+    );
 
     await insertAccount(db, ACCOUNT_A_ID, 'a', [TENANT_A_ID]);
     await insertAccount(db, ACCOUNT_NO_TENANTS_ID, 'none', []);
@@ -264,6 +270,33 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
 
       expect(res.body.data?.businessPartnerPortalFindByIdSupplierDocumentTenant ?? null).toBeNull();
       expect(res.body.errors?.[0]?.message).toContain('not found');
+    });
+
+    it('REST: tenant reads never carry the internal notes', async () => {
+      const paginate = await rest(
+        tokenA,
+        '/business-partner-portal/supplier-document/tenant/paginate',
+      );
+      const findById = await rest(
+        tokenA,
+        `/business-partner-portal/supplier-document/tenant/find-by-id/${DOC_A_ID}`,
+      );
+
+      expect(paginate.status).toBe(200);
+      expect(findById.status).toBe(200);
+      expect(JSON.stringify(paginate.body)).not.toContain(INTERNAL_NOTES);
+      expect(JSON.stringify(findById.body)).not.toContain(INTERNAL_NOTES);
+    });
+
+    it('GraphQL: asking for the notes of the tenant A document returns no value', async () => {
+      const res = await graphql(tokenA, {
+        query: `query ($id: ID) {
+          businessPartnerPortalFindByIdSupplierDocumentTenant(id: $id) { id notes }
+        }`,
+        variables: { id: DOC_A_ID },
+      });
+
+      expect(JSON.stringify(res.body)).not.toContain(INTERNAL_NOTES);
     });
 
     it('REST: the tenant A document resolves', async () => {

@@ -67,6 +67,21 @@ describe('BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler', () => {
     expect(result.file.url).not.toBe(privateFile.url);
   });
 
+  it('omits the internal notes from the result even when the service returns them', async () => {
+    findByIdService.main.mockResolvedValue({
+      id: DOCUMENT_ID,
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
+      notes: 'internal remark',
+      file: privateFile,
+    });
+    signedUrl.signReadUrl.mockReturnValue(`${privateFile.url}?exp=123&sig=abc`);
+
+    const result = await handler.main(account, DOCUMENT_ID, undefined, handlerMeta);
+
+    expect('notes' in result).toBe(false);
+    expect(result.id).toBe(DOCUMENT_ID);
+  });
+
   it('throws NotFoundException without signing when the service finds nothing (absent or out of scope)', async () => {
     findByIdService.main.mockResolvedValue(null);
 

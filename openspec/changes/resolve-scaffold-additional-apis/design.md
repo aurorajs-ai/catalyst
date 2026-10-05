@@ -31,8 +31,8 @@ See proposal.md (Why). State measured on 2026-10-05:
 - Flipping `hasTenant: true` on supplier-document (see D3).
 - Fixing the generator template that emits the `# additionalApis` SDL blocks while ignoring
   `excludedFiles` (deferred follow-up "J"). This change edits the emitted SDL by hand instead.
-- A portal screen for suppliers. `tenantSupplierDocument.access` is seeded for the future menu entry;
-  no frontend component is added.
+- A portal screen for suppliers. No frontend component is added, and no menu-entry permission is
+  seeded until a screen needs it.
 
 ## Decisions
 
@@ -146,7 +146,6 @@ seeds (`iam.sudo` → `b2c358d9-…`, `businessPartnerPortal.supplierDocument.ge
 
 | Permission | Id | Guards |
 | --- | --- | --- |
-| `businessPartnerPortal.tenantSupplierDocument.access` | `543b4a6c-f3ea-58a1-b4a7-f3b9c8bf4906` | future portal menu entry |
 | `businessPartnerPortal.tenantSupplierDocument.get` | `ab0a04ab-4a26-597d-ae3d-69b49f1b2251` | `tenant/paginate`, `tenant/find-by-id` |
 | `businessPartnerPortal.tenantSupplierDocument.create` | `5571c63e-eef4-5cd9-9b0b-4eb68359b116` | `tenant/upload-files` (it creates the document) |
 
@@ -228,12 +227,21 @@ handlers are shared by GraphQL and REST and run after `@TenantConstraint`. `@Ten
 core-back is not touched. If a portal screen ever needs a related row or a relation filter, widen the
 allow-list then, not before.
 
+Internal notes (owner, 2026-10-05): `supplier-document.aurora.yaml` declares `notes` as "Internal
+notes ... Not visible to supplier unless explicitly shared", and no sharing mechanism exists. Tenant
+reads are exposed to supplier accounts, so `notes` is (a) excluded from the own-column allow-list
+(a `where` / `order` on it answers the same 400, since a filter on a hidden column is a
+found-or-not oracle over its content) and (b) omitted from the OUTPUT of both handlers (paginate
+`rows` and the find-by-id result) through the BC-local helper
+`businessPartnerPortalOmitNotesFromSupplierDocument` (precedent `iamOmitAvatarFromRows`: the Query
+DSL has no projection). Only `notes`; admin reads are untouched.
+
 ## Risks / Trade-offs
 
 - [An external client calls a retired operation] → None exists in this repo (measured); the YAML line
   is the one-step way back, and the commit history keeps the scaffold.
 - [Portal role loses upload access when `tenant/upload-files` changes permission] → No role holds the
-  new permission after deploy; assigning `tenantSupplierDocument.{access,get,create}` to the portal
+  new permission after deploy; assigning `tenantSupplierDocument.{get,create}` to the portal
   role in the IAM panel is a manual deploy step, stated in the PR.
 - [`NotFound` hides whether a document exists in another tenant] → Intended: it avoids an existence
   oracle across tenants.
@@ -244,5 +252,5 @@ allow-list then, not before.
 ## Migration Plan
 
 Deploy is code-only: the permission rows are inserted by the BC seed at boot, no migration is
-needed. After deploy, an administrator assigns the three `tenantSupplierDocument.*` permissions to the
+needed. After deploy, an administrator assigns the two `tenantSupplierDocument.*` permissions to the
 portal role. Rollback is reverting the PR; the seeded permission rows are harmless if left.

@@ -44,16 +44,20 @@ Las operaciones tenant de lectura de `supplier-document` (`tenant/paginate` y `t
 - **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` con `relations` anidadas (p. ej. `legalEntity` → `businessPartners` → `partnerPaymentMethods`) en la `query` o en el `constraint`
 - **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadStatementNotAllowed`, no consulta datos y no devuelve ningún dato de otro tenant
 
+#### Scenario: Las notas internas no llegan al proveedor
+- **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` sobre un documento del tenant A que tiene `notes` informadas
+- **THEN** la respuesta no incluye `notes`, y un `where` o un `order` sobre `notes` en la `query` o en el `constraint` responde error 400 con la clave `businessPartnerPortal.error.tenantReadStatementNotAllowed`
+
 #### Scenario: Un filtro sobre una relación dentro de where se rechaza
 - **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` con una clave de relación dentro de `where` (p. ej. `where: { legalEntity: { businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } } } }`), también anidada bajo `and`/`or`/`not`, en la `query` o en el `constraint`
 - **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadStatementNotAllowed`, no consulta datos y no revela si existen datos de otro tenant
 
 ### Requirement: Permisos de portal propios para los endpoints tenant de supplier-document
-El BC SHALL sembrar los permisos `businessPartnerPortal.tenantSupplierDocument.access`, `businessPartnerPortal.tenantSupplierDocument.get` y `businessPartnerPortal.tenantSupplierDocument.create`, separados de los permisos de administración `businessPartnerPortal.supplierDocument.*`, con ids deterministas y sin roles asignados (la asignación a roles es manual). `tenant/paginate` y `tenant/find-by-id` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.get`; `tenant/upload-files` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.create`. Un permiso tenant SHALL NOT abrir ningún endpoint de administración de `supplier-document`.
+El BC SHALL sembrar los permisos `businessPartnerPortal.tenantSupplierDocument.get` y `businessPartnerPortal.tenantSupplierDocument.create`, separados de los permisos de administración `businessPartnerPortal.supplierDocument.*`, con ids deterministas y sin roles asignados (la asignación a roles es manual). `tenant/paginate` y `tenant/find-by-id` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.get`; `tenant/upload-files` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.create`. Un permiso tenant SHALL NOT abrir ningún endpoint de administración de `supplier-document`.
 
 #### Scenario: Los permisos tenant se siembran de forma idempotente
 - **WHEN** la aplicación arranca dos veces con IAM instalado
-- **THEN** existen los tres permisos `businessPartnerPortal.tenantSupplierDocument.*` una sola vez, sin roles asignados
+- **THEN** existen los dos permisos `businessPartnerPortal.tenantSupplierDocument.*` una sola vez, sin roles asignados
 
 #### Scenario: El permiso tenant no abre la lectura de administración
 - **WHEN** una cuenta que solo tiene `businessPartnerPortal.tenantSupplierDocument.get` invoca la paginación estándar de `supplier-document`

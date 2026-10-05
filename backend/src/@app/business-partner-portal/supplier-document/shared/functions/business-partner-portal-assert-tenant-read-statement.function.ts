@@ -4,10 +4,11 @@ import { BadRequestException } from '@nestjs/common';
 
 const ALLOWED_STATEMENT_KEYS = new Set(['where', 'order', 'limit', 'offset']);
 const WHERE_OPERATORS = new Set<string>(Object.values(WHERE_OPERATOR));
+// `notes` is internal per the YAML declaration ("Not visible to supplier"): never filterable or sortable.
 const OWN_COLUMNS = new Set(
-  BusinessPartnerPortalSupplierDocumentFieldSchema.filter((field) => field.type !== 'relation').map(
-    (field) => field.name,
-  ),
+  BusinessPartnerPortalSupplierDocumentFieldSchema.filter(
+    (field) => field.type !== 'relation' && field.name !== 'notes',
+  ).map((field) => field.name),
 );
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
