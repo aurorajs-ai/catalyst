@@ -185,12 +185,6 @@ export const permissions = [
   // unscoped admin reads. Ids: uuidv5(<name>, '3eb6ecd7-2f06-4d41-934c-3f813c96982a'). Precedent:
   // `iam.sudo` in `@app/iam/iam.seed.ts`.
   {
-    id: '543b4a6c-f3ea-58a1-b4a7-f3b9c8bf4906',
-    name: 'businessPartnerPortal.tenantSupplierDocument.access',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
     id: 'ab0a04ab-4a26-597d-ae3d-69b49f1b2251',
     name: 'businessPartnerPortal.tenantSupplierDocument.get',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
