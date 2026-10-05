@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 14:12'
+updated_date: '2026-10-05 15:13'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La cabecera, las líneas y el enlace 1:1 con el documento se crean en una sola transacción
-- [ ] #2 El tipo de operación se preselecciona por el país del proveedor y el de la sociedad, y sigue editable
+- [ ] #2 fiscalPositionId queda NULL al crear la factura; T-142 aplica el purchasesFiscalPositionId del proveedor al identificarlo y el campo sigue editable
 - [ ] #3 El evento factura extraída lleva el id de la factura y los campos adicionales que el OCR encontró y los que no
 - [ ] #4 El flujo no avanza a identificación ni a reglas hasta que todos los manejadores del evento terminan, con test de orden
 - [ ] #5 Un manejador que falla no pierde la factura: queda en revisión con el error en la traza
@@ -72,4 +72,8 @@ Sesión 2026-10-05 (mapa del código, sin cambios): T-147 se aparca hasta que T-
 4. El worker de T-146 solo persiste rawResponse; el resultado mapeado vive en memoria en extract(). Un reintento con ocrData ya escrito sale en la línea 115 y no crea la factura (idempotencia por supplierDocument.purchaseInvoiceHeaderId).
 5. invoiceNumber es NOT NULL y único sin generador; invoiceDate y currencyCode NOT NULL y el OCR puede devolver null.
 6. El comando de test (business-partner-portal/shared) no casa con supplier-document/shared/: los tests nuevos van en el shared del BC.
+
+Decisiones del 2026-10-05 (sesión interactiva):
+1. businessPartnerId de la cabecera pasa a nullable (regen + migración). T-147 rellena los datos leídos del proveedor (supplier*) y de la sociedad (legalEntityLegalName, legalEntityTin); T-142 resuelve businessPartnerId y legalEntityId a partir de supplierTin y legalEntityTin.
+2. Criterio #2 reescrito: fiscalPositionId queda NULL en T-147; la preselección desde purchasesFiscalPositionId del proveedor pasa a T-142. No se desnormaliza la posición fiscal: el desglose de impuestos ya guarda label, percentage, base y amount.
 <!-- SECTION:NOTES:END -->
