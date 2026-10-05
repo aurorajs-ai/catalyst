@@ -20,12 +20,36 @@ const TENANT_CREATE = 'businessPartnerPortal.tenantSupplierDocument.create';
 
 describe('supplier-document tenant endpoints — @Auth permission metadata', () => {
   it.each([
-    ['tenant/upload-files resolver', BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver, TENANT_CREATE],
-    ['tenant/upload-files controller', BusinessPartnerPortalUploadFilesSupplierDocumentTenantController, TENANT_CREATE],
-    ['tenant/paginate resolver', BusinessPartnerPortalPaginateSupplierDocumentTenantResolver, TENANT_GET],
-    ['tenant/paginate controller', BusinessPartnerPortalPaginateSupplierDocumentTenantController, TENANT_GET],
-    ['tenant/find-by-id resolver', BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver, TENANT_GET],
-    ['tenant/find-by-id controller', BusinessPartnerPortalFindByIdSupplierDocumentTenantController, TENANT_GET],
+    [
+      'tenant/upload-files resolver',
+      BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver,
+      TENANT_CREATE,
+    ],
+    [
+      'tenant/upload-files controller',
+      BusinessPartnerPortalUploadFilesSupplierDocumentTenantController,
+      TENANT_CREATE,
+    ],
+    [
+      'tenant/paginate resolver',
+      BusinessPartnerPortalPaginateSupplierDocumentTenantResolver,
+      TENANT_GET,
+    ],
+    [
+      'tenant/paginate controller',
+      BusinessPartnerPortalPaginateSupplierDocumentTenantController,
+      TENANT_GET,
+    ],
+    [
+      'tenant/find-by-id resolver',
+      BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver,
+      TENANT_GET,
+    ],
+    [
+      'tenant/find-by-id controller',
+      BusinessPartnerPortalFindByIdSupplierDocumentTenantController,
+      TENANT_GET,
+    ],
   ])('%s requires exactly %s at class level', (_name, target, permission) => {
     expect(Reflect.getMetadata('permissions', target)).toEqual([permission]);
   });

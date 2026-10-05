@@ -304,8 +304,94 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         query: `query { businessPartnerPortalPaginateSupplierDocuments { total rows } }`,
       });
 
-      expect(res.body.errors).toBeDefined();
+      // AuthorizationPermissionsGuard answers statusCode 403 (see the REST case above).
+      expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
       expect(res.body.data?.businessPartnerPortalPaginateSupplierDocuments ?? null).toBeNull();
+    });
+  });
+
+  // `@TenantConstraint` scopes only the root `where`; nested relations are not tenant-scoped, so a
+  // supplier could walk legalEntity -> businessPartners -> payment methods / contacts of OTHER
+  // tenants. The tenant handlers reject any `relations` outright (400), never strip them.
+  describe('tenant reads reject relations instead of walking into other tenants', () => {
+    const NESTED_RELATIONS = {
+      relations: {
+        legalEntity: {
+          relations: {
+            businessPartners: {
+              relations: { partnerPaymentMethods: true, contacts: true },
+            },
+          },
+        },
+      },
+    };
+    const RELATIONS_ERROR = 'businessPartnerPortal.error.tenantReadRelationsNotAllowed';
+
+    const expectNoLeak = (body: unknown) => {
+      const serialized = JSON.stringify(body).toLowerCase();
+      expect(serialized).not.toContain(TENANT_B_ID.toLowerCase());
+      expect(serialized).not.toContain('iban');
+      expect(serialized).not.toContain('swift');
+    };
+
+    it('GraphQL tenant/paginate: nested relations in `query` are rejected', async () => {
+      const res = await graphql(tokenA, {
+        query: `query ($query: QueryStatementInput) {
+          businessPartnerPortalPaginateSupplierDocumentTenant(query: $query) { total rows }
+        }`,
+        variables: { query: NESTED_RELATIONS },
+      });
+
+      expect(res.body.errors?.[0]?.extensions?.originalError?.translation).toBe(RELATIONS_ERROR);
+      expectNoLeak(res.body);
+    });
+
+    it('GraphQL tenant/paginate: nested relations in `constraint` are rejected', async () => {
+      const res = await graphql(tokenA, {
+        query: PAGINATE_QUERY,
+        variables: { constraint: NESTED_RELATIONS },
+      });
+
+      expect(res.body.errors?.[0]?.extensions?.originalError?.translation).toBe(RELATIONS_ERROR);
+      expectNoLeak(res.body);
+    });
+
+    it('GraphQL tenant/find-by-id: nested relations in `constraint` are rejected', async () => {
+      const res = await graphql(tokenA, {
+        query: `query ($id: ID, $constraint: QueryStatementInput) {
+          businessPartnerPortalFindByIdSupplierDocumentTenant(id: $id, constraint: $constraint) { id }
+        }`,
+        variables: { id: DOC_A_ID, constraint: NESTED_RELATIONS },
+      });
+
+      expect(res.body.errors?.[0]?.extensions?.originalError?.translation).toBe(RELATIONS_ERROR);
+      expectNoLeak(res.body);
+    });
+
+    it('REST tenant/paginate: nested relations in `query` and in `constraint` answer 400', async () => {
+      for (const body of [{ query: NESTED_RELATIONS }, { constraint: NESTED_RELATIONS }]) {
+        const res = await rest(
+          tokenA,
+          '/business-partner-portal/supplier-document/tenant/paginate',
+          body,
+        );
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe(RELATIONS_ERROR);
+        expectNoLeak(res.body);
+      }
+    });
+
+    it('REST tenant/find-by-id: nested relations in `constraint` answer 400', async () => {
+      const res = await rest(
+        tokenA,
+        `/business-partner-portal/supplier-document/tenant/find-by-id/${DOC_A_ID}`,
+        { constraint: NESTED_RELATIONS },
+      );
+
+      expect(res.status).toBe(400);
+      expect(res.body.translation).toBe(RELATIONS_ERROR);
+      expectNoLeak(res.body);
     });
   });
 });
