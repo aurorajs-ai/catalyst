@@ -1,9 +1,9 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "742d508a-f6cd-4e8d-8e4a-01688fe4ac1b",
+  "id": "26222bfa-c661-4a43-b4d2-dd2dc69439fb",
   "prevIds": [
-    "16df6444-1437-4001-ae7c-a6d4f2f086fe"
+    "b6d90f39-8f47-45b4-a844-fba91d008fd9"
   ],
   "ddl": [
     {
@@ -3966,7 +3966,7 @@
     {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -4135,7 +4135,7 @@
     {
       "type": "date",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -4265,7 +4265,7 @@
     {
       "type": "char(3)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
