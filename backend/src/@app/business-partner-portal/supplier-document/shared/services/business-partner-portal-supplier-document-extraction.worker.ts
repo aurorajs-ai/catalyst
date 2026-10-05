@@ -137,7 +137,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       if (error instanceof BusinessPartnerPortalInvoiceOcrInvalidRequestError) {
         throw new BusinessPartnerPortalSupplierDocumentExtractionError(
           'CONFIG_INVALID',
-          error.message,
+          `${BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES}: ${error.message}`,
         );
       }
       throw error;
