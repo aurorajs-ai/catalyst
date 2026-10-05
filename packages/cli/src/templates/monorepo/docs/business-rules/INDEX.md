@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **158**
-  - Activas: 134
+- Reglas totales: **160**
+  - Activas: 136
   - Derogadas: 24
   - Propuestas: 0
 - Archivos: 30
@@ -46,6 +46,8 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-007` | El fallo de extracción deja rastro en el documento, se reintenta con backoff exponencial y solo pasa a `ERROR` al agotar los intentos | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-008` | Una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-009` | Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-010` | Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y solo admiten en la `query` y el `constraint` filtros y ordenaciones sobre columnas propias del documento: rechazan `relations` y cualquier filtro sobre una relación porque las relaciones no se acotan por tenant | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-011` | Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
