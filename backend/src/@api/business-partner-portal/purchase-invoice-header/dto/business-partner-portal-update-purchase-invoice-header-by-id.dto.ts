@@ -17,13 +17,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Internal unique invoice number for this purchase invoice in our system. Follows company-specific numbering conventions (e.g., "PINV-2024-001", "PO-INV-00123"). Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier\'s reference.',
-  })
-  invoiceNumber?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
       "Invoice number provided by the supplier/vendor on their invoice document. Used for cross-referencing with supplier records, payment verification, and dispute resolution. NULL indicates supplier number not yet recorded. Should match exactly what appears on the supplier's invoice. Important for reconciliation and communication with suppliers. Indexed for fast lookup when referencing supplier documents.",
   })
   supplierInvoiceNumber?: string;
@@ -38,7 +31,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.',
+      'Foreign key linking to the business partner (supplier/vendor) who issued this invoice. NULL while the supplier is not resolved yet: the extraction reads only the supplier name and tax id as printed (supplierLegalName, supplierTin), and the identification step resolves the supplier by that tax id afterwards. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.',
     example: 'ec449203-946d-5608-bf28-eced300c3942',
   })
   businessPartnerId?: string;
@@ -132,7 +125,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms.",
+      "Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms.",
   })
   invoiceDate?: string;
 
@@ -195,7 +188,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code.',
+      'ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. No default: it is always taken from the invoice. Must be a valid currency code.',
   })
   currencyCode?: string;
 
