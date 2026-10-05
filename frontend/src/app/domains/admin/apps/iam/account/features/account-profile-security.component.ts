@@ -20,7 +20,6 @@ import {
   PASSWORD_RULES,
   passwordsMatch,
 } from '../data-access/account-profile.derive';
-import { AccountProfileTwoFactor } from './account-profile-two-factor.component';
 
 export interface ChangePasswordRequest {
   currentPassword: string;
@@ -29,10 +28,8 @@ export interface ChangePasswordRequest {
 
 /**
  * "Security" section of the profile dialog: the current password, the new one with its strength
- * indicator, and its repetition, plus the two-factor block. The password form is presentational: it
- * validates the rules (the server only checks the current password) and emits `changePassword`;
- * the dialog sends it and ends the session. The two-factor block runs its own operations, none of
- * which ends the session.
+ * indicator, and its repetition. Presentational: it validates the rules (the server only checks
+ * the current password) and emits `changePassword`; the dialog sends it and ends the session.
  */
 @Component({
   selector: 'iam-account-profile-security',
@@ -45,7 +42,6 @@ export interface ChangePasswordRequest {
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
-    AccountProfileTwoFactor,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
@@ -133,8 +129,6 @@ export interface ChangePasswordRequest {
           </button>
         </div>
       </form>
-
-      <iam-account-profile-two-factor />
     </div>
   `,
 })

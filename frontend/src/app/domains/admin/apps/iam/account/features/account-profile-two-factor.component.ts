@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   Injector,
+  model,
   runInInjectionContext,
   signal,
 } from '@angular/core';
@@ -29,12 +30,13 @@ type TwoFactorView = 'idle' | 'enrolling' | 'recovery-codes' | 'regenerate' | 'd
 const TOTP_CODE_PATTERN = /^\d{6}$/;
 
 /**
- * Two-factor block of the profile "Security" section. Self-contained: it reads the status and
- * runs the self-service operations itself, because nothing here touches the session — unlike a
- * password change, enrolling, regenerating or disabling never ends it. A refusal needs no handling
- * here: the Apollo error link already shows the server's translated `iam.error.*` message, and the
- * block simply stays as it was. Renders nothing while the status is unknown or the backend reports
- * the capability as unavailable.
+ * Two-factor section of the profile dialog. It runs the self-service operations itself, because
+ * nothing here touches the session — unlike a password change, enrolling, regenerating or
+ * disabling never ends it. The dialog owns the status (it needs the availability to decide whether
+ * the section exists at all) and passes it in; after an operation the block re-reads it and
+ * writes it back through the model. A refusal needs no handling here: the Apollo error link
+ * already shows the server's translated `iam.error.*` message, and the block simply stays as it
+ * was. Renders nothing while the status is unknown or the capability is unavailable.
  */
 @Component({
   selector: 'iam-account-profile-two-factor',
@@ -226,7 +228,7 @@ export class AccountProfileTwoFactor {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly status = signal<TwoFactorStatus | null>(null);
+  readonly status = model<TwoFactorStatus | null>(null);
   protected readonly view = signal<TwoFactorView>('idle');
   protected readonly busy = signal(false);
   protected readonly enrollment = signal<{ otpauthUri: string; secret: string } | null>(null);
@@ -240,10 +242,6 @@ export class AccountProfileTwoFactor {
     const code = this.promptModel().code.trim();
     return this.useRecoveryCode() ? code !== '' : TOTP_CODE_PATTERN.test(code);
   });
-
-  constructor() {
-    this.refresh();
-  }
 
   protected startEnrollment(): void {
     this.run(

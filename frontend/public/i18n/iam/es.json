@@ -108,7 +108,7 @@
     "Account": "Cuenta",
     "AccountDescription": "Tus datos personales y tu foto.",
     "Security": "Seguridad",
-    "SecurityDescription": "Cambia tu contraseña y gestiona la verificación en dos pasos. Al cambiar la contraseña se cierra tu sesión.",
+    "SecurityDescription": "Cambia la contraseña con la que inicias sesión. Después tendrás que iniciar sesión de nuevo.",
     "Name": "Nombre",
     "Surname": "Apellidos",
     "Username": "Nombre de usuario",
@@ -151,7 +151,8 @@
     "TwoFactorDeactivatePrompt": "Introduce un código de tu aplicación de autenticación, o un código de recuperación, para desactivar la verificación en dos pasos.",
     "TwoFactorActivated": "Verificación en dos pasos activada",
     "TwoFactorRegenerated": "Nuevos códigos de recuperación generados",
-    "TwoFactorDeactivated": "Verificación en dos pasos desactivada"
+    "TwoFactorDeactivated": "Verificación en dos pasos desactivada",
+    "TwoFactorSection": "2FA"
   },
   "role": {
     "Accounts": "Cuentas",

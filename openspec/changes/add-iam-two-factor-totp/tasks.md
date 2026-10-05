@@ -75,7 +75,7 @@ Runners used below (measured forms; see design D13):
 - [x] 9.1 RED: extend `login-form.spec.ts` — 204 navigates to `continue`; 200 `totp` shows the code step; valid code navigates; `invalid_code` stays with `InvalidCode`; `two_factor_locked` shows `TwoFactorLocked`; `invalid_challenge` returns to credentials with the password cleared and `ChallengeExpired`; recovery-code toggle sends `recoveryCode`; `enroll` loads the enrollment, confirmation shows codes and navigates only after "done"; challenge never written to storage; no global toast; verify it fails
 - [x] 9.2 GREEN: implement the step machine in `login-form.ts` and add the `auth.signIn.errors.*` and step texts in both locales; verify the scoped run passes
 
-## 10. Profile Security section
+## 10. Profile 2FA section
 
 - [x] 10.1 Add the GraphQL documents for the status query and the four self-service mutations to the IAM account data-access; verify `npx ng build` compiles
 - [x] 10.2 RED: specs for the two-factor block — hidden when unavailable, activate flow (enroll → code → codes shown once → active with ten codes), regenerate with a TOTP code, deactivate offered only when the policy is off, translated `iam.error.*` shown, no sign-out triggered; verify they fail
