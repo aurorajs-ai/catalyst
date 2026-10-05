@@ -4,7 +4,10 @@ import {
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import {
+  BusinessPartnerPortalInvoiceOcrInvalidRequestError,
+  BusinessPartnerPortalInvoiceOcrService,
+} from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
@@ -98,6 +101,15 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       );
     }
 
+    // BR-006: only a document waiting for its extraction (UPLOADED) or left mid-way by a previous
+    // attempt of this same job (PROCESSING) is extracted; an operator may have moved it meanwhile.
+    if (!this.isExtractable(document.status)) {
+      this.logger.log(
+        `Supplier document ${documentId} is ${document.status} — skipping extraction.`,
+      );
+      return;
+    }
+
     // BR-005: ocrData is write-once. A document that already carries one was extracted before
     // (or filled by an operator), so the job has nothing left to do and must not call the OCR.
     if (document.ocrData !== null && document.ocrData !== undefined) {
@@ -115,13 +127,34 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     });
 
     const content = await this.fileManager.readFile(file);
-    const result = await this.ocr.analyze({
-      content,
-      extraFieldNames: config.extraFieldNames,
-    });
+    let result;
+    try {
+      result = await this.ocr.analyze({
+        content,
+        extraFieldNames: config.extraFieldNames,
+      });
+    } catch (error) {
+      if (error instanceof BusinessPartnerPortalInvoiceOcrInvalidRequestError) {
+        throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+          'CONFIG_INVALID',
+          error.message,
+        );
+      }
+      throw error;
+    }
 
     const { isInvoice, confidence } = result.classification;
     const { classification, status } = this.classify(isInvoice, confidence, config);
+
+    // The OCR can take long: an operator may have rejected or validated the document meanwhile.
+    const current = await this.findByIdService.main(documentId);
+
+    if (current?.status !== BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING) {
+      this.logger.log(
+        `Supplier document ${documentId} is now ${current?.status} — discarding the extraction result.`,
+      );
+      return;
+    }
 
     await this.updateByIdService.main({
       id: documentId,
@@ -156,6 +189,16 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     const now = new Date();
 
     try {
+      // The job may fail after an operator rejected or validated the document: do not overwrite it.
+      const document = await this.findByIdService.main(job.data.documentId);
+
+      if (!document || !this.isExtractable(document.status)) {
+        this.logger.log(
+          `Supplier document ${job.data.documentId} is ${document?.status ?? 'gone'} — not recording the extraction failure.`,
+        );
+        return;
+      }
+
       await this.updateByIdService.main({
         id: job.data.documentId,
         errorCode:
@@ -177,6 +220,13 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
         `Could not record the extraction failure of supplier document ${job.data.documentId}: ${(writeError as Error).message}`,
       );
     }
+  }
+
+  private isExtractable(status: BusinessPartnerPortalSupplierDocumentStatusEnum): boolean {
+    return (
+      status === BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED ||
+      status === BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING
+    );
   }
 
   private classify(
@@ -256,7 +306,15 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     isValid: (value: unknown) => value is T,
     expected: string,
   ): Promise<T> {
-    const value = await this.keyValueConfig.getKeyValue(key);
+    let value: unknown;
+    try {
+      value = await this.keyValueConfig.getKeyValue(key);
+    } catch (error) {
+      throw new BusinessPartnerPortalSupplierDocumentExtractionError(
+        'CONFIG_INVALID',
+        `Key-value "${key}" could not be read: ${(error as Error).message}`,
+      );
+    }
 
     if (value === null || value === undefined) {
       throw new BusinessPartnerPortalSupplierDocumentExtractionError(

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05T08:44:00.879Z",
+  "generatedAt": "2026-10-05T09:11:38.724Z",
   "totalFiles": 30,
   "totalRules": 158,
   "activeRules": 134,
@@ -1656,7 +1656,7 @@
     },
     "BR-BPP-SUPPLIER-DOCUMENT-009": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-009",
-      "title": "Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción",
+      "title": "Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED`",
       "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
       "bounded_contexts": [
         "business-partner-portal"

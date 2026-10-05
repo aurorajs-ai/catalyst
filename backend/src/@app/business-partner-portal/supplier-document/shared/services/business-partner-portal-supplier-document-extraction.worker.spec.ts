@@ -3,6 +3,7 @@ import {
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalInvoiceOcrInvalidRequestError } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { UnrecoverableError } from 'bullmq';
 
 import {
@@ -23,6 +24,7 @@ const RAW_RESPONSE = { analyzeResult: { content: 'fake' } };
 
 const storedDocument = (overrides: Record<string, unknown> = {}) => ({
   id: DOCUMENT_ID,
+  status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
   ocrData: null,
   file: {
     filename: 'doc.pdf',
@@ -46,6 +48,12 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   const keyValueConfig = { getKeyValue: vi.fn() };
   let config: Record<string, unknown>;
   let worker: BusinessPartnerPortalSupplierDocumentExtractionWorker;
+  let stored: ReturnType<typeof storedDocument>;
+
+  // The fake store follows the status the worker writes, so its final re-read sees PROCESSING.
+  const applyWrite = (payload: { status?: string }) => {
+    if (payload.status) stored = { ...stored, status: payload.status as never };
+  };
 
   const writes = (): Array<Record<string, unknown>> =>
     updateByIdService.main.mock.calls.map(([payload]) => payload);
@@ -54,7 +62,11 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     vi.clearAllMocks();
     config = { [DISCARD_KEY]: 0.3, [DOUBT_KEY]: 0.7, [EXTRA_KEY]: ['PO Number'] };
     keyValueConfig.getKeyValue.mockImplementation(async (key: string) => config[key] ?? null);
-    findByIdService.main.mockResolvedValue(storedDocument());
+    stored = storedDocument();
+    findByIdService.main.mockImplementation(async () => stored);
+    updateByIdService.main.mockImplementation(async (payload: { status?: string }) => {
+      applyWrite(payload);
+    });
     fileManager.readFile.mockResolvedValue(FILE_BYTES);
     ocr.analyze.mockResolvedValue(ocrResult(true, 0.95));
     worker = new BusinessPartnerPortalSupplierDocumentExtractionWorker(
@@ -146,6 +158,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(writes().at(-1)).toMatchObject({ classification: 'DOUBTFUL' });
 
       config[DOUBT_KEY] = 0.4;
+      stored = storedDocument(); // a second document: the first one is already PROCESSED
       await worker.extract(DOCUMENT_ID);
       expect(writes().at(-1)).toMatchObject({ classification: 'INVOICE' });
     });
@@ -189,6 +202,74 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     );
   });
 
+  describe('configuration read failures', () => {
+    it('turns an error thrown while reading a key into an unrecoverable CONFIG_INVALID naming the key', async () => {
+      keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
+        if (key === EXTRA_KEY) throw new SyntaxError('Unexpected token } in JSON');
+        return config[key] ?? null;
+      });
+
+      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(UnrecoverableError);
+      expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
+      expect((error as Error).message).toContain(EXTRA_KEY);
+      expect(ocr.analyze).not.toHaveBeenCalled();
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('maps an invalid-request error of the OCR port to an unrecoverable CONFIG_INVALID', async () => {
+      ocr.analyze.mockRejectedValue(
+        new BusinessPartnerPortalInvoiceOcrInvalidRequestError('too many extra fields'),
+      );
+
+      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(UnrecoverableError);
+      expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
+      expect((error as Error).message).toContain('too many extra fields');
+    });
+  });
+
+  describe('status guard', () => {
+    it.each(['PENDING_UPLOAD', 'PROCESSED', 'DISCARDED', 'VALIDATED', 'REJECTED', 'ERROR'])(
+      'does not extract or write anything for a document in %s',
+      async (status) => {
+        findByIdService.main.mockResolvedValue(storedDocument({ status }));
+
+        await worker.extract(DOCUMENT_ID);
+
+        expect(ocr.analyze).not.toHaveBeenCalled();
+        expect(fileManager.readFile).not.toHaveBeenCalled();
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it('extracts a document left in PROCESSING (a retry of its own job)', async () => {
+      findByIdService.main.mockResolvedValue(
+        storedDocument({ status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING }),
+      );
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(ocr.analyze).toHaveBeenCalledTimes(1);
+      expect(writes().at(-1)).toMatchObject({ status: 'PROCESSED' });
+    });
+
+    it('skips the final write when an operator changed the status while the OCR ran', async () => {
+      findByIdService.main
+        .mockResolvedValueOnce(storedDocument())
+        .mockResolvedValueOnce(
+          storedDocument({ status: BusinessPartnerPortalSupplierDocumentStatusEnum.REJECTED }),
+        );
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(writes()).toHaveLength(1); // only the PROCESSING write
+      expect(writes()[0]).toMatchObject({ status: 'PROCESSING' });
+    });
+  });
+
   describe('write-once ocrData (BR-BPP-SUPPLIER-DOCUMENT-005)', () => {
     it('does not call the OCR, read the file or write anything when ocrData is already set', async () => {
       findByIdService.main.mockResolvedValue(storedDocument({ ocrData: { already: 'extracted' } }));
@@ -216,6 +297,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     it('marks PROCESSING before the file is read, so a slow OCR is visible', async () => {
       const order: string[] = [];
       updateByIdService.main.mockImplementation(async (payload: { status?: string }) => {
+        applyWrite(payload);
         order.push(`write:${payload.status}`);
       });
       fileManager.readFile.mockImplementation(async () => {
@@ -343,6 +425,34 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       updateByIdService.main.mockRejectedValue(new Error('db down'));
 
       await expect(worker.onWorkerFailed(job(5), new Error('boom'))).resolves.toBeUndefined();
+    });
+
+    it.each(['VALIDATED', 'REJECTED', 'PROCESSED', 'DISCARDED', 'ERROR'])(
+      'writes nothing when the document is already in %s',
+      async (status) => {
+        findByIdService.main.mockResolvedValue(storedDocument({ status }));
+
+        await worker.onWorkerFailed(job(5), new Error('boom'));
+
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it('writes the failure bookkeeping for a document in PROCESSING', async () => {
+      findByIdService.main.mockResolvedValue(
+        storedDocument({ status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSING }),
+      );
+
+      await worker.onWorkerFailed(job(5), new Error('boom'));
+
+      expect(writes()[0]).toMatchObject({ status: 'ERROR' });
+    });
+
+    it('does not throw when re-reading the document fails', async () => {
+      findByIdService.main.mockRejectedValue(new Error('db down'));
+
+      await expect(worker.onWorkerFailed(job(5), new Error('boom'))).resolves.toBeUndefined();
+      expect(updateByIdService.main).not.toHaveBeenCalled();
     });
 
     it('ignores a failed event that carries no job', async () => {

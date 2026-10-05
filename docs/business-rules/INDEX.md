@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-05T08:44:00.879Z`
+- Generado: `2026-10-05T09:11:38.724Z`
 - Reglas totales: **158**
   - Activas: 134
   - Derogadas: 24
@@ -45,7 +45,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-006` | El job de extracción clasifica el documento con umbrales de key-value: descarta lo que no es factura y marca como dudosa la factura de baja confianza | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-007` | El fallo de extracción deja rastro en el documento, se reintenta con backoff exponencial y solo pasa a `ERROR` al agotar los intentos | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-008` | Una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-009` | Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-009` | Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
