@@ -162,10 +162,6 @@ aggregateProperties:
     nullable: true
     description: |
       Localized label for administrative area level 3 in this country and language (e.g., "City" in English, "Ville" in French, "Stadt" in German). Used for dynamic form labels.
-additionalApis:
-  - path: common/country/administrative-areas
-    resolverType: query
-    httpMethod: post
 excludedOperations:
   - count
   - getRaw

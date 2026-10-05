@@ -169,10 +169,6 @@ aggregateProperties:
       Soft delete timestamp. NULL indicates an active role. When set, the role is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted roles cannot be assigned to new accounts, but existing assignments remain in the database for audit trails. Master roles (isMaster=true) are protected and cannot be deleted. Used for compliance with data retention policies while maintaining referential integrity.
     type: dateTime
     nullable: true
-additionalApis:
-  - path: iam/role/inherit-permissions-role
-    resolverType: mutation
-    httpMethod: post
 excludedOperations:
   - count
   - getRaw

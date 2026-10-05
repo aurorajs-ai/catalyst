@@ -3,7 +3,7 @@
 ## When it applies
 
 The operation you need is a custom verb — `activate`, `approve`, `cancel`, `publish`,
-`change-status`, `inherit-permissions`, `check-unique-<field>`, `*-me` variants, and similar — that
+`change-status`, `clone`, `check-unique-<field>`, `*-me` variants, and similar — that
 does not fit the CRUD vocabulary cleanly. Even though you could technically do the work through
 `updateById`, a dedicated endpoint gives the action a clear name, a scoped permission, and room for
 domain-specific inputs and outputs.
@@ -85,9 +85,8 @@ whether the operation inserts or updates a row.
 **The developer's three edits:**
 
 1. Switch `operation` to `'create'` when the custom API only ever inserts a new row. For example,
-   `business-partner-portal/supplier-document/tenant/create` inserts a new
-   `BusinessPartnerPortalSupplierDocument` row and never touches an existing one — `operation`
-   should read `'create'` there, not the emitted default of `'update'`.
+   a hypothetical `<bc>/<mod>/import` that only inserts new `<Aggregate>` rows and never touches an
+   existing one — `operation` should read `'create'` there, not the emitted default of `'update'`.
 2. Declare `payloadIndex: N` if `payload` is moved off argument 0 during refinement (Phase 1 above).
    The emitted default of `0` is correct for the scaffold as generated; it stops being correct the
    moment the handler's signature changes shape.
@@ -97,17 +96,18 @@ whether the operation inserts or updates a row.
    argument, so a primitive payload reaches the body mangled and no error is raised:
    `'a@b.c'` arrives as `{ 0: 'a', 1: '@', 2: 'b', 3: '.', 4: 'c' }`, and a number arrives as `{}`.
 
-## Anchor example: `iam/role/inherit-permissions-role`
+## Anchor example (synthesized): `iam/role/clone-role`
 
-This is what the CLI emits today for that entry. The file on disk does not carry the decorator:
-`iam/role` has not been regenerated since the template started emitting it. Prettier also reformats
-the braces on the way to disk, so the on-disk file reads K&R where the template emits Allman. The
-YAML declares:
+**This example is synthesized.** Every `additionalApis` entry declared in this repository has real
+logic, so there is no unimplemented scaffold left on disk to anchor on, and `iam/role/clone-role`
+does not exist. The code below shows what the CLI emits for such an entry. Prettier reformats the
+braces on the way to disk, so a generated file reads K&R where the template emits Allman. The YAML
+declares:
 
 ```yaml
 # cliter/iam/role.aurora.yaml
 additionalApis:
-  - path: iam/role/inherit-permissions-role
+  - path: iam/role/clone-role
     resolverType: mutation
     httpMethod: post
 ```
@@ -117,13 +117,13 @@ The CLI emits three files with the shape shown below.
 ### Resolver scaffold
 
 ```typescript
-// @api/iam/role/resolvers/iam-inherit-permissions-role-role.resolver.ts
+// @api/iam/role/resolvers/iam-clone-role-role.resolver.ts
 @Resolver()
 @Auth('iam.role.update')
-export class IamInheritPermissionsRoleRoleResolver {
-  constructor(private readonly handler: IamInheritPermissionsRoleRoleHandler) {}
+export class IamCloneRoleRoleResolver {
+  constructor(private readonly handler: IamCloneRoleRoleHandler) {}
 
-  @Mutation('iamInheritPermissionsRoleRole')
+  @Mutation('iamCloneRoleRole')
   async main(
     @Args('payload') payload: IamUpdateRoleByIdInput,
     @Args('constraint') constraint?: QueryStatement,
@@ -141,15 +141,15 @@ export class IamInheritPermissionsRoleRoleResolver {
 ### Controller scaffold
 
 ```typescript
-// @api/iam/role/controllers/iam-inherit-permissions-role-role.controller.ts
+// @api/iam/role/controllers/iam-clone-role-role.controller.ts
 @ApiTags('[iam] role')
-@Controller('iam/role/inherit-permissions-role')
+@Controller('iam/role/clone-role')
 @Auth('iam.role.update')
-export class IamInheritPermissionsRoleRoleController {
-  constructor(private readonly handler: IamInheritPermissionsRoleRoleHandler) {}
+export class IamCloneRoleRoleController {
+  constructor(private readonly handler: IamCloneRoleRoleHandler) {}
 
   @Post()
-  @ApiOperation({ summary: 'inherit-permissions-role role' })
+  @ApiOperation({ summary: 'clone-role role' })
   @ApiCreatedResponse({
     description: 'The operation has been successfully executed.',
     type: Boolean,
@@ -171,9 +171,9 @@ export class IamInheritPermissionsRoleRoleController {
 ### Handler scaffold
 
 ```typescript
-// @app/iam/role/application/inherit-permissions-role/iam-inherit-permissions-role-role.handler.ts
+// @app/iam/role/application/clone-role/iam-clone-role-role.handler.ts
 @Injectable()
-export class IamInheritPermissionsRoleRoleHandler
+export class IamCloneRoleRoleHandler
 {
   // TODO: inject services needed for this operation
   constructor() {}
@@ -206,8 +206,8 @@ Everything above is generated output. Your job is to refine it.
 
 The CLI picks `<Bc>Update<Mod>ByIdInput` / `<Bc>Update<Mod>ByIdDto` for mutations because those
 types always exist for any module. They are almost never the right shape for a custom action. For
-`inherit-permissions-role`, the real action probably needs a payload like
-`{ targetRoleId: string; sourceRoleId: string }` — nothing to do with `UpdateRoleByIdInput`.
+`clone-role`, the real action probably needs a payload like
+`{ id: string; sourceRoleId: string; name: string }` — nothing to do with `UpdateRoleByIdInput`.
 
 Options:
 
@@ -227,7 +227,7 @@ Options:
 The CLI sets `@Auth('<bc>.<mod>.update')` for mutations and `@Auth('<bc>.<mod>.get')` for queries.
 If the operation has a distinct authorization profile, register a more specific permission:
 
-- Pick a verb-scoped identifier: `<bc>.<mod>.<action>` — e.g., `iam.role.inheritPermissions`.
+- Pick a verb-scoped identifier: `<bc>.<mod>.<action>` — e.g., `iam.role.clone`.
 - Declare it wherever the module's permissions are seeded.
 - Replace `@Auth(...)` on both the resolver and the controller.
 
@@ -246,7 +246,8 @@ actually return:
 Replace the empty `constructor()` with the real dependencies. Most custom operations reuse the CRUD
 services already generated for the module: `findByIdService`, `updateByIdService`,
 `deleteByIdService`. Sometimes a handler of a different module is needed (e.g., the
-`check-password-me` action injects the password-verification service from `o-auth`).
+real `iam/account/change-password-me` action injects the credential lookup service and the update
+handler of `iam/user`).
 
 Also inject `EventEmitter2` if the operation emits events via `@EmitEvent`.
 
@@ -265,22 +266,21 @@ Replace the `// TODO: implement business logic` stub with the real body. Typical
 
 ## Illustrative refinement (synthesized)
 
-Continuing with `inherit-permissions-role`, a realistic completion looks like:
+Continuing with the synthesized `clone-role`, a realistic completion looks like:
 
 ```typescript
 // Refined handler
 @Injectable()
-export class IamInheritPermissionsRoleRoleHandler {
+export class IamCloneRoleRoleHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
     private readonly findByIdService: IamFindRoleByIdService,
-    private readonly updateByIdService: IamUpdateRoleByIdService,
-    private readonly findPermissionsByRoleService: IamFindPermissionsByRoleService,
+    private readonly createService: IamCreateRoleService,
   ) {}
 
-  @EmitEvent('iam.role.permissionsInherited')
+  @EmitEvent('iam.role.cloned')
   async main(
-    payload: IamInheritPermissionsPayload, // new type, not IamUpdateRoleByIdInput
+    payload: IamCloneRolePayload, // new type, not IamUpdateRoleByIdInput
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamRole> {
@@ -293,34 +293,18 @@ export class IamInheritPermissionsRoleRoleHandler {
       throw new NotFoundException(`Source IamRole with id: ${payload.sourceRoleId}, not found`);
     }
 
-    const targetRole = await this.findByIdService.main(
-      payload.targetRoleId,
-      constraint,
-      handlerMeta,
-    );
-    if (!targetRole) {
-      throw new NotFoundException(`Target IamRole with id: ${payload.targetRoleId}, not found`);
-    }
-
-    const sourcePermissions = await this.findPermissionsByRoleService.main(
-      payload.sourceRoleId,
-      constraint,
+    await this.createService.main(
+      { id: payload.id, name: payload.name, permissionIds: sourceRole.permissionIds },
       handlerMeta,
     );
 
-    await this.updateByIdService.main(
-      { id: payload.targetRoleId, permissions: sourcePermissions },
-      constraint,
-      handlerMeta,
-    );
-
-    return await this.findByIdService.main(payload.targetRoleId, constraint, handlerMeta);
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }
 }
 ```
 
-This is illustrative — no real implementation lives in `iam/role` today. Update the example here
-when one lands.
+This example is synthesized end to end: `iam/role/clone-role` and `IamCloneRolePayload` do not exist
+in the repository.
 
 ## Mutation vs query — what differs
 
@@ -350,7 +334,7 @@ differ.
   in YAML but not yet implemented, remove the resolver / controller wiring so the endpoint is not
   exposed — or implement the stub properly.
 - **Reusing the CRUD event topic.** If the custom action changes state, emit a verb-specific event
-  (e.g., `iam.role.permissionsInherited`) rather than `iam.role.updated`. Listeners depend on the
+  (e.g., `iam.role.cloned`) rather than `iam.role.updated`. Listeners depend on the
   verb.
 - **Mixing business logic into the service.** Custom operations tempt the developer to fill the
   empty service with orchestration. The split stays the same: handler orchestrates; service

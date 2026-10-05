@@ -19,9 +19,7 @@ import { BusinessPartnerPortalPaginateSupplierDocumentsService } from './applica
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from './application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 
 // 4 - import handlers
-import { BusinessPartnerPortalCreateSupplierDocumentTenantHandler } from './application/create/business-partner-portal-create-supplier-document-tenant.handler.js';
 import { BusinessPartnerPortalCreateSupplierDocumentHandler } from './application/create/business-partner-portal-create-supplier-document.handler.js';
-import { BusinessPartnerPortalDeleteByIdSupplierDocumentTenantHandler } from './application/delete-by-id/business-partner-portal-delete-by-id-supplier-document-tenant.handler.js';
 import { BusinessPartnerPortalDeleteSupplierDocumentByIdHandler } from './application/delete/business-partner-portal-delete-supplier-document-by-id.handler.js';
 import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from './application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdHandler } from './application/find/business-partner-portal-find-supplier-document-by-id.handler.js';
@@ -50,8 +48,6 @@ export {
 // 6 - export handlers
 export {
   BusinessPartnerPortalCreateSupplierDocumentHandler,
-  BusinessPartnerPortalCreateSupplierDocumentTenantHandler,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantHandler,
   BusinessPartnerPortalDeleteSupplierDocumentByIdHandler,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler,
   BusinessPartnerPortalFindSupplierDocumentByIdHandler,
@@ -77,8 +73,6 @@ export const BusinessPartnerPortalSupplierDocumentHandlers = [
   BusinessPartnerPortalDeleteSupplierDocumentByIdHandler,
   BusinessPartnerPortalPaginateSupplierDocumentTenantHandler,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler,
-  BusinessPartnerPortalCreateSupplierDocumentTenantHandler,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantHandler,
   BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler,
   BusinessPartnerPortalUploadFilesSupplierDocumentHandler,
   BusinessPartnerPortalRejectSupplierDocumentHandler,

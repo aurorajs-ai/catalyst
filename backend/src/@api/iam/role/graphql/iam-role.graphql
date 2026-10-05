@@ -110,10 +110,4 @@ type Mutation {
   iamDeleteRoleById(id: ID!, constraint: QueryStatementInput): IamRole
 
   iamDeleteRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamRole]!
-
-  # additionalApis
-  iamInheritPermissionsRoleRole(
-    payload: IamUpdateRoleByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
 }
