@@ -34,6 +34,13 @@ const SELF_SERVICE_ERROR_KEYS = [
   'uniqueEmail',
   'uniqueUsername',
   'invalidPasswordResetToken',
+  'twoFactorUnavailable',
+  'twoFactorAlreadyEnabled',
+  'twoFactorNotEnrolled',
+  'twoFactorNotEnabled',
+  'twoFactorRequired',
+  'invalidTwoFactorCode',
+  'twoFactorLocked',
 ] as const;
 
 type Catalog = Record<string, unknown>;

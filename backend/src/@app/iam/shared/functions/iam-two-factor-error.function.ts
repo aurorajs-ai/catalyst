@@ -10,14 +10,36 @@ export type IamTwoFactorErrorName =
   | 'invalidTwoFactorCode'
   | 'twoFactorLocked';
 
-const MESSAGES: Record<IamTwoFactorErrorName, string> = {
-  twoFactorUnavailable: 'Two-factor authentication is not available',
-  twoFactorAlreadyEnabled: 'Two-factor authentication is already enabled',
-  twoFactorNotEnrolled: 'Two-factor authentication enrollment has not been started',
-  twoFactorNotEnabled: 'Two-factor authentication is not enabled',
-  twoFactorRequired: 'Two-factor authentication is required and cannot be disabled',
-  invalidTwoFactorCode: 'The code is not valid',
-  twoFactorLocked: 'Two-factor verification is temporarily locked',
+// Each translation key is spelled in full so the i18n contract test (scripts/contracts) can find it.
+const ERRORS: Record<IamTwoFactorErrorName, { message: string; translation: string }> = {
+  twoFactorUnavailable: {
+    message: 'Two-factor authentication is not available',
+    translation: 'iam.error.twoFactorUnavailable',
+  },
+  twoFactorAlreadyEnabled: {
+    message: 'Two-factor authentication is already enabled',
+    translation: 'iam.error.twoFactorAlreadyEnabled',
+  },
+  twoFactorNotEnrolled: {
+    message: 'Two-factor authentication enrollment has not been started',
+    translation: 'iam.error.twoFactorNotEnrolled',
+  },
+  twoFactorNotEnabled: {
+    message: 'Two-factor authentication is not enabled',
+    translation: 'iam.error.twoFactorNotEnabled',
+  },
+  twoFactorRequired: {
+    message: 'Two-factor authentication is required and cannot be disabled',
+    translation: 'iam.error.twoFactorRequired',
+  },
+  invalidTwoFactorCode: {
+    message: 'The code is not valid',
+    translation: 'iam.error.invalidTwoFactorCode',
+  },
+  twoFactorLocked: {
+    message: 'Two-factor verification is temporarily locked',
+    translation: 'iam.error.twoFactorLocked',
+  },
 };
 
 const CONFLICTS: ReadonlySet<IamTwoFactorErrorName> = new Set([
@@ -30,8 +52,7 @@ export function iamTwoFactorError(name: IamTwoFactorErrorName): HttpException {
   const isConflict = CONFLICTS.has(name);
   const body = {
     statusCode: isConflict ? 409 : 400,
-    message: MESSAGES[name],
-    translation: `iam.error.${name}`,
+    ...ERRORS[name],
   };
 
   return isConflict ? new ConflictException(body) : new BadRequestException(body);

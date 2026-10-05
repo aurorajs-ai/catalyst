@@ -88,11 +88,11 @@ Runners used below (measured forms; see design D13):
 
 ## 12. Contracts, documentation and wiring checks
 
-- [ ] 12.1 Add the seven new keys to `SELF_SERVICE_ERROR_KEYS` in `scripts/contracts/iam-self-service-i18n.test.ts`; verify `pnpm test:contracts` passes
-- [ ] 12.2 Update `cliter/iam/CONTEXT.md` (Authentication flow, 2FA state on the user, the reset permission) and `cliter/o-auth/CONTEXT.md` (two-step sign-in, the second-factor port) in present tense; verify no "before/after" narrative remains
-- [ ] 12.3 Document `IAM_TWO_FACTOR_ENABLED`, `IAM_TWO_FACTOR_MAX_ATTEMPTS`, `IAM_TWO_FACTOR_LOCK_SECONDS`, `IAM_TWO_FACTOR_ISSUER` wherever the backend env reference lists the `OAUTH_LOGIN_*` variables, including the key-rotation note for the encrypted secret; verify by grep
+- [x] 12.1 Add the seven new keys to `SELF_SERVICE_ERROR_KEYS` in `scripts/contracts/iam-self-service-i18n.test.ts`; verify `pnpm test:contracts` passes
+- [x] 12.2 Update `cliter/iam/CONTEXT.md` (Authentication flow, 2FA state on the user, the reset permission) and `cliter/o-auth/CONTEXT.md` (two-step sign-in, the second-factor port) in present tense; verify no "before/after" narrative remains
+- [x] 12.3 Document `IAM_TWO_FACTOR_ENABLED`, `IAM_TWO_FACTOR_MAX_ATTEMPTS`, `IAM_TWO_FACTOR_LOCK_SECONDS`, `IAM_TWO_FACTOR_ISSUER` wherever the backend env reference lists the `OAUTH_LOGIN_*` variables, including the key-rotation note for the encrypted secret; verify by grep
 - [ ] 12.4 (Optional) Cite `@rule` identifiers in JSDoc only after `/business-rules:promote` assigns them (task 15.2); verify with `pnpm br:validate:citations`
-- [ ] 12.5 Run the DoD checks on the diff: scoped backend and frontend suites, `pnpm --filter aurora-back test src/@app/o-auth/`, Prettier on the touched workspaces, `pnpm hr:lint-barrels`, `pnpm back:lint`, `npx ng build`; verify all exit 0
+- [x] 12.5 Run the DoD checks on the diff: scoped backend and frontend suites, `pnpm --filter aurora-back test src/@app/o-auth/`, Prettier on the touched workspaces, `pnpm hr:lint-barrels`, `pnpm back:lint`, `npx ng build`; verify all exit 0
 
 ## 13. Spec conformity (fresh context, read-only verifier)
 
