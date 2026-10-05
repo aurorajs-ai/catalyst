@@ -1,9 +1,11 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
-import { Logger } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
+  BusinessPartnerPortalOnPurchaseInvoiceExtracted,
   type BusinessPartnerPortalPurchaseInvoiceExtractedPayload,
 } from './business-partner-portal-purchase-invoice-extracted.event.js';
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from './business-partner-portal-purchase-invoice-extraction-completion.service.js';
@@ -193,6 +195,73 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       await complete({ isDoubtful: true });
 
       expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+    });
+  });
+
+  describe('every failing handler is accounted for', () => {
+    it('waits for a slow handler even when another one fails first, and traces the failure', async () => {
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        throw new Error('fails fast');
+      });
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        sequence.push('slow-handler-done');
+      });
+
+      await complete();
+
+      expect(sequence).toEqual(['slow-handler-done', 'trace', 'move:EXTRACTED', 'move:IN_REVIEW']);
+      expect(createTraceService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes one trace entry per failing handler', async () => {
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        throw new Error('first failure');
+      });
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        throw new Error('second failure');
+      });
+
+      await complete();
+
+      const messages = createTraceService.main.mock.calls.map(
+        ([payload]) => payload.detail.error.message,
+      );
+      expect(messages.sort()).toEqual(['first failure', 'second failure']);
+      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+    });
+  });
+
+  describe('a Nest listener registered with the exported decorator', () => {
+    @Injectable()
+    class FailingExtension {
+      @BusinessPartnerPortalOnPurchaseInvoiceExtracted()
+      async complete(): Promise<void> {
+        throw new Error('extension failed');
+      }
+    }
+
+    it('makes the invoice go to review and writes the trace instead of failing silently', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [EventEmitterModule.forRoot()],
+        providers: [FailingExtension],
+      }).compile();
+      await moduleRef.init();
+      service = new BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService(
+        moduleRef.get(EventEmitter2) as never,
+        reader as never,
+        transitionHandler as never,
+        createTraceService as never,
+      );
+
+      await complete();
+
+      expect(createTraceService.main).toHaveBeenCalledTimes(1);
+      expect(createTraceService.main.mock.calls[0][0].detail.error.message).toBe(
+        'extension failed',
+      );
+      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      await moduleRef.close();
     });
   });
 
