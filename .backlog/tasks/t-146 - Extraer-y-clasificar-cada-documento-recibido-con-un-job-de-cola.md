@@ -4,7 +4,7 @@ title: Extraer y clasificar cada documento recibido con un job de cola
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 08:27'
+updated_date: '2026-10-05 09:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,20 +39,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Crear un documento recibido encola su job de extracción, y un fallo del OCR reintenta con backoff y deja errorCode y retryCount
-- [ ] #2 La respuesta original del OCR se guarda en ocrData una sola vez, junto con ocrConfidenceScore
-- [ ] #3 Los umbrales de descarte y de duda son configuración key-value, no constantes
-- [ ] #4 Un documento con isInvoice false o bajo el umbral de descarte queda DISCARDED y no sigue; uno bajo el umbral de duda queda clasificado DOUBTFUL; T-146 no crea facturas (T-147 las crea)
-- [ ] #5 Los campos adicionales a capturar se leen de configuración y se pasan al puerto
-- [ ] #6 Todo canal de creación (handler de creación, subida admin, subida proveedor) usa un único servicio de recepción en shared/ que crea el documento y encola la extracción
+- [x] #1 Crear un documento recibido encola su job de extracción, y un fallo del OCR reintenta con backoff y deja errorCode y retryCount
+- [x] #2 La respuesta original del OCR se guarda en ocrData una sola vez, junto con ocrConfidenceScore
+- [x] #3 Los umbrales de descarte y de duda son configuración key-value, no constantes
+- [x] #4 Un documento con isInvoice false o bajo el umbral de descarte queda DISCARDED y no sigue; uno bajo el umbral de duda queda clasificado DOUBTFUL; T-146 no crea facturas (T-147 las crea)
+- [x] #5 Los campos adicionales a capturar se leen de configuración y se pasan al puerto
+- [x] #6 Todo canal de creación (handler de creación, subida admin, subida proveedor) usa un único servicio de recepción en shared/ que crea el documento y encola la extracción
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -67,6 +67,21 @@ Diseño aprobado por el propietario el 2026-10-05:
 6. El modelo de IA para campos no estándar es T-167, no T-146.
 Ficheros fuera de la lista declarada: YAML de supplier-document + migración, @config/bullmq, registro del Queue Manager, puerto de storage y adaptador, módulo del BC, reglas de negocio de supplier-document.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-146):
+#1 reception.service.ts encola con jobId = id del documento; cola con reintentos y backoff exponencial en @config/bullmq/business-partner-portal-queue.module.ts; onWorkerFailed deja errorCode, errorMessage, retryCount y lastRetryAt (tests del worker spec, describe onWorkerFailed).
+#2 Una sola escritura con ocrData = rawResponse y ocrConfidenceScore = confidence x100; si ocrData ya existe, no llama al OCR (BR-005; tests 'stores ocrData...' y 'does not call the OCR...').
+#3 Umbrales leídos de key-value en cada job, sin valores por defecto; CONFIG_MISSING / CONFIG_INVALID irrecuperables (BR-008).
+#4 isInvoice false o bajo el umbral de descarte -> DISCARDED; bajo el de duda -> DOUBTFUL; ninguna factura (BR-006; tabla de límites en el spec).
+#5 extraFieldNames leído de key-value y pasado al puerto; el límite del proveedor llega como CONFIG_INVALID por un error agnóstico del puerto.
+#6 Los tres canales usan el servicio de recepción, que solo encola desde UPLOADED (BR-009).
+Verificación: 419 tests de business-partner-portal en verde; tsc backend y frontend exit 0; br:validate 0 errores 0 avisos; test:packager 289/289; /security-review sin hallazgos; judgment-day con dos jueces APROBADO tras una ronda de correcciones (estado del worker, encolado solo desde UPLOADED, errores de configuración).
+
+PR: https://github.com/avvale/aurora-catalyst/pull/396
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
