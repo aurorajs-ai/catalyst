@@ -534,7 +534,7 @@ El job lee en cada ejecución tres claves de key-value: `businessPartnerPortal.d
 
 ### Enunciado
 
-El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplierDocumentReceptionService`: crea el documento y, solo después de persistirlo y únicamente si el documento nace en estado `UPLOADED` (ya tiene su fichero), encola su job de extracción con `jobId` igual al id del documento (como mucho un job vivo por documento). Un documento creado sin fichero (`PENDING_UPLOAD`, el valor por defecto) o en un estado avanzado solo se crea: no se encola nada y su estado no se toca. Las dos subidas de ficheros crean siempre en `UPLOADED`. Lo usan el handler de creación, la subida de ficheros de administración y la subida del proveedor en el portal; un canal futuro (buzón de correo) lo reutilizará en lugar de crear su propio camino. Si la creación falla no se encola nada. Si el documento se persistió pero el encolado falla, el servicio lanza `BusinessPartnerPortalSupplierDocumentEnqueueError`: las subidas NO borran entonces el fichero, porque el documento ya lo referencia.
+El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplierDocumentReceptionService`: crea el documento y, solo después de persistirlo y únicamente si el documento nace en estado `UPLOADED` (ya tiene su fichero), encola su job de extracción con `jobId` igual al id del documento (como mucho un job vivo por documento). Un documento creado sin fichero (`PENDING_UPLOAD`, el valor por defecto) o en un estado avanzado solo se crea: no se encola nada y su estado no se toca. Las dos subidas de ficheros crean siempre en `UPLOADED`. Lo usan el handler de creación, la subida de ficheros de administración y la subida del proveedor en el portal; un canal futuro (buzón de correo) lo reutilizará en lugar de crear su propio camino. Si la creación falla no se encola nada. Si el documento se persistió pero el encolado falla, el servicio borra el documento recién creado y relanza el error original del encolado: la recepción entera falla sin dejar restos y el cliente puede reintentar con el mismo id. Si ese borrado compensatorio también falla, se registra en el log (id del documento y ambos mensajes) y se sigue lanzando el error original del encolado. Como el documento ya no existe, las subidas borran el fichero ya escrito ante cualquier error de la recepción.
 
 ### Casos exhaustivos
 
@@ -542,22 +542,27 @@ El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplier
 | - | ------------------------ | ---------------------- | ---------------------------------------------------------------------- |
 | 1 | ok                       | ok                     | documento persistido y job encolado con `jobId` = id del documento     |
 | 2 | falla                    | no se intenta          | se relanza el error original; la subida borra el fichero ya escrito    |
-| 3 | ok                       | falla                  | `EnqueueError`; el documento existe y la subida conserva el fichero    |
-| 4 | ok, estado distinto de `UPLOADED` (o sin estado) | no se intenta | documento persistido; no se encola nada; el estado no cambia |
+| 3 | ok                       | falla                  | se borra el documento y se relanza el error del encolado; la subida borra el fichero |
+| 4 | ok                       | falla, y falla el borrado | se registra el fallo del borrado y se relanza el error del encolado |
+| 5 | ok, estado distinto de `UPLOADED` (o sin estado) | no se intenta | documento persistido; no se encola nada; el estado no cambia |
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.ts:42` — crea y encola solo desde `UPLOADED`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.ts:58` — crea, encola solo desde `UPLOADED` y, si el encolado falla, borra el documento y relanza el error original
 - `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:50` — canal de creación genérico
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:203` — subida de administración
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:147` — subida del proveedor en el portal
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:222` — subida de administración (borra el fichero ante cualquier error de la recepción)
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:166` — subida del proveedor en el portal (borra el fichero ante cualquier error de la recepción)
 
 ### Tests
 
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'persists the document first and then enqueues its extraction job with jobId = document id'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'enqueues nothing when the document could not be persisted, and rethrows the original error'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'only creates, enqueuing nothing, a document created %s'`
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.spec.ts:'keeps the blob when the document was persisted but its extraction job could not be enqueued'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'deletes the just-created document and rethrows the original error when the enqueue fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'still throws the original enqueue error, and logs both, when the compensating delete fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'deletes nothing when the enqueue succeeds'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.spec.ts:'deletes the blob and rethrows the original error when the reception fails on the extraction enqueue'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.spec.ts:'deletes the blob and rethrows the original error when the reception fails on the extraction enqueue'`
 - `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.spec.ts:'accepts a payload with explicit null tenantId/businessPartnerId when the channel is EMAIL'`
 
 ### Reglas relacionadas

@@ -16,10 +16,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
-import {
-  BusinessPartnerPortalSupplierDocumentEnqueueError,
-  BusinessPartnerPortalSupplierDocumentReceptionService,
-} from '@app/business-partner-portal/supplier-document/shared/index.js';
+import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   StorageAccountFileManagerFile,
@@ -339,19 +336,19 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     expect(findByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('keeps the blob when the document was persisted but its extraction job could not be enqueued', async () => {
+  it('deletes the blob and rethrows the original error when the reception fails on the extraction enqueue', async () => {
     getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
     fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
-    const enqueueError = new BusinessPartnerPortalSupplierDocumentEnqueueError(
-      DOCUMENT_ID,
-      new Error('redis went away'),
-    );
+    const enqueueError = new Error('redis went away');
+    fileManager.deleteFile.mockResolvedValue(undefined);
     receptionService.main.mockRejectedValue(enqueueError);
 
     await expect(
       handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
     ).rejects.toBe(enqueueError);
 
-    expect(fileManager.deleteFile).not.toHaveBeenCalled();
+    expect(fileManager.deleteFile).toHaveBeenCalledWith(
+      expect.objectContaining({ filename: uploadedFile.filename, visibility: 'private' }),
+    );
   });
 });
