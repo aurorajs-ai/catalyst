@@ -49,11 +49,11 @@ describe('auroraFieldSchemas', () => {
     // OAuthSession (T-227, the server-side state of the hub session cookie) + the
     // 10 rules-engine aggregates of `automation` (AutomationRulesEngineEntity, Field, Operator,
     // ActionType, Rule, Condition, Action, Mailbox, DestinationCode, DestinationCodeMailbox —
-    // add-rules-engine).
+    // add-rules-engine) + BusinessPartnerPortalPurchaseInvoiceTrace (T-144, the trace of an invoice).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(92);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(93);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
