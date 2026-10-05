@@ -160,6 +160,26 @@ transiciones son datos que el cliente edita sin despliegue. Categorias: `ENTRY`,
   transaccion del cambio de estado.
 - El listado muestra el nombre y el color del estado y filtra por estado y por categoria.
 
+#### Purchase Invoice Extraction
+
+De cada `supplier-document` que el job de extraccion clasifica como `INVOICE` o `DOUBTFUL` nace una
+factura (BR-BPP-SUPPLIER-DOCUMENT-012): una sola transaccion escribe el resultado del documento, la
+cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vinculo 1:1
+(`purchaseInvoiceHeaderId`). Un documento `NOT_INVOICE` no genera factura.
+
+- La factura copia lo que el OCR leyo y nada mas. `businessPartnerId`, `invoiceDate` y `currencyCode`
+  son nullable porque el OCR puede no leerlos: el proveedor se resuelve despues por `supplierTin`, y
+  una fecha o moneda ausente se completa en revision. `fiscalPositionId`, `paymentMethodId` y los
+  datos `supplier*` que el OCR no devuelve quedan a `NULL`; ningun impuesto se casa con el catalogo.
+- `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
+  secuencia, con formato `YYYY/NNNNNN` y reinicio anual (BR-BPP-PURCHASE-INVOICE-HEADER-001).
+- La factura nace en `RECEIVED`. Tras confirmar la transaccion se emite y se espera el evento
+  `businessPartnerPortal.purchaseInvoiceHeader.extracted` (`emitAsync`); las extensiones de cliente lo
+  escuchan con `@OnEvent` (`suppressErrors: false` si su fallo debe llegar al flujo) para completar
+  campos no estandar. Despues la factura pasa a `EXTRACTED` y, si el documento era `DOUBTFUL` o un
+  oyente fallo, a `IN_REVIEW`; el fallo de un oyente se escribe en la traza
+  (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-002).
+
 ### Invoice Calculations
 
 - `subtotal` = SUM(lines.subtotal)
