@@ -572,8 +572,13 @@ describe('LoginForm — second factor template', () => {
     fixture.componentInstance.login({ preventDefault: vi.fn() } as never);
     await settle();
 
-    const input = fixture.nativeElement.querySelector('#second-factor-code') as HTMLInputElement;
+    // The native input behind the six Spartan OTP slots.
+    const input = fixture.nativeElement.querySelector('brn-input-otp input') as HTMLInputElement;
     expect(input).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelector('brn-input-otp').parentElement.classList).toContain(
+      'justify-center',
+    );
     expect(fixture.nativeElement.querySelector('#email')).toBeNull();
 
     input.value = '123456';

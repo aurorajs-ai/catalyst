@@ -1,11 +1,12 @@
 import { Component, computed, input, output, resource, signal } from '@angular/core';
-import { form, FormField, maxLength } from '@angular/forms/signals';
+import { form, FormField } from '@angular/forms/signals';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy, lucideLoader } from '@ng-icons/lucide';
+import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { toDataURL } from 'qrcode';
 
 const CODE_PATTERN = /^\d{6}$/;
@@ -28,7 +29,8 @@ const CODE_PATTERN = /^\d{6}$/;
     NgIcon,
     HlmButtonImports,
     HlmFieldImports,
-    HlmInputImports,
+    BrnInputOtp,
+    HlmInputOtpImports,
   ],
   providers: [
     provideTranslocoScope('auth'),
@@ -117,16 +119,34 @@ const CODE_PATTERN = /^\d{6}$/;
           (submit)="$event.preventDefault(); submitCode()"
         >
           <hlm-field-group>
-            <hlm-field>
-              <label hlmFieldLabel>{{ t('auth.twoFactor.CodeLabel') }}</label>
-              <input
-                data-testid="code-input"
-                type="text"
-                [formField]="codeForm.code"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                hlmInput
-              />
+            <hlm-field class="items-center text-center">
+              <label
+                class="justify-center"
+                hlmFieldLabel
+              >
+                {{ t('auth.twoFactor.CodeLabel') }}
+              </label>
+              <div class="flex justify-center">
+                <brn-input-otp
+                  data-testid="code-input"
+                  [formField]="codeForm.code"
+                  [transformPaste]="digitsOnly"
+                  hlmInputOtp
+                  length="6"
+                >
+                  <hlm-input-otp-group>
+                    @for (index of firstHalf; track index) {
+                      <hlm-input-otp-slot [index]="index" />
+                    }
+                  </hlm-input-otp-group>
+                  <hlm-input-otp-separator />
+                  <hlm-input-otp-group>
+                    @for (index of secondHalf; track index) {
+                      <hlm-input-otp-slot [index]="index" />
+                    }
+                  </hlm-input-otp-group>
+                </brn-input-otp>
+              </div>
               @if (error(); as key) {
                 <hlm-field-error
                   data-testid="error"
@@ -180,10 +200,14 @@ export class AuTwoFactorEnrollment {
   protected readonly copyState = signal<'idle' | 'copied' | 'failed'>('idle');
   private readonly submitted = signal(false);
 
+  // Spartan's OTP input has no built-in separator: the 3 + 3 split is laid out here.
+  protected readonly firstHalf = [0, 1, 2];
+  protected readonly secondHalf = [3, 4, 5];
+  /** Pasted codes often carry spaces or dashes ("123 456"); only the digits count. */
+  protected readonly digitsOnly = (text: string): string => text.replace(/\D/g, '');
+
   protected readonly model = signal({ code: '' });
-  protected readonly codeForm = form(this.model, (path) => {
-    maxLength(path.code, 6);
-  });
+  protected readonly codeForm = form(this.model);
   protected readonly invalidFormat = computed(
     () => this.submitted() && !CODE_PATTERN.test(this.model().code),
   );

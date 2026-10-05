@@ -70,7 +70,11 @@ describe('AccountProfileTwoFactor', () => {
   };
   const enrollment = () => fixture.debugElement.query(By.directive(AuTwoFactorEnrollment));
   const type = async (value: string): Promise<void> => {
-    const input = el('prompt-input') as HTMLInputElement;
+    // TOTP: the native input behind the OTP slots; recovery code: the plain text input itself.
+    const host = el('prompt-input') as HTMLElement;
+    const input = (
+      host.localName === 'input' ? host : host.querySelector('input')
+    ) as HTMLInputElement;
     input.value = value;
     input.dispatchEvent(new Event('input'));
     await settle();
@@ -202,6 +206,20 @@ describe('AccountProfileTwoFactor', () => {
     enrollment().triggerEventHandler('done');
     await settle();
     expect(el('remaining-codes')?.textContent?.trim()).toBe('10');
+  });
+
+  it('asks for the TOTP code in six OTP slots and for a recovery code in a plain input', async () => {
+    await open([status({ isEnabled: true, remainingRecoveryCodes: 3 }), status()]);
+
+    await click('deactivate');
+    expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelector('brn-input-otp').parentElement.classList).toContain(
+      'justify-center',
+    );
+
+    await click('prompt-toggle');
+    expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(0);
+    expect((el('prompt-input') as HTMLElement).localName).toBe('input');
   });
 
   it('does not send the prompt with an incomplete code', async () => {

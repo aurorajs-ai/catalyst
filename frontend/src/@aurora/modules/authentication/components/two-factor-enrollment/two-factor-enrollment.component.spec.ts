@@ -33,8 +33,12 @@ describe('AuTwoFactorEnrollment', () => {
     fixture.detectChanges();
   };
 
+  /** The native input behind Spartan's six slots: where a user types (or a password manager fills). */
+  const otpInput = (): HTMLInputElement =>
+    fixture.nativeElement.querySelector('[data-testid="code-input"] input') as HTMLInputElement;
+
   const type = async (value: string): Promise<void> => {
-    const input = el('code-input') as HTMLInputElement;
+    const input = otpInput();
     input.value = value;
     input.dispatchEvent(new Event('input'));
     await settle();
@@ -86,7 +90,7 @@ describe('AuTwoFactorEnrollment', () => {
     const submitted: string[] = [];
     fixture.componentInstance.codeSubmitted.subscribe((code) => submitted.push(code));
 
-    for (const invalid of ['12345', '1234567', '12a456', '']) {
+    for (const invalid of ['12345', '12a456', '']) {
       await type(invalid);
       (el('submit') as HTMLButtonElement).click();
       await settle();
@@ -96,6 +100,32 @@ describe('AuTwoFactorEnrollment', () => {
     await type('123456');
     (el('submit') as HTMLButtonElement).click();
     await settle();
+    expect(submitted).toEqual(['123456']);
+  });
+
+  it('renders the code as six Spartan OTP slots, digits keyboard and one-time-code autofill', () => {
+    expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
+    expect(otpInput().getAttribute('inputmode')).toBe('numeric');
+    expect(otpInput().getAttribute('autocomplete')).toBe('one-time-code');
+  });
+
+  it('centers the OTP input under a centered label', () => {
+    const host = el('code-input') as HTMLElement;
+    expect(host.parentElement?.classList.contains('justify-center')).toBe(true);
+    expect(host.closest('hlm-field')?.classList.contains('items-center')).toBe(true);
+  });
+
+  it('keeps only the digits of a pasted code such as "123 456"', async () => {
+    const submitted: string[] = [];
+    fixture.componentInstance.codeSubmitted.subscribe((code) => submitted.push(code));
+    const paste = new Event('paste', { cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => '123 456' } });
+
+    otpInput().dispatchEvent(paste);
+    await settle();
+    (el('submit') as HTMLButtonElement).click();
+    await settle();
+
     expect(submitted).toEqual(['123456']);
   });
 

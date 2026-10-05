@@ -11,10 +11,12 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { AuTwoFactorEnrollment } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { finalize, type Observable } from 'rxjs';
 import {
   mutateActivateTwoFactor,
@@ -48,6 +50,8 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
+    BrnInputOtp,
+    HlmInputOtpImports,
   ],
   providers: [provideTranslocoScope('iam')],
   template: `
@@ -165,22 +169,51 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
                       : t('iam.profile.TwoFactorDeactivatePrompt')
                   }}
                 </p>
-                <hlm-field>
-                  <label hlmFieldLabel>
+                <hlm-field
+                  [class.items-center]="!useRecoveryCode()"
+                  [class.text-center]="!useRecoveryCode()"
+                >
+                  <label
+                    [class.justify-center]="!useRecoveryCode()"
+                    hlmFieldLabel
+                  >
                     {{
                       useRecoveryCode()
                         ? t('iam.profile.TwoFactorRecoveryCodeLabel')
                         : t('iam.profile.TwoFactorCodeLabel')
                     }}
                   </label>
-                  <input
-                    data-testid="prompt-input"
-                    type="text"
-                    [attr.inputmode]="useRecoveryCode() ? 'text' : 'numeric'"
-                    [formField]="promptForm.code"
-                    autocomplete="one-time-code"
-                    hlmInput
-                  />
+                  @if (useRecoveryCode()) {
+                    <input
+                      data-testid="prompt-input"
+                      type="text"
+                      [formField]="promptForm.code"
+                      autocomplete="one-time-code"
+                      hlmInput
+                    />
+                  } @else {
+                    <div class="flex justify-center">
+                      <brn-input-otp
+                        data-testid="prompt-input"
+                        [formField]="promptForm.code"
+                        [transformPaste]="digitsOnly"
+                        hlmInputOtp
+                        length="6"
+                      >
+                        <hlm-input-otp-group>
+                          @for (index of firstHalf; track index) {
+                            <hlm-input-otp-slot [index]="index" />
+                          }
+                        </hlm-input-otp-group>
+                        <hlm-input-otp-separator />
+                        <hlm-input-otp-group>
+                          @for (index of secondHalf; track index) {
+                            <hlm-input-otp-slot [index]="index" />
+                          }
+                        </hlm-input-otp-group>
+                      </brn-input-otp>
+                    </div>
+                  }
                 </hlm-field>
                 <div class="flex flex-wrap justify-end gap-2">
                   @if (view() === 'disable') {
@@ -238,6 +271,12 @@ export class AccountProfileTwoFactor {
   protected readonly useRecoveryCode = signal(false);
   protected readonly promptModel = signal({ code: '' });
   protected readonly promptForm = form(this.promptModel);
+  // Spartan's OTP input has no built-in separator: the 3 + 3 split is laid out here.
+  protected readonly firstHalf = [0, 1, 2];
+  protected readonly secondHalf = [3, 4, 5];
+  /** Pasted codes often carry spaces or dashes ("123 456"); only the digits count. */
+  protected readonly digitsOnly = (text: string): string => text.replace(/\D/g, '');
+
   protected readonly proofValid = computed(() => {
     const code = this.promptModel().code.trim();
     return this.useRecoveryCode() ? code !== '' : TOTP_CODE_PATTERN.test(code);
