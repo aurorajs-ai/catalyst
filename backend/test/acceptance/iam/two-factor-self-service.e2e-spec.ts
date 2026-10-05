@@ -37,18 +37,22 @@ const ENV_BEFORE = vi.hoisted(() => {
     'IAM_TWO_FACTOR_MAX_ATTEMPTS',
     'IAM_TWO_FACTOR_LOCK_SECONDS',
     'OAUTH_STRATEGY',
+    'APP_CORS_ORIGIN',
+    'THROTTLE_OAUTH_SIGN_IN_LIMIT',
+    'THROTTLE_OAUTH_AUTHORIZE_LIMIT',
   ] as const;
   const before = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 
   process.env.IAM_TWO_FACTOR_ENABLED = 'true';
   process.env.IAM_TWO_FACTOR_MAX_ATTEMPTS = '5';
   process.env.IAM_TWO_FACTOR_LOCK_SECONDS = '900';
+  process.env.THROTTLE_OAUTH_SIGN_IN_LIMIT = '1000';
+  process.env.THROTTLE_OAUTH_AUTHORIZE_LIMIT = '1000';
 
   return before;
 });
 
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 import {
   IAM_TOTP_PERIOD_SECONDS,
   iamBase32Decode,
@@ -70,7 +74,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -83,6 +87,17 @@ import {
 } from '../authentication/authentication-access-token.fixture.js';
 
 const POLICY_KEY = 'iam.twoFactor.required';
+const PASSWORD = 'e2e-2fa-password-123';
+const ALLOWED_ORIGIN = 'https://hub.e2e-two-factor-self-service.test';
+const RUN_KEY = randomUUID().slice(0, 8);
+const APP_ID = randomUUID();
+const CODE_CLIENT_ID = randomUUID();
+const APP_CODE = `e2e-2fa-self-service-${RUN_KEY}`;
+const REDIRECT_URI = 'https://app.e2e-2fa-self-service.test/auth/callback';
+// Any well-formed S256 challenge: these tests only need /authorize to find the session and mint a code.
+const PKCE_CHALLENGE = createHash('sha256')
+  .update('e2e-2fa-self-service-verifier')
+  .digest('base64url');
 const RESET_PERMISSION = 'iam.account.resetTwoFactor';
 
 // --- TOTP helpers (the same RFC 6238 maths the backend uses, so the specs hold real codes) --------
@@ -151,7 +166,7 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
       INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, managed_by, created_at)
       VALUES (
         ${id}, ${options.type ?? 'USER'}, ${`e2e-2fa-self-service-${id}@test.local`}, ${`e2e-2fa-self-service-${id}`},
-        true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
+        true, ${CODE_CLIENT_ID}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
         ARRAY[]::uuid[], ${options.managedBy ?? null}, NOW()
       )
     `);
@@ -177,14 +192,18 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     await db.execute(sql`
       INSERT INTO iam_user (id, account_id, name, password, is_two_factor_authentication_enabled, two_factor_authentication_secret, two_factor_authentication_recovery_codes, created_at)
       VALUES (
-        ${userId}, ${accountId}, 'E2E Two Factor Self Service', ${bcrypt.hashSync('e2e-2fa-password-123', 10)},
+        ${userId}, ${accountId}, 'E2E Two Factor Self Service', ${bcrypt.hashSync(PASSWORD, 10)},
         ${options.twoFactor === true},
         ${secret ? Crypt.encryptWithAuroraPublicKey(secret) : null},
         ${options.twoFactor ? JSON.stringify(recoveryCodes.map(iamHashRecoveryCode)) : null},
         NOW()
       )
     `);
-    const { token } = await createAccessTokenFixture(db, jwtSigner, { accountId });
+    const { token } = await createAccessTokenFixture(db, jwtSigner, {
+      accountId,
+      clientId: CODE_CLIENT_ID,
+      clientCode: APP_CODE,
+    });
 
     const principal = { accountId, userId, secret, recoveryCodes, token };
     principals.push(principal);
@@ -196,7 +215,13 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     const accountId = randomUUID();
     await insertAccount(accountId, { permissions });
     extraAccountIds.push(accountId);
-    return (await createAccessTokenFixture(db, jwtSigner, { accountId })).token;
+    return (
+      await createAccessTokenFixture(db, jwtSigner, {
+        accountId,
+        clientId: CODE_CLIENT_ID,
+        clientCode: APP_CODE,
+      })
+    ).token;
   };
 
   const userRow = async (userId: string) => {
@@ -252,6 +277,40 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     post('/iam/account/regenerate-two-factor-recovery-codes-me', token, { code });
   const reset = (token: string, id: string) => post('/iam/account/reset-two-factor', token, { id });
 
+  /** `GET /o-auth/authorize` presenting the hub_session cookie of a sign-in. */
+  const authorize = (cookie: string) =>
+    request(app.getHttpServer()).get('/o-auth/authorize').set('Cookie', cookie).query({
+      client_id: APP_CODE,
+      redirect_uri: REDIRECT_URI,
+      response_type: 'code',
+      state: 'e2e-state',
+      code_challenge: PKCE_CHALLENGE,
+      code_challenge_method: 'S256',
+    });
+
+  /** The session still works when /authorize mints a code instead of sending the user to sign-in. */
+  const expectAuthorizeIssuesCode = async (cookie: string): Promise<void> => {
+    const res = await authorize(cookie).expect(302);
+    const location = new URL(res.headers.location);
+    expect(`${location.origin}${location.pathname}`).toBe(REDIRECT_URI);
+    expect(location.searchParams.get('code')).toEqual(expect.any(String));
+  };
+
+  const signInRequest = (username: string) =>
+    request(app.getHttpServer())
+      .post('/o-auth/sign-in')
+      .set('Origin', ALLOWED_ORIGIN)
+      .send({ username, password: PASSWORD });
+
+  const hubSessionCookie = (res: request.Response): string => {
+    const cookies = ([] as string[]).concat(res.headers['set-cookie'] ?? []);
+    const hubSession = cookies.find((cookie) => cookie.startsWith('hub_session='));
+    if (!hubSession) throw new Error('Expected a hub_session cookie on the response');
+    return hubSession.split(';')[0];
+  };
+
+  const usernameOf = (accountId: string) => `e2e-2fa-self-service-${accountId}`;
+
   const setPolicy = async (value: boolean): Promise<void> => {
     await keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN);
     // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
@@ -273,6 +332,7 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'local-provider';
+    process.env.APP_CORS_ORIGIN = ALLOWED_ORIGIN;
 
     // The secret is encrypted with the public key and decrypted with the private one, so the
     // fixtures need a consistent pair on disk.
@@ -301,6 +361,21 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
     keyValue = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
+
+    // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot, so
+    // `/o-auth/authorize` can be exercised with a real hub_session cookie.
+    await db.execute(sql`
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
+      VALUES (${APP_ID}, ${APP_CODE}, 'E2E 2FA Self Service', 'NONE', false, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)
+      VALUES (${CODE_CLIENT_ID}, 'AUTHORIZATION_CODE', 'E2E 2FA Self Service Code Grant', false, true, ${REDIRECT_URI}, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO o_auth_application_client (application_id, client_id)
+      VALUES (${APP_ID}, ${CODE_CLIENT_ID})
+    `);
 
     originalPolicyRow = await readPolicyRow();
     await db.execute(sql`UPDATE tools_key_value SET is_active = true WHERE key = ${POLICY_KEY}`);
@@ -331,10 +406,17 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
           );
           await deleteAllScoped([
             sql`DELETE FROM o_auth_access_token WHERE account_id IN (${accounts})`,
+            sql`DELETE FROM o_auth_session WHERE account_id IN (${accounts})`,
             sql`DELETE FROM iam_user WHERE account_id IN (${accounts})`,
             sql`DELETE FROM iam_account WHERE id IN (${accounts})`,
           ]);
         }
+        await deleteAllScoped([
+          sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${CODE_CLIENT_ID}`,
+          sql`DELETE FROM o_auth_application_client WHERE application_id = ${APP_ID}`,
+          sql`DELETE FROM o_auth_client WHERE id = ${CODE_CLIENT_ID}`,
+          sql`DELETE FROM o_auth_application WHERE id = ${APP_ID}`,
+        ]);
       }
     } finally {
       for (const [key, value] of Object.entries(ENV_BEFORE)) {
@@ -517,6 +599,53 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
       const ok = await regenerate(owner.token, codeAt(owner.secret!)).expect(201);
       expect(ok.body.recoveryCodes).toHaveLength(10);
       expect((await userRow(owner.userId)).recovery_codes).not.toBe(before.recovery_codes);
+    });
+
+    it('keeps the flag readable with iam.user.get: true after activation, false after disable', async () => {
+      const owner = await createPrincipal();
+      const reader = await createActor(['iam.user.get']);
+      const flagOverRest = async (): Promise<unknown> =>
+        (await post(`/iam/user/find/${owner.userId}`, reader).expect(200)).body
+          .isTwoFactorAuthenticationEnabled;
+      const flagOverGraphql = async (): Promise<unknown> => {
+        const res = await graphql(
+          reader,
+          `
+            query ($id: ID) {
+              iamFindUserById(id: $id) {
+                isTwoFactorAuthenticationEnabled
+              }
+            }
+          `,
+          { id: owner.userId },
+        ).expect(200);
+        expect(res.body.errors).toBeUndefined();
+        return res.body.data.iamFindUserById.isTwoFactorAuthenticationEnabled;
+      };
+      expect(await flagOverRest()).toBe(false);
+
+      const { secret } = (await enroll(owner.token).expect(201)).body as { secret: string };
+      await activate(owner.token, codeAt(secret)).expect(201);
+      expect(await flagOverRest()).toBe(true);
+      expect(await flagOverGraphql()).toBe(true);
+
+      await disable(owner.token, { code: codeAt(secret, 1) }).expect(201);
+      expect(await flagOverRest()).toBe(false);
+      expect(await flagOverGraphql()).toBe(false);
+    });
+
+    it('keeps the flag readable and false after an administrator reset', async () => {
+      const target = await createPrincipal({ twoFactor: true });
+      const reader = await createActor(['iam.user.get']);
+      const admin = await createActor([RESET_PERMISSION]);
+      const flag = async () =>
+        (await post(`/iam/user/find/${target.userId}`, reader).expect(200)).body
+          .isTwoFactorAuthenticationEnabled;
+      expect(await flag()).toBe(true);
+
+      await reset(admin, target.accountId).expect(201);
+
+      expect(await flag()).toBe(false);
     });
 
     it('the status query counts the recovery codes left after one is spent', async () => {
@@ -804,6 +933,25 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
 
       await get('/iam/account/me', target.token).expect(200);
       expect((await status(target.token)).body.isEnabled).toBe(false);
+    });
+
+    it('keeps the live hub session of the target: its cookie still gets a code from /authorize after the reset', async () => {
+      const target = await createPrincipal({ twoFactor: true });
+      const admin = await createActor([RESET_PERMISSION]);
+      // The target signs in through the real second step: password, then a TOTP code.
+      const first = await signInRequest(usernameOf(target.accountId)).expect(200);
+      const { challenge } = first.body as { challenge: string };
+      const second = await request(app.getHttpServer())
+        .post('/o-auth/sign-in/two-factor')
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ challenge, code: codeAt(target.secret!) })
+        .expect(204);
+      const cookie = hubSessionCookie(second);
+      await expectAuthorizeIssuesCode(cookie);
+
+      await reset(admin, target.accountId).expect(201);
+
+      await expectAuthorizeIssuesCode(cookie);
     });
 
     it('is available over GraphQL', async () => {

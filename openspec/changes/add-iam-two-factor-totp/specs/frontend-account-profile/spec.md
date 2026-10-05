@@ -35,4 +35,4 @@ the session. Every visible text SHALL be translated in English and Spanish.
 #### Scenario: A wrong code shows the translated error
 
 - **WHEN** the activation answers `iam.error.invalidTwoFactorCode`
-- **THEN** the block shows the translated message, keeps the QR visible and the session stays open
+- **THEN** the translated message reaches the user through the shared Apollo error toast (the block does not repeat it inline), the block keeps the QR visible and the session stays open

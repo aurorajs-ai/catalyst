@@ -96,11 +96,11 @@ Runners used below (measured forms; see design D13):
 
 ## 13. Spec conformity (fresh context, read-only verifier)
 
-- [ ] 13.1 A fresh-context, READ-ONLY verifier (not the implementer) walks every requirement and scenario of the five delta specs (`iam-two-factor-authentication`, `oauth-hub-session`, `frontend-local-provider-login`, `frontend-account-profile`, `iam-account-form`) and classifies each as implemented / partial / missing with file:line and the covering test; any partial or missing item goes back to implementation before task 14.1
+- [x] 13.1 A fresh-context, READ-ONLY verifier (not the implementer) walks every requirement and scenario of the five delta specs (`iam-two-factor-authentication`, `oauth-hub-session`, `frontend-local-provider-login`, `frontend-account-profile`, `iam-account-form`) and classifies each as implemented / partial / missing with file:line and the covering test; any partial or missing item goes back to implementation before task 14.1
 
 ## 14. Quality gates (fresh context, not the implementer)
 
-- [ ] 14.1 `/security-review` over the change's diff (authentication, crypto, new public endpoints, env); fix every confirmed finding and re-run the affected scoped suites
+- [x] 14.1 `/security-review` over the change's diff (authentication, crypto, new public endpoints, env); fix every confirmed finding and re-run the affected scoped suites
 - [ ] 14.2 `judgment-day` (Complex: two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge); each new test is checked with "would it fail if the logic it covers broke?"
 - [ ] 14.3 `/code-review high` ONLY if hand-written changes landed under `packages/` (the packager mirror under `packages/cli/src/templates/` is generated output and does not count); otherwise record "not applicable" with the `git diff --stat -- packages/` evidence
 - [ ] 14.4 Tick every T-220 acceptance criterion with evidence (file:line + passing test) BEFORE opening the PR: #1 → spec "The owner enrols and activates 2FA from the profile" + 10.3; #2 → oauth-hub-session "A second factor completes the sign-in of a 2FA user" + 7.1; #3 → login "The login asks for the second factor" + 9.2; #4 → "The TOTP secret is encrypted at rest and never leaves the API after enrollment" + 7.2; #5 → oauth-hub-session "Credentials sign-in creates a hub session without issuing tokens" (204 path) + 7.1; #6 → 8.5, 9.2, 10.3; #7 → "One backend variable switches the whole capability" + 7.1/7.2/10.2; #8 → secret encryption + "A code is accepted at most once" + 7.1/7.2; #9 → "Repeated wrong codes lock the second-factor step temporarily" + 7.1; #10 → "Recovery codes are one-shot and stored hashed" + 7.1/7.2
