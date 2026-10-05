@@ -1,10 +1,10 @@
 {
-  "id": "ca9488fa-9c69-4e8b-957a-8a8198cb4260",
-  "prevIds": [
-    "742d508a-f6cd-4e8d-8e4a-01688fe4ac1b"
-  ],
   "version": "8",
   "dialect": "postgres",
+  "id": "26222bfa-c661-4a43-b4d2-dd2dc69439fb",
+  "prevIds": [
+    "b6d90f39-8f47-45b4-a844-fba91d008fd9"
+  ],
   "ddl": [
     {
       "isRlsEnabled": false,
@@ -3966,7 +3966,7 @@
     {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -4135,7 +4135,7 @@
     {
       "type": "date",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -4265,7 +4265,7 @@
     {
       "type": "char(3)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
