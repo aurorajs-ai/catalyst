@@ -325,12 +325,12 @@ type Query {
   businessPartnerPortalPaginateSupplierDocumentTenant(
     query: QueryStatementInput
     constraint: QueryStatementInput
-  ): [BusinessPartnerPortalSupplierDocument]!
+  ): Pagination!
 
   businessPartnerPortalFindByIdSupplierDocumentTenant(
-    query: QueryStatementInput
+    id: ID
     constraint: QueryStatementInput
-  ): [BusinessPartnerPortalSupplierDocument]!
+  ): BusinessPartnerPortalSupplierDocument
 }
 
 type Mutation {
