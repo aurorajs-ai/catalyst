@@ -1,10 +1,10 @@
 ---
 id: T-144
 title: Crear el registro de trazabilidad de la factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-05 09:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
