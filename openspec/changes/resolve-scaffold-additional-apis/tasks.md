@@ -67,10 +67,10 @@ Never run `catalyst generate` in this change (design D2).
 
 ## 9. Verification gates (fresh context, not the implementer)
 
-- [ ] 9.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-modules/spec.md` and every row of design D1, classifying each as implemented / partial / missing with file:line and covering test; checked boxes do not count as evidence. Partial or missing items go back to implementation.
-- [ ] 9.2 `/security-review` over the change diff (`@Auth` permissions, tenant scoping, permission seeds, removed endpoints); fix confirmed findings before 9.3.
-- [ ] 9.3 `judgment-day` (two blind judges → orchestrator verifies every severe finding → fix → one scoped re-judge), checklist = T-175 AC1-AC5; judges also check test quality (would the isolation spec and the e2e fail if the constraint were removed?). Add `/code-review high` because the diff touches `packages/` (regenerated mirror).
-- [ ] 9.4 Tick every T-175 acceptance criterion with its evidence before opening the PR.
+- [x] 9.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-modules/spec.md` and every row of design D1, classifying each as implemented / partial / missing with file:line and covering test; checked boxes do not count as evidence. Partial or missing items go back to implementation. (CONFORMANT with one PARTIAL — tenant upload permission untested — closed by the auth-metadata spec, 2.11.)
+- [x] 9.2 `/security-review` over the change diff (`@Auth` permissions, tenant scoping, permission seeds, removed endpoints); fix confirmed findings before 9.3. (1 HIGH confirmed by the false-positive filter: nested `relations` reached other tenants' bank data — closed by D8, 2.9–2.11.)
+- [x] 9.3 `judgment-day` (two blind judges → orchestrator verifies every severe finding → fix → one scoped re-judge), checklist = T-175 AC1-AC5; judges also check test quality (would the isolation spec and the e2e fail if the constraint were removed?). Add `/code-review high` because the diff touches `packages/` (regenerated mirror). (Round 1: 1 CRITICAL verified — relation filter inside `where` as an untenanted EXISTS oracle — fixed with the allow-list, 2.12–2.13; round 2: two judges, clean. `/code-review high`: 2 verified — internal `notes` exposed, unused `.access` seed — fixed, 2.14–2.15 and 3.4; 8 refuted or INFO; round 3: clean, one test-quality suggestion applied. The core-back root cause is tracked in T-241.)
+- [x] 9.4 Tick every T-175 acceptance criterion with its evidence before opening the PR.
 
 ## 10. After archive
 
