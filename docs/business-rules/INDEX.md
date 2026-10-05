@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-04T16:06:23.872Z`
-- Reglas totales: **154**
-  - Activas: 130
+- Generado: `2026-10-05T09:35:19.982Z`
+- Reglas totales: **158**
+  - Activas: 134
   - Derogadas: 24
   - Propuestas: 0
 - Archivos: 30
@@ -37,11 +37,15 @@
 | `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-09-22 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-09-22 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-09-22 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-004` | Los archivos de supplier-document se almacenan siempre como privados y se leen mediante una URL firmada de expiración corta acuñada por lectura (nunca persistida). | business-partner-portal | supplier-document | `active` | `blocking` | 2026-09-22 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-005` | `ocrData` es la extracción original y es de escritura única | business-partner-portal | supplier-document | `active` | `blocking` | 2026-09-22 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-004` | Los archivos de supplier-document se almacenan siempre como privados y se leen mediante una URL firmada de expiración corta acuñada por lectura (nunca persistida). | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-005` | `ocrData` es la extracción original y es de escritura única | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-006` | El job de extracción clasifica el documento con umbrales de key-value: descarta lo que no es factura y marca como dudosa la factura de baja confianza | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-007` | El fallo de extracción deja rastro en el documento, se reintenta con backoff exponencial y solo pasa a `ERROR` al agotar los intentos | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-008` | Una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-009` | Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-05 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |

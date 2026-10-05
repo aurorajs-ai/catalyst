@@ -8,9 +8,9 @@ import {
   BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
@@ -157,7 +157,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
   constructor(
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER)
     private readonly fileManager: IStorageAccountFileManager,
-    private readonly createService: BusinessPartnerPortalCreateSupplierDocumentService,
+    private readonly receptionService: BusinessPartnerPortalSupplierDocumentReceptionService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
 
@@ -197,7 +197,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
     });
 
     try {
-      await this.createService.main(
+      await this.receptionService.main(
         {
           id: payload.id,
           tenantId: payload.tenantId,
