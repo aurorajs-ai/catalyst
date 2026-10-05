@@ -7,6 +7,12 @@ import { environment } from 'environments/environment';
 import { catchError, finalize, map, Observable, of, switchMap } from 'rxjs';
 import { oAuthCreateImpersonateToken } from '../../data-access/authentication.graphql';
 import { AuthenticationService } from '../authentication.service';
+import type {
+  SignInOutcome,
+  TwoFactorEnrollment,
+  TwoFactorProof,
+  TwoFactorStep,
+} from '../authentication.types';
 import { LandingResolverService } from '../landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from '../session-recovery-coordinator.service';
 import { TokenStore } from '../token-store.service';
@@ -29,18 +35,57 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
 
   /**
    * Creates the hub session: `POST /o-auth/sign-in` answers 204 and sets the `hub_session` cookie
-   * (hence `withCredentials`). It issues no token and never touches `TokenStore` — the tokens
-   * arrive when `/auth/callback` redeems the code the next `/authorize` produces. A rejection
-   * surfaces as the `HttpErrorResponse` (400 `invalid_grant`) for the form to render inline.
+   * (hence `withCredentials`), or 200 `{ step, challenge }` when a second factor is still needed
+   * (no cookie yet). It issues no token and never touches `TokenStore` — the tokens arrive when
+   * `/auth/callback` redeems the code the next `/authorize` produces. A rejection surfaces as the
+   * `HttpErrorResponse` (400 `invalid_grant`) for the form to render inline.
    */
-  signIn(credentials: { email: string; password: string }): Observable<boolean> {
+  signIn(credentials: { email: string; password: string }): Observable<SignInOutcome> {
     return this.http
-      .post(
+      .post<{ step: TwoFactorStep; challenge: string } | null>(
         `${environment.api.rest}/o-auth/sign-in`,
         { username: credentials.email, password: credentials.password },
         { withCredentials: true },
       )
+      .pipe(
+        map((body): SignInOutcome =>
+          body?.challenge
+            ? { status: 'second-factor', step: body.step, challenge: body.challenge }
+            : { status: 'signed-in' },
+        ),
+      );
+  }
+
+  /** 204 sets the `hub_session` cookie; a refusal (`invalid_code`, `two_factor_locked`, `invalid_challenge`) surfaces as the `HttpErrorResponse`. */
+  verifySecondFactor(challenge: string, proof: TwoFactorProof): Observable<boolean> {
+    return this.http
+      .post(
+        `${environment.api.rest}/o-auth/sign-in/two-factor`,
+        { challenge, ...proof },
+        { withCredentials: true },
+      )
       .pipe(map(() => true));
+  }
+
+  startTwoFactorEnrollment(challenge: string): Observable<TwoFactorEnrollment> {
+    return this.http
+      .post<TwoFactorEnrollment>(
+        `${environment.api.rest}/o-auth/sign-in/two-factor/enrollment`,
+        { challenge },
+        { withCredentials: true },
+      )
+      .pipe(map(({ otpauthUri, secret }) => ({ otpauthUri, secret })));
+  }
+
+  /** On success the answer also sets the `hub_session` cookie; the recovery codes are shown once. */
+  confirmTwoFactorEnrollment(challenge: string, code: string): Observable<string[]> {
+    return this.http
+      .post<{ recoveryCodes: string[] }>(
+        `${environment.api.rest}/o-auth/sign-in/two-factor/enrollment/confirmation`,
+        { challenge, code },
+        { withCredentials: true },
+      )
+      .pipe(map(({ recoveryCodes }) => recoveryCodes));
   }
 
   signOut(): Observable<boolean> {
