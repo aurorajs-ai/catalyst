@@ -162,4 +162,71 @@ describe('buildPurchaseInvoiceTimeline', () => {
       ],
     });
   });
+
+  describe('author', () => {
+    const account = { id: 'acc-1', username: 'jdoe', user: { id: 'u-1', name: 'John Doe' } };
+
+    it('exposes the name and username of the account behind a manual state change', () => {
+      const [entry] = buildPurchaseInvoiceTimeline({
+        stateHistories: [history({ account })],
+      });
+
+      expect(entry).toMatchObject({
+        isSystem: false,
+        author: { name: 'John Doe', username: 'jdoe' },
+      });
+    });
+
+    it('exposes the name and username of the account behind a rule action', () => {
+      const [entry] = buildPurchaseInvoiceTimeline({
+        traces: [trace({ accountId: 'acc-1', account })],
+      });
+
+      expect(entry).toMatchObject({
+        isSystem: false,
+        author: { name: 'John Doe', username: 'jdoe' },
+      });
+    });
+
+    it('keeps the username when the account has no user profile', () => {
+      const [entry] = buildPurchaseInvoiceTimeline({
+        traces: [
+          trace({ accountId: 'acc-1', account: { id: 'acc-1', username: 'svc', user: null } }),
+        ],
+      });
+
+      expect(entry.author).toEqual({ name: null, username: 'svc' });
+    });
+
+    it('is the system, without author, when no account is recorded', () => {
+      const entries = buildPurchaseInvoiceTimeline({
+        stateHistories: [history({ accountId: null, account: null })],
+        traces: [trace({ accountId: null })],
+      });
+
+      expect(entries.map((entry) => entry.isSystem)).toEqual([true, true]);
+      expect(entries.map((entry) => entry.author)).toEqual([null, null]);
+    });
+
+    it('is the system when the change is automatic, even with an account recorded', () => {
+      const [entry] = buildPurchaseInvoiceTimeline({
+        stateHistories: [history({ isAutomatic: true, account })],
+      });
+
+      expect(entry).toMatchObject({ isSystem: true, author: null });
+    });
+
+    it('still renders a row whose account was deleted, as a person without name', () => {
+      const entries = buildPurchaseInvoiceTimeline({
+        stateHistories: [history({ id: 'h-gone', accountId: 'acc-gone', account: null })],
+        traces: [trace({ id: 't-gone', accountId: 'acc-gone', account: null })],
+      });
+
+      expect(entries).toHaveLength(2);
+      for (const entry of entries) {
+        expect(entry.isSystem).toBe(false);
+        expect(entry.author).toEqual({ name: null, username: null });
+      }
+    });
+  });
 });

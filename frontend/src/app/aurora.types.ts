@@ -370,7 +370,8 @@ export type AutomationStateMachineCategory = {
 
 export type AutomationStateMachineHistory = {
   __typename?: 'AutomationStateMachineHistory';
-  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it. */
+  account?: Maybe<IamAccount>;
+  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Has a relationship to the iam account so the history can show who acted, but deliberately NO foreign key (avoidConstraint): history must survive the deletion of an account, and the relationship then resolves to null. Only the transition port writes it. */
   accountId?: Maybe<Scalars['ID']['output']>;
   /** Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -1427,7 +1428,8 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown = {
 
 export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
-  /** Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Deliberately no relationship and no foreign key, as in the state machine history: the trace must survive the deletion of an account, and only internal code writes it. */
+  account?: Maybe<IamAccount>;
+  /** Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Has a relationship to the iam account so the trace can show who acted, but deliberately NO foreign key (avoidConstraint), as in the state machine history: the trace must survive the deletion of an account, and the relationship then resolves to null. Only internal code writes it. */
   accountId?: Maybe<Scalars['ID']['output']>;
   /** Instant of the event. Automatically set when the row is written, in the same transaction as the operation that caused it. This is the moment shown in the invoice trace. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -18321,6 +18323,12 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       isAutomatic: boolean;
       accountId?: string | null;
       createdAt?: string | null;
+      account?: {
+        __typename?: 'IamAccount';
+        id: string;
+        username: string;
+        user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
       fromState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
@@ -18342,6 +18350,12 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       accountId?: string | null;
       detail: any;
       createdAt?: string | null;
+      account?: {
+        __typename?: 'IamAccount';
+        id: string;
+        username: string;
+        user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
     } | null> | null;
     businessPartner?: {
       __typename?: 'BusinessPartnerPortalBusinessPartner';

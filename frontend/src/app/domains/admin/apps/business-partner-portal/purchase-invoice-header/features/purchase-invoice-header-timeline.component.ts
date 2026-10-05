@@ -32,11 +32,23 @@ const ACTION_STATUS_COLORS: StatusColorMap = { succeeded: 'green', failed: 'red'
               <div class="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
                 <time>{{ formatAt(entry.at) }}</time>
                 <span aria-hidden="true">·</span>
-                <span>
-                  @if (entry.isSystem) {
-                    {{ t('business-partner-portal.purchase-invoice-header.TimelineSystem') }}
+                <span class="inline-flex items-center gap-1">
+                  @if (entry.author; as author) {
+                    @if (author.name) {
+                      <span
+                        data-testid="timeline-author-name"
+                        class="text-foreground"
+                      >
+                        {{ author.name }}
+                      </span>
+                    } @else if (!author.username) {
+                      {{ t('business-partner-portal.purchase-invoice-header.TimelineUser') }}
+                    }
+                    @if (author.username) {
+                      <span data-testid="timeline-author-username">{{ author.username }}</span>
+                    }
                   } @else {
-                    {{ t('business-partner-portal.purchase-invoice-header.TimelineUser') }}
+                    {{ t('business-partner-portal.purchase-invoice-header.TimelineSystem') }}
                   }
                 </span>
               </div>

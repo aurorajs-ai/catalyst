@@ -10,12 +10,23 @@ export interface TimelineParameter {
   value: string;
 }
 
+/** The person behind a row. Both parts are null when the account no longer exists. */
+export interface TimelineAuthor {
+  name: string | null;
+  username: string | null;
+}
+
 interface TimelineEntryBase {
   id: string;
   /** The instant as stored, kept for display; ordering uses its parsed value. */
   at: string;
-  /** True when no account acted: the account is not a relation, so only its absence is known. */
+  /** True when no person acted: no account recorded, or an automatic change. */
   isSystem: boolean;
+  /**
+   * The person who acted, null for the system. A recorded account that was since deleted gives
+   * an author with no name and no username: the row stays a person's, only unnamed.
+   */
+  author: TimelineAuthor | null;
 }
 
 /** A move of the invoice between states, from the automation state machine history. */
@@ -54,6 +65,15 @@ const toState = (
   state: { name?: string | null; color?: string | null } | null | undefined,
 ): TimelineState | null => (state ? { name: state.name ?? '', color: state.color ?? null } : null);
 
+const authorOf = (
+  accountId: string | null | undefined,
+  account: { username?: string | null; user?: { name?: string | null } | null } | null | undefined,
+  isAutomatic = false,
+): TimelineAuthor | null =>
+  !accountId || isAutomatic
+    ? null
+    : { name: account?.user?.name ?? null, username: account?.username ?? null };
+
 const parameterValue = (value: unknown): string =>
   typeof value === 'string' ? value : JSON.stringify(value);
 
@@ -81,7 +101,8 @@ export function buildPurchaseInvoiceTimeline(
         kind: 'state',
         id: history.id,
         at: history.createdAt ?? '',
-        isSystem: !history.accountId,
+        isSystem: !history.accountId || history.isAutomatic,
+        author: authorOf(history.accountId, history.account, history.isAutomatic),
         isAutomatic: history.isAutomatic,
         fromState: toState(history.fromState),
         toState: toState(history.toState) ?? { name: '', color: null },
@@ -99,6 +120,7 @@ export function buildPurchaseInvoiceTimeline(
         id: trace.id,
         at: trace.createdAt ?? '',
         isSystem: !trace.accountId,
+        author: authorOf(trace.accountId, trace.account),
         eventType: trace.eventType,
         ruleName: detail.ruleName ?? null,
         actionTypeCode: detail.actionTypeCode ?? null,
