@@ -71,8 +71,12 @@ async function buildReads(): Promise<ReadUnderTest[]> {
     .useValue({ canActivate: () => true })
     .compile();
 
-  const paginateResolver = moduleRef.get(BusinessPartnerPortalPaginateSupplierDocumentTenantResolver);
-  const findByIdResolver = moduleRef.get(BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver);
+  const paginateResolver = moduleRef.get(
+    BusinessPartnerPortalPaginateSupplierDocumentTenantResolver,
+  );
+  const findByIdResolver = moduleRef.get(
+    BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver,
+  );
   const paginateController = moduleRef.get(
     BusinessPartnerPortalPaginateSupplierDocumentTenantController,
   );
@@ -83,8 +87,7 @@ async function buildReads(): Promise<ReadUnderTest[]> {
   return [
     {
       name: 'tenant/paginate (GraphQL resolver)',
-      invoke: (account, constraint) =>
-        paginateResolver.main(account, undefined, constraint, 'UTC'),
+      invoke: (account, constraint) => paginateResolver.main(account, undefined, constraint, 'UTC'),
       handler: paginateHandler,
     },
     {
@@ -95,14 +98,12 @@ async function buildReads(): Promise<ReadUnderTest[]> {
     },
     {
       name: 'tenant/find-by-id (GraphQL resolver)',
-      invoke: (account, constraint) =>
-        findByIdResolver.main(account, 'doc-1', constraint, 'UTC'),
+      invoke: (account, constraint) => findByIdResolver.main(account, 'doc-1', constraint, 'UTC'),
       handler: findByIdHandler,
     },
     {
       name: 'tenant/find-by-id (REST controller)',
-      invoke: (account, constraint) =>
-        findByIdController.main(account, 'doc-1', constraint, 'UTC'),
+      invoke: (account, constraint) => findByIdController.main(account, 'doc-1', constraint, 'UTC'),
       handler: findByIdHandler,
     },
   ];
@@ -137,31 +138,37 @@ describe('business-partner-portal/supplier-document — tenant read isolation (d
     'tenant/paginate (REST controller)',
     'tenant/find-by-id (GraphQL resolver)',
     'tenant/find-by-id (REST controller)',
-  ])('%s — a caller constraint is AND-combined with the tenant scope, never replaces it', async (name) => {
-    const read = reads.find((candidate) => candidate.name === name)!;
-    const account = scopedAccount(['tenant-a']);
-    // The caller asks for another tenant: the server-composed predicate must still be present, so
-    // the intersection of both is empty rather than tenant B's rows.
-    const callerConstraint = { where: { tenantId: { eq: 'tenant-b' } } };
+  ])(
+    '%s — a caller constraint is AND-combined with the tenant scope, never replaces it',
+    async (name) => {
+      const read = reads.find((candidate) => candidate.name === name)!;
+      const account = scopedAccount(['tenant-a']);
+      // The caller asks for another tenant: the server-composed predicate must still be present, so
+      // the intersection of both is empty rather than tenant B's rows.
+      const callerConstraint = { where: { tenantId: { eq: 'tenant-b' } } };
 
-    await read.invoke(account, callerConstraint);
+      await read.invoke(account, callerConstraint);
 
-    expect(read.handler.main.mock.calls[0][2]).toEqual({
-      where: { and: [callerConstraint.where, { tenantId: { in: ['tenant-a'] } }] },
-    });
-  });
+      expect(read.handler.main.mock.calls[0][2]).toEqual({
+        where: { and: [callerConstraint.where, { tenantId: { in: ['tenant-a'] } }] },
+      });
+    },
+  );
 
   it.each([
     'tenant/paginate (GraphQL resolver)',
     'tenant/paginate (REST controller)',
     'tenant/find-by-id (GraphQL resolver)',
     'tenant/find-by-id (REST controller)',
-  ])('%s — an empty dTenants matches nothing rather than everything (fail closed)', async (name) => {
-    const read = reads.find((candidate) => candidate.name === name)!;
-    const account = scopedAccount([]);
+  ])(
+    '%s — an empty dTenants matches nothing rather than everything (fail closed)',
+    async (name) => {
+      const read = reads.find((candidate) => candidate.name === name)!;
+      const account = scopedAccount([]);
 
-    await read.invoke(account);
+      await read.invoke(account);
 
-    expect(read.handler.main.mock.calls[0][2]).toEqual({ where: { tenantId: { in: [] } } });
-  });
+      expect(read.handler.main.mock.calls[0][2]).toEqual({ where: { tenantId: { in: [] } } });
+    },
+  );
 });
