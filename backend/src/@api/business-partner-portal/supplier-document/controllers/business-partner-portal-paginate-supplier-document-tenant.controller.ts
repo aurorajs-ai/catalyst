@@ -17,7 +17,7 @@ import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 
 @ApiTags('[business-partner-portal] supplier-document')
 @Controller('business-partner-portal/supplier-document/tenant/paginate')
-@Auth('businessPartnerPortal.supplierDocument.get')
+@Auth('businessPartnerPortal.tenantSupplierDocument.get')
 export class BusinessPartnerPortalPaginateSupplierDocumentTenantController {
   constructor(
     private readonly handler: BusinessPartnerPortalPaginateSupplierDocumentTenantHandler,

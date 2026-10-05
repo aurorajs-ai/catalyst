@@ -179,6 +179,30 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.partnerPaymentMethod */
 
+  // Hand-written: the YAML has no key for a non-CRUD permission, and regen only appends module
+  // blocks, so these entries survive it. They guard the supplier-document TENANT endpoints and are
+  // deliberately separate from `businessPartnerPortal.supplierDocument.*`, which also opens the
+  // unscoped admin reads. Ids: uuidv5(<name>, '3eb6ecd7-2f06-4d41-934c-3f813c96982a'). Precedent:
+  // `iam.sudo` in `@app/iam/iam.seed.ts`.
+  {
+    id: '543b4a6c-f3ea-58a1-b4a7-f3b9c8bf4906',
+    name: 'businessPartnerPortal.tenantSupplierDocument.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ab0a04ab-4a26-597d-ae3d-69b49f1b2251',
+    name: 'businessPartnerPortal.tenantSupplierDocument.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '5571c63e-eef4-5cd9-9b0b-4eb68359b116',
+    name: 'businessPartnerPortal.tenantSupplierDocument.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+
   /* #region businessPartnerPortal.supplierDocument */
   {
     id: 'e7d70537-52af-5ff6-9816-9136a4e4c448',

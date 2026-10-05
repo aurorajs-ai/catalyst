@@ -14,7 +14,7 @@ import {
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('businessPartnerPortal.supplierDocument.get')
+@Auth('businessPartnerPortal.tenantSupplierDocument.get')
 export class BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver {
   constructor(
     private readonly handler: BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler,
