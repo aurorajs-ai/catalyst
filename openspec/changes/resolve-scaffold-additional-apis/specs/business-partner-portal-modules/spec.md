@@ -42,7 +42,11 @@ Las operaciones tenant de lectura de `supplier-document` (`tenant/paginate` y `t
 
 #### Scenario: Una petición con relations se rechaza
 - **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` con `relations` anidadas (p. ej. `legalEntity` → `businessPartners` → `partnerPaymentMethods`) en la `query` o en el `constraint`
-- **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadRelationsNotAllowed`, no consulta datos y no devuelve ningún dato de otro tenant
+- **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadStatementNotAllowed`, no consulta datos y no devuelve ningún dato de otro tenant
+
+#### Scenario: Un filtro sobre una relación dentro de where se rechaza
+- **WHEN** una cuenta con `dTenants = [A]` invoca `tenant/paginate` o `tenant/find-by-id` con una clave de relación dentro de `where` (p. ej. `where: { legalEntity: { businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } } } }`), también anidada bajo `and`/`or`/`not`, en la `query` o en el `constraint`
+- **THEN** la operación responde error 400 con la clave `businessPartnerPortal.error.tenantReadStatementNotAllowed`, no consulta datos y no revela si existen datos de otro tenant
 
 ### Requirement: Permisos de portal propios para los endpoints tenant de supplier-document
 El BC SHALL sembrar los permisos `businessPartnerPortal.tenantSupplierDocument.access`, `businessPartnerPortal.tenantSupplierDocument.get` y `businessPartnerPortal.tenantSupplierDocument.create`, separados de los permisos de administración `businessPartnerPortal.supplierDocument.*`, con ids deterministas y sin roles asignados (la asignación a roles es manual). `tenant/paginate` y `tenant/find-by-id` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.get`; `tenant/upload-files` SHALL exigir `businessPartnerPortal.tenantSupplierDocument.create`. Un permiso tenant SHALL NOT abrir ningún endpoint de administración de `supplier-document`.

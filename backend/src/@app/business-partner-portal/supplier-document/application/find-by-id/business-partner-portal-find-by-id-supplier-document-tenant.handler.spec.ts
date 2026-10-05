@@ -96,15 +96,27 @@ describe('BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler', () => {
 
   // Tenant reads are exposed to supplier accounts and `@TenantConstraint` scopes only the root
   // `where`: nested relations are not tenant-scoped, so they must be rejected, never stripped.
-  it.each([
+  it.each<[string, unknown]>([
     ['constraint.relations', { relations: { legalEntity: true } }],
     ['constraint.include', { include: { legalEntity: true } }],
+    [
+      'constraint.where relation filter (IBAN oracle)',
+      {
+        where: {
+          legalEntity: {
+            businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } },
+          },
+        },
+      },
+    ],
+    ['constraint.order dot-path', { order: [{ field: 'legalEntity.name', dir: 'asc' }] }],
+    ['a non-object constraint', 'not-an-object'],
   ])('rejects %s with a 400 and never calls the service', async (_label, constraint) => {
-    const call = handler.main(account, DOCUMENT_ID, constraint, handlerMeta);
+    const call = handler.main(account, DOCUMENT_ID, constraint as never, handlerMeta);
 
     await expect(call).rejects.toThrow(BadRequestException);
     await expect(call).rejects.toMatchObject({
-      response: { translation: 'businessPartnerPortal.error.tenantReadRelationsNotAllowed' },
+      response: { translation: 'businessPartnerPortal.error.tenantReadStatementNotAllowed' },
     });
     expect(findByIdService.main).not.toHaveBeenCalled();
     expect(signedUrl.signReadUrl).not.toHaveBeenCalled();
