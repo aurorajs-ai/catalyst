@@ -6,13 +6,13 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-10-05 08:34'
+updated_date: '2026-10-05 08:47'
 labels:
-  - 'tier:medium'
   - 'lane:frontier'
-  - 'path:direct'
   - 'mode:supervised'
   - 'bc:iam'
+  - 'tier:complex'
+  - 'path:sdd'
 dependencies: []
 references:
   - T-174
