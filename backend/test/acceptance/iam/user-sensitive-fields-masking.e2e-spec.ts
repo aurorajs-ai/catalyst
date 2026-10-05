@@ -45,14 +45,14 @@
 // import is deferred to a post-`app.init()` `import()`.
 import type { IamCreateAccountPayload } from '@app/iam/account/index.js';
 import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js';
-import type { IamUpdateUserByIdPayload } from '@app/iam/user/application/iam-user.payload-types.js';
 import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler.js';
+import type { IamUpdateUserByIdPayload } from '@app/iam/user/application/iam-user.payload-types.js';
 import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 
 import { IamAccountTypeEnum } from '@api/graphql.js';
-import { Crypt } from '@aurorajs.dev/core-back';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { Crypt } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
