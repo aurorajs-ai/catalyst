@@ -541,7 +541,9 @@ interface AccountFormModel {
             >
               {{ t('iam.account.TwoFactorSection') }}
             </div>
-            <div class="col-span-12 flex flex-wrap items-center justify-between gap-2">
+            <div
+              class="col-span-12 flex flex-wrap items-center justify-between gap-2 md:col-span-6"
+            >
               <p class="text-sm">
                 <span class="font-medium">{{ t('iam.account.TwoFactor') }}:</span>
                 <span
