@@ -4,7 +4,7 @@ title: Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
 status: In Progress
 assignee: []
 created_date: '2026-09-29 10:46'
-updated_date: '2026-10-05 20:33'
+updated_date: '2026-10-05 20:53'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -55,7 +55,7 @@ Test command: pnpm --filter aurora-back test src/@app/o-auth/
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -75,4 +75,6 @@ Evidencia de los criterios de aceptación (change OpenSpec `add-iam-two-factor-t
 - #10 Códigos de recuperación de un solo uso con hash: `SI` «a recovery code opens the session once and is refused the second time»; `SS` solo digests SHA-256 en BD.
 
 Puertas: spec conformity (fresh context) conforme tras cerrar 4 huecos de test; /security-review sin hallazgos; judgment-day dos jueces APPROVED (2 WARNING verificados y corregidos) + juez de los cambios de UI posteriores APPROVED; /code-review high no aplica (sin cambios en packages/).
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/406 (rama task/T-220, integrada con main el 2026-10-05).
 <!-- SECTION:NOTES:END -->
