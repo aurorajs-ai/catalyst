@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-10-05 08:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -58,3 +58,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del 2026-10-05 (T-146): T-146 no crea facturas. Deja el documento con classification INVOICE o DOUBTFUL. T-147 crea la factura de ambos; la de un documento DOUBTFUL entra en IN_REVIEW.
+<!-- SECTION:NOTES:END -->
