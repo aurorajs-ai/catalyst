@@ -8,6 +8,8 @@ import {
   BusinessPartnerPortalInvoiceOcrInvalidRequestError,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
@@ -58,7 +60,9 @@ const isStringArray = (value: unknown): value is string[] =>
 /**
  * Extraction job of a received supplier-document: reads the stored file, runs the OCR port,
  * classifies the document against the key-value thresholds and persists the outcome.
- * T-146 creates no purchase invoice: the invoice creation reads `classification` afterwards.
+ * A document classified INVOICE or DOUBTFUL also gives birth to its purchase invoice, in the same
+ * transaction as its outcome; the "purchase invoice extracted" flow runs after that commit.
+ * A NOT_INVOICE document only gets its outcome written.
  *
  * The three configuration keys are read on every job (key-value caches them and invalidates
  * on update), so an operator's change applies to the next job without a restart.
@@ -66,9 +70,9 @@ const isStringArray = (value: unknown): value is string[] =>
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-005
- * @rule BR-BPP-SUPPLIER-DOCUMENT-006
  * @rule BR-BPP-SUPPLIER-DOCUMENT-007
  * @rule BR-BPP-SUPPLIER-DOCUMENT-008
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-012
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE)
@@ -81,6 +85,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER) private readonly fileManager: IStorageAccountFileManager,
     private readonly ocr: BusinessPartnerPortalInvoiceOcrService,
     @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
+    private readonly invoiceCreator: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
+    private readonly invoiceCompletion: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
   ) {
     super();
   }
@@ -156,8 +162,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       return;
     }
 
-    await this.updateByIdService.main({
-      id: documentId,
+    const documentOutcome = {
       ocrData: result.rawResponse,
       // The column is decimal(5,2) on a 0..100 scale.
       ocrConfidenceScore: Math.round(confidence * 10000) / 100,
@@ -166,6 +171,28 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       processedAt: new Date(),
       errorCode: null,
       errorMessage: null,
+    };
+
+    if (classification === BusinessPartnerPortalSupplierDocumentClassificationEnum.NOT_INVOICE) {
+      await this.updateByIdService.main({ id: documentId, ...documentOutcome });
+      return;
+    }
+
+    // One transaction writes the outcome, the invoice and the 1:1 link; if it fails nothing is
+    // kept and the retry of this job repeats the OCR. The event flow only starts once it committed.
+    const invoiceId = await this.invoiceCreator.main({
+      documentId,
+      legalEntityId: document.legalEntityId ?? null,
+      documentOutcome,
+      result,
+    });
+
+    await this.invoiceCompletion.main({
+      invoiceId,
+      isDoubtful:
+        classification === BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL,
+      extraFields: result.extraFields,
+      configuredExtraFieldNames: config.extraFieldNames,
     });
   }
 
