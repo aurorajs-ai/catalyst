@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 18:47'
+updated_date: '2026-10-05 18:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -114,6 +114,8 @@ PR #404 abierto a main: https://github.com/avvale/aurora-catalyst/pull/404
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #404
+
+Tras el merge de #404 (e68e8e509): migración 0005 y los dos procedimientos activados y ejecutados en la BD de desarrollo; secuencia y trigger verificados con db:query. Suites e2e purchase-invoice-trace y purchase-invoice-header-state-machine: 2 ficheros, 19 tests en verde. calculate_order_total (ajeno a la tarea) sigue activo y sin ejecutar.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
