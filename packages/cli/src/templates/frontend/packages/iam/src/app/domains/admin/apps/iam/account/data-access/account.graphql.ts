@@ -29,8 +29,6 @@ import {
   type IamMeAvatarAccountQueryVariables,
   type IamPaginateAccountsQuery,
   type IamPaginateAccountsQueryVariables,
-  type IamPaginateWithTenantConstraintAccountsQuery,
-  type IamPaginateWithTenantConstraintAccountsQueryVariables,
   type IamUpdateAccountByIdMutation,
   type IamUpdateAccountByIdMutationVariables,
   type IamUpdateAccountsMutation,
@@ -264,20 +262,6 @@ export const checkUniqueEmailAccountQuery: TypedDocumentNode<
   query IamCheckUniqueEmailAccount($email: String!, $avoidEmails: [String!]) {
     iamCheckUniqueEmailAccount(email: $email, avoidEmails: $avoidEmails)
   }
-`;
-export const paginateWithTenantConstraintAccountsQuery: TypedDocumentNode<
-  IamPaginateWithTenantConstraintAccountsQuery,
-  IamPaginateWithTenantConstraintAccountsQueryVariables
-> = gql`
-  query IamPaginateWithTenantConstraintAccounts(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamPaginateWithTenantConstraintAccounts(query: $query, constraint: $constraint) {
-      ...IamAccountFields
-    }
-  }
-  ${iamAccountFields}
 `;
 // Mutation additionalApis
 export const updateMeAccountMutation: TypedDocumentNode<

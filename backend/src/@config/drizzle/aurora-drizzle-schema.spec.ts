@@ -322,12 +322,12 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `businessPartnerPortalLegalEntityContact.lang -> commonLang` (T-132, the language of a
   // notice recipient). 31 -> 32 across the same 22 tables adds
   // `businessPartnerPortalPurchaseInvoiceHeader.state -> automationStateMachineState`, the
-  // header's adoption of the automation state machine. 32 -> 34 across 22 -> 24 tables adds
+  // header's adoption of the automation state machine. 32 -> 33 across the same 22 tables adds
+  // `businessPartnerPortalPurchaseInvoiceHeader.stateHistories -> automationStateMachineHistory`
+  // (T-144, the timeline of the invoice). 33 -> 35 across 22 -> 24 tables adds
   // `automationStateMachineHistory.account` and `businessPartnerPortalPurchaseInvoiceTrace.account`
-  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key), and the already declared
-  // `businessPartnerPortalPurchaseInvoiceHeader.stateHistories` missing from the inventory
-  // (32 -> 35 in all). The count is pinned so a FURTHER change has to be deliberate, not so it can never
-  // move.
+  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). The count is pinned so a
+  // FURTHER change has to be deliberate, not so it can never move.
   it('pins the TOTAL cross-BC entry count at 35 across 24 tables', () => {
     expect(CROSS_BC_INVENTORY).toHaveLength(24);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);

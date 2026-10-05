@@ -17,7 +17,6 @@ export {
   IamFindRoleByIdController,
   IamFindRoleController,
   IamGetRolesController,
-  IamInheritPermissionsRoleRoleController,
   IamPaginateRolesController,
   IamUpdateRoleByIdController,
   IamUpdateRolesController,
@@ -32,7 +31,6 @@ export {
   IamFindRoleByIdResolver,
   IamFindRoleResolver,
   IamGetRolesResolver,
-  IamInheritPermissionsRoleRoleResolver,
   IamPaginateRolesResolver,
   IamUpdateRoleByIdResolver,
   IamUpdateRolesResolver,
@@ -46,7 +44,6 @@ import { IamDeleteRolesController } from './controllers/iam-delete-roles.control
 import { IamFindRoleByIdController } from './controllers/iam-find-role-by-id.controller.js';
 import { IamFindRoleController } from './controllers/iam-find-role.controller.js';
 import { IamGetRolesController } from './controllers/iam-get-roles.controller.js';
-import { IamInheritPermissionsRoleRoleController } from './controllers/iam-inherit-permissions-role-role.controller.js';
 import { IamPaginateRolesController } from './controllers/iam-paginate-roles.controller.js';
 import { IamUpdateRoleByIdController } from './controllers/iam-update-role-by-id.controller.js';
 import { IamUpdateRolesController } from './controllers/iam-update-roles.controller.js';
@@ -59,7 +56,6 @@ import { IamDeleteRolesResolver } from './resolvers/iam-delete-roles.resolver.js
 import { IamFindRoleByIdResolver } from './resolvers/iam-find-role-by-id.resolver.js';
 import { IamFindRoleResolver } from './resolvers/iam-find-role.resolver.js';
 import { IamGetRolesResolver } from './resolvers/iam-get-roles.resolver.js';
-import { IamInheritPermissionsRoleRoleResolver } from './resolvers/iam-inherit-permissions-role-role.resolver.js';
 import { IamPaginateRolesResolver } from './resolvers/iam-paginate-roles.resolver.js';
 import { IamUpdateRoleByIdResolver } from './resolvers/iam-update-role-by-id.resolver.js';
 import { IamUpdateRolesResolver } from './resolvers/iam-update-roles.resolver.js';
@@ -75,7 +71,6 @@ export const IamRoleApiControllers = [
   IamUpdateRolesController,
   IamDeleteRoleByIdController,
   IamDeleteRolesController,
-  IamInheritPermissionsRoleRoleController,
 ];
 
 export const IamRoleApiResolvers = [
@@ -89,5 +84,4 @@ export const IamRoleApiResolvers = [
   IamUpdateRolesResolver,
   IamDeleteRoleByIdResolver,
   IamDeleteRolesResolver,
-  IamInheritPermissionsRoleRoleResolver,
 ];

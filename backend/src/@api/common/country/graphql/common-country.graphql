@@ -169,12 +169,6 @@ type Query {
   commonGetCountries(query: QueryStatementInput, constraint: QueryStatementInput): [CommonCountry]!
 
   commonPaginateCountries(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
-
-  # additionalApis
-  commonAdministrativeAreasCountry(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [CommonCountry]!
 }
 
 type Mutation {

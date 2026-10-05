@@ -181,11 +181,6 @@ type Query {
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
   iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
-
-  iamPaginateWithTenantConstraintAccounts(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamAccount]!
 }
 
 type Mutation {

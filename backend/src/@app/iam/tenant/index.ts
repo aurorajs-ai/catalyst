@@ -28,9 +28,7 @@ import { IamDeleteTenantByIdHandler } from './application/delete/iam-delete-tena
 import { IamDeleteTenantsHandler } from './application/delete/iam-delete-tenants.handler.js';
 import { IamFindTenantByIdHandler } from './application/find/iam-find-tenant-by-id.handler.js';
 import { IamFindTenantHandler } from './application/find/iam-find-tenant.handler.js';
-import { IamGetWithTenantConstraintTenantsHandler } from './application/get-with-tenant-constraint/iam-get-with-tenant-constraint-tenants.handler.js';
 import { IamGetTenantsHandler } from './application/get/iam-get-tenants.handler.js';
-import { IamPaginateWithTenantConstraintTenantsHandler } from './application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-tenants.handler.js';
 import { IamPaginateTenantsHandler } from './application/paginate/iam-paginate-tenants.handler.js';
 import { IamUpdateTenantByIdHandler } from './application/update/iam-update-tenant-by-id.handler.js';
 import { IamUpdateTenantsHandler } from './application/update/iam-update-tenants.handler.js';
@@ -58,9 +56,7 @@ export {
   IamFindTenantByIdHandler,
   IamFindTenantHandler,
   IamGetTenantsHandler,
-  IamGetWithTenantConstraintTenantsHandler,
   IamPaginateTenantsHandler,
-  IamPaginateWithTenantConstraintTenantsHandler,
   IamUpdateTenantByIdHandler,
   IamUpdateTenantsHandler,
 };
@@ -76,8 +72,6 @@ export const IamTenantHandlers = [
   IamUpdateTenantsHandler,
   IamDeleteTenantByIdHandler,
   IamDeleteTenantsHandler,
-  IamGetWithTenantConstraintTenantsHandler,
-  IamPaginateWithTenantConstraintTenantsHandler,
 ];
 
 export const IamTenantServices = [

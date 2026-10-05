@@ -8,14 +8,13 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 // GraphQL-only, by design — see business-partner-portal-upload-files-supplier-document.controller.ts.
 //
-// @Auth('businessPartnerPortal.supplierDocument.update') — NOT `.create`.
-// Matches the tenant resolver (BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver)
-// and the BC convention: every tenant-facing mutation on this aggregate uses
-// `.update`; `.create` is reserved for the ADMIN transport, which trusts a
-// client-supplied businessPartnerId/tenantId.
+// @Auth('businessPartnerPortal.tenantSupplierDocument.create') — the portal's own permission,
+// separate from the admin `.supplierDocument.*` set. Matches the tenant resolver
+// (BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver); the ADMIN transport trusts a
+// client-supplied businessPartnerId/tenantId and keeps `.supplierDocument.create`.
 @ApiTags('[business-partner-portal] supplier-document')
 @Controller('business-partner-portal/supplier-document/tenant/upload-files')
-@Auth('businessPartnerPortal.supplierDocument.update')
+@Auth('businessPartnerPortal.tenantSupplierDocument.create')
 export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantController {
   @Post()
   @ApiOperation({

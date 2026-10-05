@@ -1,8 +1,8 @@
 /**
  * Hand-written diagnostic read — no `additionalApis` entry in
  * cliter/iam/permission.aurora.yaml declares it. Mirrors the hand-written non-CRUD
- * precedent at @app/iam/role/application/inherit-permissions-role/
- * iam-inherit-permissions-role-role.handler.ts (folder-per-operation, injected sibling
+ * precedent at @app/iam/account/application/update-me/
+ * iam-update-me-account.handler.ts (folder-per-operation, injected sibling
  * service, no controller/resolver wired — this handler is consumed by the
  * backend/scripts/iam/permissions-without-role.ts diagnostic script, not by an endpoint).
  *
