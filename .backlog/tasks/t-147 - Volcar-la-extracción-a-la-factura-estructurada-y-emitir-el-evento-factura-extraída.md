@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 18:04'
+updated_date: '2026-10-05 18:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,4 +86,9 @@ Decisiones del 2026-10-05 (sesión interactiva):
 5b. invoiceNumber lo genera un trigger BEFORE INSERT (backend/src/database/procedures/) sobre una secuencia creada en migración, formato YYYY/NNNNNN con reinicio anual, mismo patrón que production-order-header.code (production_planning_set_production_order_header_code + 0003_create_production_order_header_code_sequence.sql). La migración alinea la secuencia con los números ya guardados (setval).
 
 5c. invoiceNumber es readOnly en el YAML (decisión del implementador aceptada por el dueño): sale de los inputs de create/update y del formulario; un cliente que lo envía recibe un 400 en vez de un valor descartado en silencio.
+
+Revisión (2 jueces + code-review medium), decisión 6: el BC exporta el decorador @OnPurchaseInvoiceExtracted() = @OnEvent(EVENT, { suppressErrors: false }) para que una extensión no pueda tragarse su error; el servicio de cierre invoca los manejadores con Promise.allSettled, espera a todos y traza cada error. Test con TestingModule real y el decorador.
+
+Decisión 7 (hallazgo 3): una factura que queda en RECEIVED si algo falla tras el commit no se corrige ahora; es visible en el listado y no hay incidente. Límite documentado en BR-BPP-PURCHASE-INVOICE-HEADER-002.
+Decisión 8 (hallazgo 4): invoice_number sigue NOT NULL. Tras el merge se activan y ejecutan en la BD de desarrollo la migración 0005 y los dos procedimientos (no antes: el trigger reescribiría los números que envían los tests de main). T-169 recibe el criterio de activarlos en instalaciones nuevas. Las suites e2e purchase-invoice-trace y purchase-invoice-header-state-machine no pueden pasar en el PR hasta entonces.
 <!-- SECTION:NOTES:END -->
