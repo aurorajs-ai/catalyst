@@ -404,6 +404,7 @@
     "PurchaseInvoiceTraceDetails": "Detalles de la traza de factura de compra",
     "PurchaseInvoiceTraceDetailsDescription": "Evento registrado para la factura de compra.",
     "RowId": "ID de fila",
-    "Title": "Trazas de facturas de compra"
+    "Title": "Trazas de facturas de compra",
+    "EventType.EXTRACTION_HANDLER_ERROR": "Error de un manejador de extracción"
   }
 }
