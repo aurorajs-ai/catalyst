@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 21:12'
+updated_date: '2026-10-05 21:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,7 +41,6 @@ LISTAS — sin dependencias abiertas
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
-  T-220 [In Progress] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
   T-225 [Blocked] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración

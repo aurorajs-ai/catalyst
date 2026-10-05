@@ -1,10 +1,10 @@
 ---
 id: T-220
 title: Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 10:46'
-updated_date: '2026-10-05 20:53'
+updated_date: '2026-10-05 21:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -77,4 +77,24 @@ Evidencia de los criterios de aceptación (change OpenSpec `add-iam-two-factor-t
 Puertas: spec conformity (fresh context) conforme tras cerrar 4 huecos de test; /security-review sin hallazgos; judgment-day dos jueces APPROVED (2 WARNING verificados y corregidos) + juez de los cambios de UI posteriores APPROVED; /code-review high no aplica (sin cambios en packages/).
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/406 (rama task/T-220, integrada con main el 2026-10-05).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea mode:supervised, tier:complex con decisiones de diseño abiertas resueltas con el humano en /opsx:explore
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 8 — tipo: otra
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #406
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 21:30
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
