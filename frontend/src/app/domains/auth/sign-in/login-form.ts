@@ -525,6 +525,9 @@ export class LoginForm implements OnInit {
     this.recoveryCodes.set(null);
     this.signInError.set(null);
     this.loginModel.update((model) => ({ ...model, password: '' }));
+    // The emptied password must not read as a validation error: drop its touched/dirty state so
+    // the template falls through to the ChallengeExpired message.
+    this.loginForm.password().reset();
   }
 
   /**

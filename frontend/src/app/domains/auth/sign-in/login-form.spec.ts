@@ -523,10 +523,10 @@ describe('LoginForm — forgot-password link', () => {
 });
 
 describe('LoginForm — second factor template', () => {
-  const setup = (outcome: SignInOutcome) => {
+  const setup = (outcome: SignInOutcome, verify: Observable<boolean> = of(true)) => {
     const auth = {
       signIn: vi.fn().mockReturnValue(of(outcome)),
-      verifySecondFactor: vi.fn().mockReturnValue(of(true)),
+      verifySecondFactor: vi.fn().mockReturnValue(verify),
       startTwoFactorEnrollment: vi
         .fn()
         .mockReturnValue(of({ otpauthUri: 'otpauth://totp/x', secret: 'SECRET' })),
@@ -535,7 +535,15 @@ describe('LoginForm — second factor template', () => {
       imports: [
         LoginForm,
         TranslocoTestingModule.forRoot({
-          langs: { en: { auth: { signIn: { VerifyButton: 'Verify' } } } },
+          langs: {
+            en: {
+              auth: {
+                signIn: {
+                  VerifyButton: 'Verify',
+                },
+              },
+            },
+          },
           translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
         }),
       ],
@@ -589,5 +597,44 @@ describe('LoginForm — second factor template', () => {
     await settle();
 
     expect(fixture.nativeElement.querySelector('au-two-factor-enrollment')).not.toBeNull();
+  });
+
+  it('renders ChallengeExpired, not the password-required error, after an invalid_challenge', async () => {
+    const { fixture, settle } = setup(
+      SECOND_FACTOR_TOTP,
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { statusCode: 400, error: 'invalid_challenge' },
+          }),
+      ),
+    );
+    await settle();
+    const host = fixture.nativeElement as HTMLElement;
+    // The user types the password and leaves the field: it is now touched.
+    const password = host.querySelector('#password') as HTMLInputElement;
+    password.value = 'secret-pass';
+    password.dispatchEvent(new Event('input'));
+    password.dispatchEvent(new Event('blur'));
+    fixture.componentInstance.loginModel.update((model) => ({
+      ...model,
+      email: 'user@example.com',
+    }));
+    fixture.componentInstance.login({ preventDefault: vi.fn() } as never);
+    await settle();
+
+    const input = host.querySelector('#second-factor-code') as HTMLInputElement;
+    input.value = '123456';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+    (host.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await settle();
+
+    const errors = Array.from(host.querySelectorAll('hlm-field-error')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(errors).toContain('auth.signIn.errors.ChallengeExpired');
+    expect(errors).not.toContain('auth.signIn.errors.PasswordRequired');
   });
 });
