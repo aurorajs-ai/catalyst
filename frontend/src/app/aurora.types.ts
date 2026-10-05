@@ -869,15 +869,14 @@ export type BusinessPartnerPortalCreatePaymentMethodInput = {
 
 export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  businessPartnerId: Scalars['ID']['input'];
-  currencyCode: Scalars['GraphQLString']['input'];
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   discountAmount: Scalars['GraphQLFloat']['input'];
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
-  invoiceDate: Scalars['GraphQLISODateTime']['input'];
-  invoiceNumber: Scalars['GraphQLString']['input'];
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1243,12 +1242,12 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Notes from the approval process. Can include approver comments, conditions, or reasons for approval/rejection. NULL indicates no approval notes or invoice not yet reviewed. Used for audit trail, workflow transparency, and communicating approval decisions. Important for internal controls and compliance. */
   approvalNotes?: Maybe<Scalars['GraphQLString']['output']>;
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
-  /** Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR. */
-  businessPartnerId: Scalars['ID']['output'];
+  /** Foreign key linking to the business partner (supplier/vendor) who issued this invoice. NULL while the supplier is not resolved yet: the extraction reads only the supplier name and tax id as printed (supplierLegalName, supplierTin), and the identification step resolves the supplier by that tax id afterwards. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR. */
+  businessPartnerId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when the purchase invoice was created in our system. Automatically set on record creation. Part of the audit trail for tracking invoice processing workflow. Used for reporting on invoice receipt patterns, processing delays, and accounts payable performance metrics. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code. */
-  currencyCode: Scalars['GraphQLString']['output'];
+  /** ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. No default: it is always taken from the invoice. Must be a valid currency code. */
+  currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation. */
@@ -1262,9 +1261,9 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   fiscalPositionId?: Maybe<Scalars['ID']['output']>;
   /** Unique identifier for the purchase invoice. UUID v4 format, generated automatically on creation. Used as primary key for referencing this invoice across the system and in related modules (invoice lines, payments, accounting entries, expense tracking). */
   id: Scalars['ID']['output'];
-  /** Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms. */
-  invoiceDate: Scalars['GraphQLISODateTime']['output'];
-  /** Internal unique invoice number for this purchase invoice in our system. Follows company-specific numbering conventions (e.g., "PINV-2024-001", "PO-INV-00123"). Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
+  /** Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms. */
+  invoiceDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Internal unique invoice number for this purchase invoice in our system. Auto-generated by a database BEFORE INSERT trigger over a sequence, with format YYYY/NNNNNN (e.g., 2026/000001) and a counter that resets each year; readOnly: no generic create or update can write it. Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
   invoiceNumber: Scalars['GraphQLString']['output'];
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   /** Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record. */
@@ -1435,9 +1434,9 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
   detail: Scalars['JSON']['output'];
-  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
   /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -1451,6 +1450,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
 };
 
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
+  EXTRACTION_HANDLER_ERROR = 'EXTRACTION_HANDLER_ERROR',
   RULE_ACTION = 'RULE_ACTION',
 }
 
@@ -1816,7 +1816,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1853,7 +1852,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -17701,7 +17699,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   invoiceNumber: string;
   supplierInvoiceNumber?: string | null;
   externalId?: string | null;
-  businessPartnerId: string;
+  businessPartnerId?: string | null;
   legalEntityId?: string | null;
   fiscalPositionId?: string | null;
   supplierLegalName?: string | null;
@@ -17714,7 +17712,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   supplierCountryCode?: string | null;
   legalEntityLegalName?: string | null;
   legalEntityTin?: string | null;
-  invoiceDate: string;
+  invoiceDate?: string | null;
   registrationDate?: string | null;
   receivedDate?: string | null;
   dueDate?: string | null;
@@ -17724,7 +17722,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   discountAmount: number;
   totalAmount: number;
   paidAmount: number;
-  currencyCode: string;
+  currencyCode?: string | null;
   paymentMethodLabel?: string | null;
   paymentMethodId?: string | null;
   paymentTermDays?: number | null;
@@ -17869,7 +17867,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -17882,7 +17880,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -17892,7 +17890,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18028,7 +18026,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18041,7 +18039,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18051,7 +18049,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18228,7 +18226,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18241,7 +18239,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18251,7 +18249,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18385,7 +18383,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18398,7 +18396,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18408,7 +18406,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18543,7 +18541,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18556,7 +18554,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18566,7 +18564,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18701,7 +18699,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18714,7 +18712,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18724,7 +18722,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18858,7 +18856,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18871,7 +18869,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18881,7 +18879,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -19385,7 +19383,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -19395,7 +19393,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -19457,7 +19455,7 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19467,7 +19465,7 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19520,7 +19518,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19530,7 +19528,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19583,7 +19581,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19593,7 +19591,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19644,7 +19642,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19654,7 +19652,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19706,7 +19704,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19716,7 +19714,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19768,7 +19766,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19778,7 +19776,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19816,7 +19814,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -19826,7 +19824,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -19893,7 +19891,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19903,7 +19901,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19961,7 +19959,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19971,7 +19969,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20029,7 +20027,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20039,7 +20037,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20095,7 +20093,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20105,7 +20103,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20162,7 +20160,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation =
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20172,7 +20170,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation =
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20229,7 +20227,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20239,7 +20237,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20287,7 +20285,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTraceFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -20296,7 +20294,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTraceFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -20349,7 +20347,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTracesQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20358,7 +20356,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTracesQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20402,7 +20400,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20411,7 +20409,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20455,7 +20453,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20464,7 +20462,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20570,7 +20568,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -20580,7 +20578,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -20703,7 +20701,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20713,7 +20711,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20827,7 +20825,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20837,7 +20835,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20951,7 +20949,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20961,7 +20959,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21073,7 +21071,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21083,7 +21081,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21196,7 +21194,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21206,7 +21204,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21319,7 +21317,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21329,7 +21327,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21457,7 +21455,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21467,7 +21465,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21579,7 +21577,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21589,7 +21587,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21701,7 +21699,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21711,7 +21709,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;

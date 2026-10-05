@@ -63,9 +63,14 @@ keywords:
   - ocrData de escritura única
   - unidentified document
   - documento sin identificar
+  - purchase invoice creation
+  - creación de la factura de compra
+  - single transaction
+  - transacción única
 paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
   - backend/src/@config/bullmq/business-partner-portal-queue.module.ts
+  - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
   - backend/src/@api/business-partner-portal/supplier-document/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**
 ---
@@ -368,9 +373,9 @@ Una vez que `ocrData` tiene un valor persistido (no `null`), ningún escritor pu
 
 | Campo      | Valor                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                       |
+| Estado     | `derogated`                                                                                    |
 | Severidad  | `blocking`                                                                                     |
-| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido)                          |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido; derogada por BR-BPP-SUPPLIER-DOCUMENT-012) |
 | Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
 | Efecto en  | business-partner-portal/supplier-document (`classification`, `status`, `ocrData`, `ocrConfidenceScore`, `processedAt`) |
 
@@ -415,6 +420,11 @@ Tras llamar al OCR, el job clasifica el documento con la confianza de clasificac
 
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; el job solo escribe `ocrData` cuando estaba a `null` y, si ya tenía valor, termina sin llamar al OCR ni escribir nada.
 - **BR-BPP-SUPPLIER-DOCUMENT-008** — mismo agregado; una clave de umbral sin valor hace fallar el job antes de llamar al OCR.
+
+### Derogación
+
+Derogada el 2026-10-05 por **BR-BPP-SUPPLIER-DOCUMENT-012** (Backlog T-147).
+Razón: el job ya crea la factura de compra de un documento `INVOICE` o `DOUBTFUL`, y escribe el resultado del documento en la misma transacción que la factura, no en una escritura propia.
 
 ---
 
@@ -642,3 +652,54 @@ Los endpoints tenant de `supplier-document` se autorizan con permisos propios de
 
 - `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-supplier-document-tenant-auth-metadata.spec.ts`.
 - `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloque «the tenant permission does not open the admin reads» (:331).
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-012 — El job de extracción clasifica el documento y, si es `INVOICE` o `DOUBTFUL`, escribe en UNA transacción el resultado del documento, la factura de compra con sus líneas y el vínculo 1:1
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-147 (volcado de la extracción a la factura estructurada); sustituye a BR-BPP-SUPPLIER-DOCUMENT-006 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`classification`, `status`, `ocrData`, `ocrConfidenceScore`, `processedAt`, `purchaseInvoiceHeaderId`); business-partner-portal/purchase-invoice-header, purchase-invoice-position, purchase-invoice-position-tax, purchase-invoice-tax-breakdown |
+
+### Enunciado
+
+La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frente a los umbrales `discardThreshold` y `doubtThreshold` de key-value, leídos en CADA job): `isInvoice = false` o `confidence < discardThreshold` da `NOT_INVOICE` y `DISCARDED`; `confidence < doubtThreshold` da `DOUBTFUL`; en otro caso `INVOICE`; los dos últimos con estado `PROCESSED`. Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta original completa, `ocrConfidenceScore` por 100 con 2 decimales, `classification`, `status`, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el OCR leyó y nada más: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode` y los importes (0 cuando faltan); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-002.
+
+### Casos exhaustivos
+
+| # | Clasificación | Resultado en base de datos |
+| - | ------------- | -------------------------- |
+| 1 | `NOT_INVOICE` | Resultado del documento en una escritura; sin factura |
+| 2 | `INVOICE`     | Documento + factura + líneas + impuestos + vínculo, confirmados juntos |
+| 3 | `DOUBTFUL`    | Igual que `INVOICE`; la factura acabará en `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-002) |
+| 4 | `INVOICE` o `DOUBTFUL`, y falla la escritura de una línea o del documento | No queda nada escrito; el documento sigue en `PROCESSING` y el reintento repite el OCR |
+| 5 | `INVOICE` o `DOUBTFUL`, y el OCR no leyó fecha, moneda o importes | La factura nace con `invoiceDate` o `currencyCode` a `null` y los importes a 0; un revisor los completa |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:165` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:259` — `classify()`: regla de descarte y de duda
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:57` — `main()`: la transacción única
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — qué campo del OCR va a qué columna
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'stores a NOT_INVOICE outcome in ONE plain write and creates no invoice'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'isInvoice=%s confidence=%s -> classification %s, status %s'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'lets a failed creation propagate as a retryable error: no completion, no further write'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'writes the invoice entry, header, positions, taxes, breakdown and the document outcome in ONE committed transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'commits nothing and propagates the error when a write fails mid-way, so the job retries the OCR'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'keeps the missing read data as null and defaults the amounts to 0'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-006** — derogada por esta regla; conserva la clasificación y añade la creación de la factura.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; `ocrData` sigue siendo de escritura única, ahora dentro de la transacción de la factura.
+- **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo del job queda registrado en el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-008** — mismo agregado; una clave de configuración ausente hace fallar el job antes de llamar al OCR.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-002** — flujo que sigue a la confirmación de la transacción.

@@ -40,7 +40,7 @@ export class BusinessPartnerPortalPurchaseInvoiceTraceDto {
   @ApiProperty({
     enum: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
     description:
-      'Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them.',
+      'Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them.',
   })
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
 
@@ -61,7 +61,7 @@ export class BusinessPartnerPortalPurchaseInvoiceTraceDto {
   @ApiProperty({
     type: Object,
     description:
-      'Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted.',
+      'Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted.',
   })
   detail: any;
 
