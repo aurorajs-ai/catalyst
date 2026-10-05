@@ -63,7 +63,7 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
     expect(variables?.constraint?.relations?.['supplierDocument']).toBe(true);
   });
 
-  it('sends constraint.relations for the state history (with its states) and the trace', async () => {
+  it('sends constraint.relations for the history and the trace, each with its author account and user', async () => {
     await runResolver('inv-1');
 
     const findByIdCall = query.mock.calls.find(
@@ -74,10 +74,13 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
     )?.constraint?.relations;
 
     // Selecting the fields in the GraphQL document does not eager-load a one-to-many.
+    // The author needs the account and, through it, the user profile that holds the name.
     expect(relations?.['stateHistories']).toEqual({
-      relations: { fromState: true, toState: true },
+      relations: { fromState: true, toState: true, account: { relations: { user: true } } },
     });
-    expect(relations?.['traces']).toBe(true);
+    expect(relations?.['traces']).toEqual({
+      relations: { account: { relations: { user: true } } },
+    });
   });
 
   it('does not query at all when the route carries no id', async () => {

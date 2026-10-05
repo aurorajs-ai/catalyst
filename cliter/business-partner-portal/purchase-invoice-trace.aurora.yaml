@@ -51,8 +51,15 @@ aggregateProperties:
   - name: accountId
     type: id
     nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamAccount
+      modulePath: iam/account
+      key: id
+      field: account
+      avoidConstraint: true
     description: |
-      Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Deliberately no relationship and no foreign key, as in the state machine history: the trace must survive the deletion of an account, and only internal code writes it.
+      Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Has a relationship to the iam account so the trace can show who acted, but deliberately NO foreign key (avoidConstraint), as in the state machine history: the trace must survive the deletion of an account, and the relationship then resolves to null. Only internal code writes it.
   - name: detail
     type: jsonb
     nullable: false

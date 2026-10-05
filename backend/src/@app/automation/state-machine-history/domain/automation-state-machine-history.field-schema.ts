@@ -4,6 +4,7 @@
  */
 import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -64,6 +65,12 @@ export const AutomationStateMachineHistoryFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: true,
     maxLength: 36,
+  },
+  {
+    name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
   },
   {
     name: 'isAutomatic',

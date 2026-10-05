@@ -49,7 +49,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **22 tables, 31
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **24 tables, 35
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -177,6 +177,16 @@ const CROSS_BC_INVENTORY: {
     ],
     ownRelations: fiscalRelations.fiscalTax,
     tableKey: 'fiscalTax',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: automationRelations.automationStateMachineHistory,
+    tableKey: 'automationStateMachineHistory',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTrace,
+    tableKey: 'businessPartnerPortalPurchaseInvoiceTrace',
   },
   {
     crossBc: [{ label: 'roles', targetKey: 'iamRole' }],
@@ -314,12 +324,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `businessPartnerPortalPurchaseInvoiceHeader.state -> automationStateMachineState`, the
   // header's adoption of the automation state machine. 32 -> 33 across the same 22 tables adds
   // `businessPartnerPortalPurchaseInvoiceHeader.stateHistories -> automationStateMachineHistory`
-  // (T-144, the timeline of the invoice). The count is pinned so a FURTHER change has to be deliberate, not so it can never
-  // move.
-  it('pins the TOTAL cross-BC entry count at 33 across 22 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(22);
+  // (T-144, the timeline of the invoice). 33 -> 35 across 22 -> 24 tables adds
+  // `automationStateMachineHistory.account` and `businessPartnerPortalPurchaseInvoiceTrace.account`
+  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). The count is pinned so a
+  // FURTHER change has to be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 35 across 24 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(24);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(33);
+    expect(totalEntries).toBe(35);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

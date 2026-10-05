@@ -31,7 +31,8 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceTracesDto {
   @ApiProperty({
     type: String,
     description:
-      'Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Deliberately no relationship and no foreign key, as in the state machine history: the trace must survive the deletion of an account, and only internal code writes it.',
+      'Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Has a relationship to the iam account so the trace can show who acted, but deliberately NO foreign key (avoidConstraint), as in the state machine history: the trace must survive the deletion of an account, and the relationship then resolves to null. Only internal code writes it.',
+    example: '2416bff4-0667-5c51-bfa8-728f9a07454f',
   })
   accountId?: string;
 
