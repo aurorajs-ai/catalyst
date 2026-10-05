@@ -2,12 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { AutomationStateMachineHistoryDto } from '@api/automation/state-machine-history/index.js';
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPaymentMethodDto } from '@api/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-partner-portal/purchase-invoice-position/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto } from '@api/business-partner-portal/purchase-invoice-tax-breakdown/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceDto } from '@api/business-partner-portal/purchase-invoice-trace/index.js';
 import { BusinessPartnerPortalSupplierDocumentDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
@@ -300,6 +302,20 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
       'One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it.',
   })
   taxBreakdowns?: WrapperType<BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalPurchaseInvoiceTraceDto],
+    description:
+      'One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order.',
+  })
+  traces?: WrapperType<BusinessPartnerPortalPurchaseInvoiceTraceDto>[];
+
+  @ApiProperty({
+    type: () => [AutomationStateMachineHistoryDto],
+    description:
+      'One-to-many navigation to the state history of the invoice, which the automation state machine writes on entry and on every transition. The invoice reads its own history through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the history row is a soft reference to this invoice, so it carries no constraint. Used in the invoice detail to show the state changes next to the trace.',
+  })
+  stateHistories?: WrapperType<AutomationStateMachineHistoryDto>[];
 
   @ApiProperty({
     type: () => BusinessPartnerPortalSupplierDocumentDto,

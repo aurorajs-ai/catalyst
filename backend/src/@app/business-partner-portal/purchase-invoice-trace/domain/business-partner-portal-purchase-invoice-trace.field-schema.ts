@@ -1,0 +1,63 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceTrace, derived from cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'purchaseInvoiceHeaderId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'purchaseInvoiceHeader',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
+  },
+  {
+    name: 'eventType',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['RULE_ACTION'],
+  },
+  {
+    name: 'accountId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'detail',
+    type: 'jsonb',
+    nullable: false,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];
