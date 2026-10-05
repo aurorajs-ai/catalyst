@@ -45,9 +45,16 @@ const PHOTO = 'data:image/webp;base64,UklGRg==';
 const WEBP_BLOB = () =>
   new Blob([new Uint8Array([0x52, 0x49, 0x46, 0x46])], { type: 'image/webp' });
 
+interface TwoFactorStatusFixture {
+  isAvailable: boolean;
+  isRequired: boolean;
+  isEnabled: boolean;
+  remainingRecoveryCodes: number;
+}
+
 interface Harness {
   fixture: ComponentFixture<AccountProfileDialog>;
-  apollo: { mutate: ReturnType<typeof vi.fn> };
+  apollo: { mutate: ReturnType<typeof vi.fn>; query: ReturnType<typeof vi.fn> };
   dialogRef: { close: ReturnType<typeof vi.fn> };
   account: { load: ReturnType<typeof vi.fn>; avatarSrc: ReturnType<typeof signal<string | null>> };
   navigate: ReturnType<typeof vi.spyOn>;
@@ -55,12 +62,31 @@ interface Harness {
 }
 
 async function open(
-  options: { account?: unknown; avatarSrc?: string | null; mutate?: unknown } = {},
+  options: {
+    account?: unknown;
+    avatarSrc?: string | null;
+    mutate?: unknown;
+    twoFactor?: Partial<TwoFactorStatusFixture>;
+  } = {},
 ): Promise<Harness> {
   const apollo = {
     mutate: vi
       .fn()
       .mockReturnValue(options.mutate ?? of({ data: { iamUpdateMeAccount: ACCOUNT } })),
+    // The Security section reads the two-factor status when it mounts; unavailable by default.
+    query: vi.fn().mockReturnValue(
+      of({
+        data: {
+          iamMeTwoFactorAccount: {
+            isAvailable: false,
+            isRequired: false,
+            isEnabled: false,
+            remainingRecoveryCodes: 0,
+            ...options.twoFactor,
+          },
+        },
+      }),
+    ),
   };
   // `registerDescription`/`unregisterDescription`: the title and description directives of the
   // dialog header register themselves with their dialog reference.
@@ -186,6 +212,31 @@ describe('AccountProfileDialog', () => {
 
       await click(fixture, '[data-testid="nav-account"]');
       expect(el<HTMLInputElement>(fixture, '#profile-name').value).toBe('Ana María');
+    });
+  });
+
+  describe('two-factor block', () => {
+    it('is absent from Security when the capability is unavailable', async () => {
+      const { fixture } = await open();
+
+      expect(fixture.nativeElement.querySelector('[data-testid="two-factor"]')).toBeNull();
+    });
+
+    it('appears in Security when available, and starting an enrollment neither closes the dialog nor signs out', async () => {
+      const { fixture, apollo, dialogRef, navigate } = await open({
+        twoFactor: { isAvailable: true },
+      });
+      apollo.mutate.mockReturnValue(
+        of({
+          data: { iamEnrollTwoFactorMeAccount: { otpauthUri: 'otpauth://totp/x', secret: 'S' } },
+        }),
+      );
+
+      await click(fixture, '[data-testid="activate"]');
+
+      expect(el(fixture, 'au-two-factor-enrollment')).not.toBeNull();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 

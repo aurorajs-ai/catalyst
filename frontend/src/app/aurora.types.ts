@@ -3583,6 +3583,25 @@ export type IamTenantAccount = {
   tenantId: Scalars['ID']['output'];
 };
 
+export type IamTwoFactorEnrollment = {
+  __typename?: 'IamTwoFactorEnrollment';
+  otpauthUri: Scalars['String']['output'];
+  secret: Scalars['String']['output'];
+};
+
+export type IamTwoFactorRecoveryCodes = {
+  __typename?: 'IamTwoFactorRecoveryCodes';
+  recoveryCodes: Array<Scalars['String']['output']>;
+};
+
+export type IamTwoFactorStatus = {
+  __typename?: 'IamTwoFactorStatus';
+  isAvailable: Scalars['Boolean']['output'];
+  isEnabled: Scalars['Boolean']['output'];
+  isRequired: Scalars['Boolean']['output'];
+  remainingRecoveryCodes: Scalars['Int']['output'];
+};
+
 export type IamUpdateAccountByIdInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -4058,7 +4077,7 @@ export type Mutation = {
   hubToggleFavoriteApp: HubToggleFavoriteResult;
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
-  iamActivateTwoFactorMeAccount: Scalars['Boolean']['output'];
+  iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
   iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
@@ -4096,8 +4115,8 @@ export type Mutation = {
   iamDeleteUserById?: Maybe<IamUser>;
   iamDeleteUsers: Array<Maybe<IamUser>>;
   iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
-  iamEnrollTwoFactorMeAccount: Scalars['Boolean']['output'];
-  iamRegenerateTwoFactorRecoveryCodesMeAccount: Scalars['Boolean']['output'];
+  iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
+  iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
   iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
@@ -5079,8 +5098,7 @@ export type MutationHubUpdateAppByIdArgs = {
 };
 
 export type MutationIamActivateTwoFactorMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  code: Scalars['String']['input'];
 };
 
 export type MutationIamChangePasswordMeAccountArgs = {
@@ -5251,23 +5269,16 @@ export type MutationIamDeleteUsersArgs = {
 };
 
 export type MutationIamDisableTwoFactorMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
-};
-
-export type MutationIamEnrollTwoFactorMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  code?: InputMaybe<Scalars['String']['input']>;
+  recoveryCode?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type MutationIamRegenerateTwoFactorRecoveryCodesMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  code: Scalars['String']['input'];
 };
 
 export type MutationIamResetTwoFactorAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  id: Scalars['ID']['input'];
 };
 
 export type MutationIamUpdateAccountByIdArgs = {
@@ -7584,7 +7595,7 @@ export type Query = {
   iamGetUsers: Array<Maybe<IamUser>>;
   iamMeAccount: IamAccount;
   iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
-  iamMeTwoFactorAccount: Array<Maybe<IamAccount>>;
+  iamMeTwoFactorAccount: IamTwoFactorStatus;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -8857,11 +8868,6 @@ export type QueryIamGetTenantsAccountsArgs = {
 };
 
 export type QueryIamGetUsersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamMeTwoFactorAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -26840,6 +26846,73 @@ export type IamChangePasswordMeAccountMutationVariables = Exact<{
 export type IamChangePasswordMeAccountMutation = {
   __typename?: 'Mutation';
   iamChangePasswordMeAccount: boolean;
+};
+
+export type IamMeTwoFactorAccountQueryVariables = Exact<{ [key: string]: never }>;
+
+export type IamMeTwoFactorAccountQuery = {
+  __typename?: 'Query';
+  iamMeTwoFactorAccount: {
+    __typename?: 'IamTwoFactorStatus';
+    isAvailable: boolean;
+    isRequired: boolean;
+    isEnabled: boolean;
+    remainingRecoveryCodes: number;
+  };
+};
+
+export type IamEnrollTwoFactorMeAccountMutationVariables = Exact<{ [key: string]: never }>;
+
+export type IamEnrollTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamEnrollTwoFactorMeAccount: {
+    __typename?: 'IamTwoFactorEnrollment';
+    otpauthUri: string;
+    secret: string;
+  };
+};
+
+export type IamActivateTwoFactorMeAccountMutationVariables = Exact<{
+  code: Scalars['String']['input'];
+}>;
+
+export type IamActivateTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamActivateTwoFactorMeAccount: {
+    __typename?: 'IamTwoFactorRecoveryCodes';
+    recoveryCodes: Array<string>;
+  };
+};
+
+export type IamDisableTwoFactorMeAccountMutationVariables = Exact<{
+  code?: InputMaybe<Scalars['String']['input']>;
+  recoveryCode?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type IamDisableTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamDisableTwoFactorMeAccount: boolean;
+};
+
+export type IamRegenerateTwoFactorRecoveryCodesMeAccountMutationVariables = Exact<{
+  code: Scalars['String']['input'];
+}>;
+
+export type IamRegenerateTwoFactorRecoveryCodesMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamRegenerateTwoFactorRecoveryCodesMeAccount: {
+    __typename?: 'IamTwoFactorRecoveryCodes';
+    recoveryCodes: Array<string>;
+  };
+};
+
+export type IamResetTwoFactorAccountMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+export type IamResetTwoFactorAccountMutation = {
+  __typename?: 'Mutation';
+  iamResetTwoFactorAccount: boolean;
 };
 
 export type IamBoundedContextFieldsFragment = {

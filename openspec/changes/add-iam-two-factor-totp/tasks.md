@@ -64,27 +64,27 @@ Runners used below (measured forms; see design D13):
 
 ## 8. Frontend authentication port and shared enrollment component (HR-PORTS-001)
 
-- [ ] 8.1 RED: specs for `authentication-aurora-adapter.service` — `signIn` resolves `signed-in` on 204 and `second-factor` with step and challenge on 200; `verifySecondFactor`, `startTwoFactorEnrollment`, `confirmTwoFactorEnrollment` post to the three endpoints `withCredentials`; nothing touches `TokenStore`; verify they fail
-- [ ] 8.2 GREEN: extend `AuthenticationService`, `authentication.types.ts`, the aurora adapter and the disabled adapter (design D11); verify the scoped run passes and `npx ng build` compiles
-- [ ] 8.3 Add the `qrcode` dependency (and its types) to `frontend/package.json` and install; verify `pnpm install` honours the workspace release-age policy and the lockfile change is limited to it
-- [ ] 8.4 RED: `two-factor-enrollment.component.spec.ts` — renders the QR `<img>` from the URI with an accessible alternative and the secret as text, emits `codeSubmitted` only for six digits, shows the recovery codes with a copy action and emits `done`, renders the `error` input; verify it fails
-- [ ] 8.5 GREEN: implement the component in `@aurora/modules/authentication/components/two-factor-enrollment/`, export it from the module barrel, add `auth.twoFactor.*` keys to `frontend/public/i18n/auth/{en,es}.json`; verify the scoped run passes
+- [x] 8.1 RED: specs for `authentication-aurora-adapter.service` — `signIn` resolves `signed-in` on 204 and `second-factor` with step and challenge on 200; `verifySecondFactor`, `startTwoFactorEnrollment`, `confirmTwoFactorEnrollment` post to the three endpoints `withCredentials`; nothing touches `TokenStore`; verify they fail
+- [x] 8.2 GREEN: extend `AuthenticationService`, `authentication.types.ts`, the aurora adapter and the disabled adapter (design D11); verify the scoped run passes and `npx ng build` compiles
+- [x] 8.3 Add the `qrcode` dependency (and its types) to `frontend/package.json` and install; verify `pnpm install` honours the workspace release-age policy and the lockfile change is limited to it
+- [x] 8.4 RED: `two-factor-enrollment.component.spec.ts` — renders the QR `<img>` from the URI with an accessible alternative and the secret as text, emits `codeSubmitted` only for six digits, shows the recovery codes with a copy action and emits `done`, renders the `error` input; verify it fails
+- [x] 8.5 GREEN: implement the component in `@aurora/modules/authentication/components/two-factor-enrollment/`, export it from the module barrel, add `auth.twoFactor.*` keys to `frontend/public/i18n/auth/{en,es}.json`; verify the scoped run passes
 
 ## 9. Login form steps
 
-- [ ] 9.1 RED: extend `login-form.spec.ts` — 204 navigates to `continue`; 200 `totp` shows the code step; valid code navigates; `invalid_code` stays with `InvalidCode`; `two_factor_locked` shows `TwoFactorLocked`; `invalid_challenge` returns to credentials with the password cleared and `ChallengeExpired`; recovery-code toggle sends `recoveryCode`; `enroll` loads the enrollment, confirmation shows codes and navigates only after "done"; challenge never written to storage; no global toast; verify it fails
-- [ ] 9.2 GREEN: implement the step machine in `login-form.ts` and add the `auth.signIn.errors.*` and step texts in both locales; verify the scoped run passes
+- [x] 9.1 RED: extend `login-form.spec.ts` — 204 navigates to `continue`; 200 `totp` shows the code step; valid code navigates; `invalid_code` stays with `InvalidCode`; `two_factor_locked` shows `TwoFactorLocked`; `invalid_challenge` returns to credentials with the password cleared and `ChallengeExpired`; recovery-code toggle sends `recoveryCode`; `enroll` loads the enrollment, confirmation shows codes and navigates only after "done"; challenge never written to storage; no global toast; verify it fails
+- [x] 9.2 GREEN: implement the step machine in `login-form.ts` and add the `auth.signIn.errors.*` and step texts in both locales; verify the scoped run passes
 
 ## 10. Profile Security section
 
-- [ ] 10.1 Add the GraphQL documents for the status query and the four self-service mutations to the IAM account data-access; verify `npx ng build` compiles
-- [ ] 10.2 RED: specs for the two-factor block — hidden when unavailable, activate flow (enroll → code → codes shown once → active with ten codes), regenerate with a TOTP code, deactivate offered only when the policy is off, translated `iam.error.*` shown, no sign-out triggered; verify they fail
-- [ ] 10.3 GREEN: implement the block in `account-profile-security.component.ts` (and the dialog wiring), reusing the shared enrollment component; add the `iam.profile.*` texts and the seven `iam.error.*` keys to `frontend/public/i18n/iam/{en,es}.json`; verify the scoped run passes
+- [x] 10.1 Add the GraphQL documents for the status query and the four self-service mutations to the IAM account data-access; verify `npx ng build` compiles
+- [x] 10.2 RED: specs for the two-factor block — hidden when unavailable, activate flow (enroll → code → codes shown once → active with ten codes), regenerate with a TOTP code, deactivate offered only when the policy is off, translated `iam.error.*` shown, no sign-out triggered; verify they fail
+- [x] 10.3 GREEN: implement the block in `account-profile-security.component.ts` (and the dialog wiring), reusing the shared enrollment component; add the `iam.profile.*` texts and the seven `iam.error.*` keys to `frontend/public/i18n/iam/{en,es}.json`; verify the scoped run passes
 
 ## 11. Account form
 
-- [ ] 11.1 RED: extend `account-form.component.spec.ts` — the emitted `user` never carries `isTwoFactorAuthenticationEnabled`; the "Reset 2FA" action is rendered only with `iam.account.resetTwoFactor`, enabled only when 2FA is active, opens a confirmation, cancel sends nothing, confirm calls the reset mutation and shows 2FA inactive; verify it fails
-- [ ] 11.2 GREEN: drop the flag from the form model and payload, add the reset mutation document and the permission-gated action with its confirmation dialog and texts; verify the scoped run passes and the account detail still reads the flag
+- [x] 11.1 RED: extend `account-form.component.spec.ts` — the emitted `user` never carries `isTwoFactorAuthenticationEnabled`; the "Reset 2FA" action is rendered only with `iam.account.resetTwoFactor`, enabled only when 2FA is active, opens a confirmation, cancel sends nothing, confirm calls the reset mutation and shows 2FA inactive; verify it fails
+- [x] 11.2 GREEN: drop the flag from the form model and payload, add the reset mutation document and the permission-gated action with its confirmation dialog and texts; verify the scoped run passes and the account detail still reads the flag
 
 ## 12. Contracts, documentation and wiring checks
 
