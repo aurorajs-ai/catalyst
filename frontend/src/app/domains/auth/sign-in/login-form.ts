@@ -12,9 +12,11 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
+import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { environment } from 'environments/environment';
 import { finalize, type Observable } from 'rxjs';
 
@@ -124,6 +126,8 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
     TranslocoDirective,
     TranslocoPipe,
     AuTwoFactorEnrollment,
+    BrnInputOtp,
+    HlmInputOtpImports,
   ],
   providers: [provideIcons({ lucideGithub, lucideLoader }), provideTranslocoScope('auth')],
   template: `
@@ -244,22 +248,51 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                   {{ t('auth.signIn.CodeSubheadline') }}
                 </p>
               </div>
-              <hlm-field>
-                <label hlmFieldLabel>
+              <hlm-field
+                [class.items-center]="!useRecoveryCode()"
+                [class.text-center]="!useRecoveryCode()"
+              >
+                <label
+                  [class.justify-center]="!useRecoveryCode()"
+                  hlmFieldLabel
+                >
                   {{
                     useRecoveryCode()
                       ? t('auth.signIn.RecoveryCodeLabel')
                       : t('auth.signIn.CodeLabel')
                   }}
                 </label>
-                <input
-                  id="second-factor-code"
-                  type="text"
-                  [attr.inputmode]="useRecoveryCode() ? 'text' : 'numeric'"
-                  [formField]="codeForm.code"
-                  autocomplete="one-time-code"
-                  hlmInput
-                />
+                @if (useRecoveryCode()) {
+                  <input
+                    id="second-factor-code"
+                    type="text"
+                    [formField]="codeForm.code"
+                    autocomplete="one-time-code"
+                    hlmInput
+                  />
+                } @else {
+                  <div class="flex justify-center">
+                    <brn-input-otp
+                      [formField]="codeForm.code"
+                      [transformPaste]="digitsOnly"
+                      hlmInputOtp
+                      length="6"
+                      inputId="second-factor-code"
+                    >
+                      <hlm-input-otp-group>
+                        @for (index of firstHalf; track index) {
+                          <hlm-input-otp-slot [index]="index" />
+                        }
+                      </hlm-input-otp-group>
+                      <hlm-input-otp-separator />
+                      <hlm-input-otp-group>
+                        @for (index of secondHalf; track index) {
+                          <hlm-input-otp-slot [index]="index" />
+                        }
+                      </hlm-input-otp-group>
+                    </brn-input-otp>
+                  </div>
+                }
                 @if (stepError(); as key) {
                   <hlm-field-error forceShow>{{ key | transloco }}</hlm-field-error>
                 }
@@ -388,6 +421,12 @@ export class LoginForm implements OnInit {
   readonly useRecoveryCode = signal(false);
   readonly codeModel = signal({ code: '' });
   readonly codeForm = form(this.codeModel);
+  // Spartan's OTP input has no built-in separator: the 3 + 3 split is laid out here.
+  readonly firstHalf = [0, 1, 2];
+  readonly secondHalf = [3, 4, 5];
+  /** Pasted codes often carry spaces or dashes ("123 456"); only the digits count. */
+  readonly digitsOnly = (text: string): string => text.replace(/\D/g, '');
+
   /** Translation key of the inline error of the code and enrollment steps. */
   readonly stepError = signal<string | null>(null);
   readonly enrollment = signal<TwoFactorEnrollment | null>(null);
