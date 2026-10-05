@@ -6,6 +6,7 @@ import { BusinessPartnerPortalSupplierDocument, IamAccount } from '@api/graphql.
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import {
+  businessPartnerPortalAssertNoTenantReadRelations,
   businessPartnerPortalSignSupplierDocumentFileUrl,
   SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
 } from '@app/business-partner-portal/supplier-document/shared/index.js';
@@ -33,6 +34,10 @@ export class BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSupplierDocument> {
+    // #region customizations
+    businessPartnerPortalAssertNoTenantReadRelations(constraint);
+    // #endregion
+
     const supplierDocument = await this.findByIdService.main(id, constraint, handlerMeta);
 
     if (!supplierDocument) {
