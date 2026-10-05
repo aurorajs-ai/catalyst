@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 18:28'
+updated_date: '2026-10-05 18:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,7 +49,7 @@ Files to touch:
 - [ ] #4 El flujo no avanza a identificación ni a reglas hasta que todos los manejadores del evento terminan, con test de orden
 - [ ] #5 Un manejador que falla no pierde la factura: queda en revisión con el error en la traza
 - [ ] #6 El núcleo no nombra ningún campo de cliente
-- [ ] #7 El evento se emite con emitAsync de EventEmitter2: el decorador EmitEvent usa emit (packages/core-back/src/domain/decorators/emit-event.decorator.ts:39) y no espera a los manejadores
+- [ ] #7 El flujo espera a todos los oyentes del EventEmitter2 con Promise.allSettled y las extensiones escuchan con el decorador BusinessPartnerPortalOnPurchaseInvoiceExtracted (suppressErrors: false): EmitEvent usa emit y no espera, y emitAsync rechaza en el primer fallo sin esperar al resto (decisión 6 de la revisión)
 <!-- AC:END -->
 
 ## Definition of Done
