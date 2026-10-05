@@ -1,10 +1,10 @@
 ---
 id: T-144
 title: Crear el registro de trazabilidad de la factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-05 12:03'
+updated_date: '2026-10-05 12:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,4 +66,24 @@ Evidencia por criterio:
 
 Verificación: unitarios backend 74/74, e2e 11/11, frontend 24/24, tsc back y front 0 errores, ng build OK, Prettier OK en los ficheros escritos a mano (graphql.ts generado ya estaba sin formatear en main), hr:lint-barrels OK, test:packager 289/289.
 Puertas: security-review sin hallazgos HIGH/MEDIUM; judgment-day con dos jueces APPROVED (4/4 criterios presentes); code-review medium: solo el desempate por rowId entre secuencias distintas, sin camino hasta T-135 (INFO).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión: el criterio #2 chocaba con el orden de dependencias (T-135) y la vía del historial (A/B) era decisión del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #399
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 12:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
