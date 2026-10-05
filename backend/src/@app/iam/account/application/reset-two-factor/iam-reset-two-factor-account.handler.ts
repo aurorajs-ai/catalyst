@@ -2,31 +2,53 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamUpdateAccountByIdInput } from '@api/graphql.js';
-import { IamUpdateAccountByIdDto } from '@api/iam/account/index.js';
-import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
+import { IamTwoFactorService } from '@app/iam/user/index.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
+export interface IamResetTwoFactorPayload {
+  id: string;
+}
 
 @Injectable()
 export class IamResetTwoFactorAccountHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    private readonly findAccountByIdService: IamFindAccountByIdService,
+    private readonly twoFactorService: IamTwoFactorService,
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
-  async main(
-    payload: IamUpdateAccountByIdInput | IamUpdateAccountByIdDto,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
+  /**
+   * Administrator reset, guarded by its own permission at the transport. It is not an account
+   * update, so the managedBy reservation does not apply (BR-IAM-ACCOUNT-008) and it works while the
+   * capability is off; it revokes no token or session (BR-IAM-ACCOUNT-006 is untouched), so no
+   * revoker is injected here.
+   */
+  async main(payload: IamResetTwoFactorPayload, handlerMeta?: HandlerMeta): Promise<boolean> {
+    if (typeof payload.id !== 'string' || !payload.id) {
+      throw new BadRequestException({ statusCode: 400, message: 'id must be a non-empty string' });
+    }
+
+    const account = await this.findAccountByIdService.main(payload.id, undefined, handlerMeta);
+    if (!account) throw new NotFoundException(`IamAccount with id: ${payload.id}, not found`);
+    if (account.type === IamAccountTypeEnum.SERVICE) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'A SERVICE account has no user and no two-factor authentication to reset',
+      });
+    }
+
+    const summary = await this.twoFactorService.findSummaryByAccountId(account.id);
+    if (!summary) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: `IamAccount with id: ${account.id} has no user`,
+      });
+    }
+
+    await this.twoFactorService.reset(summary.userId);
+
     return true;
   }
 }

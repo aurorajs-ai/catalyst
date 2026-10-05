@@ -16,6 +16,7 @@ export * from './iam-client-reader.bridge.js';
 export * from './iam-permission-writer.bridge.js';
 export * from './iam-tenant-writer.bridge.js';
 export * from './o-auth-application-provisioner.bridge.js';
+export * from './o-auth-second-factor.bridge.js';
 export * from './production-planning-operator-account-reader.bridge.js';
 export * from './storage-account-file-manager.bridge.js';
 export * from './storage-account-signed-url.bridge.js';

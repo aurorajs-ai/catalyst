@@ -147,6 +147,25 @@ input IamUpdateMeAccountInput {
   user: IamUpdateMeUserInput
 }
 
+# Hand-written (not generated): results of the self-service two-factor operations. They carry
+# no stored secret, digest or challenge: the secret and the recovery codes appear only in the
+# response of the operation that generated them.
+type IamTwoFactorStatus {
+  isAvailable: Boolean!
+  isRequired: Boolean!
+  isEnabled: Boolean!
+  remainingRecoveryCodes: Int!
+}
+
+type IamTwoFactorEnrollment {
+  otpauthUri: String!
+  secret: String!
+}
+
+type IamTwoFactorRecoveryCodes {
+  recoveryCodes: [String!]!
+}
+
 input IamUpdateAccountsInput {
   id: ID
   type: IamAccountTypeEnum
@@ -182,7 +201,7 @@ type Query {
 
   iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
 
-  iamMeTwoFactorAccount(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
+  iamMeTwoFactorAccount: IamTwoFactorStatus!
 }
 
 type Mutation {
@@ -208,28 +227,13 @@ type Mutation {
 
   iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!
 
-  iamEnrollTwoFactorMeAccount(
-    payload: IamUpdateAccountByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment!
 
-  iamActivateTwoFactorMeAccount(
-    payload: IamUpdateAccountByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  iamActivateTwoFactorMeAccount(code: String!): IamTwoFactorRecoveryCodes!
 
-  iamDisableTwoFactorMeAccount(
-    payload: IamUpdateAccountByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  iamDisableTwoFactorMeAccount(code: String, recoveryCode: String): Boolean!
 
-  iamRegenerateTwoFactorRecoveryCodesMeAccount(
-    payload: IamUpdateAccountByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  iamRegenerateTwoFactorRecoveryCodesMeAccount(code: String!): IamTwoFactorRecoveryCodes!
 
-  iamResetTwoFactorAccount(
-    payload: IamUpdateAccountByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  iamResetTwoFactorAccount(id: ID!): Boolean!
 }

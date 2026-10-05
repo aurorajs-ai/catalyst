@@ -30,6 +30,13 @@
         "avatarMalformed": "The photo is not a valid image",
         "avatarInvalidType": "The photo type {mimetype} is not allowed. Use PNG, JPEG or WebP",
         "avatarContentMismatch": "The photo content does not match its declared type",
-        "avatarTooLarge": "The photo is too large. The maximum size is {maxBytes} bytes"
+        "avatarTooLarge": "The photo is too large. The maximum size is {maxBytes} bytes",
+        "twoFactorUnavailable": "Two-factor authentication is not available",
+        "twoFactorAlreadyEnabled": "Two-factor authentication is already enabled",
+        "twoFactorNotEnrolled": "Start the two-factor enrollment first",
+        "twoFactorNotEnabled": "Two-factor authentication is not enabled",
+        "twoFactorRequired": "Two-factor authentication is required and cannot be disabled",
+        "invalidTwoFactorCode": "The code is not valid",
+        "twoFactorLocked": "Too many wrong codes. Try again later"
     }
 }

@@ -2,31 +2,28 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamUpdateAccountByIdInput } from '@api/graphql.js';
-import { IamUpdateAccountByIdDto } from '@api/iam/account/index.js';
-import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { IamAccount, IamTwoFactorEnrollment } from '@api/graphql.js';
+import { iamTwoFactorError } from '@app/iam/shared/index.js';
+import { IamTwoFactorService } from '@app/iam/user/index.js';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamEnrollTwoFactorMeAccountHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(private readonly twoFactorService: IamTwoFactorService) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
-  async main(
-    payload: IamUpdateAccountByIdInput | IamUpdateAccountByIdDto,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
-    return true;
+  /**
+   * No @ApplySchema: there is no aggregate-shaped payload. The target is the token account's user
+   * only (BR-IAM-ACCOUNT-009); 2FA stays inactive until the activation confirms a first code, and
+   * nothing is revoked.
+   */
+  async main(currentAccount: IamAccount): Promise<IamTwoFactorEnrollment> {
+    const owner = await this.twoFactorService.requireOwner(currentAccount.id);
+    if (owner.isEnabled) throw iamTwoFactorError('twoFactorAlreadyEnabled');
+
+    // Null: an activation landed between the read above and the conditional write.
+    const enrollment = await this.twoFactorService.enroll(owner);
+    if (!enrollment) throw iamTwoFactorError('twoFactorAlreadyEnabled');
+
+    return enrollment;
   }
 }

@@ -2,31 +2,38 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamUpdateAccountByIdInput } from '@api/graphql.js';
-import { IamUpdateAccountByIdDto } from '@api/iam/account/index.js';
-import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { IamAccount } from '@api/graphql.js';
+import { iamTwoFactorError, iamTwoFactorOutcomeError } from '@app/iam/shared/index.js';
+import { IamTwoFactorService } from '@app/iam/user/index.js';
 import { Injectable } from '@nestjs/common';
+
+export interface IamDisableTwoFactorMePayload {
+  code?: string | null;
+  recoveryCode?: string | null;
+}
+
+const isProof = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
 @Injectable()
 export class IamDisableTwoFactorMeAccountHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(private readonly twoFactorService: IamTwoFactorService) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
-  async main(
-    payload: IamUpdateAccountByIdInput | IamUpdateAccountByIdDto,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
+  // No @ApplySchema, on purpose: the payload is not aggregate-shaped. Revokes nothing.
+  async main(payload: IamDisableTwoFactorMePayload, currentAccount: IamAccount): Promise<boolean> {
+    // Exactly one proof; anything else is not a guess, so it is refused without counting.
+    const { code, recoveryCode } = payload;
+    if (isProof(code) === isProof(recoveryCode)) throw iamTwoFactorError('invalidTwoFactorCode');
+    const proof = isProof(code) ? { code } : { recoveryCode: recoveryCode as string };
+
+    const owner = await this.twoFactorService.requireOwner(currentAccount.id);
+    if (!owner.isEnabled) throw iamTwoFactorError('twoFactorNotEnabled');
+    // Checked before the proof: under the forced policy even a valid code cannot disable.
+    if (await this.twoFactorService.isPolicyRequired())
+      throw iamTwoFactorError('twoFactorRequired');
+
+    const result = await this.twoFactorService.disable(owner.userId, proof);
+    if (result.outcome !== 'accepted') throw iamTwoFactorOutcomeError(result.outcome);
+
     return true;
   }
 }

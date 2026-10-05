@@ -4,8 +4,17 @@
  */
 // 1 - export DTOs
 export { IamAccountDto } from './dto/iam-account.dto.js';
+export { IamActivateTwoFactorMeAccountDto } from './dto/iam-activate-two-factor-me-account.dto.js';
 export { IamChangePasswordMeAccountDto } from './dto/iam-change-password-me-account.dto.js';
 export { IamCreateAccountDto } from './dto/iam-create-account.dto.js';
+export { IamDisableTwoFactorMeAccountDto } from './dto/iam-disable-two-factor-me-account.dto.js';
+export { IamRegenerateTwoFactorRecoveryCodesMeAccountDto } from './dto/iam-regenerate-two-factor-recovery-codes-me-account.dto.js';
+export { IamResetTwoFactorAccountDto } from './dto/iam-reset-two-factor-account.dto.js';
+export {
+  IamTwoFactorEnrollmentDto,
+  IamTwoFactorRecoveryCodesDto,
+  IamTwoFactorStatusDto,
+} from './dto/iam-two-factor.dto.js';
 export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto.js';
 export { IamUpdateAccountsDto } from './dto/iam-update-accounts.dto.js';
 export { IamUpdateMeAccountDto, IamUpdateMeUserDto } from './dto/iam-update-me-account.dto.js';

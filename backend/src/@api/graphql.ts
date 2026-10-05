@@ -3399,7 +3399,7 @@ export interface IQuery {
     iamMeAvatarAccount(): Nullable<string> | Promise<Nullable<string>>;
     iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
     iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
-    iamMeTwoFactorAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
+    iamMeTwoFactorAccount(): IamTwoFactorStatus | Promise<IamTwoFactorStatus>;
     iamFindBoundedContext(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamGetBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
@@ -3770,11 +3770,11 @@ export interface IMutation {
     iamDeleteAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamUpdateMeAccount(payload: IamUpdateMeAccountInput): IamAccount | Promise<IamAccount>;
     iamChangePasswordMeAccount(currentPassword: string, newPassword: string): boolean | Promise<boolean>;
-    iamEnrollTwoFactorMeAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    iamActivateTwoFactorMeAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    iamDisableTwoFactorMeAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    iamRegenerateTwoFactorRecoveryCodesMeAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    iamResetTwoFactorAccount(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    iamEnrollTwoFactorMeAccount(): IamTwoFactorEnrollment | Promise<IamTwoFactorEnrollment>;
+    iamActivateTwoFactorMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
+    iamDisableTwoFactorMeAccount(code?: Nullable<string>, recoveryCode?: Nullable<string>): boolean | Promise<boolean>;
+    iamRegenerateTwoFactorRecoveryCodesMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
+    iamResetTwoFactorAccount(id: string): boolean | Promise<boolean>;
     iamCreateBoundedContext(payload: IamCreateBoundedContextInput): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamCreateBoundedContexts(payload: Nullable<IamCreateBoundedContextInput>[]): boolean | Promise<boolean>;
     iamUpdateBoundedContextById(payload: IamUpdateBoundedContextByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
@@ -4822,6 +4822,22 @@ export interface IamAccount {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface IamTwoFactorStatus {
+    isAvailable: boolean;
+    isRequired: boolean;
+    isEnabled: boolean;
+    remainingRecoveryCodes: number;
+}
+
+export interface IamTwoFactorEnrollment {
+    otpauthUri: string;
+    secret: string;
+}
+
+export interface IamTwoFactorRecoveryCodes {
+    recoveryCodes: string[];
 }
 
 export interface IamBoundedContext {
