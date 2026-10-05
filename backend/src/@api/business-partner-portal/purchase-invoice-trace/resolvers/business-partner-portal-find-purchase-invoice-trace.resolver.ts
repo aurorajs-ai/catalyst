@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoiceTrace } from '@api/graphql.js';
+import { BusinessPartnerPortalFindPurchaseInvoiceTraceHandler } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('businessPartnerPortal.purchaseInvoiceTrace.get')
+export class BusinessPartnerPortalFindPurchaseInvoiceTraceResolver {
+  constructor(private readonly handler: BusinessPartnerPortalFindPurchaseInvoiceTraceHandler) {}
+
+  @Query('businessPartnerPortalFindPurchaseInvoiceTrace')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceTrace> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}

@@ -36,6 +36,9 @@ import {
   BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// Records the actions of one rules-engine execution in the invoice trace; the rules engine caller
+// (T-135) injects it right after `evaluate()`.
+import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
@@ -95,6 +98,10 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiResolvers,
 } from './purchase-invoice-tax-breakdown/index.js';
 import {
+  BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
+  BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
+} from './purchase-invoice-trace/index.js';
+import {
   BusinessPartnerPortalSupplierDocumentApiControllers,
   BusinessPartnerPortalSupplierDocumentApiResolvers,
 } from './supplier-document/index.js';
@@ -119,6 +126,7 @@ import {
     ...BusinessPartnerPortalPartnerPaymentMethodApiControllers,
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiControllers,
+    ...BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
   ],
   providers: [
     {
@@ -140,6 +148,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
@@ -157,6 +166,7 @@ import {
     ...BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiResolvers,
+    ...BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

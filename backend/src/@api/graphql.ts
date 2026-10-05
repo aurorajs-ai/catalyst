@@ -42,6 +42,10 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
     OUTGOING = "OUTGOING"
 }
 
+export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
+    RULE_ACTION = "RULE_ACTION"
+}
+
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
     EMAIL = "EMAIL",
     MANUAL = "MANUAL",
@@ -1158,6 +1162,30 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownsInput {
     percentage?: Nullable<GraphQLFloat>;
     base?: Nullable<GraphQLFloat>;
     amount?: Nullable<GraphQLFloat>;
+}
+
+export interface BusinessPartnerPortalCreatePurchaseInvoiceTraceInput {
+    id: string;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: Nullable<string>;
+    detail: JSON;
+}
+
+export interface BusinessPartnerPortalUpdatePurchaseInvoiceTraceByIdInput {
+    id: string;
+    purchaseInvoiceHeaderId?: Nullable<string>;
+    eventType?: Nullable<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+    accountId?: Nullable<string>;
+    detail?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalUpdatePurchaseInvoiceTracesInput {
+    id?: Nullable<string>;
+    purchaseInvoiceHeaderId?: Nullable<string>;
+    eventType?: Nullable<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+    accountId?: Nullable<string>;
+    detail?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalCreateSupplierDocumentInput {
@@ -3294,6 +3322,10 @@ export interface IQuery {
     businessPartnerPortalFindPurchaseInvoiceTaxBreakdownById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>>;
     businessPartnerPortalGetPurchaseInvoiceTaxBreakdowns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[]>;
     businessPartnerPortalPaginatePurchaseInvoiceTaxBreakdowns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPurchaseInvoiceTrace(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceTrace> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>>;
+    businessPartnerPortalFindPurchaseInvoiceTraceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceTrace> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>>;
+    businessPartnerPortalGetPurchaseInvoiceTraces(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[]>;
+    businessPartnerPortalPaginatePurchaseInvoiceTraces(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindSupplierDocument(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalFindSupplierDocumentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalGetSupplierDocuments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
@@ -4354,6 +4386,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     approvalNotes?: Nullable<GraphQLString>;
     positions?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>[]>;
     taxBreakdowns?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[]>;
+    traces?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[]>;
+    stateHistories?: Nullable<Nullable<AutomationStateMachineHistory>[]>;
     supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
     meta?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
@@ -4411,6 +4445,19 @@ export interface BusinessPartnerPortalPurchaseInvoiceTaxBreakdown {
     amount?: Nullable<GraphQLFloat>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceTrace {
+    id: string;
+    rowId: GraphQLInt;
+    purchaseInvoiceHeaderId: string;
+    purchaseInvoiceHeader?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: Nullable<string>;
+    detail: JSON;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BusinessPartnerPortalSupplierDocument {
