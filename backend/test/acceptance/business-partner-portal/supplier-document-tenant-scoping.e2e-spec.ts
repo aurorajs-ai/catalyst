@@ -251,9 +251,7 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
     it('GraphQL: the tenant B document answers not-found and discloses nothing', async () => {
       const res = await graphql(tokenA, { query: FIND_BY_ID_QUERY, variables: { id: DOC_B_ID } });
 
-      expect(
-        res.body.data?.businessPartnerPortalFindByIdSupplierDocumentTenant ?? null,
-      ).toBeNull();
+      expect(res.body.data?.businessPartnerPortalFindByIdSupplierDocumentTenant ?? null).toBeNull();
       expect(res.body.errors?.[0]?.message).toContain('not found');
       expect(JSON.stringify(res.body)).not.toContain(TENANT_B_ID);
     });
@@ -264,9 +262,7 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         variables: { id: DOC_NULL_TENANT_ID },
       });
 
-      expect(
-        res.body.data?.businessPartnerPortalFindByIdSupplierDocumentTenant ?? null,
-      ).toBeNull();
+      expect(res.body.data?.businessPartnerPortalFindByIdSupplierDocumentTenant ?? null).toBeNull();
       expect(res.body.errors?.[0]?.message).toContain('not found');
     });
 
