@@ -65,7 +65,14 @@ export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
     PROCESSED = "PROCESSED",
     LINKED = "LINKED",
     ERROR = "ERROR",
-    REJECTED = "REJECTED"
+    REJECTED = "REJECTED",
+    DISCARDED = "DISCARDED"
+}
+
+export enum BusinessPartnerPortalSupplierDocumentClassificationEnum {
+    INVOICE = "INVOICE",
+    DOUBTFUL = "DOUBTFUL",
+    NOT_INVOICE = "NOT_INVOICE"
 }
 
 export enum CommonAdministrativeAreaLevel1MapTypeEnum {
@@ -1162,6 +1169,7 @@ export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
     file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -1196,6 +1204,7 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
+    classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
     file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -1256,6 +1265,7 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
+    classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
     file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -4416,6 +4426,7 @@ export interface BusinessPartnerPortalSupplierDocument {
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: Nullable<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
     file?: Nullable<JSON>;
     fileHash?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;

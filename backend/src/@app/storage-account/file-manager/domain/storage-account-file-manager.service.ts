@@ -31,6 +31,11 @@ export abstract class StorageAccountFileManagerService {
 
   abstract getStreamFile(filePayload: StorageAccountFileManagerFileInput): Promise<Readable>;
 
+  // Server-side read for internal consumers (e.g. OCR): returns the bytes to the
+  // calling process only. Like `deleteFile`, it honours the `visibility` of the
+  // descriptor the consumer stored; no HTTP route exposes it.
+  abstract readFile(filePayload: StorageAccountFileManagerFileInput): Promise<Buffer>;
+
   abstract uploadFile(
     filePayload: StorageAccountFileManagerFileUploadedInput,
     props?: StorageAccountFileManagerUploadProps,

@@ -33,4 +33,8 @@ export class StorageAccountFileManagerAdapter implements IStorageAccountFileMana
   async deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void> {
     return this.fileManagerService.deleteFile(filePayload);
   }
+
+  async readFile(filePayload: StorageAccountFileManagerFileInput): Promise<Buffer> {
+    return this.fileManagerService.readFile(filePayload);
+  }
 }

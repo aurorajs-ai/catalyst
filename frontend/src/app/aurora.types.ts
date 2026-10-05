@@ -941,6 +941,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput = {
 
 export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1417,6 +1418,8 @@ export type BusinessPartnerPortalSupplierDocument = {
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   /** Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR. */
   businessPartnerId?: Maybe<Scalars['ID']['output']>;
+  /** Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step. */
+  classification?: Maybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   /** Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** ISO 4217 currency code for the invoice amount (e.g., "USD", "EUR", "MXN"). As declared by supplier or extracted by OCR. NULL if not specified. Used for amount validation and purchase invoice creation. */
@@ -1458,7 +1461,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   ocrConfidenceScore?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
   ocrData?: Maybe<Scalars['JSON']['output']>;
-  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
+  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
   processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   /** Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED. */
@@ -1473,7 +1476,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING. */
   sentForProcessingAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. */
+  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (or the classifier's confidence is below the discard threshold); the pipeline stops there and no purchase invoice is created. */
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
   /** Total invoice amount as declared by supplier on upload. Used for initial validation and matching against OCR results. NULL if not provided. Discrepancies between declared and OCR-extracted amounts may trigger review workflow. Stored in supplier's declared currency. */
   supplierInvoiceAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
@@ -1490,6 +1493,12 @@ export type BusinessPartnerPortalSupplierDocument = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export enum BusinessPartnerPortalSupplierDocumentClassificationEnum {
+  DOUBTFUL = 'DOUBTFUL',
+  INVOICE = 'INVOICE',
+  NOT_INVOICE = 'NOT_INVOICE',
+}
+
 export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
   CREDIT_NOTE = 'CREDIT_NOTE',
   DEBIT_NOTE = 'DEBIT_NOTE',
@@ -1505,6 +1514,7 @@ export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
 }
 
 export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
+  DISCARDED = 'DISCARDED',
   ERROR = 'ERROR',
   LINKED = 'LINKED',
   PENDING_UPLOAD = 'PENDING_UPLOAD',
@@ -1903,6 +1913,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownsInput = {
 
 export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1937,6 +1948,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
 
 export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -20391,6 +20403,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   documentNumber?: string | null;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
   file?: any | null;
   fileHash?: string | null;
   supplierInvoiceNumber?: string | null;
@@ -20523,6 +20536,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20646,6 +20660,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20769,6 +20784,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20890,6 +20906,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21012,6 +21029,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21134,6 +21152,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21256,6 +21275,7 @@ export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21378,6 +21398,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21519,6 +21540,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21640,6 +21662,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;

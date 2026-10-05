@@ -247,9 +247,48 @@ import {
               <hlm-select-item value="REJECTED">
                 {{ t('business-partner-portal.supplier-document.Status.REJECTED') }}
               </hlm-select-item>
+              <hlm-select-item value="DISCARDED">
+                {{ t('business-partner-portal.supplier-document.Status.DISCARDED') }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.status().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.supplier-document.Classification') }}
+          </label>
+          <hlm-select [formField]="signalForm.classification">
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="classification"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('business-partner-portal.supplier-document.Classification.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="INVOICE">
+                {{ t('business-partner-portal.supplier-document.Classification.INVOICE') }}
+              </hlm-select-item>
+              <hlm-select-item value="DOUBTFUL">
+                {{ t('business-partner-portal.supplier-document.Classification.DOUBTFUL') }}
+              </hlm-select-item>
+              <hlm-select-item value="NOT_INVOICE">
+                {{ t('business-partner-portal.supplier-document.Classification.NOT_INVOICE') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.classification().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -633,6 +672,7 @@ export class SupplierDocumentFormComponent {
     documentNumber: string;
     documentType: string | null;
     status: string | null;
+    classification: string | null;
     file: string | null;
     fileHash: string;
     supplierInvoiceNumber: string;
@@ -667,6 +707,7 @@ export class SupplierDocumentFormComponent {
       documentNumber: init?.documentNumber ?? '',
       documentType: init?.documentType ?? null,
       status: init?.status ?? null,
+      classification: init?.classification ?? null,
       file: init?.file ?? null,
       fileHash: init?.fileHash ?? '',
       supplierInvoiceNumber: init?.supplierInvoiceNumber ?? '',

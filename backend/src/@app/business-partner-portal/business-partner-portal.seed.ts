@@ -532,4 +532,34 @@ export const keyValues = [
     isActive: true,
     description: 'OAuth client ID for the business partner portal',
   },
+  {
+    id: '35068fd9-efdd-48e5-bc41-6efa71081d77',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Classification confidence (0 to 1) below which a received document is discarded as not being an invoice',
+  },
+  {
+    id: '6fc3a24b-45a4-4043-b191-a912ec06929e',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
+  },
+  {
+    id: '3dc8d00a-51c2-4094-b2bc-823d8ab510f7',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES,
+    type: ToolsKeyValueTypeEnum.ARRAY,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'JSON array of extra field names (at most 20) the OCR must capture on every received document',
+  },
 ];
