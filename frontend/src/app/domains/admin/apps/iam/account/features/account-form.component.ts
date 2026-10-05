@@ -536,8 +536,12 @@ interface AccountFormModel {
                dedicated reset, so it stays out of the model and out of the submit payload. -->
           @if (showTwoFactor()) {
             <div
-              class="col-span-12 flex flex-wrap items-center justify-between gap-2 md:col-span-6"
+              data-testid="two-factor-section"
+              class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold"
             >
+              {{ t('iam.account.TwoFactorSection') }}
+            </div>
+            <div class="col-span-12 flex flex-wrap items-center justify-between gap-2">
               <p class="text-sm">
                 <span class="font-medium">{{ t('iam.account.TwoFactor') }}:</span>
                 <span

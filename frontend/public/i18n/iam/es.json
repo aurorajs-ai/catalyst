@@ -50,6 +50,7 @@
     "ManagedNoticeTitle": "Registro gestionado",
     "ManagedNoticeDescription": "Esta cuenta está gestionada por {{managedBy}}. Edítala o elimínala desde ese módulo.",
     "TwoFactor": "Verificación en dos pasos",
+    "TwoFactorSection": "2FA",
     "TwoFactorActive": "Activada",
     "TwoFactorInactive": "No activada",
     "ResetTwoFactor": "Restablecer 2FA",
