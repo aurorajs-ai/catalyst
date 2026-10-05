@@ -296,6 +296,11 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         variables: { id: DOC_A_ID },
       });
 
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalFindByIdSupplierDocumentTenant).toEqual({
+        id: DOC_A_ID,
+        notes: null,
+      });
       expect(JSON.stringify(res.body)).not.toContain(INTERNAL_NOTES);
     });
 
