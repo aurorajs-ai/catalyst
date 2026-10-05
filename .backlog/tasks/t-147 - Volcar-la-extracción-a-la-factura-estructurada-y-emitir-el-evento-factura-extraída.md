@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-05 17:21'
+updated_date: '2026-10-05 17:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,4 +82,6 @@ Decisiones del 2026-10-05 (sesión interactiva):
 4. La factura nace dentro de extract() de T-146, con el resultado mapeado en memoria: una sola transacción escribe el resultado del documento (ocrData, classification, status), la cabecera con sus líneas y el enlace purchaseInvoiceHeaderId. Si falla, el reintento repite el OCR. El evento y sus manejadores van después del commit. Corrección a la decisión 1: el OCR solo da supplierName, supplierTaxId y customerTaxId; el resto de supplier* queda NULL.
 
 5a. invoiceDate y currencyCode pasan a nullable (regen + migración): son datos leídos; si faltan, la factura entra en IN_REVIEW y el revisor los completa. Las relaciones (businessPartnerId, legalEntityId, fiscalPositionId, paymentMethodId) nacen pendientes; T-142 las resuelve por CIF.
+
+5b. invoiceNumber lo genera un trigger BEFORE INSERT (backend/src/database/procedures/) sobre una secuencia creada en migración, formato YYYY/NNNNNN con reinicio anual, mismo patrón que production-order-header.code (production_planning_set_production_order_header_code + 0003_create_production_order_header_code_sequence.sql). La migración alinea la secuencia con los números ya guardados (setval).
 <!-- SECTION:NOTES:END -->
