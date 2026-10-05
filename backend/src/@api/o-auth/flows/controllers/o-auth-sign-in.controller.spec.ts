@@ -25,8 +25,8 @@ describe('OAuthSignInController', () => {
   let sessionService: Mocked<Pick<OAuthHubSessionService, 'createSessionCookie'>>;
   let allowlist: string | undefined;
 
-  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
-    const res = { setHeader: vi.fn(), status: vi.fn(), send: vi.fn() };
+  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'status' | 'send' | 'json'>> => {
+    const res = { setHeader: vi.fn(), status: vi.fn(), send: vi.fn(), json: vi.fn() };
     res.status.mockReturnValue(res);
     return res;
   };
@@ -42,6 +42,7 @@ describe('OAuthSignInController', () => {
     allowlist = ALLOWED_ORIGIN;
     handler = {
       main: vi.fn().mockResolvedValue({
+        kind: 'session',
         accountId: ACCOUNT_ID,
         sessionId: SESSION_ID,
         expiresAt: SESSION_EXPIRES_AT,
@@ -163,6 +164,53 @@ describe('OAuthSignInController', () => {
       expect(res.setHeader).toHaveBeenCalledWith('Pragma', 'no-cache');
       expect(res.status).toHaveBeenCalledWith(204);
       expect(res.send).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('a second factor is needed', () => {
+    beforeEach(() => {
+      handler.main.mockResolvedValue({
+        kind: 'second-factor',
+        step: 'totp',
+        challenge: 'the-challenge',
+      });
+    });
+
+    it('answers 200 with the step and the challenge as JSON, and nothing else', async () => {
+      const res = makeRes();
+
+      await controller.main(
+        { username: 'u', password: 'p' },
+        makeReq(ALLOWED_ORIGIN),
+        res as unknown as Response,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith({ step: 'totp', challenge: 'the-challenge' });
+      expect(res.send).not.toHaveBeenCalled();
+    });
+
+    it('sets Cache-Control: no-store and Pragma: no-cache, so the challenge is never cached', async () => {
+      const res = makeRes();
+
+      await controller.main(
+        { username: 'u', password: 'p' },
+        makeReq(ALLOWED_ORIGIN),
+        res as unknown as Response,
+      );
+
+      expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+      expect(res.setHeader).toHaveBeenCalledWith('Pragma', 'no-cache');
+    });
+
+    it('sets NO hub_session cookie: a challenge is not a session', async () => {
+      await controller.main(
+        { username: 'u', password: 'p' },
+        makeReq(ALLOWED_ORIGIN),
+        makeRes() as unknown as Response,
+      );
+
+      expect(sessionService.createSessionCookie).not.toHaveBeenCalled();
     });
   });
 

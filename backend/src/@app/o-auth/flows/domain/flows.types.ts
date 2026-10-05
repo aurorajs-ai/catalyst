@@ -101,13 +101,52 @@ export interface OAuthSignInInput {
 }
 
 /**
- * Result of a successful sign-in: the verified account and the session created for it. The
- * controller needs all three to sign the `hub_session` cookie. No token is part of it.
+ * Result of the credentials sign-in. `session`: no second factor was needed and the session exists;
+ * the controller needs the three values to sign the `hub_session` cookie, and no token is part of
+ * it. `second-factor`: the password was right but a second step must finish the sign-in; nothing
+ * was created and the client holds only the challenge.
  */
-export interface OAuthSignInResult {
+export type OAuthSignInResult =
+  | ({ kind: 'session' } & OAuthHubSessionGrant)
+  | { kind: 'second-factor'; step: 'totp' | 'enroll'; challenge: string };
+
+/** The verified account and the session created for it. */
+export interface OAuthHubSessionGrant {
   accountId: string;
   sessionId: string;
   expiresAt: Date;
+}
+
+/**
+ * Input accepted by `OAuthSignInTwoFactorHandler` (`POST /api/o-auth/sign-in/two-factor`): the
+ * challenge and exactly one proof. The handler rejects a missing, empty or doubled one with
+ * `invalid_request`.
+ */
+export interface OAuthSignInTwoFactorInput {
+  challenge?: string;
+  code?: string;
+  recoveryCode?: string;
+}
+
+/** Input of `OAuthStartTwoFactorEnrollmentHandler` (`POST /api/o-auth/sign-in/two-factor/enrollment`). */
+export interface OAuthStartTwoFactorEnrollmentInput {
+  challenge?: string;
+}
+
+export interface OAuthStartTwoFactorEnrollmentResult {
+  otpauthUri: string;
+  secret: string;
+}
+
+/** Input of `OAuthConfirmTwoFactorEnrollmentHandler` (`…/enrollment/confirmation`). */
+export interface OAuthConfirmTwoFactorEnrollmentInput {
+  challenge?: string;
+  code?: string;
+}
+
+/** The session created by the confirmation and the recovery codes, which are shown this once. */
+export interface OAuthConfirmTwoFactorEnrollmentResult extends OAuthHubSessionGrant {
+  recoveryCodes: string[];
 }
 
 /**

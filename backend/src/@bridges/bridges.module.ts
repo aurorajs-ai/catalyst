@@ -29,6 +29,7 @@ import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
+import { OAUTH_SECOND_FACTOR } from '@bridges/o-auth/second-factor/index.js';
 import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
 import {
   accessTokenStateReaderBridge,
@@ -49,6 +50,7 @@ import {
   iamPermissionWriterBridge,
   iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
+  oAuthSecondFactorBridge,
   productionPlanningOperatorAccountReaderBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
@@ -108,6 +110,7 @@ import { Global, Module } from '@nestjs/common';
     iamAccountProvisionerBridge,
     iamAccountSessionRevokerBridge,
     oAuthApplicationProvisionerBridge,
+    oAuthSecondFactorBridge,
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
     productionPlanningOperatorAccountReaderBridge,
@@ -136,6 +139,7 @@ import { Global, Module } from '@nestjs/common';
     IAM_ACCOUNT_PROVISIONER,
     IAM_ACCOUNT_SESSION_REVOKER,
     OAUTH_APPLICATION_PROVISIONER,
+    OAUTH_SECOND_FACTOR,
     ACCOUNT_CACHE_INVALIDATOR,
     SAP_EVENT_PROJECTOR_TOKEN,
     TOOLS_KEY_VALUE_CONFIG,
