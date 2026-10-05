@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 18:49'
+updated_date: '2026-10-05 21:12'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas
-  T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF
+  T-142 [In Progress] - Identificar el proveedor y la sociedad de una factura por CIF
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
