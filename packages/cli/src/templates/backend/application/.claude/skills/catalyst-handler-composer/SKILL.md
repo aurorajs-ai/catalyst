@@ -106,9 +106,10 @@ exists on disk. If the file does not exist, return to Step 0 — the CLI produce
 Hand-writing the file bypasses the generator and breaks on the next regeneration.
 
 With the file in hand, match its name against this table and read the referenced file in full. Each
-reference anchors its example in the real `iam/tag` module (CRUD archetypes) or in the real
-`iam/role/inherit-permissions-role` scaffold (`additionalApis` archetype). The references hold
-decorator wiring, parameter shape, and error-handling details that do not fit inside this file.
+reference anchors its example in the real `iam/tag` module (CRUD archetypes) or in a synthesized
+`iam/role/clone-role` example (`additionalApis` archetype — no unimplemented scaffold is left in the
+repository to anchor on). The references hold decorator wiring, parameter shape, and error-handling
+details that do not fit inside this file.
 
 | Target file                         | Reference to read                                                                |
 | ----------------------------------- | -------------------------------------------------------------------------------- |

@@ -44,18 +44,18 @@ Never run `catalyst generate` in this change (design D2).
 
 ## 6. Lint and repository-wide acceptance
 
-- [ ] 6.1 MEASURE the `pnpm back:lint` findings outside the 14 files (fixture custom-field services, tools key-value config service, iam paginate handlers, a business-partner-portal spec): classify each as error or warning; fix the errors in scope, leave warnings.
-- [ ] 6.2 Verify T-175 AC3: `grep -rl "TODO: implement business logic" backend/src` returns nothing.
-- [ ] 6.3 Verify T-175 AC4: `pnpm back:lint` exits 0; run `pnpm --filter aurora-back format` and `pnpm --filter aurora-back test` (full unit suite) green.
+- [x] 6.1 MEASURE the `pnpm back:lint` findings outside the 14 files (fixture custom-field services, tools key-value config service, iam paginate handlers, a business-partner-portal spec): classify each as error or warning; fix the errors in scope, leave warnings.
+- [x] 6.2 Verify T-175 AC3: `grep -rl "TODO: implement business logic" backend/src` returns nothing.
+- [ ] 6.3 Verify T-175 AC4: `pnpm back:lint` exits 0; run `pnpm --filter aurora-back format` and `pnpm --filter aurora-back test` (full unit suite) green. (lint exit 0; format run, unrelated churn reverted; full unit suite 3341/3342 — 1 failure in `src/@config/drizzle/aurora-drizzle-schema.spec.ts`, unrelated to this change; awaiting orchestrator decision)
 
 ## 7. Skill anchor (design D6)
 
-- [ ] 7.1 Replace the `iam/role/inherit-permissions-role` anchor in `backend/.claude/skills/catalyst-handler-composer/SKILL.md:110` and `references/additional-apis-workflow.md` / `references/cli-first-workflow.md` with a synthesized example explicitly marked as synthesized (allowed by `openspec/specs/catalyst-handler-composer-skill/spec.md`); verify `git grep -n "inherit-permissions" backend/.claude` is empty.
-- [ ] 7.2 Run the `catalyst-update-skill-registry` skill and re-run `node scripts/packager/publish.mjs` so the mirrored skill copy matches.
+- [x] 7.1 Replace the `iam/role/inherit-permissions-role` anchor in `backend/.claude/skills/catalyst-handler-composer/SKILL.md:110` and `references/additional-apis-workflow.md` / `references/cli-first-workflow.md` with a synthesized example explicitly marked as synthesized (allowed by `openspec/specs/catalyst-handler-composer-skill/spec.md`); verify `git grep -n "inherit-permissions" backend/.claude` is empty.
+- [x] 7.2 Run the `catalyst-update-skill-registry` skill and re-run `node scripts/packager/publish.mjs` so the mirrored skill copy matches.
 
 ## 8. Business-rule catalog (design D7)
 
-- [ ] 8.1 Update `cliter/business-partner-portal/business-rules/supplier-document.md` BR-BPP-SUPPLIER-DOCUMENT-004: case 9 marked as exercised, remove the `[ASUNCIÓN]` about the scaffold, repoint `### Implementa` and `### Tests` to the implemented find-by-id-tenant handler and its rewritten spec (correct line numbers). Optionally add `@rule BR-BPP-SUPPLIER-DOCUMENT-004` JSDoc on the tenant find-by-id handler. Verify `pnpm br:generate && pnpm br:validate` exits 0.
+- [x] 8.1 Update `cliter/business-partner-portal/business-rules/supplier-document.md` BR-BPP-SUPPLIER-DOCUMENT-004: case 9 marked as exercised, remove the `[ASUNCIÓN]` about the scaffold, repoint `### Implementa` and `### Tests` to the implemented find-by-id-tenant handler and its rewritten spec (correct line numbers). Optionally add `@rule BR-BPP-SUPPLIER-DOCUMENT-004` JSDoc on the tenant find-by-id handler. Verify `pnpm br:generate && pnpm br:validate` exits 0.
 
 ## 9. Verification gates (fresh context, not the implementer)
 
