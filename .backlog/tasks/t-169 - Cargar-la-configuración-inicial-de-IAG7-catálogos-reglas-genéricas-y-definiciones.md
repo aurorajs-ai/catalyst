@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-28 12:24'
+updated_date: '2026-10-05 18:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,6 +49,7 @@ Files to touch:
 - [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y la tabla de códigos tiene al menos un código de ejemplo con sus buzones
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
 - [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
+- [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
 <!-- AC:END -->
 
 ## Definition of Done

@@ -44,6 +44,10 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } f
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
 // Queue of the document extraction job (the worker below consumes it, the reception service fills it).
 import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
+// Invoice creation and post-commit flow of an extracted document. Imported by their leaf files, not
+// through the `shared` barrel: see purchase-invoice-extraction/index.ts for the cycle it avoids.
+import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -145,6 +149,8 @@ import {
     // Single reception service (persists + enqueues) and the worker of the extraction queue.
     BusinessPartnerPortalSupplierDocumentReceptionService,
     BusinessPartnerPortalSupplierDocumentExtractionWorker,
+    BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
+    BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
