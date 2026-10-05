@@ -6,10 +6,6 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type BusinessPartnerPortalCreateSupplierDocumentMutation,
   type BusinessPartnerPortalCreateSupplierDocumentMutationVariables,
-  type BusinessPartnerPortalCreateSupplierDocumentTenantMutation,
-  type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables,
-  type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation,
-  type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables,
   type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
@@ -293,31 +289,6 @@ export const findByIdSupplierDocumentTenantQuery: TypedDocumentNode<
   ${businessPartnerPortalSupplierDocumentFields}
 `;
 // Mutation additionalApis
-export const createSupplierDocumentTenantMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreateSupplierDocumentTenantMutation,
-  BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreateSupplierDocumentTenant(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalCreateSupplierDocumentTenant(payload: $payload, constraint: $constraint)
-  }
-`;
-export const deleteByIdSupplierDocumentTenantMutation: TypedDocumentNode<
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalDeleteByIdSupplierDocumentTenant(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeleteByIdSupplierDocumentTenant(
-      payload: $payload
-      constraint: $constraint
-    )
-  }
-`;
 // static-graphql-documents (R2 additionalApi follow-up): the CLI's generic additionalApi
 // template always emits `payload: <Bc>Update<Mod>ByIdInput!` + a phantom `constraint` arg + no
 // selection on an OBJECT return — wrong on all 3 counts for these 2 endpoints (real signature:

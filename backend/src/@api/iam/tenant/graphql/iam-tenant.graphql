@@ -97,17 +97,6 @@ type Query {
   iamGetTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 
   iamPaginateTenants(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
-
-  # additionalApis
-  iamGetWithTenantConstraintTenants(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamTenant]!
-
-  iamPaginateWithTenantConstraintTenants(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamTenant]!
 }
 
 type Mutation {

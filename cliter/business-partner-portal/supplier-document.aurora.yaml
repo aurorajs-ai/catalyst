@@ -296,12 +296,6 @@ additionalApis:
   - path: business-partner-portal/supplier-document/tenant/find-by-id
     resolverType: query
     httpMethod: post
-  - path: business-partner-portal/supplier-document/tenant/create
-    resolverType: mutation
-    httpMethod: post
-  - path: business-partner-portal/supplier-document/tenant/delete-by-id
-    resolverType: mutation
-    httpMethod: delete
   - path: business-partner-portal/supplier-document/tenant/upload-files
     resolverType: mutation
     httpMethod: post
@@ -329,12 +323,8 @@ excludedOperations:
   - updateAndIncrement
   - upsert
 excludedFiles:
-  - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-create-supplier-document-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-create-supplier-document-tenant.handler.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-update-by-id-supplier-document-tenant.handler.spec.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-update-by-id-supplier-document-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-delete-by-id-supplier-document-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-delete-by-id-supplier-document-tenant.handler.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-paginate-supplier-document-tenant.handler.spec.ts
