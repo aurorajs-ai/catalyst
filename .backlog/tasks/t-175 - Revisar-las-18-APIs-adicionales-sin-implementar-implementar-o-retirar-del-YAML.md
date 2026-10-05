@@ -3,10 +3,10 @@ id: T-175
 title: >-
   Revisar las 18 APIs adicionales sin implementar: implementar o retirar del
   YAML
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-10-05 12:24'
+updated_date: '2026-10-05 12:52'
 labels:
   - 'lane:frontier'
   - 'mode:supervised'
@@ -78,4 +78,24 @@ Sesión interactiva 2026-10-05. Reclasificada a tier:complex, path:sdd (7 decisi
 Evidencia de los criterios (2026-10-05, rama task/T-175). 1: design.md D1 de openspec/changes/resolve-scaffold-additional-apis decide las 14 APIs; las otras 4 de las 18 las implementaron a3c75a88d, c024f4906 y d7b2c6ed8 (check-password-me desaparece en d7b2c6ed8). 2: forgot-password (iam-forgot-password-user.handler.ts:33-64), reset-password (iam-reset-password-user.handler.ts:48-80), update-me (iam-update-me-account.handler.ts:59-137) y change-password-me (iam-change-password-me-account.handler.ts:35-83) tienen cuerpo real y devuelven true o la cuenta. 3: grep -rl 'TODO: implement business logic' backend/src no devuelve nada. 4: pnpm back:lint sale con 0. 5: supplier-document-tenant-scoping.e2e-spec.ts, 22/22 en verde; con @TenantConstraint comentado en los 4 transportes, 9/13 en rojo (paginate devolvió los documentos del tenant B y sin tenant). Puertas: conformidad con la spec, /security-review (1 HIGH corregido: relations anidadas), judgment-day en 3 rondas (1 CRITICAL corregido: relación dentro de where como oráculo; lista permitida) y /code-review high (notes ocultas al proveedor; permiso .access retirado). La causa raíz en core-back queda en T-241. Fallo previo de la suite unitaria (aurora-drizzle-schema.spec.ts) corregido aparte en la PR #398.
 
 DoD: suite unitaria 3399/3400 (el fallo de aurora-drizzle-schema.spec.ts ya existía en main; corregido en la PR #398). Prettier pasa en los ficheros escritos a mano; src/@api/graphql.ts es código generado que ya no pasaba Prettier en la base. hr:lint-barrels: 94 avisos previos, ninguno en ficheros de este diff. PR #400 abierta a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #400
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 12:52
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-05 12:39'
+updated_date: '2026-10-05 12:54'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,7 +40,7 @@ LISTAS — sin dependencias abiertas
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
-  T-175 [In Progress] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
+  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
   T-225 [Blocked] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
@@ -48,6 +48,7 @@ LISTAS — sin dependencias abiertas
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
   T-239 [To Do] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
+  T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-242 [In Progress] - Mostrar el nombre y el usuario del autor en la línea de tiempo de la factura
 EN ESPERA
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-147
@@ -58,8 +59,6 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
   T-167 [To Do] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto  espera a: T-147, T-164
-  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
-  T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint  espera a: T-175
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura  espera a: T-142
   T-143 [To Do] - Controlar las facturas duplicadas por NIF del proveedor y número de factura  espera a: T-142
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
