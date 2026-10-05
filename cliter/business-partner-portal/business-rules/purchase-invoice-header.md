@@ -112,7 +112,7 @@ Un trigger `BEFORE INSERT` (`set_purchase_invoice_header_invoice_number`) asigna
 
 ### Enunciado
 
-Cuando la transacción de BR-BPP-SUPPLIER-DOCUMENT-012 se ha confirmado, el flujo emite `businessPartnerPortal.purchaseInvoiceHeader.extracted` con `emitAsync` de `EventEmitter2` (no con `@EmitEvent`, que usa `emit` y no espera) y espera a sus oyentes. La carga lleva el id de la factura (`purchaseInvoiceHeaderId`), los campos adicionales que el OCR encontró (`extraFields`: nombre, valor, confianza) y los nombres configurados que no encontró (`missingExtraFieldNames`). Solo cuando los oyentes han terminado, la factura pasa de `RECEIVED` a `EXTRACTED` con una transición automática: es el punto de entrega a la identificación y a las reglas. Si el documento era `DOUBTFUL`, la factura pasa después de `EXTRACTED` a `IN_REVIEW`. Si un oyente falla, la factura no se pierde: el error se escribe en su traza (`EXTRACTION_HANDLER_ERROR`, sin cuenta, con el nombre del evento y el error), pasa por `EXTRACTED` y acaba en `IN_REVIEW`, y el job NO falla. Los nombres de los campos adicionales salen solo de la configuración key-value: el núcleo no nombra ningún campo de cliente. Un oyente que quiera que su fallo llegue al flujo se registra con `@OnEvent(nombre, { suppressErrors: false })`: Nest traga y registra por defecto el error de un oyente.
+Cuando la transacción de BR-BPP-SUPPLIER-DOCUMENT-012 se ha confirmado, el flujo emite `businessPartnerPortal.purchaseInvoiceHeader.extracted` e invoca a todos sus oyentes esperándolos con `Promise.allSettled` (no con `emitAsync`, que rechaza en el primer oyente que falla mientras los demás siguen ejecutándose, ni con `@EmitEvent`, que usa `emit` y no espera). La carga lleva el id de la factura (`purchaseInvoiceHeaderId`), los campos adicionales que el OCR encontró (`extraFields`: nombre, valor, confianza) y los nombres configurados que no encontró (`missingExtraFieldNames`). Solo cuando los oyentes han terminado, la factura pasa de `RECEIVED` a `EXTRACTED` con una transición automática: es el punto de entrega a la identificación y a las reglas. Si el documento era `DOUBTFUL`, la factura pasa después de `EXTRACTED` a `IN_REVIEW`. Si un oyente falla, la factura no se pierde: cada error se escribe en su traza (una fila `EXTRACTION_HANDLER_ERROR` por oyente fallido, sin cuenta, con el nombre del evento y el error), pasa por `EXTRACTED` y acaba en `IN_REVIEW`, y el job NO falla. Los nombres de los campos adicionales salen solo de la configuración key-value: el núcleo no nombra ningún campo de cliente. Las extensiones DEBEN registrarse con el decorador `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`@OnEvent(nombre, { suppressErrors: false })`): con un `@OnEvent` simple Nest traga y registra el error del oyente y el flujo no lo vería.
 
 ### Casos exhaustivos
 
@@ -120,19 +120,19 @@ Cuando la transacción de BR-BPP-SUPPLIER-DOCUMENT-012 se ha confirmado, el fluj
 | - | --------- | ------- | -------------------------- | ----- |
 | 1 | `INVOICE` | Todos terminan bien | `EXTRACTED`, después de que terminen | Sin fila |
 | 2 | `DOUBTFUL` | Todos terminan bien | `IN_REVIEW` (pasando por `EXTRACTED`) | Sin fila |
-| 3 | `INVOICE` | Alguno falla | `IN_REVIEW` (pasando por `EXTRACTED`) | Una fila `EXTRACTION_HANDLER_ERROR` con el error |
+| 3 | `INVOICE` | Alguno falla | `IN_REVIEW` (pasando por `EXTRACTED`) | Una fila `EXTRACTION_HANDLER_ERROR` por oyente fallido |
 | 4 | `DOUBTFUL` | Alguno falla | `IN_REVIEW`, una sola vez | Una fila `EXTRACTION_HANDLER_ERROR` |
 | 5 | cualquiera | Ninguno registrado | `EXTRACTED` (o `IN_REVIEW` si era dudoso) | Sin fila |
 | 6 | cualquiera | — | Falta el estado `EXTRACTED` o `IN_REVIEW` en la máquina | El flujo falla con un error que nombra el estado; la factura queda en `RECEIVED` |
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: `emitAsync` rechaza en el PRIMER oyente que falla mientras los demás pueden seguir ejecutándose; la factura pasa entonces a revisión, de modo que ningún paso posterior la lee antes de que una persona la vea.
+- **[ASUNCIÓN]**: `emitAsync` rechaza en el PRIMER oyente que falla mientras los demás siguen ejecutándose, por eso el flujo usa `Promise.allSettled` sobre `listeners()`: espera a todos y traza todos los errores.
 - **[ASUNCIÓN]**: si el job falla después de confirmar la factura (caso 6), el reintento no repite nada porque el documento ya está `PROCESSED`; la factura queda en `RECEIVED`, visible en el listado.
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.ts:63` — `main()`: emisión, espera, traza y transiciones
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.ts:63` — `main()`: invocación de oyentes, espera, trazas y transiciones
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extracted.event.ts` — nombre del evento y tipo de la carga, exportados desde el barrel `shared` del BC
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:190` — el job llama al flujo tras la transacción
 

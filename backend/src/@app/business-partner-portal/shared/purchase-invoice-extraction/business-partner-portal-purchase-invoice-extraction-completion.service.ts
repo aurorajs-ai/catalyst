@@ -36,13 +36,12 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * listeners), then the invoice moves `RECEIVED -> EXTRACTED`, the hand-over point to the
  * identification step. A doubtful document, or a listener that failed, moves it on to `IN_REVIEW`.
  *
- * The event uses `emitAsync`, not `@EmitEvent`: that decorator calls `emit`, which does not wait
- * for the listeners. A failing listener never fails this flow: the invoice is already committed,
- * so the error goes to its trace and the invoice to review instead.
- *
- * `emitAsync` settles like `Promise.all`: it rejects at the FIRST failing listener, while the
- * others may still be running. The invoice then goes to review, so no later step reads it before a
- * person looks at it.
+ * Every listener of the event is invoked and awaited with `Promise.allSettled`, not `emitAsync`
+ * (which rejects at the FIRST failing listener while the others still run, so the flow would
+ * advance early and only one error would reach the trace) and not `@EmitEvent` (which calls `emit`
+ * and does not wait). A failing listener never fails this flow: the invoice is already committed,
+ * so each error goes to its trace and the invoice to review instead. Extensions register with
+ * `BusinessPartnerPortalOnPurchaseInvoiceExtracted`, which disables Nest's error suppression.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-002
  */
@@ -73,23 +72,24 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
       missingExtraFieldNames: configuredExtraFieldNames.filter((name) => !foundNames.has(name)),
     };
 
-    let hasFailedHandler = false;
-    try {
-      await this.eventEmitter.emitAsync(
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
-        payload,
-      );
-    } catch (error) {
-      hasFailedHandler = true;
+    const listeners = this.eventEmitter.listeners(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
+    );
+    const outcomes = await Promise.allSettled(listeners.map(async (listener) => listener(payload)));
+    const failures = outcomes.filter(
+      (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
+    );
+
+    for (const { reason } of failures) {
       this.logger.error(
-        `A listener of ${BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT} failed for invoice ${invoiceId}: ${(error as Error).message}`,
+        `A listener of ${BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT} failed for invoice ${invoiceId}: ${reason instanceof Error ? reason.message : String(reason)}`,
       );
-      await this.recordHandlerError(invoiceId, error);
+      await this.recordHandlerError(invoiceId, reason);
     }
 
     await this.moveTo(invoiceId, STATE.EXTRACTED);
 
-    if (isDoubtful || hasFailedHandler) {
+    if (isDoubtful || failures.length > 0) {
       await this.moveTo(invoiceId, STATE.IN_REVIEW);
     }
   }

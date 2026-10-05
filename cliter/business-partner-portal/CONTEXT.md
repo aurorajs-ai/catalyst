@@ -174,8 +174,9 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia, con formato `YYYY/NNNNNN` y reinicio anual (BR-BPP-PURCHASE-INVOICE-HEADER-001).
 - La factura nace en `RECEIVED`. Tras confirmar la transaccion se emite y se espera el evento
-  `businessPartnerPortal.purchaseInvoiceHeader.extracted` (`emitAsync`); las extensiones de cliente lo
-  escuchan con `@OnEvent` (`suppressErrors: false` si su fallo debe llegar al flujo) para completar
+  `businessPartnerPortal.purchaseInvoiceHeader.extracted` (se invoca a todos los oyentes y se espera con
+  `Promise.allSettled`); las extensiones de cliente lo escuchan con el decorador
+  `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`suppressErrors: false`) para completar
   campos no estandar. Despues la factura pasa a `EXTRACTED` y, si el documento era `DOUBTFUL` o un
   oyente fallo, a `IN_REVIEW`; el fallo de un oyente se escribe en la traza
   (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-002).
