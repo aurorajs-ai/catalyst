@@ -46,7 +46,7 @@ Never run `catalyst generate` in this change (design D2).
 
 - [x] 6.1 MEASURE the `pnpm back:lint` findings outside the 14 files (fixture custom-field services, tools key-value config service, iam paginate handlers, a business-partner-portal spec): classify each as error or warning; fix the errors in scope, leave warnings.
 - [x] 6.2 Verify T-175 AC3: `grep -rl "TODO: implement business logic" backend/src` returns nothing.
-- [ ] 6.3 Verify T-175 AC4: `pnpm back:lint` exits 0; run `pnpm --filter aurora-back format` and `pnpm --filter aurora-back test` (full unit suite) green. (lint exit 0; format run, unrelated churn reverted; full unit suite 3341/3342 — 1 failure in `src/@config/drizzle/aurora-drizzle-schema.spec.ts`, unrelated to this change; awaiting orchestrator decision)
+- [x] 6.3 Verify T-175 AC4: `pnpm back:lint` exits 0; run `pnpm --filter aurora-back format` and `pnpm --filter aurora-back test` (full unit suite) green. (lint exit 0; format run, unrelated churn reverted; full unit suite 3341/3342 — 1 failure in `src/@config/drizzle/aurora-drizzle-schema.spec.ts`, pre-existing on main: commit 5438cb507 added an 8th purchase-invoice-header relation without updating the spec; this diff touches no relations file. Fixed outside this change on branch fix/drizzle-schema-spec-relations)
 
 ## 7. Skill anchor (design D6)
 
