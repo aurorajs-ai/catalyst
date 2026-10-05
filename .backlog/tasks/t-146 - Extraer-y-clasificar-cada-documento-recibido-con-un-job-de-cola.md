@@ -1,10 +1,10 @@
 ---
 id: T-146
 title: Extraer y clasificar cada documento recibido con un job de cola
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-03 12:01'
+updated_date: '2026-10-05 07:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,5 +60,10 @@ Files to touch:
 created: 2026-10-03 12:01
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-146/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-10-05 07:48
+---
+Bloqueo resuelto 2026-10-05: la sesión anterior reservó la tarea sin producir trabajo (worktree limpio, sin commits ni PR). Se trabaja en una sesión interactiva sobre el worktree existente.
 ---
 <!-- COMMENTS:END -->
