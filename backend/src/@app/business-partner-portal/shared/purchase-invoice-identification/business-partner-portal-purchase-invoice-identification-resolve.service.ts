@@ -176,14 +176,16 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
       }
     }
 
-    // 3. Search by the invoice CIF among the partners that are suppliers.
+    // 3. Search by the invoice CIF among the partners that are suppliers. The stored keys and their
+    // GIN index make the key overlap the match rule itself, so the result is the candidate set.
+    const readKeys = businessPartnerPortalTinKeys(readTin);
     const candidates =
-      businessPartnerPortalTinKeys(readTin).length > 0
-        ? (
-            await this.getPartnersService.main({
-              where: { and: [{ tin: { isNull: false } }, { type: { contains: ['SUPPLIER'] } }] },
-            })
-          ).filter((partner) => businessPartnerPortalTinsMatch(readTin, partner.tin))
+      readKeys.length > 0
+        ? await this.getPartnersService.main({
+            where: {
+              and: [{ tinKeys: { overlap: readKeys } }, { type: { contains: ['SUPPLIER'] } }],
+            },
+          })
         : [];
 
     if (candidates.length === 1) {
