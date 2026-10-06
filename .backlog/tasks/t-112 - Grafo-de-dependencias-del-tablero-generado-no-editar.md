@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-06 20:13'
+updated_date: '2026-10-06 23:53'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -50,6 +50,7 @@ LISTAS — sin dependencias abiertas
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
   T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
+  T-245 [In Progress] - Edición de eventos: duración y peso recalculados en cascada hasta la campaña
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
