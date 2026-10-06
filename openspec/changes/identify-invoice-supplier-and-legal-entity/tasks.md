@@ -28,8 +28,8 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 5. Volcado
 
-- [ ] 5.1 RED: `shared/purchase-invoice-identification/…master-data-copy.service.spec.ts` — supplier: `supplierLegalName` = tenant name (partner read with `relations: { tenant: true }`), `supplierTin` = master tin and left out of the result when the master tin is NULL (same for `legalEntityTin`), address fields absent from the result, `fiscalPositionId` = `purchasesFiscalPositionId` only when the invoice value is null; legal entity: `legalName ?? name` (both cases) and `tin`; trace line with origin, id and previous/new value per written field; see it fail
-- [ ] 5.2 GREEN: implement the copy service (design D5); verify the spec passes
+- [x] 5.1 RED: `shared/purchase-invoice-identification/…master-data-copy.service.spec.ts` — supplier: `supplierLegalName` = tenant name (partner read with `relations: { tenant: true }`), `supplierTin` = master tin and left out of the result when the master tin is NULL (same for `legalEntityTin`), address fields absent from the result, `fiscalPositionId` = `purchasesFiscalPositionId` only when the invoice value is null; legal entity: `legalName ?? name` (both cases) and `tin`; trace line with origin, id and previous/new value per written field; see it fail
+- [x] 5.2 GREEN: implement the copy service (design D5); verify the spec passes
 
 ## 6. Resolve
 
