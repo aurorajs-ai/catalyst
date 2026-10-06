@@ -117,7 +117,12 @@ export default async function install(
     '3. Generate the first migration (run from the backend workspace):',
     '     pnpm db:generate --name init',
     '',
-    '4. Restart the backend (or run pnpm dev).',
+    '4. Enable the mailer in backend/.env (password recovery sends email and the',
+    '   backend does not boot without it):',
+    '     MAILER_ENABLED=true',
+    '     MAILER_HOST, MAILER_PORT, MAILER_USER, MAILER_PASSWORD, MAILER_SECURE, MAILER_FROM',
+    '',
+    '5. Restart the backend (or run pnpm dev).',
   ];
   const width = Math.max(...lines.map((line) => line.length));
   const row = (line: string) => `║  ${line.padEnd(width)}  ║`;

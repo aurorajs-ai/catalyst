@@ -58,3 +58,33 @@ describe('the o-auth package ships the bridges the identity install wires', () =
     });
   }
 });
+
+describe('the iam package ships the mailer assets password recovery needs', () => {
+  // `IamSendPasswordResetEmailService` injects `MailerService`; with the mailer enabled,
+  // nestjs-i18n boots from `src/i18n/` and the mailer renders MJML from `src/assets/email/templates/`.
+  // The application scaffold excludes both folders, so the package must carry them.
+  const IAM_PACKAGE = path.join(BACKEND_TEMPLATES, 'packages', 'iam');
+  const SHIPPED = [
+    ['src', 'i18n', 'en', 'iam.json'],
+    ['src', 'i18n', 'es', 'iam.json'],
+    ['src', 'assets', 'email', 'templates', 'base-layout.mjml'],
+    ['src', 'assets', 'email', 'templates', 'forgot-password.mjml'],
+  ];
+  const NOT_SHIPPED = [
+    ['src', 'i18n', 'en', 'tools.json'],
+    ['src', 'i18n', 'es', 'tools.json'],
+    ['src', 'assets', 'email', 'templates', 'business-partner-portal-notice.mjml'],
+  ];
+
+  for (const segments of SHIPPED) {
+    it(`${segments.join('/')} exists`, () => {
+      assert.ok(fs.existsSync(path.join(IAM_PACKAGE, ...segments)));
+    });
+  }
+
+  for (const segments of NOT_SHIPPED) {
+    it(`${segments.join('/')} is not shipped`, () => {
+      assert.ok(!fs.existsSync(path.join(IAM_PACKAGE, ...segments)));
+    });
+  }
+});

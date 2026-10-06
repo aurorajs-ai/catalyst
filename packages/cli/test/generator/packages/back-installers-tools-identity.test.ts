@@ -377,6 +377,24 @@ describe('backend installers — tools and identity', () => {
       expect(banner.indexOf('catalyst keys')).to.be.lessThan(banner.indexOf('pnpm db:generate'));
     });
 
+    it('tells the user identity requires the mailer, with every SMTP key, before the restart', async () => {
+      const banner = (await installIdentity(buildContext())) as string;
+
+      expect(banner).to.include('MAILER_ENABLED=true');
+      for (const key of ['MAILER_HOST', 'MAILER_PORT', 'MAILER_USER', 'MAILER_PASSWORD', 'MAILER_SECURE', 'MAILER_FROM']) {
+        expect(banner, key).to.include(key);
+      }
+
+      expect(banner.indexOf('MAILER_ENABLED')).to.be.lessThan(banner.indexOf('Restart the backend'));
+    });
+
+    it('keeps every banner row the same width', async () => {
+      const banner = (await installIdentity(buildContext())) as string;
+
+      const rows = banner.split('\n').filter((line) => /^[║╔╚]/.test(line));
+      expect(new Set(rows.map((row) => [...row].length)).size).to.equal(1);
+    });
+
     it('does not run keys, a migration generation or a seeder', async () => {
       await installIdentity(buildContext());
 

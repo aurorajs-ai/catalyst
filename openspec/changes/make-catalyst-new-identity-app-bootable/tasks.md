@@ -38,6 +38,15 @@
 
 - [x] 7.1 With the built CLI, run `catalyst new` → `catalyst add identity` → `catalyst keys` from the project root → fill `DATABASE_*` for a new empty database → `pnpm db:generate` → boot on a free port; verify the migration applies, the iam and o-auth bootstrap seeders complete, the application listens, the seeded administrator gets a token through the authorization-code flow with PKCE, the token is accepted by an `@Auth` endpoint, and the same endpoint rejects a request without a token. Record the outputs as T-225 acceptance evidence, then drop the scratch database.
 
+## 9. Scope extension after merging main (2026-10-06)
+
+Main added two-factor sign-in and the forgot-password email (`a3c75a88d`). A scratch app booted with the merged branch fails until the items below land.
+
+- [x] 9.1 Wire `oAuthSecondFactorBridge` (`OAUTH_SECOND_FACTOR`) in `wireBridgesModule` and ship `o-auth-second-factor.bridge.ts` in the o-auth package; verify with `pnpm cli:test` and `pnpm test:packager`.
+- [x] 9.2 Ship `src/i18n/{en,es}/iam.json` and `src/assets/email/templates/{base-layout,forgot-password}.mjml` in the iam package: `IamSendPasswordResetEmailService` needs `MailerService`, and `MailerCLientModule` loads `src/i18n` and the MJML templates when `MAILER_ENABLED=true`. Verify with failing-first packager tests.
+- [x] 9.3 Make the identity banner say that identity requires the mailer (`MAILER_ENABLED=true` plus the `MAILER_*` SMTP keys in `backend/.env`); verify with a test on the banner text.
+- [ ] 9.4 Re-run 7.1 on a fresh scratch app with the rebuilt CLI and record the evidence.
+
 ## 8. Verification gates (fresh context, not the implementer)
 
 - [ ] 8.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/package-installer-cli/spec.md` and `specs/scaffold-build-verification/spec.md` and classifies each as implemented, partial or missing with file:line and the covering test or 7.1 evidence; any partial or missing item returns to implementation.
