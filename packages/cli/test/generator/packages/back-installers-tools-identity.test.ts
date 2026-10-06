@@ -89,7 +89,7 @@ describe('backend installers — tools and identity', () => {
     fs.writeFileSync(src(...segments), content, 'utf8');
   }
 
-  function buildContext(): PackageInstallerContext {
+  function buildContext(options: { preloadFromTsConfig?: boolean } = {}): PackageInstallerContext {
     // The settings the real installer contexts use (single quotes, no trailing commas).
     const project = new Project({
       compilerOptions: { allowJs: true, skipLibCheck: true },
@@ -100,7 +100,10 @@ describe('backend installers — tools and identity', () => {
         usePrefixAndSuffixTextForRename: false,
         useTrailingCommas: false,
       },
-      skipAddingFilesFromTsConfig: true,
+      // Production (`back.handler.ts`) loads every src file from the tsconfig at context creation.
+      ...(options.preloadFromTsConfig
+        ? { tsConfigFilePath: join(backendDir, 'tsconfig.json') }
+        : { skipAddingFilesFromTsConfig: true }),
     });
     return {
       codeWriterFor: (boundedContextName: string) =>
@@ -303,6 +306,20 @@ describe('backend installers — tools and identity', () => {
       await installIdentity(buildContext());
 
       expect(read(...AGGREGATION)).to.equal(first);
+    });
+
+    it('keeps the BC spreads and imports when the context preloads the project like production', async () => {
+      await installIdentity(buildContext({ preloadFromTsConfig: true }));
+
+      const text = read(...AGGREGATION);
+      for (const name of ['iamSchema', 'iamRelations', 'oAuthSchema', 'oAuthRelations', 'toolsSchema', 'toolsRelations']) {
+        expect(text, `spread ${name}`).to.match(new RegExp(`\\.\\.\\.${name}\\b`));
+        expect(text, `import ${name}`).to.match(new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '@app/`));
+      }
+
+      expect(crossBcRelation('iamAccount', 'client')).to.include('r.oAuthClient.id');
+      expect(text.replaceAll(/\s+/g, ' ')).to.include('...crossBcRelations.iamAccount.relations');
+      expect(text.replaceAll(/\s+/g, ' ')).to.include('...crossBcRelations.oAuthCredential.relations');
     });
 
     it('fails naming the aggregation file when crossBcRelations cannot be anchored', async () => {
