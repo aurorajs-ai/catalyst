@@ -17,7 +17,7 @@ export const oAuthRefreshTokenTable = pgTable(
   'o_auth_refresh_token',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accessTokenId: uuid('access_token_id').notNull(),
     tokenHash: char('token_hash', { length: 64 }).notNull(),
     familyId: uuid('family_id').notNull(),

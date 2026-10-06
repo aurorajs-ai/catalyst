@@ -1,1 +1,0 @@
-ALTER TABLE "business_partner_portal_legal_entity_contact" ADD COLUMN "lang_id" uuid;

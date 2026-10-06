@@ -17,7 +17,7 @@ export const toolsKeyValueTable = pgTable(
   'tools_key_value',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     key: varchar('key', { length: 64 }).notNull(),
     type: varchar('type').notNull(),
     value: text('value'),
@@ -28,5 +28,8 @@ export const toolsKeyValueTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('tools_key_value_row_id').on(table.rowId), uniqueIndex('tools_key_value_key').on(table.key)],
+  (table) => [
+    uniqueIndex('tools_key_value_row_id').on(table.rowId),
+    uniqueIndex('tools_key_value_key').on(table.key),
+  ],
 );

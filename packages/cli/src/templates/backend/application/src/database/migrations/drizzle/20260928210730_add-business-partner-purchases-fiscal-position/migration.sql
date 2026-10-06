@@ -1,2 +1,0 @@
-ALTER TABLE "business_partner_portal_business_partner" ADD COLUMN "purchases_fiscal_position_id" uuid;--> statement-breakpoint
-CREATE INDEX "bpp_business_partner_purchases_fiscal_position_id" ON "business_partner_portal_business_partner" ("purchases_fiscal_position_id");

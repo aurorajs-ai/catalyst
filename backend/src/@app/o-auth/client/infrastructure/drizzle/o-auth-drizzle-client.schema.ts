@@ -17,7 +17,7 @@ export const oAuthClientTable = pgTable(
   'o_auth_client',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     grantType: varchar('grant_type').notNull(),
     scopeOptions: varchar('scope_options', { length: 255 }).array(),
     name: varchar('name', { length: 128 }).notNull(),

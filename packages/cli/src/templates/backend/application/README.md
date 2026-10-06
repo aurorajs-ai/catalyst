@@ -1,7 +1,22 @@
 # Aurora Catalyst Backend
 
-NestJS 11 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
-the `catalyst` CLI (`packages/cli/`).
+NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
+the `catalyst` CLI.
+
+## Database
+
+The backend needs an empty PostgreSQL database before its first boot. The CLI distributes schema
+definitions, never migrations: the migration history of a project starts with the first
+`pnpm db:generate` its developer runs.
+
+1. Create an empty PostgreSQL database.
+2. Fill its connection in `backend/.env`: `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`,
+   `DATABASE_PASSWORD` and `DATABASE_SCHEMA` (the name of the database).
+3. Install the packages the project needs (for example `catalyst add identity`).
+4. Generate the first migration, from the backend workspace: `pnpm db:generate --name init`.
+   `--name` is mandatory. Repeat it, with a new name, after every change to a `*.schema.ts`.
+5. Boot the backend. It applies the pending migrations on boot (`DATABASE_MIGRATE_ON_BOOT`, default
+   `true`), or run `pnpm db:migrate` to apply them without booting.
 
 ## Authentication
 
@@ -9,29 +24,30 @@ The backend selects an OAuth2 strategy at startup via the `OAUTH_STRATEGY` env v
 fixed for the process lifetime.
 
 > **BREAKING CHANGE**: the default has changed from `aurora-hub` to **`none`**. Deployments that
-> relied on the implicit `aurora-hub` default MUST now set `OAUTH_STRATEGY=aurora-hub` explicitly.
-> A prominent warning is logged at boot whenever the mode is `none`.
+> relied on the implicit `aurora-hub` default MUST now set `OAUTH_STRATEGY=aurora-hub` explicitly. A
+> prominent warning is logged at boot whenever the mode is `none`.
 
-| `OAUTH_STRATEGY`              | What it does                                                                                                                                                                                                        | Use when                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `none` (**new default**)      | No authentication. All requests arrive with an anonymous account (`dPermissions.all=[]`). Endpoints without declared permissions are public. Use as a transient bootstrap state before configuring a real provider. | Fresh install with no identity provider yet configured.                                  |
-| `aurora-hub`                  | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                     | This catalyst install is a satellite; another Aurora instance is the identity authority. |
-| `local-provider`              | This backend ISSUES tokens itself: credentials sign-in at `POST /api/o-auth/sign-in`, then Authorization Code + PKCE and Refresh grants at `/api/o-auth/authorize` and `POST /api/o-auth/token`. Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
+| `OAUTH_STRATEGY`         | What it does                                                                                                                                                                                                                                                                                             | Use when                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `none` (**new default**) | No authentication. All requests arrive with an anonymous account (`dPermissions.all=[]`). Endpoints without declared permissions are public. Use as a transient bootstrap state before configuring a real provider.                                                                                      | Fresh install with no identity provider yet configured.                                  |
+| `aurora-hub`             | Validates Bearer tokens against an external Aurora HUB via JWKS + `iamMeAccount` GraphQL hydration. The HUB issues the tokens; this backend only consumes them.                                                                                                                                          | This catalyst install is a satellite; another Aurora instance is the identity authority. |
+| `local-provider`         | This backend ISSUES tokens itself: credentials sign-in at `POST /api/o-auth/sign-in`, then Authorization Code + PKCE and Refresh grants at `/api/o-auth/authorize` and `POST /api/o-auth/token`. Exposes its public key at `GET /.well-known/jwks.json` so other catalysts can validate tokens it emits. | This catalyst is the identity authority.                                                 |
 
-A missing or empty `OAUTH_STRATEGY` defaults to `none`. An invalid value causes the app to
-crash at bootstrap with a message enumerating the valid values.
+A missing or empty `OAUTH_STRATEGY` defaults to `none`. An invalid value causes the app to crash at
+bootstrap with a message enumerating the valid values.
 
 ### Transitioning from `none` to a real provider
 
 `none` is only meant for bootstrap. Once your identity infrastructure is ready:
 
-1. Set `OAUTH_STRATEGY=aurora-hub` (and `OAUTH_HUB_SERVER_URL`) or
-   `OAUTH_STRATEGY=local-provider` (and generate keys per the section below).
+1. Set `OAUTH_STRATEGY=aurora-hub` (and `OAUTH_HUB_SERVER_URL`) or `OAUTH_STRATEGY=local-provider`
+   (and generate keys per the section below).
 2. Restart the backend.
 
 ### Required setup for `local-provider` and `aurora-hub`
 
-> **NOT required for `none` mode** — the backend boots without any key files when `OAUTH_STRATEGY=none`.
+> **NOT required for `none` mode** — the backend boots without any key files when
+> `OAUTH_STRATEGY=none`.
 
 The two RSA keys at `backend/.keys/oauth-private.key` and `backend/.keys/oauth-public.key` are
 required for `aurora-hub` and `local-provider` modes. Both keys are gitignored; each deploy
@@ -131,9 +147,9 @@ To run this backend as the identity authority:
    §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`). The application
    declares how it authenticates at the token endpoint in `tokenEndpointAuthMethod` (RFC 7591):
 
-   | `tokenEndpointAuthMethod` | Client kind  | At `/o-auth/token` and `/o-auth/revoke`                                                                 |
-   | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-   | `NONE`                    | Public       | `client_id` in the form body, no secret, no `Authorization` header. The application has no stored secret. |
+   | `tokenEndpointAuthMethod` | Client kind  | At `/o-auth/token` and `/o-auth/revoke`                                                                      |
+   | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------ |
+   | `NONE`                    | Public       | `client_id` in the form body, no secret, no `Authorization` header. The application has no stored secret.    |
    | `CLIENT_SECRET_BASIC`     | Confidential | `Authorization: Basic <base64(application_code:application_secret)>`; the secret is stored as a bcrypt hash. |
 
    Presenting the other method than the declared one answers `invalid_client`. The application is
@@ -144,13 +160,13 @@ To run this backend as the identity authority:
      `OAuthApplicationClient { applicationId, clientId }`
 
    The token-issuance flow authenticates the application, then resolves the single client matching
-   the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token
-   is bound to the client that issued it, so the same application refreshes it without a second
-   client row.
+   the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token is
+   bound to the client that issued it, so the same application refreshes it without a second client
+   row.
 
    `/o-auth/authorize` matches `redirect_uri` exactly against `OAuthClient.redirect`, except that an
-   `http` redirect on `localhost`, `127.0.0.1` or `[::1]` ignores only the port (RFC 8252 §7.3),
-   so a worktree running the frontend on another port needs no extra registration. `/o-auth/logout`
+   `http` redirect on `localhost`, `127.0.0.1` or `[::1]` ignores only the port (RFC 8252 §7.3), so
+   a worktree running the frontend on another port needs no extra registration. `/o-auth/logout`
    applies the same rule to `post_logout_redirect_uri`.
 
 4. **Ensure user accounts exist** with hashed passwords (the `IamUser.password` field stores bcrypt
@@ -163,8 +179,8 @@ To run this backend as the identity authority:
    ```
 
 6. **Log in** with sign-in, authorize and token. The sign-in creates the hub session; it issues no
-   token. `/o-auth/authorize` then reads the session cookie and answers with an authorization
-   code bound to a PKCE challenge, which `/o-auth/token` redeems against the matching verifier:
+   token. `/o-auth/authorize` then reads the session cookie and answers with an authorization code
+   bound to a PKCE challenge, which `/o-auth/token` redeems against the matching verifier:
 
    ```bash
    # 1. Sign in: sets the hub_session cookie (204). The Origin must be allowed by APP_CORS_ORIGIN.
@@ -202,7 +218,7 @@ To run this backend as the identity authority:
 7. **Use the access token**:
 
    ```bash
-   curl http://localhost:9080/api/auth/verify \
+   curl http://localhost:9080/api/iam/account/me \
      -H "Authorization: Bearer <access_token>"
    ```
 
@@ -215,32 +231,32 @@ To run this backend as the identity authority:
 
    A confidential application presents `-u "<client_id>:<client_secret>"` instead of `client_id`.
 
-   The old access + refresh pair is revoked atomically by a conditional update, so of two
-   concurrent refreshes with the same token exactly one succeeds and the other answers
-   `invalid_grant`. Presenting an already-revoked refresh token is reuse: it answers `invalid_grant`
-   and revokes the whole rotation family and its access tokens (single-use rotation per RFC 6819
-   §5.2.2.3). The database stores only the SHA-256 digest of a refresh token and never an access
-   token value.
+   The old access + refresh pair is revoked atomically by a conditional update, so of two concurrent
+   refreshes with the same token exactly one succeeds and the other answers `invalid_grant`.
+   Presenting an already-revoked refresh token is reuse: it answers `invalid_grant` and revokes the
+   whole rotation family and its access tokens (single-use rotation per RFC 6819 §5.2.2.3). The
+   database stores only the SHA-256 digest of a refresh token and never an access token value.
 
 ### Access token claims
 
 An access token is a signed JWT (RS256) with header `typ: at+jwt` and a `kid` matching the JWKS key,
 and the claims of RFC 9068:
 
-| Claim              | Value                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `iss`              | `Aurora Catalyst`, one constant shared by the signer, the guard and the satellite consumer     |
-| `sub`              | The account the token acts as                                                                 |
-| `jti`              | `o_auth_access_token.id`, the row the guard loads                                             |
-| `client_id`, `aud` | The `OAuthApplication.code` that requested the token                                          |
-| `iat`, `exp`       | Issue and expiry times                                                                        |
-| `act.sub`          | Only on an impersonation token: the operator behind it (RFC 8693)                             |
+| Claim              | Value                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `iss`              | `Aurora Catalyst`, one constant shared by the signer, the guard and the satellite consumer |
+| `sub`              | The account the token acts as                                                              |
+| `jti`              | `o_auth_access_token.id`, the row the guard loads                                          |
+| `client_id`, `aud` | The `OAuthApplication.code` that requested the token                                       |
+| `iat`, `exp`       | Issue and expiry times                                                                     |
+| `act.sub`          | Only on an impersonation token: the operator behind it (RFC 8693)                          |
 
 The guard loads the `o_auth_access_token` row named by `jti` on every request and rejects a token
 whose row is missing, revoked, expired or bound to another account, or whose account is inactive.
-Revocation (logout, deactivating an account, changing a password) therefore takes effect on the
-next request. A rejection answers HTTP 401 with `{ "statusCode": 401, "error": "invalid_token",
-"error_description": "..." }` and `WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750).
+Revocation (logout, deactivating an account, changing a password) therefore takes effect on the next
+request. A rejection answers HTTP 401 with
+`{ "statusCode": 401, "error": "invalid_token", "error_description": "..." }` and
+`WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750).
 
 The hub session cookie (`hub_session`) is a JWT with header `typ: hub-session+jwt` whose `jti` is
 the id of an `o_auth_session` row. `/o-auth/authorize` loads that row on every request and treats a
@@ -257,8 +273,8 @@ the backend's own origin is allowed) and answers 403 `access_denied` otherwise, 
 `Origin` is absent; that check runs before the credentials are read.
 
 Deactivating an account (`isActive` true to false) or changing a password through the IAM account
-and user update handlers revokes every access token, refresh token and hub session of the account
-in the same request.
+and user update handlers revokes every access token, refresh token and hub session of the account in
+the same request.
 
 ### Validating tokens from another catalyst (HUB mode)
 
@@ -286,15 +302,15 @@ OAUTH_APPLICATION_CODE=<code of the application registered for this satellite>  
 OAuth flow errors follow RFC 6749 §5.2: `error`, a fixed `error_description` and an optional
 NestJS-injected `statusCode`:
 
-| HTTP | Body                                            | When                                                                                                                                                                      |
-| ---- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP | Body                                            | When                                                                                                                                                                                                                                                                        |
+| ---- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 400  | `{ "error": "invalid_grant" }`                  | User-not-found, wrong password (at sign-in or code exchange), inactive or locked account, expired/revoked/unknown refresh token, refresh-token reuse. All collapse to the same response, with one fixed `error_description`, to prevent user enumeration (RFC 6819 §5.3.4). |
-| 400  | `{ "error": "invalid_request" }`                | `POST /o-auth/sign-in` without `username` or `password`; `/o-auth/authorize` without a PKCE `code_challenge` or with a method other than `S256`.                           |
-| 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `authorization_code` or `refresh_token`.                                                                                                    |
-| 401  | `{ "error": "invalid_client" }`                 | Unknown `client_id`, wrong `client_secret`, or an authentication method other than the application's declared `tokenEndpointAuthMethod`.                                  |
-| 403  | `{ "error": "access_denied" }`                  | `POST /o-auth/sign-in` with a missing or foreign `Origin`.                                                                                                                |
-| 415  | (default NestJS body)                           | Request `Content-Type` is not `application/x-www-form-urlencoded`.                                                                                                        |
-| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP on the token endpoint and 10 on sign-in.                                                                   |
+| 400  | `{ "error": "invalid_request" }`                | `POST /o-auth/sign-in` without `username` or `password`; `/o-auth/authorize` without a PKCE `code_challenge` or with a method other than `S256`.                                                                                                                            |
+| 400  | `{ "error": "unsupported_grant_type" }`         | `grant_type` value other than `authorization_code` or `refresh_token`.                                                                                                                                                                                                      |
+| 401  | `{ "error": "invalid_client" }`                 | Unknown `client_id`, wrong `client_secret`, or an authentication method other than the application's declared `tokenEndpointAuthMethod`.                                                                                                                                    |
+| 403  | `{ "error": "access_denied" }`                  | `POST /o-auth/sign-in` with a missing or foreign `Origin`.                                                                                                                                                                                                                  |
+| 415  | (default NestJS body)                           | Request `Content-Type` is not `application/x-www-form-urlencoded`.                                                                                                                                                                                                          |
+| 429  | (default NestJS body, `Retry-After` header set) | Rate limit exceeded — defaults to 5 requests per minute per IP on the token endpoint and 10 on sign-in.                                                                                                                                                                     |
 
 ## Standard commands
 
@@ -302,13 +318,13 @@ NestJS-injected `statusCode`:
 pnpm dev               # back + front concurrently
 pnpm back:dev          # backend only (watch mode)
 pnpm back:test         # unit tests
-pnpm back:test:e2e     # e2e tests (see note below)
-pnpm back:lint         # eslint --fix
+pnpm back:test:e2e     # e2e tests (Vitest, vitest.config.e2e.ts)
+pnpm back:lint         # oxlint --type-aware
+pnpm db:generate --name <name>   # new migration from the *.schema.ts diff
+pnpm db:migrate        # apply pending migrations without booting
+pnpm db:check          # drift check: exit 0 means every schema has its migration
 ```
 
-> **E2E note:** Only `test/authentication-none-mode.e2e-spec.ts` passes today.
-> `test/app.e2e-spec.ts` (NestJS CLI starter) imports the full `AppModule`, which transitively
-> pulls in `jwks-rsa` — an ESM-only package that ts-jest cannot transform — and fails at load
-> time. This is a pre-existing issue, not introduced by the authentication-none-mode change.
-> The `jest-e2e.json` `moduleNameMapper` / `rootDir` settings correctly resolve all
-> `@aurora/*`, `@app/*`, and `@api/*` path aliases (genuine improvement in this change).
+> **E2E note:** Unit tests (`pnpm back:test`) run `src/**/*.spec.ts` with Vitest. E2E specs
+> (`test/**/*.e2e-spec.ts`, including `test/acceptance/`) run with Vitest through
+> `vitest.config.e2e.ts`.
