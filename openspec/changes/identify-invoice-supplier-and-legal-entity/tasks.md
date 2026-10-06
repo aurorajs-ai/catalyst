@@ -53,11 +53,11 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 9. Documentation and rule citations
 
-- [ ] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Purchase Invoice Extraction and lifecycle sections: identification steps, entry points, copy and freeze, new notice type, supplier address) in present tense; add `@rule BR-BPP-PURCHASE-INVOICE-HEADER-002` where the completion service hands over (optional citations for the new rules after promote)
+- [x] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Purchase Invoice Extraction and lifecycle sections: identification steps, entry points, copy and freeze, new notice type, supplier address) in present tense; add `@rule BR-BPP-PURCHASE-INVOICE-HEADER-002` where the completion service hands over (optional citations for the new rules after promote)
 
 ## 10. Whole-chain verification
 
-- [ ] 10.1 `pnpm --filter aurora-back test business-partner-portal` green; `pnpm --filter aurora-back build` green; `pnpm back:lint` with no new finding; `pnpm hr:lint-barrels <changed .ts files>` exit 0 or 2; Prettier check clean on the diff; `grep -rn "as unknown as"` over the new folders returns nothing; frontend `pnpm --filter <frontend> build` green after the regen; report pass counts
+- [x] 10.1 `pnpm --filter aurora-back test business-partner-portal` green; `pnpm --filter aurora-back build` green; `pnpm back:lint` with no new finding; `pnpm hr:lint-barrels <changed .ts files>` exit 0 or 2; Prettier check clean on the diff; `grep -rn "as unknown as"` over the new folders returns nothing; frontend `pnpm --filter <frontend> build` green after the regen; report pass counts
 
 ## 11. Spec conformity (fresh context, read-only verifier)
 
