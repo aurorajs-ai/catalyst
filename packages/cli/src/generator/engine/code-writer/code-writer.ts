@@ -1988,8 +1988,9 @@ export class CodeWriter {
   }
 
   /**
-   * Upserts fixed cross-BC relation entries into the aggregation file, with the same writer (and
-   * the same fresh read of the file) as `registerBcInDrizzleAggregation`. Unlike
+   * Upserts fixed cross-BC relation entries into the aggregation file. It reads the file through
+   * this writer's own Project, so it sees what earlier writers saved; a copy preloaded by another
+   * Project (such as the installer context) is stale and must not be used for this file. Unlike
    * `resolveAndUpsertCrossBcRelations` the entries are declared by the caller (a package installer
    * whose modules ship no `*.aurora.yaml`), so there is no generated-module gate. Throws when the
    * assembly point cannot be anchored: an installer must not leave the relations undeclared.
