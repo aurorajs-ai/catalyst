@@ -1,4 +1,5 @@
 import type {
+  BusinessPartnerPortalInvoiceOcrAddress,
   BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrHeader,
   BusinessPartnerPortalInvoiceOcrLine,
@@ -42,6 +43,7 @@ function mapHeader(fields: AzureFields): BusinessPartnerPortalInvoiceOcrHeader {
   return {
     supplierTaxId: readString(fields.VendorTaxId),
     supplierName: readString(fields.VendorName),
+    supplierAddress: readAddress(fields.VendorAddress),
     customerTaxId: readString(fields.CustomerTaxId),
     invoiceNumber: readString(fields.InvoiceId),
     invoiceDate: readDate(fields.InvoiceDate),
@@ -128,6 +130,24 @@ function mapTable(table: BusinessPartnerPortalAzureTable): BusinessPartnerPortal
     }));
 
   return { pageNumbers, columnCount: table.columnCount, rows };
+}
+
+function readAddress(
+  field: BusinessPartnerPortalAzureField | undefined,
+): BusinessPartnerPortalInvoiceOcrAddress | null {
+  const address = field?.valueAddress;
+  if (!address) return null;
+
+  const streetFromParts = [address.houseNumber, address.road].filter(Boolean).join(' ');
+
+  return {
+    addressLine1: address.streetAddress ?? (streetFromParts === '' ? null : streetFromParts),
+    addressLine2: address.unit ?? null,
+    city: address.city ?? null,
+    postalCode: address.postalCode ?? null,
+    province: address.state ?? null,
+    country: address.countryRegion ?? null,
+  };
 }
 
 function readString(field: BusinessPartnerPortalAzureField | undefined): string | null {
