@@ -95,6 +95,34 @@ BR-OAUTH-APPLICATION-003).
 - **WHEN** the backend `identity` installer runs a second time
 - **THEN** no schema spread, relation spread or field-schema entry is duplicated
 
+### Requirement: The iam package template SHALL ship the assets of the password-recovery email
+
+`IamSendPasswordResetEmailService` injects `MailerService`, which the application registers only when
+`MAILER_ENABLED=true`; the mailer then loads `src/i18n/` and renders MJML templates from
+`src/assets/email/templates/`. The application template excludes both directories, so the `iam`
+package template MUST ship `src/i18n/en/iam.json`, `src/i18n/es/iam.json`,
+`src/assets/email/templates/base-layout.mjml` and `src/assets/email/templates/forgot-password.mjml`.
+It MUST NOT ship the translations or templates of other bounded contexts. The backend `identity`
+install banner MUST state that identity requires the mailer: `MAILER_ENABLED=true` and the
+`MAILER_HOST`, `MAILER_PORT`, `MAILER_USER`, `MAILER_PASSWORD`, `MAILER_SECURE` and `MAILER_FROM`
+keys in `backend/.env`.
+
+#### Scenario: iam ships the password-recovery email assets
+
+- **WHEN** the `iam` package tree is copied
+- **THEN** `src/i18n/{en,es}/iam.json`, `src/assets/email/templates/base-layout.mjml` and `src/assets/email/templates/forgot-password.mjml` exist
+- **AND** no `tools.json` and no `business-partner-portal-notice.mjml` is copied
+
+#### Scenario: The identity banner names the mailer requirement
+
+- **WHEN** the backend `identity` installer finishes
+- **THEN** its banner lists `MAILER_ENABLED=true` and every `MAILER_*` SMTP key before the restart step
+
+#### Scenario: The application boots with the mailer configured
+
+- **WHEN** an application assembled by `catalyst new` and `catalyst add identity` boots with `MAILER_ENABLED=true` and the `MAILER_*` keys set
+- **THEN** the mailer finds `src/i18n/` and the MJML templates, and the application starts
+
 ## MODIFIED Requirements
 
 ### Requirement: Package templates SHALL ship their bridge provider files statically, with no IAM seeder bridge
@@ -104,8 +132,8 @@ The bridge provider files live under `src/@bridges/providers/` in each package t
 - The `iam` package template MUST ship `account-loader.bridge.ts` and `credential-verifier.bridge.ts`.
   It MUST NOT ship `iam-bounded-context-seeder.bridge.ts` or `iam-permission-seeder.bridge.ts`.
 - The `o-auth` package template MUST ship `iam-client-reader.bridge.ts`,
-  `account-cache-invalidator.bridge.ts`, `iam-account-session-revoker.bridge.ts` and
-  `access-token-state-reader.bridge.ts`.
+  `account-cache-invalidator.bridge.ts`, `iam-account-session-revoker.bridge.ts`,
+  `access-token-state-reader.bridge.ts` and `o-auth-second-factor.bridge.ts`.
 - The `tools` package template MUST ship `tools-key-value-config.bridge.ts`,
   `tools-key-value-seeder.bridge.ts`, `tools-custom-field-definition-reader.bridge.ts` and
   `tools-custom-field-entity-registrar.bridge.ts`.
@@ -133,6 +161,7 @@ correct adapter import path, `useExisting`. The installers MUST NOT generate the
 - **THEN** `account-cache-invalidator.bridge.ts` binds `ACCOUNT_CACHE_INVALIDATOR` to `AuthenticationCacheInvalidatorAdapter` via `useExisting`
 - **AND** `iam-account-session-revoker.bridge.ts` binds `IAM_ACCOUNT_SESSION_REVOKER` (from `@bridges/iam/account-session/index.js`) to `OAuthAccountSessionRevokerAdapter` (from `@bridges/o-auth/session/adapters/index.js`) via `useExisting`
 - **AND** `access-token-state-reader.bridge.ts` binds `ACCESS_TOKEN_STATE_READER` to `OAuthAccessTokenStateReaderAdapter` (from `@bridges/o-auth/access-token/adapters/index.js`) via `useExisting`
+- **AND** `o-auth-second-factor.bridge.ts` binds `OAUTH_SECOND_FACTOR` (from `@bridges/o-auth/second-factor/index.js`) to `IamSecondFactorAdapter` (from `@bridges/iam/user/adapters/index.js`) via `useExisting`
 
 #### Scenario: tools ships its four bridge files
 
@@ -146,9 +175,10 @@ The backend `identity` installer MUST edit `@bridges/bridges.module.ts` so that 
 
 - `imports: [OAuthModule, IamModule]`;
 - `providers: [iamClientReaderBridge, credentialVerifierBridge, accountLoaderBridge,
-  accountCacheInvalidatorBridge, iamAccountSessionRevokerBridge, accessTokenStateReaderBridge]`;
+  accountCacheInvalidatorBridge, iamAccountSessionRevokerBridge, accessTokenStateReaderBridge,
+  oAuthSecondFactorBridge]`;
 - `exports: [IAM_CLIENT_READER, CREDENTIAL_VERIFIER, ACCOUNT_LOADER, ACCOUNT_CACHE_INVALIDATOR,
-  IAM_ACCOUNT_SESSION_REVOKER, ACCESS_TOKEN_STATE_READER]`;
+  IAM_ACCOUNT_SESSION_REVOKER, ACCESS_TOKEN_STATE_READER, OAUTH_SECOND_FACTOR]`;
 - everything the Tools backend wiring adds.
 
 The imports come from specific barrels:
@@ -157,10 +187,12 @@ The imports come from specific barrels:
   distributes.
 - `IAM_ACCOUNT_SESSION_REVOKER` MUST be imported from `@bridges/iam/account-session/index.js`, a barrel
   the `iam` package distributes.
+- `OAUTH_SECOND_FACTOR` MUST be imported from `@bridges/o-auth/second-factor/index.js`, a barrel the
+  `o-auth` package distributes.
 - `ACCOUNT_LOADER`, `CREDENTIAL_VERIFIER`, `ACCOUNT_CACHE_INVALIDATOR` and `ACCESS_TOKEN_STATE_READER`
   MUST be imported from the authentication module's public surface, as the golden reference does.
 
-The installer MUST make `@bridges/providers/index.ts` re-export its six bridge consts, following the
+The installer MUST make `@bridges/providers/index.ts` re-export its seven bridge consts, following the
 additive barrel rule. The resulting module MUST match the golden-reference shape, and the application
 MUST boot with no unresolved provider (HR-BRIDGES-002).
 
@@ -168,15 +200,15 @@ MUST boot with no unresolved provider (HR-BRIDGES-002).
 
 - **WHEN** the backend `identity` installer finishes
 - **THEN** `@bridges/bridges.module.ts` imports `IamModule` from `@api/iam/iam.module`, `OAuthModule` from `@api/o-auth/o-auth.module` and `ToolsModule` from `@api/tools/tools.module`
-- **AND** its `@Module.providers` lists the six identity bridge consts and the four tools bridge consts, imported from `@bridges/providers`
-- **AND** its `@Module.exports` lists exactly the six identity tokens and the four tools tokens
+- **AND** its `@Module.providers` lists the seven identity bridge consts and the four tools bridge consts, imported from `@bridges/providers`
+- **AND** its `@Module.exports` lists exactly the seven identity tokens and the four tools tokens
 - **AND** no specifier names `@bridges/iam/index.js`, `IAM_BOUNDED_CONTEXT_SEEDER` or `IAM_PERMISSION_SEEDER`
 - **AND** the module retains its `@Global()` decorator
 
 #### Scenario: providers barrel re-exports the identity and tools bridges
 
 - **WHEN** the backend `identity` installer finishes
-- **THEN** `@bridges/providers/index.ts` re-exports `accountLoaderBridge`, `credentialVerifierBridge`, `iamClientReaderBridge`, `accountCacheInvalidatorBridge`, `iamAccountSessionRevokerBridge` and `accessTokenStateReaderBridge`, plus the four tools bridges
+- **THEN** `@bridges/providers/index.ts` re-exports `accountLoaderBridge`, `credentialVerifierBridge`, `iamClientReaderBridge`, `accountCacheInvalidatorBridge`, `iamAccountSessionRevokerBridge`, `accessTokenStateReaderBridge` and `oAuthSecondFactorBridge`, plus the four tools bridges
 
 #### Scenario: The application resolves every identity dependency at boot
 
