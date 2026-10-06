@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 12:29'
+updated_date: '2026-10-06 16:43'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -112,4 +112,6 @@ Evidencia de los criterios (rama task/T-142, 2026-10-06; rutas bajo backend/src/
 11: master-data-copy.service.ts:102-111,153-162 (origen y valor anterior/nuevo por campo) y verdict.service.ts:51-56 (CIF de cliente sin sociedad).
 12: purchase-invoice-header/application/transition/...handler.ts:51-63 y su spec; las specs de resolve, verdict y pipeline afirman que no dependen del puerto de OCR.
 Puertas: conformidad en contexto limpio (sin huecos de comportamiento; 3 huecos de test cerrados en 5884bfc40); /security-review sin hallazgos; judgment-day con dos jueces: 1 BLOCKER (filtro ne: null → tin <> NULL, 0 de 3 proveedores en la BD real) corregido en d11df39f2 y re-juzgado, APROBADO. Tests BPP 653/653; build back y front exit 0; arranque real de AppModule (app.e2e-spec) en verde.
+
+Ampliación tras judgment-day (2026-10-06, decisión del propietario con medición): la búsqueda de proveedores por CIF ya no carga todo el maestro. Normalización ampliada a A-Z0-9 (cualquier otro carácter se quita); columna business-partner.tinKeys (varchar[], índice GIN, readOnly, calculada en los handlers de crear y modificar) y búsqueda con overlap. Medido en Postgres 17 con 1M de proveedores: 0,05 ms frente a 96 ms sin índice; pg_trgm descartado (441 ms con el patrón que tolera separadores). Relleno en migración Drizzle --custom 20261006162708_backfill-business-partner-tin-keys (se aplica al arrancar); comprobado tras arranque real (tin_keys rellenas; overlap encuentra B83910570 con las claves de ES-B83910570). Evidencia del criterio 1 ampliada: tin-keys.function.ts y su spec (símbolos, etiquetas no eliminadas). Puertas del grupo 15: conformidad sin huecos; judgment-day con dos jueces: 1 CRITICAL (relleno en migración tools inactiva) corregido en a599eed1f y re-juzgado por dos jueces, APROBADO. Columna tinKeys oculta en el listado (016593144): en una regeneración futura de business-partner, rechazar el .origin que la vuelva a proponer. Fuera de alcance, sin medición: quitar etiquetas impresas (NIF:, RNC) del valor del OCR; pg_trgm para el buscador del maestro (T-161/T-162).
 <!-- SECTION:NOTES:END -->
