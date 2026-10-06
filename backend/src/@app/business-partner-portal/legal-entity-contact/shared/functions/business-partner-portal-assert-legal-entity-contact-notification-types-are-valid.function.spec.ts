@@ -1,5 +1,5 @@
 // Pure function test — no DI, no decorators. Covers the notice-type catalog closed by PRD F13:
-// notificationTypes rejects any value outside the six declared in
+// notificationTypes rejects any value outside the seven declared in
 // cliter/business-partner-portal/legal-entity-contact.aurora.yaml — the framework's array type
 // handler validates array shape only, never per-element enum membership.
 import { BadRequestException } from '@nestjs/common';
@@ -16,6 +16,7 @@ describe('businessPartnerPortalAssertLegalEntityContactNotificationTypesAreValid
         'SAP_SEND_ERROR',
         'HOLD_RELEASED',
         'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+        'SUPPLIER_TIN_MISMATCH',
       ]),
     ).not.toThrow();
   });

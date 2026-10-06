@@ -6,6 +6,17 @@ export interface BusinessPartnerPortalAzureCurrencyValue {
   currencyCode?: string;
 }
 
+export interface BusinessPartnerPortalAzureAddressValue {
+  streetAddress?: string;
+  houseNumber?: string;
+  road?: string;
+  unit?: string;
+  postalCode?: string;
+  city?: string;
+  state?: string;
+  countryRegion?: string;
+}
+
 export interface BusinessPartnerPortalAzureField {
   content?: string;
   confidence?: number;
@@ -13,6 +24,7 @@ export interface BusinessPartnerPortalAzureField {
   valueDate?: string;
   valueNumber?: number;
   valueCurrency?: BusinessPartnerPortalAzureCurrencyValue;
+  valueAddress?: BusinessPartnerPortalAzureAddressValue;
   valueArray?: BusinessPartnerPortalAzureField[];
   valueObject?: Record<string, BusinessPartnerPortalAzureField>;
 }

@@ -14,6 +14,7 @@ export const BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_CONTACT_NOTIFICATION_TYPES = [
   'SAP_SEND_ERROR',
   'HOLD_RELEASED',
   'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+  'SUPPLIER_TIN_MISMATCH',
 ] as const;
 
 export type BusinessPartnerPortalLegalEntityContactNotificationType =

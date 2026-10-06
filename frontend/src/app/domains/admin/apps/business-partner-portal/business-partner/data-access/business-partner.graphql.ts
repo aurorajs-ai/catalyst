@@ -41,6 +41,7 @@ export const businessPartnerPortalBusinessPartnerFields: TypedDocumentNode<
     externalId
     type
     tin
+    tinKeys
     purchasesFiscalPositionId
     purchasesFiscalPosition {
       id

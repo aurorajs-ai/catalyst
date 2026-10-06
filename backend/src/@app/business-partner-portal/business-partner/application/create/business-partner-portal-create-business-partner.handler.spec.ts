@@ -122,4 +122,37 @@ describe('BusinessPartnerPortalCreateBusinessPartnerHandler — legalEntities va
       expect.anything(),
     );
   });
+  describe('tinKeys (system-computed from tin)', () => {
+    it('stores the keys computed from the tin, inside the transaction, after the tenant provisioning', async () => {
+      const sequence: string[] = [];
+      provisioning.provisionTenantForBusinessPartnerCreate.mockImplementation(async () => {
+        sequence.push('provision');
+      });
+      createService.main.mockImplementation(async () => {
+        sequence.push('create');
+      });
+
+      await handler.main(buildPayload({ tin: 'ES-B83910570' }));
+
+      expect(createService.main.mock.calls[0][0].tinKeys).toEqual(['ESB83910570', 'B83910570']);
+      expect(sequence).toEqual(['provision', 'create']);
+    });
+
+    it('stores NULL, not an empty array, when the tin is NULL or has no letter or digit', async () => {
+      await handler.main(buildPayload({ tin: null }));
+      await handler.main(buildPayload({ tin: '--' }));
+
+      expect(createService.main.mock.calls[0][0].tinKeys).toBeNull();
+      expect(createService.main.mock.calls[1][0].tinKeys).toBeNull();
+    });
+
+    it('rejects a payload that carries tinKeys: the client value never reaches the service', async () => {
+      const payload = { ...buildPayload({ tin: 'B83910570' }), tinKeys: ['FORGED'] };
+
+      await expect(handler.main(payload)).rejects.toMatchObject({
+        response: { message: expect.arrayContaining([expect.stringContaining('tinKeys')]) },
+      });
+      expect(createService.main).not.toHaveBeenCalled();
+    });
+  });
 });

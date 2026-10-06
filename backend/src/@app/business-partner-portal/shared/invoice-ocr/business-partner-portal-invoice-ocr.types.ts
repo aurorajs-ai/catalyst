@@ -8,9 +8,21 @@ export interface BusinessPartnerPortalInvoiceOcrClassification {
   confidence: number;
 }
 
+// Each value is the text the provider read: the country is NOT converted to any code here.
+export interface BusinessPartnerPortalInvoiceOcrAddress {
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  postalCode: string | null;
+  province: string | null;
+  country: string | null;
+}
+
 export interface BusinessPartnerPortalInvoiceOcrHeader {
   supplierTaxId: string | null;
   supplierName: string | null;
+  // Null as a whole when the provider read no supplier address.
+  supplierAddress: BusinessPartnerPortalInvoiceOcrAddress | null;
   customerTaxId: string | null;
   invoiceNumber: string | null;
   invoiceDate: string | null;

@@ -8,6 +8,7 @@ const ocrResult = (
   header: {
     supplierTaxId: 'B12345678',
     supplierName: 'ACME SL',
+    supplierAddress: null,
     customerTaxId: 'A87654321',
     invoiceNumber: 'F-2026-77',
     invoiceDate: '2026-09-01',
@@ -36,6 +37,12 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(header).toEqual({
         supplierLegalName: 'ACME SL',
         supplierTin: 'B12345678',
+        supplierAddressLine1: null,
+        supplierAddressLine2: null,
+        supplierCity: null,
+        supplierPostalCode: null,
+        supplierProvince: null,
+        supplierCountryCode: null,
         legalEntityTin: 'A87654321',
         supplierInvoiceNumber: 'F-2026-77',
         invoiceDate: '2026-09-01',
@@ -56,6 +63,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           header: {
             supplierTaxId: null,
             supplierName: null,
+            supplierAddress: null,
             customerTaxId: null,
             invoiceNumber: null,
             invoiceDate: null,
@@ -73,6 +81,12 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(header).toEqual({
         supplierLegalName: null,
         supplierTin: null,
+        supplierAddressLine1: null,
+        supplierAddressLine2: null,
+        supplierCity: null,
+        supplierPostalCode: null,
+        supplierProvince: null,
+        supplierCountryCode: null,
         legalEntityTin: null,
         supplierInvoiceNumber: null,
         invoiceDate: null,
@@ -84,6 +98,69 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         discountAmount: 0,
         paidAmount: 0,
         legalEntityId: null,
+      });
+    });
+
+    describe('supplier address', () => {
+      const withAddress = (country: string | null, overrides = {}) =>
+        businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+          ocrResult({
+            header: {
+              ...ocrResult().header,
+              supplierAddress: {
+                addressLine1: '1 Fictitious Street',
+                addressLine2: 'Floor 2',
+                city: 'Madrid',
+                postalCode: '28001',
+                province: 'Madrid',
+                country,
+                ...overrides,
+              },
+            },
+          }),
+          { legalEntityId: null },
+        ).header;
+
+      it('writes the address fields and an alpha-2 country code', () => {
+        expect(withAddress('ES')).toMatchObject({
+          supplierAddressLine1: '1 Fictitious Street',
+          supplierAddressLine2: 'Floor 2',
+          supplierCity: 'Madrid',
+          supplierPostalCode: '28001',
+          supplierProvince: 'Madrid',
+          supplierCountryCode: 'ES',
+        });
+      });
+
+      it('upper-cases a lower-case alpha-2 country', () => {
+        expect(withAddress('es').supplierCountryCode).toBe('ES');
+      });
+
+      it.each(['ESP', 'Spain', null])(
+        'leaves the country code null for %j and stores the rest',
+        (country) => {
+          const header = withAddress(country);
+
+          expect(header.supplierCountryCode).toBeNull();
+          expect(header.supplierCity).toBe('Madrid');
+          expect(header.supplierAddressLine1).toBe('1 Fictitious Street');
+        },
+      );
+
+      it('cuts over-long values to the column length', () => {
+        const header = withAddress('ES', {
+          addressLine1: 'a'.repeat(300),
+          addressLine2: 'b'.repeat(300),
+          city: 'c'.repeat(200),
+          postalCode: 'd'.repeat(100),
+          province: 'e'.repeat(200),
+        });
+
+        expect(header.supplierAddressLine1).toHaveLength(255);
+        expect(header.supplierAddressLine2).toHaveLength(255);
+        expect(header.supplierCity).toHaveLength(128);
+        expect(header.supplierPostalCode).toHaveLength(64);
+        expect(header.supplierProvince).toHaveLength(128);
       });
     });
 

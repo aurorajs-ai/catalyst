@@ -50,6 +50,12 @@ export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
     maxLength: 64,
   },
   {
+    name: 'tinKeys',
+    type: 'array',
+    nullable: true,
+    readOnly: true,
+  },
+  {
     name: 'purchasesFiscalPositionId',
     type: 'id',
     nullable: true,
