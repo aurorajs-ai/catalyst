@@ -15,6 +15,7 @@ import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 // #region AI customizations — equipments column formatting (design.md D13)
 import {
   formatPositionEquipmentsLabel,
+  summarizePositionEvents,
   type PositionEquipments,
 } from './data-access/production-order-position.derive';
 // #endregion
@@ -250,9 +251,29 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
   // #endregion
 };
 
+// #region AI customizations — events column (T-244): the embedded lots list shows how many events
+// each lot has. The count comes from the eager-loaded `events` relation (declared via `relation`,
+// so `getRelationsNode` requests it WITHOUT a limit and the count is exact). The cell component
+// that opens the events dialog is attached by the list component, which owns that action.
 export const getProductionOrderPositionEmbedColumns = (properties?: {
   translator?: TranslocoService;
-}): DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] =>
-  getProductionOrderPositionStandaloneColumns(properties).filter(
-    (c) => c.id !== 'productionOrderHeader.code',
-  );
+}): DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] => {
+  const eventsColumn: DataTableColumnDef<ProductionPlanningProductionOrderPosition> = {
+    accessorFn: (row) => summarizePositionEvents(row.events).count,
+    id: 'events',
+    size: 90,
+    relation: { association: 'events' },
+    label: () =>
+      properties?.translator?.translate('production-planning.production-order-position.Events') ??
+      'Events',
+    // to-many relation: the backend rejects sorting by it, and a text filter over a count is noise
+    sortable: false,
+    filterable: false,
+    exportable: true,
+  };
+
+  return getProductionOrderPositionStandaloneColumns(properties)
+    .filter((c) => c.id !== 'productionOrderHeader.code')
+    .flatMap((c) => (c.id === 'status' ? [c, eventsColumn] : [c]));
+};
+// #endregion

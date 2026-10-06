@@ -2,7 +2,9 @@ import { inject, Injector, runInInjectionContext, Service } from '@angular/core'
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { Apollo } from 'apollo-angular';
 import { filter, first, map, Observable, of, switchMap } from 'rxjs';
-import { finishProductionProductionOrderPositionEventMutation } from '../../production-order-position-event';
+// data-access sub-barrel, not the module barrel: the module barrel re-exports the event list,
+// which consumes this service — importing it here would close a barrel cycle (HR-BARRELS-001)
+import { finishProductionProductionOrderPositionEventMutation } from '../../production-order-position-event/data-access';
 import { FinishEventDialog } from './finish-event-dialog.component';
 import type { FinishEventDialogResult } from './finish-event-dialog.derive';
 import { buildFinishProductionPayload, requiresWeightDialog } from './finish-event-flow.derive';
@@ -14,9 +16,11 @@ export interface FinishableEvent {
 }
 
 /**
- * Orchestrates the finalize flow shared by the operator dashboard, the
- * embedded events grid on `production-order-header` edit, and the global
- * `production-order-position-event` list: weight (only if
+ * Orchestrates the finalize flow shared by its two consumers — the operator
+ * dashboard (`production-dashboard.component.ts`) and the
+ * `production-order-position-event` list (`production-order-position-event-list.component.ts`),
+ * in its standalone global list and in its embedded mode inside the lot events dialog opened
+ * from the campaign edit: weight (only if
  * `process.isWeightRequired`) -> reason (always) -> `finish-production`
  * mutation. Cancelling at any step completes the observable silently
  * (no `next`, no error) — callers should `subscribe()` without an error

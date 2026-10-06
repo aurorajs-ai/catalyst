@@ -6,8 +6,10 @@ import {
   Component,
   computed,
   inject,
+  Injector,
   input,
   output,
+  runInInjectionContext,
   signal,
   viewChild,
   type OnInit,
@@ -44,7 +46,7 @@ import { lucidePlus, lucideReceiptText } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmDialogImports, HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type ProductionPlanningEquipment,
@@ -60,6 +62,12 @@ import { lastValueFrom } from 'rxjs';
 // #region AI customizations — barrel imports for the room/equipment option sources (HR-BARRELS-001)
 import { EQUIPMENT_LIST_CONFIG } from '../../equipment';
 import { ROOM_LIST_CONFIG } from '../../room';
+// #endregion
+// #region AI customizations — events dialog (T-244)
+import {
+  ProductionOrderPositionEventsDialog,
+  type ProductionOrderPositionEventsDialogContext,
+} from '../../production-order-position-event';
 // #endregion
 // #region AI customizations — dialog-options loading decisions (design.md D12, review findings 2/4)
 import {
@@ -85,9 +93,15 @@ import {
   getProductionOrderPositionEmbedColumns,
   getProductionOrderPositionStandaloneColumns,
 } from '../production-order-position.columns';
+import { ProductionOrderPositionEventsCell } from './production-order-position-events-cell.component';
 import { ProductionOrderPositionFormEmbedComponent } from './production-order-position-form-embed.component';
 import { ProductionOrderPositionFormComponent } from './production-order-position-form.component';
 import { ProductionOrderPositionListActionsCell } from './production-order-position-list-actions-cell.component';
+
+// #region AI customizations — events dialog (T-244)
+// explicit width: the overlay pane shrinks to content, so a max-width alone never widens it
+const EVENTS_DIALOG_CLASS = 'max-h-[90vh] w-[min(92vw,72rem)] overflow-y-auto sm:max-w-none';
+// #endregion
 
 @Component({
   selector: 'au-production-order-position-list',
@@ -385,6 +399,11 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // #region AI customizations — close batch action (T-194)
   private readonly apollo = inject(Apollo);
   // #endregion
+  // #region AI customizations — events dialog (T-244)
+  private readonly dialogService = inject(HlmDialogService);
+  // `useBreadcrumbs` runs from `ngOnInit` (standalone only), which needs an injection context
+  private readonly injector = inject(Injector);
+  // #endregion
 
   // widgets
   private readonly deleteDialog = viewChild<HlmAlertDialog>('deleteAlertDialog');
@@ -410,17 +429,37 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // #endregion
 
   // columns
-  // Mode is read at construction time — Aurora does not switch modes dynamically.
-  private readonly baseColumns =
+  // #region AI customizations — the column set is derived LAZILY (T-244): a signal input still
+  // holds its default while field initializers run, so an eager `mode()` read here would always
+  // yield the standalone columns, even for `mode="embed"`. The events column is completed here
+  // because opening the dialog is an action of this list.
+  private readonly baseColumns = computed(() =>
     this.mode() === 'embed'
-      ? getProductionOrderPositionEmbedColumns({ translator: this.transloco })
-      : getProductionOrderPositionStandaloneColumns({ translator: this.transloco });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relations = getRelationsNode(this.baseColumns);
-  protected readonly columns: DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] = [
+      ? getProductionOrderPositionEmbedColumns({ translator: this.transloco }).map((column) =>
+          column.id === 'events'
+            ? {
+                ...column,
+                cell: () =>
+                  flexRenderComponent(ProductionOrderPositionEventsCell, {
+                    inputs: {
+                      onRequestOpen: (
+                        productionOrderPosition: ProductionPlanningProductionOrderPosition,
+                      ) => this.onOpenEvents(productionOrderPosition),
+                    },
+                  }),
+              }
+            : column,
+        )
+      : getProductionOrderPositionStandaloneColumns({ translator: this.transloco }),
+  );
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns());
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns());
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns());
+  private readonly searchColumns = computed(() => getSearchableColumnIds(this.baseColumns()));
+  private readonly relations = computed(() => getRelationsNode(this.baseColumns()));
+  protected readonly columns = computed<
+    DataTableColumnDef<ProductionPlanningProductionOrderPosition>[]
+  >(() => [
     {
       id: 'actions',
       sticky: 'left',
@@ -456,21 +495,19 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
     },
-    ...this.baseColumns,
-  ];
+    ...this.baseColumns(),
+  ]);
+  // #endregion
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.ProductionOrderPositions' },
-  ]);
   readonly shell = useAggregateShell<ProductionPlanningProductionOrderPosition>({
     listConfig: PRODUCTION_ORDER_POSITION_LIST_CONFIG,
     detailConfig: PRODUCTION_ORDER_POSITION_DETAIL_CONFIG,
   });
   protected readonly paginated = usePaginatedDataTable<ProductionPlanningProductionOrderPosition>({
     paginate: (input) => this.shell.list.paginate(input),
-    columns: this.columns,
-    searchableColumnIds: this.searchColumns,
+    columns: () => this.columns(),
+    searchableColumnIds: () => this.searchColumns(),
     defaultPageSize: DEFAULT_PAGE_SIZE,
     constraint: () => {
       const pf = this.parentFilter();
@@ -478,7 +515,7 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       // the `{ eq: ... }` leaf.
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
-    relations: () => this.relations,
+    relations: () => this.relations(),
   });
 
   // #region AI customizations — resource-assignment selectors (design.md D1, D2, D5)
@@ -573,22 +610,52 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   }
   // #endregion
 
-  constructor() {
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as
-        DataTableData<ProductionPlanningProductionOrderPosition> | undefined;
-      if (seed) this.paginated.seed(seed);
-    }
-  }
-
   // ─── methods ────────────────────────────────────────────────
 
   ngOnInit(): void {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      // #region AI customizations — standalone-only setup (T-244): `mode()` is only meaningful
+      // from `ngOnInit` on. An embedded list must not seed from the host route's data, nor set
+      // breadcrumbs (it would overwrite the host page's and, on destroy, clear them).
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.ProductionOrderPositions' }]),
+      );
+      const seed = this.route.snapshot.data['pagination'] as
+        DataTableData<ProductionPlanningProductionOrderPosition> | undefined;
+      if (seed) this.paginated.seed(seed);
+      // #endregion
     }
   }
+
+  // #region AI customizations — events dialog (T-244)
+  /**
+   * Opens the events of a lot. A finish inside the dialog changes the lot (its status/totals
+   * cascade on the backend) and, through it, the campaign header: refresh the lots (badge and
+   * color) and tell the embedding campaign detail, exactly like any other position mutation.
+   */
+  onOpenEvents(productionOrderPosition: ProductionPlanningProductionOrderPosition) {
+    const context: ProductionOrderPositionEventsDialogContext = {
+      positionId: productionOrderPosition.id,
+      positionCode: productionOrderPosition.code ?? '',
+      // Finishing refreshes the campaign header (`positionsChanged`), which discards its unsaved
+      // edits: while those exist the dialog is read-only. Read once, at open time.
+      finishDisabled: this.positionActionsDisabled(),
+      onEventFinished: () => void this.onEventsChanged(),
+    };
+    this.dialogService.open(ProductionOrderPositionEventsDialog, {
+      contentClass: EVENTS_DIALOG_CLASS,
+      context,
+    });
+  }
+
+  private async onEventsChanged() {
+    await this.paginated.refetch();
+    this.positionsChanged.emit();
+  }
+  // #endregion
 
   onNew() {
     this.dialogMode.set('new');

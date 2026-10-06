@@ -9,6 +9,9 @@
 // #region AI customizations — close batch action (T-194): status enum type only, not an Angular import
 import { ProductionPlanningProductionOrderPositionStatusEnum } from '@src/src/app/aurora.types';
 // #endregion
+// #region AI customizations — events badge (T-244): event status enum, not an Angular import
+import { ProductionPlanningProductionOrderPositionEventStatusEnum } from '@src/src/app/aurora.types';
+// #endregion
 
 /** One process entry as it is snapshotted into `PositionEquipmentEntry.equipmentProcesses`. */
 export interface PositionEquipmentProcess {
@@ -376,3 +379,31 @@ export function formatPositionEquipmentsLabel(
     )
     .join(', ');
 }
+
+// #region AI customizations — events badge (T-244)
+/** Badge data of a lot's events: how many there are and whether one is still running. */
+export interface PositionEventsSummary {
+  count: number;
+  hasRunning: boolean;
+}
+
+/**
+ * Derives the events badge of an embedded lot row from its eager-loaded `events` relation.
+ * `count` is exact because the relation is requested without a `limit`.
+ */
+export function summarizePositionEvents(
+  events:
+    | ReadonlyArray<{ status: ProductionPlanningProductionOrderPositionEventStatusEnum } | null>
+    | null
+    | undefined,
+): PositionEventsSummary {
+  const loaded = (events ?? []).filter((event) => event != null);
+  return {
+    count: loaded.length,
+    hasRunning: loaded.some(
+      (event) =>
+        event.status === ProductionPlanningProductionOrderPositionEventStatusEnum.IN_PROGRESS,
+    ),
+  };
+}
+// #endregion
