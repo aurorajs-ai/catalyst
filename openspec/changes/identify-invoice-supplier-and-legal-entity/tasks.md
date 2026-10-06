@@ -61,7 +61,7 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 11. Spec conformity (fresh context, read-only verifier)
 
-- [ ] 11.1 A READ-ONLY verifier in FRESH context (not the implementer; Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-partner-portal-purchase-invoice-identification/spec.md` and `specs/business-partner-portal-invoice-ocr/spec.md` and the 12 acceptance criteria of T-142, classifying each as implemented / partial / missing with evidence (file:line and covering test); checked boxes are not evidence. Partial or missing items go back to implementation before task 12
+- [x] 11.1 A READ-ONLY verifier in FRESH context (not the implementer; Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-partner-portal-purchase-invoice-identification/spec.md` and `specs/business-partner-portal-invoice-ocr/spec.md` and the 12 acceptance criteria of T-142, classifying each as implemented / partial / missing with evidence (file:line and covering test); checked boxes are not evidence. Partial or missing items go back to implementation before task 12
 
 ## 12. Security review (fresh context)
 
