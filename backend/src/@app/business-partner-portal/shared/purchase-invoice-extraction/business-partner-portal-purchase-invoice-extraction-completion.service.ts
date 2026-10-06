@@ -90,6 +90,7 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
       return;
     }
 
+    // Hand-over to identification: only a clean EXTRACTED reaches it (@rule BR-BPP-PURCHASE-INVOICE-HEADER-002).
     await this.identificationService.main(
       invoiceId,
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.IDENTIFICATION,

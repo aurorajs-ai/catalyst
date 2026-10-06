@@ -179,7 +179,68 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`suppressErrors: false`) para completar
   campos no estandar. Despues la factura pasa a `EXTRACTED` y, si el documento era `DOUBTFUL` o un
   oyente fallo, a `IN_REVIEW`; el fallo de un oyente se escribe en la traza
-  (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-002).
+  (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-002). Una factura que llega a
+  `EXTRACTED` sin duda ni fallo de oyente pasa por la identificacion (ver abajo).
+- La direccion del proveedor leida por el OCR (`VendorAddress` de Azure) se escribe en
+  `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` y
+  `supplierCountryCode`, cada campo cortado a la longitud de su columna. `supplierCountryCode` solo
+  se escribe cuando el valor leido son exactamente dos letras (se guarda en mayusculas); cualquier
+  otro valor lo deja a `NULL`. La copia desde el maestro nunca toca estos campos.
+
+#### Purchase Invoice Identification
+
+La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
+factura, copia los datos fiscales de los maestros y decide si la factura sigue, se bloquea o va a
+revision. Se compone de dos pasos que se llaman uno tras otro y deciden siempre desde los datos
+actuales, sin marcas de evaluaciones previas:
+
+- **Resolver**: asigna ids y copia datos del maestro en una sola transaccion con sus lineas de traza.
+  Nunca mueve la factura ni envia avisos; devuelve un resultado (`outcome`) que es la unica entrada del
+  veredicto. Entre ambos pasos queda la costura donde las reglas de equivalencia de CIF (T-135) se
+  insertaran; no hay codigo de motor de reglas en esta capacidad.
+- **Veredicto**: sin proveedor la factura pasa a `BLOCKED_WITHOUT_SUPPLIER` y se envia el aviso del mismo
+  nombre a la sociedad de la factura (gana sobre cualquier otro resultado); varios proveedores o un CIF
+  de cliente sin sociedad la mandan a `IN_REVIEW`; en otro caso se queda en `EXTRACTED`. Las trazas se
+  escriben antes del movimiento y los avisos despues de confirmarlo; sin sociedad no hay avisos.
+  Los movimientos usan la transicion automatica.
+
+**CIF**: se compara en memoria con dos claves por valor (mayusculas sin espacios, guiones ni puntos, y el
+mismo valor sin los dos primeros caracteres cuando ambos son letras); dos CIF coinciden si comparten
+una clave. No hay columna normalizada.
+
+**Proveedor**: (1) sin proveedor en la factura y con proveedor en el documento (canal PORTAL) se asigna
+ese, aunque el CIF leido no coincida; (2) un proveedor asignado se mantiene si su CIF coincide o si el
+maestro no tiene CIF; (3) en otro caso se busca por `supplierTin` solo entre los socios cuyo `type`
+contiene `SUPPLIER`: uno se asigna, varios o ninguno dejan `businessPartnerId` a `NULL`. El proveedor
+del canal PORTAL y la asignacion manual no filtran por tipo. **Sociedad**: se mantiene si el CIF de
+cliente coincide con la asignada; un unico match por CIF de cliente la sustituye; con varios, ninguno o
+sin CIF se conserva la asignada, se copian sus datos y el resultado informa del CIF leido.
+
+**Puntos de entrada** (llamadas explicitas; repetir no vuelve a llamar al OCR ni a IA):
+1. Al terminar la extraccion, salvo documento `DOUBTFUL` o fallo de oyente (origen `IDENTIFICATION`).
+2. Tras cada transicion manual a `EXTRACTED` (origen `RE_IDENTIFICATION`); la operacion devuelve la
+   factura como la dejo el veredicto.
+3. Al asignar un proveedor a una factura `BLOCKED_WITHOUT_SUPPLIER` con la operacion de actualizacion:
+   vuelve a `EXTRACTED` por la arista automatica (sin el control de rol de la transicion manual) y se
+   identifica de nuevo.
+4. Cuando el maestro crea o actualiza un socio con CIF y tipo `SUPPLIER`: las facturas bloqueadas cuyo
+   `supplierTin` coincide se liberan igual; el fallo de una no detiene las demas ni la operacion del
+   maestro.
+
+**Copia desde el maestro y congelacion**: al asignar un proveedor, `supplierLegalName` toma el nombre
+del tenant del socio, `supplierTin` su CIF (un CIF nulo en el maestro no borra el de la factura) y
+`fiscalPositionId` su `purchasesFiscalPositionId` solo si la factura no tiene posicion; al asignar una
+sociedad, `legalEntityLegalName` toma `legalName` o, si no existe, `name`, y `legalEntityTin` su CIF.
+En la asignacion manual la copia solo corre si el id cambia a un valor no nulo, gana sobre los valores
+`supplier*`/`legalEntity*` del mismo payload y se persiste en la misma transaccion que el resto de la
+actualizacion. Cada copia escribe una traza `SUPPLIER_DATA_COPIED` o `LEGAL_ENTITY_DATA_COPIED` con
+origen (`IDENTIFICATION`, `MANUAL_ASSIGNMENT`, `RE_IDENTIFICATION`), id asignado y valor anterior y
+nuevo de cada campo. Un cambio posterior del maestro no modifica ninguna factura asignada.
+
+**Divergencia PORTAL**: si el proveedor del canal se asigna y el CIF leido existe y no coincide con el del
+proveedor, se envia el aviso `SUPPLIER_TIN_MISMATCH` a los contactos de la sociedad suscritos y se escribe
+una traza `SUPPLIER_TIN_MISMATCH` con ambos CIF; la factura no cambia de estado por ello. Un CIF de
+cliente sin sociedad escribe `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` con el CIF leido.
 
 ### Invoice Calculations
 
