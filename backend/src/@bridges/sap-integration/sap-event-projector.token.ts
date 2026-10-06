@@ -1,5 +1,5 @@
 /**
- * DI injection token that marks the HR-BRIDGES-001 cross-BC seam between the
+ * DI injection token that marks the HR-BRIDGES-002 cross-BC seam between the
  * sap-integration BC (consumer) and the projector adapters in supplier BCs.
  *
  * RUNTIME DISPATCH PATH:

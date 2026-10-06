@@ -1,4 +1,5 @@
 import {
+  storageAccountAssertPublicFileReference,
   storageAccountResolvePrivatePathWithinRoot,
   storageAccountResolvePublicPathWithinRoot,
 } from '@app/storage-account/shared/index.js';
@@ -36,6 +37,8 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
     dest: StorageAccountFileManagerFileInput,
   ): Promise<StorageAccountFileManagerFile> {
     // Validate + contain BOTH endpoints before any filesystem access.
+    storageAccountAssertPublicFileReference(src);
+    storageAccountAssertPublicFileReference(dest);
     const srcAbsolutePath = storageAccountResolvePublicPathWithinRoot(
       src.relativePathSegments,
       src.filename,
@@ -69,11 +72,20 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
     };
   }
 
+  // With `readFile`, the only operations that honour `visibility: 'private'`: a consumer deletes
+  // a private file it stored by passing back its descriptor's visibility. Both
+  // roots go through their resolver, so containment and segment checks hold.
   async deleteFile(filePayload: StorageAccountFileManagerFileInput): Promise<void> {
-    const absoluteFilePath = storageAccountResolvePublicPathWithinRoot(
-      filePayload.relativePathSegments,
-      filePayload.filename,
-    );
+    const absoluteFilePath =
+      filePayload.visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? storageAccountResolvePrivatePathWithinRoot(
+            filePayload.relativePathSegments,
+            filePayload.filename,
+          )
+        : storageAccountResolvePublicPathWithinRoot(
+            filePayload.relativePathSegments,
+            filePayload.filename,
+          );
 
     try {
       await unlink(absoluteFilePath);
@@ -88,6 +100,7 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
     filePayload: StorageAccountFileManagerFileInput,
   ): Promise<StorageAccountFileManagerBase64> {
     this.assertReadableReference(filePayload);
+    storageAccountAssertPublicFileReference(filePayload);
 
     const absoluteAttachmentPath = storageAccountResolvePublicPathWithinRoot(
       filePayload.relativePathSegments,
@@ -114,6 +127,7 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
 
   async getStreamFile(filePayload: StorageAccountFileManagerFileInput): Promise<Readable> {
     this.assertReadableReference(filePayload);
+    storageAccountAssertPublicFileReference(filePayload);
 
     const absoluteAttachmentPath = storageAccountResolvePublicPathWithinRoot(
       filePayload.relativePathSegments,
@@ -128,6 +142,34 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
     }
 
     return createReadStream(absoluteAttachmentPath);
+  }
+
+  // Server-side read that honours `visibility: 'private'`, like `deleteFile`: the
+  // bytes go to the calling process (e.g. OCR), never over HTTP. Both roots go
+  // through their resolver, so containment and segment checks hold.
+  async readFile(filePayload: StorageAccountFileManagerFileInput): Promise<Buffer> {
+    this.assertReadableReference(filePayload);
+
+    const absoluteFilePath =
+      filePayload.visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? storageAccountResolvePrivatePathWithinRoot(
+            filePayload.relativePathSegments,
+            filePayload.filename,
+          )
+        : storageAccountResolvePublicPathWithinRoot(
+            filePayload.relativePathSegments,
+            filePayload.filename,
+          );
+
+    try {
+      return await readFile(absoluteFilePath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        // Generic message — never leak the resolved absolute path to the client.
+        throw new BadRequestException('Attachment file not found');
+      }
+      throw error;
+    }
   }
 
   async uploadFile(

@@ -2,6 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { IAM_TWO_FACTOR_REQUIRED_KEY } from './shared/iam-two-factor.constants.js';
+
 export const boundedContexts = [
   {
     id: '43bf8c22-0049-5919-8a79-cc76f87691be',
@@ -101,6 +104,15 @@ export const permissions = [
   {
     id: '5837791b-cc9b-587b-beb6-b6e1a58e0aac',
     name: 'iam.account.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    // uuidv5('iam.account.resetTwoFactor', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
+    // roleIds: [] is deliberate: the reset ships inert until an administrator assigns it to a
+    // role in the IAM panel; iam.account.update does not grant it.
+    id: '35008e73-2d56-5823-b32e-8e3dacbc95bc',
+    name: 'iam.account.resetTwoFactor',
     boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
     roleIds: [],
   },
@@ -300,4 +312,25 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion iam.tag */
+];
+
+/**
+ * Seeded with value 'false' so the forced policy exists from boot for operators to discover. The
+ * seeder never overwrites `value` (see `@api/iam/iam.seeder.ts`): what an operator sets survives
+ * every boot.
+ */
+export const keyValues = [
+  {
+    // uuidv5('iam.twoFactor.required', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
+    id: '5a4360e3-6061-5124-8c94-91c17409d91c',
+    key: IAM_TWO_FACTOR_REQUIRED_KEY,
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: 'false',
+    isCached: true,
+    isActive: true,
+    description:
+      'Forced two-factor policy. When true (and IAM_TWO_FACTOR_ENABLED is true), every USER account ' +
+      'without two-factor authentication must enrol during its next sign-in, before it gets a session. ' +
+      'Live sessions are not revoked.',
+  },
 ];

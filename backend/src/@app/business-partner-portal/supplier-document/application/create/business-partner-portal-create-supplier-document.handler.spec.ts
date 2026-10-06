@@ -3,9 +3,11 @@
 // both explicitly null. receptionChannel has no default (every writer states it
 // explicitly) and is rejected when explicitly null.
 import { BusinessPartnerPortalSupplierDocumentReceptionChannelEnum } from '@api/graphql.js';
-import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
-import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
+import {
+  BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+  BusinessPartnerPortalSupplierDocumentReceptionService,
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -15,7 +17,7 @@ import { BusinessPartnerPortalCreateSupplierDocumentHandler } from './business-p
 describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received document', () => {
   let handler: BusinessPartnerPortalCreateSupplierDocumentHandler;
 
-  const createService = { main: vi.fn() };
+  const receptionService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
   const purchaseInvoiceLinkService = { assertPurchaseInvoiceHeaderNotAlreadyLinked: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
@@ -29,7 +31,10 @@ describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received do
       providers: [
         BusinessPartnerPortalCreateSupplierDocumentHandler,
         { provide: EventEmitter2, useValue: eventEmitter },
-        { provide: BusinessPartnerPortalCreateSupplierDocumentService, useValue: createService },
+        {
+          provide: BusinessPartnerPortalSupplierDocumentReceptionService,
+          useValue: receptionService,
+        },
         {
           provide: BusinessPartnerPortalFindSupplierDocumentByIdService,
           useValue: findByIdService,
@@ -59,7 +64,7 @@ describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received do
 
     const result = await handler.main(payload as any, handlerMeta as any);
 
-    expect(createService.main).toHaveBeenCalledWith(payload, handlerMeta);
+    expect(receptionService.main).toHaveBeenCalledWith(payload, handlerMeta);
     expect(result).toEqual(payload);
   });
 
@@ -75,6 +80,6 @@ describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received do
     await expect(handler.main(payload as any, handlerMeta as any)).rejects.toThrow(
       BadRequestException,
     );
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(receptionService.main).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,7 @@
  * - First run produces the golden-reference shape, with no IAM seeder bridge or token.
  * - `IAM_CLIENT_READER` comes from the `client` barrel the `iam` package distributes.
  * - Second run is a no-op (no duplicate elements).
- * - exports array contains only Symbol tokens (HR-BRIDGES-001).
+ * - exports array contains only Symbol tokens (HR-BRIDGES-002).
  */
 
 import { expect } from 'chai';
@@ -100,7 +100,7 @@ describe('package-helpers — wireBridgesModule', () => {
       ]);
     });
 
-    it('exports exactly the six identity Symbol tokens, no Adapter classes (HR-BRIDGES-001)', () => {
+    it('exports exactly the six identity Symbol tokens, no Adapter classes (HR-BRIDGES-002)', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const elements = getModuleArrayTexts(sourceFile, 'exports');

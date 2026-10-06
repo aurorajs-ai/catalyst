@@ -3,8 +3,8 @@
  * (D4). Turns an unsigned private reference into a signed, time-limited URL
  * string — the ONLY thing a consumer needs. It never returns the supplier's
  * `StorageAccountSharedAccessSignatureService` nor the millisecond expiration
- * enum internals (`SharedAccessSignatureExpiration` stays a storage-account
- * concept; a consumer passes a plain number of milliseconds).
+ * windows (`STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION` stays a
+ * storage-account concept; a consumer passes a plain number of milliseconds).
  *
  * Physically anchored in supplier territory (`@bridges/storage-account/...`)
  * per the closed decision (D4): this is a GENERAL capability owned by
@@ -15,7 +15,7 @@
  */
 export interface IStorageAccountSignedUrl {
   // `expiration` is a duration in MILLISECONDS (see
-  // `SharedAccessSignatureExpiration` on the supplier side — consumers pass a
-  // plain number, never the enum type itself).
+  // `STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION` on the supplier side — consumers pass a
+  // plain number, never the const map itself).
   signReadUrl(url: string, expiration: number): string;
 }

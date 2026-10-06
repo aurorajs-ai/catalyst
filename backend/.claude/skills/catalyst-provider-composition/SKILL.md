@@ -14,7 +14,8 @@ description: >
   submodule. Established by `extract-storage-account-azure-adapter` (2026-07); hand-wiring adopted
   by `hand-wire-storage-provider` (2026-07). NOT for cross-BC ports (→
   `catalyst-cross-bounded-context-ports`) — this pattern is INTRA-BC: the provider implements the
-  BC's OWN port, it does not bridge two bounded contexts.
+  BC's OWN port, it does not bridge two bounded contexts. NOT for uploading, storing or signing
+  files from another BC through the storage-account ports (→ `catalyst-storage-account`).
 license: MIT
 metadata:
   author: aurora
@@ -81,11 +82,12 @@ Three problems compound:
 
 The provider concrete `extends`/`implements` the BC's OWN abstract port and imports the BC's
 `domain`/`shared` barrels. That makes it **infrastructure of the BC**, not a separate bounded
-context. Placing it as a sibling top-level `@app/<bc>-<provider>/` would violate **HR-BRIDGES-001**
-(enforced by `eslint-plugin-boundaries`, `files: ['src/@app/**/*.ts']`): the boundaries rule captures
-`bc` from the FIRST `@app/*` segment, and a `<bc>-<provider>` submodule importing
-`@app/<bc>/…/domain` would be a cross-`@app` import the linter blocks. Keeping the submodule at
-`@app/<bc>/<provider>/` keeps every import same-`bc` — the linter stays green by construction. See
+context. Placing it as a sibling top-level `@app/<bc>-<provider>/` would violate **HR-BRIDGES-002**
+(enforced by `eslint-plugin-boundaries`, loaded as an oxlint `jsPlugin` in `backend/.oxlintrc.json`):
+the boundaries rule captures `bc` from the FIRST `@app/*` segment, and a `<bc>-<provider>` submodule
+whose `infrastructure/` imports `@app/<bc>/…/domain` would be a cross-`@app` import the linter
+blocks. Keeping the submodule at `@app/<bc>/<provider>/` keeps every import same-`bc` — the linter
+stays green by construction. See
 `catalyst-cross-bounded-context-ports` SKILL.md for when a dependency genuinely IS cross-BC (it
 isn't, here — the provider consumes its OWN BC's ports).
 
@@ -95,9 +97,10 @@ isn't, here — the provider consumes its OWN BC's ports).
   it through bridges would abuse that layer.
 - **Not inside `@api/<bc>/<bc>.module.ts` directly** (the OLD approach): that re-couples the BC
   composition root to every concrete provider class, the exact coupling this pattern removes.
-- **`@config` is NOT governed by the boundaries linter** (`files: ['src/@app/**/*.ts']` only) and
-  carries no HR `byPath` glob — it is the one legitimate seam where concentrating concrete-provider
-  knowledge from multiple `@app/<bc>/*` submodules is intentional, not a layering violation.
+- **`@config/<bc>/` is NOT checked by the boundaries linter** (HR-BRIDGES-002 lints only `@app/**`
+  plus the Drizzle relations assembly point) and carries no HR `byPath` glob — it is the one
+  legitimate seam where concentrating concrete-provider knowledge from multiple `@app/<bc>/*`
+  submodules is intentional, not a layering violation.
 
 Mirror the existing `@config/{bullmq,drizzle,mailer}` convention: a hand-written FOLDER under
 `@config/` with its own `index.ts` barrel (e.g. `@config/storage-account/` holding

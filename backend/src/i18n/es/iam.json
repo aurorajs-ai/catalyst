@@ -24,6 +24,19 @@
         "tenantIdReusedAsParent": "El id de tenant {id} ya está referenciado como el padre de un tenant existente",
         "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta",
         "managedRecordLocked": "Este registro está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
-        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo"
+        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
+        "wrongCurrentPassword": "La contraseña actual no es correcta",
+        "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",
+        "avatarMalformed": "La foto no es una imagen válida",
+        "avatarInvalidType": "El tipo de foto {mimetype} no está permitido. Use PNG, JPEG o WebP",
+        "avatarContentMismatch": "El contenido de la foto no coincide con su tipo declarado",
+        "avatarTooLarge": "La foto es demasiado grande. El tamaño máximo es de {maxBytes} bytes",
+        "twoFactorUnavailable": "La autenticación en dos pasos no está disponible",
+        "twoFactorAlreadyEnabled": "La autenticación en dos pasos ya está activada",
+        "twoFactorNotEnrolled": "Inicie primero el alta de la autenticación en dos pasos",
+        "twoFactorNotEnabled": "La autenticación en dos pasos no está activada",
+        "twoFactorRequired": "La autenticación en dos pasos es obligatoria y no se puede desactivar",
+        "invalidTwoFactorCode": "El código no es válido",
+        "twoFactorLocked": "Demasiados códigos incorrectos. Inténtelo de nuevo más tarde"
     }
 }

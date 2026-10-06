@@ -88,7 +88,7 @@ function parseBusinessPartner(raw: unknown): SapBusinessPartnerRaw {
 /**
  * Projects SAP BusinessPartner events into the local PartnerReplica aggregate.
  *
- * Location: @bridges/partner/ — HR-BRIDGES-001 COMPLY (adapter in consumer BC territory).
+ * Location: @bridges/partner/ — HR-BRIDGES-002 COMPLY (adapter in consumer BC territory).
  *
  * DI: injects @app/partner services directly (intra-BC: both @bridges/partner/ and
  * @app/partner/ belong to the same partner BC). The zero-leak pattern registers this

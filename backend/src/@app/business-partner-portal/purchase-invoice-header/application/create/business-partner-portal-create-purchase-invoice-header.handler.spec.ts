@@ -34,7 +34,6 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
 
   const makePayload = (overrides: Record<string, unknown> = {}) => ({
     id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
-    invoiceNumber: 'PINV-2026-0001',
     businessPartnerId: 'f47ac10b-58cc-4372-a567-0e02b2c3d481',
     invoiceDate: '2026-09-01',
     subtotal: 0,

@@ -42,7 +42,15 @@ const REGISTRY_FILE = path.join(BACKEND_SRC, '@config/drizzle/aurora-field-schem
  * exemption call sites is pinned"). Adding a new exemption anywhere in `backend/src` REQUIRES a
  * reviewed addition here; that is the point, not friction to route around.
  */
-const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; properties: string[] }[] = [];
+const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; properties: string[] }[] = [
+  // Password reset: the single-use token digest lives in `rememberToken` and the reset looks the
+  // user up by it (BR-IAM-USER-002). Reviewed in `add-iam-password-reset`.
+  {
+    file: 'backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts',
+    aggregate: 'IamUser',
+    properties: ['rememberToken'],
+  },
+];
 
 /**
  * Aggregates whose repository exists but which have NO `*.field-schema.ts` of their own, so they

@@ -10,13 +10,14 @@ import {
   IamAccount,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
-import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
+  STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerFileUploadedInput,
 } from '@bridges/storage-account/file-manager/index.js';
 import {
@@ -61,7 +62,7 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER)
     private readonly fileManager: IStorageAccountFileManager,
     private readonly getPartnerContactsService: BusinessPartnerPortalGetPartnerContactsService,
-    private readonly createService: BusinessPartnerPortalCreateSupplierDocumentService,
+    private readonly receptionService: BusinessPartnerPortalSupplierDocumentReceptionService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
 
@@ -136,11 +137,11 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     // (find-by-id handlers) signs `file.url` per-read via the cross-BC
     // signed-url port before returning it.
     const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile], {
-      visibility: 'private',
+      visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
     });
 
     try {
-      await this.createService.main(
+      await this.receptionService.main(
         {
           id: payload.id,
           tenantId: partnerContact.tenantId,
@@ -171,6 +172,8 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
           filename: uploadedFile.filename,
           relativePathSegments: uploadedFile.relativePathSegments,
           containerName: uploadedFile.containerName,
+          // The upload was private: deleteFile must target the private side.
+          visibility: uploadedFile.visibility,
         })
         .catch(() => undefined);
       throw error;

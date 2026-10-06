@@ -6,11 +6,13 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentInput,
   BusinessPartnerPortalSupplierDocument,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 // #region customizations
-import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
+import {
+  BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+  BusinessPartnerPortalSupplierDocumentReceptionService,
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 // #endregion
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -20,10 +22,10 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 export class BusinessPartnerPortalCreateSupplierDocumentHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
-    private readonly createService: BusinessPartnerPortalCreateSupplierDocumentService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
     // #region customizations
     private readonly purchaseInvoiceLinkService: BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    private readonly receptionService: BusinessPartnerPortalSupplierDocumentReceptionService,
     // #endregion
   ) {}
 
@@ -42,9 +44,11 @@ export class BusinessPartnerPortalCreateSupplierDocumentHandler {
       undefined,
       handlerMeta,
     );
-    // #endregion
 
-    await this.createService.main(payload, handlerMeta);
+    // Persist and enqueue the extraction job through the single reception service.
+    // @rule BR-BPP-SUPPLIER-DOCUMENT-009
+    await this.receptionService.main(payload, handlerMeta);
+    // #endregion
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

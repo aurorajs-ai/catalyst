@@ -30,19 +30,25 @@ import { IamUpdateAccountByIdService } from './application/update/iam-update-acc
 import { IamUpdateAccountsService } from './application/update/iam-update-accounts.service.js';
 
 // 4 - import handlers
-import { IamCheckPasswordMeAccountHandler } from './application/check-password-me/iam-check-password-me-account.handler.js';
+import { IamActivateTwoFactorMeAccountHandler } from './application/activate-two-factor-me/iam-activate-two-factor-me-account.handler.js';
+import { IamChangePasswordMeAccountHandler } from './application/change-password-me/iam-change-password-me-account.handler.js';
 import { IamCheckUniqueEmailAccountHandler } from './application/check-unique-email/iam-check-unique-email-account.handler.js';
 import { IamCheckUniqueUsernameAccountHandler } from './application/check-unique-username/iam-check-unique-username-account.handler.js';
 import { IamCountAccountHandler } from './application/count/iam-count-account.handler.js';
 import { IamCreateAccountHandler } from './application/create/iam-create-account.handler.js';
 import { IamDeleteAccountByIdHandler } from './application/delete/iam-delete-account-by-id.handler.js';
 import { IamDeleteAccountsHandler } from './application/delete/iam-delete-accounts.handler.js';
+import { IamDisableTwoFactorMeAccountHandler } from './application/disable-two-factor-me/iam-disable-two-factor-me-account.handler.js';
+import { IamEnrollTwoFactorMeAccountHandler } from './application/enroll-two-factor-me/iam-enroll-two-factor-me-account.handler.js';
 import { IamFindAccountByIdHandler } from './application/find/iam-find-account-by-id.handler.js';
 import { IamFindAccountHandler } from './application/find/iam-find-account.handler.js';
 import { IamGetAccountsHandler } from './application/get/iam-get-accounts.handler.js';
+import { IamMeAvatarAccountHandler } from './application/me-avatar/iam-me-avatar-account.handler.js';
+import { IamMeTwoFactorAccountHandler } from './application/me-two-factor/iam-me-two-factor-account.handler.js';
 import { IamMeAccountHandler } from './application/me/iam-me-account.handler.js';
-import { IamPaginateWithTenantConstraintAccountsHandler } from './application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.js';
 import { IamPaginateAccountsHandler } from './application/paginate/iam-paginate-accounts.handler.js';
+import { IamRegenerateTwoFactorRecoveryCodesMeAccountHandler } from './application/regenerate-two-factor-recovery-codes-me/iam-regenerate-two-factor-recovery-codes-me-account.handler.js';
+import { IamResetTwoFactorAccountHandler } from './application/reset-two-factor/iam-reset-two-factor-account.handler.js';
 import { IamUpdateMeAccountHandler } from './application/update-me/iam-update-me-account.handler.js';
 import { IamUpdateAccountByIdHandler } from './application/update/iam-update-account-by-id.handler.js';
 import { IamUpdateAccountsHandler } from './application/update/iam-update-accounts.handler.js';
@@ -64,19 +70,25 @@ export {
 
 // 6 - export handlers
 export {
-  IamCheckPasswordMeAccountHandler,
+  IamActivateTwoFactorMeAccountHandler,
+  IamChangePasswordMeAccountHandler,
   IamCheckUniqueEmailAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
   IamCountAccountHandler,
   IamCreateAccountHandler,
   IamDeleteAccountByIdHandler,
   IamDeleteAccountsHandler,
+  IamDisableTwoFactorMeAccountHandler,
+  IamEnrollTwoFactorMeAccountHandler,
   IamFindAccountByIdHandler,
   IamFindAccountHandler,
   IamGetAccountsHandler,
   IamMeAccountHandler,
+  IamMeAvatarAccountHandler,
+  IamMeTwoFactorAccountHandler,
   IamPaginateAccountsHandler,
-  IamPaginateWithTenantConstraintAccountsHandler,
+  IamRegenerateTwoFactorRecoveryCodesMeAccountHandler,
+  IamResetTwoFactorAccountHandler,
   IamUpdateAccountByIdHandler,
   IamUpdateAccountsHandler,
   IamUpdateMeAccountHandler,
@@ -95,10 +107,16 @@ export const IamAccountHandlers = [
   IamDeleteAccountsHandler,
   IamMeAccountHandler,
   IamUpdateMeAccountHandler,
-  IamCheckPasswordMeAccountHandler,
+  IamChangePasswordMeAccountHandler,
+  IamMeAvatarAccountHandler,
   IamCheckUniqueUsernameAccountHandler,
   IamCheckUniqueEmailAccountHandler,
-  IamPaginateWithTenantConstraintAccountsHandler,
+  IamMeTwoFactorAccountHandler,
+  IamEnrollTwoFactorMeAccountHandler,
+  IamActivateTwoFactorMeAccountHandler,
+  IamDisableTwoFactorMeAccountHandler,
+  IamRegenerateTwoFactorRecoveryCodesMeAccountHandler,
+  IamResetTwoFactorAccountHandler,
 ];
 
 export const IamAccountServices = [

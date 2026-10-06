@@ -16,15 +16,18 @@ import {
  */
 export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload =
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput & {
+    invoiceNumber?: string;
     stateId?: string;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput & {
+    invoiceNumber?: string;
     stateId?: string;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput & {
+    invoiceNumber?: string;
     stateId?: string;
   };

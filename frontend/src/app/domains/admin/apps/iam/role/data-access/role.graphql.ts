@@ -18,8 +18,6 @@ import {
   type IamFindRoleQueryVariables,
   type IamGetRolesQuery,
   type IamGetRolesQueryVariables,
-  type IamInheritPermissionsRoleRoleMutation,
-  type IamInheritPermissionsRoleRoleMutationVariables,
   type IamPaginateRolesQuery,
   type IamPaginateRolesQueryVariables,
   type IamRoleFieldsFragment,
@@ -180,16 +178,4 @@ export const deleteMutation: TypedDocumentNode<
     }
   }
   ${iamRoleFields}
-`;
-// Mutation additionalApis
-export const inheritPermissionsRoleRoleMutation: TypedDocumentNode<
-  IamInheritPermissionsRoleRoleMutation,
-  IamInheritPermissionsRoleRoleMutationVariables
-> = gql`
-  mutation IamInheritPermissionsRoleRole(
-    $payload: IamUpdateRoleByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamInheritPermissionsRoleRole(payload: $payload, constraint: $constraint)
-  }
 `;

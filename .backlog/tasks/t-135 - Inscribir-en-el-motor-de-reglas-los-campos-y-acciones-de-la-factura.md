@@ -4,7 +4,7 @@ title: Inscribir en el motor de reglas los campos y acciones de la factura
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-02 11:33'
+updated_date: '2026-10-05 10:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,6 +47,7 @@ Files to touch:
 - [ ] #4 Guardar una corrección manual re-evalúa la factura y re-ejecuta las acciones
 - [ ] #5 La acción asociar a proveedor repite la copia de los datos fiscales del proveedor en la cabecera
 - [ ] #6 La condición SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY de T-136 está en la declaración de entidad de la factura
+- [ ] #7 Cada ejecución del motor sobre la factura se registra con el servicio de traza de T-144
 <!-- AC:END -->
 
 ## Definition of Done

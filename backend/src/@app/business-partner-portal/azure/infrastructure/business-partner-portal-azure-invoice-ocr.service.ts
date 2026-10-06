@@ -1,5 +1,6 @@
 import {
   BusinessPartnerPortalInvoiceOcrInput,
+  BusinessPartnerPortalInvoiceOcrInvalidRequestError,
   BusinessPartnerPortalInvoiceOcrResult,
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/index.js';
@@ -36,7 +37,7 @@ export class BusinessPartnerPortalAzureInvoiceOcrService extends BusinessPartner
   ): Promise<BusinessPartnerPortalInvoiceOcrResult> {
     // Rejected before any call: a split into several paid requests would be silent spend.
     if (input.extraFieldNames.length > MAX_QUERY_FIELDS) {
-      throw new Error(
+      throw new BusinessPartnerPortalInvoiceOcrInvalidRequestError(
         `Azure Document Intelligence accepts at most ${MAX_QUERY_FIELDS} query fields per request; received ${input.extraFieldNames.length}.`,
       );
     }

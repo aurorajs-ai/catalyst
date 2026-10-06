@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.detail-config.ts"
     },
     {
-      "integrity": "sha1:e703853bbac7b0116e2f1087eaff2390b21bc984",
+      "integrity": "sha1:7dbdc8018eae2f261e043dc970f1aff74368c33c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:ff9802cdec19b84880ca6a5e77be2de7822d1c05",
+      "integrity": "sha1:bd6d77e7620a24b777d2f7279d9cfd78e3032357",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.ts"
     },
     {

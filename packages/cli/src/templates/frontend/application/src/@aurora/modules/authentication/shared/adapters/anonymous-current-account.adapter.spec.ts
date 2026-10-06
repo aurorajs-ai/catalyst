@@ -131,4 +131,30 @@ describe('AnonymousCurrentAccountAdapter', () => {
       expect(loaded).not.toBe(false);
     });
   });
+
+  describe('avatar surface and profile action', () => {
+    it('exposes no account id and no avatar, before and after load()', () => {
+      expect(adapter.accountId()).toBeNull();
+      expect(adapter.avatarSrc()).toBeNull();
+
+      adapter.load();
+
+      expect(adapter.accountId()).toBeNull();
+      expect(adapter.avatarSrc()).toBeNull();
+    });
+
+    it('exposes blank initials', () => {
+      expect(adapter.initials()).toBe('');
+    });
+
+    it('openProfile() is a no-op: it returns nothing and raises no error', () => {
+      expect(adapter.openProfile()).toBeUndefined();
+    });
+
+    it('is built with no injection context, so it can reach neither Apollo nor a dialog', () => {
+      // `beforeEach` constructs it with a bare `new`: an `inject()` anywhere in the adapter
+      // (a query client, a dialog service) would throw NG0203 right there.
+      expect(() => new AnonymousCurrentAccountAdapter().openProfile()).not.toThrow();
+    });
+  });
 });

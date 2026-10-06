@@ -24,7 +24,6 @@ import { CommonUpdateCountriesService } from './application/update/common-update
 import { CommonUpdateCountryByIdService } from './application/update/common-update-country-by-id.service.js';
 
 // 4 - import handlers
-import { CommonAdministrativeAreasCountryHandler } from './application/administrative-areas/common-administrative-areas-country.handler.js';
 import { CommonCreateCountriesHandler } from './application/create/common-create-countries.handler.js';
 import { CommonCreateCountryHandler } from './application/create/common-create-country.handler.js';
 import { CommonDeleteCountriesHandler } from './application/delete/common-delete-countries.handler.js';
@@ -52,7 +51,6 @@ export {
 
 // 6 - export handlers
 export {
-  CommonAdministrativeAreasCountryHandler,
   CommonCreateCountriesHandler,
   CommonCreateCountryHandler,
   CommonDeleteCountriesHandler,
@@ -76,7 +74,6 @@ export const CommonCountryHandlers = [
   CommonUpdateCountriesHandler,
   CommonDeleteCountryByIdHandler,
   CommonDeleteCountriesHandler,
-  CommonAdministrativeAreasCountryHandler,
 ];
 
 export const CommonCountryServices = [

@@ -179,6 +179,24 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.partnerPaymentMethod */
 
+  // Hand-written: the YAML has no key for a non-CRUD permission, and regen only appends module
+  // blocks, so these entries survive it. They guard the supplier-document TENANT endpoints and are
+  // deliberately separate from `businessPartnerPortal.supplierDocument.*`, which also opens the
+  // unscoped admin reads. Ids: uuidv5(<name>, '3eb6ecd7-2f06-4d41-934c-3f813c96982a'). Precedent:
+  // `iam.sudo` in `@app/iam/iam.seed.ts`.
+  {
+    id: 'ab0a04ab-4a26-597d-ae3d-69b49f1b2251',
+    name: 'businessPartnerPortal.tenantSupplierDocument.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '5571c63e-eef4-5cd9-9b0b-4eb68359b116',
+    name: 'businessPartnerPortal.tenantSupplierDocument.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+
   /* #region businessPartnerPortal.supplierDocument */
   {
     id: 'e7d70537-52af-5ff6-9816-9136a4e4c448',
@@ -502,6 +520,45 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion businessPartnerPortal.purchaseInvoiceTaxBreakdown */
+
+  /* #region businessPartnerPortal.purchaseInvoiceTrace */
+  {
+    id: '0e5b7d1b-d1ab-5e9d-9438-f899f438bb2d',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '465e8122-80a1-5471-9e3c-9b8beb921342',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fff1aef2-77b1-5f20-b7e1-3ad513a8cc68',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'd670da14-69d6-5ce2-a17e-170de1402625',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'a98379c3-e3dd-5666-946b-a27953901cff',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fd0930ac-92fa-5a73-aa8f-82f4d4237039',
+    name: 'businessPartnerPortal.purchaseInvoiceTrace.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.purchaseInvoiceTrace */
 ];
 
 export const keyValues = [
@@ -531,5 +588,35 @@ export const keyValues = [
     isCached: true,
     isActive: true,
     description: 'OAuth client ID for the business partner portal',
+  },
+  {
+    id: '35068fd9-efdd-48e5-bc41-6efa71081d77',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Classification confidence (0 to 1) below which a received document is discarded as not being an invoice',
+  },
+  {
+    id: '6fc3a24b-45a4-4043-b191-a912ec06929e',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
+  },
+  {
+    id: '3dc8d00a-51c2-4094-b2bc-823d8ab510f7',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES,
+    type: ToolsKeyValueTypeEnum.ARRAY,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'JSON array of extra field names (at most 20) the OCR must capture on every received document',
   },
 ];

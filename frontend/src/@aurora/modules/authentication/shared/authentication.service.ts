@@ -1,4 +1,5 @@
 import type { Observable } from 'rxjs';
+import type { SignInOutcome, TwoFactorEnrollment, TwoFactorProof } from './authentication.types';
 
 /**
  * Behavior-only authentication contract. Token state (accessToken,
@@ -11,11 +12,18 @@ import type { Observable } from 'rxjs';
  * a second concurrent grant against the single-use refresh token (design.md Decision 1).
  */
 export abstract class AuthenticationService {
-  abstract signIn(credentials: { email: string; password: string }): Observable<boolean>;
+  /** Creates the hub session, or resolves `second-factor` with the step and challenge to continue with. */
+  abstract signIn(credentials: { email: string; password: string }): Observable<SignInOutcome>;
+  /** Second step of a sign-in: completes the hub session with a TOTP or recovery code. */
+  abstract verifySecondFactor(challenge: string, proof: TwoFactorProof): Observable<boolean>;
+  /** Forced enrollment, step 1: the secret and `otpauth://` URI for the challenge's user. */
+  abstract startTwoFactorEnrollment(challenge: string): Observable<TwoFactorEnrollment>;
+  /** Forced enrollment, step 2: confirms the first code, completes the session, returns the recovery codes. */
+  abstract confirmTwoFactorEnrollment(challenge: string, code: string): Observable<string[]>;
   abstract signOut(): Observable<boolean>;
   abstract signUp(user: { name: string; email: string; password: string }): Observable<boolean>;
 
-  abstract forgotPassword(email: string, origin?: string): Observable<boolean>;
+  abstract forgotPassword(email: string): Observable<boolean>;
   abstract resetPassword(password: string, token: string): Observable<boolean>;
 
   /** Delegates every recovery decision to `SessionRecoveryCoordinatorService`. MUST NOT navigate —

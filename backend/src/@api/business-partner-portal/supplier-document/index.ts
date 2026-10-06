@@ -11,8 +11,6 @@ export { BusinessPartnerPortalUpdateSupplierDocumentsDto } from './dto/business-
 // 2 - export controllers
 export {
   BusinessPartnerPortalCreateSupplierDocumentController,
-  BusinessPartnerPortalCreateSupplierDocumentTenantController,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantController,
   BusinessPartnerPortalDeleteSupplierDocumentByIdController,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantController,
   BusinessPartnerPortalFindSupplierDocumentByIdController,
@@ -31,8 +29,6 @@ export {
 // 3 - export resolvers
 export {
   BusinessPartnerPortalCreateSupplierDocumentResolver,
-  BusinessPartnerPortalCreateSupplierDocumentTenantResolver,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantResolver,
   BusinessPartnerPortalDeleteSupplierDocumentByIdResolver,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver,
   BusinessPartnerPortalFindSupplierDocumentByIdResolver,
@@ -49,9 +45,7 @@ export {
 };
 
 // 4 - import controllers
-import { BusinessPartnerPortalCreateSupplierDocumentTenantController } from './controllers/business-partner-portal-create-supplier-document-tenant.controller.js';
 import { BusinessPartnerPortalCreateSupplierDocumentController } from './controllers/business-partner-portal-create-supplier-document.controller.js';
-import { BusinessPartnerPortalDeleteByIdSupplierDocumentTenantController } from './controllers/business-partner-portal-delete-by-id-supplier-document-tenant.controller.js';
 import { BusinessPartnerPortalDeleteSupplierDocumentByIdController } from './controllers/business-partner-portal-delete-supplier-document-by-id.controller.js';
 import { BusinessPartnerPortalFindByIdSupplierDocumentTenantController } from './controllers/business-partner-portal-find-by-id-supplier-document-tenant.controller.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdController } from './controllers/business-partner-portal-find-supplier-document-by-id.controller.js';
@@ -67,9 +61,7 @@ import { BusinessPartnerPortalUploadFilesSupplierDocumentController } from './co
 import { BusinessPartnerPortalValidateSupplierDocumentController } from './controllers/business-partner-portal-validate-supplier-document.controller.js';
 
 // 5 - import resolvers
-import { BusinessPartnerPortalCreateSupplierDocumentTenantResolver } from './resolvers/business-partner-portal-create-supplier-document-tenant.resolver.js';
 import { BusinessPartnerPortalCreateSupplierDocumentResolver } from './resolvers/business-partner-portal-create-supplier-document.resolver.js';
-import { BusinessPartnerPortalDeleteByIdSupplierDocumentTenantResolver } from './resolvers/business-partner-portal-delete-by-id-supplier-document-tenant.resolver.js';
 import { BusinessPartnerPortalDeleteSupplierDocumentByIdResolver } from './resolvers/business-partner-portal-delete-supplier-document-by-id.resolver.js';
 import { BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver } from './resolvers/business-partner-portal-find-by-id-supplier-document-tenant.resolver.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdResolver } from './resolvers/business-partner-portal-find-supplier-document-by-id.resolver.js';
@@ -94,8 +86,6 @@ export const BusinessPartnerPortalSupplierDocumentApiControllers = [
   BusinessPartnerPortalDeleteSupplierDocumentByIdController,
   BusinessPartnerPortalPaginateSupplierDocumentTenantController,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantController,
-  BusinessPartnerPortalCreateSupplierDocumentTenantController,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantController,
   BusinessPartnerPortalUploadFilesSupplierDocumentTenantController,
   BusinessPartnerPortalUploadFilesSupplierDocumentController,
   BusinessPartnerPortalRejectSupplierDocumentController,
@@ -113,8 +103,6 @@ export const BusinessPartnerPortalSupplierDocumentApiResolvers = [
   BusinessPartnerPortalDeleteSupplierDocumentByIdResolver,
   BusinessPartnerPortalPaginateSupplierDocumentTenantResolver,
   BusinessPartnerPortalFindByIdSupplierDocumentTenantResolver,
-  BusinessPartnerPortalCreateSupplierDocumentTenantResolver,
-  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantResolver,
   BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver,
   BusinessPartnerPortalUploadFilesSupplierDocumentResolver,
   BusinessPartnerPortalRejectSupplierDocumentResolver,

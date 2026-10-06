@@ -131,6 +131,41 @@ input IamUpdateAccountByIdInput {
   user: IamUpdateUserByIdInput
 }
 
+# Hand-written (not generated): the narrow input of the self-service profile update. It carries
+# no id, password, roles, tenants, scopes or active flag, so none of them can reach the write.
+input IamUpdateMeUserInput {
+  name: GraphQLString
+  surname: GraphQLString
+  mobile: GraphQLString
+  langId: ID
+  avatar: GraphQLString
+}
+
+input IamUpdateMeAccountInput {
+  email: GraphQLString
+  username: GraphQLString
+  user: IamUpdateMeUserInput
+}
+
+# Hand-written (not generated): results of the self-service two-factor operations. They carry
+# no stored secret, digest or challenge: the secret and the recovery codes appear only in the
+# response of the operation that generated them.
+type IamTwoFactorStatus {
+  isAvailable: Boolean!
+  isRequired: Boolean!
+  isEnabled: Boolean!
+  remainingRecoveryCodes: Int!
+}
+
+type IamTwoFactorEnrollment {
+  otpauthUri: String!
+  secret: String!
+}
+
+type IamTwoFactorRecoveryCodes {
+  recoveryCodes: [String!]!
+}
+
 input IamUpdateAccountsInput {
   id: ID
   type: IamAccountTypeEnum
@@ -160,19 +195,13 @@ type Query {
   # additionalApis
   iamMeAccount: IamAccount!
 
-  iamCheckPasswordMeAccount(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamAccount]!
+  iamMeAvatarAccount: String
 
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
   iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!
 
-  iamPaginateWithTenantConstraintAccounts(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamAccount]!
+  iamMeTwoFactorAccount: IamTwoFactorStatus!
 }
 
 type Mutation {
@@ -194,5 +223,17 @@ type Mutation {
   iamDeleteAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
 
   # additionalApis
-  iamUpdateMeAccount(payload: IamUpdateAccountByIdInput!, constraint: QueryStatementInput): Boolean!
+  iamUpdateMeAccount(payload: IamUpdateMeAccountInput!): IamAccount!
+
+  iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!
+
+  iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment!
+
+  iamActivateTwoFactorMeAccount(code: String!): IamTwoFactorRecoveryCodes!
+
+  iamDisableTwoFactorMeAccount(code: String, recoveryCode: String): Boolean!
+
+  iamRegenerateTwoFactorRecoveryCodesMeAccount(code: String!): IamTwoFactorRecoveryCodes!
+
+  iamResetTwoFactorAccount(id: ID!): Boolean!
 }

@@ -3,16 +3,16 @@ id: T-175
 title: >-
   Revisar las 18 APIs adicionales sin implementar: implementar o retirar del
   YAML
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-09-22 10:35'
+updated_date: '2026-10-05 12:52'
 labels:
-  - 'tier:medium'
   - 'lane:frontier'
-  - 'path:direct'
   - 'mode:supervised'
   - 'bc:iam'
+  - 'tier:complex'
+  - 'path:sdd'
 dependencies: []
 references:
   - T-174
@@ -43,19 +43,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe una decisión escrita para cada una de las 18 APIs: implementar o retirar del YAML
-- [ ] #2 Los cuatro flujos de cuenta de iam (forgot-password, reset-password, check-password-me, update-me) no devuelven una respuesta vacía a un cliente
-- [ ] #3 Ningún handler del backend conserva el cuerpo TODO: implement business logic
-- [ ] #4 pnpm back:lint sale con código 0
-- [ ] #5 Las lecturas -tenant de supplier-document (tenant/paginate y tenant/find-by-id) no devuelven documentos de otro tenant ni documentos sin tenant (tenantId null desde T-128), con test e2e que falla si se quita el filtro
+- [x] #1 Existe una decisión escrita para cada una de las 18 APIs: implementar o retirar del YAML
+- [x] #2 Los cuatro flujos de cuenta de iam (forgot-password, reset-password, check-password-me, update-me) no devuelven una respuesta vacía a un cliente
+- [x] #3 Ningún handler del backend conserva el cuerpo TODO: implement business logic
+- [x] #4 pnpm back:lint sale con código 0
+- [x] #5 Las lecturas -tenant de supplier-document (tenant/paginate y tenant/find-by-id) no devuelven documentos de otro tenant ni documentos sin tenant (tenantId null desde T-128), con test e2e que falla si se quita el filtro
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -72,4 +72,30 @@ Consecuencia: el criterio pnpm back:lint con código 0 no se puede cumplir retir
 Criterio 5 recibido de T-128 el 2026-09-21 por decisión del propietario. En T-128 no se podía probar: las dos lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas pasa con el fallo presente o sin él. T-128 hace opcionales tenantId y businessPartnerId, así que la implementación de estas lecturas debe excluir las filas sin tenant.
 
 Hallazgo de security-review de T-128 (2026-09-22), para decidir al implementar los endpoints -tenant de supplier-document o al configurar el rol del portal: la subida del proveedor (upload-files-tenant) exige businessPartnerPortal.supplierDocument.update, el mismo permiso que el update-by-id de administración, que no filtra por tenant. Un rol de portal con ese permiso podría editar cualquier documento cuyo id conozca, incluidos los que no tienen tenant; con la guarda de escritura única de ocrData (BR-BPP-SUPPLIER-DOCUMENT-005), una primera escritura hostil quedaría fija. Medido hoy en la base de datos de desarrollo: solo Administrator tiene permisos de supplier-document. Anterior a T-128 (commit 8b7857011).
+
+Sesión interactiva 2026-10-05. Reclasificada a tier:complex, path:sdd (7 decisiones abiertas, 3 sobre autorización). Medido hoy: quedan 14 andamios; los cuatro flujos de cuenta ya los implementaron otras tareas (check-password-me ya no existe; existe change-password-me). Decisión del dueño, que sustituye a la del 2026-09-20: se retira del YAML toda API sin necesidad medida hoy y se vuelve a declarar cuando se migre su flujo. Motivo: el contrato que se conservaba lo inventó el CLI, no es el del legacy. Se implementan solo tenant/paginate y tenant/find-by-id de supplier-document, con @TenantConstraint nullable:false y permisos propios businessPartnerPortal.tenantSupplierDocument.{access,get,create}; upload-files-tenant pasa a tenantSupplierDocument.create (cierra el hallazgo de T-128). Se retiran las otras 12: partner-contact tenant x5 (los estándar ya filtran por tenant), supplier-document tenant create y delete-by-id, administrative-areas, los tres with-tenant-constraint de iam e inherit-permissions-role. La brecha de lectura de cuentas de T-26 está en el paginate estándar y queda fuera. Cambio OpenSpec: resolve-scaffold-additional-apis.
+
+Evidencia de los criterios (2026-10-05, rama task/T-175). 1: design.md D1 de openspec/changes/resolve-scaffold-additional-apis decide las 14 APIs; las otras 4 de las 18 las implementaron a3c75a88d, c024f4906 y d7b2c6ed8 (check-password-me desaparece en d7b2c6ed8). 2: forgot-password (iam-forgot-password-user.handler.ts:33-64), reset-password (iam-reset-password-user.handler.ts:48-80), update-me (iam-update-me-account.handler.ts:59-137) y change-password-me (iam-change-password-me-account.handler.ts:35-83) tienen cuerpo real y devuelven true o la cuenta. 3: grep -rl 'TODO: implement business logic' backend/src no devuelve nada. 4: pnpm back:lint sale con 0. 5: supplier-document-tenant-scoping.e2e-spec.ts, 22/22 en verde; con @TenantConstraint comentado en los 4 transportes, 9/13 en rojo (paginate devolvió los documentos del tenant B y sin tenant). Puertas: conformidad con la spec, /security-review (1 HIGH corregido: relations anidadas), judgment-day en 3 rondas (1 CRITICAL corregido: relación dentro de where como oráculo; lista permitida) y /code-review high (notes ocultas al proveedor; permiso .access retirado). La causa raíz en core-back queda en T-241. Fallo previo de la suite unitaria (aurora-drizzle-schema.spec.ts) corregido aparte en la PR #398.
+
+DoD: suite unitaria 3399/3400 (el fallo de aurora-drizzle-schema.spec.ts ya existía en main; corregido en la PR #398). Prettier pasa en los ficheros escritos a mano; src/@api/graphql.ts es código generado que ya no pasaba Prettier en la base. hr:lint-barrels: 94 avisos previos, ninguno en ficheros de este diff. PR #400 abierta a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #400
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-05 12:52
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

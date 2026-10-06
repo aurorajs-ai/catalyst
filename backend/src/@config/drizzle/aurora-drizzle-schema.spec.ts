@@ -49,7 +49,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **22 tables, 31
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **24 tables, 35
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -127,7 +127,11 @@ const CROSS_BC_INVENTORY: {
     tableKey: 'businessPartnerPortalPartnerContact',
   },
   {
-    crossBc: [{ label: 'fiscalPosition', targetKey: 'fiscalPosition' }],
+    crossBc: [
+      { label: 'fiscalPosition', targetKey: 'fiscalPosition' },
+      { label: 'state', targetKey: 'automationStateMachineState' },
+      { label: 'stateHistories', targetKey: 'automationStateMachineHistory' },
+    ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceHeader,
     tableKey: 'businessPartnerPortalPurchaseInvoiceHeader',
   },
@@ -173,6 +177,16 @@ const CROSS_BC_INVENTORY: {
     ],
     ownRelations: fiscalRelations.fiscalTax,
     tableKey: 'fiscalTax',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: automationRelations.automationStateMachineHistory,
+    tableKey: 'automationStateMachineHistory',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTrace,
+    tableKey: 'businessPartnerPortalPurchaseInvoiceTrace',
   },
   {
     crossBc: [{ label: 'roles', targetKey: 'iamRole' }],
@@ -306,12 +320,18 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `businessPartnerPortalPurchaseInvoiceTaxBreakdown.tax -> fiscalTax` (T-127, the optional
   // catalog match of a row of the invoice tax table). 30 -> 31 across 21 -> 22 tables adds
   // `businessPartnerPortalLegalEntityContact.lang -> commonLang` (T-132, the language of a
-  // notice recipient). The count is pinned so a FURTHER change has to be deliberate, not so it can never
-  // move.
-  it('pins the TOTAL cross-BC entry count at 31 across 22 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(22);
+  // notice recipient). 31 -> 32 across the same 22 tables adds
+  // `businessPartnerPortalPurchaseInvoiceHeader.state -> automationStateMachineState`, the
+  // header's adoption of the automation state machine. 32 -> 33 across the same 22 tables adds
+  // `businessPartnerPortalPurchaseInvoiceHeader.stateHistories -> automationStateMachineHistory`
+  // (T-144, the timeline of the invoice). 33 -> 35 across 22 -> 24 tables adds
+  // `automationStateMachineHistory.account` and `businessPartnerPortalPurchaseInvoiceTrace.account`
+  // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). The count is pinned so a
+  // FURTHER change has to be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 35 across 24 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(24);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(31);
+    expect(totalEntries).toBe(35);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

@@ -31,6 +31,7 @@ export const businessPartnerPortalSupplierDocumentTable = pgTable(
     documentNumber: varchar('document_number', { length: 64 }),
     documentType: varchar('document_type').default('INVOICE'),
     status: varchar('status').notNull().default('PENDING_UPLOAD'),
+    classification: varchar('classification'),
     file: jsonb('file'),
     fileHash: varchar('file_hash', { length: 64 }),
     supplierInvoiceNumber: varchar('supplier_invoice_number', { length: 64 }),

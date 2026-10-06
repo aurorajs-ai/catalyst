@@ -12,6 +12,10 @@ export type {
   IamUpdateUsersPayload,
 } from './application/iam-user.payload-types.js';
 export { IamDrizzleUserRepository } from './infrastructure/drizzle/iam-drizzle-user.repository.js';
+export type {
+  IamTwoFactorSnapshot,
+  IamTwoFactorSummary,
+} from './infrastructure/drizzle/iam-drizzle-user.repository.js';
 export { iamUserTable } from './infrastructure/drizzle/iam-drizzle-user.schema.js';
 
 // 3 - import services
@@ -23,6 +27,8 @@ import { IamDeleteUsersService } from './application/delete/iam-delete-users.ser
 import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.service.js';
 /* #region customizations */
 import { IamFindUserByUsernamePasswordService } from './application/find/iam-find-user-by-username-password.service.js';
+import { IamSendPasswordResetEmailService } from './application/forgot-password/iam-send-password-reset-email.service.js';
+import { IamTwoFactorService } from './application/two-factor/iam-two-factor.service.js';
 /* #endregion customizations */
 import { IamFindUserService } from './application/find/iam-find-user.service.js';
 import { IamGetUsersService } from './application/get/iam-get-users.service.js';
@@ -45,6 +51,7 @@ import { IamUpdateUserByIdHandler } from './application/update/iam-update-user-b
 import { IamUpdateUsersHandler } from './application/update/iam-update-users.handler.js';
 
 // 5 - export services
+export type { IamTwoFactorOperationResult } from './application/two-factor/iam-two-factor.service.js';
 export {
   IamCountUserService,
   IamCreateUserService,
@@ -59,6 +66,8 @@ export {
   IamFindUserService,
   IamGetUsersService,
   IamPaginateUsersService,
+  IamSendPasswordResetEmailService,
+  IamTwoFactorService,
   IamUpdateUserByIdService,
   IamUpdateUsersService,
 };
@@ -103,6 +112,8 @@ export const IamUserServices = [
   IamFindUserByIdService,
   /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  IamSendPasswordResetEmailService,
+  IamTwoFactorService,
   /* #endregion customizations */
   IamCountUserService,
   IamUpdateUserByIdService,

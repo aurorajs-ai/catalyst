@@ -4,6 +4,7 @@
 Lets another module own the IAM accounts and tenants it provisions: IAM records which module manages each row and refuses any update or delete of that row that does not come from that same module.
 
 ## Requirements
+
 ### Requirement: Accounts and tenants record the module that manages them
 `IamAccount` and `IamTenant` SHALL expose a nullable property `managedBy` (text, at most 64 characters). `null` SHALL mean that IAM itself manages the record. A non-null value SHALL name the module that manages the record. The property SHALL be returned by every read (detail, list, and the return value of a write) with its persisted value. `iam/role` SHALL NOT gain this property.
 
@@ -42,7 +43,7 @@ The single-record create of an account and of a tenant SHALL persist `managedBy`
 - **THEN** the write runs with no declared identity: a create persists `managedBy = null`
 
 ### Requirement: Update and delete by id are reserved to the managing module
-An update-by-id or delete-by-id of an account or a tenant SHALL be rejected with `409` and a translated error when the persisted record has a non-null `managedBy` that differs from the identity declared by the caller (including when the caller declares none). The rejection SHALL happen before anything is written. A record with `managedBy = null` SHALL remain writable by any authorized caller, including a managing module.
+An update-by-id or delete-by-id of an account or a tenant SHALL be rejected with `409` and a translated error when the persisted record has a non-null `managedBy` that differs from the identity declared by the caller (including when the caller declares none). The rejection SHALL happen before anything is written. A record with `managedBy = null` SHALL remain writable by any authorized caller, including a managing module. The account owner's self-service profile operations (capability `iam-account-self-service`) are not update-by-id and SHALL NOT be subject to this reservation: the owner of a managed account may update their own profile, photo and password, while every administration write by id or in bulk stays reserved.
 
 #### Scenario: The IAM API cannot update a managed account
 - **WHEN** an IAM admin updates by id an account whose `managedBy` is `business-partner-portal`
@@ -63,6 +64,16 @@ An update-by-id or delete-by-id of an account or a tenant SHALL be rejected with
 #### Scenario: IAM-managed records stay writable
 - **WHEN** an IAM admin updates or deletes by id a record whose `managedBy` is `null`
 - **THEN** the write proceeds under the existing rules
+
+#### Scenario: The owner of a managed account edits their own profile
+- **GIVEN** an account whose `managedBy` is `business-partner-portal`
+- **WHEN** that same account, authenticated, updates its own profile through `iamUpdateMeAccount`
+- **THEN** the write succeeds and `managedBy` keeps its value
+
+#### Scenario: The owner still cannot use the administration API on itself
+- **GIVEN** an account whose `managedBy` is `business-partner-portal` and that holds `iam.account.update`
+- **WHEN** it updates itself through `iamUpdateAccountById`
+- **THEN** the request fails with `409` and nothing is written
 
 ### Requirement: A bulk update or delete that touches a foreign-managed record fails as a whole
 A bulk update or bulk delete of accounts or tenants SHALL be rejected with `409` and a translated error, writing nothing, when its filter matches at least one record whose non-null `managedBy` differs from the caller's declared identity. The system SHALL NOT narrow the filter to skip those records. The verdict SHALL NOT depend on any pagination (`limit`, `offset`) supplied by the caller in the query or the constraint.

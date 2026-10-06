@@ -101,8 +101,9 @@ export const getTenantStandaloneColumns = (properties?: {
     {
       accessorKey: 'managedBy',
       id: 'managedBy',
+      // Rigid (no minSize): an elastic column shrinks to its minimum and cuts module names such as
+      // "business-partner-portal" and the translated header.
       size: 200,
-      minSize: 120,
       label: () => translator?.translate('iam.tenant.ManagedBy') ?? 'ManagedBy',
       sortable: true,
       searchable: true,

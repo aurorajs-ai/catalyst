@@ -157,18 +157,6 @@ aggregateProperties:
       Soft delete timestamp. NULL indicates an active tenant. When set, the tenant is hidden from normal queries but preserved for audit purposes, historical data integrity, and potential recovery. Deleted tenants cannot authenticate or be selected in tenant context switches, but their data remains accessible for administrative review and compliance audits. Accounts associated with deleted tenants retain the relationship for historical tracking. Used for compliance with data retention policies while maintaining multi-tenancy referential integrity. Consider data archival before deletion.
     type: dateTime
     nullable: true
-additionalApis:
-  - path: iam/tenants/get-with-tenant-constraint
-    resolverType: query
-    httpMethod: post
-  - path: iam/tenants/paginate-with-tenant-constraint
-    resolverType: query
-    httpMethod: post
-excludedFiles:
-  - src/@api/iam/tenant/handlers/iam-get-with-tenant-constraint-tenants.handler.spec.ts
-  - src/@api/iam/tenant/handlers/iam-get-with-tenant-constraint-tenants.handler.ts
-  - src/@api/iam/tenant/handlers/iam-paginate-with-tenant-constraint-tenants.handler.spec.ts
-  - src/@api/iam/tenant/handlers/iam-paginate-with-tenant-constraint-tenants.handler.ts
 excludedOperations:
   - count
   - getRaw

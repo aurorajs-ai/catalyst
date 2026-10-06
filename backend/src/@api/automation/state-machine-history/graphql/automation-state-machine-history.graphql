@@ -30,9 +30,10 @@ type AutomationStateMachineHistory {
   toStateId: ID!
   toState: AutomationStateMachineState
   """
-  Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it.
+  Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Has a relationship to the iam account so the history can show who acted, but deliberately NO foreign key (avoidConstraint): history must survive the deletion of an account, and the relationship then resolves to null. Only the transition port writes it.
   """
   accountId: ID
+  account: IamAccount
   """
   Mode of the movement. False: manual (an account ran it). True: automatic (a consumer job ran it, no account recorded).
   """

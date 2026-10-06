@@ -29,7 +29,6 @@ import { IamDeleteRolesHandler } from './application/delete/iam-delete-roles.han
 import { IamFindRoleByIdHandler } from './application/find/iam-find-role-by-id.handler.js';
 import { IamFindRoleHandler } from './application/find/iam-find-role.handler.js';
 import { IamGetRolesHandler } from './application/get/iam-get-roles.handler.js';
-import { IamInheritPermissionsRoleRoleHandler } from './application/inherit-permissions-role/iam-inherit-permissions-role-role.handler.js';
 import { IamPaginateRolesHandler } from './application/paginate/iam-paginate-roles.handler.js';
 import { IamUpdateRoleByIdHandler } from './application/update/iam-update-role-by-id.handler.js';
 import { IamUpdateRolesHandler } from './application/update/iam-update-roles.handler.js';
@@ -57,7 +56,6 @@ export {
   IamFindRoleByIdHandler,
   IamFindRoleHandler,
   IamGetRolesHandler,
-  IamInheritPermissionsRoleRoleHandler,
   IamPaginateRolesHandler,
   IamUpdateRoleByIdHandler,
   IamUpdateRolesHandler,
@@ -74,7 +72,6 @@ export const IamRoleHandlers = [
   IamUpdateRolesHandler,
   IamDeleteRoleByIdHandler,
   IamDeleteRolesHandler,
-  IamInheritPermissionsRoleRoleHandler,
 ];
 
 export const IamRoleServices = [

@@ -14,9 +14,10 @@ export interface BusinessPartnerPortalNoticeInvoice {
   invoiceNumber: string;
   supplierLegalName: string | null;
   supplierTin: string | null;
-  invoiceDate: string;
+  // Both are read from the document and can be missing: the invoice is then in review for that.
+  invoiceDate: string | null;
   totalAmount: number;
-  currencyCode: string;
+  currencyCode: string | null;
 }
 
 export interface BusinessPartnerPortalNoticeNotification {

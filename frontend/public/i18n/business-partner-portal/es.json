@@ -176,7 +176,17 @@
     "TaxAmount": "Importe de impuestos",
     "TaxBreakdowns": "Desglose de impuestos",
     "Title": "Facturas de compra",
-    "TotalAmount": "Importe total"
+    "TotalAmount": "Importe total",
+    "Timeline": "Traza",
+    "TimelineDescription": "Todo lo que ha ocurrido con esta factura, de lo más reciente a lo más antiguo.",
+    "TimelineEmpty": "Todavía no ha ocurrido nada con esta factura.",
+    "TimelineSystem": "Sistema",
+    "TimelineUser": "Usuario",
+    "TimelineEntered": "Alta",
+    "TimelineAutomatic": "Automático",
+    "TimelineManual": "Manual",
+    "TimelineStatus.succeeded": "Correcta",
+    "TimelineStatus.failed": "Fallida"
   },
   "purchase-invoice-position": {
     "Description": "Descripción",
@@ -281,7 +291,12 @@
     "ReceptionChannel": "Canal de recepción",
     "ReceptionChannel.EMAIL": "Email",
     "ReceptionChannel.MANUAL": "Manual",
-    "ReceptionChannel.PORTAL": "Portal"
+    "ReceptionChannel.PORTAL": "Portal",
+    "Classification": "Clasificación",
+    "Status.DISCARDED": "Descartado",
+    "Classification.INVOICE": "Factura",
+    "Classification.DOUBTFUL": "Dudosa",
+    "Classification.NOT_INVOICE": "No es factura"
   },
   "legal-entity": {
     "RowId": "ID de fila",
@@ -376,5 +391,20 @@
     "Tax": "Impuesto",
     "TaxId": "Impuesto",
     "Title": "Desgloses de impuestos de facturas de compra"
+  },
+  "purchase-invoice-trace": {
+    "AccountId": "Cuenta",
+    "Detail": "Detalle",
+    "EventType": "Tipo de evento",
+    "EventType.RULE_ACTION": "Acción de regla",
+    "NoPurchaseInvoiceTracesFound": "No se encontraron trazas de facturas de compra.",
+    "PurchaseInvoiceHeader": "Factura de compra",
+    "PurchaseInvoiceHeaderId": "Factura de compra",
+    "PurchaseInvoiceTrace": "Traza de factura de compra",
+    "PurchaseInvoiceTraceDetails": "Detalles de la traza de factura de compra",
+    "PurchaseInvoiceTraceDetailsDescription": "Evento registrado para la factura de compra.",
+    "RowId": "ID de fila",
+    "Title": "Trazas de facturas de compra",
+    "EventType.EXTRACTION_HANDLER_ERROR": "Error de un manejador de extracción"
   }
 }

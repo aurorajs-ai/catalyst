@@ -127,8 +127,6 @@ describe('IamCreateAccountHandler', () => {
         mobile: null,
         langId: null,
         password: 'Abc12345!',
-        isTwoFactorAuthenticationEnabled: false,
-        twoFactorAuthenticationSecret: null,
         rememberToken: null,
         meta: null,
       },

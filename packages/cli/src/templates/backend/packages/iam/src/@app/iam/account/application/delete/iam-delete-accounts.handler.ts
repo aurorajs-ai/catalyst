@@ -22,7 +22,7 @@ export class IamDeleteAccountsHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-005 — a bulk delete whose filter matches a foreign-managed record refuses as a whole.
+   * @rule BR-IAM-ACCOUNT-008 — a bulk delete whose filter matches a foreign-managed record refuses as a whole.
    */
   @EmitEvent('iam.account.deleted')
   @Format(IamAccountFieldSchema)
