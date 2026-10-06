@@ -100,7 +100,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
 
 // #region AI customizations — events dialog (T-244)
 // explicit width: the overlay pane shrinks to content, so a max-width alone never widens it
-const EVENTS_DIALOG_CLASS = 'max-h-[90vh] w-[min(92vw,72rem)] overflow-y-auto sm:max-w-none';
+const EVENTS_DIALOG_CLASS = 'max-h-[90vh] w-[90vw] overflow-y-auto sm:max-w-none';
 // #endregion
 
 @Component({
