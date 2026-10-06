@@ -71,18 +71,20 @@ export default async function install(
     'o-auth-second-factor.bridge',
   ]);
 
-  // 3b. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`
-  //     and the local ACCOUNT_LOADER / ACCESS_TOKEN_STATE_READER bindings of AuthenticationModule.
+  // 4. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`
+  //    and the local ACCOUNT_LOADER / ACCESS_TOKEN_STATE_READER bindings of AuthenticationModule.
   restoreAuthGuards(ctx.sourceFile('@aurora', 'decorators', 'auth.decorator.ts'));
   removeLocalAuthenticationDefaults(
     ctx.sourceFile('@aurora', 'modules', 'authentication', 'authentication.module.ts'),
   );
 
-  // 4. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
+  // 5. Tools wiring: bridges, tokens, barrel lines and Drizzle aggregators (idempotent).
   await wireToolsBackend(ctx);
+
+  // 6. iam and o-auth in both Drizzle aggregators, plus their three cross-BC relations.
   await wireIdentityDrizzle(ctx);
 
-  // 5. Format the touched files with the consumer's Prettier so that
+  // 7. Format the touched files with the consumer's Prettier so that
   //    eslint-plugin-prettier/recommended + prettier-plugin-organize-imports
   //    pass without further changes (fixes #1 from the adversarial review).
   await formatWorkspaceFiles(ctx, [
@@ -94,10 +96,10 @@ export default async function install(
     'src/@aurora/modules/authentication/authentication.module.ts',
   ]);
 
-  // 6. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).
+  // 8. Set OAUTH_STRATEGY=local-provider in .env (idempotent line rewrite).
   setEnvValue(ctx.cwd, 'OAUTH_STRATEGY', 'local-provider');
 
-  // 7. GraphQL typings regen runs LAST (D6): the @api/iam, @api/o-auth and @api/tools
+  // 9. GraphQL typings regen runs LAST (D6): the @api/iam, @api/o-auth and @api/tools
   //    schemas must be on disk before the generator resolves cross-BC adapter
   //    imports from @api/graphql.
   await runGraphqlTypes(ctx);
