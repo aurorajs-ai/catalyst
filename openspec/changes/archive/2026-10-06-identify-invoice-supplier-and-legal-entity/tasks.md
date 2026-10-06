@@ -86,4 +86,4 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 14. After archive
 
-- [ ] 14.1 After `/opsx:archive`, run `/business-rules:promote` to apply the derogation of BR-BPP-SUPPLIER-DOCUMENT-012 and scaffold the new rules declared in the proposal (purchase-invoice-header ×6, supplier-document ×1); fill their bodies and run `pnpm br:generate && pnpm br:validate`
+- [x] 14.1 After `/opsx:archive`, run `/business-rules:promote` to apply the derogation of BR-BPP-SUPPLIER-DOCUMENT-012 and scaffold the new rules declared in the proposal (purchase-invoice-header ×6, supplier-document ×1); fill their bodies and run `pnpm br:generate && pnpm br:validate`
