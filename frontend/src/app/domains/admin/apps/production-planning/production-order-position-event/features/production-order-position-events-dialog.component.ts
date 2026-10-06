@@ -23,8 +23,16 @@ export interface ProductionOrderPositionEventsDialogContext {
   selector: 'au-production-order-position-events-dialog',
   imports: [TranslocoDirective, HlmDialogImports, ProductionOrderPositionEventListComponent],
   providers: [provideTranslocoScope('production-planning')],
+  // grid items default to `min-width: auto`, so without `min-w-0` (host, a grid item of
+  // hlm-dialog-content) and a `minmax(0, 1fr)` track (`grid-cols-1`) the table widens the dialog
+  // instead of scrolling inside its own overflow container
+  host: { class: 'block min-w-0' },
+  // the single wrapper hides header and list from hlm-dialog-content's own grid gap, so it re-applies it
   template: `
-    <div *transloco="let t; scope: 'production-planning'">
+    <div
+      *transloco="let t; scope: 'production-planning'"
+      class="grid grid-cols-1 gap-6"
+    >
       <div hlmDialogHeader>
         <h3 hlmDialogTitle>
           {{
