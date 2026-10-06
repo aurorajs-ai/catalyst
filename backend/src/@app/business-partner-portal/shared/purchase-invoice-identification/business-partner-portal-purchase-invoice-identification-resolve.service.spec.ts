@@ -5,6 +5,7 @@ import { BusinessPartnerPortalGetLegalEntitiesService } from '@app/business-part
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
@@ -155,6 +156,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService);
   });
 
+  it('has no OCR provider among its dependencies: re-running never repeats the OCR', () => {
+    const dependencies: unknown[] = Reflect.getMetadata(
+      'design:paramtypes',
+      BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
+    );
+
+    expect(dependencies.length).toBeGreaterThan(0);
+    expect(dependencies).not.toContain(BusinessPartnerPortalInvoiceOcrService);
+  });
+
   describe('supplier', () => {
     describe('PORTAL channel', () => {
       beforeEach(() => {
@@ -181,6 +192,19 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
           fiscalPositionId: 'FP1',
         });
         expect(getPartnersService.main).not.toHaveBeenCalled();
+      });
+
+      it('reports no mismatch when the channel supplier has no tin in the master: nothing contradicts the CIF read', async () => {
+        findDocumentService.main.mockResolvedValue({
+          businessPartnerId: 'NOTIN',
+          legalEntityId: 'LE_A',
+        });
+        invoiceWith({ supplierTin: 'B70000013' });
+
+        const outcome = await run();
+
+        expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_CHANNEL', tinMismatch: null });
+        expect(updates()[0].businessPartnerId).toBe('NOTIN');
       });
 
       it('reports no mismatch when the read CIF is missing', async () => {
@@ -385,7 +409,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       const copied = updates()[0];
 
       // The master changes after the copy: another tenant name and the tin written with a prefix.
-      partners.S1 = { ...partners.S1, tin: 'ES-B70000013', tenant: { name: 'Renamed SL' } };
+      // A private copy of the partner: the shared fixture is never mutated.
+      const changedPartner = {
+        ...partners.S1,
+        tin: 'ES-B70000013',
+        tenant: { name: 'Renamed SL' },
+      };
+      findPartnerService.main.mockImplementation(async (id: string) =>
+        id === 'S1' ? changedPartner : partners[id],
+      );
       committed = [];
       invoiceWith({
         businessPartnerId: 'S1',
@@ -400,8 +432,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       expect(updateInvoiceService.main).toHaveBeenCalledTimes(1);
       expect(JSON.stringify(committed)).not.toContain('Renamed SL');
       expect(committed).toEqual([]);
-
-      partners.S1 = { ...partners.S1, tin: 'B70000013', tenant: { name: 'Acme SL' } };
     });
   });
 

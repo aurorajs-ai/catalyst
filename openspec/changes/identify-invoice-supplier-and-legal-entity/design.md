@@ -115,7 +115,7 @@ for the listener.
 Input: the invoice (re-read inside the step), its source document (by `purchaseInvoiceHeaderId`), the
 origin. Supplier (first match wins): (1) header `businessPartnerId` NULL and document
 `businessPartnerId` set → assign channel supplier, `assignedBy: CHANNEL`, divergence =
-`readTin present && !match(readTin, master.tin)`; (2) assigned and (`master.tin` NULL or
+`readTin present && master.tin present && !match(readTin, master.tin)`; (2) assigned and (`master.tin` NULL or
 `match(header.supplierTin, master.tin)`) → `KEPT` (a master without tin contradicts nothing); (3) search by header `supplierTin`: one → `ASSIGNED_BY_TIN`; several →
 `businessPartnerId = NULL`, `SEVERAL`; none/no CIF → `businessPartnerId = NULL`, `NOT_FOUND`.
 Legal entity: (1) assigned and match → `KEPT`; (2) search by `legalEntityTin`: one →

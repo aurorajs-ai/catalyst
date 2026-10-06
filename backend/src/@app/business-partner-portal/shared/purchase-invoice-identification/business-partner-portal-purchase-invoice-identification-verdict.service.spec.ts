@@ -1,6 +1,7 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
@@ -96,6 +97,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
     }).compile();
 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService);
+  });
+
+  it('has no OCR provider among its dependencies: re-running never repeats the OCR', () => {
+    const dependencies: unknown[] = Reflect.getMetadata(
+      'design:paramtypes',
+      BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
+    );
+
+    expect(dependencies.length).toBeGreaterThan(0);
+    expect(dependencies).not.toContain(BusinessPartnerPortalInvoiceOcrService);
   });
 
   it('blocks an invoice without supplier and notifies its legal entity after the move resolves', async () => {
