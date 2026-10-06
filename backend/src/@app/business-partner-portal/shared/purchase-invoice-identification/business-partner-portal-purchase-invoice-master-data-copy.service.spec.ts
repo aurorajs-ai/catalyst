@@ -131,6 +131,39 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
     });
   });
 
+  it('copies the CURRENT master values when the supplier is assigned again after the master changed', async () => {
+    const first = await service.supplier({
+      invoice,
+      businessPartnerId: PARTNER_ID,
+      origin: 'IDENTIFICATION',
+      accountId: null,
+    });
+    expect(first.changes).toMatchObject({
+      supplierLegalName: 'Acme Supplies SL',
+      supplierTin: 'B83910570',
+    });
+
+    findPartnerService.main.mockResolvedValue({
+      ...partner,
+      tin: 'B99999999',
+      tenant: { name: 'Acme Renamed SL' },
+    });
+    const second = await service.supplier({
+      invoice: { ...invoice, ...first.changes },
+      businessPartnerId: PARTNER_ID,
+      origin: 'RE_IDENTIFICATION',
+      accountId: null,
+    });
+
+    expect(second.changes).toMatchObject({
+      supplierLegalName: 'Acme Renamed SL',
+      supplierTin: 'B99999999',
+    });
+    expect(second.trace.detail.fields).toEqual(
+      expect.arrayContaining([{ name: 'supplierTin', previous: 'B83910570', next: 'B99999999' }]),
+    );
+  });
+
   describe('legal entity', () => {
     const entity = { id: LEGAL_ENTITY_ID, name: 'IAG7 Sur', legalName: null, tin: 'A58818501' };
     const copy = (origin = 'IDENTIFICATION' as const) =>
@@ -158,6 +191,32 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
       const { changes } = await copy();
 
       expect(changes).not.toHaveProperty('legalEntityTin');
+    });
+
+    it('copies the CURRENT master values when the legal entity is assigned again after the master changed', async () => {
+      findLegalEntityService.main.mockResolvedValue(entity);
+      const first = await copy();
+
+      findLegalEntityService.main.mockResolvedValue({
+        ...entity,
+        legalName: 'IAG7 Sur Renamed SA',
+        tin: 'A99999999',
+      });
+      const second = await service.legalEntity({
+        invoice: { ...invoice, ...first.changes },
+        legalEntityId: LEGAL_ENTITY_ID,
+        origin: 'RE_IDENTIFICATION',
+        accountId: null,
+      });
+
+      expect(first.changes).toEqual({
+        legalEntityLegalName: 'IAG7 Sur',
+        legalEntityTin: 'A58818501',
+      });
+      expect(second.changes).toEqual({
+        legalEntityLegalName: 'IAG7 Sur Renamed SA',
+        legalEntityTin: 'A99999999',
+      });
     });
 
     it('builds a trace line with previous and new values', async () => {

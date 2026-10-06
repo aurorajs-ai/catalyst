@@ -143,10 +143,12 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
     // 1. PORTAL channel: the supplier is known from the upload, whatever CIF the OCR read.
     if (!invoice.businessPartnerId && channelBusinessPartnerId) {
       const channelPartner = await this.findPartnerService.main(channelBusinessPartnerId);
+      // A master without tin contradicts nothing, as in case 2: it raises no divergence.
       const tinMismatch =
         businessPartnerPortalTinKeys(readTin).length > 0 &&
+        businessPartnerPortalTinKeys(channelPartner.tin).length > 0 &&
         !businessPartnerPortalTinsMatch(readTin, channelPartner.tin)
-          ? { readTin: readTin!, supplierTin: channelPartner.tin ?? null }
+          ? { readTin: readTin!, supplierTin: channelPartner.tin! }
           : null;
 
       return {

@@ -255,7 +255,7 @@ state change has committed.
 ### Requirement: A CIF that diverges from the PORTAL supplier raises a notice
 
 When the PORTAL channel supplier was assigned under case 1 of the supplier requirement and the CIF read
-on the invoice is present and does not match that supplier's tin, the verdict step SHALL send the
+on the invoice is present and does not match that supplier's tin (a supplier without tin in the master raises no divergence), the verdict step SHALL send the
 `SUPPLIER_TIN_MISMATCH` notice to the contacts of the invoice's legal entity and write a
 `SUPPLIER_TIN_MISMATCH` trace line with the CIF read and the supplier's tin. The divergence SHALL NOT
 change the invoice state by itself. `SUPPLIER_TIN_MISMATCH` SHALL be a member of the closed
@@ -272,6 +272,13 @@ subject and body translations in English and Spanish.
 
 - **WHEN** the read CIF matches S's tin through either key
 - **THEN** no `SUPPLIER_TIN_MISMATCH` notice or trace line is produced
+
+#### Scenario: A PORTAL supplier without tin in the master raises nothing
+
+- **WHEN** supplier S, whose master tin is NULL, uploads an invoice through the portal with read CIF
+  `B83910570`
+- **THEN** S is assigned and no `SUPPLIER_TIN_MISMATCH` notice or trace line is produced, because
+  nothing in the master contradicts the CIF read
 
 #### Scenario: A contact can subscribe to the new notice type
 
