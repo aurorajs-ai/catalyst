@@ -4,7 +4,7 @@ title: Eventos por lote y acción de finalizar en la edición de campaña
 status: In Progress
 assignee: []
 created_date: '2026-10-06 12:25'
-updated_date: '2026-10-06 12:25'
+updated_date: '2026-10-06 12:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,13 +37,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La lista de lotes incrustada en la edición de campaña muestra una columna «Eventos» con icono y el número de eventos del lote
-- [ ] #2 El contador cambia de color cuando el lote tiene al menos un evento en estado IN_PROGRESS
-- [ ] #3 Al pulsar el icono se abre un diálogo «Eventos - <código del lote>» con los eventos de ese lote, ordenados por inicio ascendente
-- [ ] #4 En el diálogo, los eventos IN_PROGRESS muestran la acción de finalizar, que usa FinishEventFlowService (peso solo si el proceso lo exige, después el motivo)
-- [ ] #5 Tras finalizar desde el diálogo se refrescan la tabla del diálogo, la lista de lotes con su contador y la cabecera de la campaña (totales y estado)
-- [ ] #6 El listado global de eventos muestra la acción de finalizar en los eventos IN_PROGRESS y refresca la lista tras finalizar
-- [ ] #7 El comentario de FinishEventFlowService describe sus consumidores reales
+- [x] #1 La lista de lotes incrustada en la edición de campaña muestra una columna «Eventos» con icono y el número de eventos del lote
+- [x] #2 El contador cambia de color cuando el lote tiene al menos un evento en estado IN_PROGRESS
+- [x] #3 Al pulsar el icono se abre un diálogo «Eventos - <código del lote>» con los eventos de ese lote, ordenados por inicio ascendente
+- [x] #4 En el diálogo, los eventos IN_PROGRESS muestran la acción de finalizar, que usa FinishEventFlowService (peso solo si el proceso lo exige, después el motivo)
+- [x] #5 Tras finalizar desde el diálogo se refrescan la tabla del diálogo, la lista de lotes con su contador y la cabecera de la campaña (totales y estado)
+- [x] #6 El listado global de eventos muestra la acción de finalizar en los eventos IN_PROGRESS y refresca la lista tras finalizar
+- [x] #7 El comentario de FinishEventFlowService describe sus consumidores reales
 <!-- AC:END -->
 
 ## Definition of Done
@@ -53,3 +53,28 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (juez de judgment-day, ronda 1, verificado por el orquestador):
+- AC1: production-order-position.columns.ts (columna events con relation events) + production-order-position-events-cell.component.ts; spec del listado de lotes en modo embed.
+- AC2: summarizePositionEvents (production-order-position.derive.ts) + hlmBadge variant default/secondary; events-cell spec.
+- AC3: production-order-position-events-dialog.component.ts (título EventsDialogTitle) + modo embed de la lista de eventos (constraint productionOrderPositionId, orden startAt asc); event-list spec.
+- AC4: actions cell con canFinish (IN_PROGRESS) + FinishEventFlowService.start; event-list spec (finalizar, cancelar, error).
+- AC5: eventFinished -> onEventsChanged (refetch de lotes + positionsChanged) -> onPositionsChanged de la cabecera; position-list spec.
+- AC6: onRequestFinish cableado también en modo standalone; event-list spec.
+- AC7: comentario de FinishEventFlowService con sus consumidores reales.
+Arreglos de revisión (ronda 1): breadcrumb solo en modo standalone (también en la lista de lotes, arreglo adyacente aprobado), finalizar bloqueado con cambios sin guardar en la cabecera, sin menú vacío, columnas sin importar features, primitivas Spartan en la celda del contador. Re-juicio: aprobado. Tests: 285/285; ng build limpio; test:packager 289/289.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — trabajada en sesión interactiva con el dueño; requiere revisión visual
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #409
+<!-- SECTION:NOTES:END -->
