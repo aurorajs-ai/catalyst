@@ -142,16 +142,15 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(names).to.include('OAuthModule');
     });
 
-    it('imports the four authentication tokens from @aurora/modules/authentication/domain/ports/index.js', () => {
+    it('imports the four authentication tokens from the @aurora/modules/index.js barrel, as the golden reference does', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration(
-        '@aurora/modules/authentication/domain/ports/index.js',
-      );
       expect(
-        importDecl,
-        'import from @aurora/modules/authentication/domain/ports/index.js must exist',
-      ).to.exist;
+        sourceFile.getImportDeclaration('@aurora/modules/authentication/domain/ports/index.js'),
+        'no deep import into the authentication ports',
+      ).to.not.exist;
+      const importDecl = sourceFile.getImportDeclaration('@aurora/modules/index.js');
+      expect(importDecl, 'import from @aurora/modules/index.js must exist').to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('ACCOUNT_LOADER');
       expect(names).to.include('CREDENTIAL_VERIFIER');
