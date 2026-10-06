@@ -72,7 +72,7 @@ Arreglos de revisión (ronda 1): breadcrumb solo en modo standalone (también en
 - **Modo:** supervisada — trabajada en sesión interactiva con el dueño; requiere revisión visual
 - **Resultado del intento 1:** Done
 - **Rondas de corrección:** 1 — revisor: judgment-day
-- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Arreglos posteriores al merge:** PR #410 (ancho del diálogo y desborde de la tabla)
 - **Intervenciones humanas:** 1 — tipo: otra
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
