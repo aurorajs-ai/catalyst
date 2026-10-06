@@ -4,11 +4,11 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 10:20'
+updated_date: '2026-10-06 10:22'
 labels:
-  - 'tier:medium'
+  - 'tier:complex'
   - 'lane:frontier'
-  - 'path:direct'
+  - 'path:sdd'
   - 'mode:headless'
   - 'bc:business-partner-portal'
 milestone: m-16
