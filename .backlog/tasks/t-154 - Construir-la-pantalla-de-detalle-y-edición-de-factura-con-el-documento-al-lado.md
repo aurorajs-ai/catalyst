@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:50'
+updated_date: '2026-10-06 10:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -63,4 +63,6 @@ Test command: pnpm --filter aurora-front test
 Sugerencia del propietario (2026-09-18), a valorar durante el desarrollo, NO es requisito: en lugar del acceso directo a la ficha del proveedor, abrir un dialog con el formulario del maestro que corresponde al dato. Requisito firme: los datos de facturación del proveedor nunca se editan de forma directa en la factura, siempre a través del maestro.
 
 Corrección (2026-09-18): la factura es un documento inmutable y guarda copia desnormalizada de los datos del proveedor y de la sociedad. Anula cualquier lectura anterior de esta tarea que diga que la factura solo referencia al maestro. La sugerencia del dialog con el formulario del maestro sigue en pie: tras guardarlo, reasigna el proveedor.
+
+Nota de T-142 (2026-10-06): el detalle muestra como aviso las líneas de trazabilidad de CIF de proveedor divergente (SUPPLIER_TIN_MISMATCH) y de CIF de cliente sin sociedad.
 <!-- SECTION:NOTES:END -->

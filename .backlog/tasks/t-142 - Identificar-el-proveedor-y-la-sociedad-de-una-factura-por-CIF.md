@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 09:42'
+updated_date: '2026-10-06 10:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -28,26 +28,41 @@ ordinal: 20001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: tras la extracción, el PRD ACME (F7) identifica al proveedor por su CIF contra el maestro y a la sociedad receptora por el CIF del cliente. Sin proveedor, la factura queda bloqueada para revisión.
-Evidencia: PRD ACME F7; business-partner.tin y legal-entity.tin ya existen.
-Hecho cuando: un paso programático asigna proveedor y sociedad, o mueve la factura a Bloqueada sin proveedor y emite el aviso.
+Evidencia: PRD ACME F7 y F8; business-partner.tin y legal-entity.tin ya existen. Decisiones del propietario del 2026-10-06 en las notas.
+Hecho cuando: los pasos «resolver» y «veredicto» asignan proveedor y sociedad con su volcado, o mueven la factura a Bloqueada o En revisión con su aviso y su trazabilidad.
 
-Test command: pnpm --filter aurora-back test business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
+- backend/src/@app/business-partner-portal/purchase-invoice-trace/
+- backend/src/@app/business-partner-portal/legal-entity-contact/
+- backend/src/@app/business-partner-portal/azure/
+- backend/src/@app/business-partner-portal/supplier-document/shared/services/
+- backend/src/@api/business-partner-portal/
+- backend/src/@api/graphql.ts
+- backend/src/i18n/
+- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+- frontend/src/app/domains/admin/apps/business-partner-portal/
+- frontend/src/app/aurora.types.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El CIF se compara normalizado: sin espacios, guiones ni prefijo de país opcional, con tests de cada forma
-- [ ] #2 Un CIF sin proveedor mueve la factura a un estado de categoría revisión y emite el aviso factura bloqueada sin proveedor
-- [ ] #3 Un usuario asigna el proveedor a mano y la factura vuelve al flujo
-- [ ] #4 Una factura bloqueada se re-identifica cuando la sincronización de SAP trae su proveedor
-- [ ] #5 Un CIF de cliente sin sociedad mueve la factura a revisión
-- [ ] #6 Al asignar el proveedor y la sociedad, por identificación automática o a mano, sus datos fiscales se copian del maestro a la cabecera; volver a asignar repite la copia con los datos vigentes
+- [ ] #1 El CIF se compara normalizado: mayúsculas, sin espacios, guiones ni puntos, con dos claves por CIF (completa y sin las dos primeras letras); test de cada forma, incluidos B-70000013 = b70000013 y el IVA francés
+- [ ] #2 Un CIF sin proveedor mueve la factura a BLOCKED_WITHOUT_SUPPLIER y emite el aviso a la sociedad; un CIF con varios proveedores la mueve a IN_REVIEW; si faltan proveedor y sociedad correcta, el proveedor tiene prioridad
+- [ ] #3 Un usuario asigna el proveedor a mano: el volcado se ejecuta solo si el id cambia y gana a los campos del formulario; desde BLOCKED_WITHOUT_SUPPLIER la factura vuelve sola a EXTRACTED
+- [ ] #4 El alta o el cambio de un proveedor en el maestro libera las facturas BLOCKED_WITHOUT_SUPPLIER con CIF coincidente
+- [ ] #5 Si el CIF del cliente coincide con una sociedad, la factura toma esa sociedad aunque el canal traiga otra; si falta o no coincide con ninguna, toma la sociedad del canal y va a IN_REVIEW
+- [ ] #6 El volcado del proveedor escribe supplierLegalName = tenant.name y supplierTin sin tocar la dirección; el de la sociedad escribe legalEntityLegalName = legalName ?? name y legalEntityTin; volver a asignar repite el volcado con los datos vigentes
 - [ ] #7 Un cambio posterior en el maestro no modifica ninguna factura ya asignada, con test que lo prueba
 - [ ] #8 Al identificar el proveedor, fiscalPositionId de la cabecera toma su purchasesFiscalPositionId si la factura no tiene ya una posición fiscal, y sigue editable (decisión de T-147 del 2026-10-05)
+- [ ] #9 En el canal PORTAL la factura toma el businessPartnerId del documento; si el CIF leído no coincide, se emite el aviso SUPPLIER_TIN_MISMATCH (tipo nuevo del catálogo) y se guarda una línea en la trazabilidad
+- [ ] #10 El adaptador de Azure lee la dirección del proveedor (VendorAddress) y la factura la guarda en los campos supplierAddress*
+- [ ] #11 Cada volcado guarda una línea en la trazabilidad con su origen y el valor anterior y nuevo de cada campo; el CIF de cliente sin sociedad también guarda una línea
+- [ ] #12 Una transición manual a EXTRACTED vuelve a ejecutar los pasos programáticos, nunca la IA
 <!-- AC:END -->
 
 ## Definition of Done
@@ -72,4 +87,14 @@ Decisiones revisadas en sesión con el propietario (2026-10-06):
 - D5 Volcado de la sociedad: legalEntityLegalName = legalName ?? name, legalEntityTin = tin.
 - D6 Sin sociedad no hay aviso. T-243 hace obligatoria la sociedad en la subida del portal; con ella, los tres canales traen sociedad.
 Pendientes: criterio 5 frente a D2b; D7 asignación manual; D8 disparador del criterio 4.
+
+Decisiones revisadas (continuación, 2026-10-06):
+- Criterio 5: si el CIF del cliente falta o no coincide con ninguna sociedad, la factura toma la sociedad del canal y va a IN_REVIEW; la trazabilidad guarda el CIF leído.
+- D7 Asignación manual: opción 1 (una sola acción en update-by-id). El volcado solo se ejecuta cuando businessPartnerId o legalEntityId cambian respecto al valor guardado, y gana a los supplier*/legalEntity* del formulario. Solo BLOCKED_WITHOUT_SUPPLIER vuelve sola a EXTRACTED; desde IN_REVIEW, transición manual.
+- D7b Resolver (todas las evaluaciones): si el CIF de la cabecera coincide con el del proveedor/sociedad asignados, los mantiene; si no, busca por el CIF de la cabecera y vuelca. Excepciones solo en la primera evaluación: proveedor del canal PORTAL (2a) y sociedad del canal con CIF sin coincidencia (criterio 5).
+- Trazabilidad de negocio: cada volcado escribe una línea con su origen (identificación, asignación manual, nueva identificación) y los campos con valor anterior y nuevo; también CIF divergente y CIF de cliente sin sociedad. La auditoría técnica (BC auditing, hoy desactivada en shared.module.ts:34-35) queda fuera; el propietario ya conoce la migración pendiente.
+- D8 Criterio 4: listener de businessPartnerPortal.businessPartner.created/updated; libera las facturas BLOCKED_WITHOUT_SUPPLIER con CIF coincidente por la transición automática y ejecuta los pasos programáticos.
+- D6b Prioridad: si faltan proveedor y sociedad correcta, BLOCKED_WITHOUT_SUPPLIER (con aviso a la sociedad del canal); el CIF de cliente queda en la trazabilidad.
+- Puntos de entrada de los pasos programáticos: cierre de la extracción, transición manual a EXTRACTED, asignación manual desde BLOCKED, listener del maestro.
+Revisión de decisiones completa.
 <!-- SECTION:NOTES:END -->
