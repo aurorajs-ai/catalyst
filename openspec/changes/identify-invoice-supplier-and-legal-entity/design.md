@@ -279,8 +279,8 @@ the database), and a wrong label list could delete letters of a real CIF.
   the only write path today (manual admin, SAP sync T-157 goes through them); a direct SQL write must
   recompute the keys with the same expression as the backfill.
 - [Backfill SQL and the TypeScript function diverge] → the ASCII-only definition is expressible
-  identically in both; a spec compares the function with the SQL expression's output on a fixture
-  list.
+  identically in both; parity was measured once against the database with `db:query` on 7 cases
+  (prefix, no prefix, symbols, two letters only, empty after normalization, NULL).
 - [Automatic release from update-by-id skips the transition role check] → owner decision; covered by
   `/security-review`.
 - [Moves through the mover no longer emit `…transitioned`] → no listener today; documented in the

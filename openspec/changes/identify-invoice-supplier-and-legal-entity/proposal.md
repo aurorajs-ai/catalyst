@@ -131,5 +131,5 @@ upload (T-243), the SAP projector into business-partner (T-156/T-157), the invoi
   without the transition's role check (owner decision, automatic edge).
 - Security surface: that release path bypasses a role check from a user-triggered operation →
   `/security-review` runs before `judgment-day`.
-- Migrations: a drizzle-kit migration (column `tin_keys` + GIN index) and a `tools` data migration
-  backfilling it. No new dependency.
+- Migrations: a drizzle-kit migration (column `tin_keys` + GIN index) and a drizzle-kit `--custom`
+  migration backfilling it, both applied by migrate-on-boot. No new dependency.

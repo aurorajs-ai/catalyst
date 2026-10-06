@@ -81,8 +81,8 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 - [x] 15.6 RED: update `…identification-resolve.service.spec.ts` — the supplier search sends `{ and: [{ tinKeys: { overlap: keys(headerTin) } }, { type: { contains: ['SUPPLIER'] } }] }` to the get service and uses its result as the candidate set (one → assigned, several → `SEVERAL`, none → `NOT_FOUND`); no header CIF → no query and `NOT_FOUND`; the previous `tin isNull` filter and in-memory scan are gone; see it fail. GREEN: implement; verify
 - [x] 15.7 RED: update `…business-partner-released.listener.spec.ts` — matching of the blocked invoices uses the widened keys (`B/70000013` releases an invoice read as `ES-B70000013`); see it fail. GREEN: implement; verify
 - [x] 15.8 Update `cliter/business-partner-portal/CONTEXT.md` (business-partner `tinKeys`; indexed supplier search) in present tense; whole-chain re-check as in 10.1 (scoped tests, build, lint, barrels lint, Prettier, frontend build) and the `AppModule` compile probe plus migrate-on-boot launched by the user
-- [ ] 15.9 Spec conformity on the delta, FRESH context, read-only verifier: the widened tax-id requirement, the indexed search clause of the supplier requirement and the new `tinKeys` requirement, each classified implemented / partial / missing with file:line and covering test
-- [ ] 15.10 Run `judgment-day` with TWO blind judges over the group-15 diff (migration + data backfill touch a data boundary) → orchestrator verifies every severe finding → fix → one scoped re-judge; judges also judge test quality
+- [x] 15.9 Spec conformity on the delta, FRESH context, read-only verifier: the widened tax-id requirement, the indexed search clause of the supplier requirement and the new `tinKeys` requirement, each classified implemented / partial / missing with file:line and covering test
+- [x] 15.10 Run `judgment-day` with TWO blind judges over the group-15 diff (migration + data backfill touch a data boundary) → orchestrator verifies every severe finding → fix → one scoped re-judge; judges also judge test quality
 
 ## 14. After archive
 
