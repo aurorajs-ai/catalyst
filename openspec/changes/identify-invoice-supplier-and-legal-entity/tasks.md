@@ -11,8 +11,8 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 2. CIF normalizer
 
-- [ ] 2.1 RED: `shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.spec.ts` — keys of `B-70000013` = `b70000013` = `B 70000013` = `B.70000013`; `ESB70000013` matches `B70000013`; `FR 12 345678901` matches `12345678901`; `B70000013` yields one key; `B70000013` ≠ `B70000010`; null/blank match nothing; see it fail
-- [ ] 2.2 GREEN: implement `businessPartnerPortalTinKeys` and `businessPartnerPortalTinsMatch` (design D3) and the folder `index.ts` exporting only the pure function and the types; verify the spec passes
+- [x] 2.1 RED: `shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.spec.ts` — keys of `B-70000013` = `b70000013` = `B 70000013` = `B.70000013`; `ESB70000013` matches `B70000013`; `FR 12 345678901` matches `12345678901`; `B70000013` yields one key; `B70000013` ≠ `B70000010`; null/blank match nothing; see it fail
+- [x] 2.2 GREEN: implement `businessPartnerPortalTinKeys` and `businessPartnerPortalTinsMatch` (design D3) and the folder `index.ts` exporting only the pure function and the types; verify the spec passes
 
 ## 3. OCR supplier address
 

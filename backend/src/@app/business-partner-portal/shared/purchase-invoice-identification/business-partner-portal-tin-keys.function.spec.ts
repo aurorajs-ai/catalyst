@@ -1,0 +1,62 @@
+// Pure function test — no DI, no decorators.
+import {
+  businessPartnerPortalTinKeys,
+  businessPartnerPortalTinsMatch,
+} from './business-partner-portal-tin-keys.function.js';
+
+describe('businessPartnerPortalTinKeys', () => {
+  it.each(['B-70000013', 'b70000013', 'B 70000013', 'B.70000013', ' b-700.000 13 '])(
+    'normalizes %j to the single key b70000013 in upper case',
+    (tin) => {
+      expect(businessPartnerPortalTinKeys(tin)).toEqual(['B70000013']);
+    },
+  );
+
+  it('yields the full key and the key without a two-letter country prefix', () => {
+    expect(businessPartnerPortalTinKeys('ESB70000013')).toEqual(['ESB70000013', 'B70000013']);
+  });
+
+  it('strips the prefix only when both leading characters are letters', () => {
+    expect(businessPartnerPortalTinKeys('FR 12 345678901')).toEqual([
+      'FR12345678901',
+      '12345678901',
+    ]);
+    expect(businessPartnerPortalTinKeys('B70000013')).toEqual(['B70000013']);
+    expect(businessPartnerPortalTinKeys('1B70000013')).toEqual(['1B70000013']);
+  });
+
+  it('yields no prefix-less key when nothing follows the two letters', () => {
+    expect(businessPartnerPortalTinKeys('ES')).toEqual(['ES']);
+  });
+
+  it.each([null, undefined, '', '   ', '-. '])('yields no key for %j', (tin) => {
+    expect(businessPartnerPortalTinKeys(tin)).toEqual([]);
+  });
+});
+
+describe('businessPartnerPortalTinsMatch', () => {
+  it('matches the same CIF written in different forms', () => {
+    expect(businessPartnerPortalTinsMatch('B-70000013', 'b70000013')).toBe(true);
+    expect(businessPartnerPortalTinsMatch('B 70000013', 'B.70000013')).toBe(true);
+  });
+
+  it('matches a CIF with a country prefix against the same CIF without it, in both directions', () => {
+    expect(businessPartnerPortalTinsMatch('ESB70000013', 'B70000013')).toBe(true);
+    expect(businessPartnerPortalTinsMatch('B70000013', 'ES-B70000013')).toBe(true);
+  });
+
+  it('matches a French VAT number against its bare number', () => {
+    expect(businessPartnerPortalTinsMatch('FR 12 345678901', '12345678901')).toBe(true);
+  });
+
+  it('does not match different CIFs', () => {
+    expect(businessPartnerPortalTinsMatch('B70000013', 'B70000010')).toBe(false);
+  });
+
+  it('matches nothing when either side is null or blank', () => {
+    expect(businessPartnerPortalTinsMatch(null, 'B70000013')).toBe(false);
+    expect(businessPartnerPortalTinsMatch('B70000013', undefined)).toBe(false);
+    expect(businessPartnerPortalTinsMatch('  ', '  ')).toBe(false);
+    expect(businessPartnerPortalTinsMatch(null, null)).toBe(false);
+  });
+});
