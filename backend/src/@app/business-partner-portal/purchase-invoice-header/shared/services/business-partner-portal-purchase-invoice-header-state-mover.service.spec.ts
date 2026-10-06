@@ -40,9 +40,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     sequence = [];
     const stored = { id: INVOICE_ID, stateId: STORED_STATE_ID, invoiceNumber: 'PINV-1' };
     const moved = { ...stored, stateId: TARGET_STATE_ID };
-    findByIdService.main
-      .mockResolvedValueOnce(stored)
-      .mockResolvedValue(moved);
+    findByIdService.main.mockResolvedValueOnce(stored).mockResolvedValue(moved);
     transitioner.transition.mockImplementation(async () => {
       sequence.push('port');
       return state;

@@ -35,8 +35,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
-        { provide: BusinessPartnerPortalFindBusinessPartnerByIdService, useValue: findPartnerService },
-        { provide: BusinessPartnerPortalFindLegalEntityByIdService, useValue: findLegalEntityService },
+        {
+          provide: BusinessPartnerPortalFindBusinessPartnerByIdService,
+          useValue: findPartnerService,
+        },
+        {
+          provide: BusinessPartnerPortalFindLegalEntityByIdService,
+          useValue: findLegalEntityService,
+        },
       ],
     }).compile();
 
@@ -68,7 +74,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
         supplierTin: 'B70000013',
         fiscalPositionId: FISCAL_POSITION_ID,
       });
-      expect(Object.keys(changes).filter((key) => /address|city|postal|province|country/i.test(key))).toEqual([]);
+      expect(
+        Object.keys(changes).filter((key) => /address|city|postal|province|country/i.test(key)),
+      ).toEqual([]);
     });
 
     it('keeps the invoice CIF out of the result when the master tin is NULL', async () => {
