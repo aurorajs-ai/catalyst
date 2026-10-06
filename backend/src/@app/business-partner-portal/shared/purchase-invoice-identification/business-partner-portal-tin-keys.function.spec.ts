@@ -1,6 +1,7 @@
 // Pure function test — no DI, no decorators.
 import {
   businessPartnerPortalTinKeys,
+  businessPartnerPortalTinKeysColumn,
   businessPartnerPortalTinsMatch,
 } from './business-partner-portal-tin-keys.function.js';
 
@@ -86,5 +87,18 @@ describe('businessPartnerPortalTinsMatch', () => {
     expect(businessPartnerPortalTinsMatch('B70000013', undefined)).toBe(false);
     expect(businessPartnerPortalTinsMatch('  ', '  ')).toBe(false);
     expect(businessPartnerPortalTinsMatch(null, null)).toBe(false);
+  });
+});
+
+describe('businessPartnerPortalTinKeysColumn', () => {
+  it('is the keys of the tin', () => {
+    expect(businessPartnerPortalTinKeysColumn('ES-B70000013')).toEqual([
+      'ESB70000013',
+      'B70000013',
+    ]);
+  });
+
+  it.each([null, undefined, '', '--'])('is NULL (not an empty array) for %j', (tin) => {
+    expect(businessPartnerPortalTinKeysColumn(tin)).toBeNull();
   });
 });
