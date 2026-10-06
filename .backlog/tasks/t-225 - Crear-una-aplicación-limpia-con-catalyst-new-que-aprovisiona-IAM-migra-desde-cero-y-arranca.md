@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-06 11:37'
+updated_date: '2026-10-06 12:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,10 +43,10 @@ Test command: pnpm cli:test
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -60,6 +60,10 @@ Evidencia de aceptación (2026-10-06, rama task/T-225 en 70da4b127, CLI recompil
 - AC #1: `catalyst new t225app` sale con 0 y escribe `backend/.env` byte a byte igual que la plantilla (las 10 claves DATABASE_* con valor de ejemplo; DATABASE_QUERY_USER/PASSWORD vacías a propósito, ba1d442c3). Imprime los pasos siguientes. `catalyst add identity`, `catalyst keys` y `pnpm db:generate --name init` salen con 0; el aviso de identity documenta claves, migración y correo (MAILER_ENABLED=true + MAILER_*). El paquete iam deja `src/i18n/{en,es}/iam.json` y las plantillas `forgot-password.mjml` y `base-layout.mjml`.
 - AC #2: con la configuración que piden el aviso y los pasos (DATABASE_*, OAUTH_STRATEGY=local-provider, rutas de claves, MAILER_*), el backend aplica la migración sobre la BD vacía (26 tablas), ejecuta OAuthBootstrapSeeder e IamBootstrapSeeder (iam_account creada en ese arranque) y arranca (`Nest application successfully started`). Flujo local-provider: sign-in 204; authorize PKCE S256 302 con code; token 201 (access_token, refresh_token); POST /api/iam/accounts/get con el token 200 (1 cuenta); sin token 401.
 - Ojo: Drizzle registra «migrations up to date» aunque aplica la migración; la prueba es el recuento de tablas y la fecha de la fila sembrada.
+
+Puertas (2026-10-06): pnpm cli:test 3618 passing, 0 errores de lint; pnpm test:packager 304/304; Prettier limpio en el diff de backend; hr:lint-barrels sin violaciones bloqueantes. Revisiones en contexto nuevo: conformidad con la spec (24/27 implementados; ruta de import corregida en d2dceaac3, cláusula de rowId acotada a los paquetes de identity, índice de procedimientos con evidencia estructural); /security-review sin hallazgos; judgment-day con dos jueces APROBADO en la ronda 3 (ronda 1: relaciones Drizzle entre iam y o-auth ausentes y README desfasado; ronda 2: el primer arreglo borraba los spreads en la primera instalación, medido y corregido en 3527f77c7 con test de contexto igual a producción); /code-review high: 9 hallazgos, 1 corregido (comentario que describía mal el writer), el resto INFO sin incidente (migraciones de solo foto = decisión D5; 39 s por reinstalación medidos).
+
+PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/408
 <!-- SECTION:NOTES:END -->
 
 ## Comments
