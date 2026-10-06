@@ -69,7 +69,7 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 13. Final verification (fresh context)
 
-- [ ] 13.1 Run `judgment-day` (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges also judge TEST QUALITY: for each new test, would it fail if the logic it covers broke? A tautological test or one asserting a mock's own return is a finding to fix
+- [x] 13.1 Run `judgment-day` (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges also judge TEST QUALITY: for each new test, would it fail if the logic it covers broke? A tautological test or one asserting a mock's own return is a finding to fix
 
 ## 14. After archive
 
