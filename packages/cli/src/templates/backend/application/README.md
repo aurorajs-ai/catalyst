@@ -1,7 +1,7 @@
 # Aurora Catalyst Backend
 
 NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
-the `catalyst` CLI (`packages/cli/`).
+the `catalyst` CLI.
 
 ## Database
 
@@ -318,16 +318,13 @@ NestJS-injected `statusCode`:
 pnpm dev               # back + front concurrently
 pnpm back:dev          # backend only (watch mode)
 pnpm back:test         # unit tests
-pnpm back:test:e2e     # e2e tests (see note below)
-pnpm back:lint         # eslint --fix
+pnpm back:test:e2e     # e2e tests (Vitest, vitest.config.e2e.ts)
+pnpm back:lint         # oxlint --type-aware
 pnpm db:generate --name <name>   # new migration from the *.schema.ts diff
 pnpm db:migrate        # apply pending migrations without booting
 pnpm db:check          # drift check: exit 0 means every schema has its migration
 ```
 
-> **E2E note:** Only `test/authentication-none-mode.e2e-spec.ts` passes today.
-> `test/app.e2e-spec.ts` (NestJS CLI starter) imports the full `AppModule`, which transitively pulls
-> in `jwks-rsa` — an ESM-only package that ts-jest cannot transform — and fails at load time. This
-> is a pre-existing issue, not introduced by the authentication-none-mode change. The
-> `jest-e2e.json` `moduleNameMapper` / `rootDir` settings correctly resolve all `@aurora/*`,
-> `@app/*`, and `@api/*` path aliases (genuine improvement in this change).
+> **E2E note:** Unit tests (`pnpm back:test`) run `src/**/*.spec.ts` with Vitest. E2E specs
+> (`test/**/*.e2e-spec.ts`, including `test/acceptance/`) run with Vitest through
+> `vitest.config.e2e.ts`.

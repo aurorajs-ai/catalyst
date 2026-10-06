@@ -9,7 +9,7 @@ import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { IndentationText, type ObjectLiteralExpression, Project, type PropertyAssignment, QuoteKind, SyntaxKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
 import type { PackageInstallerContext } from '../../../src/generator/packages/package-installer.js';
@@ -144,7 +144,7 @@ describe('backend installers — tools and identity', () => {
     execCalls = [];
     write(BRIDGES_MODULE, '@bridges', 'bridges.module.ts');
     write(
-      `export const auroraDrizzleSchema = {};\n\nexport const auroraDrizzleRelations = {};\n`,
+      `export const auroraDrizzleSchema = {};\n\nconst crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({\n}));\n\nexport const auroraDrizzleRelations = {};\n`,
       '@config',
       'drizzle',
       'aurora-drizzle-schema.ts',
@@ -247,6 +247,75 @@ describe('backend installers — tools and identity', () => {
 
       expect(execCalls.at(-1)).to.equal('npx ts-node generate-typings');
       expect(execCalls[0]).to.match(/^npx prettier --write /);
+    });
+  });
+
+  describe('identity — cross-BC Drizzle relations', () => {
+    const AGGREGATION = ['@config', 'drizzle', 'aurora-drizzle-schema.ts'] as const;
+
+    /** Text of `crossBcRelations.<owner>.<label>` in the aggregation file, whitespace-normalised. */
+    function crossBcRelation(owner: string, label: string): string {
+      const sf = new Project({ skipAddingFilesFromTsConfig: true }).addSourceFileAtPath(src(...AGGREGATION));
+      const call = sf
+        .getVariableDeclarationOrThrow('crossBcRelations')
+        .getInitializerIfKindOrThrow(SyntaxKind.CallExpression);
+      const arrow = call.getArguments()[1].asKindOrThrow(SyntaxKind.ArrowFunction);
+      const root = arrow.getBody().asKindOrThrow(SyntaxKind.ParenthesizedExpression).getExpression() as ObjectLiteralExpression;
+      const ownerObj = (root.getPropertyOrThrow(owner) as PropertyAssignment).getInitializerIfKindOrThrow(
+        SyntaxKind.ObjectLiteralExpression,
+      );
+      return (ownerObj.getPropertyOrThrow(label) as PropertyAssignment).getInitializerOrThrow().getText().replaceAll(/\s+/g, ' ');
+    }
+
+    it('declares the three iam <-> o-auth relations in crossBcRelations', async () => {
+      await installIdentity(buildContext());
+
+      expect(crossBcRelation('iamAccount', 'client')).to.equal(
+        'r.one.oAuthClient({ from: r.iamAccount.clientId, to: r.oAuthClient.id })',
+      );
+      expect(crossBcRelation('oAuthCredential', 'account')).to.equal(
+        'r.one.iamAccount({ from: r.oAuthCredential.accountId, to: r.iamAccount.id })',
+      );
+      expect(crossBcRelation('oAuthCredential', 'impersonatorAccount')).to.equal(
+        'r.one.iamAccount({ from: r.oAuthCredential.impersonatorAccountId, to: r.iamAccount.id })',
+      );
+    });
+
+    it('merges them into auroraDrizzleRelations so they take effect', async () => {
+      await installIdentity(buildContext());
+
+      const text = read(...AGGREGATION).replaceAll(/\s+/g, ' ');
+      expect(text).to.match(/iamAccount: \{ \.\.\.iamRelations\.iamAccount, relations: \{ \.\.\.iamRelations\.iamAccount\.relations, \.\.\.crossBcRelations\.iamAccount\.relations,? \}/);
+      expect(text).to.include('...oAuthRelations.oAuthCredential.relations');
+      expect(text).to.include('...crossBcRelations.oAuthCredential.relations');
+    });
+
+    it('adds no other cross-BC relation than the three', async () => {
+      await installIdentity(buildContext());
+
+      expect(read(...AGGREGATION).match(/r\.(one|many)\./g)).to.have.length(3);
+    });
+
+    it('leaves the aggregation file byte-identical on a second run', async () => {
+      await installIdentity(buildContext());
+      const first = read(...AGGREGATION);
+
+      await installIdentity(buildContext());
+
+      expect(read(...AGGREGATION)).to.equal(first);
+    });
+
+    it('fails naming the aggregation file when crossBcRelations cannot be anchored', async () => {
+      write(`export const auroraDrizzleSchema = {};\n\nexport const auroraDrizzleRelations = {};\n`, ...AGGREGATION);
+
+      let error: Error | undefined;
+      try {
+        await installIdentity(buildContext());
+      } catch (error_) {
+        error = error_ as Error;
+      }
+
+      expect(error?.message).to.include('crossBcRelations');
     });
   });
 
