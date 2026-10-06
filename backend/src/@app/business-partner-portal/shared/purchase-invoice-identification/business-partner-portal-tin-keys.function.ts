@@ -24,3 +24,12 @@ export function businessPartnerPortalTinsMatch(
 
   return businessPartnerPortalTinKeys(first).some((key) => secondKeys.includes(key));
 }
+
+/** Value of `business-partner.tinKeys`: NULL, never an empty array, when the tin yields no key. */
+export function businessPartnerPortalTinKeysColumn(
+  tin: string | null | undefined,
+): string[] | null {
+  const keys = businessPartnerPortalTinKeys(tin);
+
+  return keys.length > 0 ? keys : null;
+}
