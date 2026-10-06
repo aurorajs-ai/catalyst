@@ -49,6 +49,6 @@ Main added two-factor sign-in and the forgot-password email (`a3c75a88d`). A scr
 
 ## 8. Verification gates (fresh context, not the implementer)
 
-- [ ] 8.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/package-installer-cli/spec.md` and `specs/scaffold-build-verification/spec.md` and classifies each as implemented, partial or missing with file:line and the covering test or 7.1 evidence; any partial or missing item returns to implementation.
+- [x] 8.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/package-installer-cli/spec.md` and `specs/scaffold-build-verification/spec.md` and classifies each as implemented, partial or missing with file:line and the covering test or 7.1 evidence; any partial or missing item returns to implementation.
 - [x] 8.2 `/security-review` over the diff (`auth.decorator.ts` rewrite, `AuthenticationModule` edits, bridges, masked-property registry); fix confirmed findings.
 - [ ] 8.3 `judgment-day` with two blind judges plus `/code-review high` (the diff touches `packages/`); verify every severe finding against the code, fix, run one scoped re-judge.
