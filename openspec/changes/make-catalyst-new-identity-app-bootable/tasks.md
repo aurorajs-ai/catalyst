@@ -45,7 +45,7 @@ Main added two-factor sign-in and the forgot-password email (`a3c75a88d`). A scr
 - [x] 9.1 Wire `oAuthSecondFactorBridge` (`OAUTH_SECOND_FACTOR`) in `wireBridgesModule` and ship `o-auth-second-factor.bridge.ts` in the o-auth package; verify with `pnpm cli:test` and `pnpm test:packager`.
 - [x] 9.2 Ship `src/i18n/{en,es}/iam.json` and `src/assets/email/templates/{base-layout,forgot-password}.mjml` in the iam package: `IamSendPasswordResetEmailService` needs `MailerService`, and `MailerCLientModule` loads `src/i18n` and the MJML templates when `MAILER_ENABLED=true`. Verify with failing-first packager tests.
 - [x] 9.3 Make the identity banner say that identity requires the mailer (`MAILER_ENABLED=true` plus the `MAILER_*` SMTP keys in `backend/.env`); verify with a test on the banner text.
-- [ ] 9.4 Re-run 7.1 on a fresh scratch app with the rebuilt CLI and record the evidence.
+- [x] 9.4 Re-run 7.1 on a fresh scratch app with the rebuilt CLI and record the evidence.
 
 ## 8. Verification gates (fresh context, not the implementer)
 
