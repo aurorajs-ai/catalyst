@@ -19,7 +19,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 
 | Module                    | Aggregate                                    | Responsibility                                                                                                                                                                                                                                                                          |
 | ------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`.                                                                    |
+| `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`. `tinKeys` (calculado por el sistema) guarda las claves de comparacion del `tin`.                                                                    |
 | `partner-contact`         | BusinessPartnerPortalPartnerContact          | Personas de contacto asociadas a cada partner. Nombre, cargo, departamento, email, telefono, idioma preferido. Soporta contacto primario por partner. Relacion 1:1 opcional con iam/user para acceso al portal (`isUser`, `userId`).                                                  |
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
@@ -204,14 +204,17 @@ actuales, sin marcas de evaluaciones previas:
   escriben antes del movimiento y los avisos despues de confirmarlo; sin sociedad no hay avisos.
   Los movimientos usan la transicion automatica.
 
-**CIF**: se compara en memoria con dos claves por valor (mayusculas sin espacios, guiones ni puntos, y el
+**CIF**: se compara con dos claves por valor (mayusculas sin ningun caracter fuera de A-Z y 0-9, y el
 mismo valor sin los dos primeros caracteres cuando ambos son letras); dos CIF coinciden si comparten
-una clave. No hay columna normalizada.
+una clave. Una etiqueta impresa como `RNC` no se elimina: queda como letras. El socio guarda las claves
+de su `tin` en `tinKeys` (varchar[], `readOnly`, indice GIN `bpp_business_partner_tin_keys`): los
+handlers de crear y actualizar la calculan desde el `tin` resultante (NULL si no hay clave) y nunca la
+escribe el cliente. Las facturas bloqueadas y las sociedades se comparan en memoria con la misma funcion.
 
 **Proveedor**: (1) sin proveedor en la factura y con proveedor en el documento (canal PORTAL) se asigna
 ese, aunque el CIF leido no coincida; (2) un proveedor asignado se mantiene si su CIF coincide o si el
-maestro no tiene CIF; (3) en otro caso se busca por `supplierTin` solo entre los socios cuyo `type`
-contiene `SUPPLIER`: uno se asigna, varios o ninguno dejan `businessPartnerId` a `NULL`. El proveedor
+maestro no tiene CIF; (3) en otro caso se busca por `supplierTin` con un solape de claves (`tinKeys &&`, servido por el indice
+GIN) solo entre los socios cuyo `type` contiene `SUPPLIER`: uno se asigna, varios o ninguno dejan `businessPartnerId` a `NULL`. El proveedor
 del canal PORTAL y la asignacion manual no filtran por tipo. **Sociedad**: se mantiene si el CIF de
 cliente coincide con la asignada; un unico match por CIF de cliente la sustituye; con varios, ninguno o
 sin CIF se conserva la asignada, se copian sus datos y el resultado informa del CIF leido.
