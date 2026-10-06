@@ -12,7 +12,8 @@
       "INVOICE_IN_REVIEW": "Invoice {invoiceNumber} under review",
       "SAP_SEND_ERROR": "Error sending invoice {invoiceNumber} to SAP",
       "HOLD_RELEASED": "Hold released on invoice {invoiceNumber}",
-      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete legal entity configuration while processing invoice {invoiceNumber}"
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete legal entity configuration while processing invoice {invoiceNumber}",
+      "SUPPLIER_TIN_MISMATCH": "Invoice {invoiceNumber}: supplier tax ID does not match"
     },
     "body": {
       "DUPLICATE_INVOICE": "Invoice {invoiceNumber} has been detected as a duplicate.",
@@ -20,7 +21,8 @@
       "INVOICE_IN_REVIEW": "Invoice {invoiceNumber} has been moved to review.",
       "SAP_SEND_ERROR": "An error occurred while sending invoice {invoiceNumber} to SAP.",
       "HOLD_RELEASED": "The hold on invoice {invoiceNumber} has been released.",
-      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Invoice {invoiceNumber} could not be processed because the legal entity configuration is incomplete."
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Invoice {invoiceNumber} could not be processed because the legal entity configuration is incomplete.",
+      "SUPPLIER_TIN_MISMATCH": "The supplier tax ID read from invoice {invoiceNumber} differs from the tax ID of the supplier registered in the portal."
     },
     "greeting": "Hello {name},",
     "invoiceNumber": "Invoice number",

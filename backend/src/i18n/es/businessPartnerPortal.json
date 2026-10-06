@@ -12,7 +12,8 @@
       "INVOICE_IN_REVIEW": "Factura {invoiceNumber} en revisión",
       "SAP_SEND_ERROR": "Error al enviar la factura {invoiceNumber} a SAP",
       "HOLD_RELEASED": "Retención liberada en la factura {invoiceNumber}",
-      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Configuración de sociedad incompleta al procesar la factura {invoiceNumber}"
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Configuración de sociedad incompleta al procesar la factura {invoiceNumber}",
+      "SUPPLIER_TIN_MISMATCH": "Factura {invoiceNumber}: el CIF del proveedor no coincide"
     },
     "body": {
       "DUPLICATE_INVOICE": "Se ha detectado que la factura {invoiceNumber} está duplicada.",
@@ -20,7 +21,8 @@
       "INVOICE_IN_REVIEW": "La factura {invoiceNumber} ha pasado a revisión.",
       "SAP_SEND_ERROR": "Se ha producido un error al enviar la factura {invoiceNumber} a SAP.",
       "HOLD_RELEASED": "Se ha liberado la retención de la factura {invoiceNumber}.",
-      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "No se ha podido procesar la factura {invoiceNumber} porque la configuración de la sociedad está incompleta."
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "No se ha podido procesar la factura {invoiceNumber} porque la configuración de la sociedad está incompleta.",
+      "SUPPLIER_TIN_MISMATCH": "El CIF del proveedor leído en la factura {invoiceNumber} difiere del CIF del proveedor registrado en el portal."
     },
     "greeting": "Hola {name},",
     "invoiceNumber": "Número de factura",
