@@ -184,6 +184,9 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   ImportDriver.createImportItems(sourceFile, '@bridges/iam/account-session/index.js', [
     'IAM_ACCOUNT_SESSION_REVOKER',
   ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/o-auth/second-factor/index.js', [
+    'OAUTH_SECOND_FACTOR',
+  ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
     'accessTokenStateReaderBridge',
     'accountCacheInvalidatorBridge',
@@ -191,6 +194,7 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'credentialVerifierBridge',
     'iamAccountSessionRevokerBridge',
     'iamClientReaderBridge',
+    'oAuthSecondFactorBridge',
   ]);
 
   // ── @Module.imports ──────────────────────────────────────────────────────────
@@ -235,6 +239,7 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'accountCacheInvalidatorBridge',
     'iamAccountSessionRevokerBridge',
     'accessTokenStateReaderBridge',
+    'oAuthSecondFactorBridge',
   ]) {
     DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', bridge);
   }
@@ -262,7 +267,12 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'exports',
     'ACCOUNT_LOADER',
   );
-  for (const token of ['ACCOUNT_CACHE_INVALIDATOR', 'IAM_ACCOUNT_SESSION_REVOKER', 'ACCESS_TOKEN_STATE_READER']) {
+  for (const token of [
+    'ACCOUNT_CACHE_INVALIDATOR',
+    'IAM_ACCOUNT_SESSION_REVOKER',
+    'ACCESS_TOKEN_STATE_READER',
+    'OAUTH_SECOND_FACTOR',
+  ]) {
     DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', token);
   }
 

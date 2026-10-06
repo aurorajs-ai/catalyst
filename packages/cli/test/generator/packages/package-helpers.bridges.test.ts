@@ -87,7 +87,7 @@ describe('package-helpers — wireBridgesModule', () => {
       ]);
     });
 
-    it('adds exactly the six identity bridges to @Module.providers', () => {
+    it('adds exactly the seven identity bridges to @Module.providers', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       expect(getModuleArrayTexts(sourceFile, 'providers')).to.have.members([
@@ -97,10 +97,11 @@ describe('package-helpers — wireBridgesModule', () => {
         'accountCacheInvalidatorBridge',
         'iamAccountSessionRevokerBridge',
         'accessTokenStateReaderBridge',
+        'oAuthSecondFactorBridge',
       ]);
     });
 
-    it('exports exactly the six identity Symbol tokens, no Adapter classes (HR-BRIDGES-002)', () => {
+    it('exports exactly the seven identity Symbol tokens, no Adapter classes (HR-BRIDGES-002)', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const elements = getModuleArrayTexts(sourceFile, 'exports');
@@ -119,6 +120,7 @@ describe('package-helpers — wireBridgesModule', () => {
         'ACCOUNT_CACHE_INVALIDATOR',
         'IAM_ACCOUNT_SESSION_REVOKER',
         'ACCESS_TOKEN_STATE_READER',
+        'OAUTH_SECOND_FACTOR',
       ]);
     });
 
@@ -167,6 +169,16 @@ describe('package-helpers — wireBridgesModule', () => {
       ]);
     });
 
+    it('imports OAUTH_SECOND_FACTOR from @bridges/o-auth/second-factor/index.js, the barrel the o-auth package ships', () => {
+      const sourceFile = makeSourceFile();
+      wireBridgesModule(sourceFile);
+      const importDecl = sourceFile.getImportDeclaration('@bridges/o-auth/second-factor/index.js');
+      expect(importDecl, 'import from @bridges/o-auth/second-factor/index.js must exist').to.exist;
+      expect(importDecl!.getNamedImports().map((n) => n.getName())).to.deep.equal([
+        'OAUTH_SECOND_FACTOR',
+      ]);
+    });
+
     it('imports IAM_CLIENT_READER from @bridges/iam/client/index.js, the barrel the iam package ships', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
@@ -181,7 +193,7 @@ describe('package-helpers — wireBridgesModule', () => {
       ).to.be.undefined;
     });
 
-    it('imports exactly the six identity bridges from @bridges/providers/index.js', () => {
+    it('imports exactly the seven identity bridges from @bridges/providers/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const importDecl = sourceFile.getImportDeclaration('@bridges/providers/index.js');
@@ -194,6 +206,7 @@ describe('package-helpers — wireBridgesModule', () => {
         'accountCacheInvalidatorBridge',
         'iamAccountSessionRevokerBridge',
         'accessTokenStateReaderBridge',
+        'oAuthSecondFactorBridge',
       ]);
     });
 
@@ -220,18 +233,18 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(getModuleArrayLength(sourceFile, 'imports'), '@Module.imports after 2 runs').to.equal(2);
     });
 
-    it('@Module.providers has exactly 6 elements after two runs', () => {
+    it('@Module.providers has exactly 7 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      expect(getModuleArrayLength(sourceFile, 'providers'), '@Module.providers after 2 runs').to.equal(6);
+      expect(getModuleArrayLength(sourceFile, 'providers'), '@Module.providers after 2 runs').to.equal(7);
     });
 
-    it('@Module.exports has exactly 6 elements after two runs', () => {
+    it('@Module.exports has exactly 7 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      expect(getModuleArrayLength(sourceFile, 'exports'), '@Module.exports after 2 runs').to.equal(6);
+      expect(getModuleArrayLength(sourceFile, 'exports'), '@Module.exports after 2 runs').to.equal(7);
     });
   });
 });
