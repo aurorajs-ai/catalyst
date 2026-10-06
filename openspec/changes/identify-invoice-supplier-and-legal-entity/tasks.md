@@ -65,7 +65,7 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 12. Security review (fresh context)
 
-- [ ] 12.1 Run `/security-review` over the change's diff in FRESH context, not by the implementer. Surface: the update-by-id operation releases a `BLOCKED_WITHOUT_SUPPLIER` invoice through an automatic transition that skips the transition role check; account forwarding into `handlerMeta`; notice content built from invoice data. Fix confirmed findings before task 13
+- [x] 12.1 Run `/security-review` over the change's diff in FRESH context, not by the implementer. Surface: the update-by-id operation releases a `BLOCKED_WITHOUT_SUPPLIER` invoice through an automatic transition that skips the transition role check; account forwarding into `handlerMeta`; notice content built from invoice data. Fix confirmed findings before task 13
 
 ## 13. Final verification (fresh context)
 
