@@ -111,7 +111,36 @@ To run this backend as the identity authority:
 
    # Origins allowed to call POST /o-auth/sign-in (comma-separated; unset = the backend's own origin)
    APP_CORS_ORIGIN=http://localhost:4200
+
+   # Password reset (public REST endpoints POST /iam/user/forgot-password and /iam/user/reset-password).
+   # The emailed link is OAUTH_SIGN_IN_FRONTEND_URL (above) + /auth/reset-password/<token>; the
+   # origin is never taken from the request. Defaults shown.
+   IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES=60   # lifetime of the link; the email shows it in hours
+   THROTTLE_IAM_PASSWORD_RESET_LIMIT=5       # per IP, applied to both endpoints
+   THROTTLE_IAM_PASSWORD_RESET_TTL_MS=60000
+
+   # Two-factor authentication (TOTP) for IAM users. Defaults shown.
+   # Capability switch: only the exact string `true` enables it. While it is off, every sign-in is
+   # password-only and the profile and sign-in screens hide the feature. Users keep their enrolled
+   # secret, so turning it back on restores their second factor.
+   IAM_TWO_FACTOR_ENABLED=false
+   # Consecutive wrong second-factor codes before that user's second factor locks. It counts apart
+   # from OAUTH_LOGIN_MAX_ATTEMPTS: a wrong code never touches the password lock.
+   IAM_TWO_FACTOR_MAX_ATTEMPTS=5
+   IAM_TWO_FACTOR_LOCK_SECONDS=900     # 15 min
+   # Issuer label authenticator apps show beside the account (the `otpauth://` URI issuer).
+   IAM_TWO_FACTOR_ISSUER=Aurora
    ```
+
+   The forced-enrollment policy is not an environment variable but the `tools` key-value
+   `iam.twoFactor.required` (BOOLEAN, seeded `false`, changed at runtime without a redeploy). When
+   it is `true` and `IAM_TWO_FACTOR_ENABLED` is `true`, every USER account without 2FA must enrol
+   during its next sign-in, before it gets a session; live sessions are not revoked.
+
+   The TOTP secret is stored encrypted with the OAuth public key (RSA-wrapped AES-256-GCM) and
+   decrypted with the private key at verification. Replacing the key pair makes every stored secret
+   undecryptable: those users cannot pass the second step until an administrator resets their 2FA
+   (permission `iam.account.resetTwoFactor`) and they enrol again.
 
 3. **Ensure an `OAuthApplication` + a linked `OAuthClient` exist in the database.** Per RFC 6749
    §2.2, the public `client_id` is the `OAuthApplication.code` (e.g. `aurora`). The application

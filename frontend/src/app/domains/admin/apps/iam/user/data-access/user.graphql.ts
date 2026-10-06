@@ -12,14 +12,10 @@ import {
   type IamFindUserByIdQueryVariables,
   type IamFindUserQuery,
   type IamFindUserQueryVariables,
-  type IamForgotPasswordUserMutation,
-  type IamForgotPasswordUserMutationVariables,
   type IamGetUsersQuery,
   type IamGetUsersQueryVariables,
   type IamPaginateUsersQuery,
   type IamPaginateUsersQueryVariables,
-  type IamResetPasswordUserMutation,
-  type IamResetPasswordUserMutationVariables,
   type IamUpdateUserByIdMutation,
   type IamUpdateUserByIdMutationVariables,
   type IamUpdateUsersMutation,
@@ -49,10 +45,14 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
     }
     name
     surname
-    avatar
     mobile
     langId
     isTwoFactorAuthenticationEnabled
+    twoFactorAuthenticationLastUsedStep
+    twoFactorAuthenticationFailedAttempts
+    twoFactorAuthenticationLockedUntil
+    twoFactorAuthenticationChallengeExpiresAt
+    rememberTokenExpiresAt
     meta
     failedLoginAttempts
     lockedUntil
@@ -156,27 +156,4 @@ export const deleteMutation: TypedDocumentNode<
     }
   }
   ${iamUserFields}
-`;
-// Mutation additionalApis
-export const forgotPasswordUserMutation: TypedDocumentNode<
-  IamForgotPasswordUserMutation,
-  IamForgotPasswordUserMutationVariables
-> = gql`
-  mutation IamForgotPasswordUser(
-    $payload: IamUpdateUserByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamForgotPasswordUser(payload: $payload, constraint: $constraint)
-  }
-`;
-export const resetPasswordUserMutation: TypedDocumentNode<
-  IamResetPasswordUserMutation,
-  IamResetPasswordUserMutationVariables
-> = gql`
-  mutation IamResetPasswordUser(
-    $payload: IamUpdateUserByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamResetPasswordUser(payload: $payload, constraint: $constraint)
-  }
 `;

@@ -37,7 +37,7 @@ export class IamUpdateUserByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png.",
+      "User's profile photo as an inline data URI (`data:<mimetype>;base64,<payload>`). Only PNG, JPEG and WebP are accepted, at most 64 KB once decoded; the self-service write (iamUpdateMeAccount) validates the declared type, the magic number and the size, and NULL removes the photo. NULL indicates no photo set (the UI shows initials on a colour derived from the account id). Never carried in listings or in the cached principal; read through iamMeAvatarAccount. Used in the user menu and the account profile dialog.",
   })
   avatar?: string;
 
@@ -63,23 +63,9 @@ export class IamUpdateUserByIdDto {
   password?: string;
 
   @ApiProperty({
-    type: Boolean,
-    description:
-      'Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover.',
-  })
-  isTwoFactorAuthenticationEnabled?: boolean;
-
-  @ApiProperty({
     type: String,
     description:
-      'Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled.',
-  })
-  twoFactorAuthenticationSecret?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages.',
+      'SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses.',
   })
   rememberToken?: string;
 

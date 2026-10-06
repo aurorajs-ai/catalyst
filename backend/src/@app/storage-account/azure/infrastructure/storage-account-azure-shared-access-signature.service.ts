@@ -1,6 +1,6 @@
 import {
-  SharedAccessSignatureExpiration,
-  SharedAccessSignaturePermissions,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION,
+  STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_PERMISSION,
   StorageAccountSharedAccessSignatureService,
 } from '@app/storage-account/shared-access-signature/domain/index.js';
 import {
@@ -12,6 +12,11 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import { storageAccountResolveAzureSharedKeyCredential } from '../shared/index.js';
+
+// Azure rejects a SAS whose start time is still in the future on its own clock:
+// signing with `startsOn: now` from a server running ahead of the storage service
+// yields intermittent 403s, worst with the short default TTL. Back-dating absorbs it.
+const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
 
 interface ParsedBlobUrl {
   containerName: string;
@@ -34,7 +39,7 @@ export class StorageAccountAzureSharedAccessSignatureService extends StorageAcco
 
   generateReadSharedAccessSignature(
     url: string,
-    expiration: number = SharedAccessSignatureExpiration.THIRTY_SECONDS,
+    expiration: number = STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_EXPIRATION.THIRTY_SECONDS,
   ): string {
     const { containerName, blobName } = this.parseBlobStorageUrl(url);
 
@@ -42,8 +47,10 @@ export class StorageAccountAzureSharedAccessSignatureService extends StorageAcco
       {
         containerName,
         blobName,
-        permissions: BlobSASPermissions.parse(SharedAccessSignaturePermissions.READ),
-        startsOn: new Date(),
+        permissions: BlobSASPermissions.parse(
+          STORAGE_ACCOUNT_SHARED_ACCESS_SIGNATURE_PERMISSION.READ,
+        ),
+        startsOn: new Date(Date.now() - CLOCK_SKEW_TOLERANCE_MS),
         expiresOn: new Date(Date.now() + expiration),
         protocol: SASProtocol.Https,
       },

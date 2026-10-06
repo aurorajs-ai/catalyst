@@ -183,22 +183,6 @@ aggregateProperties:
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates an active contact. When set, the contact is hidden from normal queries but preserved for audit purposes and historical communication records. Deleted contacts cannot be used in new communications but existing interaction history remains accessible. Used for compliance with data retention policies while maintaining referential integrity.
-additionalApis:
-  - path: business-partner-portal/partner-contact/tenant/paginate
-    resolverType: query
-    httpMethod: post
-  - path: business-partner-portal/partner-contact/tenant/find-by-id
-    resolverType: query
-    httpMethod: post
-  - path: business-partner-portal/partner-contact/tenant/create
-    resolverType: mutation
-    httpMethod: post
-  - path: business-partner-portal/partner-contact/tenant/update-by-id
-    resolverType: mutation
-    httpMethod: put
-  - path: business-partner-portal/partner-contact/tenant/delete-by-id
-    resolverType: mutation
-    httpMethod: delete
 excludedOperations:
   - count
   - createBatch
@@ -209,14 +193,3 @@ excludedOperations:
   - sum
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-create-partner-contact-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-create-partner-contact-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-update-by-id-partner-contact-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-update-by-id-partner-contact-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-delete-by-id-partner-contact-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-delete-by-id-partner-contact-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-find-by-id-partner-contact-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-find-by-id-partner-contact-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-paginate-partner-contact-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-contact/handlers/business-partner-portal-paginate-partner-contact-tenant.handler.ts

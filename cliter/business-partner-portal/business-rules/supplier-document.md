@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-09-22
+last_updated: 2026-10-05
 keywords:
   - supplier document
   - documento de proveedor
@@ -44,11 +44,33 @@ keywords:
   - legal entity
   - sociedad
   - ocr data write once
+  - extraction job
+  - job de extracción
+  - classification
+  - clasificación
+  - discard threshold
+  - umbral de descarte
+  - doubt threshold
+  - umbral de duda
+  - discarded document
+  - documento descartado
+  - extraction retry
+  - reintento de extracción
+  - missing configuration
+  - configuración ausente
+  - reception service
+  - servicio de recepción
   - ocrData de escritura única
   - unidentified document
   - documento sin identificar
+  - purchase invoice creation
+  - creación de la factura de compra
+  - single transaction
+  - transacción única
 paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
+  - backend/src/@config/bullmq/business-partner-portal-queue.module.ts
+  - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
   - backend/src/@api/business-partner-portal/supplier-document/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**
 ---
@@ -75,7 +97,17 @@ paths:
 >   cliente en la factura.
 > - **Status**: estado actual del documento en el lifecycle.
 >   Valores: `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`,
->   `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED`.
+>   `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED`, `DISCARDED`.
+> - **Job de extracción**: tarea de cola (BullMQ) que lee el fichero del
+>   documento, llama al OCR y deja el resultado en el propio documento. Se
+>   encola al recibir el documento, con `jobId` igual al id del documento.
+> - **Clasificación (`classification`)**: veredicto del job sobre si el
+>   documento es una factura: `INVOICE`, `DOUBTFUL` (factura con confianza
+>   baja, requiere revisión humana) o `NOT_INVOICE`. Es `null` hasta que el
+>   job clasifica.
+> - **Umbrales de clasificación**: `discardThreshold` y `doubtThreshold`, dos
+>   números entre 0 y 1 guardados en key-value (no son constantes del código).
+>   La confianza del OCR se compara contra ellos tal cual, sin redondear.
 > - **Admin global**: vista del listado sin parámetro `tenant` en la ruta
 >   (`!isTenant()`). Operario administrativo, no el propio supplier.
 > - **Vista tenant**: vista filtrada por supplier (con `tenant` en la ruta);
@@ -118,6 +150,7 @@ Un `supplier-document` solo puede transicionar manualmente al estado `VALIDATED`
 | 7   | `LINKED`              | 400 BadRequest                                                |
 | 8   | `ERROR`               | 400 BadRequest — fuera de scope, ruta de remediación distinta |
 | 9   | `REJECTED`            | 400 BadRequest — debe recuperarse primero (ver BR-002)        |
+| 10  | `DISCARDED`           | 400 BadRequest — descartado por el job de extracción (BR-006) |
 
 ### Implementa
 
@@ -263,18 +296,9 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 | 6   | find-by-id admin              | `visibility: 'private'` sin `url`     | OK — pasa sin tocar (el gate exige ambas condiciones)                           |
 | 7   | find-by-id admin              | fallo al firmar                       | El error se propaga — no se devuelve url cruda ni sin firmar (fail-closed)      |
 | 8   | find-by-id admin              | documento inexistente                 | `NotFoundException` — y nunca se intenta firmar                                 |
-| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | Firma cableada pero INERTE — ver asunción abajo                                 |
+| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con el mismo gate y TTL que el admin           |
 | 10  | detalle en frontend           | url root-relativa (provider local)    | Enlace de descarga con el ORIGEN de la API prefijado (evita resolver contra el origen de la SPA) |
 | 11  | detalle en frontend           | url absoluta (p. ej. Azure)           | Enlace de descarga con la url tal cual, sin tocar                               |
-
-### Asunciones a verificar
-
-- **[ASUNCIÓN]**: el handler de lectura tenant
-  (`business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:31`) sigue
-  siendo un scaffold con `TODO: implement business logic` que devuelve siempre `[]`.
-  La firma está inyectada y mapeada sobre el resultado, así que se activa sola en
-  cuanto se implemente la query — pero HOY el caso 9 no se ejerce en ejecución. No es
-  un hueco de esta regla, sino del módulo tenant.
 
 ### Implementa
 
@@ -284,14 +308,14 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
-- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39-45` — lectura tenant: firma cableada sobre el resultado (inerte, ver asunción)
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:47` — lectura tenant: firma el resultado antes de devolverlo (`NotFoundException` en `:39` sin firmar)
 - `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
 
 ### Tests
 
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — 4 casos: firma una url privada vía el puerto; pasa sin tocar un documento sin `file` (sin invocar el puerto); pasa sin tocar un `file` público (sin invocar el puerto); propaga el error de firma sin devolver url sin firmar.
 - `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — 4 casos: devuelve `file.url` firmada y nunca la referencia cruda; propaga el error de firma (fail-closed); no intenta firmar si el documento no tiene `file`; lanza `NotFoundException` sin firmar cuando el documento no existe.
-- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 1 caso: resuelve con `STORAGE_ACCOUNT_SIGNED_URL` inyectado, preservando el comportamiento del scaffold (array vacío).
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 3 casos: delega en el servicio estándar con el `constraint` recibido y devuelve `file.url` firmada; lanza `NotFoundException` sin firmar cuando el servicio no encuentra nada; propaga el error de firma (fail-closed).
 
 ### Reglas relacionadas
 
@@ -342,3 +366,340 @@ Una vez que `ocrData` tiene un valor persistido (no `null`), ningún escritor pu
 
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra, evaluado en el mismo handler antes que este guard.
 
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-006 — El job de extracción clasifica el documento con umbrales de key-value: descarta lo que no es factura y marca como dudosa la factura de baja confianza
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `derogated`                                                                                    |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido; derogada por BR-BPP-SUPPLIER-DOCUMENT-012) |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`classification`, `status`, `ocrData`, `ocrConfidenceScore`, `processedAt`) |
+
+### Enunciado
+
+Tras llamar al OCR, el job clasifica el documento con la confianza de clasificación (`confidence`, de 0 a 1) y los dos umbrales leídos de key-value en CADA job: `businessPartnerPortal.documentExtraction.discardThreshold` y `businessPartnerPortal.documentExtraction.doubtThreshold`. Si el OCR dice que no es factura (`isInvoice = false`) o `confidence < discardThreshold`, el documento queda `DISCARDED` con clasificación `NOT_INVOICE` y el flujo termina ahí. Si no, con `confidence < doubtThreshold` la clasificación es `DOUBTFUL` y el estado `PROCESSED`; en otro caso es `INVOICE` y `PROCESSED`. El resultado se persiste en UNA sola escritura junto con `ocrData` (la respuesta original completa), `ocrConfidenceScore` (`confidence` por 100, redondeado a 2 decimales), `processedAt` y `errorCode`/`errorMessage` a `null`. El documento descartado conserva su `ocrData`. El job solo extrae un documento en estado `UPLOADED` o `PROCESSING` (este último es el reintento de su propio job): con cualquier otro estado (por ejemplo `REJECTED` o `VALIDATED`, porque un operador actuó mientras el job esperaba) termina sin llamar al OCR ni escribir nada. Antes de la escritura final vuelve a leer el documento y, si ya no está en `PROCESSING`, descarta el resultado sin escribir. Este job NO crea ninguna factura de compra; la creación de la factura lee `classification`.
+
+### Casos exhaustivos
+
+| # | `isInvoice` | `confidence` frente a los umbrales         | `classification` | `status`    |
+| - | ----------- | ------------------------------------------- | ---------------- | ----------- |
+| 1 | `false`     | cualquiera (también 0.99)                   | `NOT_INVOICE`    | `DISCARDED` |
+| 2 | `true`      | `< discardThreshold`                        | `NOT_INVOICE`    | `DISCARDED` |
+| 3 | `true`      | `= discardThreshold` (frontera: no descarta) | `DOUBTFUL` si `< doubtThreshold`, si no `INVOICE` | `PROCESSED` |
+| 4 | `true`      | `>= discardThreshold` y `< doubtThreshold`  | `DOUBTFUL`       | `PROCESSED` |
+| 5 | `true`      | `= doubtThreshold` (frontera: no es dudosa) | `INVOICE`        | `PROCESSED` |
+| 6 | `true`      | `> doubtThreshold`                          | `INVOICE`        | `PROCESSED` |
+| 7 | cualquiera  | el documento no está en `UPLOADED` ni `PROCESSING` al recoger el job | sin cambios | sin cambios (no se llama al OCR) |
+| 8 | cualquiera  | el estado dejó de ser `PROCESSING` mientras corría el OCR | sin cambios | sin cambios (se descarta el resultado) |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: no se valida `doubtThreshold >= discardThreshold`. Con los umbrales invertidos la rama `DOUBTFUL` queda inalcanzable; la responsabilidad de configurarlos con sentido es de quien edita key-value.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:232` — `classify()`: regla de descarte y de duda
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:94` — `extract()`: precondición de estado, relectura antes de la escritura única del resultado
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts` — claves `discardThreshold`, `doubtThreshold` y `extraFieldNames` sembradas al arrancar con `value: null`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'stores ocrData, the 0..100 score, the classification and the final status in ONE write'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'isInvoice=%s confidence=%s -> classification %s, status %s'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'still stores the original response of a discarded document'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'reads the configuration on every job, so a changed threshold applies to the next one'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'does not extract or write anything for a document in %backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'extracts a document left in PROCESSING (a retry of its own job)'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'skips the final write when an operator changed the status while the OCR ran'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; el job solo escribe `ocrData` cuando estaba a `null` y, si ya tenía valor, termina sin llamar al OCR ni escribir nada.
+- **BR-BPP-SUPPLIER-DOCUMENT-008** — mismo agregado; una clave de umbral sin valor hace fallar el job antes de llamar al OCR.
+
+### Derogación
+
+Derogada el 2026-10-05 por **BR-BPP-SUPPLIER-DOCUMENT-012** (Backlog T-147).
+Razón: el job ya crea la factura de compra de un documento `INVOICE` o `DOUBTFUL`, y escribe el resultado del documento en la misma transacción que la factura, no en una escritura propia.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-007 — El fallo de extracción deja rastro en el documento, se reintenta con backoff exponencial y solo pasa a `ERROR` al agotar los intentos
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido)                          |
+| Trigger en | business-partner-portal/supplier-document (fallo del job de extracción)                        |
+| Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `retryCount`, `lastRetryAt`, `status`, `processedAt`) |
+
+### Enunciado
+
+La cola de extracción reintenta un job fallido con backoff exponencial; los intentos máximos y el retardo base salen de las variables de entorno `BPP_DOCUMENT_EXTRACTION_MAX_ATTEMPTS` (5 por defecto) y `BPP_DOCUMENT_EXTRACTION_BACKOFF_MS` (2000 por defecto). En cada intento fallido el documento recibe `errorCode` (`OCR_FAILED` salvo que el error lleve su propio código), `errorMessage`, `retryCount` igual a los intentos realizados y `lastRetryAt`. El estado pasa a `ERROR` (con `processedAt`) solo cuando se agotan los intentos o el error es irrecuperable; mientras queden intentos el estado no se toca. El fallo nunca modifica `ocrData` ni `ocrConfidenceScore`. Antes de escribir el rastro se vuelve a leer el documento: si su estado ya no es `UPLOADED` ni `PROCESSING` (un operador lo rechazó o validó mientras el job reintentaba) no se escribe nada y se registra en el log. Un fallo al escribir este rastro se registra en el log y no se propaga, porque se ejecuta dentro de un listener de eventos del worker. Al recoger el job el documento pasa a `PROCESSING` con `sentForProcessingAt`; en el éxito el job limpia `errorCode` y `errorMessage`.
+
+### Casos exhaustivos
+
+| # | Fallo                                         | Intentos realizados frente al máximo | Escritura en el documento                                                                 |
+| - | --------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1 | error del OCR o del almacenamiento            | `< máximo`                            | `errorCode = OCR_FAILED`, `errorMessage`, `retryCount`, `lastRetryAt`; el estado no cambia |
+| 2 | error del OCR o del almacenamiento            | `>= máximo`                           | lo anterior más `status = ERROR` y `processedAt`                                          |
+| 3 | error irrecuperable (BR-008, documento o fichero ausente, petición inválida al OCR) | cualquiera                | lo anterior con el `errorCode` del propio error, más `status = ERROR` y `processedAt`     |
+| 4 | el propio fallo de escritura del rastro       | cualquiera                            | se registra en el log; no se relanza                                                      |
+| 5 | cualquier fallo con el documento ya fuera de `UPLOADED`/`PROCESSING` | cualquiera     | no se escribe nada; se registra en el log                                                 |
+
+### Implementa
+
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.ts:22` — intentos y backoff exponencial desde el entorno
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:178` — `onWorkerFailed()`: rastro del fallo y transición a `ERROR`, solo si el documento sigue en `UPLOADED`/`PROCESSING`
+- `backend/src/@app/queue-manager/queue-registry.providers.ts` — la cola figura en el registro y en Bull Board con su retención
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'records errorCode, message, retryCount and lastRetryAt but leaves the status alone while retries remain'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'sets ERROR and processedAt when the attempts are exhausted'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'sets ERROR immediately for an unrecoverable error, with its own errorCode'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'never writes ocrData, whatever the failure'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'writes nothing when the document is already in %backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker'`
+- `backend/src/@config/bullmq/business-partner-portal-queue.module.spec.ts:'reads attempts and the exponential backoff delay from the environment'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-008 — Una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido)                          |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `status`)              |
+
+### Enunciado
+
+El job lee en cada ejecución tres claves de key-value: `businessPartnerPortal.documentExtraction.discardThreshold` (número de 0 a 1), `businessPartnerPortal.documentExtraction.doubtThreshold` (número de 0 a 1) y `businessPartnerPortal.documentExtraction.extraFieldNames` (array de textos, que puede ir vacío). El código no define ningún valor por defecto. Si una clave no tiene valor (ausente, inactiva o `null`) el job falla con `CONFIG_MISSING`; si el valor no tiene la forma esperada, o si leer la clave lanza un error (por ejemplo un array con JSON malformado), falla con `CONFIG_INVALID` nombrando la clave. También es `CONFIG_INVALID` la petición que el adaptador de OCR rechaza como inválida por un límite del proveedor (por ejemplo, más campos extra de los que admite): el núcleo no conoce el límite, solo el error agnóstico `BusinessPartnerPortalInvoiceOcrInvalidRequestError`. En todos estos casos el `errorMessage` nombra la clave (en el rechazo del adaptador, `businessPartnerPortal.documentExtraction.extraFieldNames`), el fallo es irrecuperable (BullMQ no gasta reintentos) y el documento pasa a `ERROR` (ver BR-007). Cuando falla la lectura de una clave, no se lee el fichero ni se llama al OCR; cuando es el adaptador quien rechaza la petición, el job ya ha leído el fichero y ha intentado la llamada. Un documento sin fichero (`FILE_MISSING`) o que ya no existe (`DOCUMENT_NOT_FOUND`) falla igual de forma irrecuperable.
+
+### Casos exhaustivos
+
+| # | Valor de la clave                                              | `errorCode`       | ¿Llama al OCR? | ¿Se reintenta? |
+| - | -------------------------------------------------------------- | ----------------- | -------------- | -------------- |
+| 1 | sin valor (`null`, ausente o inactiva)                         | `CONFIG_MISSING`  | no             | no             |
+| 2 | umbral fuera de 0..1, no numérico o `NaN`                      | `CONFIG_INVALID`  | no             | no             |
+| 3 | `extraFieldNames` que no es un array de textos                 | `CONFIG_INVALID`  | no             | no             |
+| 4 | `extraFieldNames` igual a `[]`                                 | — (válido)        | sí             | —              |
+| 6 | la lectura de la clave lanza un error (p. ej. JSON malformado) | `CONFIG_INVALID`  | no             | no             |
+| 7 | el adaptador de OCR rechaza la petición como inválida (p. ej. demasiados campos extra) | `CONFIG_INVALID` | se intenta | no |
+| 5 | umbral válido entre 0 y 1, ambos incluidos                     | — (válido)        | sí             | —              |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:304` — `readKey()`: `CONFIG_MISSING` / `CONFIG_INVALID` (también si la lectura lanza) con `UnrecoverableError`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:284` — `readConfig()`: las tres claves, leídas en cada job
+- `backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts` — `BusinessPartnerKeysEnum` con las tres claves
+- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
+- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts:38` — el adaptador de Azure lo lanza con más de 20 campos extra
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'a key without value (%s) fails with an unrecoverable CONFIG_MISSING naming the key, before any OCR call or write'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'an invalid value for %s (%j) fails with an unrecoverable CONFIG_INVALID'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'accepts an empty list of extra fields'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'turns an error thrown while reading a key into an unrecoverable CONFIG_INVALID naming the key'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'maps an invalid-request error of the OCR port to an unrecoverable CONFIG_INVALID'`
+- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.spec.ts:'throws the provider-agnostic invalid-request error for 21 extra fields'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'passes the configured extra field names to the OCR port together with the file bytes'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo irrecuperable queda registrado en el documento.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-009 — Todo canal de recepción crea el documento a través de un único servicio que, una vez persistido, encola su job de extracción solo si nace en `UPLOADED`
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido)                          |
+| Trigger en | business-partner-portal/supplier-document (alta de documento)                                  |
+| Efecto en  | business-partner-portal/supplier-document (cola de extracción)                                 |
+
+### Enunciado
+
+El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplierDocumentReceptionService`: crea el documento y, solo después de persistirlo y únicamente si el documento nace en estado `UPLOADED` (ya tiene su fichero), encola su job de extracción con `jobId` igual al id del documento (como mucho un job vivo por documento). Un documento creado sin fichero (`PENDING_UPLOAD`, el valor por defecto) o en un estado avanzado solo se crea: no se encola nada y su estado no se toca. Las dos subidas de ficheros crean siempre en `UPLOADED`. Lo usan el handler de creación, la subida de ficheros de administración y la subida del proveedor en el portal; un canal futuro (buzón de correo) lo reutilizará en lugar de crear su propio camino. Si la creación falla no se encola nada. Si el documento se persistió pero el encolado falla, el servicio borra el documento recién creado y relanza el error original del encolado: la recepción entera falla sin dejar restos y el cliente puede reintentar con el mismo id. Si ese borrado compensatorio también falla, se registra en el log (id del documento y ambos mensajes) y se sigue lanzando el error original del encolado. Las subidas borran el fichero ya escrito ante cualquier error de la recepción. En el caso de doble fallo (encolado y borrado), el documento sobrevive en `UPLOADED` sin job y apuntando a un fichero borrado; el log identifica su id para retirarlo a mano.
+
+### Casos exhaustivos
+
+| # | Resultado de la creación | Resultado del encolado | Efecto                                                                 |
+| - | ------------------------ | ---------------------- | ---------------------------------------------------------------------- |
+| 1 | ok                       | ok                     | documento persistido y job encolado con `jobId` = id del documento     |
+| 2 | falla                    | no se intenta          | se relanza el error original; la subida borra el fichero ya escrito    |
+| 3 | ok                       | falla                  | se borra el documento y se relanza el error del encolado; la subida borra el fichero |
+| 4 | ok                       | falla, y falla el borrado | se registra el fallo del borrado y se relanza el error del encolado; la subida borra el fichero y el documento queda huérfano (retirada manual) |
+| 5 | ok, estado distinto de `UPLOADED` (o sin estado) | no se intenta | documento persistido; no se encola nada; el estado no cambia |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.ts:58` — crea, encola solo desde `UPLOADED` y, si el encolado falla, borra el documento y relanza el error original
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:50` — canal de creación genérico
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:222` — subida de administración (borra el fichero ante cualquier error de la recepción)
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:166` — subida del proveedor en el portal (borra el fichero ante cualquier error de la recepción)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'persists the document first and then enqueues its extraction job with jobId = document id'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'enqueues nothing when the document could not be persisted, and rethrows the original error'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'only creates, enqueuing nothing, a document created %s'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'deletes the just-created document and rethrows the original error when the enqueue fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'still throws the original enqueue error, and logs both, when the compensating delete fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.spec.ts:'deletes nothing when the enqueue succeeds'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.spec.ts:'deletes the blob and rethrows the original error when the reception fails on the extraction enqueue'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.spec.ts:'deletes the blob and rethrows the original error when the reception fails on the extraction enqueue'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.spec.ts:'accepts a payload with explicit null tenantId/businessPartnerId when the channel is EMAIL'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; el handler de creación comprueba el vínculo 1:1 antes de llamar al servicio de recepción.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-010 — Las lecturas tenant de supplier-document devuelven solo documentos del tenant del llamante; excluyen los de otros tenants y los que no tienen tenant, y solo admiten en la `query` y el `constraint` filtros y ordenaciones sobre columnas propias del documento: rechazan `relations` y cualquier filtro sobre una relación porque las relaciones no se acotan por tenant
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-10-05-resolve-scaffold-additional-apis/proposal.md` |
+
+### Enunciado
+
+Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devuelven solo documentos cuyo `tenantId` está en los `dTenants` de quien llama; los documentos de otro tenant y los que no tienen tenant (`tenantId` nulo) nunca aparecen. Como `@TenantConstraint` solo acota la fila raíz, la `query` y el `constraint` solo admiten `where`, `order`, `limit` y `offset` sobre columnas propias del documento; cualquier otra forma (`relations`, `include`, `aggregation`, un filtro sobre una relación dentro de `where`, una ruta con punto en `order`, un valor que no sea un objeto) se rechaza con 400 `businessPartnerPortal.error.tenantReadStatementNotAllowed`. La columna `notes` es interna: no se puede filtrar ni ordenar por ella y nunca sale en la respuesta.
+
+### Casos exhaustivos
+
+| #   | Petición | Resultado |
+| --- | -------- | --------- |
+| 1   | Documento del tenant de quien llama | Se devuelve, sin `notes` |
+| 2   | Documento de otro tenant | `paginate` no lo incluye; `find-by-id` responde not-found |
+| 3   | Documento con `tenantId` nulo | Igual que el caso 2 |
+| 4   | Cuenta con `dTenants = []` | Página vacía |
+| 5   | `constraint` del cliente que nombra otro tenant | Estrecha el resultado y nunca lo amplía (se combina con AND) |
+| 6   | `relations` o `include` en `query` o `constraint` | 400 |
+| 7   | Filtro sobre una relación dentro de `where`, también anidado en `and`/`or`/`not` | 400 |
+| 8   | `order` con ruta de punto, o `aggregation` | 400 |
+| 9   | `where` u `order` sobre `notes` | 400 |
+| 10  | `query` o `constraint` que no es un objeto | 400 (`null` cuenta como ausente) |
+
+### Implementa
+
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-paginate-supplier-document-tenant.resolver.ts:24` y `.../business-partner-portal-find-by-id-supplier-document-tenant.resolver.ts:24` — `@TenantConstraint` sobre `tenantId` con `nullable: false`.
+- `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-paginate-supplier-document-tenant.controller.ts:32` y `.../business-partner-portal-find-by-id-supplier-document-tenant.controller.ts:33` — lo mismo en REST.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.ts:8-10,55-61` — lista permitida de columnas propias (sin `notes`) y rechazo con 400.
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-document-tenant.handler.ts:29,38` — valida `query` y `constraint` antes del servicio y quita `notes` de las filas.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39,54` — valida el `constraint` y quita `notes` del documento.
+
+### Tests
+
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloques «tenant/paginate returns only the documents of the caller tenant» (:194), «tenant/find-by-id resolves only a document of the caller tenant» (:246) y «tenant reads reject relations instead of walking into other tenants» (:356).
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-supplier-document-tenant-isolation.spec.ts`.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.spec.ts`.
+- Specs de los handlers `business-partner-portal-paginate-supplier-document-tenant.handler.spec.ts` y `business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts`.
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-004** — `find-by-id` tenant firma `file.url` antes de devolver el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-011** — los permisos de portal que abren estas lecturas.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-011 — Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-10-05-resolve-scaffold-additional-apis/proposal.md` |
+
+### Enunciado
+
+Los endpoints tenant de `supplier-document` se autorizan con permisos propios del portal, `businessPartnerPortal.tenantSupplierDocument.get` (lecturas tenant) y `.create` (subida `upload-files` tenant), separados de los de administración (`supplierDocument.*`). Así, un rol de proveedor recibe solo esos permisos y no puede llamar a las lecturas de administración, que no filtran por tenant. Los permisos se siembran con `roleIds: []`; asignarlos a un rol es manual.
+
+### Casos exhaustivos
+
+| #   | Cuenta con | Llama a | Resultado |
+| --- | ---------- | ------- | --------- |
+| 1   | `tenantSupplierDocument.get` | `tenant/paginate`, `tenant/find-by-id` | Permitido (y acotado por BR-BPP-SUPPLIER-DOCUMENT-010) |
+| 2   | solo `tenantSupplierDocument.get` | `paginate` de administración | 403 |
+| 3   | `tenantSupplierDocument.create` | `upload-files` tenant | Permitido |
+| 4   | solo `supplierDocument.update` | `upload-files` tenant | 403 |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts:189,195` — siembra de los dos permisos.
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-{paginate,find-by-id}-supplier-document-tenant.resolver.ts:17` y `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-{paginate,find-by-id}-supplier-document-tenant.controller.ts:20` — `@Auth('businessPartnerPortal.tenantSupplierDocument.get')`.
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-upload-files-supplier-document-tenant.resolver.ts:32` y `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-upload-files-supplier-document-tenant.controller.ts:17` — `@Auth('businessPartnerPortal.tenantSupplierDocument.create')`.
+
+### Tests
+
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-supplier-document-tenant-auth-metadata.spec.ts`.
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloque «the tenant permission does not open the admin reads» (:331).
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-012 — El job de extracción clasifica el documento y, si es `INVOICE` o `DOUBTFUL`, escribe en UNA transacción el resultado del documento, la factura de compra con sus líneas y el vínculo 1:1
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-147 (volcado de la extracción a la factura estructurada); sustituye a BR-BPP-SUPPLIER-DOCUMENT-006 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`classification`, `status`, `ocrData`, `ocrConfidenceScore`, `processedAt`, `purchaseInvoiceHeaderId`); business-partner-portal/purchase-invoice-header, purchase-invoice-position, purchase-invoice-position-tax, purchase-invoice-tax-breakdown |
+
+### Enunciado
+
+La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frente a los umbrales `discardThreshold` y `doubtThreshold` de key-value, leídos en CADA job): `isInvoice = false` o `confidence < discardThreshold` da `NOT_INVOICE` y `DISCARDED`; `confidence < doubtThreshold` da `DOUBTFUL`; en otro caso `INVOICE`; los dos últimos con estado `PROCESSED`. Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta original completa, `ocrConfidenceScore` por 100 con 2 decimales, `classification`, `status`, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el OCR leyó y nada más: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode` y los importes (0 cuando faltan); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-002.
+
+### Casos exhaustivos
+
+| # | Clasificación | Resultado en base de datos |
+| - | ------------- | -------------------------- |
+| 1 | `NOT_INVOICE` | Resultado del documento en una escritura; sin factura |
+| 2 | `INVOICE`     | Documento + factura + líneas + impuestos + vínculo, confirmados juntos |
+| 3 | `DOUBTFUL`    | Igual que `INVOICE`; la factura acabará en `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-002) |
+| 4 | `INVOICE` o `DOUBTFUL`, y falla la escritura de una línea o del documento | No queda nada escrito; el documento sigue en `PROCESSING` y el reintento repite el OCR |
+| 5 | `INVOICE` o `DOUBTFUL`, y el OCR no leyó fecha, moneda o importes | La factura nace con `invoiceDate` o `currencyCode` a `null` y los importes a 0; un revisor los completa |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:165` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:259` — `classify()`: regla de descarte y de duda
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:57` — `main()`: la transacción única
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — qué campo del OCR va a qué columna
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'stores a NOT_INVOICE outcome in ONE plain write and creates no invoice'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'isInvoice=%s confidence=%s -> classification %s, status %s'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'lets a failed creation propagate as a retryable error: no completion, no further write'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'writes the invoice entry, header, positions, taxes, breakdown and the document outcome in ONE committed transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'commits nothing and propagates the error when a write fails mid-way, so the job retries the OCR'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'keeps the missing read data as null and defaults the amounts to 0'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-006** — derogada por esta regla; conserva la clasificación y añade la creación de la factura.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — mismo agregado; `ocrData` sigue siendo de escritura única, ahora dentro de la transacción de la factura.
+- **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo del job queda registrado en el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-008** — mismo agregado; una clave de configuración ausente hace fallar el job antes de llamar al OCR.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-002** — flujo que sigue a la confirmación de la transacción.

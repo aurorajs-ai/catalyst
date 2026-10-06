@@ -1,8 +1,12 @@
 import { HttpStatus } from '@nestjs/common';
 import {
+  InvalidChallengeError,
   InvalidClientError,
+  InvalidCodeError,
   InvalidGrantError,
   InvalidRequestError,
+  oAuthSecondFactorRefusalError,
+  TwoFactorLockedError,
   UnauthorizedClientError,
   UnsupportedGrantTypeError,
 } from './index.js';
@@ -40,6 +44,24 @@ describe('OAuth flow errors — body carries error_description', () => {
       build: () => new UnauthorizedClientError(),
       statusCode: HttpStatus.BAD_REQUEST,
       error: 'unauthorized_client',
+    },
+    {
+      name: 'InvalidChallengeError',
+      build: () => new InvalidChallengeError(),
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'invalid_challenge',
+    },
+    {
+      name: 'InvalidCodeError',
+      build: () => new InvalidCodeError(),
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'invalid_code',
+    },
+    {
+      name: 'TwoFactorLockedError',
+      build: () => new TwoFactorLockedError(),
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'two_factor_locked',
     },
     {
       name: 'UnsupportedGrantTypeError',
@@ -86,5 +108,15 @@ describe('OAuth flow errors — body carries error_description', () => {
     expect(description.toLowerCase()).not.toMatch(
       /password|user|username|inactive|locked|expired|revoked|unknown|reuse/,
     );
+  });
+});
+
+describe('oAuthSecondFactorRefusalError', () => {
+  it.each([
+    ['invalid-code', InvalidCodeError],
+    ['locked', TwoFactorLockedError],
+    ['invalid-challenge', InvalidChallengeError],
+  ] as const)('maps the port status %s to its OAuth error', (status, ErrorClass) => {
+    expect(oAuthSecondFactorRefusalError(status)).toBeInstanceOf(ErrorClass);
   });
 });

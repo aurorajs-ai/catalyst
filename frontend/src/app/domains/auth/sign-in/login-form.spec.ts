@@ -11,8 +11,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { AuthenticationService, readPendingAuthorizationRequest } from '@aurora';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import {
+  AuthenticationService,
+  readPendingAuthorizationRequest,
+  type SignInOutcome,
+} from '@aurora';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from 'environments/environment';
 import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
@@ -32,6 +39,12 @@ const API_ORIGIN = new URL(environment.api.rest).origin;
 const CONTINUE_URL = `${API_ORIGIN}/api/o-auth/authorize?response_type=code&client_id=myapp&state=xyz`;
 
 const EVIL_URL = 'https://evil.example/x';
+
+const SECOND_FACTOR_TOTP: SignInOutcome = {
+  status: 'second-factor',
+  step: 'totp',
+  challenge: 'chal-1',
+};
 
 // ── isSafeContinueUrl unit tests ────────────────────────────────────────────
 
@@ -128,8 +141,8 @@ describe('LoginForm', () => {
     sessionStorage.clear();
   });
 
-  const setup = (queryParams: Record<string, string>, signIn?: Observable<boolean>) => {
-    const signInSpy = vi.fn().mockReturnValue(signIn ?? of(true));
+  const setup = (queryParams: Record<string, string>, signIn?: Observable<SignInOutcome>) => {
+    const signInSpy = vi.fn().mockReturnValue(signIn ?? of({ status: 'signed-in' }));
     TestBed.configureTestingModule({
       providers: [
         LoginForm,
@@ -244,5 +257,389 @@ describe('LoginForm', () => {
       expect(assignedHref).toBe('');
       expect(component.loading()).toBe(false);
     });
+  });
+});
+
+// ── Second factor ───────────────────────────────────────────────────────────
+
+describe('LoginForm — second factor', () => {
+  let assignedHref: string;
+  let toastError: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    assignedHref = '';
+    vi.stubGlobal('location', {
+      ...window.location,
+      origin: 'http://localhost:4200',
+      get href() {
+        return assignedHref;
+      },
+      set href(v: string) {
+        assignedHref = v;
+      },
+    });
+    toastError = vi.spyOn(toast, 'error').mockImplementation(() => undefined as never);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    toastError.mockRestore();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  const refusal = (error: string) =>
+    throwError(() => new HttpErrorResponse({ status: 400, error: { statusCode: 400, error } }));
+
+  const setup = (
+    mocks: {
+      signIn?: Observable<SignInOutcome>;
+      verify?: Observable<boolean>;
+      start?: Observable<{ otpauthUri: string; secret: string }>;
+      confirm?: Observable<string[]>;
+    } = {},
+  ) => {
+    const auth = {
+      signIn: vi.fn().mockReturnValue(mocks.signIn ?? of(SECOND_FACTOR_TOTP)),
+      verifySecondFactor: vi.fn().mockReturnValue(mocks.verify ?? of(true)),
+      startTwoFactorEnrollment: vi
+        .fn()
+        .mockReturnValue(mocks.start ?? of({ otpauthUri: 'otpauth://totp/x', secret: 'SECRET' })),
+      confirmTwoFactorEnrollment: vi.fn().mockReturnValue(mocks.confirm ?? of(['AAAA-BBBB'])),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        LoginForm,
+        { provide: AuthenticationService, useValue: auth },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
+      ],
+    });
+    const component = TestBed.inject(LoginForm);
+    component.loginModel.set({ email: 'user@example.com', password: 'secret-pass' });
+    component.login({ preventDefault: vi.fn() } as never);
+    return { component, auth };
+  };
+
+  const submitCode = (component: LoginForm, code: string) => {
+    component.codeModel.set({ code });
+    component.verifyCode({ preventDefault: vi.fn() } as never);
+  };
+
+  it('shows the code step, without navigating, when the sign-in asks for a TOTP', () => {
+    const { component } = setup();
+
+    expect(component.step()).toBe('code');
+    expect(assignedHref).toBe('');
+  });
+
+  it('keeps the challenge out of storage and out of the URL', () => {
+    setup();
+
+    expect(JSON.stringify({ ...localStorage })).not.toContain('chal-1');
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain('chal-1');
+    expect(assignedHref).not.toContain('chal-1');
+  });
+
+  it('a valid code completes the sign-in and follows continue', () => {
+    const { component, auth } = setup();
+
+    submitCode(component, '123456');
+
+    expect(auth.verifySecondFactor).toHaveBeenCalledWith('chal-1', { code: '123456' });
+    expect(assignedHref).toBe(CONTINUE_URL);
+    expect(component.loading()).toBe(false);
+  });
+
+  it('invalid_code stays on the code step, clears the input and shows InvalidCode inline', () => {
+    const { component } = setup({ verify: refusal('invalid_code') });
+
+    submitCode(component, '000000');
+
+    expect(component.step()).toBe('code');
+    expect(component.codeModel().code).toBe('');
+    expect(component.stepError()).toBe('auth.signIn.errors.InvalidCode');
+    expect(assignedHref).toBe('');
+    expect(component.loading()).toBe(false);
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('two_factor_locked shows TwoFactorLocked inline and stays on the code step', () => {
+    const { component } = setup({ verify: refusal('two_factor_locked') });
+
+    submitCode(component, '000000');
+
+    expect(component.step()).toBe('code');
+    expect(component.stepError()).toBe('auth.signIn.errors.TwoFactorLocked');
+  });
+
+  it('invalid_challenge returns to the credentials, keeps the email, clears the password and says ChallengeExpired', () => {
+    const { component, auth } = setup({ verify: refusal('invalid_challenge') });
+
+    submitCode(component, '123456');
+
+    expect(component.step()).toBe('credentials');
+    expect(component.loginModel()).toEqual({ email: 'user@example.com', password: '' });
+    expect(component.signInError()).toBe('auth.signIn.errors.ChallengeExpired');
+    // The stale challenge is gone: a later submit cannot reuse it.
+    auth.verifySecondFactor.mockClear();
+    component.verifyCode({ preventDefault: vi.fn() } as never);
+    expect(auth.verifySecondFactor).not.toHaveBeenCalled();
+  });
+
+  it('any other failure shows the generic message inline, never a global toast', () => {
+    const { component } = setup({
+      verify: throwError(() => new HttpErrorResponse({ status: 500, error: null })),
+    });
+
+    submitCode(component, '123456');
+
+    expect(component.step()).toBe('code');
+    expect(component.stepError()).toBe('SomethingWentWrong');
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('the recovery-code toggle sends recoveryCode and no code', () => {
+    const { component, auth } = setup();
+
+    component.toggleRecoveryCode();
+    submitCode(component, 'ABCD-EFGH');
+
+    expect(auth.verifySecondFactor).toHaveBeenCalledWith('chal-1', { recoveryCode: 'ABCD-EFGH' });
+    expect(component.useRecoveryCode()).toBe(true);
+  });
+
+  it('toggling the proof clears the typed value and the previous error', () => {
+    const { component } = setup({ verify: refusal('invalid_code') });
+    submitCode(component, '000000');
+    component.codeModel.set({ code: '12' });
+
+    component.toggleRecoveryCode();
+
+    expect(component.codeModel().code).toBe('');
+    expect(component.stepError()).toBeNull();
+  });
+
+  it('does not submit an empty proof', () => {
+    const { component, auth } = setup();
+
+    submitCode(component, '   ');
+
+    expect(auth.verifySecondFactor).not.toHaveBeenCalled();
+  });
+
+  describe('forced enrollment', () => {
+    const enrollSignIn = of<SignInOutcome>({
+      status: 'second-factor',
+      step: 'enroll',
+      challenge: 'chal-1',
+    });
+
+    it('loads the enrollment for the challenge and shows its secret', () => {
+      const { component, auth } = setup({ signIn: enrollSignIn });
+
+      expect(component.step()).toBe('enroll');
+      expect(auth.startTwoFactorEnrollment).toHaveBeenCalledWith('chal-1');
+      expect(component.enrollment()).toEqual({ otpauthUri: 'otpauth://totp/x', secret: 'SECRET' });
+      expect(assignedHref).toBe('');
+    });
+
+    it('a failed enrollment load shows the generic message and offers the way back', () => {
+      const { component } = setup({
+        signIn: enrollSignIn,
+        start: throwError(() => new HttpErrorResponse({ status: 500, error: null })),
+      });
+
+      expect(component.step()).toBe('enroll');
+      expect(component.enrollment()).toBeNull();
+      expect(component.stepError()).toBe('SomethingWentWrong');
+    });
+
+    it('the confirmation shows the recovery codes and navigates only after done', () => {
+      const { component, auth } = setup({ signIn: enrollSignIn });
+
+      component.confirmEnrollment('123456');
+
+      expect(auth.confirmTwoFactorEnrollment).toHaveBeenCalledWith('chal-1', '123456');
+      expect(component.step()).toBe('recovery-codes');
+      expect(component.recoveryCodes()).toEqual(['AAAA-BBBB']);
+      expect(assignedHref).toBe('');
+
+      component.finishEnrollment();
+
+      expect(assignedHref).toBe(CONTINUE_URL);
+    });
+
+    it('a wrong first code keeps the QR and shows InvalidCode inline', () => {
+      const { component } = setup({ signIn: enrollSignIn, confirm: refusal('invalid_code') });
+
+      component.confirmEnrollment('000000');
+
+      expect(component.step()).toBe('enroll');
+      expect(component.enrollment()).not.toBeNull();
+      expect(component.stepError()).toBe('auth.signIn.errors.InvalidCode');
+    });
+
+    it('invalid_challenge during the enrollment returns to the credentials', () => {
+      const { component } = setup({ signIn: enrollSignIn, confirm: refusal('invalid_challenge') });
+
+      component.confirmEnrollment('123456');
+
+      expect(component.step()).toBe('credentials');
+      expect(component.loginModel().password).toBe('');
+      expect(component.signInError()).toBe('auth.signIn.errors.ChallengeExpired');
+    });
+  });
+});
+
+describe('LoginForm — forgot-password link', () => {
+  it('links "Forgot password?" to the request screen', async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        LoginForm,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { auth: { signIn: { ForgotPassword: 'Forgot password?' } } } },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: { signIn: vi.fn() } },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginForm);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const link = fixture.debugElement
+      .queryAll(By.css('a'))
+      .find((a) => a.nativeElement.textContent.includes('Forgot password?'));
+
+    expect(link?.nativeElement.getAttribute('href')).toBe('/auth/forgot-password');
+  });
+});
+
+describe('LoginForm — second factor template', () => {
+  const setup = (outcome: SignInOutcome, verify: Observable<boolean> = of(true)) => {
+    const auth = {
+      signIn: vi.fn().mockReturnValue(of(outcome)),
+      verifySecondFactor: vi.fn().mockReturnValue(verify),
+      startTwoFactorEnrollment: vi
+        .fn()
+        .mockReturnValue(of({ otpauthUri: 'otpauth://totp/x', secret: 'SECRET' })),
+    };
+    TestBed.configureTestingModule({
+      imports: [
+        LoginForm,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              auth: {
+                signIn: {
+                  VerifyButton: 'Verify',
+                },
+              },
+            },
+          },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: auth },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginForm);
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { fixture, auth, settle };
+  };
+
+  it('renders the code step and submits what the user types in it', async () => {
+    const { fixture, auth, settle } = setup(SECOND_FACTOR_TOTP);
+    await settle();
+    fixture.componentInstance.loginModel.set({
+      email: 'user@example.com',
+      password: 'secret-pass',
+    });
+    fixture.componentInstance.login({ preventDefault: vi.fn() } as never);
+    await settle();
+
+    // The native input behind the six Spartan OTP slots.
+    const input = fixture.nativeElement.querySelector('brn-input-otp input') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('hlm-input-otp-slot')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelector('brn-input-otp').parentElement.classList).toContain(
+      'justify-center',
+    );
+    expect(fixture.nativeElement.querySelector('#email')).toBeNull();
+
+    input.value = '123456';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(
+      new Event('submit'),
+    );
+
+    expect(auth.verifySecondFactor).toHaveBeenCalledWith('chal-1', { code: '123456' });
+  });
+
+  it('renders the shared enrollment component on the enroll step', async () => {
+    const { fixture, settle } = setup({ status: 'second-factor', step: 'enroll', challenge: 'c' });
+    await settle();
+    fixture.componentInstance.loginModel.set({
+      email: 'user@example.com',
+      password: 'secret-pass',
+    });
+    fixture.componentInstance.login({ preventDefault: vi.fn() } as never);
+    await settle();
+
+    expect(fixture.nativeElement.querySelector('au-two-factor-enrollment')).not.toBeNull();
+  });
+
+  it('renders ChallengeExpired, not the password-required error, after an invalid_challenge', async () => {
+    const { fixture, settle } = setup(
+      SECOND_FACTOR_TOTP,
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { statusCode: 400, error: 'invalid_challenge' },
+          }),
+      ),
+    );
+    await settle();
+    const host = fixture.nativeElement as HTMLElement;
+    // The user types the password and leaves the field: it is now touched.
+    const password = host.querySelector('#password') as HTMLInputElement;
+    password.value = 'secret-pass';
+    password.dispatchEvent(new Event('input'));
+    password.dispatchEvent(new Event('blur'));
+    fixture.componentInstance.loginModel.update((model) => ({
+      ...model,
+      email: 'user@example.com',
+    }));
+    fixture.componentInstance.login({ preventDefault: vi.fn() } as never);
+    await settle();
+
+    const input = host.querySelector('#second-factor-code') as HTMLInputElement;
+    input.value = '123456';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+    (host.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await settle();
+
+    const errors = Array.from(host.querySelectorAll('hlm-field-error')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(errors).toContain('auth.signIn.errors.ChallengeExpired');
+    expect(errors).not.toContain('auth.signIn.errors.PasswordRequired');
   });
 });

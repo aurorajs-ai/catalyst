@@ -28,6 +28,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -77,7 +81,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     errors?: { extensions?: { originalError?: Record<string, unknown> } }[];
   }) => body.errors?.[0]?.extensions?.originalError;
 
-  const createInvoice = (id: string, invoiceNumber: string) =>
+  const createInvoice = (id: string) =>
     graphql(
       `
         mutation ($payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput!) {
@@ -90,7 +94,6 @@ describe('business-partner-portal — purchase invoice state machine end to end 
       {
         payload: {
           id,
-          invoiceNumber,
           businessPartnerId: BUSINESS_PARTNER_ID,
           invoiceDate: '2026-09-01',
           subtotal: 100,
@@ -184,7 +187,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     await db.execute(
       sql`INSERT INTO iam_role_account (role_id, account_id) VALUES (${ROLE_ID}, ${ACCOUNT_ID})`,
     );
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
 
     machineId = (
       await rows(
@@ -207,6 +210,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     await db.execute(
       sql`DELETE FROM business_partner_portal_purchase_invoice_header WHERE id IN (${list})`,
     );
+    await deleteAccessTokenFixtures(db);
     await db.execute(sql`DELETE FROM iam_role_account WHERE account_id = ${ACCOUNT_ID}`);
     await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
     await db.execute(sql`DELETE FROM iam_role WHERE id = ${ROLE_ID}`);
@@ -241,7 +245,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
   describe('entry', () => {
     it('creates an invoice at the initial state and records the entry in the history', async () => {
-      const res = await createInvoice(INVOICE_IDS.entry, `E2E-${RUN_KEY}-ENTRY`);
+      const res = await createInvoice(INVOICE_IDS.entry);
 
       expect(res.body.errors).toBeUndefined();
       expect(res.body.data.businessPartnerPortalCreatePurchaseInvoiceHeader.stateId).toBe(
@@ -259,7 +263,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
   describe('transitions go through the machine', () => {
     it('rejects a transition the machine does not configure and keeps the stored state', async () => {
-      await createInvoice(INVOICE_IDS.skipped, `E2E-${RUN_KEY}-SKIPPED`);
+      await createInvoice(INVOICE_IDS.skipped);
 
       // RECEIVED -> SENT_TO_SAP has no edge in either mode.
       const manual = await transitionInvoice(INVOICE_IDS.skipped, stateIds.SENT_TO_SAP);
@@ -271,7 +275,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     });
 
     it('runs a configured automatic transition with no account and records it', async () => {
-      await createInvoice(INVOICE_IDS.pipeline, `E2E-${RUN_KEY}-PIPELINE`);
+      await createInvoice(INVOICE_IDS.pipeline);
 
       await automaticTransition(INVOICE_IDS.pipeline, 'EXTRACTED');
 
@@ -285,7 +289,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     });
 
     it('is fail-closed on a manual edge whose roles nobody assigned', async () => {
-      await createInvoice(INVOICE_IDS.review, `E2E-${RUN_KEY}-REVIEW`);
+      await createInvoice(INVOICE_IDS.review);
       await automaticTransition(INVOICE_IDS.review, 'EXTRACTED');
       await automaticTransition(INVOICE_IDS.review, 'IN_REVIEW');
 
@@ -308,7 +312,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
     });
 
     it('rejects the edition of an invoice whose state is in the SENT category', async () => {
-      await createInvoice(INVOICE_IDS.sent, `E2E-${RUN_KEY}-SENT`);
+      await createInvoice(INVOICE_IDS.sent);
       await automaticTransition(INVOICE_IDS.sent, 'EXTRACTED');
       await automaticTransition(INVOICE_IDS.sent, 'READY_TO_SEND');
       await automaticTransition(INVOICE_IDS.sent, 'SENT_TO_SAP');

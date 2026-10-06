@@ -9,7 +9,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.detail-config.ts"
     },
     {
-      "integrity": "sha1:60b8f5a3c9c7c2dac8b29aa147ea186584d1a7d9",
+      "integrity": "sha1:a9393d3fa70307e2e5f1434e19811c8e46356aff",
       "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.graphql.ts"
     },
     {

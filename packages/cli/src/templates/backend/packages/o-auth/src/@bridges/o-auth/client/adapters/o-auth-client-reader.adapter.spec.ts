@@ -1,6 +1,6 @@
 // TDD RED phase (F3 Drizzle port) — first spec for OAuthClientReaderAdapter.
 // Pins the Aurora Query DSL constraint shape (relations.applications, not a
-// Sequelize include) and the port's mapping/not-found contract (HR-BRIDGES-001:
+// Sequelize include) and the port's mapping/not-found contract (HR-BRIDGES-002:
 // adapter under @bridges/, IIamClientReader port signature unchanged).
 import { OAuthFindClientByIdService } from '@app/o-auth/client/index.js';
 import { NotFoundException } from '@nestjs/common';

@@ -149,7 +149,7 @@ Per RFC 7009 §2.1 the system SHALL revoke a token only when it was issued to th
 
 ### Requirement: Account-wide revocation on deactivation and password change
 
-When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token and every hub session of that account in the same request that performs the write. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.
+When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token and every hub session of that account in the same request that performs the write. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk, including the account owner's self-service password change (`iamChangePasswordMeAccount`), where the token used to make the call is revoked too. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.
 
 #### Scenario: Deactivation revokes tokens and sessions
 
@@ -165,6 +165,13 @@ When an account stops being active, or the password of its user changes, the sys
 - **WHEN** the password of its user is changed through any IAM update path
 - **THEN** every access token, refresh token and hub session row of that account is `isRevoked = true`
 - **AND** the old refresh token fails the refresh grant with `invalid_grant`
+
+#### Scenario: Self-service password change revokes the caller's own session
+
+- **GIVEN** an authenticated account calling with access token T, holding its refresh token and a live hub session
+- **WHEN** it changes its own password through `iamChangePasswordMeAccount` with the correct current password
+- **THEN** T, the refresh token and the hub session rows are `isRevoked = true`
+- **AND** the next request with T is rejected with HTTP 401 `invalid_token`
 
 #### Scenario: Bulk deactivation revokes every matched account
 

@@ -3,10 +3,10 @@ id: T-225
 title: >-
   Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde
   cero y arranca
-status: To Do
+status: Blocked
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-02 08:37'
+updated_date: '2026-10-03 12:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,3 +56,12 @@ Evidencia medida en T-176 (2026-10-02, rama task/T-176, sobre a6a618ea3): un and
 
 Segunda evidencia de T-176 (2026-10-02): en un andamiaje de catalyst new, src/@config/drizzle/aurora-drizzle-schema.ts y aurora-field-schemas.ts salen vacíos (correcto: los BC no viajan). Pero catalyst add identity no registra los agregados de iam ni de o-auth en ninguno de los dos; solo wireToolsBackend registra los de tools (registerBcInDrizzleAggregation / registerModuleInFieldSchemaRegistry en packages/cli/src/generator/packages/package-helpers.ts). Los repositorios consultan con connection.query[this.queryKey] (packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts:402 y :521), así que cualquier consulta a un agregado de iam u o-auth fallará en tiempo de ejecución hasta que el instalador los registre.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-03 12:51
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-225/, y con updated_date de hace 24.3h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->

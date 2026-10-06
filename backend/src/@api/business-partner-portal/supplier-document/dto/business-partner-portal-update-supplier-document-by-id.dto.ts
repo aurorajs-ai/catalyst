@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import {
+  BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
   BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
@@ -65,14 +66,21 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdDto {
   @ApiProperty({
     enum: BusinessPartnerPortalSupplierDocumentStatusEnum,
     description:
-      'Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually.',
+      "Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (or the classifier's confidence is below the discard threshold); the pipeline stops there and no purchase invoice is created.",
   })
   status?: BusinessPartnerPortalSupplierDocumentStatusEnum;
 
   @ApiProperty({
+    enum: BusinessPartnerPortalSupplierDocumentClassificationEnum,
+    description:
+      'Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step.',
+  })
+  classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum;
+
+  @ApiProperty({
     type: Object,
     description:
-      'File metadata and storage information in JSON format. Contains file name, original name, MIME type, size in bytes, storage path/URL, and upload timestamp. Used for file retrieval, display in portal, and storage management. NULL if upload not completed. Structure: {fileName: string, originalName: string, mimeType: string, size: number, path: string, uploadedAt: timestamp}.',
+      'Descriptor of the stored file, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Supplier-document files are always stored private. Structure: {id: string, originFilename: string, filename: string, mimetype: string, extension: string, relativePathSegments: string[], containerName?: string, width?: number, height?: number, size?: number, url?: string, isUploaded: boolean, visibility?: public | private, meta?: object}. url is persisted UNSIGNED: every read signs it into a short-lived URL through the storage-account signed-url port, and a signed URL is never stored because it expires. NULL if upload not completed.',
   })
   file?: any;
 
@@ -164,7 +172,7 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt.',
+      'Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt.',
   })
   processedAt?: string;
 

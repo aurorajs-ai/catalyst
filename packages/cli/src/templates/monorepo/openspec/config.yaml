@@ -215,7 +215,7 @@ rules:
       the spec-level acceptance scenarios.
     - When a requirement codifies behavior constrained by the harness catalog,
       cite the rule identifier inline (for example, must keep cross-BC wiring in
-      `@bridges/` per HR-BRIDGES-001).
+      `@bridges/` per HR-BRIDGES-002).
     - Do not duplicate the rule's Casos exhaustivos matrix; reference the rule by
       ID and add only the spec-level acceptance scenarios.
 

@@ -370,7 +370,8 @@ export type AutomationStateMachineCategory = {
 
 export type AutomationStateMachineHistory = {
   __typename?: 'AutomationStateMachineHistory';
-  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it. */
+  account?: Maybe<IamAccount>;
+  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Has a relationship to the iam account so the history can show who acted, but deliberately NO foreign key (avoidConstraint): history must survive the deletion of an account, and the relationship then resolves to null. Only the transition port writes it. */
   accountId?: Maybe<Scalars['ID']['output']>;
   /** Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -868,15 +869,14 @@ export type BusinessPartnerPortalCreatePaymentMethodInput = {
 
 export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  businessPartnerId: Scalars['ID']['input'];
-  currencyCode: Scalars['GraphQLString']['input'];
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   discountAmount: Scalars['GraphQLFloat']['input'];
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
-  invoiceDate: Scalars['GraphQLISODateTime']['input'];
-  invoiceNumber: Scalars['GraphQLString']['input'];
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -939,8 +939,17 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput = {
   taxId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type BusinessPartnerPortalCreatePurchaseInvoiceTraceInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail: Scalars['JSON']['input'];
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  id: Scalars['ID']['input'];
+  purchaseInvoiceHeaderId: Scalars['ID']['input'];
+};
+
 export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1233,12 +1242,12 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Notes from the approval process. Can include approver comments, conditions, or reasons for approval/rejection. NULL indicates no approval notes or invoice not yet reviewed. Used for audit trail, workflow transparency, and communicating approval decisions. Important for internal controls and compliance. */
   approvalNotes?: Maybe<Scalars['GraphQLString']['output']>;
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
-  /** Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR. */
-  businessPartnerId: Scalars['ID']['output'];
+  /** Foreign key linking to the business partner (supplier/vendor) who issued this invoice. NULL while the supplier is not resolved yet: the extraction reads only the supplier name and tax id as printed (supplierLegalName, supplierTin), and the identification step resolves the supplier by that tax id afterwards. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR. */
+  businessPartnerId?: Maybe<Scalars['ID']['output']>;
   /** Timestamp when the purchase invoice was created in our system. Automatically set on record creation. Part of the audit trail for tracking invoice processing workflow. Used for reporting on invoice receipt patterns, processing delays, and accounts payable performance metrics. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code. */
-  currencyCode: Scalars['GraphQLString']['output'];
+  /** ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. No default: it is always taken from the invoice. Must be a valid currency code. */
+  currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation. */
@@ -1252,9 +1261,9 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   fiscalPositionId?: Maybe<Scalars['ID']['output']>;
   /** Unique identifier for the purchase invoice. UUID v4 format, generated automatically on creation. Used as primary key for referencing this invoice across the system and in related modules (invoice lines, payments, accounting entries, expense tracking). */
   id: Scalars['ID']['output'];
-  /** Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms. */
-  invoiceDate: Scalars['GraphQLISODateTime']['output'];
-  /** Internal unique invoice number for this purchase invoice in our system. Follows company-specific numbering conventions (e.g., "PINV-2024-001", "PO-INV-00123"). Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
+  /** Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms. */
+  invoiceDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Internal unique invoice number for this purchase invoice in our system. Auto-generated by a database BEFORE INSERT trigger over a sequence, with format YYYY/NNNNNN (e.g., 2026/000001) and a counter that resets each year; readOnly: no generic create or update can write it. Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
   invoiceNumber: Scalars['GraphQLString']['output'];
   legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   /** Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record. */
@@ -1285,6 +1294,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Auto-incrementing sequential identifier for the purchase invoice. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
   state?: Maybe<AutomationStateMachineState>;
+  /** One-to-many navigation to the state history of the invoice, which the automation state machine writes on entry and on every transition. The invoice reads its own history through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the history row is a soft reference to this invoice, so it carries no constraint. Used in the invoice detail to show the state changes next to the trace. */
+  stateHistories?: Maybe<Array<Maybe<AutomationStateMachineHistory>>>;
   /** Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited. */
   stateId: Scalars['ID']['output'];
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
@@ -1315,6 +1326,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   taxBreakdowns?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>>>;
   /** Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. */
   totalAmount: Scalars['GraphQLFloat']['output'];
+  /** One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order. */
+  traces?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>>>;
   /** Timestamp of the last modification to this purchase invoice. Automatically updated on any field change. Used for tracking invoice data evolution, cache invalidation, audit compliance, and workflow monitoring. Important for identifying pending approvals and ensuring timely processing. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -1412,11 +1425,42 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type BusinessPartnerPortalPurchaseInvoiceTrace = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+  account?: Maybe<IamAccount>;
+  /** Identifier of the iam account whose operation caused the event. NULL when the system acted (a job, the ingestion pipeline). Has a relationship to the iam account so the trace can show who acted, but deliberately NO foreign key (avoidConstraint), as in the state machine history: the trace must survive the deletion of an account, and the relationship then resolves to null. Only internal code writes it. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Instant of the event. Automatically set when the row is written, in the same transaction as the operation that caused it. This is the moment shown in the invoice trace. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  detail: Scalars['JSON']['output'];
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  /** Foreign key linking to the invoice this event happened to. Required: every trace row belongs to one invoice. Used to read the whole trace of an invoice. Declared without a database constraint, like the other children of the invoice. */
+  purchaseInvoiceHeaderId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant, which is the normal case for the actions of one rules-engine run. Unique across all trace records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. The trace is append-only, so it always equals createdAt. Kept for schema consistency. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
+  EXTRACTION_HANDLER_ERROR = 'EXTRACTION_HANDLER_ERROR',
+  RULE_ACTION = 'RULE_ACTION',
+}
+
 export type BusinessPartnerPortalSupplierDocument = {
   __typename?: 'BusinessPartnerPortalSupplierDocument';
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   /** Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR. */
   businessPartnerId?: Maybe<Scalars['ID']['output']>;
+  /** Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step. */
+  classification?: Maybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   /** Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** ISO 4217 currency code for the invoice amount (e.g., "USD", "EUR", "MXN"). As declared by supplier or extracted by OCR. NULL if not specified. Used for amount validation and purchase invoice creation. */
@@ -1437,7 +1481,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   externalDocumentId?: Maybe<Scalars['GraphQLString']['output']>;
   /** Detailed processing status from the external system. Provides granular status beyond our simplified enum (e.g., "OCR_COMPLETE", "VALIDATION_PENDING", "POSTED", "PARKED"). NULL until external system begins processing. Updated via webhook or polling. Used for detailed status display and troubleshooting. */
   externalProcessingStatus?: Maybe<Scalars['GraphQLString']['output']>;
-  /** File metadata and storage information in JSON format. Contains file name, original name, MIME type, size in bytes, storage path/URL, and upload timestamp. Used for file retrieval, display in portal, and storage management. NULL if upload not completed. Structure: {fileName: string, originalName: string, mimeType: string, size: number, path: string, uploadedAt: timestamp}. */
+  /** Descriptor of the stored file, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Supplier-document files are always stored private. Structure: {id: string, originFilename: string, filename: string, mimetype: string, extension: string, relativePathSegments: string[], containerName?: string, width?: number, height?: number, size?: number, url?: string, isUploaded: boolean, visibility?: public | private, meta?: object}. url is persisted UNSIGNED: every read signs it into a short-lived URL through the storage-account signed-url port, and a signed URL is never stored because it expires. NULL if upload not completed. */
   file?: Maybe<Scalars['JSON']['output']>;
   /** SHA-256 hash of the uploaded file content. Used for duplicate detection (prevent same invoice uploaded twice), integrity verification, and audit trail. Calculated server-side after upload completes. NULL during upload or if calculation fails. Indexed for fast duplicate lookups. 64 chars for hex-encoded SHA-256. */
   fileHash?: Maybe<Scalars['GraphQLString']['output']>;
@@ -1458,7 +1502,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   ocrConfidenceScore?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
   ocrData?: Maybe<Scalars['JSON']['output']>;
-  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
+  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
   processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   /** Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED. */
@@ -1473,7 +1517,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING. */
   sentForProcessingAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. */
+  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (or the classifier's confidence is below the discard threshold); the pipeline stops there and no purchase invoice is created. */
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
   /** Total invoice amount as declared by supplier on upload. Used for initial validation and matching against OCR results. NULL if not provided. Discrepancies between declared and OCR-extracted amounts may trigger review workflow. Stored in supplier's declared currency. */
   supplierInvoiceAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
@@ -1490,6 +1534,12 @@ export type BusinessPartnerPortalSupplierDocument = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export enum BusinessPartnerPortalSupplierDocumentClassificationEnum {
+  DOUBTFUL = 'DOUBTFUL',
+  INVOICE = 'INVOICE',
+  NOT_INVOICE = 'NOT_INVOICE',
+}
+
 export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
   CREDIT_NOTE = 'CREDIT_NOTE',
   DEBIT_NOTE = 'DEBIT_NOTE',
@@ -1505,6 +1555,7 @@ export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
 }
 
 export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
+  DISCARDED = 'DISCARDED',
   ERROR = 'ERROR',
   LINKED = 'LINKED',
   PENDING_UPLOAD = 'PENDING_UPLOAD',
@@ -1765,7 +1816,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1802,7 +1852,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityLegalName?: InputMaybe<Scalars['GraphQLString']['input']>;
   legalEntityTin?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1901,8 +1950,25 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownsInput = {
   taxId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type BusinessPartnerPortalUpdatePurchaseInvoiceTraceByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail?: InputMaybe<Scalars['JSON']['input']>;
+  eventType?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+  id: Scalars['ID']['input'];
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceTracesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  detail?: InputMaybe<Scalars['JSON']['input']>;
+  eventType?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -1937,6 +2003,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
 
 export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  classification?: InputMaybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
@@ -3380,7 +3447,6 @@ export type IamCreateUserInput = {
   accountId: Scalars['ID']['input'];
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isTwoFactorAuthenticationEnabled: Scalars['GraphQLBoolean']['input'];
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3388,7 +3454,6 @@ export type IamCreateUserInput = {
   password: Scalars['GraphQLString']['input'];
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamPermission = {
@@ -3516,6 +3581,25 @@ export type IamTenantAccount = {
   tenantId: Scalars['ID']['output'];
 };
 
+export type IamTwoFactorEnrollment = {
+  __typename?: 'IamTwoFactorEnrollment';
+  otpauthUri: Scalars['String']['output'];
+  secret: Scalars['String']['output'];
+};
+
+export type IamTwoFactorRecoveryCodes = {
+  __typename?: 'IamTwoFactorRecoveryCodes';
+  recoveryCodes: Array<Scalars['String']['output']>;
+};
+
+export type IamTwoFactorStatus = {
+  __typename?: 'IamTwoFactorStatus';
+  isAvailable: Scalars['Boolean']['output'];
+  isEnabled: Scalars['Boolean']['output'];
+  isRequired: Scalars['Boolean']['output'];
+  remainingRecoveryCodes: Scalars['Int']['output'];
+};
+
 export type IamUpdateAccountByIdInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3563,6 +3647,20 @@ export type IamUpdateBoundedContextsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   root?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type IamUpdateMeAccountInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  user?: InputMaybe<IamUpdateMeUserInput>;
+  username?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type IamUpdateMeUserInput = {
+  avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
+  langId?: InputMaybe<Scalars['ID']['input']>;
+  mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  surname?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamUpdatePermissionByIdInput = {
@@ -3667,7 +3765,6 @@ export type IamUpdateUserByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isTwoFactorAuthenticationEnabled?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3675,14 +3772,12 @@ export type IamUpdateUserByIdInput = {
   password?: InputMaybe<Scalars['GraphQLString']['input']>;
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamUpdateUsersInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   avatar?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isTwoFactorAuthenticationEnabled?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   langId?: InputMaybe<Scalars['ID']['input']>;
   meta?: InputMaybe<Scalars['JSON']['input']>;
   mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3690,7 +3785,6 @@ export type IamUpdateUsersInput = {
   password?: InputMaybe<Scalars['GraphQLString']['input']>;
   rememberToken?: InputMaybe<Scalars['GraphQLString']['input']>;
   surname?: InputMaybe<Scalars['GraphQLString']['input']>;
-  twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type IamUser = {
@@ -3698,7 +3792,7 @@ export type IamUser = {
   account?: Maybe<IamAccount>;
   /** Reference to the associated account entity (one-to-one relationship). Each user must be linked to exactly one account, which handles authentication, authorization, and role assignments. The account contains type, email, username, and OAuth client information. This separation allows service accounts to exist without user profiles, while user accounts always have profile data. Must reference an existing active account. */
   accountId: Scalars['ID']['output'];
-  /** URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png. */
+  /** User's profile photo as an inline data URI (`data:<mimetype>;base64,<payload>`). Only PNG, JPEG and WebP are accepted, at most 64 KB once decoded; the self-service write (iamUpdateMeAccount) validates the declared type, the magic number and the size, and NULL removes the photo. NULL indicates no photo set (the UI shows initials on a colour derived from the account id). Never carried in listings or in the cached principal; read through iamMeAvatarAccount. Used in the user menu and the account profile dialog. */
   avatar?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the user profile was created. Automatically set on record insertion. Part of audit trail for compliance and user lifecycle tracking. Used for reporting on user registration patterns and account age calculations. Important for GDPR data retention policies and user activity analysis. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -3708,7 +3802,7 @@ export type IamUser = {
   failedLoginAttempts: Scalars['GraphQLInt']['output'];
   /** Unique identifier for the user. UUID v4 format, generated automatically on creation. Used as primary key for referencing this user across the system. */
   id: Scalars['ID']['output'];
-  /** Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover. */
+  /** True when the user must present a TOTP code (or a recovery code) after the password to sign in. Written only by the dedicated two-factor operations (activate, disable, administrator reset), never by a generic create or update, so a client cannot switch the factor off or on without proving possession of the authenticator. Defaults to false; it becomes true only after the enrollment is confirmed with a valid code, so it never points at a secret the user has not installed. */
   isTwoFactorAuthenticationEnabled: Scalars['GraphQLBoolean']['output'];
   /** Reference to the user's preferred language/locale for UI and communications. Links to common/lang module for internationalization (i18n) support. NULL indicates system default language should be used. When set, all emails, notifications, and UI elements should be rendered in this language. Example: links to 'en-US', 'es-ES', 'fr-FR' language records. Used by frontend for locale selection and backend for localized email templates. */
   langId?: Maybe<Scalars['ID']['output']>;
@@ -3722,13 +3816,27 @@ export type IamUser = {
   name: Scalars['GraphQLString']['output'];
   /** Hashed password for user authentication. NEVER stored in plain text. Aurora automatically applies bcrypt hashing with salt (work factor 10-12). Maximum 255 characters to accommodate hashed output (bcrypt produces 60 chars, but allows room for future algorithm changes). Required field - users must set password on creation. Updated through secure password change flows with current password verification. Used in authentication middleware for login validation. Password reset flows bypass this through token-based validation (see rememberToken). Minimum requirements enforced at application layer: 8+ characters, complexity rules. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   password?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  /** SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   rememberToken?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Instant after which the password-reset link stored in rememberToken is no longer accepted. NULL when no reset is pending. Computed from the database clock when the link is issued and compared against the same clock when it is used, so application-server clock skew cannot extend a link. Written only by the backend, never by a client. Cleared together with rememberToken when the link is used. */
+  rememberTokenExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Auto-incrementing sequential identifier for the user. Used for internal ordering, optimized queries, and legacy system compatibility. Unlike the UUID 'id', this provides a human-readable sequential number. */
   rowId: Scalars['GraphQLInt']['output'];
   /** User's last name or family name. Optional field (NULL allowed) as some cultures may not use surnames. Maximum 255 characters to accommodate compound or hyphenated surnames. Used together with 'name' for full name display and formal communications. NULL indicates no surname provided or applicable. */
   surname?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  /** Instant after which the challenge stored in twoFactorAuthenticationChallengeHash is no longer accepted. Computed from the database clock when the challenge is issued and compared against the same clock when it is used, so application-server clock skew cannot extend it. NULL when no challenge is pending. Written only together with the challenge hash. */
+  twoFactorAuthenticationChallengeExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SHA-256 hex digest of the verifier of the live sign-in challenge issued after a correct password when a second factor is required; the verifier itself is never stored. One live challenge per user: a new password sign-in overwrites it. Cleared when the second factor is accepted. NULL when no sign-in is waiting for its second factor. Written only by the sign-in flow and the second-factor verification. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  twoFactorAuthenticationChallengeHash?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Consecutive wrong second-factor codes since the last success or lock. Separate from failedLoginAttempts so a second-factor failure never touches the password lock. When it reaches IAM_TWO_FACTOR_MAX_ATTEMPTS the second factor is locked and the counter returns to zero. Written only by the second-factor verification. */
+  twoFactorAuthenticationFailedAttempts: Scalars['GraphQLInt']['output'];
+  /** Time step (Unix seconds divided by 30) of the last TOTP code accepted for this user. A code whose step is not greater than this value is refused, so a code observed once cannot be replayed within its validity window. NULL until the first accepted code. Written only by the second-factor verification, inside the same transaction that checks the code. */
+  twoFactorAuthenticationLastUsedStep?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Instant until which second-factor verification is refused for this user. NULL means not locked; a past instant behaves as unlocked. Independent from lockedUntil, which only governs the password. Written only by the second-factor verification. */
+  twoFactorAuthenticationLockedUntil?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** JSON array of SHA-256 hex digests of the unused recovery codes; the plaintext codes are shown once at activation or regeneration and never stored. A used code is removed from the array, so it works once. NULL when two-factor authentication is not active. A secret column (not jsonb) because it is masked on read and unreachable from the query DSL; writes are serialized per user, so no atomic JSON operator is needed. Written only by the dedicated two-factor operations. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  twoFactorAuthenticationRecoveryCodes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Base32 secret (RFC 4648, up to 32 characters of plaintext) of the TOTP authenticator, pending or active. Encrypted at rest with the OAuth RSA public key and decrypted only server-side when a code is verified; masked on every read. NULL when the user never started enrollment or an administrator reset it. Written only by the dedicated two-factor operations, which encrypt it themselves because readOnly keeps it out of the generic write pipeline. Rotating the OAuth key pair makes every stored secret undecryptable; the administrator reset is the recovery path. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   twoFactorAuthenticationSecret?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with hasAuditing=true for tracking who made changes. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -3849,7 +3957,6 @@ export type Mutation = {
   businessPartnerPortalCreateLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
-  businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreatePartnerPaymentMethod?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
   businessPartnerPortalCreatePaymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalCreatePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
@@ -3857,14 +3964,11 @@ export type Mutation = {
   businessPartnerPortalCreatePurchaseInvoicePositionTax?: Maybe<BusinessPartnerPortalPurchaseInvoicePositionTax>;
   businessPartnerPortalCreatePurchaseInvoiceTaxBreakdown?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
   businessPartnerPortalCreateSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
-  businessPartnerPortalCreateSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalDeleteBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalDeleteBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
-  businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -3883,7 +3987,6 @@ export type Mutation = {
   businessPartnerPortalUpdateBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalUpdateLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalUpdateLegalEntityContacts: Array<
@@ -3972,6 +4075,8 @@ export type Mutation = {
   hubToggleFavoriteApp: HubToggleFavoriteResult;
   hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
+  iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
+  iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
   iamCreateBoundedContexts: Scalars['Boolean']['output'];
@@ -4007,14 +4112,15 @@ export type Mutation = {
   iamDeleteTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamDeleteUserById?: Maybe<IamUser>;
   iamDeleteUsers: Array<Maybe<IamUser>>;
-  iamForgotPasswordUser: Scalars['Boolean']['output'];
-  iamInheritPermissionsRoleRole: Scalars['Boolean']['output'];
-  iamResetPasswordUser: Scalars['Boolean']['output'];
+  iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
+  iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
+  iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
+  iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
   iamUpdateBoundedContexts: Array<Maybe<IamBoundedContext>>;
-  iamUpdateMeAccount: Scalars['Boolean']['output'];
+  iamUpdateMeAccount: IamAccount;
   iamUpdatePermissionById?: Maybe<IamPermission>;
   iamUpdatePermissionRoleById?: Maybe<IamPermissionRole>;
   iamUpdatePermissions: Array<Maybe<IamPermission>>;
@@ -4454,11 +4560,6 @@ export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
 
-export type MutationBusinessPartnerPortalCreatePartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-};
-
 export type MutationBusinessPartnerPortalCreatePartnerPaymentMethodArgs = {
   payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput;
 };
@@ -4487,11 +4588,6 @@ export type MutationBusinessPartnerPortalCreateSupplierDocumentArgs = {
   payload: BusinessPartnerPortalCreateSupplierDocumentInput;
 };
 
-export type MutationBusinessPartnerPortalCreateSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-};
-
 export type MutationBusinessPartnerPortalDeleteBusinessPartnerByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -4506,16 +4602,6 @@ export type MutationBusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdArg
 export type MutationBusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-};
-
-export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
 export type MutationBusinessPartnerPortalDeleteLegalEntityByIdArgs = {
@@ -4596,11 +4682,6 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesArgs
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
 
 export type MutationBusinessPartnerPortalUpdateLegalEntityByIdArgs = {
@@ -5014,6 +5095,15 @@ export type MutationHubUpdateAppByIdArgs = {
   payload: HubUpdateAppByIdInput;
 };
 
+export type MutationIamActivateTwoFactorMeAccountArgs = {
+  code: Scalars['String']['input'];
+};
+
+export type MutationIamChangePasswordMeAccountArgs = {
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
+};
+
 export type MutationIamCreateAccountArgs = {
   payload: IamCreateAccountInput;
 };
@@ -5176,19 +5266,17 @@ export type MutationIamDeleteUsersArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type MutationIamForgotPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUserByIdInput;
+export type MutationIamDisableTwoFactorMeAccountArgs = {
+  code?: InputMaybe<Scalars['String']['input']>;
+  recoveryCode?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type MutationIamInheritPermissionsRoleRoleArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateRoleByIdInput;
+export type MutationIamRegenerateTwoFactorRecoveryCodesMeAccountArgs = {
+  code: Scalars['String']['input'];
 };
 
-export type MutationIamResetPasswordUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUserByIdInput;
+export type MutationIamResetTwoFactorAccountArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export type MutationIamUpdateAccountByIdArgs = {
@@ -5214,8 +5302,7 @@ export type MutationIamUpdateBoundedContextsArgs = {
 };
 
 export type MutationIamUpdateMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountByIdInput;
+  payload: IamUpdateMeAccountInput;
 };
 
 export type MutationIamUpdatePermissionByIdArgs = {
@@ -7333,12 +7420,7 @@ export type Query = {
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalFindBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
-  businessPartnerPortalFindByIdPartnerContactTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerContact>
-  >;
-  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<
-    Maybe<BusinessPartnerPortalSupplierDocument>
-  >;
+  businessPartnerPortalFindByIdSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
@@ -7357,6 +7439,8 @@ export type Query = {
   businessPartnerPortalFindPurchaseInvoicePositionTaxById?: Maybe<BusinessPartnerPortalPurchaseInvoicePositionTax>;
   businessPartnerPortalFindPurchaseInvoiceTaxBreakdown?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
   businessPartnerPortalFindPurchaseInvoiceTaxBreakdownById?: Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
+  businessPartnerPortalFindPurchaseInvoiceTrace?: Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>;
+  businessPartnerPortalFindPurchaseInvoiceTraceById?: Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>;
   businessPartnerPortalFindSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
@@ -7384,14 +7468,14 @@ export type Query = {
   businessPartnerPortalGetPurchaseInvoiceTaxBreakdowns: Array<
     Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>
   >;
+  businessPartnerPortalGetPurchaseInvoiceTraces: Array<
+    Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>
+  >;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
-  businessPartnerPortalPaginatePartnerContactTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerContact>
-  >;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePartnerPaymentMethods: Pagination;
   businessPartnerPortalPaginatePaymentMethods: Pagination;
@@ -7399,11 +7483,9 @@ export type Query = {
   businessPartnerPortalPaginatePurchaseInvoicePositionTaxes: Pagination;
   businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
   businessPartnerPortalPaginatePurchaseInvoiceTaxBreakdowns: Pagination;
-  businessPartnerPortalPaginateSupplierDocumentTenant: Array<
-    Maybe<BusinessPartnerPortalSupplierDocument>
-  >;
+  businessPartnerPortalPaginatePurchaseInvoiceTraces: Pagination;
+  businessPartnerPortalPaginateSupplierDocumentTenant: Pagination;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
-  commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
   commonFindAdministrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
   commonFindAdministrativeAreaLevel1ById?: Maybe<CommonAdministrativeAreaLevel1>;
   commonFindAdministrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
@@ -7475,7 +7557,6 @@ export type Query = {
   hubMyPreferencesApp: Array<HubAppPreference>;
   hubPaginateApps: Pagination;
   hubPaginateAppsAccounts: Pagination;
-  iamCheckPasswordMeAccount: Array<Maybe<IamAccount>>;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
@@ -7510,8 +7591,9 @@ export type Query = {
   iamGetTenants: Array<Maybe<IamTenant>>;
   iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
   iamGetUsers: Array<Maybe<IamUser>>;
-  iamGetWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
   iamMeAccount: IamAccount;
+  iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
+  iamMeTwoFactorAccount: IamTwoFactorStatus;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
@@ -7522,8 +7604,6 @@ export type Query = {
   iamPaginateTenants: Pagination;
   iamPaginateTenantsAccounts: Pagination;
   iamPaginateUsers: Pagination;
-  iamPaginateWithTenantConstraintAccounts: Array<Maybe<IamAccount>>;
-  iamPaginateWithTenantConstraintTenants: Array<Maybe<IamTenant>>;
   northwindFindShipment?: Maybe<NorthwindShipment>;
   northwindFindShipmentById?: Maybe<NorthwindShipment>;
   northwindGetShipments: Array<Maybe<NorthwindShipment>>;
@@ -8034,14 +8114,9 @@ export type QueryBusinessPartnerPortalFindBusinessPartnerLegalEntityByIdArgs = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryBusinessPartnerPortalFindByIdPartnerContactTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type QueryBusinessPartnerPortalFindLegalEntityArgs = {
@@ -8134,6 +8209,16 @@ export type QueryBusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdArgs = 
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceTraceArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceTraceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryBusinessPartnerPortalFindSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8199,6 +8284,11 @@ export type QueryBusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryBusinessPartnerPortalGetPurchaseInvoiceTracesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8220,11 +8310,6 @@ export type QueryBusinessPartnerPortalPaginateLegalEntitiesArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginateLegalEntityContactsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryBusinessPartnerPortalPaginatePartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8264,17 +8349,17 @@ export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceTaxBreakdownsArgs =
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceTracesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryCommonAdministrativeAreasCountryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8612,11 +8697,6 @@ export type QueryHubPaginateAppsAccountsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamCheckPasswordMeAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamCheckUniqueEmailAccountArgs = {
   avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
   email: Scalars['String']['input'];
@@ -8790,11 +8870,6 @@ export type QueryIamGetUsersArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamGetWithTenantConstraintTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamPaginateAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8841,16 +8916,6 @@ export type QueryIamPaginateTenantsAccountsArgs = {
 };
 
 export type QueryIamPaginateUsersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -17052,182 +17117,6 @@ export type BusinessPartnerPortalDeletePartnerContactByIdMutation = {
   } | null;
 };
 
-export type BusinessPartnerPortalPaginatePartnerContactTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalPaginatePartnerContactTenantQuery = {
-  __typename?: 'Query';
-  businessPartnerPortalPaginatePartnerContactTenant: Array<{
-    __typename?: 'BusinessPartnerPortalPartnerContact';
-    rowId: number;
-    tenantId: string;
-    businessPartnerId: string;
-    firstName: string;
-    lastName: string;
-    position?: string | null;
-    department?: string | null;
-    email: string;
-    phone?: string | null;
-    phoneCountryPrefix?: string | null;
-    phoneSanitized?: string | null;
-    mobile?: string | null;
-    mobileCountryPrefix?: string | null;
-    mobileSanitized?: string | null;
-    isPrincipal: boolean;
-    isActive: boolean;
-    isUser: boolean;
-    accountId?: string | null;
-    notes?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalFindByIdPartnerContactTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalFindByIdPartnerContactTenantQuery = {
-  __typename?: 'Query';
-  businessPartnerPortalFindByIdPartnerContactTenant: Array<{
-    __typename?: 'BusinessPartnerPortalPartnerContact';
-    rowId: number;
-    tenantId: string;
-    businessPartnerId: string;
-    firstName: string;
-    lastName: string;
-    position?: string | null;
-    department?: string | null;
-    email: string;
-    phone?: string | null;
-    phoneCountryPrefix?: string | null;
-    phoneSanitized?: string | null;
-    mobile?: string | null;
-    mobileCountryPrefix?: string | null;
-    mobileSanitized?: string | null;
-    isPrincipal: boolean;
-    isActive: boolean;
-    isUser: boolean;
-    accountId?: string | null;
-    notes?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalCreatePartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalCreatePartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalCreatePartnerContactTenant: boolean;
-};
-
-export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalUpdateByIdPartnerContactTenant: boolean;
-};
-
-export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalDeleteByIdPartnerContactTenant: boolean;
-};
-
 export type BusinessPartnerPortalPartnerPaymentMethodFieldsFragment = {
   __typename?: 'BusinessPartnerPortalPartnerPaymentMethod';
   rowId: number;
@@ -17858,7 +17747,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   invoiceNumber: string;
   supplierInvoiceNumber?: string | null;
   externalId?: string | null;
-  businessPartnerId: string;
+  businessPartnerId?: string | null;
   legalEntityId?: string | null;
   fiscalPositionId?: string | null;
   supplierLegalName?: string | null;
@@ -17871,7 +17760,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   supplierCountryCode?: string | null;
   legalEntityLegalName?: string | null;
   legalEntityTin?: string | null;
-  invoiceDate: string;
+  invoiceDate?: string | null;
   registrationDate?: string | null;
   receivedDate?: string | null;
   dueDate?: string | null;
@@ -17881,7 +17770,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   discountAmount: number;
   totalAmount: number;
   paidAmount: number;
-  currencyCode: string;
+  currencyCode?: string | null;
   paymentMethodLabel?: string | null;
   paymentMethodId?: string | null;
   paymentTermDays?: number | null;
@@ -18026,7 +17915,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18039,7 +17928,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18049,7 +17938,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18185,7 +18074,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18198,7 +18087,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18208,7 +18097,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18217,6 +18106,47 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     meta?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    stateHistories?: Array<{
+      __typename?: 'AutomationStateMachineHistory';
+      id: string;
+      rowId: number;
+      isAutomatic: boolean;
+      accountId?: string | null;
+      createdAt?: string | null;
+      account?: {
+        __typename?: 'IamAccount';
+        id: string;
+        username: string;
+        user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
+      fromState?: {
+        __typename?: 'AutomationStateMachineState';
+        id: string;
+        name: string;
+        color?: string | null;
+      } | null;
+      toState?: {
+        __typename?: 'AutomationStateMachineState';
+        id: string;
+        name: string;
+        color?: string | null;
+      } | null;
+    } | null> | null;
+    traces?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+      id: string;
+      rowId: number;
+      eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+      accountId?: string | null;
+      detail: any;
+      createdAt?: string | null;
+      account?: {
+        __typename?: 'IamAccount';
+        id: string;
+        username: string;
+        user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
+    } | null> | null;
     businessPartner?: {
       __typename?: 'BusinessPartnerPortalBusinessPartner';
       id: string;
@@ -18344,7 +18274,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18357,7 +18287,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18367,7 +18297,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18501,7 +18431,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18514,7 +18444,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18524,7 +18454,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18659,7 +18589,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18672,7 +18602,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18682,7 +18612,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18817,7 +18747,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18830,7 +18760,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18840,7 +18770,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -18974,7 +18904,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     invoiceNumber: string;
     supplierInvoiceNumber?: string | null;
     externalId?: string | null;
-    businessPartnerId: string;
+    businessPartnerId?: string | null;
     legalEntityId?: string | null;
     fiscalPositionId?: string | null;
     supplierLegalName?: string | null;
@@ -18987,7 +18917,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -18997,7 +18927,7 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentMethodId?: string | null;
     paymentTermDays?: number | null;
@@ -19501,7 +19431,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -19511,7 +19441,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -19573,7 +19503,7 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19583,7 +19513,7 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19636,7 +19566,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19646,7 +19576,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19699,7 +19629,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19709,7 +19639,7 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19760,7 +19690,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19770,7 +19700,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19822,7 +19752,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19832,7 +19762,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19884,7 +19814,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -19894,7 +19824,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -19932,7 +19862,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -19942,7 +19872,7 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -20009,7 +19939,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20019,7 +19949,7 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20077,7 +20007,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20087,7 +20017,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20145,7 +20075,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20155,7 +20085,7 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20211,7 +20141,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20221,7 +20151,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20278,7 +20208,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation =
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20288,7 +20218,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation =
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20345,7 +20275,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20355,7 +20285,7 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20377,6 +20307,219 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation =
   } | null;
 };
 
+export type BusinessPartnerPortalPurchaseInvoiceTraceFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+  rowId: number;
+  purchaseInvoiceHeaderId: string;
+  eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  accountId?: string | null;
+  detail: any;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  purchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    meta?: any | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceTracesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceTracesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type BusinessPartnerPortalGetPurchaseInvoiceTracesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalGetPurchaseInvoiceTracesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate?: string | null;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode?: string | null;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate?: string | null;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode?: string | null;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindPurchaseInvoiceTraceQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceTrace';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    accountId?: string | null;
+    detail: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      supplierLegalName?: string | null;
+      supplierTin?: string | null;
+      supplierAddressLine1?: string | null;
+      supplierAddressLine2?: string | null;
+      supplierCity?: string | null;
+      supplierPostalCode?: string | null;
+      supplierProvince?: string | null;
+      supplierCountryCode?: string | null;
+      legalEntityLegalName?: string | null;
+      legalEntityTin?: string | null;
+      invoiceDate?: string | null;
+      registrationDate?: string | null;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode?: string | null;
+      paymentMethodLabel?: string | null;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
+
 export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   __typename?: 'BusinessPartnerPortalSupplierDocument';
   rowId: number;
@@ -20387,6 +20530,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   documentNumber?: string | null;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
   file?: any | null;
   fileHash?: string | null;
   supplierInvoiceNumber?: string | null;
@@ -20472,7 +20616,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     supplierCountryCode?: string | null;
     legalEntityLegalName?: string | null;
     legalEntityTin?: string | null;
-    invoiceDate: string;
+    invoiceDate?: string | null;
     registrationDate?: string | null;
     receivedDate?: string | null;
     dueDate?: string | null;
@@ -20482,7 +20626,7 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     discountAmount: number;
     totalAmount: number;
     paidAmount: number;
-    currencyCode: string;
+    currencyCode?: string | null;
     paymentMethodLabel?: string | null;
     paymentTermDays?: number | null;
     notes?: string | null;
@@ -20519,6 +20663,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20604,7 +20749,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20614,7 +20759,7 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20642,6 +20787,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20727,7 +20873,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20737,7 +20883,7 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20765,6 +20911,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20850,7 +20997,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20860,7 +21007,7 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -20886,6 +21033,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -20971,7 +21119,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -20981,7 +21129,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21008,6 +21156,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21093,7 +21242,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21103,7 +21252,7 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21130,6 +21279,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21215,7 +21365,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21225,7 +21375,7 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21242,129 +21392,22 @@ export type BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables = 
 
 export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = {
   __typename?: 'Query';
-  businessPartnerPortalPaginateSupplierDocumentTenant: Array<{
-    __typename?: 'BusinessPartnerPortalSupplierDocument';
-    rowId: number;
-    tenantId?: string | null;
-    businessPartnerId?: string | null;
-    legalEntityId?: string | null;
-    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
-    documentNumber?: string | null;
-    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
-    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
-    file?: any | null;
-    fileHash?: string | null;
-    supplierInvoiceNumber?: string | null;
-    supplierInvoiceDate?: string | null;
-    supplierInvoiceAmount?: number | null;
-    currencyCode?: string | null;
-    externalDocumentId?: string | null;
-    externalCompanyCode?: string | null;
-    externalProcessingStatus?: string | null;
-    purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
-    ocrData?: any | null;
-    sentForProcessingAt?: string | null;
-    processedAt?: string | null;
-    linkedAt?: string | null;
-    errorCode?: string | null;
-    errorMessage?: string | null;
-    retryCount: number;
-    lastRetryAt?: string | null;
-    notes?: string | null;
-    supplierNotes?: string | null;
-    rejectionNotes?: string | null;
-    isArchived: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    legalEntity?: {
-      __typename?: 'BusinessPartnerPortalLegalEntity';
-      id: string;
-      rowId: number;
-      code: string;
-      externalId?: string | null;
-      name: string;
-      legalName?: string | null;
-      tin: string;
-      registrationNumber?: string | null;
-      addressLine1?: string | null;
-      addressLine2?: string | null;
-      city?: string | null;
-      postalCode?: string | null;
-      mailboxAddress?: string | null;
-      isConfigurationComplete: boolean;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    purchaseInvoiceHeader?: {
-      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
-      id: string;
-      rowId: number;
-      invoiceNumber: string;
-      supplierInvoiceNumber?: string | null;
-      externalId?: string | null;
-      supplierLegalName?: string | null;
-      supplierTin?: string | null;
-      supplierAddressLine1?: string | null;
-      supplierAddressLine2?: string | null;
-      supplierCity?: string | null;
-      supplierPostalCode?: string | null;
-      supplierProvince?: string | null;
-      supplierCountryCode?: string | null;
-      legalEntityLegalName?: string | null;
-      legalEntityTin?: string | null;
-      invoiceDate: string;
-      registrationDate?: string | null;
-      receivedDate?: string | null;
-      dueDate?: string | null;
-      stateId: string;
-      subtotal: number;
-      taxAmount: number;
-      discountAmount: number;
-      totalAmount: number;
-      paidAmount: number;
-      currencyCode: string;
-      paymentMethodLabel?: string | null;
-      paymentTermDays?: number | null;
-      notes?: string | null;
-      approvalNotes?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null>;
+  businessPartnerPortalPaginateSupplierDocumentTenant: {
+    __typename?: 'Pagination';
+    total: number;
+    count: number;
+    rows: Array<any | null>;
+  };
 };
 
 export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
   __typename?: 'Query';
-  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<{
+  businessPartnerPortalFindByIdSupplierDocumentTenant?: {
     __typename?: 'BusinessPartnerPortalSupplierDocument';
     rowId: number;
     tenantId?: string | null;
@@ -21374,6 +21417,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21459,7 +21503,7 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21469,34 +21513,14 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
-  } | null>;
-};
-
-export type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalCreateSupplierDocumentTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalCreateSupplierDocumentTenant: boolean;
-};
-
-export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalDeleteByIdSupplierDocumentTenant: boolean;
+  } | null;
 };
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables = Exact<{
@@ -21515,6 +21539,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21600,7 +21625,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21610,7 +21635,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -21636,6 +21661,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
     documentNumber?: string | null;
     documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
     file?: any | null;
     fileHash?: string | null;
     supplierInvoiceNumber?: string | null;
@@ -21721,7 +21747,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       supplierCountryCode?: string | null;
       legalEntityLegalName?: string | null;
       legalEntityTin?: string | null;
-      invoiceDate: string;
+      invoiceDate?: string | null;
       registrationDate?: string | null;
       receivedDate?: string | null;
       dueDate?: string | null;
@@ -21731,7 +21757,7 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       discountAmount: number;
       totalAmount: number;
       paidAmount: number;
-      currencyCode: string;
+      currencyCode?: string | null;
       paymentMethodLabel?: string | null;
       paymentTermDays?: number | null;
       notes?: string | null;
@@ -23362,39 +23388,6 @@ export type CommonDeleteCountriesMutationVariables = Exact<{
 export type CommonDeleteCountriesMutation = {
   __typename?: 'Mutation';
   commonDeleteCountries: Array<{
-    __typename?: 'CommonCountry';
-    rowId: number;
-    iso3166Alpha2: string;
-    iso3166Alpha3: string;
-    iso3166Numeric: string;
-    externalId?: string | null;
-    prefix?: string | null;
-    image?: string | null;
-    sort?: number | null;
-    administrativeAreas?: any | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    zoom?: number | null;
-    mapType?: CommonCountryMapTypeEnum | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    name?: string | null;
-    slug?: string | null;
-    administrativeAreaLevel1?: string | null;
-    administrativeAreaLevel2?: string | null;
-    administrativeAreaLevel3?: string | null;
-    translatedLocales?: Array<string> | null;
-  } | null>;
-};
-
-export type CommonAdministrativeAreasCountryQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type CommonAdministrativeAreasCountryQuery = {
-  __typename?: 'Query';
-  commonAdministrativeAreasCountry: Array<{
     __typename?: 'CommonCountry';
     rowId: number;
     iso3166Alpha2: string;
@@ -26113,10 +26106,13 @@ export type IamAccountFieldsFragment = {
     rowId: number;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
     meta?: any | null;
   } | null;
 };
@@ -26199,10 +26195,13 @@ export type IamGetAccountsQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -26276,10 +26275,13 @@ export type IamFindAccountByIdQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26353,10 +26355,13 @@ export type IamFindAccountQuery = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26428,10 +26433,13 @@ export type IamCreateAccountMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26504,10 +26512,13 @@ export type IamUpdateAccountByIdMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26581,10 +26592,13 @@ export type IamUpdateAccountsMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -26657,10 +26671,13 @@ export type IamDeleteAccountByIdMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null;
@@ -26733,10 +26750,13 @@ export type IamDeleteAccountsMutation = {
       rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
       isTwoFactorAuthenticationEnabled: boolean;
+      twoFactorAuthenticationLastUsedStep?: number | null;
+      twoFactorAuthenticationFailedAttempts: number;
+      twoFactorAuthenticationLockedUntil?: string | null;
+      twoFactorAuthenticationChallengeExpiresAt?: string | null;
       meta?: any | null;
     } | null;
   } | null>;
@@ -26746,12 +26766,21 @@ export type IamMeAccountQueryVariables = Exact<{ [key: string]: never }>;
 
 export type IamMeAccountQuery = {
   __typename?: 'Query';
+  iamMeAvatarAccount?: string | null;
   iamMeAccount: {
     __typename?: 'IamAccount';
+    id: string;
     email?: string | null;
     username: string;
     dPermissions: any;
-    user?: { __typename?: 'IamUser'; name: string; surname?: string | null } | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      name: string;
+      surname?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+    } | null;
     roles?: Array<{
       __typename?: 'IamRole';
       id: string;
@@ -26761,81 +26790,9 @@ export type IamMeAccountQuery = {
   };
 };
 
-export type IamCheckPasswordMeAccountQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
+export type IamMeAvatarAccountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type IamCheckPasswordMeAccountQuery = {
-  __typename?: 'Query';
-  iamCheckPasswordMeAccount: Array<{
-    __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      avatar?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
+export type IamMeAvatarAccountQuery = { __typename?: 'Query'; iamMeAvatarAccount?: string | null };
 
 export type IamCheckUniqueUsernameAccountQueryVariables = Exact<{
   username: Scalars['String']['input'];
@@ -26857,88 +26814,104 @@ export type IamCheckUniqueEmailAccountQuery = {
   iamCheckUniqueEmailAccount: boolean;
 };
 
-export type IamPaginateWithTenantConstraintAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
+export type IamUpdateMeAccountMutationVariables = Exact<{
+  payload: IamUpdateMeAccountInput;
 }>;
 
-export type IamPaginateWithTenantConstraintAccountsQuery = {
-  __typename?: 'Query';
-  iamPaginateWithTenantConstraintAccounts: Array<{
+export type IamUpdateMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamUpdateMeAccount: {
     __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
+    id: string;
     email?: string | null;
     username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
     user?: {
       __typename?: 'IamUser';
       id: string;
-      rowId: number;
       name: string;
       surname?: string | null;
-      avatar?: string | null;
       mobile?: string | null;
       langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      meta?: any | null;
     } | null;
-  } | null>;
+  };
 };
 
-export type IamUpdateMeAccountMutationVariables = Exact<{
-  payload: IamUpdateAccountByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+export type IamChangePasswordMeAccountMutationVariables = Exact<{
+  currentPassword: Scalars['String']['input'];
+  newPassword: Scalars['String']['input'];
 }>;
 
-export type IamUpdateMeAccountMutation = { __typename?: 'Mutation'; iamUpdateMeAccount: boolean };
+export type IamChangePasswordMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamChangePasswordMeAccount: boolean;
+};
+
+export type IamMeTwoFactorAccountQueryVariables = Exact<{ [key: string]: never }>;
+
+export type IamMeTwoFactorAccountQuery = {
+  __typename?: 'Query';
+  iamMeTwoFactorAccount: {
+    __typename?: 'IamTwoFactorStatus';
+    isAvailable: boolean;
+    isRequired: boolean;
+    isEnabled: boolean;
+    remainingRecoveryCodes: number;
+  };
+};
+
+export type IamEnrollTwoFactorMeAccountMutationVariables = Exact<{ [key: string]: never }>;
+
+export type IamEnrollTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamEnrollTwoFactorMeAccount: {
+    __typename?: 'IamTwoFactorEnrollment';
+    otpauthUri: string;
+    secret: string;
+  };
+};
+
+export type IamActivateTwoFactorMeAccountMutationVariables = Exact<{
+  code: Scalars['String']['input'];
+}>;
+
+export type IamActivateTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamActivateTwoFactorMeAccount: {
+    __typename?: 'IamTwoFactorRecoveryCodes';
+    recoveryCodes: Array<string>;
+  };
+};
+
+export type IamDisableTwoFactorMeAccountMutationVariables = Exact<{
+  code?: InputMaybe<Scalars['String']['input']>;
+  recoveryCode?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type IamDisableTwoFactorMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamDisableTwoFactorMeAccount: boolean;
+};
+
+export type IamRegenerateTwoFactorRecoveryCodesMeAccountMutationVariables = Exact<{
+  code: Scalars['String']['input'];
+}>;
+
+export type IamRegenerateTwoFactorRecoveryCodesMeAccountMutation = {
+  __typename?: 'Mutation';
+  iamRegenerateTwoFactorRecoveryCodesMeAccount: {
+    __typename?: 'IamTwoFactorRecoveryCodes';
+    recoveryCodes: Array<string>;
+  };
+};
+
+export type IamResetTwoFactorAccountMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+export type IamResetTwoFactorAccountMutation = {
+  __typename?: 'Mutation';
+  iamResetTwoFactorAccount: boolean;
+};
 
 export type IamBoundedContextFieldsFragment = {
   __typename?: 'IamBoundedContext';
@@ -28468,16 +28441,6 @@ export type IamDeleteRolesMutation = {
   } | null>;
 };
 
-export type IamInheritPermissionsRoleRoleMutationVariables = Exact<{
-  payload: IamUpdateRoleByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamInheritPermissionsRoleRoleMutation = {
-  __typename?: 'Mutation';
-  iamInheritPermissionsRoleRole: boolean;
-};
-
 export type IamTagFieldsFragment = {
   __typename?: 'IamTag';
   rowId: number;
@@ -29452,118 +29415,20 @@ export type IamDeleteTenantsMutation = {
   } | null>;
 };
 
-export type IamGetWithTenantConstraintTenantsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetWithTenantConstraintTenantsQuery = {
-  __typename?: 'Query';
-  iamGetWithTenantConstraintTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
-};
-
-export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateWithTenantConstraintTenantsQuery = {
-  __typename?: 'Query';
-  iamPaginateWithTenantConstraintTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamUserFieldsFragment = {
   __typename?: 'IamUser';
   rowId: number;
   accountId: string;
   name: string;
   surname?: string | null;
-  avatar?: string | null;
   mobile?: string | null;
   langId?: string | null;
   isTwoFactorAuthenticationEnabled: boolean;
+  twoFactorAuthenticationLastUsedStep?: number | null;
+  twoFactorAuthenticationFailedAttempts: number;
+  twoFactorAuthenticationLockedUntil?: string | null;
+  twoFactorAuthenticationChallengeExpiresAt?: string | null;
+  rememberTokenExpiresAt?: string | null;
   meta?: any | null;
   failedLoginAttempts: number;
   lockedUntil?: string | null;
@@ -29611,10 +29476,14 @@ export type IamGetUsersQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29653,10 +29522,14 @@ export type IamFindUserByIdQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29695,10 +29568,14 @@ export type IamFindUserQuery = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29736,10 +29613,14 @@ export type IamUpdateUserByIdMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29778,10 +29659,14 @@ export type IamUpdateUsersMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29819,10 +29704,14 @@ export type IamDeleteUserByIdMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29860,10 +29749,14 @@ export type IamDeleteUsersMutation = {
     accountId: string;
     name: string;
     surname?: string | null;
-    avatar?: string | null;
     mobile?: string | null;
     langId?: string | null;
     isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep?: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil?: string | null;
+    twoFactorAuthenticationChallengeExpiresAt?: string | null;
+    rememberTokenExpiresAt?: string | null;
     meta?: any | null;
     failedLoginAttempts: number;
     lockedUntil?: string | null;
@@ -29886,26 +29779,6 @@ export type IamDeleteUsersMutation = {
       meta?: any | null;
     } | null;
   } | null>;
-};
-
-export type IamForgotPasswordUserMutationVariables = Exact<{
-  payload: IamUpdateUserByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamForgotPasswordUserMutation = {
-  __typename?: 'Mutation';
-  iamForgotPasswordUser: boolean;
-};
-
-export type IamResetPasswordUserMutationVariables = Exact<{
-  payload: IamUpdateUserByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamResetPasswordUserMutation = {
-  __typename?: 'Mutation';
-  iamResetPasswordUser: boolean;
 };
 
 export type IamCountAccountsQueryVariables = Exact<{

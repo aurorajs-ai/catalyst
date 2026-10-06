@@ -1,8 +1,9 @@
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MultipleSearchSelect } from '@aurora';
+import { CurrentAccountService, MultipleSearchSelect } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 // TestBed.tick() flushes Angular's zoneless scheduler (effects, computed); no zone required.
 import {
   IamAccountTypeEnum,
@@ -14,7 +15,8 @@ import {
   type OAuthClient,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { resetTwoFactorAccountMutation } from '../data-access/account.graphql';
 import { AccountFormComponent } from './account-form.component';
 
 // JSDOM has no ResizeObserver; `au-multiple-search-select`'s underlying `hlm-combobox-multiple`
@@ -156,8 +158,16 @@ async function submitWithFields(
 describe('AccountFormComponent (Signal Forms)', () => {
   let fixture: ComponentFixture<AccountFormComponent>;
   let component: AccountFormComponent;
+  // What the session holds and what Apollo answers; tests set them BEFORE the first render.
+  let sessionPermissions: string[];
+  let apollo: ReturnType<typeof makeApolloAvailableMock> & { mutate: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    sessionPermissions = [];
+    apollo = {
+      ...makeApolloAvailableMock(),
+      mutate: vi.fn().mockReturnValue(of({ data: { iamResetTwoFactorAccount: true } })),
+    };
     TestBed.configureTestingModule({
       imports: [
         AccountFormComponent,
@@ -166,7 +176,15 @@ describe('AccountFormComponent (Signal Forms)', () => {
           translocoConfig: { defaultLang: 'en' },
         }),
       ],
-      providers: [{ provide: Apollo, useValue: makeApolloAvailableMock() }],
+      providers: [
+        { provide: Apollo, useValue: apollo },
+        {
+          provide: CurrentAccountService,
+          useValue: {
+            hasPermission: (permission: string) => sessionPermissions.includes(permission),
+          },
+        },
+      ],
     });
     fixture = TestBed.createComponent(AccountFormComponent);
     component = fixture.componentInstance;
@@ -610,7 +628,10 @@ describe('AccountFormComponent (Signal Forms)', () => {
             translocoConfig: { defaultLang: 'en' },
           }),
         ],
-        providers: [{ provide: Apollo, useValue: makeApolloDuplicateMock() }],
+        providers: [
+          { provide: Apollo, useValue: makeApolloDuplicateMock() },
+          { provide: CurrentAccountService, useValue: { hasPermission: () => false } },
+        ],
       });
       dupFixture = TestBed.createComponent(AccountFormComponent);
       dupComponent = dupFixture.componentInstance;
@@ -789,6 +810,211 @@ describe('AccountFormComponent (Signal Forms)', () => {
       expect(emitted).toHaveLength(1);
       const user = (emitted[0] as IamAccount & { user?: Record<string, unknown> }).user;
       expect(user?.['repeatPassword']).toBeUndefined();
+    });
+
+    it('never carries a two-factor field in the user of a new USER account', async () => {
+      const emitted: IamAccount[] = [];
+      component.save.subscribe((v) => emitted.push(v));
+      await submitWithFields(component, () => {
+        setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
+        setField(() => component.signalForm.username, 'jdoe3');
+        setField(() => component.signalForm.email, 'jdoe3@example.com');
+        setField(() => component.signalForm.tenantIds, ['tenant-1']);
+        setField(() => component.signalForm.clientId, 'client-1');
+        setField(() => component.signalForm.user.name, 'Jane');
+        setField(() => component.signalForm.user.surname, 'Doe');
+        setField(() => component.signalForm.user.password, 'Strong!Pass1');
+        setField(() => component.signalForm.user.repeatPassword, 'Strong!Pass1');
+      });
+
+      const user = (emitted[0] as IamAccount & { user?: Record<string, unknown> }).user;
+      expect(user).toBeDefined();
+      expect(Object.keys(user ?? {}).filter((key) => /twoFactor/i.test(key))).toEqual([]);
+    });
+
+    it('never carries a two-factor field when editing a user whose 2FA is active', async () => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-1',
+        type: IamAccountTypeEnum.USER,
+        email: 'j@example.com',
+        username: 'jdoe',
+        isActive: true,
+        tenants: [{ id: 'tenant-1' }],
+        user: {
+          id: 'user-1',
+          name: 'John',
+          surname: 'Doe',
+          isTwoFactorAuthenticationEnabled: true,
+        },
+      } as unknown as IamAccount);
+      const emitted: IamAccount[] = [];
+      component.save.subscribe((v) => emitted.push(v));
+
+      await submitWithFields(component, () => {
+        setField(() => component.signalForm.user.name, 'Johnny');
+      });
+
+      expect(emitted).toHaveLength(1);
+      const user = (emitted[0] as IamAccount & { user?: Record<string, unknown> }).user;
+      expect(user?.['name']).toBe('Johnny');
+      expect(Object.keys(user ?? {}).filter((key) => /twoFactor/i.test(key))).toEqual([]);
+    });
+  });
+
+  // ─── Administrator reset of two-factor authentication ───────────────────
+
+  describe('Reset 2FA (admin)', () => {
+    const PERMISSION = 'iam.account.resetTwoFactor';
+
+    async function render(
+      options: {
+        enabled?: boolean;
+        mode?: 'new' | 'edit';
+        type?: IamAccountTypeEnum;
+        locked?: boolean;
+      } = {},
+    ): Promise<void> {
+      fixture.componentRef.setInput('mode', options.mode ?? 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-1',
+        type: options.type ?? IamAccountTypeEnum.USER,
+        email: 'j@example.com',
+        username: 'jdoe',
+        isActive: true,
+        tenants: [{ id: 'tenant-1' }],
+        user: {
+          id: 'user-1',
+          name: 'John',
+          surname: 'Doe',
+          isTwoFactorAuthenticationEnabled: options.enabled ?? true,
+        },
+      } as unknown as IamAccount);
+      fixture.componentRef.setInput('locked', options.locked ?? false);
+      await settle();
+    }
+
+    async function settle(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    const form = (testId: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+    // The confirmation lives in an overlay portal, outside the component's own DOM.
+    const overlay = (testId: string): HTMLElement | null =>
+      document.body.querySelector(`[data-testid="${testId}"]`);
+    const resetButton = () => form('reset-two-factor') as HTMLButtonElement | null;
+
+    async function openConfirmation(): Promise<void> {
+      resetButton()!.click();
+      await settle();
+    }
+
+    afterEach(() => {
+      document.body
+        .querySelectorAll('.cdk-overlay-container')
+        .forEach((el) => el.replaceChildren());
+    });
+
+    it('renders no action without the permission, but still shows the state', async () => {
+      await render();
+
+      expect(resetButton()).toBeNull();
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorActive');
+    });
+
+    it('renders the action with the permission, enabled only while 2FA is active', async () => {
+      sessionPermissions = [PERMISSION];
+      await render({ enabled: true });
+      expect(resetButton()?.disabled).toBe(false);
+    });
+
+    it('disables the action when 2FA is inactive', async () => {
+      sessionPermissions = [PERMISSION];
+      await render({ enabled: false });
+
+      expect(resetButton()?.disabled).toBe(true);
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorInactive');
+    });
+
+    it.each([
+      ['a new account', { mode: 'new' as const }],
+      ['a SERVICE account', { type: IamAccountTypeEnum.SERVICE }],
+    ])('offers no action on %s', async (_label, options) => {
+      sessionPermissions = [PERMISSION];
+      await render(options);
+
+      expect(resetButton()).toBeNull();
+    });
+
+    it('offers the reset on a managed (locked) account too: it is not an account update', async () => {
+      sessionPermissions = [PERMISSION];
+      await render({ locked: true });
+      expect(resetButton()).not.toBeNull();
+
+      await openConfirmation();
+      (overlay('reset-two-factor-confirm') as HTMLButtonElement).click();
+      await settle();
+
+      expect(apollo.mutate.mock.calls[0][0].variables).toEqual({ id: 'acc-1' });
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorInactive');
+    });
+
+    it('cancelling the confirmation sends nothing', async () => {
+      sessionPermissions = [PERMISSION];
+      await render();
+      await openConfirmation();
+
+      (overlay('reset-two-factor-cancel') as HTMLButtonElement).click();
+      await settle();
+
+      expect(apollo.mutate).not.toHaveBeenCalled();
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorActive');
+    });
+
+    it('confirming calls the reset with the account id and shows 2FA as inactive', async () => {
+      const toastSuccess = vi.spyOn(toast, 'success').mockImplementation(() => undefined as never);
+      sessionPermissions = [PERMISSION];
+      await render();
+      await openConfirmation();
+
+      (overlay('reset-two-factor-confirm') as HTMLButtonElement).click();
+      await settle();
+
+      expect(apollo.mutate).toHaveBeenCalledOnce();
+      expect(apollo.mutate.mock.calls[0][0].mutation).toBe(resetTwoFactorAccountMutation);
+      expect(apollo.mutate.mock.calls[0][0].variables).toEqual({ id: 'acc-1' });
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorInactive');
+      expect(resetButton()?.disabled).toBe(true);
+      expect(toastSuccess).toHaveBeenCalledOnce();
+      toastSuccess.mockRestore();
+    });
+
+    it('a refused reset keeps showing 2FA as active', async () => {
+      apollo.mutate.mockReturnValue(
+        throwError(() => new Error('iam.error.insufficientPermissions')),
+      );
+      sessionPermissions = [PERMISSION];
+      await render();
+      await openConfirmation();
+
+      (overlay('reset-two-factor-confirm') as HTMLButtonElement).click();
+      await settle();
+
+      expect(form('two-factor-state')?.textContent).toContain('TwoFactorActive');
+      expect(resetButton()?.disabled).toBe(false);
+    });
+
+    it('does not make the form dirty: the reset is not a field edit', async () => {
+      sessionPermissions = [PERMISSION];
+      await render();
+      await openConfirmation();
+      (overlay('reset-two-factor-confirm') as HTMLButtonElement).click();
+      await settle();
+
+      expect(component.signalForm().dirty()).toBe(false);
     });
   });
 

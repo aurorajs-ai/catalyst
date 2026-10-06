@@ -171,6 +171,130 @@ describe('StorageAccountLocalFileManagerService', () => {
         BadRequestException,
       );
     });
+
+    // deleteFile is reached only through the cross-BC port, server side: a
+    // consumer passes back the visibility of the descriptor it stored.
+    it("deleteFile with visibility 'private' removes the file under the private root", async () => {
+      const input = buildUploadedInput('priv-del', 'top secret', 'invoice.pdf', 'application/pdf');
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+      const absolutePath = join(privateRootAbsolute, 'documents', 'priv-del.pdf');
+      expect(existsSync(absolutePath)).toBe(true);
+
+      await service.deleteFile({
+        filename: descriptor.filename,
+        relativePathSegments: descriptor.relativePathSegments,
+        visibility: descriptor.visibility,
+      });
+
+      expect(existsSync(absolutePath)).toBe(false);
+    });
+
+    it("deleteFile with visibility 'private' rejects segments escaping the private root", async () => {
+      await expect(
+        service.deleteFile({
+          filename: 'x.pdf',
+          relativePathSegments: ['..', '..', 'tmp'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // readFile is the server-side read for internal consumers (e.g. OCR): like
+    // deleteFile it honours the visibility stored in the descriptor, and it
+    // returns bytes to the caller process only, never over HTTP.
+    it("readFile with visibility 'private' returns the bytes stored under the private root", async () => {
+      const input = buildUploadedInput('priv-read', 'top secret', 'invoice.pdf', 'application/pdf');
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+
+      const content = await service.readFile({
+        filename: descriptor.filename,
+        relativePathSegments: descriptor.relativePathSegments,
+        visibility: descriptor.visibility,
+      });
+
+      expect(content.toString()).toBe('top secret');
+    });
+
+    it('readFile without visibility reads the public root, not the private one', async () => {
+      const privateInput = buildUploadedInput(
+        'same-name',
+        'private bytes',
+        'a.pdf',
+        'application/pdf',
+      );
+      const publicInput = buildUploadedInput(
+        'same-name',
+        'public bytes',
+        'a.pdf',
+        'application/pdf',
+      );
+      await service.uploadFile(privateInput, { visibility: 'private' });
+      const publicDescriptor = await service.uploadFile(publicInput);
+
+      const content = await service.readFile({
+        filename: publicDescriptor.filename,
+        relativePathSegments: publicDescriptor.relativePathSegments,
+      });
+
+      expect(content.toString()).toBe('public bytes');
+    });
+
+    it("readFile with visibility 'private' rejects segments escaping the private root", async () => {
+      await expect(
+        service.readFile({
+          filename: 'x.pdf',
+          relativePathSegments: ['..', '..', 'tmp'],
+          visibility: 'private',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('readFile rejects a missing file with a generic message', async () => {
+      await expect(
+        service.readFile({
+          filename: 'does-not-exist.pdf',
+          relativePathSegments: ['documents'],
+          visibility: 'private',
+        }),
+      ).rejects.toThrow('Attachment file not found');
+    });
+
+    // Only deleteFile and readFile honour `visibility`: a read or copy naming the private
+    // side is rejected, so private bytes are reachable only through a signed URL.
+    describe("public operations reject visibility 'private'", () => {
+      // `pub-1.png` exists in the public root (uploaded above), so a rejection
+      // can only come from the `visibility` field, never from a missing file.
+      const privateReference: StorageAccountFileManagerFileInput = {
+        filename: 'pub-1.png',
+        relativePathSegments: ['documents'],
+        visibility: 'private',
+      };
+      const publicReference: StorageAccountFileManagerFileInput = {
+        filename: 'copy-target.png',
+        relativePathSegments: ['documents'],
+      };
+
+      it('getBase64File', async () => {
+        await expect(service.getBase64File(privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+
+      it('getStreamFile', async () => {
+        await expect(service.getStreamFile(privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+
+      it('copy (source or destination)', async () => {
+        await expect(service.copy(privateReference, publicReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        await expect(service.copy(publicReference, privateReference)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+      });
+    });
   });
 
   describe('uploadFiles', () => {

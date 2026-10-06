@@ -34,7 +34,7 @@ import {
     // Cross-BC port adapter (D4, zero-leak variant): registered HERE so it can
     // inject the internal StorageAccountSharedAccessSignatureService
     // intra-module. Only the adapter is exported below — the internal SAS
-    // service never leaves this module (HR-BRIDGES-001).
+    // service never leaves this module (HR-BRIDGES-002).
     StorageAccountSignedUrlAdapter,
     {
       provide: BoundedContextDeclaration,

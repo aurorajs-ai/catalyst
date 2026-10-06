@@ -4,7 +4,7 @@ title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
 status: Done
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-10-02 09:47'
+updated_date: '2026-10-04 08:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,7 +56,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes

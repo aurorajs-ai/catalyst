@@ -9,7 +9,7 @@ import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { BreadcrumbService } from '@aurora';
+import { BreadcrumbService, CurrentAccountService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -33,6 +33,8 @@ function setup(routeData: { mode: 'new' | 'edit'; item?: AccountResolverData | n
       }),
     ],
     providers: [
+      // The real form injects it to gate the reset action; the stubbed template never reads it.
+      { provide: CurrentAccountService, useValue: { hasPermission: () => false } },
       {
         provide: Apollo,
         useValue: {

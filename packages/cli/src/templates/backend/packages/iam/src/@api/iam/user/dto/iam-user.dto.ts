@@ -53,7 +53,7 @@ export class IamUserDto {
   @ApiProperty({
     type: String,
     description:
-      "URL or file path to the user's profile picture/avatar image. Maximum 255 characters for file path or URL. NULL indicates no avatar set (system should display default placeholder). Should reference secure storage (cloud storage bucket, CDN, or protected local path). For security, validate file type and size before storage. Used in UI headers, comments, and user listings. Example formats: /storage/avatars/uuid.jpg or https://cdn.example.com/avatars/uuid.png.",
+      "User's profile photo as an inline data URI (`data:<mimetype>;base64,<payload>`). Only PNG, JPEG and WebP are accepted, at most 64 KB once decoded; the self-service write (iamUpdateMeAccount) validates the declared type, the magic number and the size, and NULL removes the photo. NULL indicates no photo set (the UI shows initials on a colour derived from the account id). Never carried in listings or in the cached principal; read through iamMeAvatarAccount. Used in the user menu and the account profile dialog.",
   })
   avatar?: string;
 
@@ -81,23 +81,72 @@ export class IamUserDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether two-factor authentication (2FA/MFA) is enabled for this user. When true, login requires both password AND time-based one-time password (TOTP) from authenticator app. Defaults to false (2FA disabled) - users must explicitly enable and configure 2FA. When enabled, twoFactorAuthenticationSecret must be set. Enhances account security by requiring a second authentication factor. Cannot be disabled without proper identity verification to prevent account takeover.',
+      'True when the user must present a TOTP code (or a recovery code) after the password to sign in. Written only by the dedicated two-factor operations (activate, disable, administrator reset), never by a generic create or update, so a client cannot switch the factor off or on without proving possession of the authenticator. Defaults to false; it becomes true only after the enrollment is confirmed with a valid code, so it never points at a secret the user has not installed.',
   })
   isTwoFactorAuthenticationEnabled: boolean;
 
   @ApiProperty({
     type: String,
     description:
-      'Base32-encoded secret key for TOTP (Time-based One-Time Password) generation. Up to 32 characters in Base32 alphabet (A-Z, 2-7) per RFC 4648 and RFC 6238. Longer secrets (160+ bits) provide stronger security against brute-force attacks. NULL when 2FA is disabled. Generated during 2FA setup and shared with user via QR code for authenticator app (Google Authenticator, Authy, etc.). MUST be stored encrypted at rest for security. Used by authentication service to validate TOTP codes during login. Should NEVER be exposed in APIs or logs. If compromised, must be regenerated through 2FA reset flow. Paired with isTwoFactorAuthenticationEnabled.',
+      'Base32 secret (RFC 4648, up to 32 characters of plaintext) of the TOTP authenticator, pending or active. Encrypted at rest with the OAuth RSA public key and decrypted only server-side when a code is verified; masked on every read. NULL when the user never started enrollment or an administrator reset it. Written only by the dedicated two-factor operations, which encrypt it themselves because readOnly keeps it out of the generic write pipeline. Rotating the OAuth key pair makes every stored secret undecryptable; the administrator reset is the recovery path.',
   })
   twoFactorAuthenticationSecret?: string;
 
   @ApiProperty({
+    type: Number,
+    description:
+      'Time step (Unix seconds divided by 30) of the last TOTP code accepted for this user. A code whose step is not greater than this value is refused, so a code observed once cannot be replayed within its validity window. NULL until the first accepted code. Written only by the second-factor verification, inside the same transaction that checks the code.',
+  })
+  twoFactorAuthenticationLastUsedStep?: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Consecutive wrong second-factor codes since the last success or lock. Separate from failedLoginAttempts so a second-factor failure never touches the password lock. When it reaches IAM_TWO_FACTOR_MAX_ATTEMPTS the second factor is locked and the counter returns to zero. Written only by the second-factor verification.',
+  })
+  twoFactorAuthenticationFailedAttempts: number;
+
+  @ApiProperty({
     type: String,
     description:
-      'Secure token for "remember me" functionality and password reset workflows. NULL when not in use. Generated as cryptographically secure random string (recommended: 64+ characters, URL-safe). Used for two purposes: 1) Password reset: Temporary token sent via email, single-use, expires after 15-60 minutes. Invalidated after use or password change.2) Remember me: Long-lived token stored in browser cookie for auto-login, expires after 30-90 days of inactivity.Should be hashed before storage for security. Regenerated on each use or invalidated on security events (password change, logout from all devices). NEVER expose in logs or error messages.',
+      'Instant until which second-factor verification is refused for this user. NULL means not locked; a past instant behaves as unlocked. Independent from lockedUntil, which only governs the password. Written only by the second-factor verification.',
+  })
+  twoFactorAuthenticationLockedUntil?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'JSON array of SHA-256 hex digests of the unused recovery codes; the plaintext codes are shown once at activation or regeneration and never stored. A used code is removed from the array, so it works once. NULL when two-factor authentication is not active. A secret column (not jsonb) because it is masked on read and unreachable from the query DSL; writes are serialized per user, so no atomic JSON operator is needed. Written only by the dedicated two-factor operations.',
+  })
+  twoFactorAuthenticationRecoveryCodes?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'SHA-256 hex digest of the verifier of the live sign-in challenge issued after a correct password when a second factor is required; the verifier itself is never stored. One live challenge per user: a new password sign-in overwrites it. Cleared when the second factor is accepted. NULL when no sign-in is waiting for its second factor. Written only by the sign-in flow and the second-factor verification.',
+  })
+  twoFactorAuthenticationChallengeHash?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Instant after which the challenge stored in twoFactorAuthenticationChallengeHash is no longer accepted. Computed from the database clock when the challenge is issued and compared against the same clock when it is used, so application-server clock skew cannot extend it. NULL when no challenge is pending. Written only together with the challenge hash.',
+  })
+  twoFactorAuthenticationChallengeExpiresAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'SHA-256 hex digest of the password-reset token emailed to the user; the plaintext token is never stored. NULL when no reset is pending. Only one link is live per user: requesting a new one overwrites the digest and so invalidates the previous link. Cleared when the link is used to set a new password. Looked up by exact digest match, together with rememberTokenExpiresAt. NEVER expose it in logs, error messages or API responses.',
   })
   rememberToken?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Instant after which the password-reset link stored in rememberToken is no longer accepted. NULL when no reset is pending. Computed from the database clock when the link is issued and compared against the same clock when it is used, so application-server clock skew cannot extend a link. Written only by the backend, never by a client. Cleared together with rememberToken when the link is used.',
+  })
+  rememberTokenExpiresAt?: string;
 
   @ApiProperty({
     type: Object,

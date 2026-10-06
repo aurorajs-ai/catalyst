@@ -18,12 +18,8 @@ import {
   type IamFindTenantQueryVariables,
   type IamGetTenantsQuery,
   type IamGetTenantsQueryVariables,
-  type IamGetWithTenantConstraintTenantsQuery,
-  type IamGetWithTenantConstraintTenantsQueryVariables,
   type IamPaginateTenantsQuery,
   type IamPaginateTenantsQueryVariables,
-  type IamPaginateWithTenantConstraintTenantsQuery,
-  type IamPaginateWithTenantConstraintTenantsQueryVariables,
   type IamTenantFieldsFragment,
   type IamUpdateTenantByIdMutation,
   type IamUpdateTenantByIdMutationVariables,
@@ -191,35 +187,6 @@ export const deleteMutation: TypedDocumentNode<
 > = gql`
   mutation IamDeleteTenants($query: QueryStatementInput, $constraint: QueryStatementInput) {
     iamDeleteTenants(query: $query, constraint: $constraint) {
-      ...IamTenantFields
-    }
-  }
-  ${iamTenantFields}
-`;
-// Queries additionalApis
-export const getWithTenantConstraintTenantsQuery: TypedDocumentNode<
-  IamGetWithTenantConstraintTenantsQuery,
-  IamGetWithTenantConstraintTenantsQueryVariables
-> = gql`
-  query IamGetWithTenantConstraintTenants(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamGetWithTenantConstraintTenants(query: $query, constraint: $constraint) {
-      ...IamTenantFields
-    }
-  }
-  ${iamTenantFields}
-`;
-export const paginateWithTenantConstraintTenantsQuery: TypedDocumentNode<
-  IamPaginateWithTenantConstraintTenantsQuery,
-  IamPaginateWithTenantConstraintTenantsQueryVariables
-> = gql`
-  query IamPaginateWithTenantConstraintTenants(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamPaginateWithTenantConstraintTenants(query: $query, constraint: $constraint) {
       ...IamTenantFields
     }
   }

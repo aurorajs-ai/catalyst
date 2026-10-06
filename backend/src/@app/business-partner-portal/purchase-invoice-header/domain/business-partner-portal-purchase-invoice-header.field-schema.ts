@@ -2,12 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { AutomationStateMachineHistoryFieldSchema } from '@app/automation/state-machine-history/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema } from '@app/business-partner-portal/purchase-invoice-trace/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -29,6 +31,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     nullable: false,
     maxLength: 64,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
     name: 'supplierInvoiceNumber',
@@ -45,7 +48,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'businessPartnerId',
     type: 'id',
-    nullable: false,
+    nullable: true,
     maxLength: 36,
   },
   {
@@ -141,7 +144,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'invoiceDate',
     type: 'date',
-    nullable: false,
+    nullable: true,
   },
   {
     name: 'registrationDate',
@@ -204,9 +207,8 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'currencyCode',
     type: 'char',
-    nullable: false,
+    nullable: true,
     maxLength: 3,
-    rules: { minLength: 1 },
   },
   {
     name: 'paymentMethodLabel',
@@ -252,6 +254,18 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema,
+  },
+  {
+    name: 'traces',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema,
+  },
+  {
+    name: 'stateHistories',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => AutomationStateMachineHistoryFieldSchema,
   },
   {
     name: 'supplierDocument',

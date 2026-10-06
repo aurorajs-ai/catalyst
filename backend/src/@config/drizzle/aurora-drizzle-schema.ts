@@ -134,6 +134,12 @@ export const auroraDrizzleSchema = {
  * and is expected to grow as new cross-BC relations are declared and generated.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+  automationStateMachineHistory: {
+    account: r.one.iamAccount({
+      from: r.automationStateMachineHistory.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
   automationStateMachineTransition: {
     roles: r.many.iamRole({
       from: r.automationStateMachineTransition.id.through(
@@ -181,6 +187,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.stateId,
       to: r.automationStateMachineState.id,
     }),
+    stateHistories: r.many.automationStateMachineHistory({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+      to: r.automationStateMachineHistory.itemId,
+    }),
   },
   businessPartnerPortalPurchaseInvoicePositionTax: {
     tax: r.one.fiscalTax({
@@ -192,6 +202,12 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
     tax: r.one.fiscalTax({
       from: r.businessPartnerPortalPurchaseInvoiceTaxBreakdown.taxId,
       to: r.fiscalTax.id,
+    }),
+  },
+  businessPartnerPortalPurchaseInvoiceTrace: {
+    account: r.one.iamAccount({
+      from: r.businessPartnerPortalPurchaseInvoiceTrace.accountId,
+      to: r.iamAccount.id,
     }),
   },
   fiscalTax: {
@@ -328,6 +344,13 @@ export const auroraDrizzleRelations = {
   ...fixtureRelations,
   ...fiscalRelations,
   ...automationRelations,
+  automationStateMachineHistory: {
+    ...automationRelations.automationStateMachineHistory,
+    relations: {
+      ...automationRelations.automationStateMachineHistory.relations,
+      ...crossBcRelations.automationStateMachineHistory.relations,
+    },
+  },
   automationStateMachineTransition: {
     ...automationRelations.automationStateMachineTransition,
     relations: {
@@ -368,6 +391,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown.relations,
       ...crossBcRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown.relations,
+    },
+  },
+  businessPartnerPortalPurchaseInvoiceTrace: {
+    ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTrace,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTrace.relations,
+      ...crossBcRelations.businessPartnerPortalPurchaseInvoiceTrace.relations,
     },
   },
   fiscalTax: {

@@ -52,7 +52,7 @@ crear, desde `meta`; el cliente nunca lo envía (400). Los transportes REST y Gr
 
 ### Casos exhaustivos
 
-Misma casuística que **BR-IAM-ACCOUNT-005** (vive en
+Misma casuística que **BR-IAM-ACCOUNT-008** (vive en
 [`account.md`](./account.md)), aplicada a `iam/tenant` en lugar de `iam/account`: los siete casos
 (registro sin gestor, gestor ausente/distinto/coincidente en operación por id, infractor dentro de
 un filtro masivo, envío cliente de `managedBy`, declaración del creador) son los mismos, solo cambia
@@ -60,13 +60,13 @@ el agregado.
 
 ### Implementa
 
-- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22,33,54,71` — mismas cuatro funciones compartidas que BR-IAM-ACCOUNT-005; no hay una versión "tenant" separada.
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22,33,54,71` — mismas cuatro funciones compartidas que BR-IAM-ACCOUNT-008; no hay una versión "tenant" separada.
 - `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts:112` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts:62` — invoca la guarda antes de cualquier otro chequeo al actualizar por id.
 - `backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts:45` — invoca la guarda antes de borrar por id.
 - `backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts:40` — compone el WHERE de detección de infractores en la actualización masiva.
 - `backend/src/@app/iam/tenant/application/delete/iam-delete-tenants.handler.ts:34` — compone el WHERE de detección de infractores en el borrado masivo.
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM (misma constante que BR-IAM-ACCOUNT-005, compartida entre tenant y account).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM (misma constante que BR-IAM-ACCOUNT-008, compartida entre tenant y account).
 
 ### Tests
 
@@ -79,4 +79,4 @@ el agregado.
 
 ### Reglas relacionadas
 
-- **BR-IAM-ACCOUNT-005** — la misma regla aplicada a `iam/account`; vive en [`account.md`](./account.md).
+- **BR-IAM-ACCOUNT-008** — la misma regla aplicada a `iam/account`; vive en [`account.md`](./account.md).

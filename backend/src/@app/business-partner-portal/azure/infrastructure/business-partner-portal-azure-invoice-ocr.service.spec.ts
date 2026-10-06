@@ -1,4 +1,7 @@
-import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/index.js';
+import {
+  BusinessPartnerPortalInvoiceOcrInvalidRequestError,
+  BusinessPartnerPortalInvoiceOcrService,
+} from '@app/business-partner-portal/shared/index.js';
 
 import { BusinessPartnerPortalAzureInvoiceOcrService } from './business-partner-portal-azure-invoice-ocr.service.js';
 
@@ -171,6 +174,15 @@ describe('BusinessPartnerPortalAzureInvoiceOcrService', () => {
       ).rejects.toThrow('at most 20 query fields per request; received 21');
 
       expect(sdk.post).not.toHaveBeenCalled();
+    });
+
+    it('throws the provider-agnostic invalid-request error for 21 extra fields', async () => {
+      await expect(
+        new BusinessPartnerPortalAzureInvoiceOcrService().analyze({
+          content: CONTENT,
+          extraFieldNames: names(21),
+        }),
+      ).rejects.toBeInstanceOf(BusinessPartnerPortalInvoiceOcrInvalidRequestError);
     });
 
     it('accepts exactly 20 extra fields with a single call', async () => {

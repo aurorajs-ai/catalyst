@@ -175,8 +175,8 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
     }
 
     await db.execute(sql`
-      INSERT INTO iam_user (id, account_id, name, password, is_two_factor_authentication_enabled, created_at)
-      VALUES (${TEST_USER_ID}, ${TEST_ACCOUNT_ID}, 'Crown Jewel E2E Test User', ${passwordHash}, false, NOW())
+      INSERT INTO iam_user (id, account_id, name, password, created_at)
+      VALUES (${TEST_USER_ID}, ${TEST_ACCOUNT_ID}, 'Crown Jewel E2E Test User', ${passwordHash}, NOW())
     `);
 
     // Run both seeders to ensure bootstrap data is consistent.

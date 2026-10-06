@@ -53,16 +53,22 @@ import type { NavItem, NavSubItem } from './types';
             [label]="platformLabel()"
             [items]="navMain()"
           />
-          <app-nav-secondary
-            class="mt-auto"
-            [items]="navSecondary()"
-          />
+          @if (navSecondary().length) {
+            <app-nav-secondary
+              class="mt-auto"
+              [items]="navSecondary()"
+            />
+          }
         </hlm-sidebar-content>
 
-        <hlm-sidebar-footer>
+        <hlm-sidebar-footer class="relative">
           <app-nav-user [user]="user()" />
           @if (version()) {
-            <p class="text-muted-foreground -mt-2.5 -mb-3.5 px-2 text-[11px]">v{{ version() }}</p>
+            <p
+              class="text-muted-foreground absolute top-1/2 left-0 -translate-y-1/2 rotate-180 text-[10px] leading-none [writing-mode:vertical-rl]"
+            >
+              v{{ version() }}
+            </p>
           }
         </hlm-sidebar-footer>
       </hlm-sidebar>
@@ -89,7 +95,6 @@ export class AppSidebar {
   readonly user = computed(() => ({
     name: this.currentAccount.displayName(),
     email: this.currentAccount.email(),
-    avatar: '/assets/avatar.png',
   }));
 
   // Reactive translated data — updated on language change.

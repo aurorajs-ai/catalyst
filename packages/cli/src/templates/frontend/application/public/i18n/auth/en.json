@@ -28,7 +28,65 @@
       "EmailInvalid": "Enter a valid email address.",
       "PasswordRequired": "Password is required.",
       "PasswordTooShort": "Password must be at least 8 characters long.",
-      "InvalidCredentials": "Email or password is incorrect."
+      "InvalidCredentials": "Email or password is incorrect.",
+      "InvalidCode": "The code is not valid. Try again.",
+      "TwoFactorLocked": "Too many wrong codes. Wait a few minutes and try again.",
+      "ChallengeExpired": "Your verification expired. Sign in again."
+    },
+    "CodeHeadline": "Two-step verification",
+    "CodeSubheadline": "Enter the 6-digit code from your authenticator app.",
+    "CodeLabel": "Authentication code",
+    "RecoveryCodeLabel": "Recovery code",
+    "UseRecoveryCode": "Use a recovery code instead",
+    "UseAuthenticatorCode": "Use the authenticator code instead",
+    "VerifyButton": "Verify",
+    "VerifyButtonLoading": "Verifying…",
+    "BackToCredentials": "Back to sign in",
+    "EnrollHeadline": "Set up two-step verification",
+    "EnrollSubheadline": "Your organization requires a second step to sign in.",
+    "EnrollLoading": "Preparing your setup…"
+  },
+  "forgotPassword": {
+    "Headline": "Forgot your password?",
+    "Subheadline": "Enter your email and we'll send you a link to reset it",
+    "EmailLabel": "Email",
+    "EmailPlaceholder": "admin@example.com",
+    "SubmitButton": "Send reset link",
+    "SubmitButtonLoading": "Sending…",
+    "BackToSignIn": "Back to sign in",
+    "ConfirmationHeadline": "Check your email",
+    "ConfirmationMessage": "If an account exists for that email, we have sent a link to reset your password.",
+    "errors": {
+      "EmailRequired": "Email is required.",
+      "EmailInvalid": "Enter a valid email address."
     }
+  },
+  "resetPassword": {
+    "Headline": "Choose a new password",
+    "Subheadline": "Enter your new password twice to finish the reset",
+    "PasswordLabel": "New password",
+    "ConfirmPasswordLabel": "Confirm new password",
+    "SubmitButton": "Reset password",
+    "SubmitButtonLoading": "Saving…",
+    "BackToSignIn": "Back to sign in",
+    "errors": {
+      "PasswordRequired": "Password is required.",
+      "PasswordTooShort": "Password must be at least 8 characters long.",
+      "PasswordMismatch": "The passwords do not match."
+    }
+  },
+  "twoFactor": {
+    "ScanInstruction": "Scan this QR code with your authenticator app, then enter the 6-digit code it shows.",
+    "QrAlt": "QR code to add the account to your authenticator app. Manual key: {{ secret }}",
+    "ManualKey": "Cannot scan it? Enter this key manually",
+    "CodeLabel": "6-digit code",
+    "CodeInvalid": "Enter the 6-digit code.",
+    "Submit": "Verify code",
+    "RecoveryCodesTitle": "Your recovery codes",
+    "RecoveryCodesWarning": "Save these codes now: they are shown only once. Each one can be used a single time if you lose access to your authenticator app.",
+    "CopyCodes": "Copy codes",
+    "Copied": "Copied",
+    "CopyFailed": "Could not copy",
+    "Done": "I have saved my codes"
   }
 }

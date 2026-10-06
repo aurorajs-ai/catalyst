@@ -20,17 +20,12 @@ import { BusinessPartnerPortalUpdatePartnerContactByIdService } from './applicat
 import { BusinessPartnerPortalUpdatePartnerContactsService } from './application/update/business-partner-portal-update-partner-contacts.service.js';
 
 // 4 - import handlers
-import { BusinessPartnerPortalCreatePartnerContactTenantHandler } from './application/create/business-partner-portal-create-partner-contact-tenant.handler.js';
 import { BusinessPartnerPortalCreatePartnerContactHandler } from './application/create/business-partner-portal-create-partner-contact.handler.js';
-import { BusinessPartnerPortalDeleteByIdPartnerContactTenantHandler } from './application/delete-by-id/business-partner-portal-delete-by-id-partner-contact-tenant.handler.js';
 import { BusinessPartnerPortalDeletePartnerContactByIdHandler } from './application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js';
-import { BusinessPartnerPortalFindByIdPartnerContactTenantHandler } from './application/find-by-id/business-partner-portal-find-by-id-partner-contact-tenant.handler.js';
 import { BusinessPartnerPortalFindPartnerContactByIdHandler } from './application/find/business-partner-portal-find-partner-contact-by-id.handler.js';
 import { BusinessPartnerPortalFindPartnerContactHandler } from './application/find/business-partner-portal-find-partner-contact.handler.js';
 import { BusinessPartnerPortalGetPartnerContactsHandler } from './application/get/business-partner-portal-get-partner-contacts.handler.js';
-import { BusinessPartnerPortalPaginatePartnerContactTenantHandler } from './application/paginate/business-partner-portal-paginate-partner-contact-tenant.handler.js';
 import { BusinessPartnerPortalPaginatePartnerContactsHandler } from './application/paginate/business-partner-portal-paginate-partner-contacts.handler.js';
-import { BusinessPartnerPortalUpdateByIdPartnerContactTenantHandler } from './application/update-by-id/business-partner-portal-update-by-id-partner-contact-tenant.handler.js';
 import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from './application/update/business-partner-portal-update-partner-contact-by-id.handler.js';
 import { BusinessPartnerPortalUpdatePartnerContactsHandler } from './application/update/business-partner-portal-update-partner-contacts.handler.js';
 
@@ -49,16 +44,11 @@ export {
 // 6 - export handlers
 export {
   BusinessPartnerPortalCreatePartnerContactHandler,
-  BusinessPartnerPortalCreatePartnerContactTenantHandler,
-  BusinessPartnerPortalDeleteByIdPartnerContactTenantHandler,
   BusinessPartnerPortalDeletePartnerContactByIdHandler,
-  BusinessPartnerPortalFindByIdPartnerContactTenantHandler,
   BusinessPartnerPortalFindPartnerContactByIdHandler,
   BusinessPartnerPortalFindPartnerContactHandler,
   BusinessPartnerPortalGetPartnerContactsHandler,
   BusinessPartnerPortalPaginatePartnerContactsHandler,
-  BusinessPartnerPortalPaginatePartnerContactTenantHandler,
-  BusinessPartnerPortalUpdateByIdPartnerContactTenantHandler,
   BusinessPartnerPortalUpdatePartnerContactByIdHandler,
   BusinessPartnerPortalUpdatePartnerContactsHandler,
 };
@@ -72,11 +62,6 @@ export const BusinessPartnerPortalPartnerContactHandlers = [
   BusinessPartnerPortalUpdatePartnerContactByIdHandler,
   BusinessPartnerPortalUpdatePartnerContactsHandler,
   BusinessPartnerPortalDeletePartnerContactByIdHandler,
-  BusinessPartnerPortalPaginatePartnerContactTenantHandler,
-  BusinessPartnerPortalFindByIdPartnerContactTenantHandler,
-  BusinessPartnerPortalCreatePartnerContactTenantHandler,
-  BusinessPartnerPortalUpdateByIdPartnerContactTenantHandler,
-  BusinessPartnerPortalDeleteByIdPartnerContactTenantHandler,
 ];
 
 export const BusinessPartnerPortalPartnerContactServices = [

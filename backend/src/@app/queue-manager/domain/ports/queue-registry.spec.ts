@@ -93,6 +93,19 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
+  it('includes the business-partner-portal document extraction queue in the registry', () => {
+    expect(receiver.getNames()).toContain('business-partner-portal-document-extraction');
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the document extraction queue', () => {
+    const retention =
+      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
+        'business-partner-portal-document-extraction'
+      ];
+    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
+    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
+  });
+
   it('returns a string array', () => {
     expect(Array.isArray(receiver.getNames())).toBe(true);
   });

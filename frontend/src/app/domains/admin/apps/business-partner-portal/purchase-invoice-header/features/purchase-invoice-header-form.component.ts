@@ -48,28 +48,6 @@ import {
       >
         <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
-            {{ t('business-partner-portal.purchase-invoice-header.InvoiceNumber') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="invoiceNumber"
-            aria-required="true"
-            [formField]="signalForm.invoiceNumber"
-            hlmInput
-          />
-          @for (error of signalForm.invoiceNumber().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber') }}
           </label>
           <input
@@ -296,12 +274,6 @@ import {
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <au-date-picker
             [formField]="signalForm.invoiceDate"
@@ -482,16 +454,9 @@ import {
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="currencyCode"
-            aria-required="true"
             [formField]="signalForm.currencyCode"
             hlmInput
           />
@@ -624,7 +589,6 @@ export class PurchaseInvoiceHeaderFormComponent {
   // form
   protected readonly model = linkedSignal<{
     id: string | null;
-    invoiceNumber: string;
     supplierInvoiceNumber: string;
     externalId: string;
     businessPartnerId: string | null;
@@ -659,7 +623,6 @@ export class PurchaseInvoiceHeaderFormComponent {
     const init = this.initial();
     return {
       id: init?.id ?? null,
-      invoiceNumber: init?.invoiceNumber ?? '',
       supplierInvoiceNumber: init?.supplierInvoiceNumber ?? '',
       externalId: init?.externalId ?? '',
       businessPartnerId: init?.businessPartnerId ?? null,
@@ -694,8 +657,6 @@ export class PurchaseInvoiceHeaderFormComponent {
   });
 
   readonly signalForm = form(this.model, (path) => {
-    required(path.invoiceNumber);
-    maxLength(path.invoiceNumber, 64);
     maxLength(path.supplierInvoiceNumber, 64);
     maxLength(path.externalId, 64);
     maxLength(path.supplierLegalName, 255);
@@ -709,13 +670,11 @@ export class PurchaseInvoiceHeaderFormComponent {
     maxLength(path.supplierCountryCode, 2);
     maxLength(path.legalEntityLegalName, 255);
     maxLength(path.legalEntityTin, 64);
-    required(path.invoiceDate);
     required(path.subtotal);
     required(path.taxAmount);
     required(path.discountAmount);
     required(path.totalAmount);
     required(path.paidAmount);
-    required(path.currencyCode);
     minLength(path.currencyCode, 3);
     maxLength(path.currencyCode, 3);
     maxLength(path.paymentMethodLabel, 128);

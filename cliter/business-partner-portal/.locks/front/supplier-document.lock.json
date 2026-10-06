@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:9c1bc7c9608fd78d912b4215f2a2de250343a542",
+      "integrity": "sha1:340d948a3acefb438300e18ce2fb019e12825ebe",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.detail-config.ts"
     },
     {
-      "integrity": "sha1:f4fa2bbe139473dab1bef93a986b1f55bed826d8",
+      "integrity": "sha1:7d78d250591689ed0863466aa753a970ecf6b3b9",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.list-config.ts"
     },
     {
-      "integrity": "sha1:a9c07ea24205c9172c7ad7cde437a5490d7efec1",
+      "integrity": "sha1:93bf06c7a1091798455ec5c8ce8cd827d038aa5c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.resolvers.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts"
     },
     {
-      "integrity": "sha1:f0a47cca4c5989f4bb77e840bfefcc55dcab6bc2",
+      "integrity": "sha1:649309c6820d574de6d93e2c788990e9af032dc7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts"
     },
     {

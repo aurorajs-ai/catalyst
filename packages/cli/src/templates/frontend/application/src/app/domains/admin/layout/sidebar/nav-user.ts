@@ -1,14 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { avatarFallbackClass, CurrentAccountService } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  lucideBadgeCheck,
-  lucideBell,
-  lucideChevronsUpDown,
-  lucideCreditCard,
-  lucideLogOut,
-  lucideSparkles,
-} from '@ng-icons/lucide';
+import { lucideBadgeCheck, lucideChevronsUpDown, lucideLogOut } from '@ng-icons/lucide';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
@@ -17,19 +13,48 @@ import type { NavUser as NavUserData } from './types';
 
 @Component({
   selector: 'app-nav-user',
-  imports: [HlmSidebarImports, HlmAvatarImports, NgIcon, HlmDropdownMenuImports, RouterLink],
+  imports: [
+    HlmSidebarImports,
+    HlmAvatarImports,
+    NgIcon,
+    HlmDropdownMenuImports,
+    NgTemplateOutlet,
+    RouterLink,
+    TranslocoDirective,
+  ],
   providers: [
     provideIcons({
       lucideChevronsUpDown,
-      lucideSparkles,
       lucideBadgeCheck,
-      lucideCreditCard,
-      lucideBell,
       lucideLogOut,
     }),
+    // Own scope, as site-header does: without it `*transloco` inherits the root 'error' scope of
+    // the Apollo provider, which has no translation file, and the menu never renders.
+    provideTranslocoScope('navigation'),
   ],
   template: `
     @let u = user();
+    <ng-template #avatar>
+      <hlm-avatar class="rounded-lg">
+        <!-- Rendered only with a photo: Spartan keeps a loaded image shown after its src is
+             cleared, so removing the photo would leave the alt text instead of the initials. -->
+        @if (avatarSrc(); as src) {
+          <img
+            [src]="src"
+            [alt]="u.name"
+            hlmAvatarImage
+          />
+        }
+        <span
+          class="rounded-lg"
+          [class]="fallbackClass()"
+          hlmAvatarFallback
+        >
+          {{ initials() }}
+        </span>
+      </hlm-avatar>
+    </ng-template>
+
     <ul hlmSidebarMenu>
       <li hlmSidebarMenuItem>
         <button
@@ -39,19 +64,7 @@ import type { NavUser as NavUserData } from './types';
           size="lg"
           align="end"
         >
-          <hlm-avatar class="rounded-lg">
-            <img
-              [src]="u.avatar"
-              [alt]="u.name"
-              hlmAvatarImage
-            />
-            <span
-              class="bg-primary text-primary-foreground rounded-lg"
-              hlmAvatarFallback
-            >
-              AU
-            </span>
-          </hlm-avatar>
+          <ng-container [ngTemplateOutlet]="avatar" />
           <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-medium">{{ u.name }}</span>
             <span class="truncate text-xs">{{ u.email }}</span>
@@ -65,67 +78,60 @@ import type { NavUser as NavUserData } from './types';
     </ul>
 
     <ng-template #menu>
-      <hlm-dropdown-menu class="min-w-56 rounded-lg">
-        <hlm-dropdown-menu-label>
-          <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-            <hlm-avatar class="rounded-lg">
-              <img
-                [src]="u.avatar"
-                [alt]="u.name"
-                hlmAvatarImage
-              />
-              <span
-                class="bg-primary text-primary-foreground rounded-lg"
-                hlmAvatarFallback
-              >
-                AU
-              </span>
-            </hlm-avatar>
-            <div class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-medium">{{ u.name }}</span>
-              <span class="truncate text-xs">{{ u.email }}</span>
+      <ng-container *transloco="let t">
+        <hlm-dropdown-menu class="min-w-56 rounded-lg">
+          <hlm-dropdown-menu-label>
+            <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+              <ng-container [ngTemplateOutlet]="avatar" />
+              <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium">{{ u.name }}</span>
+                <span class="truncate text-xs">{{ u.email }}</span>
+              </div>
             </div>
-          </div>
-        </hlm-dropdown-menu-label>
-        <hlm-dropdown-menu-separator />
-        <hlm-dropdown-menu-group>
-          <button hlmDropdownMenuItem>
-            <ng-icon name="lucideSparkles" />
-            Upgrade to Pro
+          </hlm-dropdown-menu-label>
+          <hlm-dropdown-menu-separator />
+          <hlm-dropdown-menu-group>
+            <button
+              data-testid="account"
+              hlmDropdownMenuItem
+              (click)="openProfile()"
+            >
+              <ng-icon name="lucideBadgeCheck" />
+              {{ t('navigation.Account') }}
+            </button>
+          </hlm-dropdown-menu-group>
+          <hlm-dropdown-menu-separator />
+          <button
+            data-testid="log-out"
+            hlmDropdownMenuItem
+            routerLink="/sign-out"
+          >
+            <ng-icon name="lucideLogOut" />
+            {{ t('navigation.LogOut') }}
           </button>
-        </hlm-dropdown-menu-group>
-        <hlm-dropdown-menu-separator />
-        <hlm-dropdown-menu-group>
-          <button hlmDropdownMenuItem>
-            <ng-icon name="lucideBadgeCheck" />
-            Account
-          </button>
-          <button hlmDropdownMenuItem>
-            <ng-icon name="lucideCreditCard" />
-            Billing
-          </button>
-          <button hlmDropdownMenuItem>
-            <ng-icon name="lucideBell" />
-            Notifications
-          </button>
-        </hlm-dropdown-menu-group>
-        <hlm-dropdown-menu-separator />
-        <button
-          hlmDropdownMenuItem
-          routerLink="/sign-out"
-        >
-          <ng-icon name="lucideLogOut" />
-          Log out
-        </button>
-      </hlm-dropdown-menu>
+        </hlm-dropdown-menu>
+      </ng-container>
     </ng-template>
   `,
 })
 export class NavUser {
   private readonly _sidebarService = inject(HlmSidebarService);
+  // The shell reaches the account through the port only: the profile dialog and the photo belong
+  // to the IAM adapter, and this file ships in the application template, which may have no IAM.
+  private readonly currentAccount = inject(CurrentAccountService);
   protected readonly _menuSide = computed(() =>
     this._sidebarService.isMobile() ? 'top' : 'right',
   );
 
   readonly user = input.required<NavUserData>();
+
+  protected readonly avatarSrc = this.currentAccount.avatarSrc;
+  protected readonly initials = this.currentAccount.initials;
+  protected readonly fallbackClass = computed(() =>
+    avatarFallbackClass(this.currentAccount.accountId()),
+  );
+
+  protected openProfile(): void {
+    this.currentAccount.openProfile();
+  }
 }

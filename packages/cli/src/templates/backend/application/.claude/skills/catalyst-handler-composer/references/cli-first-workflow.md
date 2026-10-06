@@ -163,7 +163,8 @@ boundedContextName: iam
 moduleName: role
 # ... aggregateProperties ...
 additionalApis:
-  - path: iam/role/inherit-permissions-role
+  # synthesized entry: shows the shape only, it is not declared in the repository
+  - path: iam/role/clone-role
     resolverType: mutation
     httpMethod: post
 excludedOperations:

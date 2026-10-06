@@ -25,7 +25,10 @@ import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { of } from 'rxjs';
 import { AppSidebar } from './app-sidebar';
 
-function configureTestBed(sidebarIntent: { kind: 'collapse' } | { kind: 'restore'; open: boolean } | null, sidebarOpen: boolean) {
+function configureTestBed(
+  sidebarIntent: { kind: 'collapse' } | { kind: 'restore'; open: boolean } | null,
+  sidebarOpen: boolean,
+) {
   const setOpen = vi.fn();
   const acknowledgeSidebarIntent = vi.fn();
 
@@ -83,7 +86,10 @@ describe('AppSidebar — consumes the landing resolver sidebar intent', () => {
   });
 
   it('on {kind:"restore", open}: applies setOpen(open) FIRST, then acknowledges with no snapshot', () => {
-    const { setOpen, acknowledgeSidebarIntent } = configureTestBed({ kind: 'restore', open: true }, false);
+    const { setOpen, acknowledgeSidebarIntent } = configureTestBed(
+      { kind: 'restore', open: true },
+      false,
+    );
     const callOrder: string[] = [];
     setOpen.mockImplementation(() => callOrder.push('setOpen'));
     acknowledgeSidebarIntent.mockImplementation(() => callOrder.push('ack'));
@@ -107,5 +113,24 @@ describe('AppSidebar — consumes the landing resolver sidebar intent', () => {
     // Non-tautological: if the effect ran unconditionally, both would have been called.
     expect(setOpen).not.toHaveBeenCalled();
     expect(acknowledgeSidebarIntent).not.toHaveBeenCalled();
+  });
+});
+
+describe('AppSidebar — the user shown in the footer', () => {
+  it('carries the real name and email and nothing else (no hardcoded avatar file)', () => {
+    configureTestBed(null, true);
+    TestBed.overrideProvider(CurrentAccountService, {
+      useValue: {
+        displayName: signal('Ana López'),
+        email: signal('ana@example.com'),
+        permissions: signal([]),
+        permissionsLoaded: signal(true),
+      },
+    });
+
+    const sidebar = TestBed.inject(AppSidebar);
+
+    // Non-tautological: the pre-change computed also returned `avatar: '/assets/avatar.png'`.
+    expect(sidebar.user()).toEqual({ name: 'Ana López', email: 'ana@example.com' });
   });
 });

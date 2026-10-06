@@ -46,7 +46,8 @@ export class AutomationUpdateStateMachineHistoriesDto {
   @ApiProperty({
     type: String,
     description:
-      'Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it.',
+      'Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Has a relationship to the iam account so the history can show who acted, but deliberately NO foreign key (avoidConstraint): history must survive the deletion of an account, and the relationship then resolves to null. Only the transition port writes it.',
+    example: '2416bff4-0667-5c51-bfa8-728f9a07454f',
   })
   accountId?: string;
 

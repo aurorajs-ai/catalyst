@@ -1,3 +1,4 @@
+export * from './components/two-factor-enrollment';
 export * from './guards/adapters/authentication-disabled.guard';
 export * from './guards/adapters/authentication-local.guard';
 export * from './guards/adapters/authorization-code.guard';
@@ -13,6 +14,7 @@ export * from './shared/adapters/authentication-disabled.service';
 export * from './shared/authenticated-initializer';
 export * from './shared/authentication.provider';
 export * from './shared/authentication.service';
+export * from './shared/authentication.types';
 export * from './shared/authorization-request';
 export * from './shared/current-account.service';
 export * from './shared/landing-resolver.service';

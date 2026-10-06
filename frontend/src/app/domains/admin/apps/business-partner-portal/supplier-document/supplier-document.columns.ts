@@ -129,6 +129,21 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
         }),
     },
     {
+      accessorKey: 'classification',
+      id: 'classification',
+      size: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.supplier-document.Classification') ??
+        'Classification',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'business-partner-portal.supplier-document.Classification' },
+        }),
+    },
+    {
       accessorKey: 'file',
       id: 'file',
       size: 200,

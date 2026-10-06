@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type CommonAdministrativeAreasCountryQuery,
-  type CommonAdministrativeAreasCountryQueryVariables,
   type CommonCountryFieldsFragment,
   type CommonCreateCountriesMutation,
   type CommonCreateCountriesMutationVariables,
@@ -177,21 +175,6 @@ export const deleteMutation: TypedDocumentNode<
 > = gql`
   mutation CommonDeleteCountries($query: QueryStatementInput, $constraint: QueryStatementInput) {
     commonDeleteCountries(query: $query, constraint: $constraint) {
-      ...CommonCountryFields
-    }
-  }
-  ${commonCountryFields}
-`;
-// Queries additionalApis
-export const administrativeAreasCountryQuery: TypedDocumentNode<
-  CommonAdministrativeAreasCountryQuery,
-  CommonAdministrativeAreasCountryQueryVariables
-> = gql`
-  query CommonAdministrativeAreasCountry(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    commonAdministrativeAreasCountry(query: $query, constraint: $constraint) {
       ...CommonCountryFields
     }
   }
