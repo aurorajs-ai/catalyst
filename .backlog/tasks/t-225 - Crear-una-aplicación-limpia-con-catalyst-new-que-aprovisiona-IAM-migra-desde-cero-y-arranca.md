@@ -3,10 +3,10 @@ id: T-225
 title: >-
   Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde
   cero y arranca
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-03 12:51'
+updated_date: '2026-10-06 08:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,5 +63,10 @@ Segunda evidencia de T-176 (2026-10-02): en un andamiaje de catalyst new, src/@c
 created: 2026-10-03 12:51
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-225/, y con updated_date de hace 24.3h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-10-06 08:59
+---
+Desbloqueo (2026-10-06): el bloqueo no tenía pregunta abierta. Fue un In Progress huérfano de la sesión interactiva del 2026-10-02, que dejó el trabajo en la rama local task/T-225 (8 commits, cambio OpenSpec make-catalyst-new-identity-app-bootable, 7.1 hecho). Se retoma en sesión interactiva: se integra main en la rama y quedan 5.1 (edición humana de templates/backend/env/.env), 6.2 y las puertas 8.1-8.3.
 ---
 <!-- COMMENTS:END -->
