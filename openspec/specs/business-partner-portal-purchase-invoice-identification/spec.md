@@ -1,0 +1,470 @@
+# business-partner-portal-purchase-invoice-identification Specification
+
+## Purpose
+
+Identifies the supplier and the receiving legal entity of a purchase invoice by the tax ids (CIF) it
+carries, copies their fiscal data from the masters onto the invoice, and decides whether the invoice
+can go on or must be blocked or reviewed (PRD ACME F7).
+
+## Requirements
+
+### Requirement: Tax ids are compared through two normalized keys
+
+The system SHALL normalize a tax id (CIF) by converting it to uppercase and removing every character
+that is not an ASCII letter (`A`–`Z`) or digit (`0`–`9`), because the source of a tax id (the OCR, SAP
+or any other ERP) cannot guarantee its format. Every normalized tax id SHALL yield two keys: the full
+value, and the value without its first two characters when both are letters (a country prefix). Two
+tax ids SHALL match when they share at least one key. A missing tax id, or one that normalizes to an
+empty value, SHALL match nothing. Printed labels such as `NIF:` or `RNC` are NOT removed: a tax id
+read with its label does not match the bare one (known limit, see design).
+
+#### Scenario: Case, hyphens, spaces and dots do not prevent a match
+
+- **WHEN** `B-70000013` is compared with `b70000013`, with `B 70000013` and with `B.70000013`
+- **THEN** every pair matches
+
+#### Scenario: Any separator is removed
+
+- **WHEN** `B/70000013`, `B_70000013` and `(B)70000013` are compared with `B70000013`
+- **THEN** every pair matches
+
+#### Scenario: A printed label is not removed
+
+- **WHEN** `RNC 101500156` is compared with `101500156`
+- **THEN** they do not match, because the label letters stay in the normalized value and `RN` plus
+  `C101500156` is not the bare number (documented limit)
+
+#### Scenario: A Spanish VAT prefix matches the bare CIF
+
+- **WHEN** `ESB70000013` is compared with `B70000013`
+- **THEN** they match through the key without the first two letters
+
+#### Scenario: A French VAT number matches with and without its prefix
+
+- **WHEN** `FR 12 345678901` is compared with `12345678901`
+- **THEN** they match
+
+#### Scenario: A CIF starting with one letter and a digit keeps a single key
+
+- **WHEN** `B70000013` is normalized
+- **THEN** it yields only the key `B70000013`, because its first two characters are not both letters
+
+#### Scenario: Different tax ids and missing ones do not match
+
+- **WHEN** `B70000013` is compared with `B70000010`, or a null tax id is compared with any value
+- **THEN** they do not match
+
+### Requirement: Identification runs as a resolve step followed by a verdict step
+
+Identification SHALL run as two ordered steps over an invoice in `EXTRACTED`. The resolve step SHALL
+assign `businessPartnerId` and `legalEntityId` and copy master data onto the invoice, and SHALL NOT
+change the invoice state nor send any notice. The verdict step SHALL decide the state move, send the
+notices and write the review trace lines from the outcome reported by the resolve step, not by
+re-reading the copied fields. The outcome passed from resolve to verdict SHALL be the only input the
+verdict needs, so that an intermediate step (T-135 CIF-equivalence rules, PRD F8) can be inserted
+between them without changing either step. Every write of the resolve step (header fields and its
+trace lines) SHALL commit or roll back together.
+
+#### Scenario: Resolve never blocks nor notifies
+
+- **WHEN** resolve finds no supplier for the invoice CIF
+- **THEN** it leaves the invoice in `EXTRACTED` and sends no notice
+- **AND** the verdict step moves the invoice and sends the notice
+
+#### Scenario: A failing resolve write leaves nothing behind
+
+- **WHEN** writing a trace line of the resolve step fails
+- **THEN** neither the assigned ids nor the copied fields are persisted
+
+### Requirement: The supplier is resolved from the channel or the invoice CIF
+
+On each evaluation the resolve step SHALL determine the supplier from the current data only, with no
+evaluation counter or marker:
+
+1. When the invoice has no `businessPartnerId` and its source document carries a `businessPartnerId`
+   (PORTAL channel), that supplier SHALL be assigned and copied, even if the CIF read on the invoice
+   does not match the supplier's CIF.
+2. Otherwise, when the invoice `supplierTin` matches the tin of the assigned supplier, or the assigned
+   supplier has no tin in the master (nothing contradicts it), the supplier SHALL be kept with no copy.
+3. Otherwise the supplier SHALL be searched by the invoice `supplierTin` among the business partners
+   whose `type` contains `SUPPLIER` (no other partner type is a candidate, and the counts below count
+   only those), through an indexed lookup of the partners whose stored tax-id keys share a key with
+   the invoice CIF, never by loading every supplier: exactly one match → assigned and copied; several matches → `businessPartnerId` set to NULL and the
+   outcome reports several suppliers; no match or no CIF → `businessPartnerId` set to NULL and the
+   outcome reports no supplier.
+
+A supplier whose CIF does not match the invoice CIF SHALL never stay assigned through case 3.
+
+#### Scenario: The PORTAL supplier wins on the first identification
+
+- **WHEN** an invoice with no supplier comes from a document uploaded through the portal by supplier
+  S, and the CIF read on the invoice belongs to another supplier
+- **THEN** the invoice is assigned to S and S's data is copied onto it
+
+#### Scenario: A matching supplier is kept without a new copy
+
+- **WHEN** an invoice assigned to supplier S, whose `supplierTin` matches S's tin, is evaluated again
+- **THEN** S stays assigned and no copy trace line is written
+
+#### Scenario: A supplier without tin in the master is kept and keeps the invoice CIF
+
+- **WHEN** a PORTAL invoice with read CIF `B70000013` is assigned to channel supplier S, whose master
+  tin is NULL, and the invoice is evaluated again
+- **THEN** the copy leaves `supplierTin` as `B70000013`, S stays assigned on the re-evaluation, and the
+  outcome never reports no supplier
+
+#### Scenario: A unique CIF match assigns the supplier
+
+- **WHEN** an invoice with no channel supplier carries a CIF that matches exactly one business partner
+- **THEN** that business partner is assigned and copied
+
+#### Scenario: A partner that is not a supplier is not a candidate
+
+- **WHEN** the invoice CIF matches one business partner of type `SUPPLIER` and one of type `CUSTOMER`
+  only, both with the same tin
+- **THEN** the `SUPPLIER` partner is assigned and the outcome does not report several suppliers
+- **AND** when only the `CUSTOMER` partner carries that CIF, the outcome reports no supplier
+
+The PORTAL channel supplier (case 1) and a manual assignment are not filtered by `type`.
+
+#### Scenario: Several suppliers with the same CIF assign none
+
+- **WHEN** the invoice CIF matches two business partners
+- **THEN** `businessPartnerId` is NULL and the outcome reports several suppliers
+
+#### Scenario: A supplier whose CIF no longer matches is removed
+
+- **WHEN** an invoice assigned to supplier S is evaluated again after a user changed `supplierTin` to a
+  CIF that matches no business partner
+- **THEN** `businessPartnerId` becomes NULL and the outcome reports no supplier
+
+### Requirement: The legal entity is resolved from the customer CIF, with the assigned one as fallback
+
+On each evaluation the resolve step SHALL determine the legal entity from the current data only:
+
+1. When the invoice `legalEntityTin` matches the tin of the assigned legal entity, it SHALL be kept
+   with no copy.
+2. Otherwise the legal entity SHALL be searched by `legalEntityTin`: exactly one match → assigned and
+   copied, even if the receiving channel set another one.
+3. When the search finds several or none, or the invoice carries no customer CIF, the currently
+   assigned legal entity (at creation, the receiving channel's) SHALL be kept and its data copied,
+   which overwrites the read customer CIF; the outcome reports the customer CIF without legal entity
+   together with the CIF that was read. When no legal entity is assigned, nothing is copied.
+
+#### Scenario: A customer CIF match overrides the channel legal entity
+
+- **WHEN** a document received in the mailbox of legal entity A produces an invoice whose customer CIF
+  matches legal entity B
+- **THEN** the invoice is assigned to B and B's data is copied
+
+#### Scenario: A customer CIF without legal entity keeps the channel's and reports it
+
+- **WHEN** the customer CIF of an invoice received through legal entity A matches no legal entity
+- **THEN** the invoice keeps A, A's data is copied onto it, and the outcome reports the CIF that was
+  read
+
+#### Scenario: The next evaluation after the fallback passes
+
+- **WHEN** that invoice is evaluated again without edits
+- **THEN** its `legalEntityTin` matches A's tin, A is kept and the outcome reports no problem
+
+#### Scenario: A missing customer CIF behaves like a CIF without legal entity
+
+- **WHEN** the OCR read no customer CIF and the channel assigned legal entity A
+- **THEN** A is kept and copied and the outcome reports the customer CIF without legal entity
+
+### Requirement: Assigning a supplier or a legal entity copies the master's fiscal data
+
+Whenever the resolve step or a user assigns a supplier or a legal entity, the system SHALL copy from
+the current master record:
+
+- supplier: `supplierLegalName` = the name of the business partner's tenant, `supplierTin` = the
+  business partner's `tin` when it has one (a NULL master tin leaves the invoice CIF as it is); the `supplierAddress*`, `supplierCity`, `supplierPostalCode`,
+  `supplierProvince` and `supplierCountryCode` fields SHALL NOT be touched; `fiscalPositionId` SHALL
+  take the business partner's `purchasesFiscalPositionId` only when the invoice has no fiscal position,
+  and SHALL stay editable afterwards;
+- legal entity: `legalEntityLegalName` = `legalName` when it has one, otherwise `name`;
+  `legalEntityTin` = `tin` (with the same rule: a NULL master tin never overwrites it).
+
+Assigning again SHALL repeat the copy with the master values current at that moment. A change made to
+a master record after the copy SHALL NOT modify any invoice.
+
+#### Scenario: The supplier copy writes name and tin and leaves the address
+
+- **WHEN** supplier S, whose tenant is named "Acme Supplies SL" and whose tin is `B70000013`, is
+  assigned to an invoice that carries an OCR-read address
+- **THEN** `supplierLegalName` is "Acme Supplies SL", `supplierTin` is `B70000013`, and the address
+  fields keep the values read
+
+#### Scenario: The fiscal position is preselected only when empty
+
+- **WHEN** a supplier with `purchasesFiscalPositionId` P is assigned to an invoice with no fiscal
+  position, and another invoice that already has fiscal position Q
+- **THEN** the first invoice gets P and the second keeps Q
+
+#### Scenario: The legal entity copy prefers the legal name
+
+- **WHEN** legal entity A with `name` "ACME Norte" and `legalName` "ACME Norte SA" is assigned, and
+  legal entity B with `name` "ACME Sur" and no `legalName` is assigned to another invoice
+- **THEN** the first invoice shows "ACME Norte SA" and the second "ACME Sur"
+
+#### Scenario: Reassigning copies the current master values
+
+- **WHEN** supplier S's tin is corrected in the master and S is assigned again to an invoice
+- **THEN** the invoice receives the corrected tin
+
+#### Scenario: A later master change does not modify an assigned invoice
+
+- **WHEN** supplier S is assigned to an invoice and S's tin and tenant name are then changed in the
+  master
+- **THEN** the invoice keeps the name and tin copied at assignment time
+
+### Requirement: The verdict blocks, reviews or lets the invoice through
+
+The verdict step SHALL act on the resolve outcome in this priority:
+
+1. No supplier → the invoice SHALL move to `BLOCKED_WITHOUT_SUPPLIER` and the
+   `BLOCKED_WITHOUT_SUPPLIER` notice SHALL be sent to the contacts of the invoice's legal entity. This
+   case wins over every other outcome, including a customer CIF without legal entity.
+2. Several suppliers, or a customer CIF without legal entity → the invoice SHALL move to `IN_REVIEW`
+   (whose `INVOICE_IN_REVIEW` notice follows the existing state-entry behavior).
+3. Otherwise the invoice SHALL stay in `EXTRACTED`.
+
+A customer CIF without legal entity SHALL write a `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace line
+carrying the CIF that was read, whatever the final state. No notice SHALL be sent when the invoice has
+no legal entity. State moves SHALL use automatic transitions, and notices SHALL be sent only after the
+state change has committed.
+
+#### Scenario: A CIF without supplier blocks the invoice and notifies its legal entity
+
+- **WHEN** the resolve outcome reports no supplier for an invoice of legal entity A
+- **THEN** the invoice moves to `BLOCKED_WITHOUT_SUPPLIER`
+- **AND** the subscribed active contacts of A receive the `BLOCKED_WITHOUT_SUPPLIER` notice
+
+#### Scenario: Several suppliers send the invoice to review
+
+- **WHEN** the resolve outcome reports several suppliers
+- **THEN** the invoice moves to `IN_REVIEW`
+
+#### Scenario: A customer CIF without legal entity sends the invoice to review
+
+- **WHEN** the supplier is resolved and the outcome reports a customer CIF without legal entity
+- **THEN** the invoice moves to `IN_REVIEW` and a `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace line keeps
+  the CIF that was read
+
+#### Scenario: A missing supplier wins over a wrong legal entity
+
+- **WHEN** the outcome reports no supplier and a customer CIF without legal entity
+- **THEN** the invoice moves to `BLOCKED_WITHOUT_SUPPLIER`, the notice goes to the channel legal
+  entity, and the `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace line is still written
+
+#### Scenario: A fully identified invoice stays in EXTRACTED
+
+- **WHEN** both supplier and legal entity are resolved with no problem
+- **THEN** the invoice stays in `EXTRACTED` and no notice is sent
+
+#### Scenario: No legal entity means no notice
+
+- **WHEN** an invoice without legal entity is blocked for lack of supplier
+- **THEN** it moves to `BLOCKED_WITHOUT_SUPPLIER` and no notice is sent
+
+### Requirement: A CIF that diverges from the PORTAL supplier raises a notice
+
+When the PORTAL channel supplier was assigned under case 1 of the supplier requirement and the CIF read
+on the invoice is present and does not match that supplier's tin (a supplier without tin in the master raises no divergence), the verdict step SHALL send the
+`SUPPLIER_TIN_MISMATCH` notice to the contacts of the invoice's legal entity and write a
+`SUPPLIER_TIN_MISMATCH` trace line with the CIF read and the supplier's tin. The divergence SHALL NOT
+change the invoice state by itself. `SUPPLIER_TIN_MISMATCH` SHALL be a member of the closed
+notice-type catalog of legal-entity contacts, accepted on create and update of a contact, with
+subject and body translations in English and Spanish.
+
+#### Scenario: A PORTAL invoice with another CIF notifies the divergence
+
+- **WHEN** supplier S uploads an invoice through the portal whose read CIF matches no key of S's tin
+- **THEN** S is assigned, the `SUPPLIER_TIN_MISMATCH` notice is sent to the legal entity's subscribed
+  contacts, and a `SUPPLIER_TIN_MISMATCH` trace line records both CIFs
+
+#### Scenario: A PORTAL invoice whose CIF matches raises nothing
+
+- **WHEN** the read CIF matches S's tin through either key
+- **THEN** no `SUPPLIER_TIN_MISMATCH` notice or trace line is produced
+
+#### Scenario: A PORTAL supplier without tin in the master raises nothing
+
+- **WHEN** supplier S, whose master tin is NULL, uploads an invoice through the portal with read CIF
+  `B70000013`
+- **THEN** S is assigned and no `SUPPLIER_TIN_MISMATCH` notice or trace line is produced, because
+  nothing in the master contradicts the CIF read
+
+#### Scenario: A contact can subscribe to the new notice type
+
+- **WHEN** a legal-entity contact is created with `notificationTypes` containing `SUPPLIER_TIN_MISMATCH`
+- **THEN** the contact is accepted
+
+### Requirement: Every copy from the master leaves a trace line
+
+Each copy SHALL write one trace line on the invoice, `SUPPLIER_DATA_COPIED` or
+`LEGAL_ENTITY_DATA_COPIED`, in the same transaction as the copy, whose detail carries the origin
+(`IDENTIFICATION` when extraction completes, `MANUAL_ASSIGNMENT` when a user assigns, `RE_IDENTIFICATION`
+on every later run of the steps), the assigned id, and the previous and new value of every field it
+wrote. The account SHALL be the user's for a manual assignment and NULL when the system acted.
+
+#### Scenario: The identification copy traces old and new values
+
+- **WHEN** identification copies supplier S onto an invoice whose read `supplierTin` was `ESB70000013`
+- **THEN** a `SUPPLIER_DATA_COPIED` line with origin `IDENTIFICATION` records `supplierTin` from
+  `ESB70000013` to `B70000013` and `supplierLegalName` from its read value to the tenant name
+
+#### Scenario: A manual assignment traces the user
+
+- **WHEN** a user assigns legal entity B to an invoice
+- **THEN** a `LEGAL_ENTITY_DATA_COPIED` line with origin `MANUAL_ASSIGNMENT` carries that user's account
+
+### Requirement: Identification runs at four explicit entry points and never repeats the extraction
+
+Identification SHALL run, as an explicit call:
+
+- when extraction completes and the invoice reaches `EXTRACTED`, except when the document was
+  `DOUBTFUL` or a listener of the extracted event failed (BR-BPP-PURCHASE-INVOICE-HEADER-002, those
+  invoices go to `IN_REVIEW` with no identification);
+- after every manual transition into `EXTRACTED` has committed;
+- after a manual supplier assignment releases a `BLOCKED_WITHOUT_SUPPLIER` invoice;
+- after a business-partner master release (see the master requirement).
+
+Running it again SHALL NOT call the OCR provider nor any AI, and SHALL NOT recreate the invoice.
+
+#### Scenario: Extraction completion identifies the invoice
+
+- **WHEN** an `INVOICE` document completes extraction with no failing listener
+- **THEN** the invoice reaches `EXTRACTED` and identification runs with origin `IDENTIFICATION`
+
+#### Scenario: A doubtful invoice skips identification
+
+- **WHEN** a `DOUBTFUL` document completes extraction
+- **THEN** the invoice ends in `IN_REVIEW` and no identification step runs
+
+#### Scenario: A manual transition to EXTRACTED re-runs the programmatic steps only
+
+- **WHEN** a reviewer moves an `IN_REVIEW` invoice to `EXTRACTED` with the transition operation
+- **THEN** identification runs with origin `RE_IDENTIFICATION`, the OCR is not called, and the
+  operation returns the invoice in the state the verdict left it
+
+#### Scenario: An automatic transition into EXTRACTED does not trigger a second run
+
+- **WHEN** the system moves an invoice into `EXTRACTED` with an automatic transition
+- **THEN** the transition itself does not run identification; only the caller's explicit call does
+
+### Requirement: A manual assignment copies on change and releases a blocked invoice
+
+The update-by-id operation of the invoice SHALL run the supplier copy only when the payload's
+`businessPartnerId` is not null and differs from the stored one, and the legal-entity copy only when
+`legalEntityId` is not null and differs from the stored one. The copied values SHALL win over any
+`supplier*` or `legalEntity*` value sent in the same payload, and the copy SHALL be persisted in the
+same transaction as the rest of the update with its trace line. When the stored state is
+`BLOCKED_WITHOUT_SUPPLIER` and a supplier is assigned this way, the invoice SHALL move to `EXTRACTED`
+through the automatic transition after the update commits and identification SHALL run. From any
+other state the assignment SHALL NOT move the invoice; a reviewer uses the manual transition.
+
+#### Scenario: Assigning a supplier to a blocked invoice brings it back to the flow
+
+- **WHEN** a user updates a `BLOCKED_WITHOUT_SUPPLIER` invoice with `businessPartnerId` S
+- **THEN** S's data is copied, the invoice moves to `EXTRACTED`, and identification runs
+
+#### Scenario: The copy wins over the form fields
+
+- **WHEN** the same update carries `businessPartnerId` S and `supplierTin` "X123"
+- **THEN** the invoice ends with S's tin, not "X123"
+
+#### Scenario: An unchanged id does not copy
+
+- **WHEN** a user saves an invoice with the same `businessPartnerId` and a corrected `supplierLegalName`
+- **THEN** no copy runs, the corrected name is stored, and no copy trace line is written
+
+#### Scenario: An assignment in review does not move the invoice
+
+- **WHEN** a user assigns a supplier to an `IN_REVIEW` invoice
+- **THEN** the data is copied and the invoice stays in `IN_REVIEW`
+
+### Requirement: A supplier added or changed in the master releases its blocked invoices
+
+When a business partner whose `type` contains `SUPPLIER` is created or updated, the system SHALL find the `BLOCKED_WITHOUT_SUPPLIER`
+invoices whose `supplierTin` matches the business partner's tin, move each one to `EXTRACTED` through
+the automatic transition and run identification on it with origin `RE_IDENTIFICATION`. The release
+SHALL be traced by the copy line of that run plus the state-machine history. A failure on one invoice
+SHALL NOT stop the others nor fail the master operation. A business partner without tin, or
+whose `type` does not contain `SUPPLIER`, releases nothing.
+
+#### Scenario: A new supplier releases the invoices waiting for it
+
+- **WHEN** a business partner with tin `B70000013` is created while two invoices with supplier CIF
+  `ES-B70000013` are `BLOCKED_WITHOUT_SUPPLIER`
+- **THEN** both move to `EXTRACTED`, get the new supplier assigned and copied, and each has a
+  `SUPPLIER_DATA_COPIED` line with origin `RE_IDENTIFICATION`
+
+#### Scenario: Unrelated blocked invoices stay blocked
+
+- **WHEN** a business partner with tin `B70000013` is updated
+- **THEN** a blocked invoice with CIF `A11111111` is not moved
+
+#### Scenario: A partner that is not a supplier releases nothing
+
+- **WHEN** a business partner of type `CUSTOMER` with tin `B70000013` is created while an invoice with
+  supplier CIF `B70000013` is `BLOCKED_WITHOUT_SUPPLIER`
+- **THEN** the invoice stays blocked
+
+### Requirement: The invoice keeps the supplier address read by the OCR
+
+When extraction creates an invoice, it SHALL write the supplier address read by the OCR into
+`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`,
+`supplierProvince` and `supplierCountryCode`, each NULL when the OCR did not read it, cut to its
+column length. `supplierCountryCode` SHALL be written only when the value read is exactly two letters,
+uppercased; any other value SHALL leave it NULL, so no country code is ever invented. The supplier
+copy from the master does not touch these fields.
+
+#### Scenario: A read address lands in the supplier address fields
+
+- **WHEN** the OCR reads the supplier address street "Calle Mayor 1", unit "2º B", postal code
+  "28013", city "Madrid", region "Madrid" and country "ES"
+- **THEN** the invoice is created with those values in the supplier address fields and
+  `supplierCountryCode` "ES"
+
+#### Scenario: A country that is not a two-letter code is not stored
+
+- **WHEN** the OCR reads the supplier country as "ESP" or "Spain"
+- **THEN** `supplierCountryCode` is NULL and the other address fields are still stored
+
+### Requirement: Business partners store the keys of their tax id
+
+Every business partner SHALL store `tinKeys`, the keys of its `tin` computed with the normalization of
+the tax-id requirement, NULL when `tin` is NULL or normalizes to an empty value. The system SHALL
+compute `tinKeys` on every create and every update of a business partner, whatever the caller (admin
+screen, ERP synchronization, any future import), since those operations are the only write path of
+the master. `tinKeys` SHALL NOT be writable by any client: create and update inputs do not accept it.
+`tin` SHALL be stored as received, for display. `tinKeys` SHALL be indexed for array-overlap lookups,
+and every business partner existing before this change SHALL get its `tinKeys` computed by a
+migration.
+
+#### Scenario: Creating a partner computes its keys
+
+- **WHEN** a business partner is created with tin `ES-B70000013`
+- **THEN** it stores `tin` `ES-B70000013` and `tinKeys` `[ESB70000013, B70000013]`
+
+#### Scenario: Changing the tin recomputes the keys
+
+- **WHEN** that partner's tin is updated to `A11111111`
+- **THEN** its `tinKeys` become `[A11111111]`
+
+#### Scenario: A partner without tin has no keys
+
+- **WHEN** a business partner is created or updated with tin NULL
+- **THEN** its `tinKeys` is NULL and no invoice CIF finds it
+
+#### Scenario: A client cannot write the keys
+
+- **WHEN** a create or update request carries `tinKeys`
+- **THEN** the request is rejected or the value is ignored, and the stored keys are the computed ones
+
+#### Scenario: Existing partners are backfilled
+
+- **WHEN** the migration runs on a database with partners created before this change
+- **THEN** every partner with a tin gets the same `tinKeys` the create operation would compute
