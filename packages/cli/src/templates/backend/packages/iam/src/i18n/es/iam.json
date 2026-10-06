@@ -1,0 +1,42 @@
+{
+    "PasswordRecovery": "Recuperación de contraseña",
+    "ForgotPasswordEmailTemplate": {
+        "Phrase1": "Hemos recibido una solicitud para recuperar la contraseña del usuario {username} con email {email}",
+        "Phrase2": "Restablece tu contraseña haciendo clic en el botón de abajo:",
+        "Phrase3": "Restablecer contraseña",
+        "Phrase4": "O abra el siguiente enlace:",
+        "Phrase5": "El enlace / botón para restablecer la contraseña caducará en {validHours} hora/s.",
+        "Phrase6": "Si no has solicitado la recuperación de la contraseña, puedes ignorar este correo electrónico."
+    },
+    "error": {
+        "uniqueEmail": "El email {email} ya está en uso",
+        "uniqueUsername": "El nombre de usuario {username} ya está en uso",
+        "uniqueCode": "El código {code} ya está en uso",
+        "insufficientPermissions": "No tiene permisos suficientes para asignar estos roles",
+        "insufficientRolePermissions": "No tiene permisos suficientes para conceder estos permisos al rol",
+        "insufficientPermissionGrant": "No tiene permisos suficientes para conceder este permiso",
+        "insufficientTenantScope": "No tiene permisos suficientes para asignar estos tenants",
+        "userBlockRequired": "El bloque de usuario es obligatorio para cuentas de tipo USER",
+        "typeImmutable": "El tipo de la cuenta no se puede modificar una vez creada (actual: {type})",
+        "typeImmutableBulk": "El tipo de la cuenta no se puede modificar una vez creada (cuenta afectada: {id}, tipo actual: {type})",
+        "typeImmutableBulkUnidentified": "El tipo de la cuenta no se puede modificar una vez creada para al menos una de las cuentas seleccionadas",
+        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants no se puede modificar mediante una actualización masiva — actualice la cuenta de forma individual",
+        "tenantIdReusedAsParent": "El id de tenant {id} ya está referenciado como el padre de un tenant existente",
+        "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta",
+        "managedRecordLocked": "Este registro está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
+        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
+        "wrongCurrentPassword": "La contraseña actual no es correcta",
+        "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",
+        "avatarMalformed": "La foto no es una imagen válida",
+        "avatarInvalidType": "El tipo de foto {mimetype} no está permitido. Use PNG, JPEG o WebP",
+        "avatarContentMismatch": "El contenido de la foto no coincide con su tipo declarado",
+        "avatarTooLarge": "La foto es demasiado grande. El tamaño máximo es de {maxBytes} bytes",
+        "twoFactorUnavailable": "La autenticación en dos pasos no está disponible",
+        "twoFactorAlreadyEnabled": "La autenticación en dos pasos ya está activada",
+        "twoFactorNotEnrolled": "Inicie primero el alta de la autenticación en dos pasos",
+        "twoFactorNotEnabled": "La autenticación en dos pasos no está activada",
+        "twoFactorRequired": "La autenticación en dos pasos es obligatoria y no se puede desactivar",
+        "invalidTwoFactorCode": "El código no es válido",
+        "twoFactorLocked": "Demasiados códigos incorrectos. Inténtelo de nuevo más tarde"
+    }
+}

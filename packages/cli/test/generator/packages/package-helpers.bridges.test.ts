@@ -87,17 +87,21 @@ describe('package-helpers — wireBridgesModule', () => {
       ]);
     });
 
-    it('adds exactly the three identity bridges to @Module.providers', () => {
+    it('adds exactly the seven identity bridges to @Module.providers', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       expect(getModuleArrayTexts(sourceFile, 'providers')).to.have.members([
         'iamClientReaderBridge',
         'credentialVerifierBridge',
         'accountLoaderBridge',
+        'accountCacheInvalidatorBridge',
+        'iamAccountSessionRevokerBridge',
+        'accessTokenStateReaderBridge',
+        'oAuthSecondFactorBridge',
       ]);
     });
 
-    it('exports exactly the three identity Symbol tokens, no Adapter classes (HR-BRIDGES-002)', () => {
+    it('exports exactly the seven identity Symbol tokens, no Adapter classes (HR-BRIDGES-002)', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const elements = getModuleArrayTexts(sourceFile, 'exports');
@@ -109,7 +113,15 @@ describe('package-helpers — wireBridgesModule', () => {
         );
       }
 
-      expect(elements).to.have.members(['IAM_CLIENT_READER', 'CREDENTIAL_VERIFIER', 'ACCOUNT_LOADER']);
+      expect(elements).to.have.members([
+        'IAM_CLIENT_READER',
+        'CREDENTIAL_VERIFIER',
+        'ACCOUNT_LOADER',
+        'ACCOUNT_CACHE_INVALIDATOR',
+        'IAM_ACCOUNT_SESSION_REVOKER',
+        'ACCESS_TOKEN_STATE_READER',
+        'OAUTH_SECOND_FACTOR',
+      ]);
     });
 
     it('imports IamModule from @api/iam/iam.module.js', () => {
@@ -130,19 +142,40 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(names).to.include('OAuthModule');
     });
 
-    it('imports ACCOUNT_LOADER and CREDENTIAL_VERIFIER from @aurora/modules/authentication/domain/ports/index.js', () => {
+    it('imports the four authentication tokens from the @aurora/modules/index.js barrel, as the golden reference does', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration(
-        '@aurora/modules/authentication/domain/ports/index.js',
-      );
       expect(
-        importDecl,
-        'import from @aurora/modules/authentication/domain/ports/index.js must exist',
-      ).to.exist;
+        sourceFile.getImportDeclaration('@aurora/modules/authentication/domain/ports/index.js'),
+        'no deep import into the authentication ports',
+      ).to.not.exist;
+      const importDecl = sourceFile.getImportDeclaration('@aurora/modules/index.js');
+      expect(importDecl, 'import from @aurora/modules/index.js must exist').to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('ACCOUNT_LOADER');
       expect(names).to.include('CREDENTIAL_VERIFIER');
+      expect(names).to.include('ACCOUNT_CACHE_INVALIDATOR');
+      expect(names).to.include('ACCESS_TOKEN_STATE_READER');
+    });
+
+    it('imports IAM_ACCOUNT_SESSION_REVOKER from @bridges/iam/account-session/index.js, the barrel the iam package ships', () => {
+      const sourceFile = makeSourceFile();
+      wireBridgesModule(sourceFile);
+      const importDecl = sourceFile.getImportDeclaration('@bridges/iam/account-session/index.js');
+      expect(importDecl, 'import from @bridges/iam/account-session/index.js must exist').to.exist;
+      expect(importDecl!.getNamedImports().map((n) => n.getName())).to.deep.equal([
+        'IAM_ACCOUNT_SESSION_REVOKER',
+      ]);
+    });
+
+    it('imports OAUTH_SECOND_FACTOR from @bridges/o-auth/second-factor/index.js, the barrel the o-auth package ships', () => {
+      const sourceFile = makeSourceFile();
+      wireBridgesModule(sourceFile);
+      const importDecl = sourceFile.getImportDeclaration('@bridges/o-auth/second-factor/index.js');
+      expect(importDecl, 'import from @bridges/o-auth/second-factor/index.js must exist').to.exist;
+      expect(importDecl!.getNamedImports().map((n) => n.getName())).to.deep.equal([
+        'OAUTH_SECOND_FACTOR',
+      ]);
     });
 
     it('imports IAM_CLIENT_READER from @bridges/iam/client/index.js, the barrel the iam package ships', () => {
@@ -159,7 +192,7 @@ describe('package-helpers — wireBridgesModule', () => {
       ).to.be.undefined;
     });
 
-    it('imports exactly the three identity bridges from @bridges/providers/index.js', () => {
+    it('imports exactly the seven identity bridges from @bridges/providers/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const importDecl = sourceFile.getImportDeclaration('@bridges/providers/index.js');
@@ -169,6 +202,10 @@ describe('package-helpers — wireBridgesModule', () => {
         'accountLoaderBridge',
         'credentialVerifierBridge',
         'iamClientReaderBridge',
+        'accountCacheInvalidatorBridge',
+        'iamAccountSessionRevokerBridge',
+        'accessTokenStateReaderBridge',
+        'oAuthSecondFactorBridge',
       ]);
     });
 
@@ -195,18 +232,18 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(getModuleArrayLength(sourceFile, 'imports'), '@Module.imports after 2 runs').to.equal(2);
     });
 
-    it('@Module.providers has exactly 3 elements after two runs', () => {
+    it('@Module.providers has exactly 7 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      expect(getModuleArrayLength(sourceFile, 'providers'), '@Module.providers after 2 runs').to.equal(3);
+      expect(getModuleArrayLength(sourceFile, 'providers'), '@Module.providers after 2 runs').to.equal(7);
     });
 
-    it('@Module.exports has exactly 3 elements after two runs', () => {
+    it('@Module.exports has exactly 7 elements after two runs', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       wireBridgesModule(sourceFile);
-      expect(getModuleArrayLength(sourceFile, 'exports'), '@Module.exports after 2 runs').to.equal(3);
+      expect(getModuleArrayLength(sourceFile, 'exports'), '@Module.exports after 2 runs').to.equal(7);
     });
   });
 });

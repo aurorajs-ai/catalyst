@@ -1,2 +1,0 @@
-ALTER TABLE "o_auth_application" ADD COLUMN "token_endpoint_auth_method" varchar DEFAULT 'CLIENT_SECRET_BASIC' NOT NULL;--> statement-breakpoint
-ALTER TABLE "o_auth_application" ALTER COLUMN "secret" DROP NOT NULL;

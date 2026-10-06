@@ -26,6 +26,12 @@ async function copyIam() {
     fse.copy('backend/src/@bridges/iam', `${PUBLISH}/src/@bridges/iam`),
     fse.copy('backend/src/@bridges/providers/account-loader.bridge.ts', `${PUBLISH}/src/@bridges/providers/account-loader.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/credential-verifier.bridge.ts', `${PUBLISH}/src/@bridges/providers/credential-verifier.bridge.ts`),
+    // Mailer assets password recovery needs: nestjs-i18n boots from src/i18n and the mailer renders
+    // MJML from src/assets/email/templates; the application scaffold excludes both folders.
+    fse.copy('backend/src/i18n/en/iam.json', `${PUBLISH}/src/i18n/en/iam.json`),
+    fse.copy('backend/src/i18n/es/iam.json', `${PUBLISH}/src/i18n/es/iam.json`),
+    fse.copy('backend/src/assets/email/templates/base-layout.mjml', `${PUBLISH}/src/assets/email/templates/base-layout.mjml`),
+    fse.copy('backend/src/assets/email/templates/forgot-password.mjml', `${PUBLISH}/src/assets/email/templates/forgot-password.mjml`),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/iam', `${PUBLISH}/test/acceptance/iam`),
     copyIfExists('backend/postman/iam', `${PUBLISH}/postman/iam`),

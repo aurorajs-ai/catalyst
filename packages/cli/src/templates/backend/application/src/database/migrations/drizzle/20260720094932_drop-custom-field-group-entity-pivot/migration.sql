@@ -1,1 +1,0 @@
-DROP TABLE "tools_custom_field_group_entity";

@@ -1,1 +1,0 @@
-ALTER TABLE "fixture_stateful_item" ADD COLUMN "channel" varchar(64);

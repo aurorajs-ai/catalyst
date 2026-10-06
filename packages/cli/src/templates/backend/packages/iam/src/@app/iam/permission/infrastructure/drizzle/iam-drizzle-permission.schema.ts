@@ -8,7 +8,7 @@ export const iamPermissionTable = pgTable(
   'iam_permission',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     boundedContextId: uuid('bounded_context_id').notNull(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
