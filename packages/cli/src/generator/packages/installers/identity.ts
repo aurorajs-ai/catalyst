@@ -27,7 +27,7 @@ import {
  *    naming the file (a silent skip would ship open endpoints).
  * 5. Wiring `tools` through `wireToolsBackend`, the function the `tools` installer also runs
  *    (`o-auth` reads the `tools` key-value store at runtime).
- * 6. Registering `iam` and `o-auth` in both Drizzle aggregators.
+ * 6. Registering `iam` and `o-auth` in both Drizzle aggregators and declaring their three cross-BC relations.
  * 7. Formatting the touched files with the consumer's own Prettier (so
  *    eslint-plugin-prettier/recommended passes without further changes).
  * 8. Setting `OAUTH_STRATEGY=local-provider` in `.env`.
@@ -59,7 +59,7 @@ export default async function install(
   const bridgesModule = ctx.sourceFile('@bridges', 'bridges.module.ts');
   wireBridgesModule(bridgesModule);
 
-  // 3. Add the three identity bridges to the @bridges/providers/index.ts barrel (additive:
+  // 3. Add the seven identity bridges to the @bridges/providers/index.ts barrel (additive:
   //    a barrel `tools` already extended keeps its lines).
   ensureBridgesProvidersExports(ctx.cwd, [
     'account-loader.bridge',

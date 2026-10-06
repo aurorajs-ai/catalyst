@@ -11,6 +11,7 @@ import { CallExpressionDriver } from '../engine/code-writer/drivers/call-express
 import { DecoratorDriver } from '../engine/code-writer/drivers/decorator.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { getInitializer } from '../engine/code-writer/helpers.js';
+import { upsertCrossBcRelationEntry } from '../utils/relations-file.js';
 
 /** Declare a package module in `app.module.ts`: adds the import and registers it in `@Module({ imports })`. */
 export function declareBackPackageModule(
@@ -324,6 +325,50 @@ export async function wireIdentityDrizzle(ctx: PackageInstallerContext): Promise
       moduleName,
     });
   }
+
+  declareIdentityCrossBcRelations(ctx.sourceFile('@config', 'drizzle', 'aurora-drizzle-schema.ts'));
+}
+
+/**
+ * The relations that cross the `iam` / `o-auth` boundary. Each per-BC `defineRelations` sees only its own
+ * tables, so these live in `crossBcRelations`; without them Drizzle crashes eager-loading
+ * `iamAccount.client` (account edit) on an undeclared relation.
+ */
+const IDENTITY_CROSS_BC_RELATIONS = [
+  {
+    ownerBoundedContextCamelCase: 'iam',
+    ownerKey: 'iamAccount',
+    relation: {
+      expression: 'r.one.oAuthClient({ from: r.iamAccount.clientId, to: r.oAuthClient.id })',
+      label: 'client',
+    },
+  },
+  {
+    ownerBoundedContextCamelCase: 'oAuth',
+    ownerKey: 'oAuthCredential',
+    relation: {
+      expression: 'r.one.iamAccount({ from: r.oAuthCredential.accountId, to: r.iamAccount.id })',
+      label: 'account',
+    },
+  },
+  {
+    ownerBoundedContextCamelCase: 'oAuth',
+    ownerKey: 'oAuthCredential',
+    relation: {
+      expression: 'r.one.iamAccount({ from: r.oAuthCredential.impersonatorAccountId, to: r.iamAccount.id })',
+      label: 'impersonatorAccount',
+    },
+  },
+] as const;
+
+/** Upsert the identity cross-BC relations into the aggregation file (idempotent); fail loudly when it cannot be anchored. */
+function declareIdentityCrossBcRelations(sourceFile: SourceFile): void {
+  for (const entry of IDENTITY_CROSS_BC_RELATIONS) {
+    const { warning } = upsertCrossBcRelationEntry(sourceFile, entry);
+    if (warning) throw new Error(`${sourceFile.getBaseName()}: ${warning}`);
+  }
+
+  sourceFile.saveSync();
 }
 
 const DISABLED_GUARDS = ['AuthenticationDisabledAdapterGuard', 'AuthorizationDisabledAdapterGuard'];
