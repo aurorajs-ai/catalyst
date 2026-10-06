@@ -16,10 +16,10 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 3. OCR supplier address
 
-- [ ] 3.1 RED: extend `azure/shared/functions/…azure-map-invoice-result.function.spec.ts` — `VendorAddress.valueAddress` with streetAddress, unit, postalCode, city, state, countryRegion → `supplierAddress` with those values; streetAddress absent → `houseNumber`+`road`; no `VendorAddress` → `supplierAddress: null`; see it fail
-- [ ] 3.2 GREEN: add `supplierAddress` to `shared/invoice-ocr/…invoice-ocr.types.ts`, `valueAddress` to `azure/shared/types/…analyze-result.types.ts`, map it field by field (no `as unknown as`, HR-ACL-001); verify the spec passes and `npx tsc --noEmit -p tsconfig.json` from `backend/` reports no error in the touched files
-- [ ] 3.3 RED: extend `shared/purchase-invoice-extraction/…map-invoice-ocr-result-to-purchase-invoice.function.spec.ts` — address fields written; `ES` and `es` → `ES`; `ESP`, `Spain` and null → `supplierCountryCode` null with the rest stored; over-long values cut to column length; see it fail
-- [ ] 3.4 GREEN: write the six header fields in the extraction mapper (design D8); verify the spec passes
+- [x] 3.1 RED: extend `azure/shared/functions/…azure-map-invoice-result.function.spec.ts` — `VendorAddress.valueAddress` with streetAddress, unit, postalCode, city, state, countryRegion → `supplierAddress` with those values; streetAddress absent → `houseNumber`+`road`; no `VendorAddress` → `supplierAddress: null`; see it fail
+- [x] 3.2 GREEN: add `supplierAddress` to `shared/invoice-ocr/…invoice-ocr.types.ts`, `valueAddress` to `azure/shared/types/…analyze-result.types.ts`, map it field by field (no `as unknown as`, HR-ACL-001); verify the spec passes and `npx tsc --noEmit -p tsconfig.json` from `backend/` reports no error in the touched files
+- [x] 3.3 RED: extend `shared/purchase-invoice-extraction/…map-invoice-ocr-result-to-purchase-invoice.function.spec.ts` — address fields written; `ES` and `es` → `ES`; `ESP`, `Spain` and null → `supplierCountryCode` null with the rest stored; over-long values cut to column length; see it fail
+- [x] 3.4 GREEN: write the six header fields in the extraction mapper (design D8); verify the spec passes
 
 ## 4. State mover
 
