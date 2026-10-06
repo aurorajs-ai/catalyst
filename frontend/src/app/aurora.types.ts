@@ -719,6 +719,8 @@ export type BusinessPartnerPortalBusinessPartner = {
   tenantId: Scalars['ID']['output'];
   /** Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable. */
   tin?: Maybe<Scalars['GraphQLString']['output']>;
+  /** System-computed comparison keys of `tin`: the tin upper-cased without any character outside A-Z and 0-9, plus the same value without its first two characters when both are letters (a country prefix). NULL when `tin` is NULL or has no letter or digit. Maintained by the create and update handlers, never client-writable. GIN-indexed so the invoice identification finds a supplier by tax id with an array-overlap (&&) search instead of a scan. */
+  tinKeys?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Classification of the business partner relationship. CUSTOMER: Buys products/services. SUPPLIER: Provides goods to the company. VENDOR: Provides services to the company. AFFILIATE: Marketing or referral partner. PARTNER: Strategic business partner. OTHER: Any other relationship type. Used to filter partners and apply specific business rules based on relationship type. */
   type: Array<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this business partner record. Automatically updated on any field change. Used for tracking partner data evolution, cache invalidation, and audit compliance. Important for monitoring partner data quality and identifying stale records. */
@@ -14395,6 +14397,7 @@ export type BusinessPartnerPortalBusinessPartnerLegalEntityFieldsFragment = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     email?: string | null;
     website?: string | null;
     phone?: string | null;
@@ -14454,6 +14457,7 @@ export type BusinessPartnerPortalGetBusinessPartnersLegalEntitiesQuery = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14505,6 +14509,7 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityByIdQuery = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14555,6 +14560,7 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityQuery = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14602,6 +14608,7 @@ export type BusinessPartnerPortalCreateBusinessPartnerLegalEntityMutation = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14661,6 +14668,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnerLegalEntityByIdMutation = 
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14710,6 +14718,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesMutation = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14759,6 +14768,7 @@ export type BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdMutation = 
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14807,6 +14817,7 @@ export type BusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesMutation = {
       externalId?: string | null;
       type: Array<string>;
       tin?: string | null;
+      tinKeys?: Array<string> | null;
       email?: string | null;
       website?: string | null;
       phone?: string | null;
@@ -14846,6 +14857,7 @@ export type BusinessPartnerPortalBusinessPartnerFieldsFragment = {
   externalId?: string | null;
   type: Array<string>;
   tin?: string | null;
+  tinKeys?: Array<string> | null;
   purchasesFiscalPositionId?: string | null;
   email?: string | null;
   website?: string | null;
@@ -14920,6 +14932,7 @@ export type BusinessPartnerPortalGetBusinessPartnersQuery = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;
@@ -14985,6 +14998,7 @@ export type BusinessPartnerPortalFindBusinessPartnerByIdQuery = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;
@@ -15050,6 +15064,7 @@ export type BusinessPartnerPortalFindBusinessPartnerQuery = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;
@@ -15113,6 +15128,7 @@ export type BusinessPartnerPortalCreateBusinessPartnerMutation = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;
@@ -15177,6 +15193,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;
@@ -15241,6 +15258,7 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = {
     externalId?: string | null;
     type: Array<string>;
     tin?: string | null;
+    tinKeys?: Array<string> | null;
     purchasesFiscalPositionId?: string | null;
     email?: string | null;
     website?: string | null;

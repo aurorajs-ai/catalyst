@@ -36,6 +36,10 @@ type BusinessPartnerPortalBusinessPartner {
   """
   tin: GraphQLString
   """
+  System-computed comparison keys of `tin`: the tin upper-cased without any character outside A-Z and 0-9, plus the same value without its first two characters when both are letters (a country prefix). NULL when `tin` is NULL or has no letter or digit. Maintained by the create and update handlers, never client-writable. GIN-indexed so the invoice identification finds a supplier by tax id with an array-overlap (&&) search instead of a scan.
+  """
+  tinKeys: [GraphQLString!]
+  """
   Default fiscal position applied to the purchase invoices received from this supplier, from the fiscal bounded context. It is the fiscal relation between the company and this supplier, and it decides the tax treatment of every invoice the supplier issues. The country of the supplier and of the company cannot tell it: a self-employed professional with withholding and a company, a reverse-charge subcontractor and one without reverse charge, or an intra-community supplier with and without VIES registration share the same countries but need different fiscal positions. Without a default, the reviewer corrects the fiscal position in the header by hand on every invoice of the same supplier. Mirrors FacturaDirecta Contact.fiscalPositions.purchases. Portal-owned: the SAP synchronization never writes nor clears it, only users of the portal set it. Purchases only, there is no sales counterpart. NULL means the supplier has no default and the fiscal position is chosen per invoice. Constraint avoided to prevent circular dependencies across bounded contexts.
   """
   purchasesFiscalPositionId: ID

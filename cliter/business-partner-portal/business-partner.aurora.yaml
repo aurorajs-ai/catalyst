@@ -74,6 +74,17 @@ aggregateProperties:
     indexName: bpp_business_partner_tin
     description: |
       Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable.
+  - name: tinKeys
+    type: array
+    arrayOptions:
+      type: varchar
+    nullable: true
+    readOnly: true
+    index: index
+    indexUsing: GIN
+    indexName: bpp_business_partner_tin_keys
+    description: |
+      System-computed comparison keys of `tin`: the tin upper-cased without any character outside A-Z and 0-9, plus the same value without its first two characters when both are letters (a country prefix). NULL when `tin` is NULL or has no letter or digit. Maintained by the create and update handlers, never client-writable. GIN-indexed so the invoice identification finds a supplier by tax id with an array-overlap (&&) search instead of a scan.
   - name: purchasesFiscalPositionId
     type: id
     nullable: true

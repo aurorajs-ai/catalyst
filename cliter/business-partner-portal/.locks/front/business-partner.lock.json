@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:4709d8b90acf77c5262fdb8b2b2a41ac299b3821",
+      "integrity": "sha1:f8e7241215e130801da2dc033adc78fb36530d7d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/business-partner.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/data-access/business-partner.detail-config.ts"
     },
     {
-      "integrity": "sha1:58686cc5e23d11524f5038d10f6de3bc56701994",
+      "integrity": "sha1:fb7e7ac9c2b4c56fc4ac8565744eac7e10b5785b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/data-access/business-partner.graphql.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-legal-entity/data-access/business-partner-legal-entity.detail-config.ts"
     },
     {
-      "integrity": "sha1:d6c541b6367338cb87f4dde6ca4a3a72f7e36702",
+      "integrity": "sha1:ab9082f95994fd138aa94960dfd21b4f6121d8c2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-legal-entity/data-access/business-partner-legal-entity.graphql.ts"
     },
     {
