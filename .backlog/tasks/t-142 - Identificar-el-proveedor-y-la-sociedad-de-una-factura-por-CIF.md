@@ -1,10 +1,10 @@
 ---
 id: T-142
 title: Identificar el proveedor y la sociedad de una factura por CIF
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 17:05'
+updated_date: '2026-10-06 17:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -126,3 +126,12 @@ Ampliación tras judgment-day (2026-10-06, decisión del propietario con medici�
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #411
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-06 17:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
