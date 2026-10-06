@@ -214,3 +214,14 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     },
   ];
 };
+
+// #region AI customizations — embedded events dialog (T-244): the lot column is redundant inside
+// the dialog of a single lot, and dropping it also drops the `productionOrderPosition` relation
+// from the query. `process` stays: the finish flow reads `process.isWeightRequired`.
+export const getProductionOrderPositionEventEmbedColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<ProductionPlanningProductionOrderPositionEvent>[] =>
+  getProductionOrderPositionEventStandaloneColumns(properties).filter(
+    (c) => c.id !== 'productionOrderPosition.code',
+  );
+// #endregion
