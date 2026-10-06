@@ -254,11 +254,12 @@ interleaved pattern 441 ms (useless); a normalized keys column with GIN and `&&`
    value otherwise). The bulk update handler, if not excluded in the YAML, gets the same computation;
    verify during apply.
 4. **Migrations**: drizzle-kit migration for the column + GIN index (`pnpm --filter aurora-back
-   db:generate`, see `catalyst-schema-migrations`); data migration
-   `backend/src/database/migrations/0006_backfill_business_partner_tin_keys.sql` with `-- @up`
-   computing the keys in SQL (full value; plus the value without its first two characters when they
-   match `^[A-Z]{2}` and the rest is non-empty; NULL when empty) and `-- @down` setting NULL, same shape
-   as `0002_backfill_custom_field_group_entity_types.sql`.
+   db:generate`, see `catalyst-schema-migrations`); Drizzle custom
+   migration (`--custom`, folder `20261006162708_backfill-business-partner-tin-keys`, right after the
+   column) computing the keys in SQL (full value; plus the value without its first two characters when
+   they match `^[A-Z]{2}` and the rest is non-empty; untouched, so NULL, when empty). It is applied by
+   migrate-on-boot, unlike a `tools` migration, which the boot loader registers inactive. Parity with
+   `businessPartnerPortalTinKeys` was measured once against the database with `db:query` on 7 cases.
 5. **Resolve query**: `where: { and: [{ tinKeys: { overlap: keys(headerTin) } }, { type: { contains:
    ['SUPPLIER'] } }] }` through the `get` service; no `tin` filter and no in-memory scan, since
    key overlap is exactly the match rule. `overlap` maps to Drizzle `arrayOverlaps` (`&&`) in
@@ -291,7 +292,6 @@ the database), and a wrong label list could delete letters of a real CIF.
 ## Migration Plan
 
 Two migrations (D11): the drizzle-kit migration that adds `business_partner_portal_business_partner.tin_keys`
-(`varchar[]`, nullable) and its GIN index, then the `tools` data migration that backfills it. Both run
+(`varchar[]`, nullable) and its GIN index, then the Drizzle custom migration that backfills it. Both run
 at boot (migrate-on-boot), schema first. Deploy is the normal backend + frontend build. Rollback: the
-backfill's `@down` sets the column to NULL; reverting the commit and the drizzle migration drops
-column and index. The added trace enum values left in rows stay readable as plain strings.
+backfill has no down; reverting the commit and the drizzle migrations drops column and index. The added trace enum values left in rows stay readable as plain strings.
