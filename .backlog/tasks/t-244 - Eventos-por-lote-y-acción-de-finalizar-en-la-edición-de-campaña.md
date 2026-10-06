@@ -1,10 +1,10 @@
 ---
 id: T-244
 title: Eventos por lote y acción de finalizar en la edición de campaña
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 12:25'
-updated_date: '2026-10-06 12:48'
+updated_date: '2026-10-06 14:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,3 +78,12 @@ Arreglos de revisión (ronda 1): breadcrumb solo en modo standalone (también en
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #409
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-06 14:22
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
