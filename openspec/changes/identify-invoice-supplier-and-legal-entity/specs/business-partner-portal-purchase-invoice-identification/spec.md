@@ -8,16 +8,29 @@ can go on or must be blocked or reviewed (PRD IAG7 F7).
 
 ### Requirement: Tax ids are compared through two normalized keys
 
-The system SHALL normalize a tax id (CIF) by converting it to uppercase and removing spaces, hyphens
-and dots. Every normalized tax id SHALL yield two keys: the full value, and the value without its
-first two characters when both are letters (a country prefix). Two tax ids SHALL match when they
-share at least one key. A missing or empty tax id SHALL match nothing. The comparison SHALL happen in
-memory; no normalized column is stored.
+The system SHALL normalize a tax id (CIF) by converting it to uppercase and removing every character
+that is not an ASCII letter (`A`–`Z`) or digit (`0`–`9`), because the source of a tax id (the OCR, SAP
+or any other ERP) cannot guarantee its format. Every normalized tax id SHALL yield two keys: the full
+value, and the value without its first two characters when both are letters (a country prefix). Two
+tax ids SHALL match when they share at least one key. A missing tax id, or one that normalizes to an
+empty value, SHALL match nothing. Printed labels such as `NIF:` or `RNC` are NOT removed: a tax id
+read with its label does not match the bare one (known limit, see design).
 
 #### Scenario: Case, hyphens, spaces and dots do not prevent a match
 
 - **WHEN** `B-83910570` is compared with `b83910570`, with `B 83910570` and with `B.83910570`
 - **THEN** every pair matches
+
+#### Scenario: Any separator is removed
+
+- **WHEN** `B/83910570`, `B_83910570` and `(B)83910570` are compared with `B83910570`
+- **THEN** every pair matches
+
+#### Scenario: A printed label is not removed
+
+- **WHEN** `RNC 101500156` is compared with `101500156`
+- **THEN** they do not match, because the label letters stay in the normalized value and `RN` plus
+  `C101500156` is not the bare number (documented limit)
 
 #### Scenario: A Spanish VAT prefix matches the bare CIF
 
@@ -73,7 +86,8 @@ evaluation counter or marker:
    supplier has no tin in the master (nothing contradicts it), the supplier SHALL be kept with no copy.
 3. Otherwise the supplier SHALL be searched by the invoice `supplierTin` among the business partners
    whose `type` contains `SUPPLIER` (no other partner type is a candidate, and the counts below count
-   only those): exactly one match → assigned and copied; several matches → `businessPartnerId` set to NULL and the
+   only those), through an indexed lookup of the partners whose stored tax-id keys share a key with
+   the invoice CIF, never by loading every supplier: exactly one match → assigned and copied; several matches → `businessPartnerId` set to NULL and the
    outcome reports several suppliers; no match or no CIF → `businessPartnerId` set to NULL and the
    outcome reports no supplier.
 
@@ -416,3 +430,39 @@ copy from the master does not touch these fields.
 
 - **WHEN** the OCR reads the supplier country as "ESP" or "Spain"
 - **THEN** `supplierCountryCode` is NULL and the other address fields are still stored
+
+### Requirement: Business partners store the keys of their tax id
+
+Every business partner SHALL store `tinKeys`, the keys of its `tin` computed with the normalization of
+the tax-id requirement, NULL when `tin` is NULL or normalizes to an empty value. The system SHALL
+compute `tinKeys` on every create and every update of a business partner, whatever the caller (admin
+screen, ERP synchronization, any future import), since those operations are the only write path of
+the master. `tinKeys` SHALL NOT be writable by any client: create and update inputs do not accept it.
+`tin` SHALL be stored as received, for display. `tinKeys` SHALL be indexed for array-overlap lookups,
+and every business partner existing before this change SHALL get its `tinKeys` computed by a
+migration.
+
+#### Scenario: Creating a partner computes its keys
+
+- **WHEN** a business partner is created with tin `ES-B83910570`
+- **THEN** it stores `tin` `ES-B83910570` and `tinKeys` `[ESB83910570, B83910570]`
+
+#### Scenario: Changing the tin recomputes the keys
+
+- **WHEN** that partner's tin is updated to `A11111111`
+- **THEN** its `tinKeys` become `[A11111111]`
+
+#### Scenario: A partner without tin has no keys
+
+- **WHEN** a business partner is created or updated with tin NULL
+- **THEN** its `tinKeys` is NULL and no invoice CIF finds it
+
+#### Scenario: A client cannot write the keys
+
+- **WHEN** a create or update request carries `tinKeys`
+- **THEN** the request is rejected or the value is ignored, and the stored keys are the computed ones
+
+#### Scenario: Existing partners are backfilled
+
+- **WHEN** the migration runs on a database with partners created before this change
+- **THEN** every partner with a tin gets the same `tinKeys` the create operation would compute
