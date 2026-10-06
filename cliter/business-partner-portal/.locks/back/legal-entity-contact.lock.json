@@ -133,19 +133,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/controllers/business-partner-portal-update-legal-entity-contacts.controller.ts"
     },
     {
-      "integrity": "sha1:402e00d6699eb47c1ca204ccbd792d8771b262ae",
+      "integrity": "sha1:7559773d308d5b3e2da19510f62d29450a7fff28",
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/dto/business-partner-portal-legal-entity-contact.dto.ts"
     },
     {
-      "integrity": "sha1:9415ab23926d21e019335990cc4aa6ab153b5a03",
+      "integrity": "sha1:3c1b5f0224be6e876c5552badf12886d9008d872",
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/dto/business-partner-portal-create-legal-entity-contact.dto.ts"
     },
     {
-      "integrity": "sha1:14c69f9c92d2aad0f4c28189fc9ce28ba9dcd388",
+      "integrity": "sha1:7e48464624bce7467770b353826d77bf3482ae99",
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/dto/business-partner-portal-update-legal-entity-contact-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:21d65034c2c887b06c7c08325744da9d20b0a456",
+      "integrity": "sha1:780b1c5e89d2b12cbe9e5495bc7d330c4b49f03b",
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/dto/business-partner-portal-update-legal-entity-contacts.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/dto/index.ts"
     },
     {
-      "integrity": "sha1:2ec6f3c4be10566695ce2c439d87be1cd6efcf72",
+      "integrity": "sha1:e6349443039af41b2184bac3d8fcfcb024486ca3",
       "path": "backend/src/@api/business-partner-portal/legal-entity-contact/graphql/business-partner-portal-legal-entity-contact.graphql"
     },
     {

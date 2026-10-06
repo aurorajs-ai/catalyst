@@ -45,7 +45,7 @@ export class BusinessPartnerPortalCreateLegalEntityContactDto {
   @ApiProperty({
     type: Array,
     description:
-      'Closed catalog of invoice-processing notice types this contact is subscribed to (PRD F13):DUPLICATE_INVOICE (duplicidad), BLOCKED_WITHOUT_SUPPLIER (factura bloqueada sin proveedor),INVOICE_IN_REVIEW (factura en revisión), SAP_SEND_ERROR (error de envío a SAP), HOLD_RELEASED(retención liberada), INCOMPLETE_LEGAL_ENTITY_CONFIGURATION (configuración de sociedadincompleta). A value outside this catalog is rejected at create and update time by ahand-written guard in the handlers, not by the generated array type handler. NULL or emptyarray means this contact receives no notices.',
+      'Closed catalog of invoice-processing notice types this contact is subscribed to (PRD F13):DUPLICATE_INVOICE (duplicidad), BLOCKED_WITHOUT_SUPPLIER (factura bloqueada sin proveedor),INVOICE_IN_REVIEW (factura en revisión), SAP_SEND_ERROR (error de envío a SAP), HOLD_RELEASED(retención liberada), INCOMPLETE_LEGAL_ENTITY_CONFIGURATION (configuración de sociedadincompleta), SUPPLIER_TIN_MISMATCH (el CIF del proveedor leído en la factura no coincide conel del proveedor asignado). A value outside this catalog is rejected at create and update time by ahand-written guard in the handlers, not by the generated array type handler. NULL or emptyarray means this contact receives no notices.',
   })
   notificationTypes?: string[];
 

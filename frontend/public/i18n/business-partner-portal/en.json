@@ -354,7 +354,8 @@
     "LegalEntityContactDetailsDescription": "Fill in the legal entity contact information.",
     "NoLegalEntityContactsFound": "No legal entity contacts found.",
     "LangId": "Language",
-    "Lang": "Language"
+    "Lang": "Language",
+    "NotificationTypes.SUPPLIER_TIN_MISMATCH": "Supplier Tin Mismatch"
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned.",
@@ -405,6 +406,10 @@
     "PurchaseInvoiceTraceDetailsDescription": "Event recorded for the purchase invoice.",
     "RowId": "Row ID",
     "Title": "Purchase Invoice Traces",
-    "EventType.EXTRACTION_HANDLER_ERROR": "Extraction handler error"
+    "EventType.EXTRACTION_HANDLER_ERROR": "Extraction handler error",
+    "EventType.SUPPLIER_DATA_COPIED": "Supplier Data Copied",
+    "EventType.LEGAL_ENTITY_DATA_COPIED": "Legal Entity Data Copied",
+    "EventType.SUPPLIER_TIN_MISMATCH": "Supplier Tin Mismatch",
+    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "Customer Tin Without Legal Entity"
   }
 }

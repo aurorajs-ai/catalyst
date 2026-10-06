@@ -31,7 +31,7 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key linking to the business partner (supplier/vendor) who issued this invoice. NULL while the supplier is not resolved yet: the extraction reads only the supplier name and tax id as printed (supplierLegalName, supplierTin), and the identification step resolves the supplier by that tax id afterwards. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.',
+      "Foreign key linking to the business partner (supplier/vendor) who issued this invoice. NULL while the supplier is not resolved yet: the extraction reads only the supplier name and tax id as printed (supplierLegalName, supplierTin), and the identification step resolves the supplier by that tax id afterwards (or by the receiving channel when the invoice came through the portal) and copies the master's fiscal data onto the header. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.",
     example: 'ec449203-946d-5608-bf28-eced300c3942',
   })
   businessPartnerId?: string;
@@ -39,7 +39,7 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record.',
+      'Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. It starts as the legal entity of the receiving channel; the identification step keeps it when the customer tax id read matches it, or replaces it with the unique legal entity whose tax id matches. The copy of its fiscal data lives in legalEntityLegalName and legalEntityTin, frozen when the legal entity is assigned; this field stays as the reference to the master record.',
     example: '30f3bfa2-08d5-5c1b-a4a3-bacace167bbb',
   })
   legalEntityId?: string;
@@ -55,70 +55,70 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'Legal name of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.',
+      "Legal name of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned (identification or manual assignment) it is overwritten with the master's legal name (the name of the supplier's tenant). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured.",
   })
   supplierLegalName?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Tax identification number of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.',
+      "Tax identification number of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured.",
   })
   supplierTin?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'First address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierAddressLine1?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Second address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'Second address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierAddressLine2?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'City of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'City of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierCity?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Postal code of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'Postal code of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierPostalCode?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Province, state or region of the supplier as printed on the invoice, as free text. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'Province, state or region of the supplier as printed on the invoice, as free text. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierProvince?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+      'ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
   })
   supplierCountryCode?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Legal name of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.',
+      "Legal name of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's legal name (or its name when it has no legal name). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
   })
   legalEntityLegalName?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Tax identification number of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.',
+      "Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id. Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
   })
   legalEntityTin?: string;
 
