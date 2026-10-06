@@ -172,11 +172,12 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   ImportDriver.createImportItems(sourceFile, '@api/o-auth/o-auth.module.js', [
     'OAuthModule',
   ]);
-  ImportDriver.createImportItems(
-    sourceFile,
-    '@aurora/modules/authentication/domain/ports/index.js',
-    ['ACCESS_TOKEN_STATE_READER', 'ACCOUNT_CACHE_INVALIDATOR', 'ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
-  );
+  ImportDriver.createImportItems(sourceFile, '@aurora/modules/index.js', [
+    'ACCESS_TOKEN_STATE_READER',
+    'ACCOUNT_CACHE_INVALIDATOR',
+    'ACCOUNT_LOADER',
+    'CREDENTIAL_VERIFIER',
+  ]);
   // The `iam` package ships no root `@bridges/iam/index.js`; the token lives in the `client` barrel.
   ImportDriver.createImportItems(sourceFile, '@bridges/iam/client/index.js', [
     'IAM_CLIENT_READER',
