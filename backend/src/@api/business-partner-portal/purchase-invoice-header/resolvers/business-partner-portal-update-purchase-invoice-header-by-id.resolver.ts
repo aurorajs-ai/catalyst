@@ -8,7 +8,16 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+// #region customizations
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  Timezone,
+} from '@aurorajs.dev/core-back';
+// #endregion
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -24,8 +33,15 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
+    // #region customizations
+    // The user of a manual supplier or legal entity assignment, recorded in its copy trace line.
+    @CurrentAccount() currentAccount?: AuthenticatedAccount,
+    // #endregion
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     return await this.handler.main(payload, constraint, {
+      // #region customizations
+      currentAccount,
+      // #endregion
       timezone,
       repositoryOptions: { auditing },
     });

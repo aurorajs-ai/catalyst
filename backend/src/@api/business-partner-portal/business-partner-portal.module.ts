@@ -51,6 +51,14 @@ import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from 
 // State mover: the transaction body of the transition operation, shared with the identification
 // pipeline; imported by its leaf file (it is not part of the `shared` barrel, see D2 of the change).
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+// Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
+// the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
+// the same cycle reason as above.
+import { BusinessPartnerPortalBusinessPartnerReleasedListener } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -154,6 +162,11 @@ import {
     BusinessPartnerPortalSupplierDocumentExtractionWorker,
     BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
     BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
+    BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+    BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
+    BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
+    BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+    BusinessPartnerPortalBusinessPartnerReleasedListener,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,

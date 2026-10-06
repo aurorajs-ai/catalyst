@@ -11,11 +11,6 @@ import {
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from './business-partner-portal-purchase-invoice-extraction-completion.service.js';
 
 const INVOICE_ID = '22222222-2222-4222-8222-222222222222';
-const STATE_IDS: Record<string, string> = {
-  EXTRACTED: 'state-extracted',
-  IN_REVIEW: 'state-in-review',
-};
-
 const field = (name: string, value = 'v'): BusinessPartnerPortalInvoiceOcrExtraField => ({
   name,
   value,
@@ -26,9 +21,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
   // A REAL emitter: the awaiting semantics under test are the emitter's, not a mock's.
   let eventEmitter: EventEmitter2;
   let sequence: string[];
-  const reader = { findStateByCode: vi.fn() };
-  const transitionHandler = { main: vi.fn() };
+  const stateMover = { moveTo: vi.fn() };
   const createTraceService = { main: vi.fn() };
+  const identificationService = { main: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService;
 
   const complete = (
@@ -46,33 +41,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       ...overrides,
     });
 
-  const movedTo = (): string[] =>
-    transitionHandler.main.mock.calls.map(
-      ([payload]) =>
-        Object.entries(STATE_IDS).find(([, id]) => id === payload.toStateId)?.[0] ?? '?',
-    );
+  const movedTo = (): string[] => stateMover.moveTo.mock.calls.map(([, stateCode]) => stateCode);
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     sequence = [];
     eventEmitter = new EventEmitter2();
-    reader.findStateByCode.mockImplementation(async (_type: string, code: string) =>
-      STATE_IDS[code] ? { id: STATE_IDS[code], code } : null,
-    );
-    transitionHandler.main.mockImplementation(async (payload: { toStateId: string }) => {
-      sequence.push(`move:${movedTo().at(-1)}`);
-      return payload;
+    stateMover.moveTo.mockImplementation(async (_invoiceId: string, stateCode: string) => {
+      sequence.push(`move:${stateCode}`);
     });
     createTraceService.main.mockImplementation(async () => {
       sequence.push('trace');
     });
+    identificationService.main.mockImplementation(async () => {
+      sequence.push('identify');
+    });
 
     service = new BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService(
       eventEmitter as never,
-      reader as never,
-      transitionHandler as never,
+      stateMover as never,
       createTraceService as never,
+      identificationService as never,
     );
   });
 
@@ -122,7 +112,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete();
 
-      expect(sequence).toEqual(['fast-handler-done', 'slow-handler-done', 'move:EXTRACTED']);
+      expect(sequence).toEqual([
+        'fast-handler-done',
+        'slow-handler-done',
+        'move:EXTRACTED',
+        'identify',
+      ]);
     });
 
     it('moves a clean invoice to EXTRACTED and stops there', async () => {
@@ -132,13 +127,35 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
 
-    it('moves the invoice with the automatic mode and no account', async () => {
+    it('moves the invoice by state code through the mover, which always runs the automatic mode', async () => {
       await complete();
 
-      const [payload, handlerMeta, options] = transitionHandler.main.mock.calls[0];
-      expect(payload).toEqual({ id: INVOICE_ID, toStateId: STATE_IDS.EXTRACTED });
-      expect(handlerMeta).toBeUndefined();
-      expect(options).toEqual({ isAutomatic: true });
+      expect(stateMover.moveTo).toHaveBeenCalledWith(INVOICE_ID, 'EXTRACTED');
+    });
+  });
+
+  describe('identification', () => {
+    it('runs with the IDENTIFICATION origin right after the invoice reaches EXTRACTED', async () => {
+      await complete();
+
+      expect(identificationService.main).toHaveBeenCalledWith(INVOICE_ID, 'IDENTIFICATION');
+      expect(sequence).toEqual(['move:EXTRACTED', 'identify']);
+    });
+
+    it('does not run when the document was doubtful', async () => {
+      await complete({ isDoubtful: true });
+
+      expect(identificationService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not run when a listener failed', async () => {
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        throw new Error('listener failed');
+      });
+
+      await complete();
+
+      expect(identificationService.main).not.toHaveBeenCalled();
     });
   });
 
@@ -249,9 +266,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       await moduleRef.init();
       service = new BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService(
         moduleRef.get(EventEmitter2) as never,
-        reader as never,
-        transitionHandler as never,
+        stateMover as never,
         createTraceService as never,
+        identificationService as never,
       );
 
       await complete();
@@ -265,10 +282,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
     });
   });
 
-  it('fails visibly when a state of the machine is not configured, instead of leaving the invoice silently in RECEIVED', async () => {
-    reader.findStateByCode.mockResolvedValue(null);
+  it('fails visibly when the mover cannot move the invoice, instead of leaving the invoice silently in RECEIVED', async () => {
+    stateMover.moveTo.mockRejectedValue(new Error('State "EXTRACTED" is not configured'));
 
     await expect(complete()).rejects.toThrow('EXTRACTED');
-    expect(transitionHandler.main).not.toHaveBeenCalled();
+    expect(identificationService.main).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_READER,
@@ -36,6 +37,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const updateByIdService = { main: vi.fn() };
   const transitioner = { enter: vi.fn(), transition: vi.fn() };
   const noticeService = { notify: vi.fn() };
+  const identificationService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
@@ -69,6 +71,10 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         // The real "entered state" decision: only the mail delivery behind it is faked.
         BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+          useValue: identificationService,
+        },
         { provide: EventEmitter2, useValue: eventEmitter },
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
@@ -140,6 +146,55 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     const call = transitioner.transition.mock.calls[0];
     expect(call[4]).toBe(false);
     expect(call[5]).toBe(account);
+  });
+
+  describe('identification on a manual entry into EXTRACTED', () => {
+    const VERDICT_STATE_ID = '44444444-4444-4444-8444-444444444444';
+
+    beforeEach(() => {
+      transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
+    });
+
+    it('re-runs the programmatic steps after the move and returns the invoice the verdict left', async () => {
+      let identified = false;
+      identificationService.main.mockImplementation(async () => {
+        identified = true;
+      });
+      findByIdService.main.mockImplementation(async () => ({
+        ...storedInvoice,
+        stateId: identified ? VERDICT_STATE_ID : STORED_STATE_ID,
+      }));
+
+      const result = await move();
+
+      expect(identificationService.main).toHaveBeenCalledWith(INVOICE_ID, 'RE_IDENTIFICATION');
+      expect(updateByIdService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        identificationService.main.mock.invocationCallOrder[0],
+      );
+      expect(result.stateId).toBe(VERDICT_STATE_ID);
+    });
+
+    it('does not run for an automatic transition into EXTRACTED', async () => {
+      await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
+
+      expect(identificationService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not run for a manual transition into another state', async () => {
+      transitioner.transition.mockResolvedValue(targetState('IN_REVIEW', 'REVIEW'));
+
+      await move();
+
+      expect(identificationService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not run when the port rejects the transition', async () => {
+      transitioner.transition.mockRejectedValue(new Error('no transition configured'));
+
+      await expect(move()).rejects.toThrow('no transition configured');
+
+      expect(identificationService.main).not.toHaveBeenCalled();
+    });
   });
 
   it('throws NotFoundException when the invoice does not exist', async () => {

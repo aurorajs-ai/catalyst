@@ -11,12 +11,30 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 // #region customizations
 import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
   BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
   businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// Leaf imports, not the `shared` barrels: the identification services reach the transition handler's
+// dependencies, and a barrel import would close the require cycle documented in
+// shared/purchase-invoice-extraction/index.ts.
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
+import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 // #endregion
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ApplySchema,
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -27,6 +45,12 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     // #region customizations
     private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
+    private readonly masterDataCopyService: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+    private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+    private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     // #endregion
   ) {}
 
@@ -38,7 +62,10 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
   async main(
     payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
+    // #region customizations
+    // `currentAccount` is the user of a manual assignment, recorded in its copy trace line.
+    handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount },
+    // #endregion
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     const purchaseInvoiceHeader = await this.findByIdService.main(
       payload.id,
@@ -77,14 +104,89 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, purchaseInvoiceHeader);
-    await this.updateByIdService.main(
-      {
-        ...dataToUpdate,
-        id: payload.id,
-      },
-      constraint,
-      handlerMeta,
-    );
+
+    // #region customizations
+    // A supplier or legal entity that changes to a non-null id copies the master's fiscal data,
+    // which wins over the values of the same payload; delta and trace lines commit together.
+    const accountId = handlerMeta?.currentAccount?.id ?? null;
+    const origin = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.MANUAL_ASSIGNMENT;
+    const isSupplierAssigned = !!dataToUpdate.businessPartnerId;
+    const isLegalEntityAssigned = !!dataToUpdate.legalEntityId;
+    const supplierCopy = isSupplierAssigned
+      ? await this.masterDataCopyService.supplier({
+          invoice: {
+            id: payload.id,
+            supplierLegalName: purchaseInvoiceHeader.supplierLegalName,
+            supplierTin: purchaseInvoiceHeader.supplierTin,
+            // The invoice's resulting position: a payload that sets one keeps it.
+            fiscalPositionId:
+              dataToUpdate.fiscalPositionId === undefined
+                ? purchaseInvoiceHeader.fiscalPositionId
+                : dataToUpdate.fiscalPositionId,
+          },
+          businessPartnerId: dataToUpdate.businessPartnerId!,
+          origin,
+          accountId,
+        })
+      : null;
+    const legalEntityCopy = isLegalEntityAssigned
+      ? await this.masterDataCopyService.legalEntity({
+          invoice: {
+            id: payload.id,
+            legalEntityLegalName: purchaseInvoiceHeader.legalEntityLegalName,
+            legalEntityTin: purchaseInvoiceHeader.legalEntityTin,
+          },
+          legalEntityId: dataToUpdate.legalEntityId!,
+          origin,
+          accountId,
+        })
+      : null;
+    // #endregion
+
+    const delta = {
+      ...dataToUpdate,
+      // #region customizations
+      ...supplierCopy?.changes,
+      ...legalEntityCopy?.changes,
+      // #endregion
+      id: payload.id,
+    };
+
+    // #region customizations
+    if (supplierCopy || legalEntityCopy) {
+      await this.db.transaction(async (tx) => {
+        const txHandlerMeta: HandlerMeta = {
+          ...handlerMeta,
+          repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+        };
+
+        await this.updateByIdService.main(delta, constraint, txHandlerMeta);
+
+        for (const copy of [supplierCopy, legalEntityCopy]) {
+          if (copy) await this.createTraceService.main(copy.trace, txHandlerMeta);
+        }
+      });
+    } else {
+      await this.updateByIdService.main(delta, constraint, handlerMeta);
+    }
+
+    // A supplier is what the blocked invoice was waiting for: it re-enters the flow through the
+    // automatic edge, which skips the role check of the manual transition (owner decision).
+    if (
+      isSupplierAssigned &&
+      purchaseInvoiceHeader.state?.code ===
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.BLOCKED_WITHOUT_SUPPLIER
+    ) {
+      await this.stateMover.moveTo(
+        payload.id,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTRACTED,
+      );
+      await this.identificationService.main(
+        payload.id,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
+      );
+    }
+    // #endregion
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }

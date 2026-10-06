@@ -368,6 +368,43 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     });
   });
 
+  describe('freeze after the assignment', () => {
+    it('does not rewrite the invoice when the master changes later: a kept supplier is never copied again', async () => {
+      findDocumentService.main.mockResolvedValue({
+        businessPartnerId: 'S1',
+        legalEntityId: 'LE_A',
+      });
+      invoiceWith({ supplierTin: 'B83910570' });
+
+      await run();
+
+      expect(updates()[0]).toMatchObject({
+        supplierLegalName: 'Acme SL',
+        supplierTin: 'B83910570',
+      });
+      const copied = updates()[0];
+
+      // The master changes after the copy: another tenant name and the tin written with a prefix.
+      partners.S1 = { ...partners.S1, tin: 'ES-B83910570', tenant: { name: 'Renamed SL' } };
+      committed = [];
+      invoiceWith({
+        businessPartnerId: 'S1',
+        supplierLegalName: copied.supplierLegalName,
+        supplierTin: copied.supplierTin,
+        fiscalPositionId: copied.fiscalPositionId,
+      });
+
+      const outcome = await run('RE_IDENTIFICATION');
+
+      expect(outcome.supplier.status).toBe('KEPT');
+      expect(updateInvoiceService.main).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(committed)).not.toContain('Renamed SL');
+      expect(committed).toEqual([]);
+
+      partners.S1 = { ...partners.S1, tin: 'B83910570', tenant: { name: 'Acme SL' } };
+    });
+  });
+
   describe('persistence', () => {
     it('writes the header update and the copy trace lines in one transaction with the transaction in the repository options', async () => {
       findDocumentService.main.mockResolvedValue({
