@@ -1,10 +1,10 @@
 ---
 id: T-143
 title: Controlar las facturas duplicadas por NIF del proveedor y número de factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-06 20:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
