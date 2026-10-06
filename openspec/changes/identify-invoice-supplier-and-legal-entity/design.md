@@ -102,7 +102,7 @@ not configured (same message shape as today's completion service). Alternatives 
 `v = tin.toUpperCase().replace(/[\s.-]/g, '')`; keys `[v]`, plus `v.slice(2)` when `/^[A-Z]{2}/`
 matches and the rest is non-empty. `businessPartnerPortalTinsMatch(a, b)` = key intersection not
 empty. Candidate lists are matched in memory: business partners with a non-null tin whose `type`
-contains `SUPPLIER` (`get` service, `where: { and: [{ tin: { ne: null } }, { type: { contains:
+contains `SUPPLIER` (`get` service, `where: { and: [{ tin: { isNull: false } }, { type: { contains:
 ['SUPPLIER'] } }] }`; owner decision 2026-10-06; not applied to the PORTAL channel supplier nor to a
 manual assignment). `contains` maps to Drizzle `arrayContains` (Postgres `@>`) in
 `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts:191`; `type` is

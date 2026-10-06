@@ -263,7 +263,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       const outcome = await run();
 
       expect(getPartnersService.main).toHaveBeenCalledWith({
-        where: { and: [{ tin: { ne: null } }, { type: { contains: ['SUPPLIER'] } }] },
+        where: { and: [{ tin: { isNull: false } }, { type: { contains: ['SUPPLIER'] } }] },
       });
       expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
       expect(updates()[0]).toMatchObject({ businessPartnerId: 'S1', supplierLegalName: 'Acme SL' });

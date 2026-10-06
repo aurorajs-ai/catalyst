@@ -181,7 +181,7 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService {
       businessPartnerPortalTinKeys(readTin).length > 0
         ? (
             await this.getPartnersService.main({
-              where: { and: [{ tin: { ne: null } }, { type: { contains: ['SUPPLIER'] } }] },
+              where: { and: [{ tin: { isNull: false } }, { type: { contains: ['SUPPLIER'] } }] },
             })
           ).filter((partner) => businessPartnerPortalTinsMatch(readTin, partner.tin))
         : [];
