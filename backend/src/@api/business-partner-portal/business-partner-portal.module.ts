@@ -48,6 +48,9 @@ import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
 // through the `shared` barrel: see purchase-invoice-extraction/index.ts for the cycle it avoids.
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
+// State mover: the transaction body of the transition operation, shared with the identification
+// pipeline; imported by its leaf file (it is not part of the `shared` barrel, see D2 of the change).
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -153,6 +156,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
     BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
