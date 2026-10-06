@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-06 12:29'
+updated_date: '2026-10-06 14:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,7 +41,6 @@ LISTAS — sin dependencias abiertas
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
-  T-225 [In Progress] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
@@ -66,6 +65,6 @@ EN ESPERA
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-148, T-155, T-171
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-143, T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169, T-225
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-143, T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
   T-160 [To Do] - Desplegar el portal en la VM de Azure de ACME con Coolify  espera a: T-170
 <!-- SECTION:DESCRIPTION:END -->

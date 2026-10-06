@@ -3,10 +3,10 @@ id: T-225
 title: >-
   Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde
   cero y arranca
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-06 12:42'
+updated_date: '2026-10-06 14:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,6 +64,17 @@ Evidencia de aceptación (2026-10-06, rama task/T-225 en 70da4b127, CLI recompil
 Puertas (2026-10-06): pnpm cli:test 3618 passing, 0 errores de lint; pnpm test:packager 304/304; Prettier limpio en el diff de backend; hr:lint-barrels sin violaciones bloqueantes. Revisiones en contexto nuevo: conformidad con la spec (24/27 implementados; ruta de import corregida en d2dceaac3, cláusula de rowId acotada a los paquetes de identity, índice de procedimientos con evidencia estructural); /security-review sin hallazgos; judgment-day con dos jueces APROBADO en la ronda 3 (ronda 1: relaciones Drizzle entre iam y o-auth ausentes y README desfasado; ronda 2: el primer arreglo borraba los spreads en la primera instalación, medido y corregido en 3527f77c7 con test de contexto igual a producción); /code-review high: 9 hallazgos, 1 corregido (comentario que describía mal el writer), el resto INFO sin incidente (migraciones de solo foto = decisión D5; 39 s por reinstalación medidos).
 
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/408
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #408
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -82,5 +93,10 @@ Desbloqueo (2026-10-06): el bloqueo no tenía pregunta abierta. Fue un In Progre
 created: 2026-10-06 10:32
 ---
 Ampliación de alcance (2026-10-06, aprobada por el propietario): tras integrar main, la app de prueba no arranca por dos cambios recientes de main. (1) El 2FA añade el token OAUTH_SECOND_FACTOR, que el instalador no cableaba: resuelto en 4e02f4062. (2) El flujo de recuperar contraseña (a3c75a88d) hace que IAM dependa de MailerService; con MAILER_ENABLED=true, nestjs-i18n exige src/i18n y las plantillas MJML, que la plantilla excluye. Medido: copiando i18n/{en,es}/iam.json y forgot-password.mjml + base-layout.mjml y activando el correo, la app migra, ejecuta los seeders y arranca. T-225 cubre ahora también: el paquete iam lleva esos ficheros y el aviso de identity documenta que exige el correo configurado. Detalle en tasks.md, sección 9.
+---
+
+created: 2026-10-06 14:07
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
