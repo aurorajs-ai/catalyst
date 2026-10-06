@@ -89,6 +89,23 @@ describe('BusinessPartnerPortalBusinessPartnerReleasedListener', () => {
     ]);
   });
 
+  it('matches with the widened normalization: a partner tin B/83910570 releases an invoice read as ES-B83910570', async () => {
+    getInvoicesService.main.mockResolvedValue([
+      blocked('i-prefixed', 'ES-B83910570'),
+      blocked('i-slash', 'B_839.105 70'),
+      blocked('i-other', 'A11111111'),
+    ]);
+
+    await listener.main(event({ id: 'p1', tin: 'B/83910570', type: ['SUPPLIER'] }));
+
+    expect(sequence).toEqual([
+      'move:i-prefixed:EXTRACTED',
+      'identify:i-prefixed:RE_IDENTIFICATION',
+      'move:i-slash:EXTRACTED',
+      'identify:i-slash:RE_IDENTIFICATION',
+    ]);
+  });
+
   it('logs a failing invoice and still releases the next one', async () => {
     stateMover.moveTo.mockImplementationOnce(async () => {
       throw new Error('machine rejected the move');

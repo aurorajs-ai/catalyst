@@ -254,29 +254,50 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       expect(committed).toEqual([]);
     });
 
-    it('assigns the only supplier of type SUPPLIER whose tin matches, searching with that filter', async () => {
-      getPartnersService.main.mockResolvedValue([
-        partners.S1,
-        { ...partners.S2, tin: 'B99999999' },
-      ]);
+    it('searches by the stored keys of the invoice CIF among the SUPPLIER partners and assigns the only candidate', async () => {
+      getPartnersService.main.mockResolvedValue([partners.S1]);
 
       const outcome = await run();
 
+      expect(getPartnersService.main).toHaveBeenCalledTimes(1);
       expect(getPartnersService.main).toHaveBeenCalledWith({
-        where: { and: [{ tin: { isNull: false } }, { type: { contains: ['SUPPLIER'] } }] },
+        where: {
+          and: [{ tinKeys: { overlap: ['B83910570'] } }, { type: { contains: ['SUPPLIER'] } }],
+        },
       });
       expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
       expect(updates()[0]).toMatchObject({ businessPartnerId: 'S1', supplierLegalName: 'Acme SL' });
     });
 
-    it('matches the candidates through the normalized keys', async () => {
-      invoiceWith({ supplierTin: 'b-839 105.70' });
+    it('sends every key of the CIF, prefix included, to the overlap', async () => {
+      invoiceWith({ supplierTin: 'es-b839 105.70' });
       getPartnersService.main.mockResolvedValue([partners.S2]);
 
       const outcome = await run();
 
+      expect(getPartnersService.main.mock.calls[0][0].where.and[0]).toEqual({
+        tinKeys: { overlap: ['ESB83910570', 'B83910570'] },
+      });
       expect(outcome.supplier.status).toBe('ASSIGNED_BY_TIN');
       expect(updates()[0].businessPartnerId).toBe('S2');
+    });
+
+    it('uses the result of the query as the candidate set: no second filter in memory', async () => {
+      invoiceWith({ supplierTin: 'Z99999999' });
+      getPartnersService.main.mockResolvedValue([partners.S1]);
+
+      const outcome = await run();
+
+      expect(outcome.supplier.status).toBe('ASSIGNED_BY_TIN');
+      expect(updates()[0].businessPartnerId).toBe('S1');
+    });
+
+    it('does not filter on `tin`: the previous null check is gone', async () => {
+      getPartnersService.main.mockResolvedValue([partners.S1]);
+
+      await run();
+
+      expect(JSON.stringify(getPartnersService.main.mock.calls[0][0])).not.toContain('"tin"');
     });
 
     it('assigns none and reports SEVERAL when two candidates share the CIF', async () => {
@@ -289,8 +310,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       expect(updates()[0]).toEqual({ id: INVOICE_ID, businessPartnerId: null });
     });
 
-    it('reports NOT_FOUND and leaves the id NULL when no candidate matches', async () => {
-      getPartnersService.main.mockResolvedValue([{ ...partners.S1, tin: 'B00000000' }]);
+    it('reports NOT_FOUND and leaves the id NULL when the query finds no candidate', async () => {
+      getPartnersService.main.mockResolvedValue([]);
 
       const outcome = await run();
 
@@ -301,7 +322,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
 
     it('clears a previously assigned supplier whose CIF no longer matches anything', async () => {
       invoiceWith({ businessPartnerId: 'S1', supplierTin: 'B00000000' });
-      getPartnersService.main.mockResolvedValue([partners.S1]);
+      getPartnersService.main.mockResolvedValue([]);
 
       const outcome = await run('RE_IDENTIFICATION');
 
