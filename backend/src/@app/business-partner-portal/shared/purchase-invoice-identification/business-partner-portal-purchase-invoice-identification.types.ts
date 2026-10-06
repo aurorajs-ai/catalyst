@@ -12,16 +12,10 @@ export type BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin =
   (typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN)[keyof typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN];
 
 export type BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus =
-  | 'KEPT'
-  | 'ASSIGNED_BY_CHANNEL'
-  | 'ASSIGNED_BY_TIN'
-  | 'SEVERAL'
-  | 'NOT_FOUND';
+  'KEPT' | 'ASSIGNED_BY_CHANNEL' | 'ASSIGNED_BY_TIN' | 'SEVERAL' | 'NOT_FOUND';
 
 export type BusinessPartnerPortalPurchaseInvoiceIdentificationLegalEntityStatus =
-  | 'KEPT'
-  | 'ASSIGNED_BY_TIN'
-  | 'WITHOUT_LEGAL_ENTITY';
+  'KEPT' | 'ASSIGNED_BY_TIN' | 'WITHOUT_LEGAL_ENTITY';
 
 /**
  * What the resolve step reports and the verdict step consumes: the only input the verdict needs.
