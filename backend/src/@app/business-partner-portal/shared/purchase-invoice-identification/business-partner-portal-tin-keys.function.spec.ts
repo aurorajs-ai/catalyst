@@ -47,9 +47,7 @@ describe('businessPartnerPortalTinKeys', () => {
   });
 });
 
-// The same list is run through the SQL of 0006_backfill_business_partner_tin_keys.sql (read-only
-// SELECT, launched against the database): both sides must produce these arrays.
-describe('businessPartnerPortalTinKeys backfill fixture', () => {
+describe('businessPartnerPortalTinKeys key cases', () => {
   it.each([
     ['ES-B83910570', ['ESB83910570', 'B83910570']],
     ['B/83910570', ['B83910570']],
