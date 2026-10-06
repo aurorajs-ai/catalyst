@@ -8,7 +8,7 @@ export const oAuthCredentialTable = pgTable(
   'o_auth_credential',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     grantType: varchar('grant_type').notNull(),
     accountId: uuid('account_id').notNull(),
     impersonatorAccountId: uuid('impersonator_account_id'),

@@ -1,4 +1,7 @@
-import { ProductionPlanningProductionOrderPositionStatusEnum as PositionStatus } from '@src/src/app/aurora.types';
+import {
+  ProductionPlanningProductionOrderPositionEventStatusEnum as EventStatus,
+  ProductionPlanningProductionOrderPositionStatusEnum as PositionStatus,
+} from '@src/src/app/aurora.types';
 import {
   accountIdsPayloadPatch,
   assignableEquipmentOptions,
@@ -13,6 +16,7 @@ import {
   operatorAccountOptions,
   retainAssignableSelection,
   shouldLoadDialogOptions,
+  summarizePositionEvents,
   type AssignableEquipment,
   type OperatorAccount,
   type PositionEquipments,
@@ -737,5 +741,36 @@ describe('accountIdsPayloadPatch', () => {
     expect(
       accountIdsPayloadPatch({ catalogAvailable: false, mode: 'new', accountIds: [] }),
     ).toEqual({});
+  });
+});
+
+describe('summarizePositionEvents', () => {
+  it('reports zero events and no running event for a missing or empty relation', () => {
+    expect(summarizePositionEvents(undefined)).toEqual({ count: 0, hasRunning: false });
+    expect(summarizePositionEvents(null)).toEqual({ count: 0, hasRunning: false });
+    expect(summarizePositionEvents([])).toEqual({ count: 0, hasRunning: false });
+  });
+
+  it('counts every event and reports no running event when all are DONE', () => {
+    const events = [{ status: EventStatus.DONE }, { status: EventStatus.DONE }];
+
+    expect(summarizePositionEvents(events)).toEqual({ count: 2, hasRunning: false });
+  });
+
+  it('flags hasRunning as soon as one event is IN_PROGRESS', () => {
+    const events = [
+      { status: EventStatus.DONE },
+      { status: EventStatus.IN_PROGRESS },
+      { status: EventStatus.DONE },
+    ];
+
+    expect(summarizePositionEvents(events)).toEqual({ count: 3, hasRunning: true });
+  });
+
+  it('ignores null entries of the relation array when counting', () => {
+    expect(summarizePositionEvents([null, { status: EventStatus.DONE }])).toEqual({
+      count: 1,
+      hasRunning: false,
+    });
   });
 });

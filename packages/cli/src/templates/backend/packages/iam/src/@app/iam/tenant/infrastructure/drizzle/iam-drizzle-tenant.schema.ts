@@ -17,7 +17,7 @@ export const iamTenantTable = pgTable(
   'iam_tenant',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     parentId: uuid('parent_id'),
     name: varchar('name', { length: 128 }).notNull(),
     code: varchar('code', { length: 64 }),

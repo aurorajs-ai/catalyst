@@ -1,2 +1,0 @@
-ALTER TABLE "fixture_custom_field_child_custom_field_value" ADD COLUMN "value_encrypted" text;--> statement-breakpoint
-ALTER TABLE "fixture_custom_field_parent_custom_field_value" ADD COLUMN "value_encrypted" text;

@@ -1,1 +1,0 @@
-ALTER TABLE "gap_finder_source_registry" ADD COLUMN IF NOT EXISTS "last_latency_ms" integer;

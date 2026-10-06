@@ -5,7 +5,10 @@
  * on this module (productionOrderPosition, process, room, equipment, issueType) are same-BC
  * relations, out of this task's scope (only cross-BC relations are covered).
  */
-import { getProductionOrderPositionEventStandaloneColumns } from './production-order-position-event.columns';
+import {
+  getProductionOrderPositionEventEmbedColumns,
+  getProductionOrderPositionEventStandaloneColumns,
+} from './production-order-position-event.columns';
 
 const makeInfo = (value: string | undefined, original: Record<string, unknown>) => ({
   getValue: () => value,
@@ -34,5 +37,28 @@ describe('getProductionOrderPositionEventStandaloneColumns — account column ce
 
   it('renders empty (NOT the placeholder) when the relation resolved but the field is empty', () => {
     expect(cellFn()(makeInfo('', { account: { id: 'a-1' } }))).toBe('');
+  });
+});
+
+describe('getProductionOrderPositionEventEmbedColumns', () => {
+  const standaloneIds = getProductionOrderPositionEventStandaloneColumns().map((c) => c.id);
+  const embedIds = getProductionOrderPositionEventEmbedColumns().map((c) => c.id);
+
+  it('drops the lot column (the parent lot is already fixed by the dialog)', () => {
+    expect(standaloneIds).toContain('productionOrderPosition.code');
+    expect(embedIds).not.toContain('productionOrderPosition.code');
+  });
+
+  it('keeps every other standalone column, in order', () => {
+    expect(embedIds).toEqual(standaloneIds.filter((id) => id !== 'productionOrderPosition.code'));
+  });
+
+  it('does not request the lot relation, but keeps the process relation (isWeightRequired)', () => {
+    const associations = getProductionOrderPositionEventEmbedColumns()
+      .map((c) => c.relation?.association)
+      .filter(Boolean);
+
+    expect(associations).not.toContain('productionOrderPosition');
+    expect(associations).toContain('process');
   });
 });

@@ -1,1 +1,0 @@
-ALTER TABLE "iam_account" ADD COLUMN "has_add_child_tenants" boolean DEFAULT false NOT NULL;

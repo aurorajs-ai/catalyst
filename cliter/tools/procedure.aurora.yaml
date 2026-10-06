@@ -29,6 +29,11 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: false
+    index: unique
+    indexName: tools_procedure_name_version_unique
+    indexFields:
+      - name
+      - version
     description: |
       Name of the stored procedure, function, or trigger. Must match the actual database object name for proper tracking. Example: calculate_order_total or trigger_audit_log.
   - name: type

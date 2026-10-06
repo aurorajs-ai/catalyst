@@ -1,7 +1,10 @@
 import '@angular/compiler';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { BreadcrumbService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import {
   ProductionPlanningProductionOrderPositionStatusEnum as PositionStatus,
   type ProductionPlanningProductionOrderPosition,
@@ -9,6 +12,7 @@ import {
 import { Apollo } from 'apollo-angular';
 import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
+import { ProductionOrderPositionEventsDialog } from '../../production-order-position-event';
 import ProductionOrderPositionListComponent from './production-order-position-list.component';
 
 /** `operatorAccountsFetch` is `protected` on the component — narrow, typed escape hatch for the spy. */
@@ -328,5 +332,167 @@ describe('ProductionOrderPositionListComponent (positionActionsDisabled — New 
     fixture.detectChanges();
 
     expect(newButton()?.disabled).toBe(true);
+  });
+});
+
+/**
+ * Events column + events dialog (T-244). The list is rendered through a real host so `mode="embed"`
+ * is bound the way production binds it — AFTER construction — which is exactly what the lazy
+ * column derivation has to survive.
+ */
+@Component({
+  imports: [ProductionOrderPositionListComponent],
+  template: `
+    <au-production-order-position-list
+      [mode]="mode"
+      [parentFilter]="{ field: 'productionOrderHeaderId', value: 'header-1' }"
+      [positionActionsDisabled]="actionsDisabled"
+      (positionsChanged)="positionsChanged()"
+    />
+  `,
+})
+class EventsTestHost {
+  mode: 'standalone' | 'embed' = 'embed';
+  actionsDisabled = false;
+  readonly positionsChanged = vi.fn();
+}
+
+interface PaginateInput {
+  query: { relations?: Record<string, unknown> };
+}
+
+interface EventsHost {
+  shell: { list: { paginate: (input: PaginateInput) => Observable<unknown> } };
+  paginated: {
+    refetch: () => Promise<void>;
+    table: { getAllLeafColumns: () => Array<{ id: string }> };
+  };
+  onOpenEvents: (position: ProductionPlanningProductionOrderPosition) => void;
+}
+
+describe('ProductionOrderPositionListComponent (events column and dialog)', () => {
+  let fixture: ComponentFixture<EventsTestHost>;
+  let open: ReturnType<typeof vi.fn>;
+  let paginate: ReturnType<typeof vi.fn<(input: PaginateInput) => Observable<unknown>>>;
+
+  function setup(mode: 'standalone' | 'embed', actionsDisabled = false) {
+    open = vi.fn();
+    TestBed.configureTestingModule({
+      imports: [
+        EventsTestHost,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {}, es: {} },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        { provide: Apollo, useValue: { mutate: vi.fn(), query: vi.fn() } },
+        { provide: HlmDialogService, useValue: { open } },
+      ],
+    });
+    fixture = TestBed.createComponent(EventsTestHost);
+    fixture.componentInstance.mode = mode;
+    fixture.componentInstance.actionsDisabled = actionsDisabled;
+    const list = fixture.debugElement.children[0].componentInstance as EventsHost;
+    paginate = vi.fn((_input: PaginateInput): Observable<unknown> =>
+      of({ rows: [], count: 0, total: 0 }),
+    );
+    list.shell.list.paginate = paginate;
+    fixture.detectChanges();
+    return list;
+  }
+
+  it('shows the events column in embed mode and requests the events relation', () => {
+    const list = setup('embed');
+
+    expect(list.paginated.table.getAllLeafColumns().map((c) => c.id)).toContain('events');
+    expect(paginate.mock.calls[0][0].query.relations).toMatchObject({ events: true });
+  });
+
+  it('leaves the host page breadcrumb untouched in embed mode, also after destroy', () => {
+    setup('embed');
+    const crumbs = TestBed.inject(BreadcrumbService);
+    crumbs.set([{ translation: 'navigation.HostPage' }]);
+    fixture.detectChanges();
+
+    expect(crumbs.items()).toEqual([{ translation: 'navigation.HostPage' }]);
+
+    fixture.destroy();
+    expect(crumbs.items()).toEqual([{ translation: 'navigation.HostPage' }]);
+  });
+
+  it('uses the embed column set (no campaign column) once bound as embed', () => {
+    const list = setup('embed');
+
+    expect(list.paginated.table.getAllLeafColumns().map((c) => c.id)).not.toContain(
+      'productionOrderHeader.code',
+    );
+  });
+
+  it('keeps the standalone list free of the events column and relation', async () => {
+    const list = setup('standalone');
+    await list.paginated.refetch();
+
+    expect(list.paginated.table.getAllLeafColumns().map((c) => c.id)).not.toContain('events');
+    expect(paginate.mock.calls.at(-1)?.[0].query.relations).not.toHaveProperty('events');
+  });
+
+  it('opens the events dialog for the clicked lot', () => {
+    const list = setup('embed');
+
+    list.onOpenEvents({
+      id: 'position-1',
+      code: 'L-001',
+    } as ProductionPlanningProductionOrderPosition);
+
+    expect(open).toHaveBeenCalledTimes(1);
+    const [component, config] = open.mock.calls[0];
+    expect(component).toBe(ProductionOrderPositionEventsDialog);
+    expect(config.context).toMatchObject({ positionId: 'position-1', positionCode: 'L-001' });
+  });
+
+  it.each([true, false])(
+    'hands the dialog finishDisabled=%s when positionActionsDisabled is %s at open time',
+    (disabled) => {
+      const list = setup('embed', disabled);
+
+      list.onOpenEvents({
+        id: 'position-1',
+        code: 'L-001',
+      } as ProductionPlanningProductionOrderPosition);
+
+      expect(open.mock.calls[0][1].context.finishDisabled).toBe(disabled);
+    },
+  );
+
+  it('refetches the lots and emits positionsChanged when an event is finished in the dialog', async () => {
+    const list = setup('embed');
+    const refetch = vi.spyOn(list.paginated, 'refetch').mockResolvedValue(undefined);
+    list.onOpenEvents({
+      id: 'position-1',
+      code: 'L-001',
+    } as ProductionPlanningProductionOrderPosition);
+    const { onEventFinished } = open.mock.calls[0][1].context;
+
+    onEventFinished();
+    await vi.waitFor(() =>
+      expect(fixture.componentInstance.positionsChanged).toHaveBeenCalledTimes(1),
+    );
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing to the lots merely by opening the dialog', () => {
+    const list = setup('embed');
+    const refetch = vi.spyOn(list.paginated, 'refetch').mockResolvedValue(undefined);
+
+    list.onOpenEvents({
+      id: 'position-1',
+      code: 'L-001',
+    } as ProductionPlanningProductionOrderPosition);
+
+    expect(refetch).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.positionsChanged).not.toHaveBeenCalled();
   });
 });

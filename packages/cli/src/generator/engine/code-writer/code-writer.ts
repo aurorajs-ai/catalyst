@@ -59,6 +59,7 @@ import {
   type CrossBcRelationCandidate,
 } from '../../domain/relations-builder.js';
 import {
+  type CrossBcRelationEntry,
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
   upsertCrossBcRelationEntry,
@@ -1720,8 +1721,6 @@ export class CodeWriter {
     );
   }
 
-  // ─── Formatting ─────────────────────────────────────────────────
-
   async registerFrontNavigation(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
@@ -1773,6 +1772,8 @@ export class CodeWriter {
 
     await this.saveAndTrack(sourceFile, originalText, 'registerFrontNavigation');
   }
+
+  // ─── Formatting ─────────────────────────────────────────────────
 
   /**
    * Auto-registers the generated module's aggregate into the masked-property
@@ -1984,6 +1985,41 @@ export class CodeWriter {
     }
 
     return { skipped, written };
+  }
+
+  /**
+   * Upserts fixed cross-BC relation entries into the aggregation file. It reads the file through
+   * this writer's own Project, so it sees what earlier writers saved; a copy preloaded by another
+   * Project (such as the installer context) is stale and must not be used for this file. Unlike
+   * `resolveAndUpsertCrossBcRelations` the entries are declared by the caller (a package installer
+   * whose modules ship no `*.aurora.yaml`), so there is no generated-module gate. Throws when the
+   * assembly point cannot be anchored: an installer must not leave the relations undeclared.
+   */
+  async upsertCrossBcRelationEntries(entries: CrossBcRelationEntry[]): Promise<void> {
+    const aggregationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '@config',
+      'drizzle',
+      'aurora-drizzle-schema.ts',
+    );
+
+    if (!fs.existsSync(aggregationPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
+    const originalText = sourceFile.getFullText();
+
+    for (const entry of entries) {
+      const { warning } = upsertCrossBcRelationEntry(sourceFile, entry);
+      if (warning) throw new Error(`aurora-drizzle-schema.ts: ${warning}`);
+    }
+
+    await this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'upsertCrossBcRelationEntries',
+      `${entries.length} cross-BC relation entry(ies)`,
+    );
   }
 
   /**
