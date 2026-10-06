@@ -25,7 +25,7 @@
 
 ## 5. Documentation and messages (D6)
 
-- [ ] 5.1 _(Blocked: `packages/cli/src/templates/backend/env/` is denied to the agent; needs a human edit. The scratch copy carries the DATABASE_* keys, `DATABASE_SCHEMA` and `DATABASE_QUERY_USER` empty.)_ Give every `DATABASE_*` key in `packages/cli/src/templates/backend/env/.env` an explicit placeholder; verify a scratch `catalyst new` writes them to `backend/.env`.
+- [x] 5.1 Give every `DATABASE_*` key in `packages/cli/src/templates/backend/env/.env` an explicit placeholder; verify a scratch `catalyst new` writes them to `backend/.env`.
 - [x] 5.2 Make `catalyst new` print the next steps (database, `DATABASE_*`, a package install, `pnpm db:generate`, boot) and make the identity banner say `catalyst keys` from the project root, then `pnpm db:generate`; verify with a test on the command output or by reading the scratch run output.
 - [x] 5.3 Refresh `backend/README.md` (remove the stale "NestJS 11" and `GET /api/auth/verify`, add the database steps); verify by reading the mirrored copy after 6.1.
 
