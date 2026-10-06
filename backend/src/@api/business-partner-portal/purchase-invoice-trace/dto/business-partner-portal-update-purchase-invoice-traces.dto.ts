@@ -24,7 +24,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceTracesDto {
   @ApiProperty({
     enum: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
     description:
-      'Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them.',
+      'Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them.',
   })
   eventType?: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
 
@@ -39,7 +39,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceTracesDto {
   @ApiProperty({
     type: Object,
     description:
-      'Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted.',
+      'Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted.',
   })
   detail?: any;
 }

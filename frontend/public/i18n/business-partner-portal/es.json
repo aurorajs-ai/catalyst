@@ -354,7 +354,8 @@
     "LegalEntityContactDetailsDescription": "Rellena la información del contacto de sociedad.",
     "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad.",
     "LangId": "Idioma",
-    "Lang": "Idioma"
+    "Lang": "Idioma",
+    "NotificationTypes.SUPPLIER_TIN_MISMATCH": "CIF de proveedor no coincide"
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada.",
@@ -405,6 +406,10 @@
     "PurchaseInvoiceTraceDetailsDescription": "Evento registrado para la factura de compra.",
     "RowId": "ID de fila",
     "Title": "Trazas de facturas de compra",
-    "EventType.EXTRACTION_HANDLER_ERROR": "Error de un manejador de extracción"
+    "EventType.EXTRACTION_HANDLER_ERROR": "Error de un manejador de extracción",
+    "EventType.SUPPLIER_DATA_COPIED": "Datos del proveedor copiados",
+    "EventType.LEGAL_ENTITY_DATA_COPIED": "Datos de la sociedad copiados",
+    "EventType.SUPPLIER_TIN_MISMATCH": "CIF de proveedor no coincide",
+    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "CIF de cliente sin sociedad"
   }
 }

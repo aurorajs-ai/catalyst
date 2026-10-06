@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e95314fb14c3a131e19a189f09896a343eb76deb",
+      "integrity": "sha1:4e16c96accdafadb80291fbd86939034a8f6b708",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:138172dec9146760948c8be41ebd952b21d017d4",
+      "integrity": "sha1:8310e036834b4a0a9cf6a31c11c179f1b3e7d6cd",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-contact/features/legal-entity-contact-form.component.ts"
     },
     {

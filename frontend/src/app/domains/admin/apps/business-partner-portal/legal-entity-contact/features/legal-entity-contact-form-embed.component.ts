@@ -174,6 +174,13 @@ import {
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="SUPPLIER_TIN_MISMATCH">
+                {{
+                  t(
+                    'business-partner-portal.legal-entity-contact.NotificationTypes.SUPPLIER_TIN_MISMATCH'
+                  )
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select-multiple>
           @for (error of signalForm.notificationTypes().errors(); track error.kind) {
