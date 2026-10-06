@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 10:22'
+updated_date: '2026-10-06 12:29'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,18 +51,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El CIF se compara normalizado: mayúsculas, sin espacios, guiones ni puntos, con dos claves por CIF (completa y sin las dos primeras letras); test de cada forma, incluidos B-70000013 = b70000013 y el IVA francés
-- [ ] #2 Un CIF sin proveedor mueve la factura a BLOCKED_WITHOUT_SUPPLIER y emite el aviso a la sociedad; un CIF con varios proveedores la mueve a IN_REVIEW; si faltan proveedor y sociedad correcta, el proveedor tiene prioridad
-- [ ] #3 Un usuario asigna el proveedor a mano: el volcado se ejecuta solo si el id cambia y gana a los campos del formulario; desde BLOCKED_WITHOUT_SUPPLIER la factura vuelve sola a EXTRACTED
-- [ ] #4 El alta o el cambio de un proveedor en el maestro libera las facturas BLOCKED_WITHOUT_SUPPLIER con CIF coincidente
-- [ ] #5 Si el CIF del cliente coincide con una sociedad, la factura toma esa sociedad aunque el canal traiga otra; si falta o no coincide con ninguna, toma la sociedad del canal y va a IN_REVIEW
-- [ ] #6 El volcado del proveedor escribe supplierLegalName = tenant.name y supplierTin sin tocar la dirección; el de la sociedad escribe legalEntityLegalName = legalName ?? name y legalEntityTin; volver a asignar repite el volcado con los datos vigentes
-- [ ] #7 Un cambio posterior en el maestro no modifica ninguna factura ya asignada, con test que lo prueba
-- [ ] #8 Al identificar el proveedor, fiscalPositionId de la cabecera toma su purchasesFiscalPositionId si la factura no tiene ya una posición fiscal, y sigue editable (decisión de T-147 del 2026-10-05)
-- [ ] #9 En el canal PORTAL la factura toma el businessPartnerId del documento; si el CIF leído no coincide, se emite el aviso SUPPLIER_TIN_MISMATCH (tipo nuevo del catálogo) y se guarda una línea en la trazabilidad
-- [ ] #10 El adaptador de Azure lee la dirección del proveedor (VendorAddress) y la factura la guarda en los campos supplierAddress*
-- [ ] #11 Cada volcado guarda una línea en la trazabilidad con su origen y el valor anterior y nuevo de cada campo; el CIF de cliente sin sociedad también guarda una línea
-- [ ] #12 Una transición manual a EXTRACTED vuelve a ejecutar los pasos programáticos, nunca la IA
+- [x] #1 El CIF se compara normalizado: mayúsculas, sin espacios, guiones ni puntos, con dos claves por CIF (completa y sin las dos primeras letras); test de cada forma, incluidos B-70000013 = b70000013 y el IVA francés
+- [x] #2 Un CIF sin proveedor mueve la factura a BLOCKED_WITHOUT_SUPPLIER y emite el aviso a la sociedad; un CIF con varios proveedores la mueve a IN_REVIEW; si faltan proveedor y sociedad correcta, el proveedor tiene prioridad
+- [x] #3 Un usuario asigna el proveedor a mano: el volcado se ejecuta solo si el id cambia y gana a los campos del formulario; desde BLOCKED_WITHOUT_SUPPLIER la factura vuelve sola a EXTRACTED
+- [x] #4 El alta o el cambio de un proveedor en el maestro libera las facturas BLOCKED_WITHOUT_SUPPLIER con CIF coincidente
+- [x] #5 Si el CIF del cliente coincide con una sociedad, la factura toma esa sociedad aunque el canal traiga otra; si falta o no coincide con ninguna, toma la sociedad del canal y va a IN_REVIEW
+- [x] #6 El volcado del proveedor escribe supplierLegalName = tenant.name y supplierTin sin tocar la dirección; el de la sociedad escribe legalEntityLegalName = legalName ?? name y legalEntityTin; volver a asignar repite el volcado con los datos vigentes
+- [x] #7 Un cambio posterior en el maestro no modifica ninguna factura ya asignada, con test que lo prueba
+- [x] #8 Al identificar el proveedor, fiscalPositionId de la cabecera toma su purchasesFiscalPositionId si la factura no tiene ya una posición fiscal, y sigue editable (decisión de T-147 del 2026-10-05)
+- [x] #9 En el canal PORTAL la factura toma el businessPartnerId del documento; si el CIF leído no coincide, se emite el aviso SUPPLIER_TIN_MISMATCH (tipo nuevo del catálogo) y se guarda una línea en la trazabilidad
+- [x] #10 El adaptador de Azure lee la dirección del proveedor (VendorAddress) y la factura la guarda en los campos supplierAddress*
+- [x] #11 Cada volcado guarda una línea en la trazabilidad con su origen y el valor anterior y nuevo de cada campo; el CIF de cliente sin sociedad también guarda una línea
+- [x] #12 Una transición manual a EXTRACTED vuelve a ejecutar los pasos programáticos, nunca la IA
 <!-- AC:END -->
 
 ## Definition of Done
@@ -97,4 +97,19 @@ Decisiones revisadas (continuación, 2026-10-06):
 - D6b Prioridad: si faltan proveedor y sociedad correcta, BLOCKED_WITHOUT_SUPPLIER (con aviso a la sociedad del canal); el CIF de cliente queda en la trazabilidad.
 - Puntos de entrada de los pasos programáticos: cierre de la extracción, transición manual a EXTRACTED, asignación manual desde BLOCKED, listener del maestro.
 Revisión de decisiones completa.
+
+Evidencia de los criterios (rama task/T-142, 2026-10-06; rutas bajo backend/src/@app/business-partner-portal/, PII = shared/purchase-invoice-identification/):
+1: PII/business-partner-portal-tin-keys.function.ts:7-24 y su spec (B-70000013 = b70000013, prefijo ES, IVA francés).
+2: verdict.service.ts:80-110 (NOT_FOUND → BLOCKED_WITHOUT_SUPPLIER + aviso; SEVERAL → IN_REVIEW; prioridad del proveedor) y su spec.
+3: purchase-invoice-header/application/update/...update-purchase-invoice-header-by-id.handler.ts:108-188 y su spec (volcado solo si cambia el id; gana al formulario; BLOCKED → EXTRACTED).
+4: PII/...business-partner-released.listener.ts:42-78 y su spec (solo SUPPLIER; CIF coincidente; fallo aislado por factura).
+5: resolve.service.ts:207-263 (el CIF del cliente gana al canal; sin coincidencia → sociedad del canal + IN_REVIEW) y su spec.
+6: master-data-copy.service.ts:59-163 y su spec (tenant.name, tin; dirección intacta; legalName ?? name; nuevo volcado con datos vigentes).
+7: resolve spec «does not rewrite the invoice when the master changes later» y listener spec (falla sin el filtro de estado, comprobado).
+8: master-data-copy.service.ts:98 (fiscalPositionId solo si está vacío) y su spec.
+9: resolve.service.ts:143-162 + verdict.service.ts:57-65; catálogo SUPPLIER_TIN_MISMATCH con i18n en/es; sin aviso si el maestro no tiene CIF.
+10: azure/shared/functions/...azure-map-invoice-result.function.ts:135-151 y shared/purchase-invoice-extraction/...map-invoice-ocr-result-to-purchase-invoice.function.ts:33-72 con sus specs (país solo con dos letras).
+11: master-data-copy.service.ts:102-111,153-162 (origen y valor anterior/nuevo por campo) y verdict.service.ts:51-56 (CIF de cliente sin sociedad).
+12: purchase-invoice-header/application/transition/...handler.ts:51-63 y su spec; las specs de resolve, verdict y pipeline afirman que no dependen del puerto de OCR.
+Puertas: conformidad en contexto limpio (sin huecos de comportamiento; 3 huecos de test cerrados en 5884bfc40); /security-review sin hallazgos; judgment-day con dos jueces: 1 BLOCKER (filtro ne: null → tin <> NULL, 0 de 3 proveedores en la BD real) corregido en d11df39f2 y re-juzgado, APROBADO. Tests BPP 653/653; build back y front exit 0; arranque real de AppModule (app.e2e-spec) en verde.
 <!-- SECTION:NOTES:END -->
