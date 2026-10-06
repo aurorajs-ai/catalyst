@@ -21,6 +21,7 @@ import {
 import { BusinessPartnerPortalCreateBusinessPartnerService } from '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.service.js';
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { businessPartnerPortalTinKeysColumn } from '@app/business-partner-portal/shared/purchase-invoice-identification/index.js';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
@@ -76,7 +77,11 @@ export class BusinessPartnerPortalCreateBusinessPartnerHandler {
       );
 
       // 2. Persist the BusinessPartner (joins the same transaction).
-      await this.createService.main(payload, txMeta);
+      // `tinKeys` is system-computed (readOnly): the client never sends it.
+      await this.createService.main(
+        { ...payload, tinKeys: businessPartnerPortalTinKeysColumn(payload.tin) },
+        txMeta,
+      );
     });
     /* #endregion customizations */
 

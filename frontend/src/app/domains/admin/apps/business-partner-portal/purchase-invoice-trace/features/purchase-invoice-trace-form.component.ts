@@ -63,6 +63,32 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="SUPPLIER_DATA_COPIED">
+                {{
+                  t('business-partner-portal.purchase-invoice-trace.EventType.SUPPLIER_DATA_COPIED')
+                }}
+              </hlm-select-item>
+              <hlm-select-item value="LEGAL_ENTITY_DATA_COPIED">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.LEGAL_ENTITY_DATA_COPIED'
+                  )
+                }}
+              </hlm-select-item>
+              <hlm-select-item value="SUPPLIER_TIN_MISMATCH">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.SUPPLIER_TIN_MISMATCH'
+                  )
+                }}
+              </hlm-select-item>
+              <hlm-select-item value="CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY'
+                  )
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.eventType().errors(); track error.kind) {

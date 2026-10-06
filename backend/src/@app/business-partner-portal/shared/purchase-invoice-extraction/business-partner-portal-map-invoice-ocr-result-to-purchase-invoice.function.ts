@@ -30,6 +30,20 @@ export interface BusinessPartnerPortalMappedPurchaseInvoice {
   >[];
 }
 
+// Column lengths of purchase-invoice-header's supplier address fields.
+const ADDRESS_LINE_MAX_LENGTH = 255;
+const CITY_MAX_LENGTH = 128;
+const POSTAL_CODE_MAX_LENGTH = 64;
+const PROVINCE_MAX_LENGTH = 128;
+
+const cutTo = (value: string | null | undefined, maxLength: number): string | null =>
+  value == null ? null : value.slice(0, maxLength);
+
+// Only an alpha-2 code is stored: the OCR returns the country as read, and a guessed code would be
+// worse than none.
+const toCountryCode = (country: string | null | undefined): string | null =>
+  country != null && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null;
+
 const roundToCents = (value: number): number => Math.round(value * 100) / 100;
 
 /**
@@ -44,11 +58,18 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   context: { legalEntityId: string | null },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
+  const address = header.supplierAddress;
 
   return {
     header: {
       supplierLegalName: header.supplierName,
       supplierTin: header.supplierTaxId,
+      supplierAddressLine1: cutTo(address?.addressLine1, ADDRESS_LINE_MAX_LENGTH),
+      supplierAddressLine2: cutTo(address?.addressLine2, ADDRESS_LINE_MAX_LENGTH),
+      supplierCity: cutTo(address?.city, CITY_MAX_LENGTH),
+      supplierPostalCode: cutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
+      supplierProvince: cutTo(address?.province, PROVINCE_MAX_LENGTH),
+      supplierCountryCode: toCountryCode(address?.country),
       legalEntityTin: header.customerTaxId,
       supplierInvoiceNumber: header.invoiceNumber,
       invoiceDate: header.invoiceDate,

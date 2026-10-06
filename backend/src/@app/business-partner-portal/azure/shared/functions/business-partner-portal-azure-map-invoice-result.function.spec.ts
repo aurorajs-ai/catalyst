@@ -76,6 +76,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       expect(header).toEqual({
         supplierTaxId: 'XX00000001',
         supplierName: 'Fictitious Supplies Ltd',
+        supplierAddress: null,
         customerTaxId: 'XX00000002',
         invoiceNumber: 'FCT-0001',
         invoiceDate: '2026-02-01',
@@ -96,6 +97,62 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       expect(businessPartnerPortalAzureMapInvoiceResult(result, []).header.currencyCode).toBe(
         'USD',
       );
+    });
+
+    describe('supplier address', () => {
+      const address = (
+        valueAddress: NonNullable<BusinessPartnerPortalAzureField['valueAddress']>,
+      ): BusinessPartnerPortalAzureField => ({ valueAddress, confidence: 0.9 });
+
+      it('maps VendorAddress field by field', () => {
+        const result = fullInvoice();
+        result.documents![0]!.fields!.VendorAddress = address({
+          streetAddress: '1 Fictitious Street',
+          unit: 'Floor 2',
+          postalCode: '28001',
+          city: 'Madrid',
+          state: 'Madrid',
+          countryRegion: 'ES',
+        });
+
+        expect(
+          businessPartnerPortalAzureMapInvoiceResult(result, []).header.supplierAddress,
+        ).toEqual({
+          addressLine1: '1 Fictitious Street',
+          addressLine2: 'Floor 2',
+          city: 'Madrid',
+          postalCode: '28001',
+          province: 'Madrid',
+          country: 'ES',
+        });
+      });
+
+      it('builds the first line from house number and road when streetAddress is absent', () => {
+        const result = fullInvoice();
+        result.documents![0]!.fields!.VendorAddress = address({
+          houseNumber: '12',
+          road: 'Calle Ficticia',
+          city: 'Madrid',
+        });
+
+        expect(
+          businessPartnerPortalAzureMapInvoiceResult(result, []).header.supplierAddress,
+        ).toEqual({
+          addressLine1: '12 Calle Ficticia',
+          addressLine2: null,
+          city: 'Madrid',
+          postalCode: null,
+          province: null,
+          country: null,
+        });
+      });
+
+      it('is null as a whole when the provider read no VendorAddress', () => {
+        const { header } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
+
+        expect(header.supplierAddress).toBeNull();
+        expect(header.invoiceNumber).toBe('FCT-0001');
+      });
     });
 
     it('keeps a field the provider did not read as null and the rest intact', () => {

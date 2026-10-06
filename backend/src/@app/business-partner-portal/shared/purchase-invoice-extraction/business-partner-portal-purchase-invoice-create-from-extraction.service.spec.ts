@@ -11,6 +11,7 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
   header: {
     supplierTaxId: 'B12345678',
     supplierName: 'ACME SL',
+    supplierAddress: null,
     customerTaxId: 'A87654321',
     invoiceNumber: 'F-77',
     invoiceDate: '2026-09-01',

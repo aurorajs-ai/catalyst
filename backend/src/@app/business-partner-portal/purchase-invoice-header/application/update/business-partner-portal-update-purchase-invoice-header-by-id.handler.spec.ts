@@ -3,10 +3,17 @@
 // service (only the payment-method lookup is faked), so removing the guard call from the
 // handler makes them fail.
 import { BusinessPartnerPortalPaymentMethodDirectionEnum } from '@api/graphql.js';
+import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -20,6 +27,14 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const findByIdService = { main: vi.fn() };
   const findPaymentMethodByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const findPartnerService = { main: vi.fn() };
+  const findLegalEntityService = { main: vi.fn() };
+  const createTraceService = { main: vi.fn() };
+  const stateMover = { moveTo: vi.fn() };
+  const identificationService = { main: vi.fn() };
+  const tx = { marker: 'UPDATE_TX' };
+  const db = { transaction: vi.fn() };
+  let sequence: string[];
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
@@ -28,12 +43,54 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    sequence = [];
     findByIdService.main.mockResolvedValue(persisted);
+    db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+      sequence.push('begin');
+      const result = await callback(tx);
+      sequence.push('commit');
+      return result;
+    });
+    updateByIdService.main.mockImplementation(async () => {
+      sequence.push('update');
+    });
+    createTraceService.main.mockImplementation(async () => {
+      sequence.push('trace');
+    });
+    stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
+      sequence.push(`move:${code}`);
+    });
+    identificationService.main.mockImplementation(async () => {
+      sequence.push('identify');
+    });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
         BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+        // The real copy: the values asserted below are what it computes from the masters.
+        BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: DRIZZLE_CONNECTION, useValue: db },
+        {
+          provide: BusinessPartnerPortalFindBusinessPartnerByIdService,
+          useValue: findPartnerService,
+        },
+        {
+          provide: BusinessPartnerPortalFindLegalEntityByIdService,
+          useValue: findLegalEntityService,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+          useValue: createTraceService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+          useValue: stateMover,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+          useValue: identificationService,
+        },
         { provide: EventEmitter2, useValue: eventEmitter },
         {
           provide: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
@@ -159,5 +216,255 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       );
       expect(findByIdService.main).toHaveBeenLastCalledWith(id, constraint, handlerMeta);
     });
+  });
+  describe('assignment of a supplier or a legal entity', () => {
+    const account = { id: 'account-1', roles: [] };
+    const assignMeta = { ...handlerMeta, currentAccount: account };
+    const PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d4aa';
+    const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d4bb';
+    const stored = {
+      ...persisted,
+      businessPartnerId: null,
+      legalEntityId: null,
+      supplierLegalName: 'ACME read',
+      supplierTin: 'ESB70000013',
+      fiscalPositionId: null,
+      legalEntityLegalName: 'ENTITY read',
+      legalEntityTin: 'A111',
+    };
+
+    const invoiceInState = (code: string, overrides: object = {}) =>
+      findByIdService.main.mockResolvedValue({
+        ...stored,
+        ...overrides,
+        state: { code, category: { code: 'REVIEW' } },
+      });
+
+    beforeEach(() => {
+      invoiceInState('IN_REVIEW');
+      findPartnerService.main.mockResolvedValue({
+        id: PARTNER_ID,
+        tin: 'B70000013',
+        type: ['SUPPLIER'],
+        purchasesFiscalPositionId: 'FP1',
+        tenant: { name: 'Acme Supplies SL' },
+      });
+      findLegalEntityService.main.mockResolvedValue({
+        id: LEGAL_ENTITY_ID,
+        name: 'ACME Sur',
+        legalName: 'ACME Sur SA',
+        tin: 'A22222222',
+      });
+    });
+
+    it('copies the master data of a changed supplier, with its trace, in one transaction and with the account', async () => {
+      await handler.main(
+        { id, businessPartnerId: PARTNER_ID } as any,
+        undefined,
+        assignMeta as any,
+      );
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(sequence).toEqual(['begin', 'update', 'trace', 'commit']);
+
+      const [delta, constraint, meta] = updateByIdService.main.mock.calls[0];
+      expect(delta).toEqual({
+        id,
+        businessPartnerId: PARTNER_ID,
+        supplierLegalName: 'Acme Supplies SL',
+        supplierTin: 'B70000013',
+        fiscalPositionId: 'FP1',
+      });
+      expect(constraint).toBeUndefined();
+      expect(meta.repositoryOptions.transaction).toBe(tx);
+
+      const [trace, traceMeta] = createTraceService.main.mock.calls[0];
+      expect(trace).toMatchObject({
+        purchaseInvoiceHeaderId: id,
+        eventType: 'SUPPLIER_DATA_COPIED',
+        accountId: 'account-1',
+        detail: { origin: 'MANUAL_ASSIGNMENT', businessPartnerId: PARTNER_ID },
+      });
+      expect(traceMeta.repositoryOptions.transaction).toBe(tx);
+    });
+
+    it('lets the copied values win over the supplier values of the same payload', async () => {
+      await handler.main(
+        {
+          id,
+          businessPartnerId: PARTNER_ID,
+          supplierTin: 'X123',
+          supplierLegalName: 'Typed',
+        } as any,
+        undefined,
+        assignMeta as any,
+      );
+
+      const [delta] = updateByIdService.main.mock.calls[0];
+      expect(delta.supplierTin).toBe('B70000013');
+      expect(delta.supplierLegalName).toBe('Acme Supplies SL');
+    });
+
+    it('copies the master data of a changed legal entity and traces it', async () => {
+      await handler.main(
+        { id, legalEntityId: LEGAL_ENTITY_ID } as any,
+        undefined,
+        assignMeta as any,
+      );
+
+      expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+        id,
+        legalEntityId: LEGAL_ENTITY_ID,
+        legalEntityLegalName: 'ACME Sur SA',
+        legalEntityTin: 'A22222222',
+      });
+      expect(createTraceService.main.mock.calls[0][0]).toMatchObject({
+        eventType: 'LEGAL_ENTITY_DATA_COPIED',
+        accountId: 'account-1',
+        detail: { origin: 'MANUAL_ASSIGNMENT', legalEntityId: LEGAL_ENTITY_ID },
+      });
+    });
+
+    it('does not copy when the id is unchanged: the edited name is stored as sent', async () => {
+      invoiceInState('IN_REVIEW', { businessPartnerId: PARTNER_ID });
+
+      await handler.main(
+        { id, businessPartnerId: PARTNER_ID, supplierLegalName: 'Corrected name' } as any,
+        undefined,
+        assignMeta as any,
+      );
+
+      expect(findPartnerService.main).not.toHaveBeenCalled();
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(createTraceService.main).not.toHaveBeenCalled();
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        { id, supplierLegalName: 'Corrected name' },
+        undefined,
+        assignMeta,
+      );
+    });
+
+    it('does not copy when the supplier is cleared (a null id is not an assignment)', async () => {
+      invoiceInState('IN_REVIEW', { businessPartnerId: PARTNER_ID });
+
+      await handler.main({ id, businessPartnerId: null } as any, undefined, assignMeta as any);
+
+      expect(findPartnerService.main).not.toHaveBeenCalled();
+      expect(createTraceService.main).not.toHaveBeenCalled();
+    });
+
+    it('accepts a partner that is not of type SUPPLIER: the manual assignment has no type filter', async () => {
+      findPartnerService.main.mockResolvedValue({
+        id: PARTNER_ID,
+        tin: 'C55555555',
+        type: ['CUSTOMER'],
+        purchasesFiscalPositionId: null,
+        tenant: { name: 'Buyer SL' },
+      });
+
+      await handler.main(
+        { id, businessPartnerId: PARTNER_ID } as any,
+        undefined,
+        assignMeta as any,
+      );
+
+      expect(updateByIdService.main.mock.calls[0][0]).toMatchObject({
+        businessPartnerId: PARTNER_ID,
+        supplierTin: 'C55555555',
+      });
+    });
+
+    describe('release of a BLOCKED_WITHOUT_SUPPLIER invoice', () => {
+      it('moves it to EXTRACTED and identifies it again, both after the update has committed', async () => {
+        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
+
+        await handler.main(
+          { id, businessPartnerId: PARTNER_ID } as any,
+          undefined,
+          assignMeta as any,
+        );
+
+        expect(sequence).toEqual([
+          'begin',
+          'update',
+          'trace',
+          'commit',
+          'move:EXTRACTED',
+          'identify',
+        ]);
+        expect(stateMover.moveTo).toHaveBeenCalledWith(id, 'EXTRACTED');
+        expect(identificationService.main).toHaveBeenCalledWith(id, 'RE_IDENTIFICATION');
+      });
+
+      it('returns the invoice as the verdict left it (the final read comes after identification)', async () => {
+        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
+        const reads: string[] = [];
+        findByIdService.main.mockImplementation(async () => {
+          reads.push(sequence.at(-1) ?? 'start');
+          return {
+            ...stored,
+            state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
+          };
+        });
+
+        await handler.main(
+          { id, businessPartnerId: PARTNER_ID } as any,
+          undefined,
+          assignMeta as any,
+        );
+
+        expect(reads.at(-1)).toBe('identify');
+      });
+
+      it('does not move it when only a legal entity is assigned', async () => {
+        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
+
+        await handler.main(
+          { id, legalEntityId: LEGAL_ENTITY_ID } as any,
+          undefined,
+          assignMeta as any,
+        );
+
+        expect(stateMover.moveTo).not.toHaveBeenCalled();
+        expect(identificationService.main).not.toHaveBeenCalled();
+      });
+
+      it('does not move it when the supplier is cleared', async () => {
+        invoiceInState('BLOCKED_WITHOUT_SUPPLIER', { businessPartnerId: PARTNER_ID });
+
+        await handler.main({ id, businessPartnerId: null } as any, undefined, assignMeta as any);
+
+        expect(stateMover.moveTo).not.toHaveBeenCalled();
+      });
+
+      it('does not move it, nor identify it, when the transaction fails', async () => {
+        invoiceInState('BLOCKED_WITHOUT_SUPPLIER');
+        createTraceService.main.mockRejectedValue(new Error('trace write failed'));
+
+        await expect(
+          handler.main({ id, businessPartnerId: PARTNER_ID } as any, undefined, assignMeta as any),
+        ).rejects.toThrow('trace write failed');
+
+        expect(stateMover.moveTo).not.toHaveBeenCalled();
+        expect(identificationService.main).not.toHaveBeenCalled();
+      });
+    });
+
+    it.each(['IN_REVIEW', 'EXTRACTED', 'DUPLICATE'])(
+      'does not move an invoice in %s when a supplier is assigned',
+      async (code) => {
+        invoiceInState(code);
+
+        await handler.main(
+          { id, businessPartnerId: PARTNER_ID } as any,
+          undefined,
+          assignMeta as any,
+        );
+
+        expect(updateByIdService.main).toHaveBeenCalled();
+        expect(stateMover.moveTo).not.toHaveBeenCalled();
+        expect(identificationService.main).not.toHaveBeenCalled();
+      },
+    );
   });
 });
