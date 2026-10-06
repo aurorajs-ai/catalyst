@@ -1,11 +1,13 @@
 /**
- * Comparison keys of a tax id: the tax id upper-cased with spaces, hyphens and dots removed, plus
- * the same value without its first two characters when both are letters (a country prefix such as
- * `ES` or `FR`). Two tax ids are the same when they share a key; the matching is done in memory, so
- * no normalized column exists in the database.
+ * Comparison keys of a tax id: the tax id upper-cased with every character outside `A-Z` and `0-9`
+ * removed, plus the same value without its first two characters when both are letters (a country
+ * prefix such as `ES` or `FR`). Two tax ids are the same when they share a key. The class is ASCII
+ * on purpose: the backfill of `business-partner.tinKeys` writes the same definition in SQL
+ * (`regexp_replace(upper(tin), '[^A-Z0-9]', '', 'g')`) and a locale-dependent class could make both
+ * sides disagree. A printed label such as `RNC` is not stripped: it is kept as letters.
  */
 export function businessPartnerPortalTinKeys(tin: string | null | undefined): string[] {
-  const normalized = (tin ?? '').toUpperCase().replace(/[\s.-]/g, '');
+  const normalized = (tin ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
   if (normalized === '') return [];
 

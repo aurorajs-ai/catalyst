@@ -12,6 +12,18 @@ describe('businessPartnerPortalTinKeys', () => {
     },
   );
 
+  it.each(['B/70000013', 'B_70000013', '(B)70000013', 'B\\70000013', 'B,70000013'])(
+    'removes every character outside A-Z and 0-9: %j becomes the single key B70000013',
+    (tin) => {
+      expect(businessPartnerPortalTinKeys(tin)).toEqual(['B70000013']);
+    },
+  );
+
+  it('does not strip a printed label: RNC 101500156 does not match 101500156 (documented limit)', () => {
+    expect(businessPartnerPortalTinsMatch('RNC 101500156', '101500156')).toBe(false);
+    expect(businessPartnerPortalTinKeys('RNC 101500156')).toEqual(['RNC101500156', 'C101500156']);
+  });
+
   it('yields the full key and the key without a two-letter country prefix', () => {
     expect(businessPartnerPortalTinKeys('ESB70000013')).toEqual(['ESB70000013', 'B70000013']);
   });
@@ -29,7 +41,7 @@ describe('businessPartnerPortalTinKeys', () => {
     expect(businessPartnerPortalTinKeys('ES')).toEqual(['ES']);
   });
 
-  it.each([null, undefined, '', '   ', '-. '])('yields no key for %j', (tin) => {
+  it.each([null, undefined, '', '   ', '-. ', '/_()', '--'])('yields no key for %j', (tin) => {
     expect(businessPartnerPortalTinKeys(tin)).toEqual([]);
   });
 });
