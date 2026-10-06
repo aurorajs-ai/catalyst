@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-30 21:51'
-updated_date: '2026-10-06 10:32'
+updated_date: '2026-10-06 11:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,8 +37,8 @@ Test command: pnpm cli:test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 catalyst new crea la aplicación, backend y frontend, sin pasos manuales no documentados
-- [ ] #2 La aplicación aprovisiona IAM base, migra la base de datos desde cero y arranca
+- [x] #1 catalyst new crea la aplicación, backend y frontend, sin pasos manuales no documentados
+- [x] #2 La aplicación aprovisiona IAM base, migra la base de datos desde cero y arranca
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,6 +55,11 @@ Test command: pnpm cli:test
 Evidencia medida en T-176 (2026-10-02, rama task/T-176, sobre a6a618ea3): un andamiaje de catalyst new + catalyst add identity compila (nest build y ng build con 0 errores) y su grafo carga, pero NestFactory.createApplicationContext falla con UnknownDependenciesException en OAuthRevokeTokenService: Symbol(ACCOUNT_CACHE_INVALIDATOR) (índice 3) y Symbol(HUB_SESSION_MANAGER) no tienen proveedor en OAuthModule. Ningún instalador cablea esos dos tokens: wireBridgesModule (packages/cli/src/generator/packages/package-helpers.ts) solo añade IAM_CLIENT_READER, CREDENTIAL_VERIFIER y ACCOUNT_LOADER, y el bridge accountCacheInvalidatorBridge vive en @bridges/providers de la aplicación de referencia, que no viaja en el andamiaje. Con catalyst new solo, el primer fallo es de conexión a la BD (CREATE SCHEMA IF NOT EXISTS drizzle), no de cableado.
 
 Segunda evidencia de T-176 (2026-10-02): en un andamiaje de catalyst new, src/@config/drizzle/aurora-drizzle-schema.ts y aurora-field-schemas.ts salen vacíos (correcto: los BC no viajan). Pero catalyst add identity no registra los agregados de iam ni de o-auth en ninguno de los dos; solo wireToolsBackend registra los de tools (registerBcInDrizzleAggregation / registerModuleInFieldSchemaRegistry en packages/cli/src/generator/packages/package-helpers.ts). Los repositorios consultan con connection.query[this.queryKey] (packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts:402 y :521), así que cualquier consulta a un agregado de iam u o-auth fallará en tiempo de ejecución hasta que el instalador los registre.
+
+Evidencia de aceptación (2026-10-06, rama task/T-225 en 70da4b127, CLI recompilado, app nueva en el scratchpad, Postgres 17 desechable en Docker):
+- AC #1: `catalyst new t225app` sale con 0 y escribe `backend/.env` byte a byte igual que la plantilla (las 10 claves DATABASE_* con valor de ejemplo; DATABASE_QUERY_USER/PASSWORD vacías a propósito, ba1d442c3). Imprime los pasos siguientes. `catalyst add identity`, `catalyst keys` y `pnpm db:generate --name init` salen con 0; el aviso de identity documenta claves, migración y correo (MAILER_ENABLED=true + MAILER_*). El paquete iam deja `src/i18n/{en,es}/iam.json` y las plantillas `forgot-password.mjml` y `base-layout.mjml`.
+- AC #2: con la configuración que piden el aviso y los pasos (DATABASE_*, OAUTH_STRATEGY=local-provider, rutas de claves, MAILER_*), el backend aplica la migración sobre la BD vacía (26 tablas), ejecuta OAuthBootstrapSeeder e IamBootstrapSeeder (iam_account creada en ese arranque) y arranca (`Nest application successfully started`). Flujo local-provider: sign-in 204; authorize PKCE S256 302 con code; token 201 (access_token, refresh_token); POST /api/iam/accounts/get con el token 200 (1 cuenta); sin token 401.
+- Ojo: Drizzle registra «migrations up to date» aunque aplica la migración; la prueba es el recuento de tablas y la fecha de la fila sembrada.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
