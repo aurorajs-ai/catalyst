@@ -20,7 +20,7 @@ import {
  *
  * 1. Installing the union of runtime dependencies.
  * 2. Wiring `@bridges/bridges.module.ts` to the golden-reference shape.
- * 3. Extending the `@bridges/providers/index.ts` barrel with the six identity bridges.
+ * 3. Extending the `@bridges/providers/index.ts` barrel with the seven identity bridges.
  * 4. Undoing the no-IAM defaults the application packager wrote: the disabled guards of
  *    `@aurora/decorators/auth.decorator.ts` and the local `ACCOUNT_LOADER` /
  *    `ACCESS_TOKEN_STATE_READER` bindings of `AuthenticationModule`. Any unexpected state fails
@@ -68,6 +68,7 @@ export default async function install(
     'account-cache-invalidator.bridge',
     'iam-account-session-revoker.bridge',
     'access-token-state-reader.bridge',
+    'o-auth-second-factor.bridge',
   ]);
 
   // 3b. Undo the no-IAM defaults the application packager wrote: the disabled guards of `@Auth`

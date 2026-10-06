@@ -5,7 +5,7 @@
  *  - The CLI distributes schema definitions, never migrations: a project's migration history starts
  *    with its own first `pnpm db:generate`. Shipping the reference-app migrations made `db:migrate`
  *    fail on an empty database.
- *  - The `o-auth` package carries the three bridges the identity install wires, or the application
+ *  - The `o-auth` package carries the bridges the identity install wires, or the application
  *    fails to boot with an unresolved `ACCOUNT_CACHE_INVALIDATOR` / `IAM_ACCOUNT_SESSION_REVOKER`.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
@@ -47,6 +47,7 @@ describe('the o-auth package ships the bridges the identity install wires', () =
     ['account-cache-invalidator.bridge.ts', 'ACCOUNT_CACHE_INVALIDATOR', 'AuthenticationCacheInvalidatorAdapter'],
     ['iam-account-session-revoker.bridge.ts', 'IAM_ACCOUNT_SESSION_REVOKER', 'OAuthAccountSessionRevokerAdapter'],
     ['access-token-state-reader.bridge.ts', 'ACCESS_TOKEN_STATE_READER', 'OAuthAccessTokenStateReaderAdapter'],
+    ['o-auth-second-factor.bridge.ts', 'OAUTH_SECOND_FACTOR', 'IamSecondFactorAdapter'],
   ];
 
   for (const [file, token, adapter] of EXPECTED) {

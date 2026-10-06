@@ -22,6 +22,7 @@ async function copyOAuth() {
       'account-cache-invalidator',
       'iam-account-session-revoker',
       'access-token-state-reader',
+      'o-auth-second-factor',
     ].map((bridge) =>
       fse.copy(`backend/src/@bridges/providers/${bridge}.bridge.ts`, `${PUBLISH}/src/@bridges/providers/${bridge}.bridge.ts`),
     ),
