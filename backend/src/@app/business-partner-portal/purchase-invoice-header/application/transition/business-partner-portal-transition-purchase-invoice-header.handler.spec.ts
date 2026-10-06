@@ -1,9 +1,13 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { AUTOMATION_STATE_MACHINE_TRANSITIONER } from '@bridges/automation/state-machine/index.js';
+import {
+  AUTOMATION_STATE_MACHINE_READER,
+  AUTOMATION_STATE_MACHINE_TRANSITIONER,
+} from '@bridges/automation/state-machine/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -60,6 +64,8 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
+        // The real mover: only its ports are faked.
+        BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
         // The real "entered state" decision: only the mail delivery behind it is faked.
         BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
@@ -74,6 +80,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
+        { provide: AUTOMATION_STATE_MACHINE_READER, useValue: { findStateByCode: vi.fn() } },
       ],
     }).compile();
 

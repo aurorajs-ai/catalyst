@@ -23,8 +23,8 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 4. State mover
 
-- [ ] 4.1 RED: `purchase-invoice-header/shared/services/…state-mover.service.spec.ts` — port `transition` and update service run inside one `db.transaction` with the tx in `repositoryOptions`; `StateEnteredService` runs after the transaction resolves (sequence array); a rejected port call writes nothing and calls no StateEntered; `moveTo` with an unknown code throws naming the state; see it fail
-- [ ] 4.2 GREEN: move the transaction body of the transition handler into the mover; the handler calls it and keeps `@EmitEvent`; verify the new spec and the existing `…transition-purchase-invoice-header.handler.spec.ts` pass
+- [x] 4.1 RED: `purchase-invoice-header/shared/services/…state-mover.service.spec.ts` — port `transition` and update service run inside one `db.transaction` with the tx in `repositoryOptions`; `StateEnteredService` runs after the transaction resolves (sequence array); a rejected port call writes nothing and calls no StateEntered; `moveTo` with an unknown code throws naming the state; see it fail
+- [x] 4.2 GREEN: move the transaction body of the transition handler into the mover; the handler calls it and keeps `@EmitEvent`; verify the new spec and the existing `…transition-purchase-invoice-header.handler.spec.ts` pass
 
 ## 5. Volcado
 
