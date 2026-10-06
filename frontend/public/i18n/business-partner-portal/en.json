@@ -39,7 +39,8 @@
       "PARTNER": "Partner",
       "OTHER": "Other"
     },
-    "Website": "Website"
+    "Website": "Website",
+    "TinKeys": "TinKeys"
   },
   "partner-contact": {
     "Account": "Account",

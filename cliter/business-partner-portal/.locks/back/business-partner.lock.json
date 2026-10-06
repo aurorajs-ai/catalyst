@@ -5,7 +5,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts"
     },
     {
-      "integrity": "sha1:4c72e76374e0fa26240ea399b94a1add4683ff0f",
+      "integrity": "sha1:06c4b704368e5d0f3bb5ff0b87eb718fb4c56dad",
       "path": "backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.service.ts"
     },
     {
@@ -53,11 +53,11 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:4f17a80abfa5539cb607a286de6614ff5320006e",
+      "integrity": "sha1:c7162f95c7bba678cbe43e84b3843be520ffe680",
       "path": "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.service.ts"
     },
     {
-      "integrity": "sha1:19fa17b29fb0de5d2ee74a92caec4e16056b2d0b",
+      "integrity": "sha1:5f4464249893715137f108193abce18be8145c80",
       "path": "backend/src/@app/business-partner-portal/business-partner/domain/business-partner-portal-business-partner.field-schema.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/domain/index.ts"
     },
     {
-      "integrity": "sha1:f9e87a8c68b5777cc4406a10bfbdef28573877a0",
+      "integrity": "sha1:f8978e31fd3968625f8cc5570d0f2fec8c4967e0",
       "path": "backend/src/@app/business-partner-portal/business-partner/index.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.ts"
     },
     {
-      "integrity": "sha1:43e58c7c6247d823ed6313ac727ac29b9655a69b",
+      "integrity": "sha1:1a78ffae4e9fe60d5abe9169c394fcd86cdff6bf",
       "path": "backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/controllers/business-partner-portal-update-business-partner-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:1e4be86ec4eb862890bc22932f083463c6ddd93c",
+      "integrity": "sha1:045b51b8a72a39d6edbe75f07637de78620ff54d",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-business-partner.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/index.ts"
     },
     {
-      "integrity": "sha1:814ebca60bba3c0284aa2631e65be6eb06f046a9",
+      "integrity": "sha1:c1c83e1d066180bcd4f458680256ca5053688406",
       "path": "backend/src/@api/business-partner-portal/business-partner/graphql/business-partner-portal-business-partner.graphql"
     },
     {
@@ -371,6 +371,10 @@
     {
       "integrity": "sha1:a62003e3f00ed43c4072fc745b6607b9efb99980",
       "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-update-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f8bb9d7d62faf267c9ec3d09bf75e0f6e5c30e8f",
+      "path": "backend/src/@app/business-partner-portal/business-partner/application/business-partner-portal-business-partner.payload-types.ts"
     }
   ],
   "version": "0.2.0"

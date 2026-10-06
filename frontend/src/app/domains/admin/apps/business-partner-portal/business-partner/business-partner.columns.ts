@@ -75,6 +75,18 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'tinKeys',
+      id: 'tinKeys',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.business-partner.TinKeys') ?? 'TinKeys',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorFn: (row) => row.purchasesFiscalPosition?.name ?? '',
       id: 'purchasesFiscalPosition.name',
       size: 220,

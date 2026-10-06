@@ -39,6 +39,7 @@ export const businessPartnerPortalBusinessPartnerLegalEntityFields: TypedDocumen
       externalId
       type
       tin
+      tinKeys
       email
       website
       phone

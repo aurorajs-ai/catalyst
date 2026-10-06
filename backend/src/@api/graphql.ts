@@ -4194,6 +4194,7 @@ export interface BusinessPartnerPortalBusinessPartner {
     externalId?: Nullable<GraphQLString>;
     type: GraphQLString[];
     tin?: Nullable<GraphQLString>;
+    tinKeys?: Nullable<GraphQLString[]>;
     purchasesFiscalPositionId?: Nullable<string>;
     purchasesFiscalPosition?: Nullable<FiscalPosition>;
     email?: Nullable<GraphQLString>;

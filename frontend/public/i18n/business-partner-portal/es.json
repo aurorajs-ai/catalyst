@@ -39,7 +39,8 @@
       "PARTNER": "Socio",
       "OTHER": "Otro"
     },
-    "Website": "Sitio web"
+    "Website": "Sitio web",
+    "TinKeys": "TinKeys"
   },
   "partner-contact": {
     "Account": "Cuenta",
