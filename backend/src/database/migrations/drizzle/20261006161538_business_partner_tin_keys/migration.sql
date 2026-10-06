@@ -1,0 +1,2 @@
+ALTER TABLE "business_partner_portal_business_partner" ADD COLUMN "tin_keys" varchar(255)[];--> statement-breakpoint
+CREATE INDEX "bpp_business_partner_tin_keys" ON "business_partner_portal_business_partner" USING GIN ("tin_keys");

@@ -46,6 +46,22 @@ describe('businessPartnerPortalTinKeys', () => {
   });
 });
 
+// The same list is run through the SQL of 0006_backfill_business_partner_tin_keys.sql (read-only
+// SELECT, launched against the database): both sides must produce these arrays.
+describe('businessPartnerPortalTinKeys backfill fixture', () => {
+  it.each([
+    ['ES-B70000013', ['ESB70000013', 'B70000013']],
+    ['B/70000013', ['B70000013']],
+    ['FR 12 345678901', ['FR12345678901', '12345678901']],
+    ['B70000013', ['B70000013']],
+    ['ES', ['ES']],
+    [null, []],
+    ['--', []],
+  ])('keys of %j are %j', (tin, keys) => {
+    expect(businessPartnerPortalTinKeys(tin)).toEqual(keys);
+  });
+});
+
 describe('businessPartnerPortalTinsMatch', () => {
   it('matches the same CIF written in different forms', () => {
     expect(businessPartnerPortalTinsMatch('B-70000013', 'b70000013')).toBe(true);
