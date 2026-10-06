@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { PackageInstallerContext } from './package-installer.js';
 
 import { ArrayDriver } from '../engine/code-writer/drivers/array.driver.js';
+import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
 import { DecoratorDriver } from '../engine/code-writer/drivers/decorator.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { getInitializer } from '../engine/code-writer/helpers.js';
@@ -171,19 +172,30 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   ImportDriver.createImportItems(sourceFile, '@api/o-auth/o-auth.module.js', [
     'OAuthModule',
   ]);
-  ImportDriver.createImportItems(
-    sourceFile,
-    '@aurora/modules/authentication/domain/ports/index.js',
-    ['ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
-  );
+  ImportDriver.createImportItems(sourceFile, '@aurora/modules/index.js', [
+    'ACCESS_TOKEN_STATE_READER',
+    'ACCOUNT_CACHE_INVALIDATOR',
+    'ACCOUNT_LOADER',
+    'CREDENTIAL_VERIFIER',
+  ]);
   // The `iam` package ships no root `@bridges/iam/index.js`; the token lives in the `client` barrel.
   ImportDriver.createImportItems(sourceFile, '@bridges/iam/client/index.js', [
     'IAM_CLIENT_READER',
   ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/iam/account-session/index.js', [
+    'IAM_ACCOUNT_SESSION_REVOKER',
+  ]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/o-auth/second-factor/index.js', [
+    'OAUTH_SECOND_FACTOR',
+  ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
+    'accessTokenStateReaderBridge',
+    'accountCacheInvalidatorBridge',
     'accountLoaderBridge',
     'credentialVerifierBridge',
+    'iamAccountSessionRevokerBridge',
     'iamClientReaderBridge',
+    'oAuthSecondFactorBridge',
   ]);
 
   // ── @Module.imports ──────────────────────────────────────────────────────────
@@ -224,6 +236,14 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'providers',
     'accountLoaderBridge',
   );
+  for (const bridge of [
+    'accountCacheInvalidatorBridge',
+    'iamAccountSessionRevokerBridge',
+    'accessTokenStateReaderBridge',
+    'oAuthSecondFactorBridge',
+  ]) {
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', bridge);
+  }
 
   // ── @Module.exports ──────────────────────────────────────────────────────────
   // HR-BRIDGES-002: export ONLY Symbol tokens — never adapter classes.
@@ -248,6 +268,192 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
     'exports',
     'ACCOUNT_LOADER',
   );
+  for (const token of [
+    'ACCOUNT_CACHE_INVALIDATOR',
+    'IAM_ACCOUNT_SESSION_REVOKER',
+    'ACCESS_TOKEN_STATE_READER',
+    'OAUTH_SECOND_FACTOR',
+  ]) {
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', token);
+  }
+
+  sourceFile.saveSync();
+}
+
+/** The identity bounded contexts and their aggregates, as `registerModuleInFieldSchemaRegistry` takes them. */
+const IDENTITY_AGGREGATES = [
+  ['iam', 'IamAccount', 'account'],
+  ['iam', 'IamBoundedContext', 'bounded-context'],
+  ['iam', 'IamPermission', 'permission'],
+  ['iam', 'IamPermissionRole', 'permission-role'],
+  ['iam', 'IamRole', 'role'],
+  ['iam', 'IamRoleAccount', 'role-account'],
+  ['iam', 'IamTag', 'tag'],
+  ['iam', 'IamTenant', 'tenant'],
+  ['iam', 'IamTenantAccount', 'tenant-account'],
+  ['iam', 'IamUser', 'user'],
+  ['o-auth', 'OAuthAccessToken', 'access-token'],
+  ['o-auth', 'OAuthApplication', 'application'],
+  ['o-auth', 'OAuthApplicationClient', 'application-client'],
+  ['o-auth', 'OAuthAuthorizationCode', 'authorization-code'],
+  ['o-auth', 'OAuthClient', 'client'],
+  ['o-auth', 'OAuthCredential', 'credential'],
+  ['o-auth', 'OAuthRefreshToken', 'refresh-token'],
+  ['o-auth', 'OAuthScope', 'scope'],
+  ['o-auth', 'OAuthSession', 'session'],
+] as const;
+
+/**
+ * Register `iam` and `o-auth` in both Drizzle aggregators. The first lets their repositories query;
+ * the second feeds the masked-property query guard, which does not walk an unregistered aggregate
+ * (a masked property reachable by relation from it becomes queryable again, BR-IAM-USER-002).
+ * The packages ship no `*.aurora.yaml`, so the aggregates are declared here.
+ */
+export async function wireIdentityDrizzle(ctx: PackageInstallerContext): Promise<void> {
+  for (const boundedContextName of ['iam', 'o-auth']) {
+    // eslint-disable-next-line no-await-in-loop
+    await ctx.codeWriterFor(boundedContextName).registerBcInDrizzleAggregation(boundedContextName);
+  }
+
+  for (const [boundedContextName, aggregateName, moduleName] of IDENTITY_AGGREGATES) {
+    // eslint-disable-next-line no-await-in-loop
+    await ctx.codeWriterFor(boundedContextName).registerModuleInFieldSchemaRegistry({
+      aggregateName,
+      boundedContextName,
+      hasCustomFields: false,
+      moduleName,
+    });
+  }
+
+  // A fresh writer re-reads the file the loop above just saved; `ctx.sourceFile` would hand back
+  // the snapshot preloaded at context creation and overwrite those spreads.
+  await ctx.codeWriterFor('iam').upsertCrossBcRelationEntries([...IDENTITY_CROSS_BC_RELATIONS]);
+}
+
+/**
+ * The relations that cross the `iam` / `o-auth` boundary. Each per-BC `defineRelations` sees only its own
+ * tables, so these live in `crossBcRelations`; without them Drizzle crashes eager-loading
+ * `iamAccount.client` (account edit) on an undeclared relation.
+ */
+const IDENTITY_CROSS_BC_RELATIONS = [
+  {
+    ownerBoundedContextCamelCase: 'iam',
+    ownerKey: 'iamAccount',
+    relation: {
+      expression: 'r.one.oAuthClient({ from: r.iamAccount.clientId, to: r.oAuthClient.id })',
+      label: 'client',
+    },
+  },
+  {
+    ownerBoundedContextCamelCase: 'oAuth',
+    ownerKey: 'oAuthCredential',
+    relation: {
+      expression: 'r.one.iamAccount({ from: r.oAuthCredential.accountId, to: r.iamAccount.id })',
+      label: 'account',
+    },
+  },
+  {
+    ownerBoundedContextCamelCase: 'oAuth',
+    ownerKey: 'oAuthCredential',
+    relation: {
+      expression: 'r.one.iamAccount({ from: r.oAuthCredential.impersonatorAccountId, to: r.iamAccount.id })',
+      label: 'impersonatorAccount',
+    },
+  },
+] as const;
+
+const DISABLED_GUARDS = ['AuthenticationDisabledAdapterGuard', 'AuthorizationDisabledAdapterGuard'];
+const IAM_GUARDS = ['AuthenticationJwtGuard', 'AuthorizationPermissionsGuard'];
+
+/**
+ * Restore the golden-reference guards in `@aurora/decorators/auth.decorator.ts`: the application
+ * packager writes the disabled guards there, so without this every `@Auth` endpoint stays open.
+ *
+ * Two states are recognised: the scaffold's disabled pair (rewritten) and the JWT/permissions pair
+ * (no-op, so a second run changes nothing). Any other state throws naming the file: a silent skip
+ * would ship open endpoints.
+ */
+export function restoreAuthGuards(sourceFile: SourceFile): void {
+  const file = sourceFile.getBaseName();
+  const call = CallExpressionDriver.findCallExpression(sourceFile, 'UseGuards');
+  if (!call) {
+    throw new Error(`${file}: no UseGuards(...) call found; cannot restore the authentication guards.`);
+  }
+
+  const guards = call.getArguments().map((argument) => argument.getText());
+  const is = (expected: string[]) => guards.length === expected.length && expected.every((g, i) => g === guards[i]);
+  if (is(IAM_GUARDS)) return;
+  if (!is(DISABLED_GUARDS)) {
+    throw new Error(
+      `${file}: UseGuards(${guards.join(', ')}) is neither the disabled guards of the scaffold nor ${IAM_GUARDS.join(' + ')}; refusing to rewrite it.`,
+    );
+  }
+
+  CallExpressionDriver.removeAllArguments(call);
+  for (const guard of IAM_GUARDS) CallExpressionDriver.addArgument(call, guard);
+  ImportDriver.createImportItems(sourceFile, '@aurora/modules/index.js', IAM_GUARDS);
+  for (const guard of DISABLED_GUARDS) {
+    ImportDriver.removeUnusedNamedImport(sourceFile, '@aurorajs.dev/core-back', guard);
+  }
+
+  sourceFile.saveSync();
+}
+
+/** The two local no-IAM bindings of `AuthenticationModule`: adapter class, its source and the token it binds. */
+const LOCAL_AUTHENTICATION_DEFAULTS = [
+  {
+    adapter: 'AnonymousAccountLoaderAdapter',
+    adapterImport: './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js',
+    token: 'ACCOUNT_LOADER',
+  },
+  {
+    adapter: 'NullAccessTokenStateReaderAdapter',
+    adapterImport: './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js',
+    token: 'ACCESS_TOKEN_STATE_READER',
+  },
+] as const;
+
+/** True when `element` is a `{ provide: <token>, ... }` provider object. */
+function isProviderBinding(element: import('ts-morph').Node, token: string): boolean {
+  return (
+    element.getKindName() === 'ObjectLiteralExpression' &&
+    (element as import('ts-morph').ObjectLiteralExpression)
+      .getProperty('provide')
+      ?.getText()
+      .replaceAll(/\s/g, '') === `provide:${token}`
+  );
+}
+
+/**
+ * Remove the scaffold's local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults from
+ * `AuthenticationModule`: a provider bound inside the module beats the one the global
+ * `BridgesModule` exports, so the real iam / o-auth adapters would never be resolved.
+ *
+ * Per default, both halves present (class entry + `{ provide, useExisting }`) are removed with
+ * their imports, both absent is a no-op (second run). One half only throws naming the file.
+ */
+export function removeLocalAuthenticationDefaults(sourceFile: SourceFile): void {
+  const file = sourceFile.getBaseName();
+  const args = DecoratorDriver.getClassDecoratorArguments(sourceFile, 'AuthenticationModule', 'Module');
+  const providers = getInitializer(args.getProperty('providers') as import('ts-morph').PropertyAssignment);
+  if (!providers) throw new Error(`${file}: AuthenticationModule has no @Module providers array.`);
+
+  for (const { adapter, adapterImport, token } of LOCAL_AUTHENTICATION_DEFAULTS) {
+    const elements = providers.getElements();
+    const hasClass = elements.some((el) => el.getText() === adapter);
+    const hasBinding = elements.some((el) => isProviderBinding(el, token));
+    if (hasClass !== hasBinding) {
+      throw new Error(
+        `${file}: AuthenticationModule registers ${hasClass ? adapter : `the ${token} binding`} but not ${hasClass ? `the ${token} binding` : adapter}; expected both or neither.`,
+      );
+    }
+
+    if (!hasClass) continue;
+    DecoratorDriver.removeDecoratorAdapter(sourceFile, 'AuthenticationModule', 'Module', 'providers', token);
+    ArrayDriver.removeItem(providers, adapter);
+    ImportDriver.removeUnusedNamedImport(sourceFile, adapterImport, adapter);
+    ImportDriver.removeUnusedNamedImport(sourceFile, './domain/ports/index.js', token);
+  }
 
   sourceFile.saveSync();
 }

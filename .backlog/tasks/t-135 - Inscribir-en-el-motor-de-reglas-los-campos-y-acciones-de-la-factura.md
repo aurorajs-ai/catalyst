@@ -4,7 +4,7 @@ title: Inscribir en el motor de reglas los campos y acciones de la factura
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-05 10:36'
+updated_date: '2026-10-06 10:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,6 +57,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Nota de T-142 (2026-10-06): T-142 divide la identificación en «resolver» y «veredicto». Las reglas de asociación a proveedor por equivalencia de CIF se insertan ENTRE los dos (PRD F8). El veredicto no envía el aviso SUPPLIER_TIN_MISMATCH cuando una regla de equivalencia explica la divergencia.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

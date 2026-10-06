@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-28 22:22'
+updated_date: '2026-10-06 10:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,6 +62,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Nota de T-142 (2026-10-06): al volcar un proveedor en la factura, si tiene dirección BILLING con isActive = true, el volcado escribe esa dirección y sustituye la que leyó el OCR; si no tiene, la cabecera mantiene la del OCR. Con varias BILLING activas se usa la primera; recomendación: ordenar por isPrimary y después por rowId. Falta decidir cómo se cuadra con la dirección del OCR. Escribir los proveedores a través de los handlers del maestro: el listener de T-142 libera las facturas bloqueadas con sus eventos created/updated.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
