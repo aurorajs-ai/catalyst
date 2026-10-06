@@ -32,7 +32,7 @@
 ## 6. Mirror and scoped gates
 
 - [x] 6.1 Regenerate the template mirror with `node scripts/packager/publish.mjs`; verify `git status` shows the expected template changes and `pnpm test:packager` passes.
-- [ ] 6.2 Run `pnpm cli:test`, `pnpm test:packager`, Prettier and the barrels lint on the diff; verify all exit 0.
+- [x] 6.2 Run `pnpm cli:test`, `pnpm test:packager`, Prettier and the barrels lint on the diff; verify all exit 0.
 
 ## 7. End-to-end acceptance on a scratch app
 
