@@ -38,8 +38,8 @@ Test runner for every RED/GREEN task: `pnpm --filter aurora-back test business-p
 
 ## 7. Verdict
 
-- [ ] 7.1 RED: `…identification-verdict.service.spec.ts` — `NOT_FOUND` → mover to `BLOCKED_WITHOUT_SUPPLIER` then `BLOCKED_WITHOUT_SUPPLIER` notice to the invoice legal entity (after the move resolves); `NOT_FOUND` + `WITHOUT_LEGAL_ENTITY` → blocked wins and the customer-CIF trace line is still written; `SEVERAL` → `IN_REVIEW`; `WITHOUT_LEGAL_ENTITY` → `IN_REVIEW` + trace line with the read CIF; all clear → no move, no notice; `tinMismatch` → `SUPPLIER_TIN_MISMATCH` trace line and notice; no legal entity → no notice of any kind; see it fail
-- [ ] 7.2 GREEN: implement verdict (design D6); verify the spec passes
+- [x] 7.1 RED: `…identification-verdict.service.spec.ts` — `NOT_FOUND` → mover to `BLOCKED_WITHOUT_SUPPLIER` then `BLOCKED_WITHOUT_SUPPLIER` notice to the invoice legal entity (after the move resolves); `NOT_FOUND` + `WITHOUT_LEGAL_ENTITY` → blocked wins and the customer-CIF trace line is still written; `SEVERAL` → `IN_REVIEW`; `WITHOUT_LEGAL_ENTITY` → `IN_REVIEW` + trace line with the read CIF; all clear → no move, no notice; `tinMismatch` → `SUPPLIER_TIN_MISMATCH` trace line and notice; no legal entity → no notice of any kind; see it fail
+- [x] 7.2 GREEN: implement verdict (design D6); verify the spec passes
 
 ## 8. Pipeline and entry points
 
