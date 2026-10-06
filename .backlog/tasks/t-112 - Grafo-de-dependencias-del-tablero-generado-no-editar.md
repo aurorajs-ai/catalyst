@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-06 09:06'
+updated_date: '2026-10-06 09:45'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,6 +49,7 @@ LISTAS — sin dependencias abiertas
   T-239 [To Do] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
   T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
+  T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
 EN ESPERA
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura  espera a: T-142
   T-143 [To Do] - Controlar las facturas duplicadas por NIF del proveedor y número de factura  espera a: T-142

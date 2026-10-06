@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-05 21:05'
+updated_date: '2026-10-06 09:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,3 +57,19 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisiones revisadas en sesión con el propietario (2026-10-06):
+- D1 Momento: llamada explícita al cerrar la extracción (salvo dudosa o listener fallido) y en cada transición MANUAL que entra en EXTRACTED. Volver a EXTRACTED repite los pasos programáticos, nunca la IA.
+- D2a Proveedor: si el documento trae businessPartnerId (PORTAL), manda el canal; el CIF solo se busca si falta. Si el CIF leído diverge del CIF del proveedor del canal: aviso por correo SUPPLIER_TIN_MISMATCH (nuevo tipo en el catálogo de avisos) y línea en la trazabilidad; T-154 lo muestra en el detalle.
+- D2b Sociedad: manda el CIF del cliente; la sociedad del canal solo si el CIF no coincide con ninguna.
+- D2c Orden: el paso se divide en «resolver» (asigna, sin bloquear ni avisar) y «veredicto» (bloqueo, revisión, avisos). T-135 inserta las reglas de asociación por equivalencia de CIF entre los dos (PRD F8: CIF extranjero → proveedor español). La divergencia explicada por una regla de equivalencia no avisa.
+- D3a CIF: mayúsculas; sin espacios, guiones ni puntos; dos claves por CIF (completa y sin las dos primeras letras); coinciden si comparten una clave. Test: B-83910570 = b83910570.
+- D3b Coincidencia múltiple: resolver no asigna; veredicto: ninguna → BLOCKED_WITHOUT_SUPPLIER con aviso; varias → IN_REVIEW. Sociedad múltiple → la del canal.
+- D4 Volcado del proveedor: supplierLegalName = tenant.name, supplierTin = tin. La dirección la lee el OCR (añadir VendorAddress al puerto y al adaptador de Azure); el volcado no la toca mientras el proveedor no tenga dirección BILLING activa (T-157).
+- D5 Volcado de la sociedad: legalEntityLegalName = legalName ?? name, legalEntityTin = tin.
+- D6 Sin sociedad no hay aviso. T-243 hace obligatoria la sociedad en la subida del portal; con ella, los tres canales traen sociedad.
+Pendientes: criterio 5 frente a D2b; D7 asignación manual; D8 disparador del criterio 4.
+<!-- SECTION:NOTES:END -->
