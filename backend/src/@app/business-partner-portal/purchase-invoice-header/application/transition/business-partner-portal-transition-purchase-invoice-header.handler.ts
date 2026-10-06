@@ -6,7 +6,11 @@ import {
   BusinessPartnerPortalPurchaseInvoiceHeader,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput,
 } from '@api/graphql.js';
+import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -17,6 +21,8 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
     private readonly stateMoverService: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+    private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+    private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
   ) {}
 
   // Not decorated with @ApplySchema: the payload is not aggregate-shaped (`toStateId` is no field of
@@ -31,14 +37,29 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
     // role-checked transition whatever its body carries.
     options?: { isAutomatic?: boolean },
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
-    const { invoice } = await this.stateMoverService.main({
+    const isAutomatic = options?.isAutomatic ?? false;
+    const { invoice, state } = await this.stateMoverService.main({
       invoiceId: payload.id,
       toStateId: payload.toStateId,
-      isAutomatic: options?.isAutomatic ?? false,
+      isAutomatic,
       account: handlerMeta?.currentAccount ?? null,
       handlerMeta,
     });
 
-    return invoice;
+    // A reviewer sending the invoice back to EXTRACTED asks for the programmatic steps again; an
+    // automatic move is the caller's own step and that caller runs identification explicitly.
+    if (
+      isAutomatic ||
+      state.code !== BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTRACTED
+    ) {
+      return invoice;
+    }
+
+    await this.identificationService.main(
+      payload.id,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
+    );
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }
 }
