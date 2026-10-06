@@ -44,7 +44,8 @@ See proposal.md (Why) and the delta specs for the behavior. State of the code th
 **Non-Goals:**
 - Registering invoice fields/actions in the rules engine, equivalence rules (T-135).
 - Copying the supplier address from the master (T-157, BILLING address).
-- Any migration, index or normalized CIF column.
+- Partial or fuzzy matching of tax ids (`pg_trgm`) — see D11.
+- Stripping printed labels (`NIF:`, `RNC`…) from the OCR value — see D11.
 
 ## Decisions
 
@@ -101,14 +102,14 @@ not configured (same message shape as today's completion service). Alternatives 
 `businessPartnerPortalTinKeys(tin) → string[]`: `null`/blank → `[]`; else
 `v = tin.toUpperCase().replace(/[\s.-]/g, '')`; keys `[v]`, plus `v.slice(2)` when `/^[A-Z]{2}/`
 matches and the rest is non-empty. `businessPartnerPortalTinsMatch(a, b)` = key intersection not
-empty. Candidate lists are matched in memory: business partners with a non-null tin whose `type`
-contains `SUPPLIER` (`get` service, `where: { and: [{ tin: { isNull: false } }, { type: { contains:
-['SUPPLIER'] } }] }`; owner decision 2026-10-06; not applied to the PORTAL channel supplier nor to a
-manual assignment). `contains` maps to Drizzle `arrayContains` (Postgres `@>`) in
-`packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts:191`; `type` is
-`varchar('type').array()`, the same column shape as `legal-entity-contact.notification_types`, which
-`NoticeNotificationService` already filters with `{ contains: [noticeType] }` in production code, legal entities (`get`, small configuration table), blocked invoices
-for the listener.
+empty. Superseded for normalization and for the supplier search by D11 (widened normalization,
+stored keys, indexed overlap). The supplier candidates are restricted to `type` contains `SUPPLIER`
+(owner decision 2026-10-06; not applied to the PORTAL channel supplier nor to a manual assignment):
+`contains` maps to Drizzle `arrayContains` (Postgres `@>`) in
+`packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts:191`, on the same
+`varchar(...).array()` column shape `NoticeNotificationService` already filters in production. Legal
+entities (`get`, small configuration table) and the listener's blocked invoices are matched in
+memory.
 
 ### D4 — Resolve: decision from current data
 
@@ -218,7 +219,8 @@ cost of a NULL if Azure returns alpha-3. A follow-up may add a mapping once meas
    `icons.providers.ts`) unless the change needs them; regen updates `@api/graphql.ts` and
    `frontend/src/app/aurora.types.ts`.
 5. i18n `backend/src/i18n/{en,es}/businessPartnerPortal.json`: subject/body for
-   `SUPPLIER_TIN_MISMATCH`. No migration (varchar columns; descriptions only on the header).
+   `SUPPLIER_TIN_MISMATCH`. No migration for these (varchar columns; descriptions only on the header); the only migrations are
+   those of D11.
 
 ### D10 — Tests (runner `pnpm --filter aurora-back test business-partner-portal`)
 
@@ -229,10 +231,55 @@ call order (a `sequence` array), not mock return values. AC7 test: copy, then ch
 run any non-identification path, assert the invoice update service was not called with new values.
 Generated code is not unit-tested; the e2e capability tests are launched by the user (shared DB).
 
+### D11 — Indexed supplier search by stored tax-id keys (owner decision, measured)
+
+Measured by the owner on Postgres 17 with 1M partners: sequential `ILIKE` ~96 ms; `pg_trgm` with an
+interleaved pattern 441 ms (useless); a normalized keys column with GIN and `&&` 0.05 ms. Chosen:
+
+1. **Normalization widened**: uppercase, then remove every character outside `[A-Z0-9]`
+   (`replace(/[^A-Z0-9]/g, '')`). ASCII on purpose: the same definition is written in SQL for the
+   backfill as `regexp_replace(upper(tin), '[^A-Z0-9]', '', 'g')`, with no locale-dependent class
+   (`[:alnum:]`, `\p{L}`) that could make the two sides disagree. Key rule unchanged.
+2. **`business-partner.tinKeys`** (`cliter/business-partner-portal/business-partner.aurora.yaml`):
+   `type: array`, `arrayOptions.type: varchar`, `nullable: true`, `readOnly: true`, `index: index`,
+   `indexUsing: GIN`, `indexName: bpp_business_partner_tin_keys`. Precedents: `entityTypes` in
+   `cliter/tools/custom-field-group.aurora.yaml` (varchar array, `indexUsing: GIN`, emitted as
+   `index(...).using('GIN', …)`), and `readOnly: true` as on `invoiceNumber`/`stateId` (removed from
+   every generated input and rejected by `@ApplySchema`; the create and update SERVICES still write it).
+   Regen back + front of `business-partner` with `--force`, per-file `.origin` reconciliation (its
+   create/update/delete handlers carry IAM provisioning customizations that must survive).
+3. **Computation** in the create and update-by-id handlers of `business-partner`, inside their
+   customizations regions: `tinKeys = keys(tin)` or NULL when empty, added to what the service
+   persists. The update handler recomputes from the resulting `tin` (payload value when present, stored
+   value otherwise). The bulk update handler, if not excluded in the YAML, gets the same computation;
+   verify during apply.
+4. **Migrations**: drizzle-kit migration for the column + GIN index (`pnpm --filter aurora-back
+   db:generate`, see `catalyst-schema-migrations`); data migration
+   `backend/src/database/migrations/0006_backfill_business_partner_tin_keys.sql` with `-- @up`
+   computing the keys in SQL (full value; plus the value without its first two characters when they
+   match `^[A-Z]{2}` and the rest is non-empty; NULL when empty) and `-- @down` setting NULL, same shape
+   as `0002_backfill_custom_field_group_entity_types.sql`.
+5. **Resolve query**: `where: { and: [{ tinKeys: { overlap: keys(headerTin) } }, { type: { contains:
+   ['SUPPLIER'] } }] }` through the `get` service; no `tin` filter and no in-memory scan, since
+   key overlap is exactly the match rule. `overlap` maps to Drizzle `arrayOverlaps` (`&&`) in
+   `drizzle.criteria.ts:192`, which the GIN index serves. An empty key list (no header CIF) skips the
+   query and reports `NOT_FOUND`.
+6. **Listener**: unchanged in shape; matches the small set of `BLOCKED_WITHOUT_SUPPLIER` invoices in
+   memory against the partner's keys (computed from its `tin` with the same function).
+
+Out of scope, recorded: `pg_trgm` (measured useless for this pattern; partial matching is a risk for
+an unattended step; a human-facing master search index is a separate future decision). Stripping
+printed labels such as `NIF:` or `RNC` from the OCR value: unmeasured (no processed OCR document in
+the database), and a wrong label list could delete letters of a real CIF.
+
 ## Risks / Trade-offs
 
-- [In-memory matching loads every partner with tin per evaluation] → acceptable at ACME scale (owner
-  decision); a normalized column is the escape hatch if it is measured as slow.
+- [`tinKeys` drifts from `tin` if a future write path bypasses the master handlers] → the handlers are
+  the only write path today (manual admin, SAP sync T-157 goes through them); a direct SQL write must
+  recompute the keys with the same expression as the backfill.
+- [Backfill SQL and the TypeScript function diverge] → the ASCII-only definition is expressible
+  identically in both; a spec compares the function with the SQL expression's output on a fixture
+  list.
 - [Automatic release from update-by-id skips the transition role check] → owner decision; covered by
   `/security-review`.
 - [Moves through the mover no longer emit `…transitioned`] → no listener today; documented in the
@@ -243,5 +290,8 @@ Generated code is not unit-tested; the e2e capability tests are launched by the 
 
 ## Migration Plan
 
-No database migration. Deploy is the normal backend + frontend build. Rollback: revert the commit; the
-added enum values left in trace rows stay readable as plain strings.
+Two migrations (D11): the drizzle-kit migration that adds `business_partner_portal_business_partner.tin_keys`
+(`varchar[]`, nullable) and its GIN index, then the `tools` data migration that backfills it. Both run
+at boot (migrate-on-boot), schema first. Deploy is the normal backend + frontend build. Rollback: the
+backfill's `@down` sets the column to NULL; reverting the commit and the drizzle migration drops
+column and index. The added trace enum values left in rows stay readable as plain strings.

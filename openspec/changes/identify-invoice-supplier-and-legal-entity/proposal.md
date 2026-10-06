@@ -10,9 +10,12 @@ releases a blocked invoice. Backlog task: **T-142** (owner decisions of 2026-10-
 
 ## What Changes
 
-- New **CIF normalizer**: uppercase, strip spaces, hyphens and dots; every CIF yields two keys (full,
-  and without its first two characters when both are letters); two CIFs match when they share a key.
-  Matching happens in memory, with no normalized column in the database.
+- New **CIF normalizer**: uppercase, remove every character that is not an ASCII letter or digit;
+  every CIF yields two keys (full, and without its first two characters when both are letters); two
+  CIFs match when they share a key.
+- New **`business-partner.tinKeys`** (owner decision, measured): the keys of the partner's tin,
+  system-computed on every create and update, read-only in the API, GIN-indexed and backfilled; the
+  supplier search by CIF is an indexed array overlap instead of loading every supplier.
 - New **identification pipeline** in two steps:
   - **resolve**: assigns `businessPartnerId` and `legalEntityId` and copies the master's fiscal data
     onto the header (the *volcado*); it never moves the invoice and never notifies;
@@ -44,8 +47,8 @@ releases a blocked invoice. Backlog task: **T-142** (owner decisions of 2026-10-
   `supplierPostalCode`, `supplierProvince`, `supplierCountryCode` (country only when it is a
   two-letter value).
 - YAML enum changes (trace `eventType`, contact `notificationTypes`) and header field descriptions,
-  followed by `catalyst generate` (backend + frontend) and `.origin` reconciliation. No migration:
-  both enum columns are varchar.
+  followed by `catalyst generate` (backend + frontend) and `.origin` reconciliation. The enum changes need no
+  migration (varchar columns); `business-partner.tinKeys` adds a schema migration and a backfill.
 
 Out of scope: rules-engine field/action registration and CIF-equivalence rules (T-135), duplicate
 control (T-143), supplier billing address from the master (T-157), mandatory legal entity on portal
@@ -128,4 +131,5 @@ upload (T-243), the SAP projector into business-partner (T-156/T-157), the invoi
   without the transition's role check (owner decision, automatic edge).
 - Security surface: that release path bypasses a role check from a user-triggered operation →
   `/security-review` runs before `judgment-day`.
-- No migration, no new dependency.
+- Migrations: a drizzle-kit migration (column `tin_keys` + GIN index) and a `tools` data migration
+  backfilling it. No new dependency.
