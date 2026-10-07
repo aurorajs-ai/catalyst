@@ -14,6 +14,13 @@
     "rulesEngineConditionFieldForeign": "The field \"{fieldId}\" does not belong to the entity of this rule.",
     "rulesEngineConditionValueRequired": "The operator \"{operatorCode}\" requires a value.",
     "rulesEngineConditionValueForbidden": "The operator \"{operatorCode}\" takes no value.",
-    "rulesEngineActionTypeForeign": "The action type \"{actionTypeId}\" does not belong to the entity of this rule."
+    "rulesEngineActionTypeForeign": "The action type \"{actionTypeId}\" does not belong to the entity of this rule.",
+    "rulesEngineOptionsTargetInvalid": "Exactly one target is required: a field, or an action type together with one of its parameters.",
+    "rulesEngineOptionsEntityUnknown": "The rules engine entity \"{entityId}\" does not exist.",
+    "rulesEngineOptionsFieldUnknown": "The field \"{fieldCode}\" does not belong to this entity.",
+    "rulesEngineOptionsActionTypeUnknown": "The action type \"{actionTypeCode}\" does not belong to this entity.",
+    "rulesEngineOptionsParameterUnknown": "The action type \"{actionTypeCode}\" has no parameter \"{parameterCode}\".",
+    "rulesEngineOptionsNotRegistered": "\"{code}\" is not registered in the running application for \"{entityType}\".",
+    "rulesEngineOptionsTypeWithoutOptions": "\"{code}\" is of type {type} and offers no options."
   }
 }

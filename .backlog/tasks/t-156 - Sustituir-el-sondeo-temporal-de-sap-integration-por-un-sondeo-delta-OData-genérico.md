@@ -3,9 +3,10 @@ id: T-156
 title: >-
   Sustituir el sondeo temporal de sap-integration por un sondeo delta OData
   genérico
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-10-07 07:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

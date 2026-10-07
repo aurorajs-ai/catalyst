@@ -56,6 +56,10 @@ aggregateProperties:
     nullable: true
     description: |
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: automation/rules-engine-entity/get-options
+    resolverType: query
+    httpMethod: post
 excludedOperations:
   - count
   - operation: create

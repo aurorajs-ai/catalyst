@@ -86,7 +86,14 @@
     "rulesEngineConditionFieldForeign": "The field \"{{fieldId}}\" does not belong to the entity of this rule.",
     "rulesEngineConditionValueRequired": "The operator \"{{operatorCode}}\" requires a value.",
     "rulesEngineConditionValueForbidden": "The operator \"{{operatorCode}}\" takes no value.",
-    "rulesEngineActionTypeForeign": "The action type \"{{actionTypeId}}\" does not belong to the entity of this rule."
+    "rulesEngineActionTypeForeign": "The action type \"{{actionTypeId}}\" does not belong to the entity of this rule.",
+    "rulesEngineOptionsTargetInvalid": "Exactly one target is required: a field, or an action type together with one of its parameters.",
+    "rulesEngineOptionsEntityUnknown": "The rules engine entity \"{{entityId}}\" does not exist.",
+    "rulesEngineOptionsFieldUnknown": "The field \"{{fieldCode}}\" does not belong to this entity.",
+    "rulesEngineOptionsActionTypeUnknown": "The action type \"{{actionTypeCode}}\" does not belong to this entity.",
+    "rulesEngineOptionsParameterUnknown": "The action type \"{{actionTypeCode}}\" has no parameter \"{{parameterCode}}\".",
+    "rulesEngineOptionsNotRegistered": "\"{{code}}\" is not registered in the running application for \"{{entityType}}\".",
+    "rulesEngineOptionsTypeWithoutOptions": "\"{{code}}\" is of type {{type}} and offers no options."
   },
   "rules-engine-entity": {
     "RowId": "Row ID",
@@ -108,7 +115,12 @@
     "RulesEngineFieldDetails": "Rules engine field details",
     "RulesEngineFieldDetailsDescription": "Fill in the rules engine field information.",
     "NoRulesEngineFieldsFound": "No rules engine fields found.",
-    "RulesEngineEntity": "Entity"
+    "RulesEngineEntity": "Entity",
+    "ValueType": "Value type",
+    "ValueType.TEXT": "Text",
+    "ValueType.NUMBER": "Number",
+    "ValueType.OPTIONS": "Options",
+    "ValueType.REFERENCE": "Reference"
   },
   "rules-engine-operator": {
     "RowId": "Row ID",
@@ -131,7 +143,8 @@
     "RulesEngineActionTypeDetails": "Rules engine action type details",
     "RulesEngineActionTypeDetailsDescription": "Fill in the rules engine action type information.",
     "NoRulesEngineActionTypesFound": "No rules engine action types found.",
-    "RulesEngineEntity": "Entity"
+    "RulesEngineEntity": "Entity",
+    "Parameters": "Parameters"
   },
   "rules-engine-condition": {
     "RowId": "Row ID",
@@ -162,27 +175,6 @@
     "NoRulesEngineActionsFound": "No rules engine actions found.",
     "RulesEngineActionType": "Action type",
     "RulesEngineRule": "Rule"
-  },
-  "rules-engine-mailbox": {
-    "RowId": "Row ID",
-    "Name": "Name",
-    "Email": "Email",
-    "Title": "Rules engine mailboxes",
-    "RulesEngineMailbox": "Rules engine mailbox",
-    "RulesEngineMailboxDetails": "Rules engine mailbox details",
-    "RulesEngineMailboxDetailsDescription": "Fill in the rules engine mailbox information.",
-    "NoRulesEngineMailboxesFound": "No rules engine mailboxes found."
-  },
-  "rules-engine-destination-code": {
-    "RowId": "Row ID",
-    "Code": "Code",
-    "Name": "Name",
-    "Mailboxes": "Mailboxes",
-    "Title": "Rules engine destination codes",
-    "RulesEngineDestinationCode": "Rules engine destination code",
-    "RulesEngineDestinationCodeDetails": "Rules engine destination code details",
-    "RulesEngineDestinationCodeDetailsDescription": "Fill in the rules engine destination code information.",
-    "NoRulesEngineDestinationCodesFound": "No rules engine destination codes found."
   },
   "rules-engine-rule": {
     "RowId": "Row ID",

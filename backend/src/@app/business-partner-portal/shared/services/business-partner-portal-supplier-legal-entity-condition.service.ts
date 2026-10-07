@@ -32,6 +32,8 @@ export class BusinessPartnerPortalSupplierLegalEntityConditionService {
     return {
       code: BUSINESS_PARTNER_PORTAL_SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY_FIELD_CODE,
       label: 'Supplier assigned to the legal entity',
+      // The vocabulary has no boolean type: a rule compares the text form, `true` or `false`.
+      valueType: 'TEXT',
       resolve: async ({ businessPartnerId, legalEntityId }, options) => {
         if (!businessPartnerId || !legalEntityId) return false;
 

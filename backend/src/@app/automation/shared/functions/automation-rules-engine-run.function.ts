@@ -1,6 +1,5 @@
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import type {
-  AutomationRulesEngineActionContext,
   AutomationRulesEngineActionDeclaration,
   AutomationRulesEngineActionResult,
   AutomationRulesEngineConditionResult,
@@ -54,10 +53,6 @@ export interface AutomationRulesEngineRunInput<TItem extends { id: string }> {
   ): Pick<AutomationRulesEngineActionDeclaration<TItem>, 'execute'> | undefined;
   /** Runs `callback` in a savepoint: a throw rolls back to it and is rethrown. */
   runInSavepoint<T>(callback: (savepointOptions: RepositoryOptions) => Promise<T>): Promise<T>;
-  createDestinations(
-    facts: { get(fieldCode: string): Promise<unknown> },
-    options: RepositoryOptions,
-  ): AutomationRulesEngineActionContext<TItem>['destinations'];
 }
 
 const byRowId = <T extends { rowId: number }>(a: T, b: T): number => a.rowId - b.rowId;
@@ -200,7 +195,6 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
             parameters: action.parameters,
             options: savepointOptions,
             facts,
-            destinations: input.createDestinations(facts, savepointOptions),
           }),
         );
 

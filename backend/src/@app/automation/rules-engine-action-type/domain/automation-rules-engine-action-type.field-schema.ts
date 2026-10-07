@@ -45,6 +45,12 @@ export const AutomationRulesEngineActionTypeFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'parameters',
+    type: 'jsonb',
+    nullable: true,
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

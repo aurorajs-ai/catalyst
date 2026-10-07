@@ -33,6 +33,7 @@ export const automationRulesEngineActionTypeFields: TypedDocumentNode<
     }
     code
     label
+    parameters
     createdAt
     updatedAt
   }

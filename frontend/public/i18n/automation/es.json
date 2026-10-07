@@ -86,7 +86,14 @@
     "rulesEngineConditionFieldForeign": "El campo \"{{fieldId}}\" no pertenece a la entidad de esta regla.",
     "rulesEngineConditionValueRequired": "El operador \"{{operatorCode}}\" requiere un valor.",
     "rulesEngineConditionValueForbidden": "El operador \"{{operatorCode}}\" no admite valor.",
-    "rulesEngineActionTypeForeign": "El tipo de acción \"{{actionTypeId}}\" no pertenece a la entidad de esta regla."
+    "rulesEngineActionTypeForeign": "El tipo de acción \"{{actionTypeId}}\" no pertenece a la entidad de esta regla.",
+    "rulesEngineOptionsTargetInvalid": "Se requiere exactamente un destino: un campo, o un tipo de acción junto con uno de sus parámetros.",
+    "rulesEngineOptionsEntityUnknown": "La entidad del motor de reglas \"{{entityId}}\" no existe.",
+    "rulesEngineOptionsFieldUnknown": "El campo \"{{fieldCode}}\" no pertenece a esta entidad.",
+    "rulesEngineOptionsActionTypeUnknown": "El tipo de acción \"{{actionTypeCode}}\" no pertenece a esta entidad.",
+    "rulesEngineOptionsParameterUnknown": "El tipo de acción \"{{actionTypeCode}}\" no tiene el parámetro \"{{parameterCode}}\".",
+    "rulesEngineOptionsNotRegistered": "\"{{code}}\" no está registrado en la aplicación en ejecución para \"{{entityType}}\".",
+    "rulesEngineOptionsTypeWithoutOptions": "\"{{code}}\" es de tipo {{type}} y no ofrece opciones."
   },
   "rules-engine-entity": {
     "RowId": "ID de fila",
@@ -108,7 +115,12 @@
     "RulesEngineFieldDetails": "Detalles del campo",
     "RulesEngineFieldDetailsDescription": "Completa la información del campo.",
     "NoRulesEngineFieldsFound": "No se encontraron campos.",
-    "RulesEngineEntity": "Entidad"
+    "RulesEngineEntity": "Entidad",
+    "ValueType": "Tipo de valor",
+    "ValueType.TEXT": "Texto",
+    "ValueType.NUMBER": "Número",
+    "ValueType.OPTIONS": "Opciones",
+    "ValueType.REFERENCE": "Referencia"
   },
   "rules-engine-operator": {
     "RowId": "ID de fila",
@@ -131,7 +143,8 @@
     "RulesEngineActionTypeDetails": "Detalles del tipo de acción",
     "RulesEngineActionTypeDetailsDescription": "Completa la información del tipo de acción.",
     "NoRulesEngineActionTypesFound": "No se encontraron tipos de acción.",
-    "RulesEngineEntity": "Entidad"
+    "RulesEngineEntity": "Entidad",
+    "Parameters": "Parámetros"
   },
   "rules-engine-condition": {
     "RowId": "ID de fila",
@@ -162,27 +175,6 @@
     "NoRulesEngineActionsFound": "No se encontraron acciones.",
     "RulesEngineActionType": "Tipo de acción",
     "RulesEngineRule": "Regla"
-  },
-  "rules-engine-mailbox": {
-    "RowId": "ID de fila",
-    "Name": "Nombre",
-    "Email": "Correo electrónico",
-    "Title": "Buzones del motor de reglas",
-    "RulesEngineMailbox": "Buzón del motor de reglas",
-    "RulesEngineMailboxDetails": "Detalles del buzón",
-    "RulesEngineMailboxDetailsDescription": "Completa la información del buzón.",
-    "NoRulesEngineMailboxesFound": "No se encontraron buzones."
-  },
-  "rules-engine-destination-code": {
-    "RowId": "ID de fila",
-    "Code": "Código",
-    "Name": "Nombre",
-    "Mailboxes": "Buzones",
-    "Title": "Códigos de destino del motor de reglas",
-    "RulesEngineDestinationCode": "Código de destino del motor de reglas",
-    "RulesEngineDestinationCodeDetails": "Detalles del código de destino",
-    "RulesEngineDestinationCodeDetailsDescription": "Completa la información del código de destino.",
-    "NoRulesEngineDestinationCodesFound": "No se encontraron códigos de destino."
   },
   "rules-engine-rule": {
     "RowId": "ID de fila",
