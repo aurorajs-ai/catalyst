@@ -39,46 +39,6 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-position-event.Status') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <hlm-select [formField]="signalForm.status">
-            <hlm-select-trigger
-              aria-required="true"
-              class="w-full"
-              buttonId="status"
-            >
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValueTemplate
-                let-value
-              >
-                {{ t('production-planning.production-order-position-event.Status.' + value) }}
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="IN_PROGRESS">
-                {{ t('production-planning.production-order-position-event.Status.IN_PROGRESS') }}
-              </hlm-select-item>
-              <hlm-select-item value="DONE">
-                {{ t('production-planning.production-order-position-event.Status.DONE') }}
-              </hlm-select-item>
-            </hlm-select-content>
-          </hlm-select>
-          @for (error of signalForm.status().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.ProcessId') }}
@@ -276,16 +236,16 @@ import {
 
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('production-planning.production-order-position-event.TotalDuration') }}
+            {{ t('production-planning.production-order-position-event.TotalWeight') }}
           </label>
           <input
-            id="totalDuration"
+            id="totalWeight"
             type="number"
-            [formField]="signalForm.totalDuration"
+            [formField]="signalForm.totalWeight"
             step="1"
             hlmInput
           />
-          @for (error of signalForm.totalDuration().errors(); track error.kind) {
+          @for (error of signalForm.totalWeight().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -301,23 +261,6 @@ import {
             hlmTextarea
           ></textarea>
           @for (error of signalForm.observations().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-position-event.TotalWeight') }}
-          </label>
-          <input
-            id="totalWeight"
-            type="number"
-            [formField]="signalForm.totalWeight"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.totalWeight().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -350,7 +293,6 @@ export class ProductionOrderPositionEventFormComponent {
     id: string | null;
     productionOrderPositionId: string | null;
     accountId: string | null;
-    status: string | null;
     processId: string | null;
     roomId: string | null;
     equipmentId: string | null;
@@ -358,16 +300,14 @@ export class ProductionOrderPositionEventFormComponent {
     endAt: string | null;
     typeStop: string | null;
     issueTypeId: string | null;
-    totalDuration: number | null;
-    observations: string;
     totalWeight: number | null;
+    observations: string;
   }>(() => {
     const init = this.initial();
     return {
       id: init?.id ?? null,
       productionOrderPositionId: init?.productionOrderPositionId ?? null,
       accountId: init?.accountId ?? null,
-      status: init?.status ?? null,
       processId: init?.processId ?? null,
       roomId: init?.roomId ?? null,
       equipmentId: init?.equipmentId ?? null,
@@ -375,14 +315,12 @@ export class ProductionOrderPositionEventFormComponent {
       endAt: init?.endAt ?? null,
       typeStop: init?.typeStop ?? null,
       issueTypeId: init?.issueTypeId ?? null,
-      totalDuration: init?.totalDuration ?? null,
-      observations: init?.observations ?? '',
       totalWeight: init?.totalWeight ?? null,
+      observations: init?.observations ?? '',
     };
   });
 
   readonly signalForm = form(this.model, (path) => {
-    required(path.status);
     required(path.processId);
     required(path.typeStop);
   });

@@ -6812,8 +6812,6 @@ export type ProductionPlanningCreateProductionOrderPositionEventInput = {
   productionOrderPositionId: Scalars['ID']['input'];
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
 };
@@ -7302,8 +7300,6 @@ export type ProductionPlanningUpdateProductionOrderPositionEventByIdInput = {
   productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
 };
@@ -7319,8 +7315,6 @@ export type ProductionPlanningUpdateProductionOrderPositionEventsInput = {
   productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
 };

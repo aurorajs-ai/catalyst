@@ -50,6 +50,7 @@ export const ProductionPlanningProductionOrderPositionEventFieldSchema: FieldSch
     type: 'enum',
     nullable: false,
     enumOptions: ['IN_PROGRESS', 'DONE'],
+    readOnly: true,
   },
   {
     name: 'processId',
@@ -119,15 +120,16 @@ export const ProductionPlanningProductionOrderPositionEventFieldSchema: FieldSch
     name: 'totalDuration',
     type: 'int',
     nullable: true,
-  },
-  {
-    name: 'observations',
-    type: 'text',
-    nullable: true,
+    readOnly: true,
   },
   {
     name: 'totalWeight',
     type: 'int',
+    nullable: true,
+  },
+  {
+    name: 'observations',
+    type: 'text',
     nullable: true,
   },
   {

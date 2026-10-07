@@ -66,6 +66,7 @@ aggregateProperties:
       - DONE
     nullable: false
     defaultValue: IN_PROGRESS
+    readOnly: true
     index: index
     description: |
       Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level.
@@ -169,19 +170,22 @@ aggregateProperties:
     type: int
     nullable: true
     unsigned: true
+    readOnly: true
     description: |
       Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time. Used for performance analysis and future batch planning.
+  - name: totalWeight
+    type: int
+    nullable: true
+    unsigned: true
+    widget:
+      span: 4
+    description: |
+      Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
   - name: observations
     type: text
     nullable: true
     description: |
       Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.
-  - name: totalWeight
-    type: int
-    nullable: true
-    unsigned: true
-    description: |
-      Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
   - name: createdAt
     type: dateTime
     nullable: true
