@@ -166,50 +166,5 @@
     "NoRulesEngineActionTypesFound": "No se encontraron tipos de acción.",
     "RulesEngineEntity": "Entidad",
     "Parameters": "Parámetros"
-  },
-  "rules-engine-condition": {
-    "RowId": "ID de fila",
-    "RuleId": "Regla",
-    "FieldId": "Campo",
-    "OperatorId": "Operador",
-    "Value": "Valor",
-    "Title": "Condiciones del motor de reglas",
-    "RulesEngineCondition": "Condición del motor de reglas",
-    "RulesEngineConditionDetails": "Detalles de la condición",
-    "RulesEngineConditionDetailsDescription": "Completa la información de la condición.",
-    "NoRulesEngineConditionsFound": "No se encontraron condiciones.",
-    "RulesEngineField": "Campo",
-    "RulesEngineOperator": "Operador",
-    "RulesEngineRule": "Regla"
-  },
-  "rules-engine-action": {
-    "RowId": "ID de fila",
-    "RuleId": "Regla",
-    "ActionTypeId": "Tipo de acción",
-    "Parameters": "Parámetros",
-    "ParametersInvalidJson": "Los parámetros deben ser un objeto JSON.",
-    "Sort": "Orden",
-    "Title": "Acciones del motor de reglas",
-    "RulesEngineAction": "Acción del motor de reglas",
-    "RulesEngineActionDetails": "Detalles de la acción",
-    "RulesEngineActionDetailsDescription": "Completa la información de la acción.",
-    "NoRulesEngineActionsFound": "No se encontraron acciones.",
-    "RulesEngineActionType": "Tipo de acción",
-    "RulesEngineRule": "Regla"
-  },
-  "rules-engine-rule": {
-    "RowId": "ID de fila",
-    "EntityId": "Entidad",
-    "Name": "Nombre",
-    "Priority": "Prioridad",
-    "IsActive": "Activa",
-    "Conditions": "Condiciones",
-    "Actions": "Acciones",
-    "Title": "Reglas del motor de reglas",
-    "RulesEngineRule": "Regla del motor de reglas",
-    "RulesEngineRuleDetails": "Detalles de la regla",
-    "RulesEngineRuleDetailsDescription": "Completa la información de la regla.",
-    "NoRulesEngineRulesFound": "No se encontraron reglas.",
-    "RulesEngineEntity": "Entidad"
   }
 }

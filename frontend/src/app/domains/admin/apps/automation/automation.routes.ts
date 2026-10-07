@@ -7,8 +7,6 @@ import {
   rulesEngineActionTypeDetailResolver,
   rulesEngineActionTypeListResolver,
 } from './rules-engine-action-type/data-access';
-import { rulesEngineActionListResolver } from './rules-engine-action/data-access';
-import { rulesEngineConditionListResolver } from './rules-engine-condition/data-access';
 import {
   rulesEngineEntityDetailResolver,
   rulesEngineEntityListResolver,
@@ -21,11 +19,6 @@ import {
   rulesEngineOperatorDetailResolver,
   rulesEngineOperatorListResolver,
 } from './rules-engine-operator/data-access';
-import {
-  rulesEngineRuleDetailResolver,
-  rulesEngineRuleListResolver,
-  rulesEngineRuleNewResolver,
-} from './rules-engine-rule/data-access';
 import {
   stateMachineCategoryDetailResolver,
   stateMachineCategoryListResolver,
@@ -169,34 +162,5 @@ export const automationRoutes: Routes = [
       import('./rules-engine-action-type/features/rules-engine-action-type-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: rulesEngineActionTypeDetailResolver },
-  },
-  {
-    path: 'rules-engine-condition',
-    loadComponent: () =>
-      import('./rules-engine-condition/features/rules-engine-condition-list.component'),
-    resolve: { pagination: rulesEngineConditionListResolver },
-  },
-  {
-    path: 'rules-engine-action',
-    loadComponent: () =>
-      import('./rules-engine-action/features/rules-engine-action-list.component'),
-    resolve: { pagination: rulesEngineActionListResolver },
-  },
-  {
-    path: 'rules-engine-rule',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-list.component'),
-    resolve: { pagination: rulesEngineRuleListResolver },
-  },
-  {
-    path: 'rules-engine-rule/new',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: rulesEngineRuleNewResolver },
-  },
-  {
-    path: 'rules-engine-rule/edit/:id',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: rulesEngineRuleDetailResolver },
   },
 ];

@@ -166,50 +166,5 @@
     "NoRulesEngineActionTypesFound": "No rules engine action types found.",
     "RulesEngineEntity": "Entity",
     "Parameters": "Parameters"
-  },
-  "rules-engine-condition": {
-    "RowId": "Row ID",
-    "RuleId": "Rule",
-    "FieldId": "Field",
-    "OperatorId": "Operator",
-    "Value": "Value",
-    "Title": "Rules engine conditions",
-    "RulesEngineCondition": "Rules engine condition",
-    "RulesEngineConditionDetails": "Rules engine condition details",
-    "RulesEngineConditionDetailsDescription": "Fill in the rules engine condition information.",
-    "NoRulesEngineConditionsFound": "No rules engine conditions found.",
-    "RulesEngineField": "Field",
-    "RulesEngineOperator": "Operator",
-    "RulesEngineRule": "Rule"
-  },
-  "rules-engine-action": {
-    "RowId": "Row ID",
-    "RuleId": "Rule",
-    "ActionTypeId": "Action type",
-    "Parameters": "Parameters",
-    "ParametersInvalidJson": "The parameters must be a JSON object.",
-    "Sort": "Order",
-    "Title": "Rules engine actions",
-    "RulesEngineAction": "Rules engine action",
-    "RulesEngineActionDetails": "Rules engine action details",
-    "RulesEngineActionDetailsDescription": "Fill in the rules engine action information.",
-    "NoRulesEngineActionsFound": "No rules engine actions found.",
-    "RulesEngineActionType": "Action type",
-    "RulesEngineRule": "Rule"
-  },
-  "rules-engine-rule": {
-    "RowId": "Row ID",
-    "EntityId": "Entity",
-    "Name": "Name",
-    "Priority": "Priority",
-    "IsActive": "Active",
-    "Conditions": "Conditions",
-    "Actions": "Actions",
-    "Title": "Rules engine rules",
-    "RulesEngineRule": "Rules engine rule",
-    "RulesEngineRuleDetails": "Rules engine rule details",
-    "RulesEngineRuleDetailsDescription": "Fill in the rules engine rule information.",
-    "NoRulesEngineRulesFound": "No rules engine rules found.",
-    "RulesEngineEntity": "Entity"
   }
 }
