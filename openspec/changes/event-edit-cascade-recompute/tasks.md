@@ -36,7 +36,7 @@
 - [x] 6.2 Implement the badge in `production-order-position-event-detail.component.ts` (toolbar row, same classes as the campaign detail) inside a customization region; verify its spec passes.
 - [x] 6.3 Implement the duration block (`formatSecondsAsHms`, preview `computed` from the date signals), the `endAt` rule and the `Kg` input group (`auKilogramsInput`, `hlm-input-group-addon` + `hlm-input-group-text`) in `production-order-position-event-form.component.ts` inside customization regions, Spartan Helm primitives only; verify the specs of 6.1 pass.
 - [x] 6.4 Add the new i18n keys (duration label, any hint) to `frontend/public/i18n/production-planning/en.json` and `es.json`; verify both files carry the same key set and the screen renders without missing-key warnings.
-- [ ] 6.5 Open the edit screen of a `DONE` and of an `IN_PROGRESS` event in the running app (`pnpm dev`) and verify the badge, the preview, the `endAt` rule and the weight width against the campaign screen.
+- [x] 6.5 Open the edit screen of a `DONE` and of an `IN_PROGRESS` event in the running app (`pnpm dev`) and verify the badge, the preview, the `endAt` rule and the weight width against the campaign screen.
 
 ## 7. Verification gates
 
