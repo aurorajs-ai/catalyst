@@ -4,7 +4,7 @@ title: Construir el panel de administración visual del motor de reglas
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-07 07:21'
+updated_date: '2026-10-07 11:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -14,6 +14,9 @@ labels:
 milestone: m-17
 dependencies:
   - T-134
+  - T-247
+references:
+  - openspec/changes/add-rules-engine-decision-tables
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: low
@@ -33,9 +36,9 @@ Test command: pnpm --filter aurora-front test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una regla con sus condiciones y acciones se crea y se edita en una sola pantalla
-- [ ] #2 El orden de ejecución se cambia desde el panel
-- [ ] #3 El panel solo ofrece los campos, operadores y acciones inscritos en el registro
+- [ ] #1 Una definición (tabla de decisión) con sus columnas y sus filas se crea y se edita en una sola pantalla, con controles tipados y sin JSON
+- [ ] #2 El orden de las definiciones y de las filas dentro de cada definición se cambia arrastrando desde el panel
+- [ ] #3 El panel solo ofrece los campos, operadores y acciones inscritos para la entidad elegida
 <!-- AC:END -->
 
 ## Definition of Done
