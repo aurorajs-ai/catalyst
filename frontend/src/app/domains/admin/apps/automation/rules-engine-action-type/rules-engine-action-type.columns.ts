@@ -61,5 +61,8 @@ export const getRulesEngineActionTypeStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    // #region AI customizations — the jsonb `parameters` column is omitted from the list on purpose:
+    // a data structure gives no value in a list cell (the generic cell rendered "[object Object]").
+    // #endregion
   ];
 };

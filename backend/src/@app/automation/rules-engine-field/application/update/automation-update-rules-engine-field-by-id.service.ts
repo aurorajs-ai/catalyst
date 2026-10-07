@@ -2,17 +2,17 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-field.aurora.yaml
  */
-import { AutomationUpdateRulesEngineFieldByIdInput } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineFieldRepository } from '@app/automation/rules-engine-field/infrastructure/drizzle/automation-drizzle-rules-engine-field.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { AutomationUpdateRulesEngineFieldByIdPayload } from '../automation-rules-engine-field.payload-types.js';
 
 @Injectable()
 export class AutomationUpdateRulesEngineFieldByIdService {
   constructor(private readonly repository: AutomationDrizzleRulesEngineFieldRepository) {}
 
   async main(
-    payload: AutomationUpdateRulesEngineFieldByIdInput,
+    payload: AutomationUpdateRulesEngineFieldByIdPayload,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {

@@ -1,0 +1,2 @@
+ALTER TABLE "automation_rules_engine_action_type" ADD COLUMN "parameters" jsonb;--> statement-breakpoint
+ALTER TABLE "automation_rules_engine_field" ADD COLUMN "value_type" varchar DEFAULT 'TEXT' NOT NULL;
