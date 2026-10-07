@@ -146,6 +146,16 @@ describe('ProductionOrderPositionEventFormComponent — computed fields and weig
       expect(dateTimePickerDisabled('startAt')).toBe(false);
     });
 
+    it('is disabled and empty when creating an event, since only the finish action closes one', () => {
+      setup(null as unknown as ProductionPlanningProductionOrderPositionEvent);
+      fixture.componentRef.setInput('mode', 'new');
+      fixture.detectChanges();
+
+      expect(component.signalForm.endAt().disabled()).toBe(true);
+      expect(component.signalForm.endAt().value()).toBeNull();
+      expect(dateTimePickerDisabled('endAt')).toBe(true);
+    });
+
     it('is editable for a DONE event', () => {
       setup(DONE_EVENT);
 
