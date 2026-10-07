@@ -85,19 +85,3 @@ type Query {
     constraint: QueryStatementInput
   ): Pagination!
 }
-
-type Mutation {
-  automationCreateRulesEngineCondition(
-    payload: AutomationCreateRulesEngineConditionInput!
-  ): AutomationRulesEngineCondition
-
-  automationUpdateRulesEngineConditionById(
-    payload: AutomationUpdateRulesEngineConditionByIdInput!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineCondition
-
-  automationDeleteRulesEngineConditionById(
-    id: ID!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineCondition
-}

@@ -14,7 +14,7 @@ front:
   detailMode: dialog
   displayField: "{actionTypeId}"
 description: |
-  Module for the actions of a rule: an action type, its parameters and its execution order. Edited from the rule's detail through its grid. The action type must belong to the entity of the rule, enforced by the create and update-by-id handlers. When the rule matches, its actions run one at a time, each in its own savepoint, so one failing action never undoes the others. Bulk writes are excluded so no path bypasses those handlers.
+  Module for the actions of a rule: an action type, its parameters and its execution order. Generated from the action cells of a decision-table row and written only by saving its definition: the create, update-by-id and delete operations are excluded from the API and the UI. The action type must belong to the entity of the rule, enforced by the save operation with the same guard the create and update-by-id handlers use. When the rule matches, its actions run one at a time, each in its own savepoint, so one failing action never undoes the others. Bulk writes are excluded so no path bypasses those handlers.
 aggregateProperties:
   - name: id
     type: id
@@ -84,12 +84,24 @@ aggregateProperties:
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - api
+      - ui
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
+  - updateById
   - updateAndIncrement
   - upsert
+excludedFiles:
+  - src/@api/automation/rules-engine-action/dto/automation-create-rules-engine-action.dto.ts
+  - src/@api/automation/rules-engine-action/controllers/automation-update-rules-engine-action-by-id.controller.ts
+  - src/@api/automation/rules-engine-action/resolvers/automation-update-rules-engine-action-by-id.resolver.ts
+  - src/@api/automation/rules-engine-action/controllers/automation-delete-rules-engine-action-by-id.controller.ts
+  - src/@api/automation/rules-engine-action/resolvers/automation-delete-rules-engine-action-by-id.resolver.ts

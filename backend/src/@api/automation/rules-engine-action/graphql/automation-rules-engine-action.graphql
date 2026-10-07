@@ -84,19 +84,3 @@ type Query {
     constraint: QueryStatementInput
   ): Pagination!
 }
-
-type Mutation {
-  automationCreateRulesEngineAction(
-    payload: AutomationCreateRulesEngineActionInput!
-  ): AutomationRulesEngineAction
-
-  automationUpdateRulesEngineActionById(
-    payload: AutomationUpdateRulesEngineActionByIdInput!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineAction
-
-  automationDeleteRulesEngineActionById(
-    id: ID!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineAction
-}
