@@ -176,8 +176,10 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.issueType?.name ?? '',
       id: 'issueType.name',
+      // #region AI customizations — rigid (no minSize): an elastic column only gets min-width,
+      // which the fixed table layout ignores, so it never grew past the shared elastic width
       size: 220,
-      minSize: 140,
+      // #endregion
       relation: { association: 'issueType' },
       label: () =>
         translator?.translate('production-planning.production-order-position-event.IssueType') ??
