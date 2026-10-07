@@ -195,6 +195,13 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited.
+  - name: isDuplicateForced
+    type: boolean
+    nullable: false
+    defaultValue: false
+    readOnly: true
+    description: |
+      True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.
   - name: subtotal
     type: decimal
     decimals:
@@ -369,6 +376,9 @@ aggregateProperties:
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
 additionalApis:
   - path: business-partner-portal/purchase-invoice-header/transition
+    resolverType: mutation
+    httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/force-duplicate
     resolverType: mutation
     httpMethod: post
 excludedOperations:
