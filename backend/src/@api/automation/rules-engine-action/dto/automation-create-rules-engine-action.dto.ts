@@ -31,7 +31,7 @@ export class AutomationCreateRulesEngineActionDto {
   @ApiProperty({
     type: Object,
     description:
-      'Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the destination code of a mail action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a destination code, a field code), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.',
+      'Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the recipients of a forward action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a field code, e-mail addresses), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.',
   })
   parameters?: any;
 
