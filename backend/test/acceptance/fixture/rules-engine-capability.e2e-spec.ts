@@ -1029,7 +1029,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         });
 
       expect(anonymous.body.data?.automationGetOptionsRulesEngineEntity).toBeUndefined();
-      expect(anonymous.body.errors).toBeDefined();
+      expect(originalErrorOf(anonymous.body)).toMatchObject({ statusCode: 401 });
     });
   });
 
