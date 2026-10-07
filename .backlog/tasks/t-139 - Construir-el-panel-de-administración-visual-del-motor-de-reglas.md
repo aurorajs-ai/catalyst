@@ -1,10 +1,10 @@
 ---
 id: T-139
 title: Construir el panel de administración visual del motor de reglas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-07 07:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
