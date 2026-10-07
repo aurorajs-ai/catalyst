@@ -5,11 +5,8 @@
 import { automationRulesEngineActionTypeTable } from '@app/automation/rules-engine-action-type/index.js';
 import { automationRulesEngineActionTable } from '@app/automation/rules-engine-action/index.js';
 import { automationRulesEngineConditionTable } from '@app/automation/rules-engine-condition/index.js';
-import { automationRulesEngineDestinationCodeMailboxTable } from '@app/automation/rules-engine-destination-code-mailbox/index.js';
-import { automationRulesEngineDestinationCodeTable } from '@app/automation/rules-engine-destination-code/index.js';
 import { automationRulesEngineEntityTable } from '@app/automation/rules-engine-entity/index.js';
 import { automationRulesEngineFieldTable } from '@app/automation/rules-engine-field/index.js';
-import { automationRulesEngineMailboxTable } from '@app/automation/rules-engine-mailbox/index.js';
 import { automationRulesEngineOperatorTable } from '@app/automation/rules-engine-operator/index.js';
 import { automationRulesEngineRuleTable } from '@app/automation/rules-engine-rule/index.js';
 import { automationStateMachineCategoryTable } from '@app/automation/state-machine-category/index.js';
@@ -31,9 +28,6 @@ export const automationSchema = {
   automationRulesEngineField: automationRulesEngineFieldTable,
   automationRulesEngineOperator: automationRulesEngineOperatorTable,
   automationRulesEngineActionType: automationRulesEngineActionTypeTable,
-  automationRulesEngineMailbox: automationRulesEngineMailboxTable,
-  automationRulesEngineDestinationCode: automationRulesEngineDestinationCodeTable,
-  automationRulesEngineDestinationCodeMailbox: automationRulesEngineDestinationCodeMailboxTable,
   automationRulesEngineRule: automationRulesEngineRuleTable,
   automationRulesEngineCondition: automationRulesEngineConditionTable,
   automationRulesEngineAction: automationRulesEngineActionTable,
@@ -103,27 +97,6 @@ export const automationRelations = defineRelations(automationSchema, (r) => ({
     entity: r.one.automationRulesEngineEntity({
       from: r.automationRulesEngineActionType.entityId,
       to: r.automationRulesEngineEntity.id,
-    }),
-  },
-  automationRulesEngineMailbox: {},
-  automationRulesEngineDestinationCode: {
-    mailboxes: r.many.automationRulesEngineMailbox({
-      from: r.automationRulesEngineDestinationCode.id.through(
-        r.automationRulesEngineDestinationCodeMailbox.rulesEngineDestinationCodeId,
-      ),
-      to: r.automationRulesEngineMailbox.id.through(
-        r.automationRulesEngineDestinationCodeMailbox.mailboxId,
-      ),
-    }),
-  },
-  automationRulesEngineDestinationCodeMailbox: {
-    rulesEngineDestinationCode: r.one.automationRulesEngineDestinationCode({
-      from: r.automationRulesEngineDestinationCodeMailbox.rulesEngineDestinationCodeId,
-      to: r.automationRulesEngineDestinationCode.id,
-    }),
-    mailbox: r.one.automationRulesEngineMailbox({
-      from: r.automationRulesEngineDestinationCodeMailbox.mailboxId,
-      to: r.automationRulesEngineMailbox.id,
     }),
   },
   automationRulesEngineRule: {

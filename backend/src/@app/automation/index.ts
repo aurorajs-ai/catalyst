@@ -14,16 +14,6 @@ import {
   AutomationRulesEngineConditionServices,
 } from './rules-engine-condition/index.js';
 import {
-  AutomationDrizzleRulesEngineDestinationCodeMailboxRepository,
-  AutomationRulesEngineDestinationCodeMailboxHandlers,
-  AutomationRulesEngineDestinationCodeMailboxServices,
-} from './rules-engine-destination-code-mailbox/index.js';
-import {
-  AutomationDrizzleRulesEngineDestinationCodeRepository,
-  AutomationRulesEngineDestinationCodeHandlers,
-  AutomationRulesEngineDestinationCodeServices,
-} from './rules-engine-destination-code/index.js';
-import {
   AutomationDrizzleRulesEngineEntityRepository,
   AutomationRulesEngineEntityHandlers,
   AutomationRulesEngineEntityServices,
@@ -33,11 +23,6 @@ import {
   AutomationRulesEngineFieldHandlers,
   AutomationRulesEngineFieldServices,
 } from './rules-engine-field/index.js';
-import {
-  AutomationDrizzleRulesEngineMailboxRepository,
-  AutomationRulesEngineMailboxHandlers,
-  AutomationRulesEngineMailboxServices,
-} from './rules-engine-mailbox/index.js';
 import {
   AutomationDrizzleRulesEngineOperatorRepository,
   AutomationRulesEngineOperatorHandlers,
@@ -94,9 +79,6 @@ export const AutomationHandlers = [
   ...AutomationRulesEngineFieldHandlers,
   ...AutomationRulesEngineOperatorHandlers,
   ...AutomationRulesEngineActionTypeHandlers,
-  ...AutomationRulesEngineMailboxHandlers,
-  ...AutomationRulesEngineDestinationCodeHandlers,
-  ...AutomationRulesEngineDestinationCodeMailboxHandlers,
   ...AutomationRulesEngineRuleHandlers,
   ...AutomationRulesEngineConditionHandlers,
   ...AutomationRulesEngineActionHandlers,
@@ -112,9 +94,6 @@ export const AutomationServices = [
   ...AutomationRulesEngineFieldServices,
   ...AutomationRulesEngineOperatorServices,
   ...AutomationRulesEngineActionTypeServices,
-  ...AutomationRulesEngineMailboxServices,
-  ...AutomationRulesEngineDestinationCodeServices,
-  ...AutomationRulesEngineDestinationCodeMailboxServices,
   ...AutomationRulesEngineRuleServices,
   ...AutomationRulesEngineConditionServices,
   ...AutomationRulesEngineActionServices,
@@ -130,9 +109,6 @@ export const AutomationRepositories = [
   AutomationDrizzleRulesEngineFieldRepository,
   AutomationDrizzleRulesEngineOperatorRepository,
   AutomationDrizzleRulesEngineActionTypeRepository,
-  AutomationDrizzleRulesEngineMailboxRepository,
-  AutomationDrizzleRulesEngineDestinationCodeRepository,
-  AutomationDrizzleRulesEngineDestinationCodeMailboxRepository,
   AutomationDrizzleRulesEngineRuleRepository,
   AutomationDrizzleRulesEngineConditionRepository,
   AutomationDrizzleRulesEngineActionRepository,

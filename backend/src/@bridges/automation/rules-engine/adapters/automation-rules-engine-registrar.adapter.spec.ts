@@ -1,6 +1,7 @@
 import {
   AutomationCreateRulesEngineActionTypeService,
   AutomationGetRulesEngineActionTypesService,
+  AutomationUpdateRulesEngineActionTypeByIdService,
 } from '@app/automation/rules-engine-action-type/index.js';
 import {
   AutomationCreateRulesEngineEntityService,
@@ -9,6 +10,7 @@ import {
 import {
   AutomationCreateRulesEngineFieldService,
   AutomationGetRulesEngineFieldsService,
+  AutomationUpdateRulesEngineFieldByIdService,
 } from '@app/automation/rules-engine-field/index.js';
 import {
   AutomationCreateRulesEngineOperatorService,
@@ -23,6 +25,18 @@ import type {
 } from '../ports/index.js';
 import { AutomationRulesEngineRegistrarAdapter } from './automation-rules-engine-registrar.adapter.js';
 
+const options = async () => [];
+
+/** What the catalog stores of the declared parameters: everything but the resolver. */
+const FORWARD_PARAMETERS = [
+  { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+  { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: false },
+];
+
+const MOVE_TO_STATE_PARAMETERS = [
+  { code: 'stateCode', label: 'State', type: 'OPTIONS', required: true },
+];
+
 function declaration(
   overrides: Partial<AutomationRulesEngineEntityDeclaration> = {},
 ): AutomationRulesEngineEntityDeclaration {
@@ -30,11 +44,19 @@ function declaration(
     entityType: 'FixtureStatefulItem',
     label: 'Stateful items',
     fields: [
-      { code: 'CODE', label: 'Code', resolve: () => 'A-1' },
-      { code: 'CHANNEL', label: 'Channel', resolve: () => '1' },
+      { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve: () => 'A-1' },
+      { code: 'CHANNEL', label: 'Channel', valueType: 'TEXT', resolve: () => '1' },
     ],
     actions: [
-      { code: 'RECORD_DESTINATIONS', label: 'Record destinations', execute: async () => {} },
+      {
+        code: 'FORWARD',
+        label: 'Forward',
+        parameters: [
+          { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+          { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: false, options },
+        ],
+        execute: async () => {},
+      },
       { code: 'FAIL', label: 'Fail', execute: async () => {} },
     ],
     ...overrides,
@@ -64,11 +86,15 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
   const createFieldService = { main: vi.fn() };
   const createActionTypeService = { main: vi.fn() };
   const createOperatorService = { main: vi.fn() };
+  const updateFieldService = { main: vi.fn() };
+  const updateActionTypeService = { main: vi.fn() };
   const creates = [
     createEntityService,
     createFieldService,
     createActionTypeService,
     createOperatorService,
+    updateFieldService,
+    updateActionTypeService,
   ];
 
   let adapter: AutomationRulesEngineRegistrarAdapter;
@@ -100,6 +126,11 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
           useValue: createActionTypeService,
         },
         { provide: AutomationCreateRulesEngineOperatorService, useValue: createOperatorService },
+        { provide: AutomationUpdateRulesEngineFieldByIdService, useValue: updateFieldService },
+        {
+          provide: AutomationUpdateRulesEngineActionTypeByIdService,
+          useValue: updateActionTypeService,
+        },
       ],
     }).compile();
 
@@ -131,23 +162,48 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
       expect(entity).toMatchObject({ entityType: 'FixtureStatefulItem', label: 'Stateful items' });
       expect(entity.id).toEqual(expect.any(String));
       expect(createFieldService.main.mock.calls.map((c) => c[0])).toEqual([
-        expect.objectContaining({ entityId: entity.id, code: 'CODE', label: 'Code' }),
-        expect.objectContaining({ entityId: entity.id, code: 'CHANNEL', label: 'Channel' }),
+        expect.objectContaining({
+          entityId: entity.id,
+          code: 'CODE',
+          label: 'Code',
+          valueType: 'TEXT',
+        }),
+        expect.objectContaining({
+          entityId: entity.id,
+          code: 'CHANNEL',
+          label: 'Channel',
+          valueType: 'TEXT',
+        }),
       ]);
       expect(createActionTypeService.main.mock.calls.map((c) => c[0])).toEqual([
         expect.objectContaining({
           entityId: entity.id,
-          code: 'RECORD_DESTINATIONS',
-          label: 'Record destinations',
+          code: 'FORWARD',
+          label: 'Forward',
+          parameters: FORWARD_PARAMETERS,
         }),
-        expect.objectContaining({ entityId: entity.id, code: 'FAIL', label: 'Fail' }),
+        expect.objectContaining({
+          entityId: entity.id,
+          code: 'FAIL',
+          label: 'Fail',
+          parameters: null,
+        }),
       ]);
+    });
+
+    it('stores the declared parameters without their resolvers', async () => {
+      await adapter.registerEntity(declaration());
+
+      const forward = createActionTypeService.main.mock.calls[0][0];
+
+      expect(forward.parameters).toEqual(FORWARD_PARAMETERS);
+      expect(JSON.stringify(forward.parameters)).not.toContain('options');
     });
 
     it('adds the MOVE_TO_STATE action type only when the declaration binds a state machine', async () => {
       await adapter.registerEntity(declaration());
       expect(createActionTypeService.main.mock.calls.map((c) => c[0].code)).toEqual([
-        'RECORD_DESTINATIONS',
+        'FORWARD',
         'FAIL',
       ]);
 
@@ -164,10 +220,25 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
       );
 
       expect(createActionTypeService.main.mock.calls.map((c) => c[0].code)).toEqual([
-        'RECORD_DESTINATIONS',
+        'FORWARD',
         'FAIL',
         'MOVE_TO_STATE',
       ]);
+    });
+
+    it('ensures MOVE_TO_STATE with its required stateCode parameter', async () => {
+      await adapter.registerEntity(
+        declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+      );
+
+      const moveToState = createActionTypeService.main.mock.calls
+        .map((c) => c[0])
+        .find((payload) => payload.code === 'MOVE_TO_STATE');
+
+      expect(moveToState).toMatchObject({
+        label: 'Move to state',
+        parameters: MOVE_TO_STATE_PARAMETERS,
+      });
     });
 
     it('puts the declaration in the registry once the catalog is ensured', async () => {
@@ -189,12 +260,12 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
     it('writes nothing when every row already exists, and never updates a client-edited label', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
       getFieldsService.main.mockResolvedValue([
-        { id: 'f1', code: 'CODE', label: 'Client label' },
-        { id: 'f2', code: 'CHANNEL', label: 'Channel' },
+        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT' },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
       ]);
       getActionTypesService.main.mockResolvedValue([
-        { id: 'a1', code: 'RECORD_DESTINATIONS', label: 'x' },
-        { id: 'a2', code: 'FAIL', label: 'y' },
+        { id: 'a1', code: 'FORWARD', label: 'x', parameters: FORWARD_PARAMETERS },
+        { id: 'a2', code: 'FAIL', label: 'y', parameters: null },
       ]);
 
       await adapter.registerEntity(declaration());
@@ -218,8 +289,12 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
 
     it('creates only the codes that are missing, under the existing entity', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
-      getFieldsService.main.mockResolvedValue([{ id: 'f1', code: 'CODE', label: 'Code' }]);
-      getActionTypesService.main.mockResolvedValue([{ id: 'a2', code: 'FAIL', label: 'Fail' }]);
+      getFieldsService.main.mockResolvedValue([
+        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT' },
+      ]);
+      getActionTypesService.main.mockResolvedValue([
+        { id: 'a2', code: 'FAIL', label: 'Fail', parameters: null },
+      ]);
 
       await adapter.registerEntity(declaration());
 
@@ -228,25 +303,139 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
         expect.objectContaining({ entityId: 'entity-1', code: 'CHANNEL' }),
       ]);
       expect(createActionTypeService.main.mock.calls.map((c) => c[0])).toEqual([
-        expect.objectContaining({ entityId: 'entity-1', code: 'RECORD_DESTINATIONS' }),
+        expect.objectContaining({ entityId: 'entity-1', code: 'FORWARD' }),
       ]);
     });
 
     it('keeps in the catalog a code the declaration no longer lists, creating nothing for it', async () => {
       findEntityService.main.mockResolvedValue(existingEntity);
       getFieldsService.main.mockResolvedValue([
-        { id: 'f1', code: 'CODE', label: 'Code' },
-        { id: 'f2', code: 'CHANNEL', label: 'Channel' },
-        { id: 'f3', code: 'LEGACY', label: 'Legacy' },
+        { id: 'f1', code: 'CODE', label: 'Code', valueType: 'TEXT' },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
+        { id: 'f3', code: 'LEGACY', label: 'Legacy', valueType: 'NUMBER' },
       ]);
       getActionTypesService.main.mockResolvedValue([
-        { id: 'a1', code: 'RECORD_DESTINATIONS', label: 'x' },
-        { id: 'a2', code: 'FAIL', label: 'y' },
+        { id: 'a1', code: 'FORWARD', label: 'x', parameters: FORWARD_PARAMETERS },
+        { id: 'a2', code: 'FAIL', label: 'y', parameters: null },
+        { id: 'a3', code: 'GONE', label: 'Gone', parameters: MOVE_TO_STATE_PARAMETERS },
       ]);
 
       await expect(adapter.registerEntity(declaration())).resolves.toBeUndefined();
 
       expect(writeCount()).toBe(0);
+    });
+
+    describe('code-owned metadata', () => {
+      const matchingFields = () => [
+        { id: 'f1', code: 'CODE', label: 'Client label', valueType: 'TEXT' },
+        { id: 'f2', code: 'CHANNEL', label: 'Channel', valueType: 'TEXT' },
+      ];
+      const matchingActionTypes = () => [
+        { id: 'a1', code: 'FORWARD', label: 'Client forward', parameters: FORWARD_PARAMETERS },
+        { id: 'a2', code: 'FAIL', label: 'Fail', parameters: null },
+      ];
+
+      beforeEach(() => {
+        findEntityService.main.mockResolvedValue(existingEntity);
+        getFieldsService.main.mockResolvedValue(matchingFields());
+        getActionTypesService.main.mockResolvedValue(matchingActionTypes());
+      });
+
+      it('rewrites only the value type of a field whose declared type changed, never its label', async () => {
+        const changed = declaration();
+        changed.fields[0].valueType = 'OPTIONS';
+        changed.fields[0].options = options;
+
+        await adapter.registerEntity(changed);
+
+        expect(updateFieldService.main).toHaveBeenCalledTimes(1);
+        expect(updateFieldService.main.mock.calls[0][0]).toEqual({
+          id: 'f1',
+          valueType: 'OPTIONS',
+        });
+        expect(updateActionTypeService.main).not.toHaveBeenCalled();
+        expect(createFieldService.main).not.toHaveBeenCalled();
+      });
+
+      it('rewrites only the parameters of an action type whose declaration changed, never its label', async () => {
+        const changed = declaration();
+        changed.actions[0].parameters = [
+          { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: false },
+        ];
+
+        await adapter.registerEntity(changed);
+
+        expect(updateActionTypeService.main).toHaveBeenCalledTimes(1);
+        expect(updateActionTypeService.main.mock.calls[0][0]).toEqual({
+          id: 'a1',
+          parameters: [
+            { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: false },
+          ],
+        });
+        expect(updateFieldService.main).not.toHaveBeenCalled();
+      });
+
+      it('clears the stored parameters when the declaration no longer has any', async () => {
+        const changed = declaration();
+        delete changed.actions[0].parameters;
+
+        await adapter.registerEntity(changed);
+
+        expect(updateActionTypeService.main.mock.calls.map((c) => c[0])).toEqual([
+          { id: 'a1', parameters: null },
+        ]);
+      });
+
+      it('writes the metadata on the same transaction handle as the creates', async () => {
+        const changed = declaration();
+        changed.fields[0].valueType = 'NUMBER';
+        changed.actions[1].parameters = [
+          { code: 'reason', label: 'Reason', type: 'TEXT', required: false },
+        ];
+        getFieldsService.main.mockResolvedValue([matchingFields()[0]]);
+
+        await adapter.registerEntity(changed);
+
+        expect(db.transaction).toHaveBeenCalledTimes(1);
+
+        for (const service of [updateFieldService, updateActionTypeService, createFieldService]) {
+          expect(service.main).toHaveBeenCalled();
+
+          for (const call of service.main.mock.calls) {
+            const handlerMeta = call[call.length - 1];
+
+            expect(handlerMeta.repositoryOptions.transaction).toBe(tx);
+          }
+        }
+      });
+
+      it('syncs the MOVE_TO_STATE parameters of a row stored without them', async () => {
+        getActionTypesService.main.mockResolvedValue([
+          ...matchingActionTypes(),
+          { id: 'a3', code: 'MOVE_TO_STATE', label: 'Move', parameters: null },
+        ]);
+
+        await adapter.registerEntity(
+          declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+        );
+
+        expect(updateActionTypeService.main.mock.calls.map((c) => c[0])).toEqual([
+          { id: 'a3', parameters: MOVE_TO_STATE_PARAMETERS },
+        ]);
+      });
+
+      it('writes nothing when MOVE_TO_STATE already holds its parameters', async () => {
+        getActionTypesService.main.mockResolvedValue([
+          ...matchingActionTypes(),
+          { id: 'a3', code: 'MOVE_TO_STATE', label: 'Move', parameters: MOVE_TO_STATE_PARAMETERS },
+        ]);
+
+        await adapter.registerEntity(
+          declaration({ stateMachine: { readStateId: () => 's', writeStateId: async () => {} } }),
+        );
+
+        expect(writeCount()).toBe(0);
+      });
     });
   });
 
