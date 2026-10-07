@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import { StatusBadge, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideActivity } from '@ng-icons/lucide';
@@ -19,6 +19,7 @@ import {
   type ProductionPlanningProductionOrderPositionEvent,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
+import { PRODUCTION_EVENT_STATUS_COLORS } from '../../shared';
 import { PRODUCTION_ORDER_POSITION_EVENT_DETAIL_CONFIG } from '../data-access/production-order-position-event.detail-config';
 import { PRODUCTION_ORDER_POSITION_EVENT_LIST_CONFIG } from '../data-access/production-order-position-event.list-config';
 import { ProductionOrderPositionEventFormComponent } from './production-order-position-event-form.component';
@@ -30,6 +31,7 @@ import { ProductionOrderPositionEventFormComponent } from './production-order-po
     HlmButtonImports,
     HlmCardImports,
     HlmSpinnerImports,
+    StatusBadge,
     ProductionOrderPositionEventFormComponent,
   ],
   providers: [provideIcons({ lucideActivity }), provideTranslocoScope('production-planning')],
@@ -51,29 +53,40 @@ import { ProductionOrderPositionEventFormComponent } from './production-order-po
         </div>
 
         <!-- Toolbar -->
-        <div class="flex items-center justify-end gap-2">
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            (click)="onCancel()"
-          >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            type="submit"
-            [disabled]="
-              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            form="production-order-position-event-form"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- #region customizations — event status, at the height of the actions so the header keeps its height -->
+          @if (event(); as current) {
+            <au-status-badge
+              [status]="current.status"
+              [colors]="statusColors"
+              prefix="production-planning.production-order-position-event.Status"
+            />
+          }
+          <!-- #endregion customizations -->
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              (click)="onCancel()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="submit"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              size="sm"
+              form="production-order-position-event-form"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ mode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </div>
         </div>
 
         <!-- Form card -->
@@ -125,6 +138,11 @@ export default class ProductionOrderPositionEventDetailComponent {
     listConfig: PRODUCTION_ORDER_POSITION_EVENT_LIST_CONFIG,
     detailConfig: PRODUCTION_ORDER_POSITION_EVENT_DETAIL_CONFIG,
   });
+
+  // #region customizations — status shown next to the actions; absent while creating
+  protected readonly statusColors = PRODUCTION_EVENT_STATUS_COLORS;
+  protected readonly event = computed(() => (this.mode() === 'edit' ? this.shell.initial() : null));
+  // #endregion customizations
 
   readonly processOptions = signal<ProductionPlanningProcess[]>([]);
   readonly roomOptions = signal<ProductionPlanningRoom[]>([]);
