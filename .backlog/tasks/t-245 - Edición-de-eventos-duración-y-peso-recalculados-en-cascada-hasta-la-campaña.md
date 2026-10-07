@@ -1,10 +1,10 @@
 ---
 id: T-245
 title: 'Edición de eventos: duración y peso recalculados en cascada hasta la campaña'
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-10-06 23:50'
-updated_date: '2026-10-06 23:50'
+updated_date: '2026-10-07 23:55'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -60,3 +60,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-07 23:55
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-245/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->

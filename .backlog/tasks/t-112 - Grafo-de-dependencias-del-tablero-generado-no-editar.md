@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-07 20:50'
+updated_date: '2026-10-07 23:55'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,7 +47,7 @@ LISTAS — sin dependencias abiertas
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
   T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
-  T-245 [In Progress] - Edición de eventos: duración y peso recalculados en cascada hasta la campaña
+  T-245 [Blocked] - Edición de eventos: duración y peso recalculados en cascada hasta la campaña
   T-247 [In Progress] - Construir las tablas de decisión del motor de reglas con guardado y orden atómicos
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
 EN ESPERA
