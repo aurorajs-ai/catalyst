@@ -4,7 +4,7 @@ title: Declarar el vocabulario del motor de reglas con tipos y retirar los desti
 status: In Progress
 assignee: []
 created_date: '2026-10-07 11:01'
-updated_date: '2026-10-07 11:43'
+updated_date: '2026-10-07 11:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,4 +52,6 @@ Test command: pnpm --filter aurora-back test src/@app/automation/
 
 <!-- SECTION:NOTES:BEGIN -->
 Consentimiento del propietario (2026-10-07, sesión de T-139): a la pregunta «¿Das tu consentimiento explícito a estos seis artefactos (A1–A6 de openspec/changes/add-rules-engine-decision-tables/proposal.md) para pasar a /opsx:apply con T-246?» respondió «si».
+
+Tarea 1.3 (medido 2026-10-07 con pnpm db:query en la BD de desarrollo): 18 permisos automation.rulesEngineMailbox% / automation.rulesEngineDestinationCode% (incluye DestinationCodeMailbox); 0 vínculos en iam_permission_role.
 <!-- SECTION:NOTES:END -->
