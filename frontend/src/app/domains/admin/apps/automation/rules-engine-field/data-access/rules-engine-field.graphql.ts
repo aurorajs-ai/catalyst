@@ -33,6 +33,7 @@ export const automationRulesEngineFieldFields: TypedDocumentNode<
     }
     code
     label
+    valueType
     createdAt
     updatedAt
   }

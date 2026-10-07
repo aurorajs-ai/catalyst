@@ -108,7 +108,12 @@
     "RulesEngineFieldDetails": "Detalles del campo",
     "RulesEngineFieldDetailsDescription": "Completa la información del campo.",
     "NoRulesEngineFieldsFound": "No se encontraron campos.",
-    "RulesEngineEntity": "Entidad"
+    "RulesEngineEntity": "Entidad",
+    "ValueType": "Tipo de valor",
+    "ValueType.TEXT": "Texto",
+    "ValueType.NUMBER": "Número",
+    "ValueType.OPTIONS": "Opciones",
+    "ValueType.REFERENCE": "Referencia"
   },
   "rules-engine-operator": {
     "RowId": "ID de fila",
@@ -131,7 +136,8 @@
     "RulesEngineActionTypeDetails": "Detalles del tipo de acción",
     "RulesEngineActionTypeDetailsDescription": "Completa la información del tipo de acción.",
     "NoRulesEngineActionTypesFound": "No se encontraron tipos de acción.",
-    "RulesEngineEntity": "Entidad"
+    "RulesEngineEntity": "Entidad",
+    "Parameters": "Parámetros"
   },
   "rules-engine-condition": {
     "RowId": "ID de fila",

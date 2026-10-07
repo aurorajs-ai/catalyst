@@ -1,8 +1,25 @@
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineOperatorDeclaration,
+import {
+  AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineOperatorDeclaration,
+  type AutomationRulesEngineOptionsResolver,
+  type AutomationRulesEngineParameterType,
+  type AutomationRulesEngineValueType,
 } from '../ports/index.js';
-import { AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE } from './automation-rules-engine-move-to-state.constant.js';
+
+const VALUE_TYPES: readonly AutomationRulesEngineValueType[] = [
+  'TEXT',
+  'NUMBER',
+  'OPTIONS',
+  'REFERENCE',
+];
+
+const PARAMETER_TYPES: readonly AutomationRulesEngineParameterType[] = [
+  ...VALUE_TYPES,
+  'EMAIL_LIST',
+];
+
+const TYPES_WITH_OPTIONS: readonly string[] = ['OPTIONS', 'REFERENCE'];
 
 const isBlank = (code: string): boolean => code.trim() === '';
 
@@ -23,6 +40,23 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
     fail('the entity type is empty');
   }
 
+  /** A resolver is required exactly for the types that offer options. */
+  const checkResolver = (
+    where: string,
+    type: string,
+    options: AutomationRulesEngineOptionsResolver | undefined,
+  ): void => {
+    const takesOptions = TYPES_WITH_OPTIONS.includes(type);
+
+    if (takesOptions && !options) {
+      fail(`${where} is of type ${type} and declares no options resolver`);
+    }
+
+    if (!takesOptions && options) {
+      fail(`${where} is of type ${type} and must not declare an options resolver`);
+    }
+  };
+
   const fieldCodes = new Set<string>();
 
   for (const field of declaration.fields) {
@@ -33,6 +67,12 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
     if (fieldCodes.has(field.code)) {
       fail(`field code "${field.code}" is declared more than once`);
     }
+
+    if (!VALUE_TYPES.includes(field.valueType)) {
+      fail(`field "${field.code}" has a missing or unknown value type "${field.valueType}"`);
+    }
+
+    checkResolver(`field "${field.code}"`, field.valueType, field.options);
 
     fieldCodes.add(field.code);
   }
@@ -52,6 +92,28 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
 
     if (actionCodes.has(action.code)) {
       fail(`action code "${action.code}" is declared more than once`);
+    }
+
+    const parameterCodes = new Set<string>();
+
+    for (const parameter of action.parameters ?? []) {
+      const where = `action "${action.code}" parameter "${parameter.code}"`;
+
+      if (isBlank(parameter.code)) {
+        fail(`action "${action.code}" has a parameter with an empty code`);
+      }
+
+      if (parameterCodes.has(parameter.code)) {
+        fail(`${where} is declared more than once`);
+      }
+
+      if (!PARAMETER_TYPES.includes(parameter.type)) {
+        fail(`${where} has a missing or unknown type "${parameter.type}"`);
+      }
+
+      checkResolver(where, parameter.type, parameter.options);
+
+      parameterCodes.add(parameter.code);
     }
 
     actionCodes.add(action.code);

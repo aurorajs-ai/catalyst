@@ -4,17 +4,20 @@
  * services intra-module without exporting them.
  *
  * The catalog is ENSURED on every boot inside ONE transaction: the entity, its fields and its action
- * types are found by code and created when missing. An existing row is never updated or deleted
- * (this adapter injects no update or delete service on purpose): a client-edited label survives and
- * a code the declaration dropped stays in the catalog. The implementations then go to the in-memory
- * registry.
+ * types are found by code and created when missing. For an existing field or action type it syncs
+ * only the metadata the code owns (the field's `valueType`, the action type's `parameters`), and
+ * only when it differs from the declaration. It never touches a label and never deletes a row, so a
+ * client-edited label survives and a code the declaration dropped stays in the catalog with its
+ * last metadata. The implementations then go to the in-memory registry.
  *
- * Writes go through the generated create SERVICES, not the handlers: the public create of the
- * catalog modules is excluded, and `requiresValue` is `readOnly`, which handler sanitization rejects.
+ * Writes go through the generated SERVICES, not the handlers: the public create of the catalog
+ * modules is excluded, and `requiresValue`, `valueType` and `parameters` are `readOnly`, which
+ * handler sanitization rejects.
  */
 import {
   AutomationCreateRulesEngineActionTypeService,
   AutomationGetRulesEngineActionTypesService,
+  AutomationUpdateRulesEngineActionTypeByIdService,
 } from '@app/automation/rules-engine-action-type/index.js';
 import {
   AutomationCreateRulesEngineEntityService,
@@ -23,6 +26,7 @@ import {
 import {
   AutomationCreateRulesEngineFieldService,
   AutomationGetRulesEngineFieldsService,
+  AutomationUpdateRulesEngineFieldByIdService,
 } from '@app/automation/rules-engine-field/index.js';
 import {
   AutomationCreateRulesEngineOperatorService,
@@ -32,21 +36,32 @@ import { AutomationRulesEngineRegistryService } from '@app/automation/shared/ind
 import {
   DRIZZLE_CONNECTION,
   HandlerMeta,
+  Obj,
   uuid,
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineItem,
-  AutomationRulesEngineOperatorDeclaration,
-  IAutomationRulesEngineRegistrar,
+import {
+  AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
+  AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_PARAMETERS,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineItem,
+  type AutomationRulesEngineOperatorDeclaration,
+  type AutomationRulesEngineActionParameterDeclaration,
+  type IAutomationRulesEngineRegistrar,
 } from '../ports/index.js';
 import {
   assertValidAutomationRulesEngineEntityDeclaration,
   assertValidAutomationRulesEngineOperatorDeclaration,
 } from './automation-rules-engine-declaration.validator.js';
-import { AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE } from './automation-rules-engine-move-to-state.constant.js';
+
+/** What the catalog stores of a parameter: the declaration without its options resolver. */
+const toStoredParameters = (
+  parameters: AutomationRulesEngineActionParameterDeclaration[] | undefined,
+): Record<string, unknown>[] | null =>
+  parameters?.length
+    ? parameters.map(({ code, label, type, required }) => ({ code, label, type, required }))
+    : null;
 
 @Injectable()
 export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEngineRegistrar {
@@ -62,6 +77,8 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     private readonly createFieldService: AutomationCreateRulesEngineFieldService,
     private readonly createActionTypeService: AutomationCreateRulesEngineActionTypeService,
     private readonly createOperatorService: AutomationCreateRulesEngineOperatorService,
+    private readonly updateFieldService: AutomationUpdateRulesEngineFieldByIdService,
+    private readonly updateActionTypeService: AutomationUpdateRulesEngineActionTypeByIdService,
   ) {}
 
   async registerEntity<TItem extends AutomationRulesEngineItem>(
@@ -95,37 +112,69 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
       const existingFields = existingEntity
         ? await this.getFieldsService.main(children, {}, handlerMeta)
         : [];
-      const existingFieldCodes = new Set(existingFields.map((field) => field.code));
+      const existingFieldsByCode = new Map(existingFields.map((field) => [field.code, field]));
 
       for (const field of declaration.fields) {
-        if (existingFieldCodes.has(field.code)) continue;
+        const existing = existingFieldsByCode.get(field.code);
 
-        await this.createFieldService.main(
-          { id: uuid(), entityId, code: field.code, label: field.label },
-          handlerMeta,
-        );
+        if (!existing) {
+          await this.createFieldService.main(
+            {
+              id: uuid(),
+              entityId,
+              code: field.code,
+              label: field.label,
+              valueType: field.valueType,
+            },
+            handlerMeta,
+          );
+          continue;
+        }
+
+        // HR-PERSISTENCE-001: the label is deliberately absent, so it can never be overwritten.
+        const delta = Obj.diffAtomic({ valueType: field.valueType }, existing);
+
+        if (Object.keys(delta).length > 0) {
+          await this.updateFieldService.main({ id: existing.id, ...delta }, {}, handlerMeta);
+        }
       }
 
       const existingActionTypes = existingEntity
         ? await this.getActionTypesService.main(children, {}, handlerMeta)
         : [];
-      const existingActionTypeCodes = new Set(existingActionTypes.map((type) => type.code));
-      const actionTypes = declaration.actions.map(({ code, label }) => ({ code, label }));
+      const existingActionTypesByCode = new Map(
+        existingActionTypes.map((type) => [type.code, type]),
+      );
+      const actionTypes = declaration.actions.map(({ code, label, parameters }) => ({
+        code,
+        label,
+        parameters: toStoredParameters(parameters),
+      }));
 
       if (declaration.stateMachine) {
         actionTypes.push({
           code: AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
           label: 'Move to state',
+          parameters: toStoredParameters(AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_PARAMETERS),
         });
       }
 
       for (const actionType of actionTypes) {
-        if (existingActionTypeCodes.has(actionType.code)) continue;
+        const existing = existingActionTypesByCode.get(actionType.code);
 
-        await this.createActionTypeService.main(
-          { id: uuid(), entityId, code: actionType.code, label: actionType.label },
-          handlerMeta,
-        );
+        if (!existing) {
+          await this.createActionTypeService.main(
+            { id: uuid(), entityId, ...actionType },
+            handlerMeta,
+          );
+          continue;
+        }
+
+        const delta = Obj.diffAtomic({ parameters: actionType.parameters }, existing);
+
+        if (Object.keys(delta).length > 0) {
+          await this.updateActionTypeService.main({ id: existing.id, ...delta }, {}, handlerMeta);
+        }
       }
     });
 
