@@ -10,9 +10,12 @@ import {
 /* #region customizations */
 import {
   AutomationRulesEngineBuiltInOperatorsRegistration,
+  AutomationRulesEngineDefinitionCatalogService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
+  AutomationRulesEngineRenumberService,
   AutomationRulesEngineStateCodeOptionsService,
+  AutomationRulesEngineWritePlanExecutorService,
 } from '@app/automation/shared/index.js';
 import {
   AutomationRulesEngineEvaluatorAdapter,
@@ -145,6 +148,12 @@ import {
     AutomationRulesEngineMoveToStateService,
     AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
+    // Decision tables (add-rules-engine-decision-tables, design D3/D4/D9): the save validates
+    // against the catalog service, the plan executor is the only writer of rules, conditions and
+    // actions, and the renumber service ends every save, reorder and delete. Internal, not exported.
+    AutomationRulesEngineDefinitionCatalogService,
+    AutomationRulesEngineWritePlanExecutorService,
+    AutomationRulesEngineRenumberService,
     /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
     ...AutomationStateMachineCategoryApiResolvers,
