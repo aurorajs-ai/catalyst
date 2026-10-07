@@ -2,12 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { disabled, form, FormField, required, submit } from '@angular/forms/signals';
 import { DateTimePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -17,6 +18,11 @@ import {
   type ProductionPlanningProductionOrderPositionEvent,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
+import { formatSecondsAsHms, KilogramsInputDirective } from '../../shared';
+
+// #region customizations — shown when the event has no duration to display
+const EMPTY_DURATION = '—';
+// #endregion customizations
 
 @Component({
   selector: 'au-production-order-position-event-form',
@@ -26,6 +32,8 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmInputGroupImports,
+    KilogramsInputDirective,
     HlmTextareaImports,
     HlmSelectImports,
     DateTimePicker,
@@ -130,6 +138,16 @@ import {
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.StartAt') }}
+            <!-- #region customizations — required only once the event is DONE -->
+            @if (isDone()) {
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            }
+            <!-- #endregion customizations -->
           </label>
           <au-datetime-picker
             [formField]="signalForm.startAt"
@@ -145,6 +163,16 @@ import {
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.EndAt') }}
+            <!-- #region customizations — required only once the event is DONE -->
+            @if (isDone()) {
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            }
+            <!-- #endregion customizations -->
           </label>
           <au-datetime-picker
             [formField]="signalForm.endAt"
@@ -238,19 +266,39 @@ import {
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TotalWeight') }}
           </label>
-          <input
-            id="totalWeight"
-            type="number"
-            [formField]="signalForm.totalWeight"
-            step="1"
-            hlmInput
-          />
+          <hlm-input-group>
+            <input
+              id="totalWeight"
+              type="number"
+              [formField]="signalForm.totalWeight"
+              step="0.001"
+              auKilogramsInput
+              hlmInputGroupInput
+            />
+            <hlm-input-group-addon align="inline-end">
+              <hlm-input-group-text>Kg</hlm-input-group-text>
+            </hlm-input-group-addon>
+          </hlm-input-group>
           @for (error of signalForm.totalWeight().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
+        <!-- #region customizations — duration, read-only: the backend computes it; DONE events preview it from the dates being edited -->
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('production-planning.production-order-position-event.TotalDuration') }}
+          </label>
+          <span
+            data-testid="total-duration"
+            class="text-sm font-medium"
+          >
+            {{ durationLabel() }}
+          </span>
+        </hlm-field>
+        <!-- #endregion customizations -->
+
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.Observations') }}
@@ -320,10 +368,34 @@ export class ProductionOrderPositionEventFormComponent {
     };
   });
 
+  // #region customizations — status-driven rules; `initial()` is a plain input, so these are safe to read from the form schema
+  protected readonly isDone = computed(() => this.initial()?.status === 'DONE');
+  protected readonly isInProgress = computed(() => this.initial()?.status === 'IN_PROGRESS');
+  // #endregion customizations
+
   readonly signalForm = form(this.model, (path) => {
     required(path.processId);
     required(path.typeStop);
+    // #region customizations — only the finish action closes an event; a DONE event needs both dates
+    disabled(path.endAt, () => this.isInProgress());
+    required(path.startAt, { when: () => this.isDone() });
+    required(path.endAt, { when: () => this.isDone() });
+    // #endregion customizations
   });
+
+  // #region customizations — display only, never part of the save payload (`totalDuration` is not a form field)
+  /** Mirrors the server rule `max(0, round((endAt - startAt) / 1000))`; falls back to the stored value. */
+  protected readonly durationLabel = computed(() => {
+    const { startAt, endAt } = this.model();
+    const start = startAt ? Date.parse(startAt) : NaN;
+    const end = endAt ? Date.parse(endAt) : NaN;
+    if (this.isDone() && !Number.isNaN(start) && !Number.isNaN(end)) {
+      return formatSecondsAsHms(Math.max(0, Math.round((end - start) / 1000)));
+    }
+    const stored = this.initial()?.totalDuration;
+    return stored == null ? EMPTY_DURATION : formatSecondsAsHms(stored);
+  });
+  // #endregion customizations
 
   submit(): void {
     submit(this.signalForm, async () => {
