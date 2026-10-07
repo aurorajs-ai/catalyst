@@ -1,6 +1,9 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-definition.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: @Auth is `automation.rulesEngineDefinition.update`,
+ * not the generated `.delete`, so deleting stays a structure operation (design D10).
  */
 import { AutomationRulesEngineDefinition } from '@api/graphql.js';
 import { AutomationDeleteRulesEngineDefinitionByIdHandler } from '@app/automation/rules-engine-definition/index.js';
@@ -9,7 +12,7 @@ import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('automation.rulesEngineDefinition.delete')
+@Auth('automation.rulesEngineDefinition.update')
 export class AutomationDeleteRulesEngineDefinitionByIdResolver {
   constructor(private readonly handler: AutomationDeleteRulesEngineDefinitionByIdHandler) {}
 

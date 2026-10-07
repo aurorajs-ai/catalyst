@@ -1,11 +1,14 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-definition.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: the payload is
+ * AutomationReorderRulesEngineDefinitionInput (the scaffold takes an update-by-id payload).
  */
-import { AutomationUpdateRulesEngineDefinitionByIdInput } from '@api/graphql.js';
+import { AutomationReorderRulesEngineDefinitionInput } from '@api/graphql.js';
 import { AutomationReorderRulesEngineDefinitionHandler } from '@app/automation/rules-engine-definition/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,12 +18,11 @@ export class AutomationReorderRulesEngineDefinitionResolver {
 
   @Mutation('automationReorderRulesEngineDefinition')
   async main(
-    @Args('payload') payload: AutomationUpdateRulesEngineDefinitionByIdInput,
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('payload') payload: AutomationReorderRulesEngineDefinitionInput,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
-    return await this.handler.main(payload, constraint, {
+    return await this.handler.main(payload, {
       timezone,
       repositoryOptions: { auditing },
     });

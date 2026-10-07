@@ -3,6 +3,7 @@
  * @source cliter/automation/rules-engine-definition-row.aurora.yaml
  */
 // 1 - export DTOs
+export { AutomationReorderRulesEngineDefinitionRowDto } from './dto/automation-reorder-rules-engine-definition-row.dto.js';
 export { AutomationRulesEngineDefinitionRowDto } from './dto/automation-rules-engine-definition-row.dto.js';
 export { AutomationUpdateRulesEngineDefinitionRowByIdDto } from './dto/automation-update-rules-engine-definition-row-by-id.dto.js';
 export { AutomationUpdateRulesEngineDefinitionRowsDto } from './dto/automation-update-rules-engine-definition-rows.dto.js';

@@ -1,33 +1,66 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-definition.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes an update-by-id
+ * payload; this operation takes the entity and the complete ordered list of its definitions
+ * (design D3/D4).
  */
-import { AutomationUpdateRulesEngineDefinitionByIdDto } from '@api/automation/rules-engine-definition/index.js';
-import { AutomationUpdateRulesEngineDefinitionByIdInput } from '@api/graphql.js';
-import { AutomationRulesEngineDefinitionFieldSchema } from '@app/automation/rules-engine-definition/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { AutomationReorderRulesEngineDefinitionInput } from '@api/graphql.js';
+import { AutomationGetRulesEngineDefinitionsService } from '@app/automation/rules-engine-definition/application/get/automation-get-rules-engine-definitions.service.js';
+import { AutomationUpdateRulesEngineDefinitionByIdService } from '@app/automation/rules-engine-definition/application/update/automation-update-rules-engine-definition-by-id.service.js';
+import {
+  AutomationRulesEngineRenumberService,
+  automationRulesEngineAssertReorderList,
+} from '@app/automation/shared/index.js';
+import { DRIZZLE_CONNECTION, HandlerMeta, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AutomationReorderRulesEngineDefinitionHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
+    private readonly getDefinitionsService: AutomationGetRulesEngineDefinitionsService,
+    private readonly updateDefinitionByIdService: AutomationUpdateRulesEngineDefinitionByIdService,
+    private readonly renumberService: AutomationRulesEngineRenumberService,
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: AutomationRulesEngineDefinitionFieldSchema, operation: 'update' })
+  // Not decorated with @ApplySchema: the payload is a list of ids, not an aggregate.
   async main(
-    payload:
-      AutomationUpdateRulesEngineDefinitionByIdInput | AutomationUpdateRulesEngineDefinitionByIdDto,
-    constraint?: QueryStatement,
+    payload: AutomationReorderRulesEngineDefinitionInput,
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // TODO: implement business logic
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+      };
+      const definitions = await this.getDefinitionsService.main(
+        { where: { entityId: { eq: payload.entityId } } },
+        {},
+        txHandlerMeta,
+      );
+
+      automationRulesEngineAssertReorderList(
+        definitions.map((definition) => definition.id),
+        payload.definitionIds,
+        { scope: payload.entityId },
+      );
+
+      for (const [position, id] of payload.definitionIds.entries()) {
+        if (definitions.find((definition) => definition.id === id)!.sort !== position) {
+          await this.updateDefinitionByIdService.main(
+            { id, sort: position },
+            undefined,
+            txHandlerMeta,
+          );
+        }
+      }
+
+      await this.renumberService.main(payload.entityId, txHandlerMeta);
+    });
+
     return true;
   }
 }

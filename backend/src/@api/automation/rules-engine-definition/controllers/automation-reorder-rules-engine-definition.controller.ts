@@ -1,11 +1,14 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-definition.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: the body is AutomationReorderRulesEngineDefinitionDto
+ * (the scaffold takes an update-by-id body).
  */
-import { AutomationUpdateRulesEngineDefinitionByIdDto } from '@api/automation/rules-engine-definition/index.js';
+import { AutomationReorderRulesEngineDefinitionDto } from '@api/automation/rules-engine-definition/index.js';
 import { AutomationReorderRulesEngineDefinitionHandler } from '@app/automation/rules-engine-definition/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -18,16 +21,15 @@ export class AutomationReorderRulesEngineDefinitionController {
   @Post()
   @ApiOperation({ summary: 'reorder rules-engine-definition' })
   @ApiCreatedResponse({
-    description: 'The operation has been successfully executed.',
+    description: 'The definitions have been reordered and the entity renumbered.',
     type: Boolean,
   })
   async main(
-    @Body() payload: AutomationUpdateRulesEngineDefinitionByIdDto,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body() payload: AutomationReorderRulesEngineDefinitionDto,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, constraint, {
+    return await this.handler.main(payload, {
       timezone,
       repositoryOptions: { auditing },
     });
