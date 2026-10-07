@@ -1,6 +1,9 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-definition.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen: @Auth is `automation.rulesEngineDefinition.update`,
+ * not the generated `.delete`, so deleting stays a structure operation (design D10).
  */
 import { AutomationRulesEngineDefinitionDto } from '@api/automation/rules-engine-definition/index.js';
 import { AutomationDeleteRulesEngineDefinitionByIdHandler } from '@app/automation/rules-engine-definition/index.js';
@@ -11,7 +14,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[automation] rules-engine-definition')
 @Controller('automation/rules-engine-definition/delete')
-@Auth('automation.rulesEngineDefinition.delete')
+@Auth('automation.rulesEngineDefinition.update')
 export class AutomationDeleteRulesEngineDefinitionByIdController {
   constructor(private readonly handler: AutomationDeleteRulesEngineDefinitionByIdHandler) {}
 
