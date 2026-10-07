@@ -40,6 +40,20 @@ keywords:
   - duplicate invoice
   - forzar duplicada
   - force duplicate
+  - impuesto sin casar
+  - unmatched tax
+  - impuesto ambiguo
+  - ambiguous tax
+  - cuota de impuesto
+  - tax amount
+  - retención
+  - withholding
+  - suplido
+  - pass-through
+  - suma de líneas
+  - totals check
+  - tolerancia de redondeo
+  - rounding tolerance
 paths:
   - backend/src/@app/business-partner-portal/purchase-invoice-header/**
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
@@ -54,6 +68,8 @@ paths:
   - backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**
   - backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**
   - cliter/business-partner-portal/business-partner.aurora.yaml
+  - backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/**
+  - cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
 ---
 
 # Reglas de Purchase Invoice Header
@@ -744,3 +760,212 @@ La operación «forzar duplicada» (`additionalApis` `force-duplicate`, mutació
 - **BR-BPP-PURCHASE-INVOICE-HEADER-003** — define cuándo dos CIF coinciden; el recuento usa la misma definición escrita en SQL.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-005** — el veredicto precede a esta comprobación, que solo aplica a una factura que sigue en `EXTRACTED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — la comprobación corre en las cuatro entradas de la identificación, y forzar reutiliza la reidentificación con origen `RE_IDENTIFICATION`.
+
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-010 — Cada impuesto leído se casa con el catálogo fiscal por porcentaje, territorio y posición fiscal; sin casar o ambiguo manda la factura a revisión
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md F4 (Backlog T-148) |
+| Trigger en | business-partner-portal/purchase-invoice-header (cuarto paso de la identificación, tras la comprobación de duplicados, en cualquiera de las cuatro entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007) |
+| Efecto en  | business-partner-portal/purchase-invoice-position-tax y purchase-invoice-tax-breakdown (`taxId`); business-partner-portal/purchase-invoice-trace (`TAX_UNMATCHED`, `TAX_AMBIGUOUS`); business-partner-portal/purchase-invoice-header (`stateId`) |
+
+### Enunciado
+
+Tras la comprobación de duplicados (BR-BPP-PURCHASE-INVOICE-HEADER-009) la identificación valida los impuestos de la factura. El paso solo corre sobre una factura que sigue en `EXTRACTED`: si un paso anterior la movió (bloqueada, en revisión, duplicada) no hace nada. Una factura en `EXTRACTED` siempre tiene sociedad, porque sin ella el veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-005) la manda a revisión. El paso lee datos ya guardados, no llama al OCR ni a ninguna IA, y por eso también lo ejecuta la entrada manual a `EXTRACTED` (BR-BPP-PURCHASE-INVOICE-HEADER-007).
+
+Para cada fila de impuesto leída, tanto de las líneas (`purchase-invoice-position-tax`) como del desglose (`purchase-invoice-tax-breakdown`), se buscan los candidatos entre los impuestos del catálogo `fiscal/tax` con `scope = PURCHASES`, `isActive = true`, país igual al de la sociedad receptora (no el del proveedor: el impuesto soportado se declara en el país de quien recibe la factura) y porcentaje igual al leído redondeado a 2 decimales. De esos, si existe alguno del territorio de la sociedad (`administrativeAreaLevel1Id` de la sociedad), se usan solo los de ese territorio; si no, los del país sin territorio. Si la cabecera tiene posición fiscal (`fiscalPositionId`), se conservan solo los impuestos enlazados a ella en `fiscal_tax_position`; sin posición fiscal no se filtra.
+
+Con un único candidato la fila toma su `taxId`. Con ninguno la fila queda sin casar (`taxId` vacío, conservando su texto, porcentaje e importe leídos): con `legalEntity.sendWithUnmatchedTaxes = false` la factura va a revisión con motivo `TAX_UNMATCHED`; con `true` el flujo sigue y la traza `TAX_UNMATCHED` registra la fila con `sent: true`. Con dos o más la factura va siempre a revisión con motivo `TAX_AMBIGUOUS` y los códigos de los candidatos, sea cual sea el flag: un ambiguo nunca se envía. Una fila sin porcentaje no tiene nada que buscar y se trata como sin casar.
+
+Las reglas BR-BPP-PURCHASE-INVOICE-HEADER-010, -011 y -012 se ejecutan todas, sin pararse en el primer fallo. El `taxId` de cada fila que cambia y todas las filas de traza se escriben en una misma transacción; después, si algún motivo exige revisión, la factura pasa a `IN_REVIEW` (entrar en `IN_REVIEW` envía el aviso de revisión). El movimiento es la transacción propia del servicio de estados, igual que en el veredicto. Reejecutar el paso recalcula todos los `taxId`: una fila que ya no casa vuelve a `NULL` y solo se escribe lo que cambia.
+
+### Casos exhaustivos
+
+| # | Fila leída | Catálogo (compra, activo, país de la sociedad) | `sendWithUnmatchedTaxes` | Resultado de la fila | Revisión |
+| - | ---------- | ---------------------------------------------- | ------------------------ | -------------------- | -------- |
+| 1 | 21 % | Un impuesto al 21 % | cualquiera | `taxId` del impuesto | No |
+| 2 | 21,004 % | Un impuesto al 21 % | cualquiera | `taxId` del impuesto (se redondea a 2 decimales) | No |
+| 3 | 7 % | Ninguno al 7 % | `false` | Sin casar; traza `TAX_UNMATCHED` con `sent: false` | Sí |
+| 4 | 7 % | Ninguno al 7 % | `true` | Sin casar; traza `TAX_UNMATCHED` con `sent: true` | No |
+| 5 | 0 % | Dos al 0 %, sin posición fiscal en la cabecera | cualquiera | Sin casar; traza `TAX_AMBIGUOUS` con los códigos | Sí |
+| 6 | 0 % | Dos al 0 %, solo uno enlazado a la posición fiscal de la cabecera | cualquiera | `taxId` del enlazado | No |
+| 7 | 7 % | Solo impuestos al 7 % que la posición fiscal de la cabecera no enlaza | `false` | Sin casar; `TAX_UNMATCHED` | Sí |
+| 8 | 7 % | Uno nacional y uno del territorio de la sociedad | cualquiera | `taxId` del territorial, sin ambigüedad | No |
+| 9 | 7 % | Uno nacional y uno de OTRO territorio; la sociedad sin territorio | cualquiera | `taxId` del nacional | No |
+| 10 | 7 % | Solo uno de otro territorio | `false` | Sin casar; `TAX_UNMATCHED` | Sí |
+| 11 | Sin porcentaje | cualquiera | `false` | Sin casar; `TAX_UNMATCHED` con porcentaje `null` | Sí |
+| 12 | Cualquiera, factura ya fuera de `EXTRACTED` | — | — | El paso no corre | No |
+
+### Asunciones a verificar
+
+- El territorio se elige entre los impuestos que ya tienen el porcentaje leído, y la posición fiscal se aplica después. Si la sociedad tiene impuestos territoriales con ese porcentaje pero ninguno enlazado a la posición fiscal de la cabecera, la fila queda sin casar y no recurre a los nacionales.
+- Con sociedad en Canarias, el tipo cero y el exento del IGIC comparten porcentaje: solo la posición fiscal o un revisor los desempatan (el texto legal de la factura podría hacerlo en el futuro).
+- Reejecutar el paso sobrescribe un `taxId` asignado a mano por un revisor si ya no coincide con el cálculo; la pantalla de edición (T-154) debe tenerlo en cuenta.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:67` — candidatos de un porcentaje: porcentaje redondeado, territorio primero, luego posición fiscal
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:155` — casar cada fila: un candidato casa, ninguno `TAX_UNMATCHED` según el flag, varios `TAX_AMBIGUOUS`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.ts:70` — el paso: solo en `EXTRACTED`, lectura de filas y catálogo por el país de la sociedad, escritura de `taxId` y trazas en una transacción, movimiento a `IN_REVIEW`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:32` — el paso corre tras la comprobación de duplicados
+- `backend/src/@bridges/fiscal/tax/adapters/fiscal-purchase-tax-reader.adapter.ts:28` — lectura del catálogo por el puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`
+- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipos de evento `TAX_UNMATCHED` y `TAX_AMBIGUOUS` y su `detail`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'matches a national 21 % to its only candidate and raises nothing'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rounds the read percentage to two decimals before comparing with the catalog'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'sends to review a 0 % with two candidates and lists their codes, whatever the flag says'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'breaks the tie with the fiscal position of the header'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'leaves a tax unmatched when the fiscal position excludes every candidate'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'goes to review with TAX_UNMATCHED when the legal entity does not send unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'goes on, with a trace row saying it was sent, when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'treats a row without percentage as unmatched'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'prefers the taxes of the legal entity region over the national ones, without ambiguity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'never uses a regional tax for a legal entity without region'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'never uses the taxes of another region'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceTaxValidationService' > 'does nothing when the invoice is no longer EXTRACTED (the verdict or the duplicate check moved it)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceTaxValidationService' > 'looks the catalog up by the country of the legal entity, not by anything of the supplier'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceTaxValidationService' > 'writes every trace row and the taxIds in one transaction, then moves the invoice to IN_REVIEW after the commit'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceTaxValidationService' > 'records an unmatched tax in the trace without moving the invoice when the legal entity sends unmatched taxes'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'does not validate the taxes when the duplicate check fails'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-009** — la comprobación de duplicados precede a este paso, que solo aplica a una factura que sigue en `EXTRACTED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila, casada o no.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-012** — comprueba las sumas del documento con el signo que decide la categoría del impuesto casado.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-007** — el paso corre en las cuatro entradas de la identificación.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-011 — La cuota de cada fila de impuesto debe ser base × porcentaje redondeada a céntimos, dentro de la tolerancia de la sociedad, case o no con el catálogo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md F4 (Backlog T-148) |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-010) |
+| Efecto en  | business-partner-portal/purchase-invoice-trace (`TAX_AMOUNT_MISMATCH`); business-partner-portal/purchase-invoice-header (`stateId`) |
+
+### Enunciado
+
+Por cada fila de impuesto con porcentaje, base e importe leídos, la cuota esperada es `redondear(base × porcentaje / 100, 2 decimales)`, con el porcentaje redondeado antes a 2 decimales. Si la diferencia entre la cuota esperada y la leída supera `legalEntity.rowAmountTolerance` (por defecto 0,02) la factura va a revisión con motivo `TAX_AMOUNT_MISMATCH`. La comprobación no depende del catálogo ni de `sendWithUnmatchedTaxes`: se hace igual con la fila casada, sin casar o ambigua. Los importes se redondean a la escala del campo (2 decimales, a la mitad se redondea alejándose de cero) antes de comparar, y la diferencia también, de modo que una diferencia exactamente igual a la tolerancia es válida.
+
+La base de una fila de línea es el importe neto de su línea (`positionTotal`, el total de la línea tal como consta impreso, ya con su descuento y sin impuestos); la base de una fila del desglose es su propia `base`. Se comparan magnitudes: la cuota esperada contra el valor absoluto de la leída, porque una retención se imprime negativa o positiva y su signo lo trata BR-BPP-PURCHASE-INVOICE-HEADER-012. Una fila sin porcentaje, sin base o sin importe no se evalúa (no hay nada que comparar). Hoy la extracción solo lee el porcentaje de las filas de línea, así que no se evalúan.
+
+### Casos exhaustivos
+
+| # | Fila | Cuota esperada | Importe leído | Resultado |
+| - | ---- | -------------- | ------------- | --------- |
+| 1 | Base 100, 21 % | 21,00 | 21,00 | Sin motivo |
+| 2 | Base 100, 0 %, el impuesto casa | 0,00 | 21,00 | `TAX_AMOUNT_MISMATCH` |
+| 3 | Base 100, 7 %, sin casar | 7,00 | 10,00 | `TAX_AMOUNT_MISMATCH` junto a `TAX_UNMATCHED` |
+| 4 | Base 33,33, 21 % | 7,00 (6,9993 redondeado) | 7,00 | Sin motivo: casa por redondeo |
+| 5 | Base 100, 21 %, tolerancia 0,02 | 21,00 | 21,02 | Sin motivo |
+| 6 | Base 100, 21 %, tolerancia 0,02 | 21,00 | 21,03 | `TAX_AMOUNT_MISMATCH` |
+| 7 | Fila de línea, base = importe neto de la línea 100, 21 % | 21,00 | 22,00 | `TAX_AMOUNT_MISMATCH` con `rowKind = POSITION_TAX` |
+| 8 | Fila sin base o sin importe | — | — | No se evalúa |
+| 9 | Retención del 15 % sobre base 100 | 15,00 | −15,00 | Sin motivo: se comparan magnitudes |
+
+### Asunciones a verificar
+
+- Comparar magnitudes oculta un signo equivocado en una fila de IVA (por ejemplo un IVA leído en negativo); lo atrapa la suma de BR-BPP-PURCHASE-INVOICE-HEADER-012, no esta regla.
+- La base de una línea es `positionTotal`, no `subtotal` (cantidad × precio unitario, antes de descuentos): una línea con descuento tiene su impuesto sobre el neto.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:182` — comprobación de la cuota de cada fila, con magnitudes y tolerancia de la sociedad
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts:6` — redondeo a la escala del campo
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — el mapeador usa el mismo redondeo al calcular el subtotal de línea
+- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipo de evento `TAX_AMOUNT_MISMATCH` y su `detail`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'raises TAX_AMOUNT_MISMATCH for base 100 at 0 % with amount 21, even though the tax matches'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'raises it for an unmatched tax too, next to TAX_UNMATCHED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'accepts base 33.33 at 21 % with amount 7.00 because 6.9993 rounds to 7.00'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'accepts a difference equal to the tolerance and rejects one cent beyond it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'uses the tolerance of the legal entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'takes the net amount of the position as the base of a position tax'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'does not evaluate a row that has no amount or no base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'compares magnitudes, so a withholding printed as a negative amount does not mismatch'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.spec.ts:'businessPartnerPortalRoundAmount' > 'rounds a half up although its binary representation sits just below it'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-010** — define el paso que ejecuta esta comprobación y el casado de cada fila con el catálogo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-012** — usa el signo para las sumas; esta regla solo mira magnitudes.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-012 — La suma de las líneas debe igualar el subtotal y subtotal más cuotas, con las retenciones restando, debe igualar el total, dentro de la tolerancia de la sociedad
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md F4 y F6 (Backlog T-148) |
+| Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-010) |
+| Efecto en  | business-partner-portal/purchase-invoice-trace (`TOTAL_AMOUNT_MISMATCH`); business-partner-portal/purchase-invoice-header (`stateId`) |
+
+### Enunciado
+
+Se comprueban dos sumas, ambas dentro de `legalEntity.totalAmountTolerance` (por defecto 0,10) tras redondear los importes a 2 decimales. Primera: la suma de los importes netos de las líneas (`positionTotal`) iguala el `subtotal` de la cabecera (`check = LINES_VS_SUBTOTAL`). Segunda: el `subtotal` más la aportación de cada fila del desglose iguala el `totalAmount` (`check = TOTAL`). Cualquier fallo manda la factura a revisión con motivo `TOTAL_AMOUNT_MISMATCH`, con el importe esperado, el leído y la tolerancia en el detalle de la traza; los dos fallos pueden darse a la vez, y con las demás reglas todos los motivos se registran juntos.
+
+La aportación de una fila del desglose la decide su categoría cuando el impuesto casó con el catálogo (BR-BPP-PURCHASE-INVOICE-HEADER-010): `WITHHOLDING` y `RENTAL_WITHHOLDING` restan siempre su valor absoluto, se lea el importe con signo negativo o positivo; cualquier otra categoría, incluida `PASS_THROUGH`, suma el importe tal como se leyó. Una fila sin casar (o ambigua) suma su importe tal como se leyó, con su signo: un importe negativo resta. Un suplido (`PASS_THROUGH`) es solo una fila que suma: queda fuera del subtotal porque este no lo incluye. Una fila sin importe aporta cero. Una factura sin impuestos exige subtotal igual a total.
+
+El descuento de cabecera (`discountAmount`) no interviene: la extracción no lo rellena (queda a 0) y el subtotal leído de la factura impresa ya lo lleva descontado. Si la extracción empezara a rellenarlo habría que revisar esta regla.
+
+### Casos exhaustivos
+
+| # | Líneas | Subtotal | Desglose | Total leído | Resultado |
+| - | ------ | -------- | -------- | ----------- | --------- |
+| 1 | 100 | 100 | Sin impuestos | 100 | Sin motivo |
+| 2 | 100 | 100 | Sin impuestos | 90 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado 100, leído 90) |
+| 3 | 60 + 30 | 100 | IVA 21 sobre 100 (21) | 121 | `TOTAL_AMOUNT_MISMATCH` (`LINES_VS_SUBTOTAL`, esperado 90, leído 100) |
+| 4 | 99,90 | 100 | IVA 21 (21) | 121 | Sin motivo: la diferencia 0,10 iguala la tolerancia |
+| 5 | 99,89 | 100 | IVA 21 (21) | 121 | `TOTAL_AMOUNT_MISMATCH` (`LINES_VS_SUBTOTAL`) |
+| 6 | 100 | 100 | IVA 21 (21) y retención 15 casada, leída −15 | 106 | Sin motivo |
+| 7 | 100 | 100 | IVA 21 (21) y retención 15 casada, leída +15 | 106 | Sin motivo: la categoría decide, no el signo |
+| 8 | 100 | 100 | IVA 21 (21) y retención de alquiler 19 casada | 102 | Sin motivo |
+| 9 | 100 | 100 | IVA 21 (21) y suplido 20 casado como `PASS_THROUGH` | 141 | Sin motivo |
+| 10 | 100 | 100 | Una fila sin casar leída −50 | 50 | Sin motivo (la fila sí genera su `TAX_UNMATCHED`) |
+| 11 | 100 | 100 | IVA 21 (21) y retención 15 casada | 136 | `TOTAL_AMOUNT_MISMATCH` (`TOTAL`, esperado 106, leído 136) |
+
+### Asunciones a verificar
+
+- Una retención sin casar con el catálogo suma su importe tal como se leyó: si el OCR la lee en positivo, la suma falla y la factura va a revisión. Es el fallo visible buscado; el revisor la casa con su impuesto y la categoría la resta.
+- La suma de líneas usa `positionTotal` (neto de la línea como se imprime). Si en el futuro la extracción rellenara descuentos por línea, `positionTotal` seguiría siendo el neto y el `subtotal` de la cabecera su suma.
+- Las filas de línea (`purchase-invoice-position-tax`) no aportan al total: el total se reconstruye solo con el desglose.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:89` — aportación de una fila: retenciones restan su valor absoluto, el resto suma lo leído
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:206` — las dos sumas y su traza `TOTAL_AMOUNT_MISMATCH`
+- `cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml` — tipo de evento `TOTAL_AMOUNT_MISMATCH` y su `detail`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'accepts an invoice without taxes whose base equals its total'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rejects an invoice without taxes whose total differs from its base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'rejects lines that do not add up to the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'accepts a difference inside the total tolerance and rejects one beyond it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'subtracts a withholding read as a negative amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'subtracts a withholding read as a positive amount as well: the category decides, not the sign'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'subtracts a rental withholding too'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'adds a pass-through expense outside the base'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'adds an unmatched row as read, so a negative amount subtracts'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'reports expected and read totals with the withholding subtracted'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.spec.ts:'businessPartnerPortalValidatePurchaseInvoiceTaxes' > 'collects every reason at once and never stops at the first'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-010** — el casado con el catálogo decide la categoría de cada fila, y con ella su signo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila; esta regla comprueba las sumas del documento.
