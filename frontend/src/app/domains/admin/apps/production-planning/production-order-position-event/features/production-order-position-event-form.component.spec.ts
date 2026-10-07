@@ -47,10 +47,12 @@ describe('ProductionOrderPositionEventFormComponent — computed fields and weig
     fixture.detectChanges();
   }
 
+  function durationElement(): HTMLElement | null {
+    return fixture.nativeElement.querySelector('[data-testid="total-duration"]');
+  }
+
   function duration(): string | undefined {
-    return fixture.nativeElement
-      .querySelector('[data-testid="total-duration"]')
-      ?.textContent?.trim();
+    return durationElement()?.textContent?.trim();
   }
 
   function dateTimePickerDisabled(inputId: string): boolean {
@@ -61,6 +63,12 @@ describe('ProductionOrderPositionEventFormComponent — computed fields and weig
   }
 
   describe('status and duration are not form controls', () => {
+    it('shows the duration as read-only text, not as an input', () => {
+      setup(DONE_EVENT);
+
+      expect(durationElement()?.tagName).not.toBe('INPUT');
+    });
+
     it('has no status nor totalDuration control and never saves them', () => {
       setup(DONE_EVENT);
       let saved: Record<string, unknown> | undefined;
