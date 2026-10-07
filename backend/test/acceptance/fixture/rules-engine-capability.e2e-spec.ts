@@ -511,13 +511,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   describe('registration', () => {
     it('holds the fixture entity with its fields, its actions and MOVE_TO_STATE', async () => {
       expect(await catalogCodes('field', ENTITY_TYPE)).toEqual(['CHANNEL', 'CODE', 'STATE']);
-      expect(await catalogCodes('action_type', ENTITY_TYPE)).toEqual([
-        'ASSOCIATE_PARTNER',
-        'FAIL',
-        'FORWARD',
-        'HOLD',
-        'MOVE_TO_STATE',
-      ]);
+      // Containment, not equality: registration never deletes a catalog row, so a long-lived
+      // database keeps action types a former fixture declared (e.g. RECORD_DESTINATIONS).
+      expect(await catalogCodes('action_type', ENTITY_TYPE)).toEqual(
+        expect.arrayContaining(['ASSOCIATE_PARTNER', 'FAIL', 'FORWARD', 'HOLD', 'MOVE_TO_STATE']),
+      );
     });
 
     it('persists the declared value types of the fields and the typed parameters of the actions', async () => {
