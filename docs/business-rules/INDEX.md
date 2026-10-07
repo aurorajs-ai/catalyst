@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-07T07:00:06.540Z`
+- Generado: `2026-10-07T12:44:01.653Z`
 - Reglas totales: **180**
-  - Activas: 152
-  - Derogadas: 28
+  - Activas: 151
+  - Derogadas: 29
   - Propuestas: 0
 - Archivos: 31
 
@@ -22,7 +22,7 @@
 | `BR-AUTOMATION-RULES-ENGINE-007` | Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-10-01 | [link](../../cliter/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-008` | Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-10-01 | [link](../../cliter/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-009` | La acción pasar a estado X usa una transición automática de la máquina de estados y no hace nada si el elemento ya está en X. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-10-01 | [link](../../cliter/automation/business-rules/rules-engine.md) |
-| `BR-AUTOMATION-RULES-ENGINE-010` | Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-10-01 | [link](../../cliter/automation/business-rules/rules-engine.md) |
+| `BR-AUTOMATION-RULES-ENGINE-010` | Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-STATE-MACHINE-001` | Un estado mínimo no se elimina y su `code` y su categoría son inmutables | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-30 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-AUTOMATION-STATE-MACHINE-002` | Cada máquina tiene exactamente un estado inicial | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-30 | [link](../../cliter/automation/business-rules/state-machine.md) |
 | `BR-AUTOMATION-STATE-MACHINE-003` | Una transición solo se ejecuta si existe su fila; la manual exige un rol autorizado (fail-closed) | automation | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-30 | [link](../../cliter/automation/business-rules/state-machine.md) |

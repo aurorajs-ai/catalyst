@@ -577,7 +577,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:106` — un único `runState` por ejecución, leído del elemento con `stateMachine.readStateId`.
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:115` — resuelve `MOVE_TO_STATE` solo si la entidad enlazó `stateMachine`; delega en el servicio con la vinculación y el savepoint.
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:115` — añade el tipo de acción `MOVE_TO_STATE` al catálogo solo si la declaración trae `stateMachine`.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-move-to-state.constant.ts:2` — el código reservado `MOVE_TO_STATE`.
+- `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-move-to-state.constant.ts:4` — el código reservado `MOVE_TO_STATE`.
 
 ### Tests
 
@@ -611,7 +611,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
 
@@ -635,27 +635,11 @@ Todas las acciones reciben en su contexto un resolutor de destinos con dos forma
 
 ### Implementa
 
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.ts:24` — `findByCode`: busca por `code` exacto con la relación `mailboxes` y las opciones dadas; `null` si no existe (`:34`); deduplica por `id` y ordena por `rowId` (`:38-55`).
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.ts:62` — `findByField`: lee el hecho por la memoria (`:67`), usa su forma de texto como código solo si existe (`:68`), y resuelve a `null` si no.
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-operators.function.ts:7` — `automationRulesEngineExists` y `:20` `automationRulesEngineFactText`: definición de «existe» y forma de texto reutilizadas por el resolutor.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:138` — `createDestinations`: expone `findByCode` y `findByField` al contexto de cada acción con las opciones de su savepoint.
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:203` — la acción recibe `destinations` junto con la memoria `facts`.
+Código eliminado por Backlog T-246 (cambio `add-rules-engine-decision-tables`): el servicio `automation-rules-engine-destination-resolver.service.ts`, `createDestinations` del adaptador evaluador y el miembro `destinations` del contexto de la acción.
 
 ### Tests
 
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:39` — `'returns the code, its name and its distinct mailboxes ordered by rowId'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:53` — `'reads the code by exact match with its mailboxes, inside the given options'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:65` — `'returns null when the code does not exist'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:71` — `'returns an empty mailbox list for a code with no mailboxes'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:79` — `'uses the text form of the fact the run memo returns as the code'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:89` — `it.each` `'resolves to null, without reading, when the fact is %j'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-destination-resolver.service.spec.ts:99` — `'resolves to null when the fact exists but matches no destination code'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:257` — `'passes the destination resolver and the run memo to the action context'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:746` — `'stores a destination code with several mailboxes and reads both back'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1575` — `'resolves a destination by a fixed code with its distinct mailboxes'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1586` — `'resolves a destination from the value of a field of the item'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1595` — `'receives nothing when the field value matches no destination code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1604` — `'receives nothing when the field has no value'`
+Tests eliminados con el código: `automation-rules-engine-destination-resolver.service.spec.ts`, el caso del evaluador que pasaba el resolutor al contexto y los casos de destinos del e2e de la capacidad del motor.
 
 ### Reglas relacionadas
 
@@ -665,3 +649,7 @@ Todas las acciones reciben en su contexto un resolutor de destinos con dos forma
 **Severidad `blocking`**: el resultado decide a qué buzones se dirige una acción; devolver un destinatario equivocado (o lanzar donde debería resolver a nada) cambia el comportamiento del dominio sin error visible.
 
 **Diferencias título vs. código**: coincide. Matiz: el resolutor no se expone como puerto propio, solo a través del contexto de la acción, y un `findByField` sobre un hecho no textual (objeto, lista no vacía) también resuelve a `null`, caso que el título no menciona.
+
+### Derogación
+
+Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`). Razón: los buzones y los códigos de destino eran un concepto de un cliente dentro del núcleo genérico del motor; los destinatarios pasan a ser un parámetro tipado de la acción, escrito en la propia fila. La regla se conserva como entrada histórica; su identificador no se reutiliza.

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-07T07:00:06.540Z",
+  "generatedAt": "2026-10-07T12:44:01.653Z",
   "totalFiles": 31,
   "totalRules": 180,
-  "activeRules": 152,
-  "derogatedRules": 28,
+  "activeRules": 151,
+  "derogatedRules": 29,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -452,7 +452,7 @@
         "buzón",
         "mailbox"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
       "last_updated": "2026-10-01"
     },
