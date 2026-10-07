@@ -20,6 +20,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverInput {
   isAutomatic: boolean;
   account?: AuthenticatedAccount | null;
   handlerMeta?: HandlerMeta;
+  /** Written together with `stateId`, in the same transaction: the move and the change commit or fail as one. */
+  invoiceChanges?: { isDuplicateForced?: boolean };
 }
 
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult {
@@ -57,6 +59,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {
     isAutomatic,
     account,
     handlerMeta,
+    invoiceChanges,
   }: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverInput): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult> {
     const purchaseInvoiceHeader = await this.findByIdService.main(invoiceId, {}, handlerMeta);
 
@@ -86,7 +89,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {
       );
 
       await this.updateByIdService.main(
-        { id: invoiceId, stateId: accepted.id },
+        { id: invoiceId, stateId: accepted.id, ...invoiceChanges },
         undefined,
         txHandlerMeta,
       );

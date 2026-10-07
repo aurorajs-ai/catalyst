@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.ts"
     },
     {
-      "integrity": "sha1:3297eda880ff0bfb559a315cccdb46ba974c5763",
+      "integrity": "sha1:08819c0db9c3d85787b7b7b30b2d4992b8d60b43",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/business-partner-portal-purchase-invoice-header.field-schema.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/index.ts"
     },
     {
-      "integrity": "sha1:c29767ceb99d89abd2ddefc2548d52b01fe9174f",
+      "integrity": "sha1:7783b9d1a1e733957db2e1d193773da31cd8463b",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.ts"
     },
     {
-      "integrity": "sha1:9260f1e5b186f1609955ec981dd3acababd664d3",
+      "integrity": "sha1:55b01b2d354ef9b8091ee6ee5c61c8cccde0b3a6",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.schema.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:068620a49282fc944ded46563d702becd7d26382",
+      "integrity": "sha1:b6c44bd397e9a42469660c5f114302c07e66bba0",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-purchase-invoice-header.dto.ts"
     },
     {
@@ -129,11 +129,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/index.ts"
     },
     {
-      "integrity": "sha1:46ebfc925e666937ada34d0b1eb2f025fa90160f",
+      "integrity": "sha1:d0332b55123db4c7673ac5a75c0c521f9f2cc51d",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {
-      "integrity": "sha1:46089d9ed76ee2ac89f177ae5ffbbecf11bbad8a",
+      "integrity": "sha1:d87be4c0025632fbb0346ec4b24a89d91f4bb0c9",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -165,7 +165,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/resolvers/business-partner-portal-update-purchase-invoice-header-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:88354bad6345928c564fe51badfe8f3375ca694a",
+      "integrity": "sha1:084b809ad659739f5d96ca6a1b8b56d8d3de8813",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/business-partner-portal-purchase-invoice-header.payload-types.ts"
     },
     {
@@ -179,6 +179,18 @@
     {
       "integrity": "sha1:6401c738678e019fa6d74477f85b69a4e9c63885",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:c35c72059a92af3632bb6991c6cef1c9459c2b02",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-force-duplicate-purchase-invoice-header.controller.ts"
+    },
+    {
+      "integrity": "sha1:4945226ecb42566a9ad78940f721d1ab1b2cacba",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/resolvers/business-partner-portal-force-duplicate-purchase-invoice-header.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9da11369c6f6a6a7bcd4a0b23d8df4ac5575d30f",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts"
     }
   ],
   "version": "0.2.0"

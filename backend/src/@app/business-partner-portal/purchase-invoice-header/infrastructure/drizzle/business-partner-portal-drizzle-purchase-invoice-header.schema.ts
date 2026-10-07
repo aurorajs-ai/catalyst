@@ -4,6 +4,7 @@
  */
 import {
   bigint,
+  boolean,
   char,
   date,
   index,
@@ -44,6 +45,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderTable = pgTable(
     receivedDate: date('received_date', { mode: 'string' }),
     dueDate: date('due_date', { mode: 'string' }),
     stateId: uuid('state_id').notNull(),
+    isDuplicateForced: boolean('is_duplicate_forced').notNull().default(false),
     subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
     taxAmount: numeric('tax_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     discountAmount: numeric('discount_amount', { precision: 12, scale: 2 }).notNull().default('0'),
