@@ -39,7 +39,6 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
     id: EVENT_ID,
     productionOrderPositionId: POSITION_ID,
     processId: PROCESS_ID,
-    status: 'IN_PROGRESS',
     typeStop: 'WORK_STOP',
   } as never;
 
