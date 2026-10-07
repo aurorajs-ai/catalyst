@@ -89,15 +89,21 @@ describe('AutomationRulesEngineStateCodeOptionsService', () => {
   });
 
   it('filters by search text over the code and the name, case-insensitively', async () => {
-    await expect(service.main('FixtureStatefulItem', { search: 'SE', limit: 50 })).resolves.toEqual([
-      { code: 'READY', label: 'Ready to send' },
-      { code: 'SENT', label: 'Sent' },
-    ]);
+    await expect(service.main('FixtureStatefulItem', { search: 'SE', limit: 50 })).resolves.toEqual(
+      [
+        { code: 'READY', label: 'Ready to send' },
+        { code: 'SENT', label: 'Sent' },
+      ],
+    );
   });
 
   it('treats the wildcard characters of the search text as plain text', async () => {
-    await expect(service.main('FixtureStatefulItem', { search: '%', limit: 50 })).resolves.toEqual([]);
-    await expect(service.main('FixtureStatefulItem', { search: 'R_ADY', limit: 50 })).resolves.toEqual([]);
+    await expect(service.main('FixtureStatefulItem', { search: '%', limit: 50 })).resolves.toEqual(
+      [],
+    );
+    await expect(
+      service.main('FixtureStatefulItem', { search: 'R_ADY', limit: 50 }),
+    ).resolves.toEqual([]);
   });
 
   it('resolves exactly the requested codes, in the machine of the entity', async () => {

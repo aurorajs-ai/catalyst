@@ -15,6 +15,11 @@
  * handler sanitization rejects.
  */
 import {
+  AutomationRulesEngineActionType,
+  AutomationRulesEngineField,
+  AutomationRulesEngineFieldValueTypeEnum,
+} from '@api/graphql.js';
+import {
   AutomationCreateRulesEngineActionTypeService,
   AutomationGetRulesEngineActionTypesService,
   AutomationUpdateRulesEngineActionTypeByIdService,
@@ -44,10 +49,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_PARAMETERS,
+  type AutomationRulesEngineActionParameterDeclaration,
   type AutomationRulesEngineEntityDeclaration,
   type AutomationRulesEngineItem,
   type AutomationRulesEngineOperatorDeclaration,
-  type AutomationRulesEngineActionParameterDeclaration,
   type IAutomationRulesEngineRegistrar,
 } from '../ports/index.js';
 import {
@@ -124,7 +129,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
               entityId,
               code: field.code,
               label: field.label,
-              valueType: field.valueType,
+              valueType: field.valueType as AutomationRulesEngineFieldValueTypeEnum,
             },
             handlerMeta,
           );
@@ -132,7 +137,10 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
         }
 
         // HR-PERSISTENCE-001: the label is deliberately absent, so it can never be overwritten.
-        const delta = Obj.diffAtomic({ valueType: field.valueType }, existing);
+        const delta = Obj.diffAtomic<Partial<AutomationRulesEngineField>>(
+          { valueType: field.valueType as AutomationRulesEngineFieldValueTypeEnum },
+          existing,
+        );
 
         if (Object.keys(delta).length > 0) {
           await this.updateFieldService.main({ id: existing.id, ...delta }, {}, handlerMeta);
@@ -170,7 +178,10 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
           continue;
         }
 
-        const delta = Obj.diffAtomic({ parameters: actionType.parameters }, existing);
+        const delta = Obj.diffAtomic<Partial<AutomationRulesEngineActionType>>(
+          { parameters: actionType.parameters },
+          existing,
+        );
 
         if (Object.keys(delta).length > 0) {
           await this.updateActionTypeService.main({ id: existing.id, ...delta }, {}, handlerMeta);
