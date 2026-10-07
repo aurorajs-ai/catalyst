@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, required, submit } from '@angular/forms/signals';
 import { DateTimePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -325,6 +325,18 @@ export class ProductionOrderPositionEventFormComponent {
   // inputs
   readonly initial = input<ProductionPlanningProductionOrderPositionEvent | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): distinct from `mode`,
+  // which stays the ROUTE/presentation mode — it drives the verb and title
+  // upstream (view-frame.eta, the detail shell's breadcrumb) and is
+  // untouched by this input. `transportMode`, when bound, is the mode this
+  // save actually travels as. The two diverge on an embedded-i18n
+  // aggregate's "create the first translation of an EXISTING row" route
+  // (`new/:id/:langId`): the route mode is 'new', but the row already
+  // exists, so the save goes out as an update. Optional and always
+  // declared (like `mode`) — falls back to `mode()` wherever the caller has
+  // nothing different to report, which is every non-i18n or table-strategy
+  // caller.
+  readonly transportMode = input<'new' | 'edit'>();
 
   // outputs
   readonly save = output<ProductionPlanningProductionOrderPositionEvent>();
@@ -376,6 +388,14 @@ export class ProductionOrderPositionEventFormComponent {
   protected readonly isInProgress = computed(() => this.initial()?.status === 'IN_PROGRESS');
   // #endregion customizations
 
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+
   readonly signalForm = form(this.model, (path) => {
     required(path.processId);
     required(path.typeStop);
@@ -384,6 +404,7 @@ export class ProductionOrderPositionEventFormComponent {
     required(path.startAt, { when: () => this.isDone() });
     required(path.endAt, { when: () => this.isDone() });
     // #endregion customizations
+    disabled(path.productionOrderPositionId, { when: () => this.createOnlyEditTransport() });
   });
 
   // #region customizations — display only, never part of the save payload (`totalDuration` is not a form field)
@@ -402,7 +423,12 @@ export class ProductionOrderPositionEventFormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ProductionPlanningProductionOrderPositionEvent);
+      const { productionOrderPositionId, ...createOnlyRest } = this.model();
+      this.save.emit(
+        ((this.transportMode() ?? this.mode()) === 'edit'
+          ? createOnlyRest
+          : this.model()) as unknown as ProductionPlanningProductionOrderPositionEvent,
+      );
     });
   }
 }

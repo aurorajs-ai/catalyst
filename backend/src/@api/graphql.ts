@@ -2650,7 +2650,6 @@ export interface ProductionPlanningCreateProductionOrderPositionEventInput {
 
 export interface ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
     id: string;
-    productionOrderPositionId?: Nullable<string>;
     accountId?: Nullable<string>;
     processId?: Nullable<string>;
     roomId?: Nullable<string>;
@@ -2665,7 +2664,6 @@ export interface ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
 
 export interface ProductionPlanningUpdateProductionOrderPositionEventsInput {
     id?: Nullable<string>;
-    productionOrderPositionId?: Nullable<string>;
     accountId?: Nullable<string>;
     processId?: Nullable<string>;
     roomId?: Nullable<string>;

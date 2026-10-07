@@ -207,4 +207,34 @@ describe('production-planning — event edit cascade over GraphQL (e2e)', () => 
       await totalsOf('production_planning_production_order_header', REJECTED_HEADER_ID),
     ).toEqual(before.header);
   });
+
+  it('answers 400 and leaves both lots unchanged when the event is moved to another lot', async () => {
+    // the cascade applies its deltas to the stored lot, so a move would corrupt both lots' totals
+    const lotOf = async (id: string) =>
+      (
+        await rows(sql`SELECT production_order_position_id AS "positionId"
+          FROM production_planning_production_order_position_event WHERE id = ${id}`)
+      )[0];
+    const before = {
+      lot: await lotOf(REJECTED_EVENT_ID),
+      source: await totalsOf('production_planning_production_order_position', REJECTED_POSITION_ID),
+      target: await totalsOf('production_planning_production_order_position', POSITION_ID),
+    };
+
+    const res = await updateEvent({
+      id: REJECTED_EVENT_ID,
+      productionOrderPositionId: POSITION_ID,
+    });
+
+    // `createOnly` drops the key from the update input, so GraphQL rejects it before the handler
+    expect(res.status).toBe(400);
+    expect(res.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+    expect(await lotOf(REJECTED_EVENT_ID)).toEqual(before.lot);
+    expect(
+      await totalsOf('production_planning_production_order_position', REJECTED_POSITION_ID),
+    ).toEqual(before.source);
+    expect(await totalsOf('production_planning_production_order_position', POSITION_ID)).toEqual(
+      before.target,
+    );
+  });
 });

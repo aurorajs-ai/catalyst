@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-detail.component.ts"
     },
     {
-      "integrity": "sha1:3be6121212828fb5afffbe73a54a90f7c1a6aee5",
+      "integrity": "sha1:3c889f2aff144d5f51ea339b2d38bad2040cd9ca",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-form.component.ts"
     },
     {

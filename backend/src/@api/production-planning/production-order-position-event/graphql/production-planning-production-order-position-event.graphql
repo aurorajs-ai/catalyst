@@ -22,7 +22,7 @@ type ProductionPlanningProductionOrderPositionEvent {
   """
   rowId: GraphQLInt!
   """
-  Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.
+  Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns.
   """
   productionOrderPositionId: ID!
   """
@@ -128,7 +128,6 @@ input ProductionPlanningCreateProductionOrderPositionEventInput {
 
 input ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
   id: ID!
-  productionOrderPositionId: ID
   accountId: ID
   processId: ID
   roomId: ID
@@ -143,7 +142,6 @@ input ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
 
 input ProductionPlanningUpdateProductionOrderPositionEventsInput {
   id: ID
-  productionOrderPositionId: ID
   accountId: ID
   processId: ID
   roomId: ID

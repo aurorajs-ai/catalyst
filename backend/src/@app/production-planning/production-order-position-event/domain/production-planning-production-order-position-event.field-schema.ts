@@ -26,6 +26,7 @@ export const ProductionPlanningProductionOrderPositionEventFieldSchema: FieldSch
     type: 'id',
     nullable: false,
     maxLength: 36,
+    createOnly: true,
   },
   {
     name: 'productionOrderPosition',

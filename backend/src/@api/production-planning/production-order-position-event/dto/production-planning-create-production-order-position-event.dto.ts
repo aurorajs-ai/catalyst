@@ -16,7 +16,7 @@ export class ProductionPlanningCreateProductionOrderPositionEventDto {
   @ApiProperty({
     type: String,
     description:
-      'Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.',
+      "Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns.",
     example: '3da76aec-d9a3-5d90-ba00-e545d8430b20',
   })
   productionOrderPositionId: string;

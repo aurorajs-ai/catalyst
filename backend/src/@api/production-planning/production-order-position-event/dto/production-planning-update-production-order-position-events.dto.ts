@@ -16,14 +16,6 @@ export class ProductionPlanningUpdateProductionOrderPositionEventsDto {
   @ApiProperty({
     type: String,
     description:
-      'Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.',
-    example: '3da76aec-d9a3-5d90-ba00-e545d8430b20',
-  })
-  productionOrderPositionId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
       'Reference to the IAM account representing the operator who performed this event. Cross-bounded-context relationship to the iam bounded context, used for operator attribution and traceability of production activity.',
     example: '2416bff4-0667-5c51-bfa8-728f9a07454f',
   })
