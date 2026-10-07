@@ -5,6 +5,8 @@
  * on this module (productionOrderPosition, process, room, equipment, issueType) are same-BC
  * relations, out of this task's scope (only cross-BC relations are covered).
  */
+import { StatusBadgeCell } from '@aurora';
+import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared';
 import {
   getProductionOrderPositionEventEmbedColumns,
   getProductionOrderPositionEventStandaloneColumns,
@@ -60,5 +62,21 @@ describe('getProductionOrderPositionEventEmbedColumns', () => {
 
     expect(associations).not.toContain('productionOrderPosition');
     expect(associations).toContain('process');
+  });
+});
+
+describe.each([
+  ['standalone', getProductionOrderPositionEventStandaloneColumns],
+  ['embed', getProductionOrderPositionEventEmbedColumns],
+])('%s columns — status cell', (_, getColumns) => {
+  it('renders the event status as a colored badge, like the lot and campaign lists', () => {
+    const column = getColumns().find((c) => c.id === 'status')!;
+    const rendered = (column.cell as () => { component: unknown; inputs: unknown })();
+
+    expect(rendered.component).toBe(StatusBadgeCell);
+    expect(rendered.inputs).toEqual({
+      colors: PRODUCTION_EVENT_STATUS_COLORS,
+      prefix: 'production-planning.production-order-position-event.Status',
+    });
   });
 });
