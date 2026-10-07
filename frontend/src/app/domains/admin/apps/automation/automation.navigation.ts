@@ -75,27 +75,6 @@ export const automationNavigation: NavItem[] = [
         icon: 'lucideZap',
         permission: 'automation.rulesEngineActionType.access',
       },
-      {
-        title: 'RulesEngineConditions',
-        translation: 'navigation.RulesEngineConditions',
-        url: '/automation/rules-engine-condition',
-        icon: 'lucideListFilter',
-        permission: 'automation.rulesEngineCondition.access',
-      },
-      {
-        title: 'RulesEngineActions',
-        translation: 'navigation.RulesEngineActions',
-        url: '/automation/rules-engine-action',
-        icon: 'lucideZap',
-        permission: 'automation.rulesEngineAction.access',
-      },
-      {
-        title: 'RulesEngineRules',
-        translation: 'navigation.RulesEngineRules',
-        url: '/automation/rules-engine-rule',
-        icon: 'lucideScale',
-        permission: 'automation.rulesEngineRule.access',
-      },
     ],
   },
 ];
