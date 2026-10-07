@@ -67,6 +67,10 @@ describe('BusinessPartnerPortalSupplierLegalEntityConditionService', () => {
     );
   });
 
+  it('declares a TEXT value type: a rule compares the fact as the text true or false', () => {
+    expect(condition.field().valueType).toBe('TEXT');
+  });
+
   it('holds when the supplier is assigned to the legal entity of the invoice', async () => {
     await expect(
       resolve({ id: 'inv-1', businessPartnerId: 'bp-1', legalEntityId: 'le-1' }),

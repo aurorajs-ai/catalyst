@@ -110,13 +110,31 @@ describe('assertValidAutomationRulesEngineEntityDeclaration, typed vocabulary', 
   it('accepts OPTIONS and REFERENCE fields with a resolver and typed parameters', () => {
     const declaration = validDeclaration();
     declaration.fields.push(
-      { code: 'STATE', label: 'State', valueType: 'OPTIONS', options: resolver, resolve: () => 's' },
-      { code: 'PARTNER', label: 'Partner', valueType: 'REFERENCE', options: resolver, resolve: () => 'p' },
+      {
+        code: 'STATE',
+        label: 'State',
+        valueType: 'OPTIONS',
+        options: resolver,
+        resolve: () => 's',
+      },
+      {
+        code: 'PARTNER',
+        label: 'Partner',
+        valueType: 'REFERENCE',
+        options: resolver,
+        resolve: () => 'p',
+      },
     );
     declaration.actions[0].parameters = [
       { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
       { code: 'days', label: 'Days', type: 'NUMBER', required: true },
-      { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: false, options: resolver },
+      {
+        code: 'partnerCode',
+        label: 'Partner',
+        type: 'REFERENCE',
+        required: false,
+        options: resolver,
+      },
     ];
 
     expect(() => assertValidAutomationRulesEngineEntityDeclaration(declaration)).not.toThrow();

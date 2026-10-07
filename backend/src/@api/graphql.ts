@@ -392,6 +392,15 @@ export interface AutomationUpdateRulesEngineEntitiesInput {
     label?: Nullable<GraphQLString>;
 }
 
+export interface AutomationGetOptionsRulesEngineEntityInput {
+    entityId: string;
+    fieldCode?: Nullable<GraphQLString>;
+    actionTypeCode?: Nullable<GraphQLString>;
+    parameterCode?: Nullable<GraphQLString>;
+    search?: Nullable<GraphQLString>;
+    codes?: Nullable<GraphQLString[]>;
+}
+
 export interface AutomationCreateRulesEngineFieldInput {
     id: string;
     entityId: string;
@@ -3245,6 +3254,7 @@ export interface IQuery {
     automationFindRulesEngineEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity> | Promise<Nullable<AutomationRulesEngineEntity>>;
     automationGetRulesEngineEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity>[] | Promise<Nullable<AutomationRulesEngineEntity>[]>;
     automationPaginateRulesEngineEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationGetOptionsRulesEngineEntity(payload: AutomationGetOptionsRulesEngineEntityInput): AutomationRulesEngineOption[] | Promise<AutomationRulesEngineOption[]>;
     automationFindRulesEngineField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField> | Promise<Nullable<AutomationRulesEngineField>>;
     automationFindRulesEngineFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField> | Promise<Nullable<AutomationRulesEngineField>>;
     automationGetRulesEngineFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField>[] | Promise<Nullable<AutomationRulesEngineField>[]>;
@@ -4060,6 +4070,11 @@ export interface AutomationRulesEngineEntity {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineOption {
+    code: GraphQLString;
+    label: GraphQLString;
 }
 
 export interface AutomationRulesEngineField {

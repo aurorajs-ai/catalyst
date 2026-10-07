@@ -86,7 +86,14 @@
     "rulesEngineConditionFieldForeign": "El campo \"{{fieldId}}\" no pertenece a la entidad de esta regla.",
     "rulesEngineConditionValueRequired": "El operador \"{{operatorCode}}\" requiere un valor.",
     "rulesEngineConditionValueForbidden": "El operador \"{{operatorCode}}\" no admite valor.",
-    "rulesEngineActionTypeForeign": "El tipo de acción \"{{actionTypeId}}\" no pertenece a la entidad de esta regla."
+    "rulesEngineActionTypeForeign": "El tipo de acción \"{{actionTypeId}}\" no pertenece a la entidad de esta regla.",
+    "rulesEngineOptionsTargetInvalid": "Se requiere exactamente un destino: un campo, o un tipo de acción junto con uno de sus parámetros.",
+    "rulesEngineOptionsEntityUnknown": "La entidad del motor de reglas \"{{entityId}}\" no existe.",
+    "rulesEngineOptionsFieldUnknown": "El campo \"{{fieldCode}}\" no pertenece a esta entidad.",
+    "rulesEngineOptionsActionTypeUnknown": "El tipo de acción \"{{actionTypeCode}}\" no pertenece a esta entidad.",
+    "rulesEngineOptionsParameterUnknown": "El tipo de acción \"{{actionTypeCode}}\" no tiene el parámetro \"{{parameterCode}}\".",
+    "rulesEngineOptionsNotRegistered": "\"{{code}}\" no está registrado en la aplicación en ejecución para \"{{entityType}}\".",
+    "rulesEngineOptionsTypeWithoutOptions": "\"{{code}}\" es de tipo {{type}} y no ofrece opciones."
   },
   "rules-engine-entity": {
     "RowId": "ID de fila",
