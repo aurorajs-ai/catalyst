@@ -33,7 +33,7 @@ the app and migrate the shared database: the main session launches them from `ba
 - [x] 1.25 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every T-246 requirement and scenario — `rules-engine`: Typed vocabulary, Registration ensures the catalog and syncs code-owned metadata, Options query, The core knows no concrete field or action, Move to state, the three REMOVED requirements; `rules-engine-consumer`: both requirements except decision-table authoring — and classify each implemented / partial / missing with file:line and covering test. Verify: no partial or missing item remains.
 - [x] 1.26 `/security-review` over the T-246 diff in fresh context (new public query, permission purge SQL); fix confirmed findings. Verify: report attached to the PR.
 - [x] 1.27 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge), judging test quality too; fix verified findings. Verify: final verdict APPROVED.
-- [ ] 1.28 Tick every T-246 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
+- [x] 1.28 Tick every T-246 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 
 ## 2. T-247 — Decision tables, atomic save and reorder, two permissions, single write door (backend)
 
