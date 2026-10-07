@@ -80,3 +80,28 @@ describe.each([
     });
   });
 });
+
+describe.each([
+  ['standalone', getProductionOrderPositionEventStandaloneColumns],
+  ['embed', getProductionOrderPositionEventEmbedColumns],
+])('%s columns — weight and duration cells', (_, getColumns) => {
+  const valueOf = (id: string, row: Record<string, unknown>) => {
+    const column = getColumns().find((c) => c.id === id)! as unknown as {
+      accessorFn: (row: Record<string, unknown>) => string;
+    };
+    return column.accessorFn(row);
+  };
+
+  it('renders the stored grams as kilograms with the Kg suffix', () => {
+    expect(valueOf('totalWeight', { totalWeight: 40000 })).toBe('40 Kg');
+  });
+
+  it('renders the stored seconds as HH:MM:SS', () => {
+    expect(valueOf('totalDuration', { totalDuration: 3725 })).toBe('01:02:05');
+  });
+
+  it('renders empty cells when the event has no weight or duration yet', () => {
+    expect(valueOf('totalWeight', { totalWeight: null })).toBe('');
+    expect(valueOf('totalDuration', { totalDuration: null })).toBe('');
+  });
+});

@@ -12,6 +12,9 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region AI customizations — kg and HH:MM:SS cell labels shared with the lot list and the results block
+import { formatSecondsAsHms, kilogramsLabel } from '../shared';
+// #endregion
 import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared/status-colors';
 
 // `relationCell` is applied only to `account` — the cross-BC relation (iam/account); the other
@@ -158,7 +161,7 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorKey: 'typeStop',
       id: 'typeStop',
-      size: 120,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-position-event.TypeStop') ??
         'TypeStop',
@@ -186,17 +189,20 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'totalDuration',
+      // #region AI customizations — seconds rendered as HH:MM:SS in the accessor itself, so screen and
+      // export agree; empty while the duration is not computed yet
+      accessorFn: (row) => (row.totalDuration == null ? '' : formatSecondsAsHms(row.totalDuration)),
       id: 'totalDuration',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate(
           'production-planning.production-order-position-event.TotalDuration',
         ) ?? 'TotalDuration',
       sortable: true,
-      filterable: true,
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
       accessorKey: 'observations',
@@ -213,16 +219,20 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'totalWeight',
+      // #region AI customizations — grams rendered as the kg label in the accessor itself, so screen
+      // and export agree on the unit (same pattern as the lot list); a text filter typed against the
+      // kg label would never match the stored grams
+      accessorFn: (row) => kilogramsLabel(row.totalWeight),
       id: 'totalWeight',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.production-order-position-event.TotalWeight') ??
         'TotalWeight',
       sortable: true,
-      filterable: true,
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
   ];
 };
