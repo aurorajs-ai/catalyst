@@ -135,31 +135,34 @@ Keep capturing one `endAt` instant for both the persisted value and `durationSec
 zone-less format changes to assert the `Z` form, and the archived requirement is MODIFIED in this
 change's delta. Instant semantics now match the framework `dateTime` contract.
 
-### D5 — Data repair through the `tools` migrations capability
+### D5 — Data repair as a Drizzle custom migration applied at boot
 
-`backend/src/database/migrations/0006_repair_production_event_end_at_offset.sql` (next free prefix
-after `0005`; `0004` was removed from the tree and is not reused), flat layout, `-- @up` / `-- @down`:
+`backend/src/database/migrations/drizzle/20261007121546_repair-production-event-end-at-offset/`
+(`pnpm db:generate --name repair-production-event-end-at-offset --custom`):
 
 ```sql
--- @up
-UPDATE production_planning_production_order_position_event
-SET end_at = start_at + make_interval(secs => total_duration)
-WHERE status = 'DONE'
-  AND start_at IS NOT NULL
-  AND end_at IS NOT NULL
-  AND total_duration IS NOT NULL
+UPDATE "production_planning_production_order_position_event"
+SET "end_at" = "start_at" + make_interval(secs => "total_duration")
+WHERE "status" = 'DONE'
+  AND "start_at" IS NOT NULL
+  AND "end_at" IS NOT NULL
+  AND "total_duration" IS NOT NULL
   AND (
-    abs(extract(epoch FROM (end_at - start_at)) - total_duration - 3600) <= 1
-    OR abs(extract(epoch FROM (end_at - start_at)) - total_duration - 7200) <= 1
+    abs(extract(epoch FROM ("end_at" - "start_at")) - "total_duration" - 3600) <= 1
+    OR abs(extract(epoch FROM ("end_at" - "start_at")) - "total_duration" - 7200) <= 1
   );
--- @down
--- Irreversible data repair: the original shifted values are not recoverable by rule.
-SELECT 1;
 ```
 
 Independent of DST (it relies on the stored duration only). Rows without exactly that defect are
-untouched. The `@down` section cannot be empty (the loader rejects it), hence the no-op statement.
-Applied by an operator: activate + `POST /tools/migration/run-scripts`.
+untouched, and a repaired row no longer matches, so the statement is idempotent.
+
+It runs at boot (migrate-on-boot) because the code depends on it from the first start: the event
+edit (D2) recomputes `totalDuration` from the dates, so an unrepaired row would add its offset to
+the lot and campaign accumulators on its first edit, silently.
+
+*Alternative rejected:* a `tools` migration (`backend/src/database/migrations/<NNN>_*.sql`). It
+registers inactive and runs only when an operator activates it and calls `run-scripts`; a missed
+step leaves the corruption path above open. Same precedent as `backfill-business-partner-tin-keys`.
 
 ### D6 — Frontend event edit screen
 
@@ -228,9 +231,9 @@ Runner: `pnpm --filter aurora-back test src/@app/production-planning/` (Vitest) 
 
 ## Migration Plan
 
-1. Merge the code (YAML + regen, handler, repositories, finish fix, frontend).
-2. Deploy. New finishes persist UTC `end_at` from then on.
-3. Measure the affected rows with the repair predicate in production.
-4. Activate `repair_production_event_end_at_offset` and run `POST /tools/migration/run-scripts`.
-5. Rollback: the code reverts normally; the data repair is irreversible by design (its `@down` is a
-   no-op), and re-running it is harmless because repaired rows no longer match the predicate.
+1. Optionally, measure the affected rows with the repair predicate in production.
+2. Merge the code (YAML + regen, handler, repositories, finish fix, frontend, repair migration).
+3. Deploy. The repair runs at boot (migrate-on-boot) before the new code serves requests, and new
+   finishes persist UTC `end_at` from then on.
+4. Rollback: the code reverts normally; the data repair is irreversible by design (Drizzle migrations have
+   no down step), and re-running it is harmless because repaired rows no longer match the predicate.
