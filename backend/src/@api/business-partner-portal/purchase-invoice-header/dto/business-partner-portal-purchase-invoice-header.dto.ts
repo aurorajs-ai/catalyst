@@ -206,6 +206,13 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   state?: WrapperType<AutomationStateMachineStateDto>;
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      'True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.',
+  })
+  isDuplicateForced: boolean;
+
+  @ApiProperty({
     type: Number,
     description:
       'Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.',
