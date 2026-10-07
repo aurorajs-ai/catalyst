@@ -34,9 +34,10 @@ the finish action to the campaign edit screen).
 - **Frontend event edit screen**: status shown as a read-only badge in the header row (like the
   campaign), `totalDuration` read-only as `HH:MM:SS` with a live client-side preview from the dates,
   `endAt` read-only and empty for `IN_PROGRESS` events, `totalWeight` in kilograms with a `Kg`
-  suffix and the campaign's width. Spartan Helm primitives only.
+  suffix and its width declared in the YAML. Spartan Helm primitives only.
 - **Out of scope**: deleting `DONE` events; retiring `X-Timezone`; guards against negative totals;
-  campaign/lot date edits (they never affect durations); moving an event to another lot.
+  campaign/lot date edits (they never affect durations). Moving an event to another lot is
+  rejected instead: `productionOrderPositionId` becomes `createOnly`.
 
 ## Capabilities
 
