@@ -3,10 +3,10 @@ id: T-148
 title: >-
   Casar los impuestos leídos con el catálogo y validar la aritmética de la
   factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-07 20:14'
+updated_date: '2026-10-07 20:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -89,4 +89,30 @@ Files to touch:
 - #8 totales: líneas (positionTotal) = subtotal y subtotal + desglose = total con totalAmountTolerance; sin desglose usa el taxAmount de la cabecera.
 Decisiones del propietario en la sesión: retención casada resta siempre |cuota|, el resto suma la cuota leída con su signo; impuestos indirectos por región primero y retenciones nacionales siempre candidatas; cuota negativa deja solo retenciones; un taxId ya guardado se respeta al repetir la identificación. Reglas BR-BPP-PURCHASE-INVOICE-HEADER-010..012.
 Verificación: judgment-day (1 juez + 2 re-juicios) APROBADO; /code-review medium con hallazgos verificados y corregidos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el propietario nombró la tarea en una sesión interactiva (/task T-148)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #415
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-07 20:48
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Validador de impuestos de la factura extraída como paso de la identificación: casa cada impuesto leído con el catálogo fiscal (región, retenciones nacionales, posición fiscal, desempate por signo), valida cuota por fila y totales, y manda a revisión con todos los motivos. BR-BPP-PURCHASE-INVOICE-HEADER-010..012. PR #415.
+<!-- SECTION:FINAL_SUMMARY:END -->
