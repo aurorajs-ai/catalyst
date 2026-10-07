@@ -32,6 +32,7 @@ aggregateProperties:
   - name: productionOrderPositionId
     type: id
     nullable: false
+    createOnly: true
     relationship:
       type: many-to-one
       aggregateName: ProductionPlanningProductionOrderPosition
@@ -43,7 +44,7 @@ aggregateProperties:
     index: index
     indexName: pp_po_position_production_order_event_position_id
     description: |
-      Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.
+      Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns.
   - name: accountId
     type: id
     nullable: true
