@@ -176,27 +176,6 @@
     "RulesEngineActionType": "Action type",
     "RulesEngineRule": "Rule"
   },
-  "rules-engine-mailbox": {
-    "RowId": "Row ID",
-    "Name": "Name",
-    "Email": "Email",
-    "Title": "Rules engine mailboxes",
-    "RulesEngineMailbox": "Rules engine mailbox",
-    "RulesEngineMailboxDetails": "Rules engine mailbox details",
-    "RulesEngineMailboxDetailsDescription": "Fill in the rules engine mailbox information.",
-    "NoRulesEngineMailboxesFound": "No rules engine mailboxes found."
-  },
-  "rules-engine-destination-code": {
-    "RowId": "Row ID",
-    "Code": "Code",
-    "Name": "Name",
-    "Mailboxes": "Mailboxes",
-    "Title": "Rules engine destination codes",
-    "RulesEngineDestinationCode": "Rules engine destination code",
-    "RulesEngineDestinationCodeDetails": "Rules engine destination code details",
-    "RulesEngineDestinationCodeDetailsDescription": "Fill in the rules engine destination code information.",
-    "NoRulesEngineDestinationCodesFound": "No rules engine destination codes found."
-  },
   "rules-engine-rule": {
     "RowId": "Row ID",
     "EntityId": "Entity",
