@@ -8,9 +8,9 @@
 
 ## 2. Atomic increment methods (position and header repositories)
 
-- [ ] 2.1 Write the FAILING acceptance test `backend/test/acceptance/production-planning/production-order-accumulator-increment.e2e-spec.ts`: a null accumulator plus a delta yields the delta (`COALESCE`), several columns move in one call, a zero/empty map issues no write, and a write inside a transaction that rolls back leaves the row unchanged — for position and header. Hand the run to the main session (shared DB: `npx vitest run` from `backend/`, never a sub-agent) and verify it fails for the missing method.
-- [ ] 2.2 Implement the increment method in `production-planning-drizzle-production-order-position.repository.ts` and `production-planning-drizzle-production-order-header.repository.ts` inside a customization region (D3: `SET col = COALESCE(col, 0) + :delta` by id via `this.getConnection(options)`, bound parameters, columns from the module's own table); verify the acceptance test of 2.1 passes (main session).
-- [ ] 2.3 Add the event repository's manually maintained locked read (`SELECT … FOR UPDATE` by id through `getConnection(options)`, mirroring `IamDrizzleUserRepository.withLockedTwoFactorState`); cover it in the same acceptance suite (the read joins the caller's `tx`); verify it passes.
+- [x] 2.1 Write the FAILING acceptance test `backend/test/acceptance/production-planning/production-order-accumulator-increment.e2e-spec.ts`: a null accumulator plus a delta yields the delta (`COALESCE`), several columns move in one call, a zero/empty map issues no write, and a write inside a transaction that rolls back leaves the row unchanged — for position and header. Hand the run to the main session (shared DB: `npx vitest run` from `backend/`, never a sub-agent) and verify it fails for the missing method.
+- [x] 2.2 Implement the increment method in `production-planning-drizzle-production-order-position.repository.ts` and `production-planning-drizzle-production-order-header.repository.ts` inside a customization region (D3: `SET col = COALESCE(col, 0) + :delta` by id via `this.getConnection(options)`, bound parameters, columns from the module's own table); verify the acceptance test of 2.1 passes (main session).
+- [x] 2.3 Add the event repository's manually maintained locked read (`SELECT … FOR UPDATE` by id through `getConnection(options)`, mirroring `IamDrizzleUserRepository.withLockedTwoFactorState`); cover it in the same acceptance suite (the read joins the caller's `tx`); verify it passes.
 
 ## 3. Event `updateById` cascade (TDD)
 
