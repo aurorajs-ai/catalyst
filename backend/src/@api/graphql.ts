@@ -1023,6 +1023,10 @@ export interface BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput {
     toStateId: string;
 }
 
+export interface BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
+    id: string;
+}
+
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     id?: Nullable<string>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -3672,6 +3676,7 @@ export interface IMutation {
     businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
@@ -4359,6 +4364,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     dueDate?: Nullable<GraphQLISODateTime>;
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
+    isDuplicateForced: GraphQLBoolean;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     discountAmount: GraphQLFloat;

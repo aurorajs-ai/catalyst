@@ -18,16 +18,19 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload =
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput & {
     invoiceNumber?: string;
     stateId?: string;
+    isDuplicateForced?: boolean;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput & {
     invoiceNumber?: string;
     stateId?: string;
+    isDuplicateForced?: boolean;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
   BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput & {
     invoiceNumber?: string;
     stateId?: string;
+    isDuplicateForced?: boolean;
   };

@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './business-partner-portal-create-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderDto } from './business-partner-portal-force-duplicate-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './business-partner-portal-transition-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from './business-partner-portal-update-purchase-invoice-header-by-id.dto.js';

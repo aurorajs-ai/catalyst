@@ -9,7 +9,7 @@ import {
   AUTOMATION_STATE_MACHINE_READER,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './business-partner-portal-transition-purchase-invoice-header.handler.js';
@@ -17,6 +17,7 @@ import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './b
 describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
   const STORED_STATE_ID = '22222222-2222-4222-8222-222222222222';
+  const DUPLICATE_STATE_ID = '55555555-5555-4555-8555-555555555555';
   const TARGET_STATE_ID = '33333333-3333-4333-8333-333333333333';
   const tx = { marker: 'HANDLER_TX' };
   const account = { id: 'account-1', roles: [{ id: 'role-1' }] };
@@ -37,6 +38,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const updateByIdService = { main: vi.fn() };
   const transitioner = { enter: vi.fn(), transition: vi.fn() };
   const noticeService = { notify: vi.fn() };
+  const stateReader = { findStateByCode: vi.fn() };
   const identificationService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
   const db = {
@@ -62,6 +64,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     findByIdService.main.mockResolvedValue(storedInvoice);
     transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
     noticeService.notify.mockResolvedValue(undefined);
+    stateReader.findStateByCode.mockResolvedValue({ id: DUPLICATE_STATE_ID, code: 'DUPLICATE' });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -86,7 +89,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
-        { provide: AUTOMATION_STATE_MACHINE_READER, useValue: { findStateByCode: vi.fn() } },
+        { provide: AUTOMATION_STATE_MACHINE_READER, useValue: stateReader },
       ],
     }).compile();
 
@@ -194,6 +197,35 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
       await expect(move()).rejects.toThrow('no transition configured');
 
       expect(identificationService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('an invoice in DUPLICATE', () => {
+    beforeEach(() => {
+      findByIdService.main.mockResolvedValue({ ...storedInvoice, stateId: DUPLICATE_STATE_ID });
+    });
+
+    it('rejects a manual move with a 409 that points to force-duplicate: nothing is moved, no identification runs', async () => {
+      const rejection = await move().catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        statusCode: 409,
+        translation: 'business-partner-portal.error.purchaseInvoiceDuplicateNeedsForce',
+      });
+      expect(transitioner.transition).not.toHaveBeenCalled();
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+      expect(identificationService.main).not.toHaveBeenCalled();
+      expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+        'BusinessPartnerPortalPurchaseInvoiceHeader',
+        'DUPLICATE',
+      );
+    });
+
+    it('leaves an automatic move to the state machine, which has no edge out of DUPLICATE for it', async () => {
+      await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
+
+      expect(transitioner.transition).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -175,6 +175,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     target: () => AutomationStateMachineStateFieldSchema,
   },
   {
+    name: 'isDuplicateForced',
+    type: 'boolean',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'subtotal',
     type: 'decimal',
     nullable: false,

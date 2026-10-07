@@ -55,6 +55,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@ap
 // the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
 // the same cycle reason as above.
 import { BusinessPartnerPortalBusinessPartnerReleasedListener } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.js';
+import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
@@ -165,6 +166,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
+    BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
