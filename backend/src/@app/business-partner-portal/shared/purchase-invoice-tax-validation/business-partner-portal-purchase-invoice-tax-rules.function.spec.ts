@@ -24,9 +24,9 @@ const PASS_THROUGH_0 = tax({ id: 'suplido', percentage: 0, category: 'PASS_THROU
 const baseInput = (
   overrides: Partial<BusinessPartnerPortalPurchaseInvoiceTaxRulesInput> = {},
 ): BusinessPartnerPortalPurchaseInvoiceTaxRulesInput => ({
-  header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null },
+  header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 0 },
   positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
-  breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 21 }],
+  breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null }],
   legalEntity: {
     administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
@@ -59,11 +59,11 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             {
               id: 'pos-1',
               positionTotal: 100,
-              taxes: [{ id: 'ptx-1', percentage: 21, amount: null }],
+              taxes: [{ id: 'ptx-1', percentage: 21, amount: null, taxId: null }],
             },
           ],
           breakdowns: [],
-          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
         }),
       );
 
@@ -74,7 +74,9 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
     it('rounds the read percentage to two decimals before comparing with the catalog', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
-        baseInput({ breakdowns: [{ id: 'brk-21', percentage: 21.004, base: 100, amount: 21 }] }),
+        baseInput({
+          breakdowns: [{ id: 'brk-21', percentage: 21.004, base: 100, amount: 21, taxId: null }],
+        }),
       );
 
       expect(result.matches[0].taxId).toBe('vat-21');
@@ -95,8 +97,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null },
-          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0 }],
+          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0, taxId: null }],
           catalog: [exempt, zeroRated],
           legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes: true },
         }),
@@ -128,8 +130,13 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: 'position-intra' },
-          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0 }],
+          header: {
+            subtotal: 100,
+            totalAmount: 100,
+            fiscalPositionId: 'position-intra',
+            taxAmount: 0,
+          },
+          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0, taxId: null }],
           catalog: [exempt, zeroRated],
         }),
       );
@@ -151,7 +158,12 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('leaves a tax unmatched when the fiscal position excludes every candidate', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 121, fiscalPositionId: 'position-other' },
+          header: {
+            subtotal: 100,
+            totalAmount: 121,
+            fiscalPositionId: 'position-other',
+            taxAmount: 0,
+          },
           catalog: [tax({ id: 'linked', fiscalPositionIds: ['position-a'] })],
         }),
       );
@@ -162,8 +174,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     describe('unmatched tax (no candidate)', () => {
       const unmatchedInput = (sendWithUnmatchedTaxes: boolean) =>
         baseInput({
-          header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null },
-          breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7 }],
+          header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
           legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes },
         });
 
@@ -196,8 +208,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       it('treats a row without percentage as unmatched', () => {
         const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
           baseInput({
-            header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null },
-            breakdowns: [{ id: 'brk-x', percentage: null, base: 100, amount: 21 }],
+            header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: [{ id: 'brk-x', percentage: null, base: 100, amount: 21, taxId: null }],
           }),
         );
 
@@ -226,8 +238,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         administrativeAreaLevel1Id: 'region-ceuta',
       });
       const sevenPercent = {
-        header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null },
-        breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7 }],
+        header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null, taxAmount: 0 },
+        breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
       };
 
       it('prefers the taxes of the legal entity region over the national ones, without ambiguity', () => {
@@ -290,6 +302,91 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
         expect(result.matches[0].taxId).toBeNull();
       });
+
+      describe('national withholdings of a regional legal entity', () => {
+        const canarias = {
+          ...baseInput().legalEntity,
+          administrativeAreaLevel1Id: 'region-canarias',
+        };
+        const irpf7 = tax({
+          id: 'irpf-7',
+          percentage: 7,
+          code: 'IRPF7',
+          category: 'WITHHOLDING',
+        });
+
+        it('keeps a national withholding at the same rate as a regional tax: ambiguous with both codes', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({
+              ...sevenPercent,
+              catalog: [regional7, irpf7, national7],
+              legalEntity: canarias,
+            }),
+          );
+
+          expect(result.matches[0].taxId).toBeNull();
+          expect(result.traces).toEqual([
+            {
+              eventType: EventType.TAX_AMBIGUOUS,
+              detail: {
+                rowKind: 'TAX_BREAKDOWN',
+                rowId: 'brk-7',
+                percentage: 7,
+                candidateCodes: ['R7', 'IRPF7'],
+              },
+            },
+          ]);
+        });
+
+        it('matches a national withholding when the region has no tax at that rate', () => {
+          const irpf15 = tax({
+            id: 'irpf-15',
+            percentage: 15,
+            code: 'IRPF15',
+            category: 'WITHHOLDING',
+          });
+
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({
+              header: { subtotal: 100, totalAmount: 85, fiscalPositionId: null, taxAmount: 0 },
+              breakdowns: [{ id: 'brk-15', percentage: 15, base: 100, amount: 15, taxId: null }],
+              catalog: [irpf15, regional7],
+              legalEntity: canarias,
+            }),
+          );
+
+          expect(result.matches[0].taxId).toBe('irpf-15');
+          expect(result.traces).toEqual([]);
+        });
+
+        it('lets the fiscal position pick the withholding out of the combined set', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({
+              header: {
+                subtotal: 100,
+                totalAmount: 93,
+                fiscalPositionId: 'position-irpf',
+                taxAmount: 0,
+              },
+              breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null }],
+              catalog: [regional7, { ...irpf7, fiscalPositionIds: ['position-irpf'] }],
+              legalEntity: canarias,
+            }),
+          );
+
+          expect(result.matches[0].taxId).toBe('irpf-7');
+          expect(result.traces).toEqual([]);
+        });
+
+        it('does not add a national withholding for a legal entity without region', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({ ...sevenPercent, catalog: [irpf7, national7] }),
+          );
+
+          expect(result.matches[0].taxId).toBeNull();
+          expect(result.traces[0].detail.candidateCodes).toEqual(['IRPF7', 'N7']);
+        });
+      });
     });
   });
 
@@ -299,7 +396,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 21 }],
+          breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 21, taxId: null }],
           catalog: [zero],
         }),
       );
@@ -325,8 +422,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('raises it for an unmatched tax too, next to TAX_UNMATCHED', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 110, fiscalPositionId: null },
-          breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 10 }],
+          header: { subtotal: 100, totalAmount: 110, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 10, taxId: null }],
           legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes: true },
         }),
       );
@@ -338,9 +435,9 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('accepts base 33.33 at 21 % with amount 7.00 because 6.9993 rounds to 7.00', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 33.33, totalAmount: 40.33, fiscalPositionId: null },
+          header: { subtotal: 33.33, totalAmount: 40.33, fiscalPositionId: null, taxAmount: 0 },
           positions: [{ id: 'pos-1', positionTotal: 33.33, taxes: [] }],
-          breakdowns: [{ id: 'brk-21', percentage: 21, base: 33.33, amount: 7 }],
+          breakdowns: [{ id: 'brk-21', percentage: 21, base: 33.33, amount: 7, taxId: null }],
         }),
       );
 
@@ -351,8 +448,13 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       const withAmount = (amount: number) =>
         businessPartnerPortalValidatePurchaseInvoiceTaxes(
           baseInput({
-            header: { subtotal: 100, totalAmount: 100 + amount, fiscalPositionId: null },
-            breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount }],
+            header: {
+              subtotal: 100,
+              totalAmount: 100 + amount,
+              fiscalPositionId: null,
+              taxAmount: 0,
+            },
+            breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount, taxId: null }],
           }),
         );
 
@@ -363,8 +465,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('uses the tolerance of the legal entity', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 121.5, fiscalPositionId: null },
-          breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 21.5 }],
+          header: { subtotal: 100, totalAmount: 121.5, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 21.5, taxId: null }],
           legalEntity: { ...baseInput().legalEntity, rowAmountTolerance: 0.5 },
         }),
       );
@@ -376,12 +478,12 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
           breakdowns: [],
-          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
           positions: [
             {
               id: 'pos-1',
               positionTotal: 100,
-              taxes: [{ id: 'ptx-1', percentage: 21, amount: 22 }],
+              taxes: [{ id: 'ptx-1', percentage: 21, amount: 22, taxId: null }],
             },
           ],
         }),
@@ -406,15 +508,15 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('does not evaluate a row that has no amount or no base', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
           positions: [
             {
               id: 'pos-1',
               positionTotal: 100,
-              taxes: [{ id: 'ptx-1', percentage: 21, amount: null }],
+              taxes: [{ id: 'ptx-1', percentage: 21, amount: null, taxId: null }],
             },
           ],
-          breakdowns: [{ id: 'brk-21', percentage: 21, base: null, amount: 21 }],
+          breakdowns: [{ id: 'brk-21', percentage: 21, base: null, amount: 21, taxId: null }],
         }),
       );
 
@@ -424,10 +526,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('compares magnitudes, so a withholding printed as a negative amount does not mismatch', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-15', percentage: 15, base: 100, amount: -15 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-15', percentage: 15, base: 100, amount: -15, taxId: null },
           ],
           catalog: [VAT_21, WITHHOLDING_15],
         }),
@@ -444,7 +546,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       positionTotals: number[] = [subtotal],
     ) =>
       baseInput({
-        header: { subtotal, totalAmount, fiscalPositionId: null },
+        header: { subtotal, totalAmount, fiscalPositionId: null, taxAmount: 0 },
         positions: positionTotals.map((positionTotal, index) => ({
           id: `pos-${index}`,
           positionTotal,
@@ -460,6 +562,37 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       });
 
       expect(result).toEqual({ matches: [], traces: [], requiresReview: false });
+    });
+
+    it('uses the header tax amount as the tax term when the invoice has no breakdown rows', () => {
+      const input = (totalAmount: number) =>
+        baseInput({
+          header: { subtotal: 100, totalAmount, fiscalPositionId: null, taxAmount: 21 },
+          breakdowns: [],
+          catalog: [],
+        });
+
+      expect(businessPartnerPortalValidatePurchaseInvoiceTaxes(input(121))).toEqual({
+        matches: [],
+        traces: [],
+        requiresReview: false,
+      });
+      expect(businessPartnerPortalValidatePurchaseInvoiceTaxes(input(130)).traces).toEqual([
+        {
+          eventType: EventType.TOTAL_AMOUNT_MISMATCH,
+          detail: { check: 'TOTAL', expectedAmount: 121, readAmount: 130, tolerance: 0.1 },
+        },
+      ]);
+    });
+
+    it('ignores the header tax amount when the invoice has breakdown rows', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 50 },
+        }),
+      );
+
+      expect(result.traces).toEqual([]);
     });
 
     it('rejects an invoice without taxes whose total differs from its base', () => {
@@ -510,10 +643,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('subtracts a withholding read as a negative amount', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-15', percentage: 15, base: 100, amount: -15 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-15', percentage: 15, base: 100, amount: -15, taxId: null },
           ],
           catalog: [VAT_21, WITHHOLDING_15],
         }),
@@ -526,10 +659,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('subtracts a withholding read as a positive amount as well: the category decides, not the sign', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-15', percentage: 15, base: 100, amount: 15 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-15', percentage: 15, base: 100, amount: 15, taxId: null },
           ],
           catalog: [VAT_21, WITHHOLDING_15],
         }),
@@ -543,10 +676,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 102, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 102, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-19', percentage: 19, base: 100, amount: 19 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-19', percentage: 19, base: 100, amount: 19, taxId: null },
           ],
           catalog: [VAT_21, rental],
         }),
@@ -558,10 +691,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('adds a pass-through expense outside the base', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 141, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 141, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-pt', percentage: 0, base: null, amount: 20 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-pt', percentage: 0, base: null, amount: 20, taxId: null },
           ],
           catalog: [VAT_21, PASS_THROUGH_0],
         }),
@@ -574,8 +707,8 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('adds an unmatched row as read, so a negative amount subtracts', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 50, fiscalPositionId: null },
-          breakdowns: [{ id: 'brk-x', percentage: 12, base: null, amount: -50 }],
+          header: { subtotal: 100, totalAmount: 50, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-x', percentage: 12, base: null, amount: -50, taxId: null }],
           catalog: [],
           legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes: true },
         }),
@@ -588,10 +721,10 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     it('reports expected and read totals with the withholding subtracted', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 136, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 136, fiscalPositionId: null, taxAmount: 0 },
           breakdowns: [
-            { id: 'brk-21', percentage: 21, base: 100, amount: 21 },
-            { id: 'brk-15', percentage: 15, base: 100, amount: -15 },
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-15', percentage: 15, base: 100, amount: -15, taxId: null },
           ],
           catalog: [VAT_21, WITHHOLDING_15],
         }),
@@ -606,6 +739,91 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
     });
   });
 
+  describe('stored taxId of a row (chosen by a reviewer or by an earlier run)', () => {
+    const zeroA = tax({ id: 'zero-a', percentage: 0, code: 'Z-A' });
+    const zeroB = tax({ id: 'zero-b', percentage: 0, code: 'Z-B' });
+    const zeroInput = (taxId: string | null) =>
+      baseInput({
+        header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
+        breakdowns: [{ id: 'brk-0', percentage: 0, base: 100, amount: 0, taxId }],
+        catalog: [zeroA, zeroB],
+      });
+
+    it('keeps the stored taxId of an ambiguous row and raises nothing for it', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(zeroInput('zero-b'));
+
+      expect(result).toEqual({
+        matches: [{ rowKind: 'TAX_BREAKDOWN', rowId: 'brk-0', taxId: 'zero-b' }],
+        traces: [],
+        requiresReview: false,
+      });
+    });
+
+    it('still reports the ambiguity of the same row when nothing is stored', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(zeroInput(null));
+
+      expect(eventTypes(result)).toEqual([EventType.TAX_AMBIGUOUS]);
+      expect(result.requiresReview).toBe(true);
+    });
+
+    it('keeps the stored taxId of an unmatched row and raises no TAX_UNMATCHED', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 107, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: 'vat-21' }],
+        }),
+      );
+
+      expect(result.matches).toEqual([
+        { rowKind: 'TAX_BREAKDOWN', rowId: 'brk-7', taxId: 'vat-21' },
+      ]);
+      expect(result.traces).toEqual([]);
+      expect(result.requiresReview).toBe(false);
+    });
+
+    it('still checks the row amount of a row with a stored taxId', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 130, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: 30, taxId: 'vat-21' }],
+        }),
+      );
+
+      expect(eventTypes(result)).toEqual([EventType.TAX_AMOUNT_MISMATCH]);
+    });
+
+    it('takes the sign of the sums from the category of the stored tax', () => {
+      const otherRate15 = tax({ id: 'other-15', percentage: 15, code: 'O15' });
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-w', percentage: 15, base: 100, amount: 15, taxId: 'irpf-15' },
+          ],
+          catalog: [VAT_21, WITHHOLDING_15, otherRate15],
+        }),
+      );
+
+      expect(result.traces).toEqual([]);
+    });
+
+    it('adds the amount as read when the stored tax is not in the catalog', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 136, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [
+            { id: 'brk-21', percentage: 21, base: 100, amount: 21, taxId: null },
+            { id: 'brk-w', percentage: 15, base: 100, amount: 15, taxId: 'inactive-tax' },
+          ],
+        }),
+      );
+
+      expect(result.traces).toEqual([]);
+      expect(result.matches[1].taxId).toBe('inactive-tax');
+    });
+  });
+
   describe('all rules run', () => {
     it('collects every reason at once and never stops at the first', () => {
       const exempt = tax({ id: 'exempt', percentage: 0, code: 'E0' });
@@ -613,11 +831,11 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
-          header: { subtotal: 100, totalAmount: 999, fiscalPositionId: null },
+          header: { subtotal: 100, totalAmount: 999, fiscalPositionId: null, taxAmount: 0 },
           positions: [{ id: 'pos-1', positionTotal: 80, taxes: [] }],
           breakdowns: [
-            { id: 'brk-0', percentage: 0, base: 100, amount: 21 },
-            { id: 'brk-7', percentage: 7, base: 100, amount: 7 },
+            { id: 'brk-0', percentage: 0, base: 100, amount: 21, taxId: null },
+            { id: 'brk-7', percentage: 7, base: 100, amount: 7, taxId: null },
           ],
           catalog: [exempt, zeroRated],
         }),

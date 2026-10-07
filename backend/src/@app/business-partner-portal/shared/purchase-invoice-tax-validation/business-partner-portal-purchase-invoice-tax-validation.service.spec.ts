@@ -27,6 +27,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     fiscalPositionId: null,
     subtotal: '100.00',
     totalAmount: '121.00',
+    taxAmount: '21.00',
   };
   const legalEntity = {
     id: LEGAL_ENTITY_ID,
@@ -223,20 +224,37 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     expect(db.transaction).not.toHaveBeenCalled();
   });
 
-  it('clears the taxId of a row that no longer matches', async () => {
+  it('keeps a stored taxId on a re-run: no write, no trace, and the invoice is not sent back to review', async () => {
     getBreakdownsService.main.mockResolvedValue([
-      breakdown({ taxId: 'stale-tax', percentage: '7.00', amount: '7.00' }),
+      breakdown({ taxId: 'reviewer-tax', percentage: '7.00', amount: '7.00' }),
     ]);
     findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '107.00' });
-    findLegalEntityService.main.mockResolvedValue({ ...legalEntity, sendWithUnmatchedTaxes: true });
 
     await service.main(INVOICE_ID);
 
-    expect(updateBreakdownService.main).toHaveBeenCalledWith(
-      { id: 'brk-1', taxId: null },
-      undefined,
-      { repositoryOptions: { transaction: tx } },
-    );
+    expect(updateBreakdownService.main).not.toHaveBeenCalled();
+    expect(createTraceService.main).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(stateMover.moveTo).not.toHaveBeenCalled();
+  });
+
+  it('reads the independent data in parallel', async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const slow = (value: unknown) => async () => {
+      maxInFlight = Math.max(maxInFlight, ++inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      inFlight--;
+
+      return value;
+    };
+    findLegalEntityService.main.mockImplementation(slow(legalEntity));
+    getPositionsService.main.mockImplementation(slow([{ id: 'pos-1', positionTotal: '100.00' }]));
+    getBreakdownsService.main.mockImplementation(slow([breakdown()]));
+
+    await service.main(INVOICE_ID);
+
+    expect(maxInFlight).toBe(3);
   });
 
   it('writes every trace row and the taxIds in one transaction, then moves the invoice to IN_REVIEW after the commit', async () => {

@@ -37,8 +37,7 @@ const toNullableNumber = (value: unknown): number | null =>
 
 /**
  * Step four of the identification: matches the taxes read from the invoice with the fiscal
- * catalog and checks its arithmetic (`businessPartnerPortalValidatePurchaseInvoiceTaxes`, which
- * the invoice edit screen reuses on save). It applies only to an invoice still in `EXTRACTED`: an
+ * catalog and checks its arithmetic (`businessPartnerPortalValidatePurchaseInvoiceTaxes`). It applies only to an invoice still in `EXTRACTED`: an
  * earlier step that moved it (blocked, review, duplicate) leaves it alone.
  *
  * It stores the `taxId` of every row whose match changed and the trace rows of all findings in one
@@ -81,25 +80,41 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
       throw new Error(`Invoice ${invoiceId} is EXTRACTED without a legal entity`);
     }
 
-    const legalEntity = await this.findLegalEntityService.main(invoice.legalEntityId);
-    const positions = await this.getPositionsService.main({
-      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
-    });
-    const positionTaxes =
-      positions.length > 0
-        ? await this.getPositionTaxesService.main({
-            where: { purchaseInvoicePositionId: { in: positions.map(({ id }) => id) } },
-          })
-        : [];
-    const breakdowns = await this.getBreakdownsService.main({
-      where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
-    });
-    const catalog = await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId);
+    const legalEntityId = invoice.legalEntityId;
+    const [{ legalEntity, catalog }, { positions, positionTaxes }, breakdowns] = await Promise.all([
+      (async () => {
+        const legalEntity = await this.findLegalEntityService.main(legalEntityId);
+
+        return {
+          legalEntity,
+          catalog: await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId),
+        };
+      })(),
+      (async () => {
+        const positions = await this.getPositionsService.main({
+          where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+        });
+
+        return {
+          positions,
+          positionTaxes:
+            positions.length > 0
+              ? await this.getPositionTaxesService.main({
+                  where: { purchaseInvoicePositionId: { in: positions.map(({ id }) => id) } },
+                })
+              : [],
+        };
+      })(),
+      this.getBreakdownsService.main({
+        where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+      }),
+    ]);
 
     const result = businessPartnerPortalValidatePurchaseInvoiceTaxes({
       header: {
         subtotal: toNumber(invoice.subtotal),
         totalAmount: toNumber(invoice.totalAmount),
+        taxAmount: toNumber(invoice.taxAmount),
         fiscalPositionId: invoice.fiscalPositionId ?? null,
       },
       positions: positions.map((position) => ({
@@ -109,12 +124,14 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
           .filter((tax) => tax.purchaseInvoicePositionId === position.id)
           .map((tax) => ({
             id: tax.id,
+            taxId: tax.taxId ?? null,
             percentage: toNullableNumber(tax.percentage),
             amount: toNullableNumber(tax.amount),
           })),
       })),
       breakdowns: breakdowns.map((row) => ({
         id: row.id,
+        taxId: row.taxId ?? null,
         percentage: toNullableNumber(row.percentage),
         base: toNullableNumber(row.base),
         amount: toNullableNumber(row.amount),
