@@ -27,8 +27,8 @@
 
 ## 5. Data repair migration
 
-- [ ] 5.1 Create `backend/src/database/migrations/0006_repair_production_event_end_at_offset.sql` with the parenthesized `@up` predicate and the no-op `@down` of design D5; verify the backend boots and `ToolsLoadMigrationsService` registers `repair_production_event_end_at_offset` (inactive).
-- [ ] 5.2 On the dev database, run `pnpm db:query` with the `SELECT count(*)` of the same predicate (expect the 6 measured rows), apply the migration (activate + `POST /tools/migration/run-scripts`), and verify that `extract(epoch from end_at - start_at) - total_duration` is within one second of 0 for every `DONE` row and that a second run matches no row.
+- [x] 5.1 Create the Drizzle custom migration `repair-production-event-end-at-offset` (`pnpm db:generate --name repair-production-event-end-at-offset --custom`, after merging `main` so the snapshot chain does not fork) with the predicate of design D5; verify `pnpm db:check` reports no drift.
+- [x] 5.2 On the dev database, run `pnpm db:query` with the `SELECT count(*)` of the same predicate (expect the 6 measured rows), apply it with `pnpm db:migrate`, and verify that it is recorded in `drizzle.__drizzle_migrations` and that `extract(epoch from end_at - start_at) - total_duration` is within one second of 0 for every `DONE` row.
 
 ## 6. Frontend event edit screen
 

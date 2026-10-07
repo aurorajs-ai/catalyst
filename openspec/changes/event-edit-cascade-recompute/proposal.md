@@ -29,7 +29,7 @@ the finish action to the campaign edit screen).
 - **`finish-production`**: persists `endAt` as an ISO instant with `Z` (UTC), per the Catalyst
   `dateTime` contract, instead of a zone-less string in the caller's timezone. The duration formula
   is unchanged. **BREAKING** for the archived spec that locked the zone-less format.
-- **Data repair**: one-shot data migration (`tools` migrations capability) that shifts `end_at` of
+- **Data repair**: one-shot Drizzle custom migration, applied at boot, that shifts `end_at` of
   the `DONE` events carrying exactly the measured defect (offset of 3600 s or 7200 s, ±1 s).
 - **Frontend event edit screen**: status shown as a read-only badge in the header row (like the
   campaign), `totalDuration` read-only as `HH:MM:SS` with a live client-side preview from the dates,
