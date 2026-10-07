@@ -198,7 +198,7 @@ Runner: `pnpm --filter aurora-back test src/@app/production-planning/` (Vitest) 
   `EventEmitter2` mocked. They assert the exact increment maps passed to the position and header
   repositories and that every write receives the `tx` — so each test FAILS if the delta, the bucket
   mapping or the transaction threading breaks. Cases: same-bucket delta, bucket change, other process,
-  leaving a bucket, null weights/accumulators, duration recompute, client `totalDuration` ignored,
+  leaving a bucket, null weights/accumulators, duration recompute, client `totalDuration` rejected by the read-only contract (400 before `main()`),
   zero delta skipped, `IN_PROGRESS` no-op, the three 400s with no write, emit after commit and no
   emit on failure.
 - **Repository increments:** an acceptance test under `backend/test/acceptance/production-planning/`

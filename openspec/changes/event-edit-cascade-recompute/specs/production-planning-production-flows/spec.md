@@ -19,16 +19,16 @@ The `finish-production` handler of `production-order-position-event` SHALL close
 ## ADDED Requirements
 
 ### Requirement: Event edit recomputes the duration and cascades its delta to lot and campaign
-Editing a production event through the standard `updateById` operation (GraphQL and REST) SHALL run as ONE database transaction that reads the stored event under a row lock. When the stored event is `DONE`, the system SHALL recompute `totalDuration` server-side as `round((endAt - startAt) / 1000)` seconds from the resulting `startAt`/`endAt` (submitted values merged over stored ones), persist it on the event, and add `newDuration - oldDuration` (a null previous duration counts as 0) to the `totalDuration` of the event's position and of that position's header. The client SHALL NOT be able to set `totalDuration` or `status`: both are absent from the update contract, and any value it manages to send is ignored. Accumulator writes SHALL be atomic increments that treat a null accumulator as 0, SHALL be skipped when the delta is 0, and SHALL commit or roll back together with the event update. Editing an `IN_PROGRESS` event SHALL leave every accumulator untouched and its `totalDuration` null. This behavior is crystallized by a new business rule declared in this change's proposal; finish-time accumulation stays governed by BR-PROD-HEADER-004.
+Editing a production event through the standard `updateById` operation (GraphQL and REST) SHALL run as ONE database transaction that reads the stored event under a row lock. When the stored event is `DONE`, the system SHALL recompute `totalDuration` server-side as `round((endAt - startAt) / 1000)` seconds from the resulting `startAt`/`endAt` (submitted values merged over stored ones), persist it on the event, and add `newDuration - oldDuration` (a null previous duration counts as 0) to the `totalDuration` of the event's position and of that position's header. The client SHALL NOT be able to set `totalDuration` or `status`: both are absent from the update contract, and a payload that carries either is rejected with a 400 before any write. Accumulator writes SHALL be atomic increments that treat a null accumulator as 0, SHALL be skipped when the delta is 0, and SHALL commit or roll back together with the event update. Editing an `IN_PROGRESS` event SHALL leave every accumulator untouched and its `totalDuration` null. This behavior is crystallized by a new business rule declared in this change's proposal; finish-time accumulation stays governed by BR-PROD-HEADER-004.
 
 #### Scenario: Moving endAt of a finished event cascades the duration delta
 - **WHEN** a `DONE` event with `startAt` 10:00:00Z, `endAt` 11:00:00Z and `totalDuration` 3600 is edited to `endAt` 11:10:00Z
 - **THEN** the event's `totalDuration` becomes 4200
 - **AND** its position's and its header's `totalDuration` each increase by exactly 600
 
-#### Scenario: A client-sent duration never wins
-- **WHEN** an edit of a `DONE` event carries a `totalDuration` value different from `round((endAt - startAt) / 1000)`
-- **THEN** the stored `totalDuration` is the server-computed value and the accumulators move by the server-computed delta
+#### Scenario: A client-sent duration is rejected
+- **WHEN** an edit of an event carries a `totalDuration` or a `status` value
+- **THEN** the request is rejected with a 400 and the event and every accumulator stay unchanged
 
 #### Scenario: Null accumulators are treated as zero
 - **WHEN** the position's `totalDuration` is null and an edit produces a duration delta of +120
