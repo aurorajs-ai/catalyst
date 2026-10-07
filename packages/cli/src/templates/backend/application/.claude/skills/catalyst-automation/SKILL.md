@@ -3,12 +3,14 @@ name: catalyst-automation
 description: >
   How a bounded context ADOPTS the two engines of the `automation` BC: the configurable state machine
   (states, transitions, authorized roles, history for a consuming entity) and the rules engine
-  (client-edited rules: conditions on fields the consumer resolves, actions the consumer implements,
-  optional `MOVE_TO_STATE`). Both are consumed through ports registered at boot, never by importing
-  `automation` code. Trigger: whenever an entity needs a LIFECYCLE or STATE MACHINE (statuses,
-  transitions, who may run them, history) editable without a deploy, or needs RULES (conditions
-  and actions, "reglas", priorities, typed parameters, options) the client configures — EVEN IF the user does not
-  name the `automation` BC. Also fires on `AUTOMATION_STATE_MACHINE_REGISTRAR`,
+  (client-edited rules authored as decision tables: conditions on fields the consumer resolves,
+  actions the consumer implements, optional `MOVE_TO_STATE`). Both are consumed through ports
+  registered at boot, never by importing `automation` code. Trigger: whenever an entity needs a
+  LIFECYCLE or STATE MACHINE (statuses, transitions, who may run them, history) editable without a
+  deploy, or needs RULES (conditions and actions, "reglas", decision tables, priorities, typed
+  parameters, options) the client configures — EVEN IF the user does not name the `automation` BC.
+  Also fires on `automationSaveRulesEngineDefinition`, `rules-engine-definition`,
+  `automation.rulesEngineDefinition.update`, `AUTOMATION_STATE_MACHINE_REGISTRAR`,
   `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
   `AUTOMATION_RULES_ENGINE_REGISTRAR`, `AUTOMATION_RULES_ENGINE_EVALUATOR`, `MOVE_TO_STATE`,
   `registerEntity`, `registerOperator`, a `stateId` `readOnly` relation to
@@ -20,7 +22,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '1.1'
 ---
 
 ## When to Use
@@ -28,7 +30,7 @@ metadata:
 - An aggregate needs states, allowed transitions, role-gated transitions and history that the client
   edits with no deploy → **state-machine**.
 - A client must configure "when X holds, do Y" for an entity, with priorities, typed action
-  parameters and an optional state move → **rules-engine**.
+  parameters and an optional state move → **rules-engine**, authored as decision tables.
 - You are wiring a registration provider, calling `transition` / `evaluate`, or debugging why a rule
   did not see an earlier action's effect.
 
@@ -136,9 +138,9 @@ color, `categoryCode`, `isInitial`) or `null`.
 
 ## rules-engine — client-edited rules over a consuming entity
 
-The client configures cumulative rules (conditions plus actions) in tables; the consumer declares in
-code what is comparable (fields, each with a value type) and what can be done (actions, each with
-typed parameters). The engine knows
+The client configures cumulative rules (conditions plus actions) as decision tables (see "Decision
+tables" below); the consumer declares in code what is comparable (fields, each with a value type)
+and what can be done (actions, each with typed parameters). The engine knows
 no concrete field or action, persists no result and keeps no log. The only action it provides is
 `MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
 `backend/src/@bridges/automation/rules-engine/ports/`, provided globally by `BridgesModule`; the
@@ -228,6 +230,74 @@ target of an entity: a field (`fieldCode`) or a parameter of an action type (`ac
 entity, is not registered in the running process or has a type without options is a translated 400.
 It is what a client uses to render a select and to show the label of a stored code.
 
+### Decision tables — how rules are authored
+
+A **definition** is a decision table of one entity: ordered **columns** (a condition column is a
+field plus an operator and an optional list of allowed values; an action column is an action type),
+ordered **rows** (an active flag) and **cells** (the value of a row in a column: `value` for a
+condition column, `parameters` for an action column). Each row generates exactly ONE ordinary rule
+(`definitionId` and the unique `definitionRowId` on the rule). An absent condition cell means "any
+value" and produces no condition; a present action cell means the row runs that action. Every
+definition is evaluated with hit policy COLLECT (all matching rules run). The evaluator reads the
+generated rules and knows nothing about definitions. A "free" rule is a one-row definition.
+
+| Operation | GraphQL | REST | Permission (`@Auth`) | Input |
+| --------- | ------- | ---- | -------------------- | ----- |
+| Save | `automationSaveRulesEngineDefinition` | `POST automation/rules-engine-definition/save` | `automation.rulesEngineDefinition.update` or `automation.rulesEngineDefinitionRow.update`; the handler requires the one of every part the save changes | the whole definition: `id`, `entityId`, `name`, `columns[]`, `rows[]` with `cells[]` |
+| Reorder definitions | `automationReorderRulesEngineDefinition` | `POST automation/rules-engine-definition/reorder` | `automation.rulesEngineDefinition.update` | `{ entityId, definitionIds }` |
+| Reorder rows | `automationReorderRulesEngineDefinitionRow` | `POST automation/rules-engine-definition-row/reorder` | `automation.rulesEngineDefinitionRow.update` | `{ definitionId, rowIds }` |
+| Delete a definition | `automationDeleteRulesEngineDefinitionById` | `DELETE automation/rules-engine-definition/delete/:id` | `automation.rulesEngineDefinition.update` | `id` |
+
+- **Save is a full replacement and one transaction.** The client generates every id (UUID), so one
+  payload creates or updates; array order is the stored order (`sort`) of columns and rows; an id
+  the payload no longer holds is deleted with its cells and its rule. `entityId` is fixed at
+  creation and a change is rejected. The definition, columns, rows, cells, generated rules (their
+  conditions and actions are deleted and recreated, the rule id is stable) and the renumbering of
+  the entity commit or roll back together.
+- **Validated before the first write**, with a translated 400: the field, operator or action type of
+  a column exists and belongs to the entity; allowed values only for a `TEXT`/`NUMBER` field with an
+  operator that takes a value, and non-empty, non-blank and distinct; a cell refers to a column of
+  its definition, once per row; a condition cell carries a value exactly when its operator takes one
+  (BR-AUTOMATION-RULES-ENGINE-007, the pure guard `assertAutomationRulesEngineCondition`), a number
+  for a `NUMBER` field, one of its allowed values, an existing option code for `OPTIONS` or
+  `REFERENCE`; an action cell carries every required parameter, no unknown one, and each value
+  matches its type (`EMAIL_LIST` a non-empty list of distinct valid addresses, `OPTIONS` and
+  `REFERENCE` an existing option code, checked through the resolver by code).
+- **Two permissions, two parts.** Structure = the definition name, its columns (and allowed values),
+  the order of the definitions, creating and deleting it; rows = rows, their active flag and order,
+  and their cells in the columns the save keeps. A save is accepted only when the account holds the
+  permission of every part it changes, so a rows-only editor may fill cells and a structure-only
+  editor may rename or add a column, and creating a definition that already carries rows needs both;
+  deleting a column removes its cells under the structure permission alone. The check runs before
+  any write. Two rejection shapes exist: `@Auth` (an account holding neither permission) throws an
+  `UnauthorizedException` whose body says `statusCode: 403`, so REST answers HTTP 401 with that
+  body; the save handler throws a `ForbiddenException` for a part the account may not change, so
+  REST answers HTTP 403. A caller with no valid token gets 401.
+- **Priority is derived, never typed.** `priority = 10 × (position of the row among all rows of the
+  entity ordered by (definition.sort, row.sort))`, renumbered for the whole entity by every save,
+  delete and reorder, so rows of different definitions never interleave and no tie persists. To
+  interleave, add another definition placed where it must run, named for why. Rules of other
+  entities are never touched. A reorder must list exactly the current set: a missing, repeated or
+  foreign id is rejected before any write.
+- **One write door.** Nothing but these operations writes rules, conditions or actions: the three
+  modules expose reads only (their write operations are excluded from the API in the YAML, so
+  GraphQL answers `Cannot query field` and REST 404; the application services stay for the planner), and the pure planner
+  `automationRulesEngineBuildWritePlan` plus the executor
+  `AutomationRulesEngineWritePlanExecutorService` are the only code that calls their create, update
+  and delete services. **Never regenerate the frontend of `rules-engine-rule`,
+  `rules-engine-condition` or `rules-engine-action`**: the generator would only bring back read-only
+  list screens, and none exists on purpose.
+- **Re-apply after a regen of the definition modules**: the whole body of the save and both reorder
+  handlers, their resolvers and controllers (payload types, `@Auth`, `@CurrentAccount()`, no
+  `@ApplySchema`), the definition `deleteById` handler (cascade and renumber) and its `@Auth`
+  (`.update`, not the generated `.delete`), and the hand-written save and reorder inputs in the module
+  GraphQL files. The services of the write plan are imported by leaf path (see "Measured traps").
+- **Constraint for new actions: an irreversible external side effect (an e-mail, a call to SAP) must
+  be emitted AFTER the evaluation's transaction commits, as an event, never inside the action.** A
+  savepoint cannot undo it and the consumer's transaction may still roll back. Actions that change
+  state (move to a state, associate, hold) stay synchronous inside the evaluation. Events and
+  webhooks are the extension path for complex cases.
+
 ### Evaluate — `AUTOMATION_RULES_ENGINE_EVALUATOR`
 
 ```ts
@@ -258,7 +328,8 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 
 ### Rule-by-rule semantics and what a consumer must do because of them
 
-- Rules are processed one at a time by ascending `priority` (ties by creation order, `rowId`). A rule
+- Rules are processed one at a time by ascending `priority` (decision tables never persist a tie; the
+  evaluator still breaks one by creation order, `rowId`). A rule
   matches when every condition holds (no conditions: always). Its actions run one at a time by
   ascending `sort` (then `rowId`) before the next rule is looked at. An inactive rule is neither
   evaluated nor reported. Single pass: no rule is evaluated twice and no action triggers a new
@@ -292,13 +363,6 @@ succeeds with no history row (`output.isUnchanged`); an unknown state or a rejec
 action. Two moves in one evaluation each start from the state the previous one left. The machine
 must have the needed automatic edge, so declare it in the state machine's configuration.
 
-### `parameters` is edited by hand
-
-`parameters` is a jsonb column. The generator excludes jsonb from forms by design, so the action form
-(and its embed twin) in `frontend/src/app/domains/admin/apps/automation/rules-engine-action/features/`
-carries a hand-written JSON textarea inside `/* #region AI customizations */` blocks: empty text is NULL,
-invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep those regions.
-
 ---
 
 ## Measured traps
@@ -308,7 +372,7 @@ invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep thos
   this reason).
 - **A barrel import can close a cycle that breaks Nest DI at boot.** Inside `automation`, handlers
   import the `shared` barrel, so the state-code options service imports the state-machine services by
-  their leaf path, and the rule delete handler imports services directly instead of the module barrels. Those leaf
+  their leaf path, and the write plan executor and the definition delete handler import services directly instead of the module barrels. Those leaf
   paths are deliberate: do not "tidy" them into barrels. The Nest error ("argument at index [N] is not
   available") looks like a missing provider even when it is registered.
 - **Prove DI with an `AppModule` compile probe.** `tsc` and unit tests do not build the container.
@@ -334,7 +398,7 @@ invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep thos
 | Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachine` binding) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
 | Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
 | `enter` on create / `transition` per change | `backend/src/@app/fixture/stateful-item/application/{create,transition}/` handlers |
-| End to end | `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`, `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` |
+| End to end (rules authored through the save API) | `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`, `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` |
 
 The fixture's `STATE` field is the model for a field an action can change: it reads the stored state
 through the find service with the given `options`, not `item.stateId`.
