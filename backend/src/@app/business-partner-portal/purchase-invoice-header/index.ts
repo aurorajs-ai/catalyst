@@ -28,6 +28,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler } from './appli
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler } from './application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler } from './application/find/business-partner-portal-find-purchase-invoice-header-by-id.handler.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler } from './application/find/business-partner-portal-find-purchase-invoice-header.handler.js';
+import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler } from './application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './application/get/business-partner-portal-get-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
@@ -50,6 +51,7 @@ export {
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
@@ -65,6 +67,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [

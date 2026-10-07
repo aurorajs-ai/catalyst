@@ -273,6 +273,13 @@ export const permissions = [
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
+  // Hand-added (additionalApis force-duplicate): not generated, re-apply if a regen drops it.
+  {
+    id: 'ef62fa95-b8b9-466e-85ce-56057c7e1075',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
   /* #endregion businessPartnerPortal.purchaseInvoiceHeader */
 
   /* #region businessPartnerPortal.purchaseInvoicePosition */

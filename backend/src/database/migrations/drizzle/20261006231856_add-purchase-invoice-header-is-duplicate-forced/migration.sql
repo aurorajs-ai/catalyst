@@ -1,0 +1,1 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "is_duplicate_forced" boolean DEFAULT false NOT NULL;
