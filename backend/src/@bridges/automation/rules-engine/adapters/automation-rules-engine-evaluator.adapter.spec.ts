@@ -140,6 +140,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
             {
               code: 'CODE',
               label: 'Code',
+              valueType: 'TEXT',
               resolve: (_it, options) => {
                 seen.push(options);
                 return 'A-1';
@@ -171,6 +172,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
             {
               code: 'CODE',
               label: 'Code',
+              valueType: 'TEXT',
               resolve: (_it, options) => {
                 seen.push(options);
                 return 'A-1';
