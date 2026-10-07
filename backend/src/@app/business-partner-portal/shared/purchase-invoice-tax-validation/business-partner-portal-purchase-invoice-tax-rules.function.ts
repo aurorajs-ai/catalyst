@@ -81,10 +81,12 @@ interface TaxRow {
  * has any for it and from the national ones otherwise. The national withholdings (category
  * WITHHOLDING or RENTAL_WITHHOLDING, no region) are always added, so a regional tax at the same
  * rate does not hide them. The fiscal position of the invoice, when it has one, then narrows the
- * combined set.
+ * combined set. A negative read amount keeps only the withholdings; a positive, zero or missing one
+ * keeps every candidate.
  */
 function candidatesOf(
   percentage: number,
+  amount: number | null,
   { catalog, legalEntity, header }: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
 ): BusinessPartnerPortalPurchaseTax[] {
   const read = round(percentage);
@@ -99,9 +101,14 @@ function candidatesOf(
   const territorial = regional.length > 0 ? regional : national;
   const combined = [...new Set([...territorial, ...nationalWithholdings])];
 
+  const bySign =
+    amount !== null && round(amount) < 0
+      ? combined.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category))
+      : combined;
+
   return header.fiscalPositionId
-    ? combined.filter((tax) => tax.fiscalPositionIds.includes(header.fiscalPositionId!))
-    : combined;
+    ? bySign.filter((tax) => tax.fiscalPositionIds.includes(header.fiscalPositionId!))
+    : bySign;
 }
 
 /** What a breakdown row adds to the invoice total: withholdings subtract, the rest add as read. */
@@ -124,7 +131,8 @@ function contribution(
  * position. One candidate matches the row,
  * none leaves it unmatched (`TAX_UNMATCHED`, which sends the invoice to review unless the legal
  * entity sends unmatched taxes), several are always `TAX_AMBIGUOUS`. A row without percentage has
- * nothing to look for, so it is unmatched. A row that already stores a `taxId` (chosen by a
+ * nothing to look for, so it is unmatched. A row with a negative read amount only considers
+ * withholdings; any other amount considers every candidate. A row that already stores a `taxId` (chosen by a
  * reviewer or by an earlier run) keeps it: it is not searched, raises neither finding and is not
  * rewritten, but rules 2 and 3 still run on it.
  *
@@ -179,7 +187,7 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
 
   // Rule 1
   const matchedTax = new Map<string, BusinessPartnerPortalPurchaseTax>();
-  const matches = rows.map(({ rowKind, rowId, storedTaxId, percentage }) => {
+  const matches = rows.map(({ rowKind, rowId, storedTaxId, percentage, amount }) => {
     if (storedTaxId) {
       const storedTax = input.catalog.find((tax) => tax.id === storedTaxId);
 
@@ -188,7 +196,7 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
       return { rowKind, rowId, taxId: storedTaxId };
     }
 
-    const candidates = percentage === null ? [] : candidatesOf(percentage, input);
+    const candidates = percentage === null ? [] : candidatesOf(percentage, amount, input);
     const row = { rowKind, rowId, percentage };
 
     if (candidates.length === 1) {

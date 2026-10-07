@@ -201,7 +201,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       },
     ]);
     getBreakdownsService.main.mockResolvedValue([]);
-    findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '100.00' });
 
     await service.main(INVOICE_ID);
 
@@ -213,6 +212,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     expect(getPositionTaxesService.main).toHaveBeenCalledWith({
       where: { purchaseInvoicePositionId: { in: ['pos-1'] } },
     });
+  });
+
+  it('balances an invoice without breakdown rows with the header tax amount', async () => {
+    getBreakdownsService.main.mockResolvedValue([]);
+
+    await service.main(INVOICE_ID);
+
+    // subtotal 100 + taxAmount 21 = totalAmount 121.
+    expect(createTraceService.main).not.toHaveBeenCalled();
+    expect(stateMover.moveTo).not.toHaveBeenCalled();
   });
 
   it('does not rewrite a taxId that is already the matched one', async () => {

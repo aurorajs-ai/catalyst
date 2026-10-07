@@ -378,6 +378,68 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           expect(result.traces).toEqual([]);
         });
 
+        const signedSeven = (amount: number | null, totalAmount: number) =>
+          baseInput({
+            header: { subtotal: 100, totalAmount, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount, taxId: null }],
+            catalog: [regional7, irpf7],
+            legalEntity: canarias,
+          });
+
+        it('keeps only the withholdings when the read amount is negative', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(signedSeven(-7, 93));
+
+          expect(result.matches[0].taxId).toBe('irpf-7');
+          expect(result.traces).toEqual([]);
+        });
+
+        it('keeps every candidate when the read amount is positive: still ambiguous', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(signedSeven(7, 107));
+
+          expect(result.matches[0].taxId).toBeNull();
+          expect(eventTypes(result)).toEqual([EventType.TAX_AMBIGUOUS]);
+          expect(result.traces[0].detail.candidateCodes).toEqual(['R7', 'IRPF7']);
+        });
+
+        it('keeps every candidate when the read amount is null', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(signedSeven(null, 100));
+
+          expect(eventTypes(result)).toEqual([EventType.TAX_AMBIGUOUS]);
+        });
+
+        it('leaves a row unmatched when the amount is negative and no withholding has that rate', () => {
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({
+              header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
+              breakdowns: [{ id: 'brk-7', percentage: 7, base: 100, amount: -7, taxId: null }],
+              catalog: [regional7],
+              legalEntity: canarias,
+            }),
+          );
+
+          expect(result.matches[0].taxId).toBeNull();
+          expect(eventTypes(result)).toContain(EventType.TAX_UNMATCHED);
+        });
+
+        it('matches the only withholding of a national entity when the amount is negative', () => {
+          const irpf15 = tax({
+            id: 'irpf-15',
+            percentage: 15,
+            code: 'IRPF15',
+            category: 'WITHHOLDING',
+          });
+          const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+            baseInput({
+              header: { subtotal: 100, totalAmount: 85, fiscalPositionId: null, taxAmount: 0 },
+              breakdowns: [{ id: 'brk-15', percentage: 15, base: 100, amount: -15, taxId: null }],
+              catalog: [irpf15, tax({ id: 'other-15', percentage: 15, code: 'O15' })],
+            }),
+          );
+
+          expect(result.matches[0].taxId).toBe('irpf-15');
+          expect(result.traces).toEqual([]);
+        });
+
         it('does not add a national withholding for a legal entity without region', () => {
           const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
             baseInput({ ...sevenPercent, catalog: [irpf7, national7] }),
