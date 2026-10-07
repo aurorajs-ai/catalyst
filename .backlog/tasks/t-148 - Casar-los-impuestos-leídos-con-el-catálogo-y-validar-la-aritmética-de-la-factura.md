@@ -3,10 +3,10 @@ id: T-148
 title: >-
   Casar los impuestos leídos con el catálogo y validar la aritmética de la
   factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-28 16:35'
+updated_date: '2026-10-07 07:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
