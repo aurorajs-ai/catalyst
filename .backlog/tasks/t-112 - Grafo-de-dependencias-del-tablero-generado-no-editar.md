@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-07 07:32'
+updated_date: '2026-10-07 11:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,6 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura
-  T-139 [In Progress] - Construir el panel de administración visual del motor de reglas
   T-148 [In Progress] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
@@ -50,6 +49,7 @@ LISTAS — sin dependencias abiertas
   T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
   T-245 [In Progress] - Edición de eventos: duración y peso recalculados en cascada hasta la campaña
+  T-246 [To Do] - Declarar el vocabulario del motor de reglas con tipos y retirar los destinos
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
@@ -61,6 +61,8 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto  espera a: T-164
+  T-247 [To Do] - Construir las tablas de decisión del motor de reglas con guardado y orden atómicos  espera a: T-246
+  T-139 [In Progress] - Construir el panel de administración visual del motor de reglas  espera a: T-247
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
