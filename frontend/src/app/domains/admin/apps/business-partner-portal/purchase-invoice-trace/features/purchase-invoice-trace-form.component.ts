@@ -89,6 +89,24 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="TAX_UNMATCHED">
+                {{ t('business-partner-portal.purchase-invoice-trace.EventType.TAX_UNMATCHED') }}
+              </hlm-select-item>
+              <hlm-select-item value="TAX_AMBIGUOUS">
+                {{ t('business-partner-portal.purchase-invoice-trace.EventType.TAX_AMBIGUOUS') }}
+              </hlm-select-item>
+              <hlm-select-item value="TAX_AMOUNT_MISMATCH">
+                {{
+                  t('business-partner-portal.purchase-invoice-trace.EventType.TAX_AMOUNT_MISMATCH')
+                }}
+              </hlm-select-item>
+              <hlm-select-item value="TOTAL_AMOUNT_MISMATCH">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.TOTAL_AMOUNT_MISMATCH'
+                  )
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.eventType().errors(); track error.kind) {

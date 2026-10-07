@@ -1,5 +1,6 @@
 import { AutomationModule } from '@api/automation/automation.module.js';
 import { CommonModule } from '@api/common/common.module.js';
+import { FiscalModule } from '@api/fiscal/fiscal.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
 import { OAuthModule } from '@api/o-auth/o-auth.module.js';
 import { PartnerModule } from '@api/partner/partner.module.js';
@@ -21,6 +22,7 @@ import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
@@ -40,6 +42,7 @@ import {
   automationStateMachineReaderBridge,
   automationStateMachineRegistrarBridge,
   automationStateMachineTransitionerBridge,
+  businessPartnerPortalPurchaseTaxReaderBridge,
   businessPartnerProjectorBridge,
   credentialVerifierBridge,
   fiscalGeographyReaderBridge,
@@ -96,12 +99,14 @@ import { Global, Module } from '@nestjs/common';
     ToolsModule,
     AutomationModule,
     CommonModule,
+    FiscalModule,
     StorageAccountModule,
   ],
   providers: [
     iamClientReaderBridge,
     credentialVerifierBridge,
     fiscalGeographyReaderBridge,
+    businessPartnerPortalPurchaseTaxReaderBridge,
     accountLoaderBridge,
     accessTokenStateReaderBridge,
     iamBoundedContextWriterBridge,
@@ -129,6 +134,7 @@ import { Global, Module } from '@nestjs/common';
   exports: [
     IAM_CLIENT_READER,
     FISCAL_GEOGRAPHY_READER,
+    BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
     TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,

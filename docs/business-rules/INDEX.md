@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-07T19:52:01.207Z`
-- Reglas totales: **181**
-  - Activas: 151
+- Generado: `2026-10-07T20:11:55.843Z`
+- Reglas totales: **184**
+  - Activas: 154
   - Derogadas: 30
   - Propuestas: 0
 - Archivos: 31
@@ -47,6 +47,9 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-007` | Los pasos programáticos se repiten en cada entrada manual a `EXTRACTED`, en la asignación manual desde `BLOCKED_WITHOUT_SUPPLIER` y cuando el maestro trae el proveedor | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-008` | Un CIF leído distinto del proveedor del canal PORTAL emite el aviso `SUPPLIER_TIN_MISMATCH` y deja traza | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-009` | Una factura en `EXTRACTED` con el mismo CIF de proveedor y número de factura del proveedor que otra pasa a `DUPLICATE` y avisa; forzarla la devuelve al flujo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-010` | Cada impuesto leído se casa con el catálogo fiscal por porcentaje, territorio y posición fiscal; sin casar o ambiguo manda la factura a revisión | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-011` | La cuota de cada fila de impuesto debe ser base × porcentaje redondeada a céntimos, dentro de la tolerancia de la sociedad, case o no con el catálogo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-012` | La suma de las líneas debe igualar el subtotal y subtotal más cuotas, con las retenciones restando, debe igualar el total, dentro de la tolerancia de la sociedad | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-06 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-06 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-06 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
