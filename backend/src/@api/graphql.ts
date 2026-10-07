@@ -2633,7 +2633,6 @@ export interface ProductionPlanningCreateProductionOrderPositionEventInput {
     id: string;
     productionOrderPositionId: string;
     accountId?: Nullable<string>;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
     processId: string;
     roomId?: Nullable<string>;
     equipmentId?: Nullable<string>;
@@ -2641,16 +2640,14 @@ export interface ProductionPlanningCreateProductionOrderPositionEventInput {
     endAt?: Nullable<GraphQLISODateTime>;
     typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
     issueTypeId?: Nullable<string>;
-    totalDuration?: Nullable<GraphQLInt>;
-    observations?: Nullable<GraphQLString>;
     totalWeight?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
     id: string;
     productionOrderPositionId?: Nullable<string>;
     accountId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderPositionEventStatusEnum>;
     processId?: Nullable<string>;
     roomId?: Nullable<string>;
     equipmentId?: Nullable<string>;
@@ -2658,16 +2655,14 @@ export interface ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
     endAt?: Nullable<GraphQLISODateTime>;
     typeStop?: Nullable<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
     issueTypeId?: Nullable<string>;
-    totalDuration?: Nullable<GraphQLInt>;
-    observations?: Nullable<GraphQLString>;
     totalWeight?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderPositionEventsInput {
     id?: Nullable<string>;
     productionOrderPositionId?: Nullable<string>;
     accountId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderPositionEventStatusEnum>;
     processId?: Nullable<string>;
     roomId?: Nullable<string>;
     equipmentId?: Nullable<string>;
@@ -2675,9 +2670,8 @@ export interface ProductionPlanningUpdateProductionOrderPositionEventsInput {
     endAt?: Nullable<GraphQLISODateTime>;
     typeStop?: Nullable<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
     issueTypeId?: Nullable<string>;
-    totalDuration?: Nullable<GraphQLInt>;
-    observations?: Nullable<GraphQLString>;
     totalWeight?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
 }
 
 export interface ProductionPlanningCreateProductionOrderPositionInput {
@@ -5239,8 +5233,8 @@ export interface ProductionPlanningProductionOrderPositionEvent {
     issueTypeId?: Nullable<string>;
     issueType?: Nullable<ProductionPlanningIssueType>;
     totalDuration?: Nullable<GraphQLInt>;
-    observations?: Nullable<GraphQLString>;
     totalWeight?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

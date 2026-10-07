@@ -150,18 +150,18 @@ export class ProductionPlanningProductionOrderPositionEventDto {
   totalDuration?: number;
 
   @ApiProperty({
-    type: String,
-    description:
-      'Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.',
-  })
-  observations?: string;
-
-  @ApiProperty({
     type: Number,
     description:
       'Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
   })
   totalWeight?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.',
+  })
+  observations?: string;
 
   @ApiProperty({
     type: String,

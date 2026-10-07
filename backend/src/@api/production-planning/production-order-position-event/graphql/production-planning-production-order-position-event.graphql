@@ -90,13 +90,13 @@ type ProductionPlanningProductionOrderPositionEvent {
   """
   totalDuration: GraphQLInt
   """
-  Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.
-  """
-  observations: GraphQLString
-  """
   Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
   """
   totalWeight: GraphQLInt
+  """
+  Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.
+  """
+  observations: GraphQLString
   """
   Timestamp when the production order position was created. Automatically set by the system on record creation.
   """
@@ -115,7 +115,6 @@ input ProductionPlanningCreateProductionOrderPositionEventInput {
   id: ID!
   productionOrderPositionId: ID!
   accountId: ID
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum!
   processId: ID!
   roomId: ID
   equipmentId: ID
@@ -123,16 +122,14 @@ input ProductionPlanningCreateProductionOrderPositionEventInput {
   endAt: GraphQLISODateTime
   typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum!
   issueTypeId: ID
-  totalDuration: GraphQLInt
-  observations: GraphQLString
   totalWeight: GraphQLInt
+  observations: GraphQLString
 }
 
 input ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
   id: ID!
   productionOrderPositionId: ID
   accountId: ID
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum
   processId: ID
   roomId: ID
   equipmentId: ID
@@ -140,16 +137,14 @@ input ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
   endAt: GraphQLISODateTime
   typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum
   issueTypeId: ID
-  totalDuration: GraphQLInt
-  observations: GraphQLString
   totalWeight: GraphQLInt
+  observations: GraphQLString
 }
 
 input ProductionPlanningUpdateProductionOrderPositionEventsInput {
   id: ID
   productionOrderPositionId: ID
   accountId: ID
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum
   processId: ID
   roomId: ID
   equipmentId: ID
@@ -157,9 +152,8 @@ input ProductionPlanningUpdateProductionOrderPositionEventsInput {
   endAt: GraphQLISODateTime
   typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum
   issueTypeId: ID
-  totalDuration: GraphQLInt
-  observations: GraphQLString
   totalWeight: GraphQLInt
+  observations: GraphQLString
 }
 type Query {
   productionPlanningFindProductionOrderPositionEvent(
