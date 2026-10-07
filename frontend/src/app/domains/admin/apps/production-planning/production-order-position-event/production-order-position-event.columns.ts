@@ -2,10 +2,17 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { DateCell, EnumCell, relationCell, type DataTableColumnDef } from '@aurora';
+import {
+  DateCell,
+  EnumCell,
+  relationCell,
+  StatusBadgeCell,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared/status-colors';
 
 // `relationCell` is applied only to `account` — the cross-BC relation (iam/account); the other
 // relation columns on this module (productionOrderPosition, process, room, equipment, issueType)
@@ -70,10 +77,15 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
+      // #region customizations — same colored badge as the event detail header and the lot/campaign lists
       cell: () =>
-        flexRenderComponent(EnumCell, {
-          inputs: { prefix: 'production-planning.production-order-position-event.Status' },
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: PRODUCTION_EVENT_STATUS_COLORS,
+            prefix: 'production-planning.production-order-position-event.Status',
+          },
         }),
+      // #endregion customizations
     },
     {
       accessorFn: (row) => row.process?.name ?? '',
