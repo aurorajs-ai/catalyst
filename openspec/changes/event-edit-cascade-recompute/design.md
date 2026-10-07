@@ -54,8 +54,9 @@ the approach:
 
 - Making `finish-production` transactional or atomic (its TODO stays; it already has a spec saying
   so). Only its `endAt` serialization changes.
-- Moving an event to another lot (`productionOrderPositionId` change): the edit screen does not
-  expose it and no cascade is designed for it.
+- Moving an event to another lot: no cascade is designed for it, so the YAML declares
+  `productionOrderPositionId` as `createOnly: true` and `@ApplySchema` rejects the move with a 400
+  (precedent: `ruleId` in `cliter/automation/rules-engine-action.aurora.yaml`).
 - Negative-total guards, deleting `DONE` events, retiring `X-Timezone`, campaign/lot date edits.
 
 ## Decisions
@@ -176,7 +177,7 @@ step leaves the corruption path above open. Same precedent as `backfill-business
   `endAt` required when it is `DONE`.
 - **Weight:** `auKilogramsInput` + `<hlm-input-group-addon align="inline-end">` with
   `<hlm-input-group-text>Kg</hlm-input-group-text>`, as `totalEstimatedWeight` in the header form.
-  Width declared in the YAML (`widget.span: 4`, the campaign's `md:col-span-4`). **Measured gotcha:**
+  Width declared in the YAML (`widget.span: 4`). **Measured gotcha:**
   the generator's `applyAutoExpand` (`packages/cli/src/generator/domain/property-width.ts`) stretches
   the last field of an incomplete final row even when `widget.span` is declared, and `totalWeight` is
   the last form field today. If the regenerated form still shows `md:col-span-12`, move `totalWeight`
