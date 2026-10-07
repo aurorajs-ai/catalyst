@@ -3,10 +3,10 @@ id: T-247
 title: >-
   Construir las tablas de decisión del motor de reglas con guardado y orden
   atómicos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-07 11:01'
-updated_date: '2026-10-07 11:43'
+updated_date: '2026-10-07 20:12'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,4 +56,6 @@ Test command: pnpm --filter aurora-back test src/@app/automation/
 
 <!-- SECTION:NOTES:BEGIN -->
 Consentimiento del propietario (2026-10-07, sesión de T-139): a la pregunta «¿Das tu consentimiento explícito a estos seis artefactos (A1–A6 de openspec/changes/add-rules-engine-decision-tables/proposal.md) para pasar a /opsx:apply con T-246?» respondió «si».
+
+Tarea 2.3 (medido 2026-10-07 con pnpm db:query en la BD de desarrollo): 0 reglas, 0 condiciones, 0 acciones; 1 entidad registrada. Ninguna regla de otra entidad: la purga no borra datos de negocio.
 <!-- SECTION:NOTES:END -->

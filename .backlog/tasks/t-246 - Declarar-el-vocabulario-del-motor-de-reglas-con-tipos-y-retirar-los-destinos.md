@@ -1,10 +1,10 @@
 ---
 id: T-246
 title: Declarar el vocabulario del motor de reglas con tipos y retirar los destinos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-07 11:01'
-updated_date: '2026-10-07 20:01'
+updated_date: '2026-10-07 20:12'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -62,4 +62,24 @@ Evidencia de los criterios (2026-10-07):
 - #4: fixture-rules-engine.registration.ts declara FORWARD (EMAIL_LIST), HOLD (NUMBER), ASSOCIATE_PARTNER (OPTIONS), FAIL y MOVE_TO_STATE.
 DoD: tests acotados 25 ficheros / 247 correctos; e2e 72/72; Prettier limpio salvo graphql.ts y snapshot.json, salida de herramientas ya sin formatear en main; lint de barrels sin violaciones blocking; judgment-day APPROVED.
 PR: https://github.com/avvale/aurora-catalyst/pull/414
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #414
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-07 20:12
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
