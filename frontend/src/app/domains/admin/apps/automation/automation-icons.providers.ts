@@ -4,10 +4,8 @@
  */
 import {
   lucideArrowRightLeft,
-  lucideAtSign,
   lucideBoxes,
   lucideCircleDot,
-  lucideContact,
   lucideEqual,
   lucideHistory,
   lucideListFilter,
@@ -20,10 +18,8 @@ import {
 
 export const automationIcons = {
   lucideArrowRightLeft,
-  lucideAtSign,
   lucideBoxes,
   lucideCircleDot,
-  lucideContact,
   lucideEqual,
   lucideHistory,
   lucideListFilter,

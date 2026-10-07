@@ -1,5 +1,8 @@
 # @aurora-catalyst-generated
 # @source cliter/automation/rules-engine-entity.aurora.yaml
+#
+# MANUALLY MAINTAINED — re-apply after regen: the options query input and result below, and the
+# signature of automationGetOptionsRulesEngineEntity (the scaffold takes a QueryStatement).
 
 type AutomationRulesEngineEntity {
   """
@@ -47,6 +50,29 @@ input AutomationUpdateRulesEngineEntitiesInput {
   id: ID
   label: GraphQLString
 }
+
+"""
+One selectable value of a field or action parameter, as the consumer's options resolver returns it.
+Only the stored code and the text a person reads: nothing else of the consumer's data leaves.
+"""
+type AutomationRulesEngineOption {
+  code: GraphQLString!
+  label: GraphQLString!
+}
+
+"""
+Payload of the options query. Exactly one target: a field (fieldCode) OR one parameter of an action
+type (actionTypeCode and parameterCode). search filters by text, codes resolves stored codes to
+their labels; at most 50 options come back.
+"""
+input AutomationGetOptionsRulesEngineEntityInput {
+  entityId: ID!
+  fieldCode: GraphQLString
+  actionTypeCode: GraphQLString
+  parameterCode: GraphQLString
+  search: GraphQLString
+  codes: [GraphQLString!]
+}
 type Query {
   automationFindRulesEngineEntity(
     query: QueryStatementInput
@@ -67,6 +93,11 @@ type Query {
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): Pagination!
+
+  # additionalApis
+  automationGetOptionsRulesEngineEntity(
+    payload: AutomationGetOptionsRulesEngineEntityInput!
+  ): [AutomationRulesEngineOption!]!
 }
 
 type Mutation {

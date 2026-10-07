@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  AutomationCreateRulesEngineFieldPayload,
+  AutomationUpdateRulesEngineFieldByIdPayload,
+  AutomationUpdateRulesEngineFieldsPayload,
+} from './application/automation-rules-engine-field.payload-types.js';
 export { AutomationDrizzleRulesEngineFieldRepository } from './infrastructure/drizzle/automation-drizzle-rules-engine-field.repository.js';
 export { automationRulesEngineFieldTable } from './infrastructure/drizzle/automation-drizzle-rules-engine-field.schema.js';
 

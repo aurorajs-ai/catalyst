@@ -3,6 +3,7 @@
  * @source cliter/automation/rules-engine-field.aurora.yaml
  */
 import { AutomationRulesEngineEntityDto } from '@api/automation/rules-engine-entity/index.js';
+import { AutomationRulesEngineFieldValueTypeEnum } from '@api/graphql.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -48,6 +49,13 @@ export class AutomationRulesEngineFieldDto {
       'Human-readable name of the field shown in the admin screens and in the condition dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it.',
   })
   label: string;
+
+  @ApiProperty({
+    enum: AutomationRulesEngineFieldValueTypeEnum,
+    description:
+      "Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, or one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type.",
+  })
+  valueType: AutomationRulesEngineFieldValueTypeEnum;
 
   @ApiProperty({
     type: String,

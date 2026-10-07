@@ -90,20 +90,6 @@ export const automationNavigation: NavItem[] = [
         permission: 'automation.rulesEngineAction.access',
       },
       {
-        title: 'RulesEngineMailboxes',
-        translation: 'navigation.RulesEngineMailboxes',
-        url: '/automation/rules-engine-mailbox',
-        icon: 'lucideAtSign',
-        permission: 'automation.rulesEngineMailbox.access',
-      },
-      {
-        title: 'RulesEngineDestinationCodes',
-        translation: 'navigation.RulesEngineDestinationCodes',
-        url: '/automation/rules-engine-destination-code',
-        icon: 'lucideContact',
-        permission: 'automation.rulesEngineDestinationCode.access',
-      },
-      {
         title: 'RulesEngineRules',
         translation: 'navigation.RulesEngineRules',
         url: '/automation/rules-engine-rule',
