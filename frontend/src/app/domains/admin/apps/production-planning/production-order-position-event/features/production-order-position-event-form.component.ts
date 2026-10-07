@@ -135,7 +135,7 @@ const EMPTY_DURATION = '—';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.StartAt') }}
             <!-- #region customizations — required only once the event is DONE -->
@@ -160,7 +160,7 @@ const EMPTY_DURATION = '—';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.EndAt') }}
             <!-- #region customizations — required only once the event is DONE -->
@@ -185,7 +185,21 @@ const EMPTY_DURATION = '—';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <!-- #region customizations — duration, read-only: the backend computes it; DONE events preview it from the dates being edited. Next to the dates it derives from; plain text at control height (h-9) so it aligns with them -->
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('production-planning.production-order-position-event.TotalDuration') }}
+          </label>
+          <span
+            data-testid="total-duration"
+            class="flex h-9 items-center text-sm font-medium tabular-nums"
+          >
+            {{ durationLabel() }}
+          </span>
+        </hlm-field>
+        <!-- #endregion customizations -->
+
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TypeStop') }}
             <span
@@ -262,6 +276,7 @@ const EMPTY_DURATION = '—';
           }
         </hlm-field>
 
+        <!-- #region customizations — weight typed in kilograms (stored grams) with the Kg addon -->
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TotalWeight') }}
@@ -284,18 +299,6 @@ const EMPTY_DURATION = '—';
               {{ error | validationMessage }}
             </hlm-field-error>
           }
-        </hlm-field>
-        <!-- #region customizations — duration, read-only: the backend computes it; DONE events preview it from the dates being edited -->
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-position-event.TotalDuration') }}
-          </label>
-          <span
-            data-testid="total-duration"
-            class="text-sm font-medium"
-          >
-            {{ durationLabel() }}
-          </span>
         </hlm-field>
         <!-- #endregion customizations -->
 

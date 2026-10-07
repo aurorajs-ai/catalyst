@@ -125,11 +125,15 @@ aggregateProperties:
   - name: startAt
     type: dateTime
     nullable: true
+    widget:
+      span: 4
     description: |
       Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status.
   - name: endAt
     type: dateTime
     nullable: true
+    widget:
+      span: 4
     description: |
       Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set.
   - name: typeStop
@@ -142,6 +146,8 @@ aggregateProperties:
     nullable: false
     defaultValue: WORK_STOP
     index: index
+    widget:
+      span: 4
     description: |
       Types of justification for completion of the production process. WORK_STOP: Production stopped due to end of shift or scheduled downtime. ISSUE: A problem has been identified that requires attention. PROCESS_COMPLETED: Production process completed for this batch. OTHER: Any other status not covered by the above options. Used for reporting and analysis of production performance and issues.
   - name: issueTypeId
