@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-07 07:27'
+updated_date: '2026-10-07 07:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -35,7 +35,7 @@ LISTAS — sin dependencias abiertas
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
   T-155 [To Do] - Crear el visor de PDF e imagen con miniaturas y paginación
-  T-156 [To Do] - Sustituir el sondeo temporal de sap-integration por un sondeo delta OData genérico
+  T-156 [In Progress] - Sustituir el sondeo temporal de sap-integration por un sondeo delta OData genérico
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
