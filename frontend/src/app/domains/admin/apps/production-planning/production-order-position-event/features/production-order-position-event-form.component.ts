@@ -385,7 +385,6 @@ export class ProductionOrderPositionEventFormComponent {
 
   // #region customizations — status-driven rules; `initial()` is a plain input, so these are safe to read from the form schema
   protected readonly isDone = computed(() => this.initial()?.status === 'DONE');
-  protected readonly isInProgress = computed(() => this.initial()?.status === 'IN_PROGRESS');
   // #endregion customizations
 
   // disabled()'s `when` must not read the required `mode` input: the shell's
@@ -400,7 +399,8 @@ export class ProductionOrderPositionEventFormComponent {
     required(path.processId);
     required(path.typeStop);
     // #region customizations — only the finish action closes an event; a DONE event needs both dates
-    disabled(path.endAt, () => this.isInProgress());
+    // also on create: a new event is stored IN_PROGRESS, and an endAt there would make it uneditable
+    disabled(path.endAt, () => !this.isDone());
     required(path.startAt, { when: () => this.isDone() });
     required(path.endAt, { when: () => this.isDone() });
     // #endregion customizations
