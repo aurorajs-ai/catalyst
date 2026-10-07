@@ -1,6 +1,5 @@
 import { AutomationGetRulesEngineRulesService } from '@app/automation/rules-engine-rule/index.js';
 import {
-  AutomationRulesEngineDestinationResolverService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
   automationRulesEngineEquals,
@@ -66,7 +65,6 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
     ),
   };
   const getRulesService = { main: vi.fn() };
-  const destinationResolver = { findByCode: vi.fn(), findByField: vi.fn() };
   const moveToStateService = { main: vi.fn() };
 
   let adapter: AutomationRulesEngineEvaluatorAdapter;
@@ -77,7 +75,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
   ): AutomationRulesEngineEntityDeclaration<Item> => ({
     entityType: 'Thing',
     label: 'Thing',
-    fields: [{ code: 'CODE', label: 'Code', resolve: (it) => it.code }],
+    fields: [{ code: 'CODE', label: 'Code', valueType: 'TEXT', resolve: (it) => it.code }],
     actions: [{ code: 'NOTIFY', label: 'Notify', execute: async () => {} }],
     ...overrides,
   });
@@ -96,7 +94,6 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         AutomationRulesEngineRegistryService,
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AutomationGetRulesEngineRulesService, useValue: getRulesService },
-        { provide: AutomationRulesEngineDestinationResolverService, useValue: destinationResolver },
         { provide: AutomationRulesEngineMoveToStateService, useValue: moveToStateService },
       ],
     }).compile();
@@ -254,14 +251,12 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       });
     });
 
-    it('passes the destination resolver and the run memo to the action context', async () => {
-      destinationResolver.findByCode.mockResolvedValue({ code: '1', name: 'One', mailboxes: [] });
-      destinationResolver.findByField.mockResolvedValue(null);
+    it('gives the action exactly the entity, the item, the parameters, the options and the run memo', async () => {
       let context: AutomationRulesEngineActionContext<Item> | undefined;
       const resolve = vi.fn((it: Item) => it.code);
       register(
         declaration({
-          fields: [{ code: 'CODE', label: 'Code', resolve }],
+          fields: [{ code: 'CODE', label: 'Code', valueType: 'TEXT', resolve }],
           actions: [
             {
               code: 'NOTIFY',
@@ -269,8 +264,6 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
               execute: async (received) => {
                 context = received;
                 await received.facts.get('CODE');
-                await received.destinations.findByCode('1');
-                await received.destinations.findByField('CODE');
               },
             },
           ],
@@ -279,7 +272,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       getRulesService.main.mockResolvedValue([
         row.rule('r1', 1, 1, {
           conditions: [row.condition(1, 'CODE', 'EQUALS', 'A-1')],
-          actions: [row.action(1, 'NOTIFY', 1, { destinationCode: '1' })],
+          actions: [row.action(1, 'NOTIFY', 1, { days: 3 })],
         }),
       ]);
 
@@ -288,14 +281,15 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       expect(context).toMatchObject({
         entityType: 'Thing',
         item,
-        parameters: { destinationCode: '1' },
+        parameters: { days: 3 },
       });
-      expect(destinationResolver.findByCode).toHaveBeenCalledWith('1', context!.options);
-      expect(destinationResolver.findByField).toHaveBeenCalledWith(
-        'CODE',
-        expect.objectContaining({ get: expect.any(Function) }),
-        context!.options,
-      );
+      expect(Object.keys(context!).sort()).toEqual([
+        'entityType',
+        'facts',
+        'item',
+        'options',
+        'parameters',
+      ]);
       // The condition and the action read the same memoised fact: the run's almanac.
       expect(resolve).toHaveBeenCalledTimes(1);
     });

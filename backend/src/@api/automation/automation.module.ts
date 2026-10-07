@@ -10,7 +10,6 @@ import {
 /* #region customizations */
 import {
   AutomationRulesEngineBuiltInOperatorsRegistration,
-  AutomationRulesEngineDestinationResolverService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
   AutomationRulesEngineStateCodeOptionsService,
@@ -133,12 +132,11 @@ import {
     /* #region customizations */
     // Rules engine (add-rules-engine, design.md D4/D5/D12). The two adapters implement the open-host
     // IAutomationRulesEngine{Registrar,Evaluator} ports (zero-leak, exported below); the registry,
-    // the destination resolver, the MOVE_TO_STATE service and the built-in operators boot provider
+    // the MOVE_TO_STATE service and the built-in operators boot provider
     // are internal and are NOT exported.
     AutomationRulesEngineRegistrarAdapter,
     AutomationRulesEngineEvaluatorAdapter,
     AutomationRulesEngineRegistryService,
-    AutomationRulesEngineDestinationResolverService,
     AutomationRulesEngineMoveToStateService,
     AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
