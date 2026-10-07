@@ -176,27 +176,6 @@
     "RulesEngineActionType": "Tipo de acción",
     "RulesEngineRule": "Regla"
   },
-  "rules-engine-mailbox": {
-    "RowId": "ID de fila",
-    "Name": "Nombre",
-    "Email": "Correo electrónico",
-    "Title": "Buzones del motor de reglas",
-    "RulesEngineMailbox": "Buzón del motor de reglas",
-    "RulesEngineMailboxDetails": "Detalles del buzón",
-    "RulesEngineMailboxDetailsDescription": "Completa la información del buzón.",
-    "NoRulesEngineMailboxesFound": "No se encontraron buzones."
-  },
-  "rules-engine-destination-code": {
-    "RowId": "ID de fila",
-    "Code": "Código",
-    "Name": "Nombre",
-    "Mailboxes": "Buzones",
-    "Title": "Códigos de destino del motor de reglas",
-    "RulesEngineDestinationCode": "Código de destino del motor de reglas",
-    "RulesEngineDestinationCodeDetails": "Detalles del código de destino",
-    "RulesEngineDestinationCodeDetailsDescription": "Completa la información del código de destino.",
-    "NoRulesEngineDestinationCodesFound": "No se encontraron códigos de destino."
-  },
   "rules-engine-rule": {
     "RowId": "ID de fila",
     "EntityId": "Entidad",
