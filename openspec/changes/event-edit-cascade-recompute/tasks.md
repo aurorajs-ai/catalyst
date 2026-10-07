@@ -22,8 +22,8 @@
 
 ## 4. `finish-production` persists `endAt` as a UTC instant
 
-- [ ] 4.1 Change the existing `production-planning-finish-production-production-order-position-event.handler.spec.ts` to expect `endAt` as an ISO string ending in `Z` whatever `handlerMeta.timezone` says, and that `totalDuration` equals `round((endAt - startAt) / 1000)`; verify it FAILS against the current handler.
-- [ ] 4.2 Replace the `dayjs.tz` formatting with `endAt.toISOString()`, drop the unused dayjs plugins and the obsolete timezone-gotcha JSDoc; verify the spec of 4.1 and the module suite pass.
+- [x] 4.1 Change the existing `production-planning-finish-production-production-order-position-event.handler.spec.ts` to expect `endAt` as an ISO string ending in `Z` whatever `handlerMeta.timezone` says, and that `totalDuration` equals `round((endAt - startAt) / 1000)`; verify it FAILS against the current handler.
+- [x] 4.2 Replace the `dayjs.tz` formatting with `endAt.toISOString()`, drop the unused dayjs plugins and the obsolete timezone-gotcha JSDoc; verify the spec of 4.1 and the module suite pass.
 
 ## 5. Data repair migration
 

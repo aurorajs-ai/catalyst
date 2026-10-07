@@ -27,13 +27,6 @@ import {
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import dayjs from 'dayjs';
-import timezonePlugin from 'dayjs/plugin/timezone.js';
-import utc from 'dayjs/plugin/utc.js';
-
-dayjs.extend(utc);
-dayjs.extend(timezonePlugin);
-
 type FinishProductionPayload =
   | ProductionPlanningUpdateProductionOrderPositionEventByIdInput
   | ProductionPlanningUpdateProductionOrderPositionEventByIdDto;
@@ -73,11 +66,9 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
    * positions of the same header can lose kilos (last writer wins). A future improvement is an
    * atomic increment at the repository layer.
    *
-   * Timezone gotcha (ported verbatim): `endAt` is formatted WITHOUT a trailing `Z` in the
-   * caller's timezone before being persisted, because Aurora's timestamp VO resolves
-   * `applyTimezone` via `dayjs.tz(value, applyTimezone)` — which reinterprets the string as if
-   * it were ALREADY in that timezone. Passing an ISO string with `Z` (UTC) would double-apply
-   * the offset.
+   * `endAt` is persisted as a UTC instant (`toISOString()`), never formatted in the caller's
+   * timezone: a zone-less string is stored as if it were UTC and shifts the instant by the
+   * caller's offset.
    *
    * @rule BR-PROD-EVENT-001
    */
@@ -98,10 +89,6 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
     // 3. Close the event. Capture `endAt` once so the same value backs the accumulated
     //    duration cascaded below.
     const endAt = new Date();
-    const timezone = handlerMeta?.timezone;
-    const endAtForCommand = timezone
-      ? dayjs(endAt).tz(timezone).format('YYYY-MM-DD HH:mm:ss')
-      : endAt.toISOString();
     const durationSeconds = event.startAt
       ? Math.max(0, Math.round((endAt.getTime() - new Date(event.startAt).getTime()) / 1000))
       : 0;
@@ -114,7 +101,7 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
         typeStop: payload.typeStop,
         issueTypeId: payload.issueTypeId ?? undefined,
         observations: payload.observations,
-        endAt: endAtForCommand,
+        endAt: endAt.toISOString(),
         totalDuration: durationSeconds,
       },
       constraint,
