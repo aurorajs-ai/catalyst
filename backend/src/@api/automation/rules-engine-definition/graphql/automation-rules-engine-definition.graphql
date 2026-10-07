@@ -1,0 +1,157 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-definition.aurora.yaml
+
+type AutomationRulesEngineDefinition {
+  """
+  Unique identifier for the definition. UUID v4 format, supplied by the client on the first save so the same payload can create or update it.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all definition records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the rules-engine entity this definition evaluates. Fixed at creation (createOnly): its columns point at the fields and action types of that entity's catalog, and its generated rules belong to it.
+  """
+  entityId: ID!
+  entity: AutomationRulesEngineEntity
+  """
+  Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.
+  """
+  name: GraphQLString!
+  """
+  Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist.
+  """
+  sort: GraphQLInt!
+  """
+  One-to-many navigation to the columns of the definition: the conditions to compare and the actions to run. Written only through the save operation.
+  """
+  columns: [AutomationRulesEngineDefinitionColumn]
+  """
+  One-to-many navigation to the rows of the definition; each row generates one rule. Written only through the save operation.
+  """
+  rows: [AutomationRulesEngineDefinitionRow]
+  """
+  Timestamp when the definition was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineDefinitionInput {
+  id: ID!
+  entityId: ID!
+  name: GraphQLString!
+  sort: GraphQLInt!
+}
+
+input AutomationUpdateRulesEngineDefinitionByIdInput {
+  id: ID!
+  name: GraphQLString
+  sort: GraphQLInt
+}
+
+input AutomationUpdateRulesEngineDefinitionsInput {
+  id: ID
+  name: GraphQLString
+  sort: GraphQLInt
+}
+
+"""
+Payload of the save operation: the whole definition, replacing what is stored. The client generates
+every id (a UUID), so one payload creates or updates. An id missing from the payload is deleted:
+array order is the stored order (sort) of columns and rows. entityId must equal the stored one when
+the definition already exists.
+"""
+input AutomationSaveRulesEngineDefinitionInput {
+  id: ID!
+  entityId: ID!
+  name: GraphQLString!
+  columns: [AutomationSaveRulesEngineDefinitionColumnInput!]!
+  rows: [AutomationSaveRulesEngineDefinitionRowInput!]!
+}
+
+"""
+A column of the saved definition. A CONDITION column carries fieldId and operatorId, an ACTION
+column carries actionTypeId; allowedValues restricts the values a condition cell may hold.
+"""
+input AutomationSaveRulesEngineDefinitionColumnInput {
+  id: ID!
+  kind: AutomationRulesEngineDefinitionColumnKindEnum!
+  fieldId: ID
+  operatorId: ID
+  actionTypeId: ID
+  allowedValues: [GraphQLString!]
+}
+
+"""
+A row of the saved definition. A cell absent from cells means any value in a condition column and no
+action in an action column.
+"""
+input AutomationSaveRulesEngineDefinitionRowInput {
+  id: ID!
+  isActive: GraphQLBoolean!
+  cells: [AutomationSaveRulesEngineDefinitionCellInput!]!
+}
+
+"""
+The value of one row in one column: value for a condition column, parameters for an action column.
+"""
+input AutomationSaveRulesEngineDefinitionCellInput {
+  columnId: ID!
+  value: GraphQLString
+  parameters: JSON
+}
+
+"""
+Payload of the definition reorder: every definition id of the entity, in the new order. It must be
+exactly the current set of the entity, with no missing, repeated or foreign id.
+"""
+input AutomationReorderRulesEngineDefinitionInput {
+  entityId: ID!
+  definitionIds: [ID!]!
+}
+type Query {
+  automationFindRulesEngineDefinition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDefinition
+
+  automationFindRulesEngineDefinitionById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDefinition
+
+  automationGetRulesEngineDefinitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDefinition]!
+
+  automationPaginateRulesEngineDefinitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationDeleteRulesEngineDefinitionById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDefinition
+
+  # additionalApis
+  automationSaveRulesEngineDefinition(
+    payload: AutomationSaveRulesEngineDefinitionInput!
+  ): AutomationRulesEngineDefinition
+
+  automationReorderRulesEngineDefinition(
+    payload: AutomationReorderRulesEngineDefinitionInput!
+  ): Boolean!
+}
