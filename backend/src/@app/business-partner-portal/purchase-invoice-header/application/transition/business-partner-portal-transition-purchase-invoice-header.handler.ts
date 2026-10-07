@@ -7,19 +7,28 @@ import {
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+} from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import {
+  AUTOMATION_STATE_MACHINE_READER,
+  type IAutomationStateMachineReader,
+} from '@bridges/automation/state-machine/index.js';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
+    @Inject(AUTOMATION_STATE_MACHINE_READER)
+    private readonly stateReader: IAutomationStateMachineReader,
     private readonly stateMoverService: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
@@ -38,6 +47,29 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
     options?: { isAutomatic?: boolean },
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     const isAutomatic = options?.isAutomatic ?? false;
+
+    // Leaving DUPLICATE manually is only allowed through force-duplicate, which also sets
+    // `isDuplicateForced`; the same manual edge here would re-run the duplicate check and send the
+    // invoice straight back, with a second notice. Automatic moves have no edge out of DUPLICATE.
+    if (!isAutomatic) {
+      const invoice = await this.findByIdService.main(payload.id, {}, handlerMeta);
+      const duplicate = await this.stateReader.findStateByCode(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.DUPLICATE,
+      );
+
+      // A missing invoice is left to the mover, which raises the not found.
+      if (invoice && invoice.stateId === duplicate?.id) {
+        // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${payload.id} is in the ${BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.DUPLICATE} state and can only leave it through the force-duplicate operation`,
+          translation: 'business-partner-portal.error.purchaseInvoiceDuplicateNeedsForce',
+        });
+      }
+    }
+
     const { invoice, state } = await this.stateMoverService.main({
       invoiceId: payload.id,
       toStateId: payload.toStateId,

@@ -109,6 +109,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     expect(meta.repositoryOptions.transaction).toBe(tx);
   });
 
+  it('writes the extra changes of the caller in the same update as the state, inside the transaction', async () => {
+    await service.main({
+      invoiceId: INVOICE_ID,
+      toStateId: TARGET_STATE_ID,
+      isAutomatic: false,
+      invoiceChanges: { isDuplicateForced: true },
+    });
+
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    const [persisted, , meta] = updateByIdService.main.mock.calls[0];
+    expect(persisted).toEqual({
+      id: INVOICE_ID,
+      stateId: TARGET_STATE_ID,
+      isDuplicateForced: true,
+    });
+    expect(meta.repositoryOptions.transaction).toBe(tx);
+  });
+
   it('runs StateEntered only after the transaction resolved, with the re-read invoice and the state', async () => {
     const result = await service.main({
       invoiceId: INVOICE_ID,

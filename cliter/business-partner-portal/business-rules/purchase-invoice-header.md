@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-10-06
+last_updated: 2026-10-07
 keywords:
   - purchase invoice
   - factura de compra
@@ -36,6 +36,10 @@ keywords:
   - invoice identification
   - veredicto
   - verdict
+  - factura duplicada
+  - duplicate invoice
+  - forzar duplicada
+  - force duplicate
 paths:
   - backend/src/@app/business-partner-portal/purchase-invoice-header/**
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
@@ -48,6 +52,7 @@ paths:
   - backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.ts
   - backend/src/database/migrations/drizzle/20261006161538_business_partner_tin_keys/**
   - backend/src/database/migrations/drizzle/20261006162708_backfill-business-partner-tin-keys/**
+  - backend/src/database/migrations/drizzle/20261006231856_add-purchase-invoice-header-is-duplicate-forced/**
   - cliter/business-partner-portal/business-partner.aurora.yaml
 ---
 
@@ -521,7 +526,7 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 
 ### Enunciado
 
-La identificación (resolver y después veredicto) se invoca de forma EXPLÍCITA desde cuatro puntos y nunca desde un oyente del evento de transición: (1) al completar la extracción, solo con la factura limpia en `EXTRACTED`; (2) tras cada transición MANUAL hacia `EXTRACTED`; (3) tras una asignación manual de proveedor sobre una factura `BLOCKED_WITHOUT_SUPPLIER`, que la devuelve a `EXTRACTED` por la arista automática (sin la comprobación de rol de la transición manual, decisión del propietario) y la reidentifica; (4) cuando se crea o actualiza en el maestro un socio con `tin` y `type` que contiene `SUPPLIER`, que libera cada factura `BLOCKED_WITHOUT_SUPPLIER` cuyo `supplierTin` coincide. Repetirlo no vuelve a llamar al OCR ni a ninguna IA ni recrea la factura; el origen de la copia es `IDENTIFICATION` en (1) y `RE_IDENTIFICATION` en (2), (3) y (4). Un movimiento automático hacia `EXTRACTED` no ejecuta la identificación por sí mismo: la ejecuta quien lo hizo.
+La identificación (resolver, veredicto y control de duplicados de BR-BPP-PURCHASE-INVOICE-HEADER-009) se invoca de forma EXPLÍCITA desde cinco puntos y nunca desde un oyente del evento de transición: (1) al completar la extracción, solo con la factura limpia en `EXTRACTED`; (2) tras cada transición MANUAL hacia `EXTRACTED` (la transición manual genérica rechaza con conflicto una factura que está en `DUPLICATE`, ver BR-BPP-PURCHASE-INVOICE-HEADER-009: de ahí solo se sale con «forzar duplicada»); (3) tras una asignación manual de proveedor sobre una factura `BLOCKED_WITHOUT_SUPPLIER`, que la devuelve a `EXTRACTED` por la arista automática (sin la comprobación de rol de la transición manual, decisión del propietario) y la reidentifica; (4) cuando se crea o actualiza en el maestro un socio con `tin` y `type` que contiene `SUPPLIER`, que libera cada factura `BLOCKED_WITHOUT_SUPPLIER` cuyo `supplierTin` coincide. (5) tras «forzar duplicada», que devuelve la factura de `DUPLICATE` a `EXTRACTED` y la reidentifica (BR-BPP-PURCHASE-INVOICE-HEADER-009). Repetirlo no vuelve a llamar al OCR ni a ninguna IA ni recrea la factura; el origen de la copia es `IDENTIFICATION` en (1) y `RE_IDENTIFICATION` en (2), (3), (4) y (5). Un movimiento automático hacia `EXTRACTED` no ejecuta la identificación por sí mismo: la ejecuta quien lo hizo.
 
 ### Casos exhaustivos
 
@@ -535,7 +540,7 @@ La identificación (resolver y después veredicto) se invoca de forma EXPLÍCITA
 | 6 | Transición manual | El puerto rechaza la transición | No se identifica; el error se propaga |
 | 7 | Transición automática | Destino `EXTRACTED` | La transición no identifica; solo lo hace quien la invocó con su propia llamada |
 | 8 | Actualización por id | Se asigna un proveedor (id no nulo y cambiado) a una factura en `BLOCKED_WITHOUT_SUPPLIER` | Tras confirmar la actualización: movimiento automático a `EXTRACTED` y identificación `RE_IDENTIFICATION`; se devuelve la factura releída después del veredicto |
-| 9 | Actualización por id | Se asigna un proveedor en otro estado (`IN_REVIEW`, `EXTRACTED`, `DUPLICATE`) | Se copian los datos, la factura no se mueve ni se identifica; un revisor usa la transición manual |
+| 9 | Actualización por id | Se asigna un proveedor en otro estado (`IN_REVIEW`, `EXTRACTED`, `DUPLICATE`) | Se copian los datos, la factura no se mueve ni se identifica; un revisor usa la transición manual, salvo desde `DUPLICATE`, que solo sale con la operación «forzar duplicada» (BR-BPP-PURCHASE-INVOICE-HEADER-009) |
 | 10 | Actualización por id | En `BLOCKED_WITHOUT_SUPPLIER` solo se asigna sociedad, o se borra el proveedor | No se mueve |
 | 11 | Actualización por id | Falla la transacción de la actualización | No se mueve ni se identifica |
 | 12 | Maestro | Se crea o actualiza un socio con `tin` y `type` con `SUPPLIER` y hay facturas `BLOCKED_WITHOUT_SUPPLIER` con `supplierTin` coincidente | Cada una pasa a `EXTRACTED` por la arista automática y se identifica con `RE_IDENTIFICATION` (asigna y copia) |
@@ -562,7 +567,7 @@ La identificación (resolver y después veredicto) se invoca de forma EXPLÍCITA
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.ts:88` — entrada 1: `DOUBTFUL` o fallo de oyente van a `IN_REVIEW` y no identifican; solo una factura limpia llega a la llamada de la línea 94
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:51` — entrada 2: solo identifica si la transición no es automática y el destino es `EXTRACTED`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:83` — entrada 2: solo identifica si la transición no es automática y el destino es `EXTRACTED`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts:175` — entrada 3: asignación de proveedor sobre `BLOCKED_WITHOUT_SUPPLIER`, tras confirmar la actualización
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.ts:44` — entrada 4: oyente de `created` y `updated` del socio
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.ts:62` — liberación factura a factura, con su propio `try/catch`
@@ -593,7 +598,7 @@ La identificación (resolver y después veredicto) se invoca de forma EXPLÍCITA
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.spec.ts:'releases nothing for a partner without tin, without reading any invoice'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.spec.ts:'releases nothing for a partner whose type lacks SUPPLIER: the invoices are never read'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.spec.ts:'fails visibly when the blocked state is not configured'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'depends only on resolve and verdict: no OCR provider, so re-running never repeats the OCR'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'depends only on resolve, verdict and the duplicate check: no OCR provider, so re-running never repeats the OCR'`
 
 ### Reglas relacionadas
 
@@ -660,3 +665,82 @@ Cuando el proveedor del canal PORTAL se asigna (caso 1 del paso «resolver») y 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — el resolver detecta la divergencia (caso 1, canal PORTAL).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-005** — el veredicto la traza y la avisa; no la convierte en movimiento de estado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia sobrescribe `supplierTin` con el del maestro, por eso la reevaluación no repite el aviso.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-009 — Una factura en `EXTRACTED` con el mismo CIF de proveedor y número de factura del proveedor que otra pasa a `DUPLICATE` y avisa; forzarla la devuelve al flujo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | PRD del portal F7 y sección 3 (Backlog T-143) |
+| Trigger en | business-partner-portal/purchase-invoice-header (tercer paso de la identificación, tras el veredicto, en cualquiera de las cuatro entradas de BR-BPP-PURCHASE-INVOICE-HEADER-007; y la operación «forzar duplicada») |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `isDuplicateForced`); business-partner-portal/legal-entity-contact (aviso `DUPLICATE_INVOICE`) |
+
+### Enunciado
+
+Tras el veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-005), la identificación comprueba si la factura es un duplicado. La comprobación solo corre sobre una factura que sigue en `EXTRACTED` (con proveedor resuelto), y se omite cuando `isDuplicateForced` es `true` o cuando, tras normalizar, falta el CIF (`supplierTin`) o el número del proveedor (`supplierInvoiceNumber`). La decisión es un `COUNT` en base de datos, nunca la lectura de una página de filas: cuenta las facturas recibidas ANTES que esta (`rowId` menor que el de la propia factura: la columna de identidad crece en orden de inserción, de modo que la original nunca pasa a `DUPLICATE` por una copia posterior) cuyo `supplierTin` comparte una clave con el de esta (BR-BPP-PURCHASE-INVOICE-HEADER-003, calculado en SQL sobre el valor guardado porque la factura no tiene columna de claves) y cuyo `supplierInvoiceNumber` es igual tras normalizarlo. El número se normaliza pasándolo a mayúsculas y eliminando todo espacio en blanco (espacios, tabuladores, saltos de línea y espacio duro, también los internos); el resto de caracteres se conserva, de modo que `A-1` y `A1` son números distintos. No hay más filtros: ni por estado de la otra factura ni por sociedad. Cuando dos copias salen juntas de `BLOCKED_WITHOUT_SUPPLIER`, la primera recibida sigue su flujo y solo la segunda pasa a `DUPLICATE`. Con un recuento mayor que cero la factura pasa automáticamente a `DUPLICATE` y, una vez confirmado el movimiento, se envía el aviso `DUPLICATE_INVOICE` a los contactos suscritos de su sociedad (entrar en `DUPLICATE` no avisa por sí mismo); sin sociedad el movimiento se hace y no se avisa.
+
+La operación «forzar duplicada» (`additionalApis` `force-duplicate`, mutación) exige el permiso propio `businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate` en el controlador y en el resolver, y rechaza con conflicto (409) una factura que no esté en `DUPLICATE`. Mueve la factura a `EXTRACTED` con una transición MANUAL y la cuenta actual (la transición `DUPLICATE -> EXTRACTED` comprueba además los roles del estado; el modo nunca viene del cuerpo), escribe `isDuplicateForced = true` en la misma transacción que el estado, y vuelve a ejecutar la identificación con origen `RE_IDENTIFICATION` para que la factura continúe en el flujo. La marca es `readOnly`: solo esta operación la escribe, y evita que la comprobación devuelva la factura a `DUPLICATE` en bucle. Por la misma razón la transición manual genérica rechaza con conflicto (409, `translation` `business-partner-portal.error.purchaseInvoiceDuplicateNeedsForce`) todo movimiento de una factura cuyo estado actual es `DUPLICATE`, y remite a «forzar duplicada»; la transición automática en proceso no se ve afectada (no existe arista automática desde `DUPLICATE`). Sin la marca, la reidentificación la devolvería a `DUPLICATE` y repetiría el aviso.
+
+### Casos exhaustivos
+
+| # | Factura en `EXTRACTED` tras el veredicto | Otra factura recibida antes con mismo CIF y mismo número normalizado | `isDuplicateForced` | Resultado | Aviso |
+| - | ---------------------------------------- | ----------------------------------------------------- | ------------------- | --------- | ----- |
+| 1 | Sí, con CIF y número | Existe al menos una | `false` | Pasa a `DUPLICATE` | `DUPLICATE_INVOICE`, tras el movimiento y solo con sociedad |
+| 2 | Sí, con CIF y número | No existe | `false` | Sin cambio | No |
+| 3 | Sí, con CIF y número | Existe | `true` | Se omite la comprobación; sigue en `EXTRACTED` | No |
+| 4 | Sí, pero sin CIF o con un CIF sin letras ni dígitos | — | cualquiera | Se omite la comprobación | No |
+| 5 | Sí, pero sin número de proveedor o solo con espacios en blanco | — | cualquiera | Se omite la comprobación | No |
+| 6 | No: el veredicto la dejó en `BLOCKED_WITHOUT_SUPPLIER` o `IN_REVIEW` | — | cualquiera | Se omite la comprobación | No |
+| 7 | El número difiere solo en mayúsculas/minúsculas o espacios en blanco | Existe | `false` | Se considera el mismo número: caso 1 | Como el caso 1 |
+| 8 | El CIF difiere solo en prefijo de país o puntuación | Existe | `false` | Se considera el mismo CIF (BR-BPP-PURCHASE-INVOICE-HEADER-003): caso 1 | Como el caso 1 |
+| 9 | Forzar una factura en `DUPLICATE` con el permiso y un rol autorizado | — | pasa a `true` | Vuelve a `EXTRACTED`, se reidentifica y continúa | Los de la identificación |
+| 10 | Forzar una factura que no está en `DUPLICATE` (por ejemplo `IN_REVIEW`) | — | sin cambio | Se rechaza con conflicto; nada se mueve ni se marca | No |
+| 11 | Forzar sin el permiso `forceDuplicate`, o con una cuenta sin rol en la transición | — | sin cambio | Se rechaza (autorización o transición) | No |
+| 12 | Sí, con CIF y número | Existe solo una recibida DESPUÉS (la original reidentificada con su copia ya creada) | `false` | Sin cambio: la original sigue en `EXTRACTED` | No |
+| 13 | Transición manual genérica de una factura en `DUPLICATE` hacia cualquier estado | — | sin cambio | Se rechaza con conflicto (409) que remite a «forzar duplicada»; nada se mueve ni se reidentifica | No |
+| 14 | Transición manual genérica de una factura en cualquier otro estado | — | sin cambio | Sin cambio respecto a lo que ya hacía | Los de la transición |
+
+### Asunciones a verificar
+
+- Solo cuenta lo recibido antes: si la original se reidentifica con su copia ya creada, no es duplicada (caso 12); la copia sí lo es. El orden es el de inserción (`rowId`), no el de `invoiceDate`: una factura cargada después pero con fecha anterior sigue contando como posterior.
+- La normalización de mayúsculas en SQL (`upper`) y en TypeScript (`toUpperCase`) coincide para ASCII; un número con caracteres no ASCII cuya mayúscula difiera entre ambos no se detectaría como duplicado.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.ts:33` — filtro del recuento (solo facturas con `rowId` menor, número normalizado, CIF por claves)
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.ts:67` — comprobación: omisiones, `COUNT`, movimiento a `DUPLICATE` y aviso `DUPLICATE_INVOICE`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-invoice-number-key.function.ts:15` — normalización del número del proveedor
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.ts:28` — la comprobación corre tras el veredicto
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:54` — la transición manual genérica rechaza con conflicto (409) una factura en `DUPLICATE`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts:53` — operación «forzar duplicada»: rechazo fuera de `DUPLICATE`, transición manual, marca y reidentificación
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.ts:92` — la marca se escribe con el estado en la misma transacción
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-force-duplicate-purchase-invoice-header.controller.ts:25` — `@Auth` con el permiso propio (en el resolver, `resolvers/business-partner-portal-force-duplicate-purchase-invoice-header.resolver.ts:23`)
+- `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts:279` — permiso `businessPartnerPortal.purchaseInvoiceHeader.forceDuplicate`
+- `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` — campo `isDuplicateForced` y `additionalApis` `force-duplicate`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-invoice-number-key.function.spec.ts:'businessPartnerPortalSupplierInvoiceNumberKey' > 'compares regardless of case'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-supplier-invoice-number-key.function.spec.ts:'businessPartnerPortalSupplierInvoiceNumberKey' > 'removes leading, trailing and internal whitespace, tabs and non-breaking spaces included'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'moves the invoice to DUPLICATE and notifies DUPLICATE_INVOICE after the move when another invoice shares tin and number'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'decides with a COUNT over the invoice table, never with a paginable read'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'does nothing when no other invoice shares tin and number'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'counts with the normalized number and the tin keys, only among invoices received before this one'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'skips the check once a user forced the invoice'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceDuplicateService' > 'skips the check when the verdict already moved the invoice out of EXTRACTED'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceIdentificationService' > 'does not check duplicates when the verdict fails'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'an invoice in DUPLICATE' > 'rejects a manual move with a 409 that points to force-duplicate: nothing is moved, no identification runs'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'an invoice in DUPLICATE' > 'leaves an automatic move to the state machine, which has no edge out of DUPLICATE for it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler' > 'moves the invoice back to EXTRACTED in MANUAL mode with the current account and sets the flag in that same move'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler' > 'runs the identification with the RE_IDENTIFICATION origin after the move, and returns the re-read invoice'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler' > 'rejects an invoice that is in IN_REVIEW, not DUPLICATE: nothing is moved, flagged nor identified'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService' > 'writes the extra changes of the caller in the same update as the state, inside the transaction'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-003** — define cuándo dos CIF coinciden; el recuento usa la misma definición escrita en SQL.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-005** — el veredicto precede a esta comprobación, que solo aplica a una factura que sigue en `EXTRACTED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-007** — la comprobación corre en las cuatro entradas de la identificación, y forzar reutiliza la reidentificación con origen `RE_IDENTIFICATION`.
