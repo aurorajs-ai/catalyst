@@ -58,14 +58,12 @@ export class ProductionPlanningDrizzleProductionOrderPositionRepository extends 
     if (Array.isArray(aggregate?.accountIds) && aggregate.accountIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(productionPlanningAccountProductionOrderPositionTable)
-          .values(
-            aggregate.accountIds.map((accountId: string) => ({
-              accountId,
-              productionOrderPositionId: model.id,
-            })),
-          );
+        await connection.insert(productionPlanningAccountProductionOrderPositionTable).values(
+          aggregate.accountIds.map((accountId: string) => ({
+            accountId,
+            productionOrderPositionId: model.id,
+          })),
+        );
       } catch (error) {
         console.error('[Error] ProductionPlanningDrizzleProductionOrderPositionRepository:', error);
         throw error;
@@ -92,14 +90,12 @@ export class ProductionPlanningDrizzleProductionOrderPositionRepository extends 
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(productionPlanningAccountProductionOrderPositionTable)
-            .values(
-              idsToAdd.map((accountId: string) => ({
-                accountId,
-                productionOrderPositionId: model.id,
-              })),
-            );
+          await connection.insert(productionPlanningAccountProductionOrderPositionTable).values(
+            idsToAdd.map((accountId: string) => ({
+              accountId,
+              productionOrderPositionId: model.id,
+            })),
+          );
         }
 
         if (idsToRemove.length > 0) {

@@ -1,7 +1,7 @@
-import { HandlerMeta } from '@aurorajs.dev/core-back';
-import { NotFoundException } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Test } from '@nestjs/testing';
+import {
+  ProductionPlanningFindProductionOrderHeaderByIdService,
+  ProductionPlanningUpdateProductionOrderHeaderByIdService,
+} from '@app/production-planning/production-order-header/index.js';
 import {
   ProductionPlanningCreateProductionOrderPositionEventService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
@@ -10,10 +10,10 @@ import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
 } from '@app/production-planning/production-order-position/index.js';
-import {
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-  ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header/index.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import { ProductionPlanningCreateProductionOrderPositionEventHandler } from './production-planning-create-production-order-position-event.handler.js';
 
 describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
@@ -58,12 +58,18 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
           provide: ProductionPlanningFindProductionOrderPositionEventByIdService,
           useValue: findEventByIdService,
         },
-        { provide: ProductionPlanningFindProductionOrderPositionByIdService, useValue: findPositionByIdService },
+        {
+          provide: ProductionPlanningFindProductionOrderPositionByIdService,
+          useValue: findPositionByIdService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderPositionByIdService,
           useValue: updatePositionByIdService,
         },
-        { provide: ProductionPlanningFindProductionOrderHeaderByIdService, useValue: findHeaderByIdService },
+        {
+          provide: ProductionPlanningFindProductionOrderHeaderByIdService,
+          useValue: findHeaderByIdService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderHeaderByIdService,
           useValue: updateHeaderByIdService,
