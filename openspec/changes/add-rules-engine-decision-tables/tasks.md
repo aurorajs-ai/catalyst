@@ -32,7 +32,7 @@ the app and migrate the shared database: the main session launches them from `ba
 - [ ] 1.24 Optional: add `@rule` JSDoc citations in the registrar (metadata sync) and the options handler once the rules are promoted.
 - [x] 1.25 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every T-246 requirement and scenario — `rules-engine`: Typed vocabulary, Registration ensures the catalog and syncs code-owned metadata, Options query, The core knows no concrete field or action, Move to state, the three REMOVED requirements; `rules-engine-consumer`: both requirements except decision-table authoring — and classify each implemented / partial / missing with file:line and covering test. Verify: no partial or missing item remains.
 - [x] 1.26 `/security-review` over the T-246 diff in fresh context (new public query, permission purge SQL); fix confirmed findings. Verify: report attached to the PR.
-- [ ] 1.27 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge), judging test quality too; fix verified findings. Verify: final verdict APPROVED.
+- [x] 1.27 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge), judging test quality too; fix verified findings. Verify: final verdict APPROVED.
 - [ ] 1.28 Tick every T-246 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 
 ## 2. T-247 — Decision tables, atomic save and reorder, two permissions, single write door (backend)
@@ -97,4 +97,4 @@ so no security-review task applies.
 - [ ] 3.17 `judgment-day` with two blind judges, verified findings fixed, one scoped re-judge. Verify: final verdict APPROVED.
 - [ ] 3.18 Tick every T-139 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 - [ ] 3.19 After the three PRs are merged, run `/opsx:archive add-rules-engine-decision-tables`. Verify: the change sits under `openspec/changes/archive/` and the main specs are updated.
-- [ ] 3.20 After the archive, run `/business-rules:promote` to derogate BR-AUTOMATION-RULES-ENGINE-006 and -010, record the extension of -007 and scaffold the six new rules; fill their bodies with the owner; `pnpm br:generate && pnpm br:validate`. Verify: both commands exit 0.
+- [ ] 3.20 After the archive, run `/business-rules:promote` to record the extension of -007 and scaffold the five new rules (-006 and -010 are already derogated and -011 already created in T-246, so promote reports them as skipped or kept); fill their bodies with the owner; `pnpm br:generate && pnpm br:validate`. Verify: both commands exit 0.

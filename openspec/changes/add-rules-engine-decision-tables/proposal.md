@@ -196,12 +196,12 @@ Mechanisms evaluated for the whole change (each artifact below refers back here)
 - mantiene BR-AUTOMATION-RULES-ENGINE-008 — re-evaluar sigue re-ejecutando.
 - mantiene BR-AUTOMATION-RULES-ENGINE-009 — `MOVE_TO_STATE` solo declara además su parámetro tipado `stateCode`.
 - deroga BR-AUTOMATION-RULES-ENGINE-010 — los buzones y códigos de destino desaparecen del motor; los destinatarios van en línea en la fila.
+- mantiene BR-AUTOMATION-RULES-ENGINE-011 — sustituye a BR-006; se crea en el catálogo con T-246, antes del archivo, porque el código que contradice a BR-006 entra en ese PR.
 - mantiene BR-AUTOMATION-STATE-MACHINE-003 — `MOVE_TO_STATE` sigue usando la transición automática.
 - mantiene BR-IAM-ACCOUNT-007 — tras purgar permisos, `dPermissions` se recalcula en la siguiente emisión de token.
 
 ### Nuevas
 
-- en `automation/rules-engine` — El registro asegura la entidad, sus campos, sus tipos de acción y los operadores en cada arranque, reescribe los metadatos que declara el código (tipo de valor del campo, parámetros de la acción) cuando cambian, y nunca actualiza la etiqueta ni elimina filas (sustituye a BR-006).
 - en `automation/rules-engine` — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición; las reglas, condiciones y acciones solo se escriben desde su definición.
 - en `automation/rules-engine` — Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada.
 - en `automation/rules-engine` — La prioridad de las reglas de una entidad se deriva en dos niveles, posición de la definición y posición de la fila, y se renumera completa en cada guardado y reordenación; no se intercalan filas de definiciones distintas.

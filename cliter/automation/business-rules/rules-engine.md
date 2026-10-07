@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-10-01
+last_updated: 2026-10-07
 keywords:
   - motor de reglas
   - rules engine
@@ -290,7 +290,7 @@ Cada acción se ejecuta dentro de su propio savepoint de la transacción de la e
 
 ### Enunciado
 
-El catálogo nunca borra lo que el código deja de inscribir (BR-006), así que una regla puede referirse a un campo, operador o tipo de acción sin implementación en el proceso. En ese caso la evaluación lo informa de forma explícita con un código y un mensaje que nombran el elemento: una condición queda en `error` (y su regla no se cumple) y una acción queda `failed` mientras las demás acciones siguen. Evaluar un `entityType` que ninguna inscripción declaró no produce resultado: lanza.
+El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que una regla puede referirse a un campo, operador o tipo de acción sin implementación en el proceso. En ese caso la evaluación lo informa de forma explícita con un código y un mensaje que nombran el elemento: una condición queda en `error` (y su regla no se cumple) y una acción queda `failed` mientras las demás acciones siguen. Evaluar un `entityType` que ninguna inscripción declaró no produce resultado: lanza.
 
 ### Casos exhaustivos
 
@@ -329,7 +329,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-006), así que 
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-006** — el catálogo conserva los códigos que el código deja de declarar; de ahí que esta situación sea posible.
+- **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo conserva los códigos que el código deja de declarar; de ahí que esta situación sea posible.
 - **BR-AUTOMATION-RULES-ENGINE-002** — una condición en `error` impide que la regla se cumpla.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción `failed` no detiene las demás.
 
@@ -339,7 +339,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-006), así que 
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
 | Efecto en | automation/rules-engine-entity, -field, -action-type, -operator        |
@@ -369,43 +369,11 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-006), así que 
 
 ### Implementa
 
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:67` — `registerEntity`: valida (`:70`), comprueba duplicado en proceso (`:71`) y abre la transacción única (`:73`).
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:80` — busca la entidad por `entityType` y solo la crea si falta; campos (`:100`) y tipos de acción (`:122`) se saltan si ya existen por código.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:115` — añade `MOVE_TO_STATE` solo si la declaración trae `stateMachine`.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:132` — rellena el registro en memoria solo tras asegurar el catálogo.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:135` — `registerOperator`: valida, comprueba duplicado, crea la fila si falta y rellena el registro.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:14` — validación pura previa a cualquier escritura (códigos vacíos, duplicados, `MOVE_TO_STATE` reservado en `:47`); operador en `:61`.
-- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` y registro en memoria por código.
-- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:42` — los cuatro operadores propios se inscriben por el mismo puerto que usaría un consumidor.
-- `cliter/automation/rules-engine-entity.aurora.yaml:59`, `rules-engine-field.aurora.yaml:73`, `rules-engine-operator.aurora.yaml:64` y `rules-engine-action-type.aurora.yaml:73` — `excludedOperations`: `create` (capas `api` y `ui`), `delete`, `deleteById`, `update` y demás; solo queda `updateById` para la etiqueta.
-- `cliter/automation/rules-engine-operator.aurora.yaml:46` — `requiresValue` `readOnly`: solo lo escribe el registro.
+Vigente en **BR-AUTOMATION-RULES-ENGINE-011**, que recoge el registro con su sincronización de metadatos; sus citas son las que cuentan. Las de esta entrada habían quedado desplazadas por esa ampliación.
 
 ### Tests
 
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:111` — `'creates the entity, its fields and its action types in ONE transaction, all on the same handle'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:147` — `'adds the MOVE_TO_STATE action type only when the declaration binds a state machine'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:189` — `'writes nothing when every row already exists, and never updates a client-edited label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:219` — `'creates only the codes that are missing, under the existing entity'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:235` — `'keeps in the catalog a code the declaration no longer lists, creating nothing for it'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:254` — `'writes nothing and registers nothing for an invalid declaration'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:265` — `'rejects a second registration of the same entityType before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:276` — `'does not fill the registry when the catalog write fails'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:286` — `'ensures the operator row with its requiresValue and fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:304` — `'creates nothing when the row exists, but still fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:314` — `'rejects an empty code and a second registration of the same code before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:63` — `'rejects a duplicated field code naming the entity and the code'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:90` — `'rejects a consumer action coded MOVE_TO_STATE, which the engine reserves'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:58` — `'rejects a second registration of the same entityType naming it, keeping the first'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the four PRD operators through the registrar token, once each'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:545` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:552` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:566` — `'registers the four PRD operators through the same path with their value flags'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:577` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:665` — `'fails the boot for the same entity type registered twice in one process'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:671` — `'fails the boot naming the entity and the code, before any write, on a duplicate field code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:693` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:713` — `it.each` `'exposes no create or delete operation for the %s catalog over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:727` — `it.each` `'exposes no REST route to %s/%s'`
+Vigentes en **BR-AUTOMATION-RULES-ENGINE-011**: los casos de esta entrada, salvo el que afirmaba que nunca se actualiza lo existente, siguen cubiertos allí.
 
 ### Reglas relacionadas
 
@@ -416,6 +384,10 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-006), así que 
 **Severidad `blocking`**: sobrescribir el catálogo en cada arranque destruiría las etiquetas del cliente; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
 
 **Diferencias título vs. código**: el registro de operadores no usa transacción (es una sola fila), a diferencia del de entidad. La inmutabilidad frente al cliente descansa en `excludedOperations` de las YAML, no en un guard escrito a mano; los dos `it.each` del e2e la prueban por GraphQL y REST.
+
+### Derogación
+
+Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`). Reemplazada por **BR-AUTOMATION-RULES-ENGINE-011**. Razón: el registro deja de ser «solo crea»: reescribe en cada arranque los metadatos que son del código (`valueType` del campo, `parameters` del tipo de acción) cuando la declaración cambia, sin tocar nunca la etiqueta ni borrar. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ## BR-AUTOMATION-RULES-ENGINE-007 — Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.
 
@@ -485,7 +457,7 @@ Los handlers de create y de update de condición y de acción juzgan la fila tal
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-006** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
+- **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
 - **BR-AUTOMATION-STATE-MACHINE-006** — mismo patrón: guarda en el handler, rechazo traducido, comparación contra la fila persistida.
 - **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si, pese a la guarda, el código ya no inscribe el campo, operador o acción.
 
@@ -567,7 +539,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 | 7 | Dos acciones `MOVE_TO_STATE` en una evaluación                                           | La segunda parte del estado que dejó la primera (el estado de la ejecución avanza tras cada movimiento exitoso)            |
 | 8 | Entidad cuya declaración no enlaza `stateMachine`                                        | `MOVE_TO_STATE` no está disponible: una fila de ese tipo se informa como tipo de acción no inscrito (BR-005)               |
 | 9 | Movimiento aceptado                                                                      | Siempre automático: `isAutomatic = true`, `account = null`; los roles de la arista no se consultan                         |
-| 10 | Consumidor que declara una acción propia con el código `MOVE_TO_STATE`                  | Rechazado al arrancar (código reservado, BR-006)                                                                           |
+| 10 | Consumidor que declara una acción propia con el código `MOVE_TO_STATE`                  | Rechazado al arrancar (código reservado, BR-011)                                                                           |
 
 ### Implementa
 
@@ -603,7 +575,7 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 - **BR-AUTOMATION-STATE-MACHINE-004** — el movimiento deja una fila de historial en la misma transacción (aquí, el savepoint de la acción).
 - **BR-AUTOMATION-STATE-MACHINE-007** — el `stateId` del consumidor solo cambia a través del puerto; el motor lo escribe por la vinculación del consumidor, no por la API genérica.
 - **BR-AUTOMATION-RULES-ENGINE-004** — un fallo del movimiento deshace su savepoint y no detiene las demás acciones.
-- **BR-AUTOMATION-RULES-ENGINE-006** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
+- **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
 
 **Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.
 
@@ -653,3 +625,117 @@ Tests eliminados con el código: `automation-rules-engine-destination-resolver.s
 ### Derogación
 
 Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`). Razón: los buzones y los códigos de destino eran un concepto de un cliente dentro del núcleo genérico del motor; los destinatarios pasan a ser un parámetro tipado de la acción, escrito en la propia fila. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+## BR-AUTOMATION-RULES-ENGINE-011 — El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType`, `parameters`) son del código y el registro los reescribe.
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/add-rules-engine-decision-tables/proposal.md`        |
+| Efecto en | automation/rules-engine-entity, -field, -action-type, -operator        |
+
+### Enunciado
+
+El registro asegura en cada arranque las filas del catálogo (`rules-engine-entity`, `-field`, `-action-type`, `-operator`): crea las que faltan y nunca borra ninguna. El identificador (`entityType`, `code`) se fija al crear y no lo cambia nadie. La etiqueta es del cliente: solo él la edita y el registro nunca la pisa. Los metadatos que declara el código (`valueType` del campo, `parameters` del tipo de acción) son del código: el registro los reescribe cuando la declaración cambia y el cliente no puede editarlos.
+
+Además: una declaración inválida o un segundo registro de la misma entidad u operador en el mismo proceso falla el arranque antes de escribir; y el cliente no puede crear ni eliminar filas del catálogo, porque esas operaciones no existen en la API.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                         | Resultado                                                                                                                                  |
+| -- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1  | Primer arranque de una entidad                                                                    | En UNA transacción se crean la entidad, sus campos (con su `valueType`) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
+| 2  | Arranque posterior, todo lo declarado existe y los metadatos coinciden                            | No escribe nada                                                                                                                            |
+| 3  | Arranque posterior, el `valueType` declarado de un campo difiere del guardado                     | Actualiza esa fila con solo `{ id, valueType }`; nada más                                                                                   |
+| 4  | Arranque posterior, los `parameters` declarados de un tipo de acción difieren de los guardados    | Actualiza esa fila con solo `{ id, parameters }`; nada más                                                                                  |
+| 5  | Arranque posterior, el tipo de acción ya no declara parámetros y la fila los tenía                | Reescribe `parameters` a `NULL`                                                                                                            |
+| 6  | Arranque posterior, `MOVE_TO_STATE` guardado sin sus parámetros / con ellos                       | Se reescriben sus `parameters` / no se escribe nada                                                                                        |
+| 7  | La etiqueta guardada de una entidad, un campo o un tipo de acción difiere de la declarada (el cliente la editó) | Se conserva: la etiqueta nunca entra en la diferencia ni se actualiza la entidad existente                                           |
+| 8  | Arranque posterior, el consumidor añade un campo o una acción                                     | Se crea solo lo que falta, bajo la entidad existente                                                                                       |
+| 9  | Arranque posterior, el consumidor deja de declarar un campo o acción                              | La fila permanece, sin tocar y con sus últimos metadatos (ver BR-005)                                                                      |
+| 10 | Localización de lo existente                                                                      | La entidad se busca por `entityType` y sus campos y tipos de acción por `code` dentro de esa entidad; un código nuevo es una fila nueva    |
+| 11 | Las escrituras de metadatos y las creaciones                                                      | Van en la misma transacción y con el mismo manejador                                                                                       |
+| 12 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco         | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito                                                     |
+| 13 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado         | Mismo `Error`; nada escrito (el mismo código puede ser campo y acción, y dos acciones pueden repetir un código de parámetro)                |
+| 14 | Acción del consumidor con el código reservado `MOVE_TO_STATE`                                     | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`)                                                              |
+| 15 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo             | Mismo `Error`; nada escrito (`OPTIONS` y `REFERENCE` exigen resolutor; `TEXT`, `NUMBER` y `EMAIL_LIST` lo prohíben)                         |
+| 16 | Segundo registro de la misma `entityType` o del mismo código de operador en el proceso            | `Error` antes de escribir; el primero se conserva                                                                                          |
+| 17 | Fallo de escritura del catálogo                                                                   | La transacción se revierte y el registro en memoria no se rellena                                                                          |
+| 18 | Operador inexistente / existente                                                                  | Se crea con `requiresValue` / no se escribe nada (el registro no actualiza operadores); en ambos casos se rellena el registro en memoria  |
+| 19 | Operador con código vacío o ya registrado                                                         | `Error` antes de escribir                                                                                                                  |
+| 20 | Cliente: crear en entidad, campo, operador o tipo de acción (GraphQL y REST)                      | La operación no existe (`create` excluido en capas `api` y `ui`; GraphQL responde `Cannot query field`, REST 404)                          |
+| 21 | Cliente: eliminar una de esas filas                                                               | La operación no existe (`deleteById` y `delete` excluidos)                                                                                 |
+| 22 | Cliente: editar la etiqueta (`updateById`)                                                        | Procede; `entityType`, `code` y `entityId` son `createOnly`                                                                                |
+| 23 | Cliente: enviar `valueType`, `parameters` o `requiresValue` en un `updateById`                    | Rechazado con error que nombra el campo (`readOnly`); la fila conserva lo que escribió el código                                           |
+
+### Implementa
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:64` — `toStoredParameters`: lo que el catálogo guarda de un parámetro (sin su resolutor de opciones) y `null` si no hay parámetros.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:89` — `registerEntity`: valida (`:92`), comprueba duplicado en proceso (`:93`) y abre la transacción única (`:95`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:102` — busca la entidad por `entityType` y solo la crea si falta (`:109`); nunca la actualiza.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:117` — lee campos existentes de ESA entidad por `code`; crea los que faltan (`:125`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:140` — diferencia de campo: solo `valueType`, la etiqueta ausente a propósito; actualiza solo si hay diferencia (`:145`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:150` — lee tipos de acción existentes; añade `MOVE_TO_STATE` si la declaración trae `stateMachine` (`:162`); crea los que faltan (`:173`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:181` — diferencia de tipo de acción: solo `parameters`; actualiza solo si hay diferencia (`:186`).
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:192` — rellena el registro en memoria solo tras asegurar el catálogo.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.ts:195` — `registerOperator`: valida, comprueba duplicado, crea la fila si falta (`:209`) y rellena el registro (`:221`); sin servicio de actualización.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.ts:31` — validación pura previa a cualquier escritura (códigos vacíos `:39`/`:63`/`:83`/`:102`, duplicados `:67`/`:93`/`:106`, `MOVE_TO_STATE` reservado `:87`, tipos y resolutores `:71`/`:110`/`:44`); operador en `:123`.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.ts:18` — `assertEntityNotRegistered` / `assertOperatorNotRegistered` (`:24`) y registro en memoria por código.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.ts:44` — los cuatro operadores propios se inscriben por el mismo puerto que usaría un consumidor.
+- `cliter/automation/rules-engine-entity.aurora.yaml:63`, `rules-engine-field.aurora.yaml:85`, `rules-engine-operator.aurora.yaml:64` y `rules-engine-action-type.aurora.yaml:79` — `excludedOperations`: `create` (capas `api` y `ui`), `delete`, `deleteById`, `update` y demás; solo queda `updateById`.
+- `cliter/automation/rules-engine-entity.aurora.yaml:34`, `rules-engine-field.aurora.yaml:32` y `:49`, `rules-engine-action-type.aurora.yaml:32` y `:49`, `rules-engine-operator.aurora.yaml:33` — `createOnly`: identificadores fijados al crear.
+- `cliter/automation/rules-engine-field.aurora.yaml:66`, `rules-engine-action-type.aurora.yaml:61` y `rules-engine-operator.aurora.yaml:46` — `readOnly` de `valueType`, `parameters` y `requiresValue`: solo los escribe el registro.
+
+### Tests
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:142` — `'creates the entity, its fields and its action types in ONE transaction, all on the same handle'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:194` — `'stores the declared parameters without their resolvers'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:203` — `'adds the MOVE_TO_STATE action type only when the declaration binds a state machine'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:260` — `'writes nothing when every row already exists, and never updates a client-edited label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:277` — `'reads the existing fields and action types of THE found entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:290` — `'creates only the codes that are missing, under the existing entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:310` — `'keeps in the catalog a code the declaration no longer lists, creating nothing for it'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:344` — `'rewrites only the value type of a field whose declared type changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:360` — `'rewrites only the parameters of an action type whose declaration changed, never its label'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:378` — `'clears the stored parameters when the declaration no longer has any'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:389` — `'writes the metadata on the same transaction handle as the creates'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:412` — `'syncs the MOVE_TO_STATE parameters of a row stored without them'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:427` — `'writes nothing when MOVE_TO_STATE already holds its parameters'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:443` — `'writes nothing and registers nothing for an invalid declaration'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:454` — `'rejects a second registration of the same entityType before any write'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:465` — `'does not fill the registry when the catalog write fails'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:475` — `'ensures the operator row with its requiresValue and fills the registry'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:493` — `'creates nothing when the row exists, but still fills the registry'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:503` — `'rejects an empty code and a second registration of the same code before any write'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:63` — `'rejects a duplicated field code naming the entity and the code'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:90` — `'rejects a consumer action coded MOVE_TO_STATE, which the engine reserves'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:143` — `it.each` `'rejects a missing or unknown field value type (%j) naming the entity and the field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:155` — `it.each` `'rejects a %s field without a resolver naming the entity and the field'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:231` — `'rejects a duplicated parameter code naming entity, action and code'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:58` — `'rejects a second registration of the same entityType naming it, keeping the first'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the four PRD operators through the registrar token, once each'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:512` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:521` — `'persists the declared value types of the fields and the typed parameters of the actions'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:553` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:567` — `'registers the four PRD operators through the same path with their value flags'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:578` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:649` — `'syncs the code-owned metadata on reboot without touching a label or a dropped code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:709` — `'writes nothing to the catalog on a reboot when the metadata is unchanged'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:775` — `'fails the boot for the same entity type registered twice in one process'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:781` — `'fails the boot naming the entity and the code, before any write, on a duplicate field code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:803` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:823` — `it.each` `'exposes no create or delete operation for the %s catalog over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:837` — `'rejects a client that sends a value type or parameters, and keeps what the code wrote'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:872` — `it.each` `'exposes no REST route to %s/%s'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-006** — derogada por esta regla: antes el registro nunca actualizaba lo existente.
+- **BR-AUTOMATION-RULES-ENGINE-005** — la consecuencia de conservar códigos que el código ya no declara.
+- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
+- **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
+
+**Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente ante tipos de valor y parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
+
+**Diferencias título vs. código**: coincide para campos y tipos de acción. Matiz: el operador no sincroniza metadatos; si su `requiresValue` declarado cambiara, el registro no lo reescribe (ni su etiqueta), pese a ser `readOnly` para el cliente. El registro de operadores tampoco usa transacción (es una sola fila). La inmutabilidad frente al cliente descansa en `excludedOperations`, `createOnly` y `readOnly` de las YAML, no en un guard escrito a mano.
