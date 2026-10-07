@@ -22,7 +22,12 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
+
+/** Accumulator columns of a lot that a caller may move by a delta. */
+export type ProductionPlanningPositionAccumulatorDeltas = Partial<
+  Record<'totalDuration' | 'totalWeight' | 'totalProcessedWeight', number>
+>;
 
 @Injectable()
 export class ProductionPlanningDrizzleProductionOrderPositionRepository extends DrizzleCatalystRepository<
@@ -119,4 +124,30 @@ export class ProductionPlanningDrizzleProductionOrderPositionRepository extends 
       }
     }
   }
+
+  // #region customizations
+  /**
+   * Adds each non-zero delta to its accumulator column in ONE atomic statement:
+   * `SET col = COALESCE(col, 0) + :delta WHERE id = :id`. The accumulators are nullable, so the
+   * COALESCE keeps `NULL + delta` from staying `NULL`. Joins `options.transaction` when given.
+   * Zero or absent deltas are dropped; with nothing left no statement is issued.
+   *
+   * Manually maintained.
+   */
+  async incrementAccumulators(
+    id: string,
+    deltas: ProductionPlanningPositionAccumulatorDeltas,
+    options?: LiteralObject,
+  ): Promise<void> {
+    const table = productionPlanningProductionOrderPositionTable;
+    const set: Record<string, ReturnType<typeof sql>> = {};
+    for (const column of ['totalDuration', 'totalWeight', 'totalProcessedWeight'] as const) {
+      const delta = deltas[column];
+      if (delta) set[column] = sql`coalesce(${table[column]}, 0) + ${delta}`;
+    }
+    if (Object.keys(set).length === 0) return;
+
+    await this.getConnection(options).update(table).set(set).where(eq(table.id, id));
+  }
+  // #endregion
 }
