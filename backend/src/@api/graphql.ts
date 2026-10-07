@@ -8,6 +8,13 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export enum AutomationRulesEngineFieldValueTypeEnum {
+    TEXT = "TEXT",
+    NUMBER = "NUMBER",
+    OPTIONS = "OPTIONS",
+    REFERENCE = "REFERENCE"
+}
+
 export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     CUSTOMER = "CUSTOMER",
     SUPPLIER = "SUPPLIER",
@@ -3207,6 +3214,7 @@ export interface AutomationRulesEngineActionType {
     entity?: Nullable<AutomationRulesEngineEntity>;
     code: GraphQLString;
     label: GraphQLString;
+    parameters?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4061,6 +4069,7 @@ export interface AutomationRulesEngineField {
     entity?: Nullable<AutomationRulesEngineEntity>;
     code: GraphQLString;
     label: GraphQLString;
+    valueType: AutomationRulesEngineFieldValueTypeEnum;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

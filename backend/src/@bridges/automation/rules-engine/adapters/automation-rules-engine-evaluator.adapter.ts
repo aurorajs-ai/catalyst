@@ -20,13 +20,13 @@ import {
   type RepositoryOptions,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineEvaluationResult,
-  AutomationRulesEngineItem,
-  IAutomationRulesEngineEvaluator,
+import {
+  AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineEvaluationResult,
+  type AutomationRulesEngineItem,
+  type IAutomationRulesEngineEvaluator,
 } from '../ports/index.js';
-import { AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE } from './automation-rules-engine-move-to-state.constant.js';
 
 @Injectable()
 export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEngineEvaluator {

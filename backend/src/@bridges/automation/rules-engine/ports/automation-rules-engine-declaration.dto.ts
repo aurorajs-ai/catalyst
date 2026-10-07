@@ -3,19 +3,32 @@ import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 /** Minimal shape of an item the engine evaluates: it only needs the item's id. */
 export type AutomationRulesEngineItem = { id: string };
 
-/** Mailbox of a destination code, as an action receives it. */
-export interface AutomationRulesEngineMailboxSnapshot {
-  id: string;
-  name: string;
-  email: string;
+/** Type of the value a field exposes and of a condition's value. Values are always codes or text. */
+export type AutomationRulesEngineValueType = 'TEXT' | 'NUMBER' | 'OPTIONS' | 'REFERENCE';
+
+/** Type of an action parameter: the value types plus a list of e-mail addresses. */
+export type AutomationRulesEngineParameterType = AutomationRulesEngineValueType | 'EMAIL_LIST';
+
+/** One selectable value: the stored `code` and the text a person reads. */
+export interface AutomationRulesEngineOption {
+  code: string;
+  label: string;
 }
 
-/** A destination code with its distinct mailboxes. */
-export interface AutomationRulesEngineDestinationSnapshot {
-  code: string;
-  name: string;
-  mailboxes: AutomationRulesEngineMailboxSnapshot[];
+/** What the engine asks a resolver: a search text or a list of codes, never more than `limit`. */
+export interface AutomationRulesEngineOptionsQuery {
+  search?: string;
+  codes?: string[];
+  limit: number;
 }
+
+/**
+ * Answered by the consumer's own code and data. Returns only `{ code, label }`: anything else the
+ * consumer holds about the option must not leave through this port.
+ */
+export type AutomationRulesEngineOptionsResolver = (
+  query: AutomationRulesEngineOptionsQuery,
+) => Promise<AutomationRulesEngineOption[]>;
 
 /**
  * What an action handler receives. `options` carries the savepoint of THIS action, so every write
@@ -29,15 +42,14 @@ export interface AutomationRulesEngineActionContext<TItem> {
   parameters: Record<string, unknown>;
   options: RepositoryOptions;
   facts: { get(fieldCode: string): Promise<unknown> };
-  destinations: {
-    findByCode(code: string): Promise<AutomationRulesEngineDestinationSnapshot | null>;
-    findByField(fieldCode: string): Promise<AutomationRulesEngineDestinationSnapshot | null>;
-  };
 }
 
 export interface AutomationRulesEngineFieldDeclaration<TItem> {
   code: string;
   label: string;
+  valueType: AutomationRulesEngineValueType;
+  /** Required when `valueType` is `OPTIONS` or `REFERENCE`, forbidden otherwise. */
+  options?: AutomationRulesEngineOptionsResolver;
   /**
    * Reads the fact. A field whose value an earlier action of the same evaluation can change must be
    * read from persisted state through `options` (they carry the run's transaction), not from the
@@ -46,10 +58,22 @@ export interface AutomationRulesEngineFieldDeclaration<TItem> {
   resolve(item: TItem, options: RepositoryOptions): unknown;
 }
 
+/** A typed input of an action. Its value is stored in the action row's `parameters`, by `code`. */
+export interface AutomationRulesEngineActionParameterDeclaration {
+  /** Unique within the action. */
+  code: string;
+  label: string;
+  type: AutomationRulesEngineParameterType;
+  required: boolean;
+  /** Required when `type` is `OPTIONS` or `REFERENCE`, forbidden otherwise. */
+  options?: AutomationRulesEngineOptionsResolver;
+}
+
 export interface AutomationRulesEngineActionDeclaration<TItem> {
   /** `MOVE_TO_STATE` is reserved for the engine. */
   code: string;
   label: string;
+  parameters?: AutomationRulesEngineActionParameterDeclaration[];
   /** Returning means the action succeeded (the output is carried back); throwing means it failed. */
   execute(
     context: AutomationRulesEngineActionContext<TItem>,

@@ -61,5 +61,17 @@ export const getRulesEngineActionTypeStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorKey: 'parameters',
+      id: 'parameters',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('automation.rules-engine-action-type.Parameters') ?? 'Parameters',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

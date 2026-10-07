@@ -15,6 +15,7 @@ export const automationRulesEngineFieldTable = pgTable(
       .references(() => automationRulesEngineEntityTable.id),
     code: varchar('code', { length: 64 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
+    valueType: varchar('value_type').notNull().default('TEXT'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

@@ -55,6 +55,12 @@ aggregateProperties:
     nullable: false
     description: |
       Human-readable name of the action type shown in the admin screens and in the action dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it.
+  - name: parameters
+    type: jsonb
+    nullable: true
+    readOnly: true
+    description: |
+      Declaration of the typed parameters the action takes, as an array of objects with code, label, type, required; the options resolver of an OPTIONS or REFERENCE parameter is code and stays in the in-memory registry. It lets a client render one control per parameter and validate what it stores. Owned by the code: the registration writes it and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). NULL means the action takes no parameters. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds parameter declarations (codes, labels, types), never foreign aggregate ids.
   - name: createdAt
     type: dateTime
     nullable: true

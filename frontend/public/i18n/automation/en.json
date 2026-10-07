@@ -108,7 +108,12 @@
     "RulesEngineFieldDetails": "Rules engine field details",
     "RulesEngineFieldDetailsDescription": "Fill in the rules engine field information.",
     "NoRulesEngineFieldsFound": "No rules engine fields found.",
-    "RulesEngineEntity": "Entity"
+    "RulesEngineEntity": "Entity",
+    "ValueType": "Value type",
+    "ValueType.TEXT": "Text",
+    "ValueType.NUMBER": "Number",
+    "ValueType.OPTIONS": "Options",
+    "ValueType.REFERENCE": "Reference"
   },
   "rules-engine-operator": {
     "RowId": "Row ID",
@@ -131,7 +136,8 @@
     "RulesEngineActionTypeDetails": "Rules engine action type details",
     "RulesEngineActionTypeDetailsDescription": "Fill in the rules engine action type information.",
     "NoRulesEngineActionTypesFound": "No rules engine action types found.",
-    "RulesEngineEntity": "Entity"
+    "RulesEngineEntity": "Entity",
+    "Parameters": "Parameters"
   },
   "rules-engine-condition": {
     "RowId": "Row ID",

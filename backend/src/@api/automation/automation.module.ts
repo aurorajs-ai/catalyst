@@ -13,6 +13,7 @@ import {
   AutomationRulesEngineDestinationResolverService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
+  AutomationRulesEngineStateCodeOptionsService,
 } from '@app/automation/shared/index.js';
 import {
   AutomationRulesEngineEvaluatorAdapter,
@@ -139,6 +140,7 @@ import {
     AutomationRulesEngineRegistryService,
     AutomationRulesEngineDestinationResolverService,
     AutomationRulesEngineMoveToStateService,
+    AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
     /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
