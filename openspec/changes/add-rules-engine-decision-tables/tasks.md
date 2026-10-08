@@ -95,6 +95,6 @@ so no security-review task applies.
 - [x] 3.15 Prettier on the diff, frontend lint, `pnpm hr:lint-barrels`, scoped frontend tests. Verify: all pass.
 - [x] 3.16 SPEC CONFORMITY (fresh context, read-only verifier): every requirement and scenario of `rules-engine-admin-panel`, implemented / partial / missing with file:line and test. Verify: nothing partial or missing.
 - [x] 3.17 `judgment-day` with two blind judges, verified findings fixed, one scoped re-judge. Verify: final verdict APPROVED.
-- [ ] 3.18 Tick every T-139 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
+- [x] 3.18 Tick every T-139 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 - [ ] 3.19 After the three PRs are merged, run `/opsx:archive add-rules-engine-decision-tables`. Verify: the change sits under `openspec/changes/archive/` and the main specs are updated.
 - [ ] 3.20 After the archive, run `/business-rules:promote` to record the extension of -007 and scaffold the five new rules (-006 and -010 are already derogated and -011 already created in T-246, so promote reports them as skipped or kept); fill their bodies with the owner; `pnpm br:generate && pnpm br:validate`. Verify: both commands exit 0.
