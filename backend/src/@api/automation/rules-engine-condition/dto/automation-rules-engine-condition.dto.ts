@@ -40,7 +40,7 @@ export class AutomationRulesEngineConditionDto {
   @ApiProperty({
     type: String,
     description:
-      "Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity.",
+      "Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; saving the definition rejects a field of another entity.",
     example: '79bdf207-718a-5074-9172-f725284ac8f8',
   })
   fieldId: string;

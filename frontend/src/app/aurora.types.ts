@@ -195,7 +195,7 @@ export type AutomationReorderRulesEngineDefinitionRowInput = {
 export type AutomationRulesEngineAction = {
   __typename?: 'AutomationRulesEngineAction';
   actionType?: Maybe<AutomationRulesEngineActionType>;
-  /** Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity. */
+  /** Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity. */
   actionTypeId: Scalars['ID']['output'];
   /** Timestamp when the action was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -246,7 +246,7 @@ export type AutomationRulesEngineCondition = {
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   field?: Maybe<AutomationRulesEngineField>;
-  /** Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity. */
+  /** Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; saving the definition rejects a field of another entity. */
   fieldId: Scalars['ID']['output'];
   /** Unique identifier for the condition. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];

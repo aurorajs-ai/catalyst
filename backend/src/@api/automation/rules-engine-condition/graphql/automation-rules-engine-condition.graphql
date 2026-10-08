@@ -16,7 +16,7 @@ type AutomationRulesEngineCondition {
   ruleId: ID!
   rule: AutomationRulesEngineRule
   """
-  Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity.
+  Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; saving the definition rejects a field of another entity.
   """
   fieldId: ID!
   field: AutomationRulesEngineField
