@@ -83,8 +83,9 @@ un campo distinto del position según el `processId` del evento:
   primario), el peso se acumula en `position.processedWeight`.
 - Para cualquier otro `processId`, no se acumula peso.
 
-La operación es read-modify-write no atómico: lee el valor previo, suma el
-peso del evento, escribe.
+La operación es un incremento atómico en SQL (`COALESCE(col, 0) + delta`) dentro
+de la misma transacción que cierra el evento (BR-PROD-HEADER-004): no lee el
+valor previo para calcular la suma.
 
 > **[NOTA DE MIGRACIÓN 2026-07-13 — import a catalyst]**: los campos del
 > esquema catalyst se renombraron respecto al legacy manteniendo la semántica:
@@ -118,11 +119,11 @@ peso del evento, escribe.
 ### Implementa
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — métodos privados `buildPositionWeightPayload` / `buildHeaderWeightPayload`
-  seleccionan el campo según `processId` (constantes de `shared/process.ts`).
+  — el método privado `buildAccumulatorDeltas` selecciona el campo según
+  `processId` mediante `WEIGHT_BUCKET_BY_PROCESS` (`shared/process.ts`).
 - `backend/src/@app/production-planning/shared/process.ts`
-  — definición de `INITIAL_WEIGHING_PROCESS_ID` y
-  `PRIMARY_CONDITIONING_PROCESS_ID`.
+  — definición de `INITIAL_WEIGHING_PROCESS_ID`,
+  `PRIMARY_CONDITIONING_PROCESS_ID` y `WEIGHT_BUCKET_BY_PROCESS`.
 
 ### Tests
 

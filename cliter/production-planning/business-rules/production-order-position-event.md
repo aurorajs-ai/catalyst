@@ -296,12 +296,12 @@ La edición de un evento valida el estado que dejaría tras aplicarse, no solo l
 
 ### Implementa
 
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts:91` — captura `endAt` una sola vez; `:104` — lo persiste con `endAt.toISOString()`.
+- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts:124` — captura `endAt` una sola vez; `:137` — lo persiste con `endAt.toISOString()`.
 - `backend/src/database/migrations/drizzle/20261008065726_repair-production-event-end-at-offset/migration.sql:8` — `UPDATE` de reparación con el predicado de desfase de 3600 s o 7200 s (±1 s), aplicado al arrancar.
 
 ### Tests
 
-- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts` — `'closes the event with duration in seconds and endAt as a UTC instant whatever the caller timezone'` (casos 1 y 2).
+- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts` — `'closes the event inside the transaction with duration in seconds and endAt as a UTC instant whatever the caller timezone'` (casos 1 y 2).
 - La migración de reparación no tiene test automatizado: es SQL de un solo uso, verificado contra la base de datos de desarrollo (casos 3 a 7 sin test linkeable).
 
 ### Reglas relacionadas
