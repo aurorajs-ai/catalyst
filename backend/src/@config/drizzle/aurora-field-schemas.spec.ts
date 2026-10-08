@@ -50,11 +50,12 @@ describe('auroraFieldSchemas', () => {
     // 7 rules-engine aggregates of `automation` (AutomationRulesEngineEntity, Field, Operator,
     // ActionType, Rule, Condition, Action — add-rules-engine) + BusinessPartnerPortalPurchaseInvoiceTrace (T-144, the trace of an invoice) + the 4 decision-table
     // aggregates of `automation` (AutomationRulesEngineDefinition, Column, Row, Cell —
-    // add-rules-engine-decision-tables).
+    // add-rules-engine-decision-tables) + SapIntegrationSapPullSource and SapIntegrationSapPullRecord
+    // (T-156, the delta pull path).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(94);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(96);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {

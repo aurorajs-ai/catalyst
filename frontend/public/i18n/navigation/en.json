@@ -151,5 +151,7 @@
   "RulesEngineEntities": "Rules engine entities",
   "RulesEngineFields": "Rules engine fields",
   "RulesEngineOperators": "Rules engine operators",
-  "RulesEngineActionTypes": "Rules engine action types"
+  "RulesEngineActionTypes": "Rules engine action types",
+  "SapPullSources": "SAP pull sources",
+  "SapPullRecords": "SAP pull records"
 }

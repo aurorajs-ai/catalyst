@@ -18,7 +18,7 @@
   <script>
     /* Única fuente de verdad de la versión. Cambiá SOLO este número:
        el script sincroniza <title> (pestaña) y <h1> (visible) a la vez. */
-    const SAP_FLOW_VERSION = 2;
+    const SAP_FLOW_VERSION = 3;
   </script>
 
   <style>
@@ -42,7 +42,7 @@
     .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);}
     .swatch{width:26px;height:14px;border-radius:4px;flex:0 0 auto;}
     .sw-prim{background:rgba(79,209,181,.14);border:1.5px solid var(--accent);}
-    .sw-temp{background:rgba(230,162,75,.07);border:1.5px dashed var(--accent-2);}
+    .sw-pull{background:rgba(230,162,75,.07);border:1.5px dashed var(--accent-2);}
     .sw-ext{background:#232838;border:1.5px dashed var(--accent);}
     .sw-comp{background:var(--panel);border:1px solid var(--panel-stroke);}
     .sw-fail{background:rgba(230,162,75,.08);border:1.5px solid var(--accent-2);}
@@ -71,12 +71,12 @@
   <p class="eyebrow">Bounded context</p>
   <h1>Aurora Catalyst · <em>integración SAP</em><span class="ver" id="ver">v1</span></h1>
   <p class="sub">Flujo de extremo a extremo del BC <code style="font-family:var(--mono)">sap-integration</code>.
-    Dos caminos de entrada convergen en el mismo <strong>projector</strong> y persisten en agregados durables.
+    Dos rutas de entrada independientes — eventos de Event Mesh y extracción programada por delta — comparten <strong>SapClient</strong> y la monitorización, y persisten en agregados durables.
     El rasgo que define el módulo: la <strong>cola desacopla capturar de procesar</strong> — captar es rápido y durable; procesar va al ritmo que OData permite.</p>
 
   <div class="legend">
     <span><i class="swatch sw-prim"></i>Flujo event-driven (primario)</span>
-    <span><i class="swatch sw-temp"></i>Polling OData (temporal)</span>
+    <span><i class="swatch sw-pull"></i>Ruta pull OData (delta)</span>
     <span><i class="swatch sw-ext"></i>Sistema SAP externo</span>
     <span><i class="swatch sw-comp"></i>Componente / agregado durable</span>
     <span><i class="swatch sw-fail"></i>Fallo / dead-letter</span>
@@ -98,7 +98,7 @@
         .r-comp{fill:#2A2F46;stroke:#4A5478;stroke-width:1.2;}
         .r-ext{fill:#232838;stroke:#4FD1B5;stroke-width:1.4;stroke-dasharray:5 4;}
         .r-queue{fill:rgba(79,209,181,.16);stroke:#4FD1B5;stroke-width:2;}
-        .r-temp{fill:rgba(230,162,75,.07);stroke:#E6A24B;stroke-width:1.5;stroke-dasharray:5 4;}
+        .r-pull{fill:rgba(230,162,75,.07);stroke:#E6A24B;stroke-width:1.5;stroke-dasharray:5 4;}
         .r-store{fill:#212A44;stroke:#4A5478;stroke-width:1.2;}
         .r-fail{fill:rgba(230,162,75,.08);stroke:#E6A24B;stroke-width:1.5;}
         .r-seam{fill:#20243A;stroke:#4A5478;stroke-width:1.2;}
@@ -134,13 +134,23 @@
       <line x1="300" y1="596" x2="428" y2="670" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
       <text class="el el-t" x="333" y="648">project · remove</text>
 
-      <!-- polling -> SapClient (fetchCollection): el polling también pasa por SapClient -->
+      <!-- pull worker -> SapClient (fetchCollection): la ruta pull también pasa por SapClient -->
       <polyline points="765,198 765,510" fill="none" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
       <text class="el el-a" x="753" y="350" transform="rotate(-90 753 350)">fetchCollection</text>
 
-      <!-- polling -> projector (project, mismo projector) -->
-      <polyline points="855,198 855,650 540,650 540,670" fill="none" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
-      <text class="el el-a" x="700" y="642">project(raw) · mismo projector</text>
+      <!-- scheduler -> worker (job sap-pull:&lt;sourceId&gt;) -->
+      <line x1="820" y1="84" x2="820" y2="118" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+      <text class="el el-a" x="832" y="106" style="text-anchor:start;">sap-pull:&lt;id&gt;</text>
+
+      <!-- worker -> lock -->
+      <line x1="695" y1="158" x2="656" y2="158" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+
+      <!-- worker -> rows (fuente + registros) -->
+      <line x1="880" y1="198" x2="880" y2="252" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+      <text class="el el-a" x="892" y="228" style="text-anchor:start;">filas · marca de agua</text>
+
+      <!-- worker -> doorbell -->
+      <line x1="945" y1="158" x2="960" y2="158" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
 
       <!-- persistence drops + bus -->
       <line x1="300" y1="596" x2="300" y2="798" stroke="#6B739A" stroke-width="1.4"/>
@@ -152,7 +162,7 @@
       <line x1="436" y1="798" x2="436" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
       <line x1="686" y1="798" x2="686" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
       <line x1="936" y1="798" x2="936" y2="830" stroke="#E6A24B" stroke-width="1.4" marker-end="url(#aA)"/>
-      <text class="el" x="540" y="814" style="fill:#5d6a86;">réplica ← projector · logs ← worker / polling</text>
+      <text class="el" x="540" y="814" style="fill:#5d6a86;">réplica ← projector · logs ← worker / pull</text>
 
       <!-- aggregates -> monitoring -->
       <polyline points="436,904 436,932 432,932 432,960" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
@@ -208,12 +218,31 @@
       <text class="ns" x="977" y="578">por clave · colección</text>
       <text class="ns" x="977" y="593">push-then-pull</text>
 
-      <!-- Polling (temporal) -->
-      <rect class="r-temp" x="695" y="118" width="270" height="80" rx="10"/>
-      <text class="nt" x="830" y="142" style="fill:#f0c589;">BusinessPartnerPollingSync</text>
-      <text class="ns" x="830" y="161">@Timeout(8s) + interval 15 min</text>
-      <text class="ns" x="830" y="176">full-scan A_BusinessPartner</text>
-      <text class="ns" x="830" y="191" style="fill:#d9b483;">TEMPORAL · se elimina al cablear Event Mesh</text>
+      <!-- Ruta pull: scheduler -> worker -> lock / filas / timbre -->
+      <rect class="r-pull" x="695" y="28" width="250" height="56" rx="10"/>
+      <text class="nt" x="820" y="50" style="fill:#f0c589;">SapPullScheduler</text>
+      <text class="ns" x="820" y="68">job scheduler por fuente activa</text>
+
+      <rect class="r-pull" x="695" y="118" width="250" height="80" rx="10"/>
+      <text class="nt" x="820" y="142" style="fill:#f0c589;">SapPullWorker + extractor</text>
+      <text class="ns" x="820" y="161">2 pasadas keyset → filas PENDING</text>
+      <text class="ns" x="820" y="176">marca de agua tras la última página</text>
+      <text class="ns" x="820" y="191" style="fill:#d9b483;">agotado → SapSyncError POLLING</text>
+
+      <rect class="r-seam" x="500" y="128" width="156" height="60" rx="10"/>
+      <text class="nt" x="578" y="151" style="font-size:12px;">Bloqueo advisory</text>
+      <text class="ns" x="578" y="168">pg_try_advisory_lock</text>
+      <text class="ns" x="578" y="180">por fuente · sesión</text>
+
+      <rect class="r-store" x="800" y="252" width="270" height="70" rx="9"/>
+      <text class="nt" x="935" y="276" style="font-size:12.5px;">SapPullSource · SapPullRecord</text>
+      <text class="ns" x="935" y="295">fuente + marca de agua · filas</text>
+      <text class="ns" x="935" y="310">PENDING → PROCESSED | FAILED</text>
+
+      <rect class="r-seam" x="960" y="128" width="110" height="60" rx="10"/>
+      <text class="nt" x="1015" y="151" style="font-size:12px;">Timbre</text>
+      <text class="ns" x="1015" y="168">EventEmitter2</text>
+      <text class="ns" x="1015" y="180">pending.&lt;code&gt;</text>
 
       <!-- Projector (convergence) -->
       <rect class="r-comp" x="350" y="670" width="300" height="90" rx="11" style="stroke:#4FD1B5;stroke-width:1.6;"/>
@@ -274,7 +303,7 @@
       <div class="item"><span class="num">3</span><span><b>Ingest.</b> Valida el sobre, persiste en <code>SapEventLog</code> como RECEIVED, deduplica por <code>UNIQUE(eventId)</code> y encola.</span></div>
       <div class="item"><span class="num">4</span><span><b>Cola.</b> BullMQ desacopla: capturar es rápido y durable; procesar va a su ritmo.</span></div>
       <div class="item"><span class="num">5</span><span><b>Worker.</b> <code>resolveAll(type)</code> reparte a los projectors, hace <code>mergeSpecs</code> y orquesta el fetch <span class="k">vía <code>SapClient</code></span>; marca PROCESSED o dead-letter.</span></div>
-      <div class="item"><span class="num">6</span><span><b>Projector.</b> Declara <code>fetchSpec(event)</code> (qué traer) y proyecta: Deleted → <code>remove(key)</code>, el resto → <code>project(raw)</code> sobre PartnerReplica. <span class="k">No hace I/O.</span></span></div>
+      <div class="item"><span class="num">6</span><span><b>Projector.</b> Declara <code>fetchSpec(event)</code> (qué traer) y proyecta: Deleted → <code>remove(key)</code>, el resto → <code>project(raw)</code> sobre PartnerReplica. <span class="k">Escribe PartnerReplica a través de los servicios de <code>@app/partner</code>.</span></span></div>
     </div>
 
     <div class="card fail">
@@ -284,14 +313,15 @@
       <div class="item"><span class="dot"></span><span><b>At-least-once.</b> El ack va tras el ingest; si algo falla, SAP reentrega.</span></div>
       <div class="item"><span class="dot"></span><span><b>Notification-only.</b> El evento trae la clave, no el dato: de ahí el <span class="k">push-then-pull</span> a OData.</span></div>
       <div class="item"><span class="dot"></span><span><b>Resiliencia.</b> Reintentos de BullMQ; al agotarse → <code>DEAD_LETTERED</code> + fila en <code>SapSyncError</code>.</span></div>
-      <div class="item"><span class="dot"></span><span><b>Adaptador de salida.</b> <code>SapClient</code> es el <span class="k">único nodo que llama a SAP OData</span> (<code>fetch</code> por clave en el worker, <code>fetchCollection</code> en polling). Aísla la auth tras <code>SapConnectionPort</code> y absorbe el reintento 401, el backoff 429 y el throttle de concurrencia.</span></div>
+      <div class="item"><span class="dot"></span><span><b>Adaptador de salida.</b> <code>SapClient</code> es el <span class="k">único nodo que llama a SAP OData</span> (<code>fetch</code> por clave en el worker de eventos, <code>fetchCollection</code> en la ruta pull). Aísla la auth tras <code>SapConnectionPort</code> y absorbe el reintento 401, el backoff 429 y el throttle de concurrencia.</span></div>
     </div>
 
     <div class="card prim">
-      <h2>Polling temporal · seam cross-BC</h2>
-      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Polling (temporal).</b> <code>BusinessPartnerPollingSync</code> hace full-scan de A_BusinessPartner y llama al <span class="k">mismo projector</span>. Es idempotente y se elimina al cablear Event Mesh.</span></div>
+      <h2>Ruta pull · seam cross-BC</h2>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Ruta pull.</b> <code>SapPullScheduler</code> mantiene un job de la cola <code>sap-pull</code> por fuente activa; <code>SapPullWorker</code> toma un bloqueo advisory por fuente y ejecuta el extractor: dos pasadas con paginado keyset (con y sin fecha de cambio), filas <code>PENDING</code> por página y marca de agua solo tras la última. No pasa por el projector ni escribe <code>SapEventLog</code>.</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Timbre.</b> Al final de cada ciclo el worker emite <code>sapIntegration.sapPullRecord.pending.&lt;código&gt;</code> sin datos; el consumidor lee las filas pendientes de <code>SapPullRecord</code> y las marca.</span></div>
       <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Seam cross-BC.</b> Los contratos viven en <code>@bridges/sap-integration</code> (ports + token); el adapter en <code>@bridges/partner/partner-replica/adapters</code>. <code>businessPartnerProjectorBridge</code> liga el token al adapter (frontera HR-BRIDGES-001).</span></div>
-      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Observabilidad.</b> <code>SapEventLog</code>, <code>SapSyncState</code> (lag) y <code>SapSyncError</code> alimentan el panel del frontend vía GraphQL.</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Observabilidad.</b> <code>SapEventLog</code>, <code>SapSyncState</code> (lag) y <code>SapSyncError</code> alimentan el panel del frontend vía GraphQL; la ruta pull escribe las dos últimas.</span></div>
     </div>
   </div>
 </div>

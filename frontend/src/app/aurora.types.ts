@@ -4442,21 +4442,34 @@ export type Mutation = {
   reportingUpdateReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingUpdateReports: Array<Maybe<ReportingReport>>;
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationCreateSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationCreateSapPullRecords: Scalars['Boolean']['output'];
+  sapIntegrationCreateSapPullSource?: Maybe<SapIntegrationSapPullSource>;
   sapIntegrationCreateSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationCreateSapSyncState?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationDeleteSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationDeleteSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationDeleteSapPullRecordById?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationDeleteSapPullRecords: Array<Maybe<SapIntegrationSapPullRecord>>;
+  sapIntegrationDeleteSapPullSourceById?: Maybe<SapIntegrationSapPullSource>;
+  sapIntegrationDeleteSapPullSources: Array<Maybe<SapIntegrationSapPullSource>>;
   sapIntegrationDeleteSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationDeleteSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
   sapIntegrationDeleteSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationDeleteSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
   sapIntegrationUpdateSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationUpdateSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationUpdateSapPullRecordById?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationUpdateSapPullRecords: Array<Maybe<SapIntegrationSapPullRecord>>;
+  sapIntegrationUpdateSapPullSourceById?: Maybe<SapIntegrationSapPullSource>;
+  sapIntegrationUpdateSapPullSources: Array<Maybe<SapIntegrationSapPullSource>>;
   sapIntegrationUpdateSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpdateSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
   sapIntegrationUpdateSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationUpdateSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
   sapIntegrationUpsertSapEventLog?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationUpsertSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationUpsertSapPullSource?: Maybe<SapIntegrationSapPullSource>;
   sapIntegrationUpsertSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpsertSapSyncState?: Maybe<SapIntegrationSapSyncState>;
   storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
@@ -5952,6 +5965,18 @@ export type MutationSapIntegrationCreateSapEventLogArgs = {
   payload: SapIntegrationCreateSapEventLogInput;
 };
 
+export type MutationSapIntegrationCreateSapPullRecordArgs = {
+  payload: SapIntegrationCreateSapPullRecordInput;
+};
+
+export type MutationSapIntegrationCreateSapPullRecordsArgs = {
+  payload: Array<InputMaybe<SapIntegrationCreateSapPullRecordInput>>;
+};
+
+export type MutationSapIntegrationCreateSapPullSourceArgs = {
+  payload: SapIntegrationCreateSapPullSourceInput;
+};
+
 export type MutationSapIntegrationCreateSapSyncErrorArgs = {
   payload: SapIntegrationCreateSapSyncErrorInput;
 };
@@ -5966,6 +5991,26 @@ export type MutationSapIntegrationDeleteSapEventLogByIdArgs = {
 };
 
 export type MutationSapIntegrationDeleteSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationSapIntegrationDeleteSapPullRecordByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationSapIntegrationDeleteSapPullRecordsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationSapIntegrationDeleteSapPullSourceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationSapIntegrationDeleteSapPullSourcesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6001,6 +6046,28 @@ export type MutationSapIntegrationUpdateSapEventLogsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type MutationSapIntegrationUpdateSapPullRecordByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: SapIntegrationUpdateSapPullRecordByIdInput;
+};
+
+export type MutationSapIntegrationUpdateSapPullRecordsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: SapIntegrationUpdateSapPullRecordsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationSapIntegrationUpdateSapPullSourceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: SapIntegrationUpdateSapPullSourceByIdInput;
+};
+
+export type MutationSapIntegrationUpdateSapPullSourcesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: SapIntegrationUpdateSapPullSourcesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type MutationSapIntegrationUpdateSapSyncErrorByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncErrorByIdInput;
@@ -6025,6 +6092,14 @@ export type MutationSapIntegrationUpdateSapSyncStatesArgs = {
 
 export type MutationSapIntegrationUpsertSapEventLogArgs = {
   payload: SapIntegrationUpdateSapEventLogByIdInput;
+};
+
+export type MutationSapIntegrationUpsertSapPullRecordArgs = {
+  payload: SapIntegrationUpdateSapPullRecordByIdInput;
+};
+
+export type MutationSapIntegrationUpsertSapPullSourceArgs = {
+  payload: SapIntegrationUpdateSapPullSourceByIdInput;
 };
 
 export type MutationSapIntegrationUpsertSapSyncErrorArgs = {
@@ -7801,14 +7876,22 @@ export type Query = {
   reportingPaginateReportsFavorites: Pagination;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
+  sapIntegrationFindSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationFindSapPullRecordById?: Maybe<SapIntegrationSapPullRecord>;
+  sapIntegrationFindSapPullSource?: Maybe<SapIntegrationSapPullSource>;
+  sapIntegrationFindSapPullSourceById?: Maybe<SapIntegrationSapPullSource>;
   sapIntegrationFindSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationFindSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationFindSapSyncState?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationFindSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationGetSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
+  sapIntegrationGetSapPullRecords: Array<Maybe<SapIntegrationSapPullRecord>>;
+  sapIntegrationGetSapPullSources: Array<Maybe<SapIntegrationSapPullSource>>;
   sapIntegrationGetSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
   sapIntegrationGetSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
   sapIntegrationPaginateSapEventLogs: Pagination;
+  sapIntegrationPaginateSapPullRecords: Pagination;
+  sapIntegrationPaginateSapPullSources: Pagination;
   sapIntegrationPaginateSapSyncErrors: Pagination;
   sapIntegrationPaginateSapSyncStates: Pagination;
   storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
@@ -9570,6 +9653,26 @@ export type QuerySapIntegrationFindSapEventLogByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QuerySapIntegrationFindSapPullRecordArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QuerySapIntegrationFindSapPullRecordByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QuerySapIntegrationFindSapPullSourceArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QuerySapIntegrationFindSapPullSourceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QuerySapIntegrationFindSapSyncErrorArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9595,6 +9698,16 @@ export type QuerySapIntegrationGetSapEventLogsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QuerySapIntegrationGetSapPullRecordsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QuerySapIntegrationGetSapPullSourcesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QuerySapIntegrationGetSapSyncErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9606,6 +9719,16 @@ export type QuerySapIntegrationGetSapSyncStatesArgs = {
 };
 
 export type QuerySapIntegrationPaginateSapEventLogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QuerySapIntegrationPaginateSapPullRecordsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QuerySapIntegrationPaginateSapPullSourcesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10561,6 +10684,41 @@ export type SapIntegrationCreateSapEventLogInput = {
   type: Scalars['GraphQLString']['input'];
 };
 
+export type SapIntegrationCreateSapPullRecordInput = {
+  attempts: Scalars['GraphQLInt']['input'];
+  businessObjectCode: Scalars['GraphQLString']['input'];
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  payload: Scalars['JSON']['input'];
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  sapKey: Scalars['GraphQLString']['input'];
+  status: SapIntegrationSapPullRecordStatusEnum;
+};
+
+export type SapIntegrationCreateSapPullSourceInput = {
+  businessObjectCode: Scalars['GraphQLString']['input'];
+  changeDateField: Scalars['GraphQLString']['input'];
+  changeTimeField: Scalars['GraphQLString']['input'];
+  creationDateField: Scalars['GraphQLString']['input'];
+  creationTimeField: Scalars['GraphQLString']['input'];
+  creationWatermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  creationWatermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entitySet: Scalars['GraphQLString']['input'];
+  expand?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  intervalMinutes: Scalars['GraphQLInt']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  keyField: Scalars['GraphQLString']['input'];
+  maxAttempts: Scalars['GraphQLInt']['input'];
+  overlapSeconds: Scalars['GraphQLInt']['input'];
+  pageSize: Scalars['GraphQLInt']['input'];
+  retentionDays: Scalars['GraphQLInt']['input'];
+  select?: InputMaybe<Scalars['GraphQLString']['input']>;
+  service: Scalars['GraphQLString']['input'];
+  watermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  watermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type SapIntegrationCreateSapSyncErrorInput = {
   connectionId?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -10621,6 +10779,94 @@ export enum SapIntegrationSapEventLogStatusEnum {
   RECEIVED = 'RECEIVED',
 }
 
+export type SapIntegrationSapPullRecord = {
+  __typename?: 'SapIntegrationSapPullRecord';
+  /** Number of failed processing attempts. Incremented by the consumer on each failure. A record is retryable while it is FAILED and attempts is below the source maxAttempts. */
+  attempts: Scalars['GraphQLInt']['output'];
+  /** Code of the business object this record belongs to, copied from the source at extraction time. Scalar, not a relation: the consumer knows the code, and deleting a source must not cascade over unprocessed rows. Consumers read the rows by this code and status. */
+  businessObjectCode: Scalars['GraphQLString']['output'];
+  /** Timestamp of extraction: the moment the row was stored. Generated automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp of deletion. NULL for every live row. The retention purge removes rows physically. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Message of the last processing failure written by the consumer. NULL when the record has never failed. */
+  errorMessage?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier of the record row. UUID v4 generated automatically. Primary key. */
+  id: Scalars['ID']['output'];
+  /** Raw OData record exactly as SAP returned it, with no mapping and no type conversion. It is a value stored as received, not a reference to another aggregate. The consumer is the anti-corruption layer that translates it. */
+  payload: Scalars['JSON']['output'];
+  /** Instant the consumer marked the record PROCESSED. The retention purge measures the age of a row from it. NULL while the record is PENDING or FAILED. */
+  processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Sequential auto-incremented identifier. Consumers process rows in ascending rowId so the newest extraction of a key lands last. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Value of the key field of the source for this record. Example: the BusinessPartner number. Several rows may share it, one per extraction. */
+  sapKey: Scalars['GraphQLString']['output'];
+  /** Single discriminator of the outcome of processing. PENDING: stored and waiting for the consumer. PROCESSED: the consumer handled it. FAILED: the consumer could not handle it and may retry while attempts stay below the source maxAttempts. */
+  status: SapIntegrationSapPullRecordStatusEnum;
+  /** Timestamp of the last status change written by the consumer. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum SapIntegrationSapPullRecordStatusEnum {
+  FAILED = 'FAILED',
+  PENDING = 'PENDING',
+  PROCESSED = 'PROCESSED',
+}
+
+export type SapIntegrationSapPullSource = {
+  __typename?: 'SapIntegrationSapPullSource';
+  /** Code of the business object, for example "BusinessPartner". It is the key consumers listen on (the end-of-cycle doorbell event carries it) and the entityType of the monitoring rows. One source per business object: the unique index rejects a second row with the same code. */
+  businessObjectCode: Scalars['GraphQLString']['output'];
+  /** Name of the property holding the last change date of a record. Example: "LastChangeDate". It is null for a record never modified, which is why the cycle reads two passes. */
+  changeDateField: Scalars['GraphQLString']['output'];
+  /** Name of the property holding the last change time of a record, paired with the change date. Example: "LastChangeTime". */
+  changeTimeField: Scalars['GraphQLString']['output'];
+  /** Timestamp of creation of the source. Generated automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Name of the property holding the creation date of a record. Example: "CreationDate". Pass B reads the records without change date ordered by it. */
+  creationDateField: Scalars['GraphQLString']['output'];
+  /** Name of the property holding the creation time of a record, paired with the creation date. Example: "CreationTime". */
+  creationTimeField: Scalars['GraphQLString']['output'];
+  /** SAP-side calendar date of the newest creation already stored by pass B (records never modified). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with creationWatermarkTime means pass B never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction. */
+  creationWatermarkDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SAP-side time of day, HH:MM:SS, paired with creationWatermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with creationWatermarkDate means pass B never ran. */
+  creationWatermarkTime?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp of deletion. NULL means the source is active in the catalog. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Name of the OData entity set to extract. Example: "A_BusinessPartner". */
+  entitySet: Scalars['GraphQLString']['output'];
+  /** Optional $expand in OData comma syntax. Example: "to_BusinessPartnerAddress,to_Supplier". NULL requests no expansion. */
+  expand?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier of the source. UUID v4 generated automatically. Primary key. */
+  id: Scalars['ID']['output'];
+  /** Minutes between two scheduled extraction cycles of this source. Changing it from the panel reschedules the job. */
+  intervalMinutes: Scalars['GraphQLInt']['output'];
+  /** Only active sources get a scheduled extraction job. Defaults to false so a new source is reviewed before it starts, and so the first cycle (a full load when no watermark exists) is a deliberate act. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Name of the property that is the entity key. Example: "BusinessPartner". It is the last $orderby tiebreaker of every pass, so it must be unique and never null. Its value is stored as sapKey in each extracted record. */
+  keyField: Scalars['GraphQLString']['output'];
+  /** Maximum processing attempts of an extracted record. A record is retryable while it is FAILED and its attempts are below this value. Read by the consumer of the records, not by the extraction. */
+  maxAttempts: Scalars['GraphQLInt']['output'];
+  /** Seconds subtracted from the watermark to build the lower bound of the first page of each pass, so records committed late in SAP are read again. Duplicates are absorbed by the idempotent consumer. Raise it above 3600 if SAP stamps change times in a local time zone with daylight saving. */
+  overlapSeconds: Scalars['GraphQLInt']['output'];
+  /** Number of records requested per page ($top). A pass ends when a page returns fewer records than this value. */
+  pageSize: Scalars['GraphQLInt']['output'];
+  /** Days a PROCESSED record is kept after its processedAt before the extraction cycle purges it. PENDING and FAILED records are never purged. */
+  retentionDays: Scalars['GraphQLInt']['output'];
+  /** Sequential auto-incremented identifier. Internal use: stable ordering of rows. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Optional $select in OData comma syntax. When set, the request selects these properties plus the key field and the four date and time fields, because the cycle cannot compute the watermark without them. NULL requests every property. */
+  select?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Path segment of the OData service that exposes the entity set. Example: "API_BUSINESS_PARTNER". Appended to the SAP connection base URL. */
+  service: Scalars['GraphQLString']['output'];
+  /** Timestamp of the last modification. Updated when the operator edits the source or when a completed cycle advances the watermark. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SAP-side calendar date of the newest change already stored by pass A (records with a change date). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with watermarkTime means pass A never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction. */
+  watermarkDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** SAP-side time of day, HH:MM:SS, paired with watermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with watermarkDate means pass A never ran. */
+  watermarkTime?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
 export type SapIntegrationSapSyncError = {
   __typename?: 'SapIntegrationSapSyncError';
   /** Etiqueta de texto opcional que identifica el sistema SAP que originó el error. No es una FK: es el valor de la variable de entorno SAP_CONNECTION_ID en el momento del fallo. NULL si la variable no estaba configurada. Semántica idéntica a la de SapEventLog y SapSyncState, permite agrupar errores por sistema SAP en el dashboard. */
@@ -10635,7 +10881,7 @@ export type SapIntegrationSapSyncError = {
   entityType: Scalars['GraphQLString']['output'];
   /** Mensaje de error normalizado. Proviene del mensaje de la excepción capturada, normalizado por SapClient para no incluir credenciales ni tokens. Es el campo principal para el diagnóstico rápido desde el dashboard. El campo payload almacena el contexto completo para análisis en profundidad. */
   errorMessage: Scalars['GraphQLString']['output'];
-  /** Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (el poller no genera registros en SapEventLog). */
+  /** Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (la ruta pull no genera registros en SapEventLog). */
   eventId?: Maybe<Scalars['GraphQLString']['output']>;
   /** Identificador único del registro de error. UUID v4 generado automáticamente. Clave primaria del registro. */
   id: Scalars['ID']['output'];
@@ -10645,7 +10891,7 @@ export type SapIntegrationSapSyncError = {
   payload?: Maybe<Scalars['JSON']['output']>;
   /** Identificador secuencial autoincremental. Uso interno para ordenación cronológica. No expuesto en APIs externas. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la sincronización periódica OData (BusinessPartnerPollingSync). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?". */
+  /** Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la extracción periódica OData por delta (ruta pull, SapPullWorker). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?". */
   source: SapIntegrationSapSyncErrorSourceEnum;
   /** Fase del pipeline de sincronización donde ocurrió el error. FETCH: el error se produjo al obtener el dato de SAP (TLS, autenticación, HTTP 4xx/429, red). PROJECT: el error se produjo al mapear o persistir el dato en Aurora (validación ACL, constraint de base de datos, lógica del projector). Este eje independiente de source permite al dashboard responder a la pregunta "¿SAP es inaccesible o es nuestro mapping el que está roto?" (D2). */
   stage: SapIntegrationSapSyncErrorStageEnum;
@@ -10711,6 +10957,76 @@ export type SapIntegrationUpdateSapEventLogsInput = {
   status?: InputMaybe<SapIntegrationSapEventLogStatusEnum>;
   time?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   type?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type SapIntegrationUpdateSapPullRecordByIdInput = {
+  attempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  businessObjectCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  sapKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<SapIntegrationSapPullRecordStatusEnum>;
+};
+
+export type SapIntegrationUpdateSapPullRecordsInput = {
+  attempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  businessObjectCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  sapKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<SapIntegrationSapPullRecordStatusEnum>;
+};
+
+export type SapIntegrationUpdateSapPullSourceByIdInput = {
+  businessObjectCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  changeDateField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  changeTimeField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationDateField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationTimeField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationWatermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  creationWatermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entitySet?: InputMaybe<Scalars['GraphQLString']['input']>;
+  expand?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  intervalMinutes?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  keyField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  maxAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  overlapSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pageSize?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retentionDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  select?: InputMaybe<Scalars['GraphQLString']['input']>;
+  service?: InputMaybe<Scalars['GraphQLString']['input']>;
+  watermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  watermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type SapIntegrationUpdateSapPullSourcesInput = {
+  businessObjectCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  changeDateField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  changeTimeField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationDateField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationTimeField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  creationWatermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  creationWatermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
+  entitySet?: InputMaybe<Scalars['GraphQLString']['input']>;
+  expand?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  intervalMinutes?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  keyField?: InputMaybe<Scalars['GraphQLString']['input']>;
+  maxAttempts?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  overlapSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  pageSize?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  retentionDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  select?: InputMaybe<Scalars['GraphQLString']['input']>;
+  service?: InputMaybe<Scalars['GraphQLString']['input']>;
+  watermarkDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  watermarkTime?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type SapIntegrationUpdateSapSyncErrorByIdInput = {
@@ -33784,6 +34100,540 @@ export type SapIntegrationDeleteSapEventLogsMutation = {
     attempts: number;
     lastAttemptAt?: string | null;
     connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationSapPullRecordFieldsFragment = {
+  __typename?: 'SapIntegrationSapPullRecord';
+  rowId: number;
+  businessObjectCode: string;
+  sapKey: string;
+  payload: any;
+  status: SapIntegrationSapPullRecordStatusEnum;
+  attempts: number;
+  errorMessage?: string | null;
+  processedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type SapIntegrationPaginateSapPullRecordsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationPaginateSapPullRecordsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type SapIntegrationGetSapPullRecordsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationGetSapPullRecordsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'SapIntegrationSapPullRecord';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationFindSapPullRecordByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationFindSapPullRecordByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapPullRecord';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationFindSapPullRecordQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationFindSapPullRecordQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapPullRecord';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationCreateSapPullRecordMutationVariables = Exact<{
+  payload: SapIntegrationCreateSapPullRecordInput;
+}>;
+
+export type SapIntegrationCreateSapPullRecordMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationCreateSapPullRecord?: {
+    __typename?: 'SapIntegrationSapPullRecord';
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationCreateSapPullRecordsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<SapIntegrationCreateSapPullRecordInput>>
+    | InputMaybe<SapIntegrationCreateSapPullRecordInput>;
+}>;
+
+export type SapIntegrationCreateSapPullRecordsMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationCreateSapPullRecords: boolean;
+};
+
+export type SapIntegrationUpdateSapPullRecordByIdMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapPullRecordByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationUpdateSapPullRecordByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapPullRecordById?: {
+    __typename?: 'SapIntegrationSapPullRecord';
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationUpdateSapPullRecordsMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapPullRecordsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationUpdateSapPullRecordsMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapPullRecords: Array<{
+    __typename?: 'SapIntegrationSapPullRecord';
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationDeleteSapPullRecordByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationDeleteSapPullRecordByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapPullRecordById?: {
+    __typename?: 'SapIntegrationSapPullRecord';
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationDeleteSapPullRecordsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationDeleteSapPullRecordsMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapPullRecords: Array<{
+    __typename?: 'SapIntegrationSapPullRecord';
+    rowId: number;
+    businessObjectCode: string;
+    sapKey: string;
+    payload: any;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: number;
+    errorMessage?: string | null;
+    processedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationSapPullSourceFieldsFragment = {
+  __typename?: 'SapIntegrationSapPullSource';
+  rowId: number;
+  businessObjectCode: string;
+  service: string;
+  entitySet: string;
+  keyField: string;
+  expand?: string | null;
+  select?: string | null;
+  creationDateField: string;
+  creationTimeField: string;
+  changeDateField: string;
+  changeTimeField: string;
+  pageSize: number;
+  intervalMinutes: number;
+  overlapSeconds: number;
+  maxAttempts: number;
+  retentionDays: number;
+  isActive: boolean;
+  watermarkDate?: string | null;
+  watermarkTime?: string | null;
+  creationWatermarkDate?: string | null;
+  creationWatermarkTime?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type SapIntegrationPaginateSapPullSourcesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationPaginateSapPullSourcesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type SapIntegrationGetSapPullSourcesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationGetSapPullSourcesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'SapIntegrationSapPullSource';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationFindSapPullSourceByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationFindSapPullSourceByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapPullSource';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationFindSapPullSourceQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationFindSapPullSourceQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapPullSource';
+    id: string;
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationCreateSapPullSourceMutationVariables = Exact<{
+  payload: SapIntegrationCreateSapPullSourceInput;
+}>;
+
+export type SapIntegrationCreateSapPullSourceMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationCreateSapPullSource?: {
+    __typename?: 'SapIntegrationSapPullSource';
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationUpdateSapPullSourceByIdMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapPullSourceByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationUpdateSapPullSourceByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapPullSourceById?: {
+    __typename?: 'SapIntegrationSapPullSource';
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationUpdateSapPullSourcesMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapPullSourcesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationUpdateSapPullSourcesMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapPullSources: Array<{
+    __typename?: 'SapIntegrationSapPullSource';
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type SapIntegrationDeleteSapPullSourceByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationDeleteSapPullSourceByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapPullSourceById?: {
+    __typename?: 'SapIntegrationSapPullSource';
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type SapIntegrationDeleteSapPullSourcesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type SapIntegrationDeleteSapPullSourcesMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapPullSources: Array<{
+    __typename?: 'SapIntegrationSapPullSource';
+    rowId: number;
+    businessObjectCode: string;
+    service: string;
+    entitySet: string;
+    keyField: string;
+    expand?: string | null;
+    select?: string | null;
+    creationDateField: string;
+    creationTimeField: string;
+    changeDateField: string;
+    changeTimeField: string;
+    pageSize: number;
+    intervalMinutes: number;
+    overlapSeconds: number;
+    maxAttempts: number;
+    retentionDays: number;
+    isActive: boolean;
+    watermarkDate?: string | null;
+    watermarkTime?: string | null;
+    creationWatermarkDate?: string | null;
+    creationWatermarkTime?: string | null;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;

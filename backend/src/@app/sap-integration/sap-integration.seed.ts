@@ -136,4 +136,82 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion sapIntegration.sapSyncState */
+
+  /* #region sapIntegration.sapPullSource */
+  {
+    id: '803da5af-241c-52af-91a1-b979536e5bba',
+    name: 'sapIntegration.sapPullSource.access',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '01790d79-0884-59a4-94cf-88eee6ea0ebd',
+    name: 'sapIntegration.sapPullSource.get',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '989ca77f-0105-517f-b2b0-beb566037a8d',
+    name: 'sapIntegration.sapPullSource.create',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'b3d75f30-6073-5e69-819e-6a15e704c86c',
+    name: 'sapIntegration.sapPullSource.update',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '0c1cf21e-6698-5c22-a004-828bf592d2d7',
+    name: 'sapIntegration.sapPullSource.upsert',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '85a20d0e-228b-5c75-89fd-cbc5aa0163de',
+    name: 'sapIntegration.sapPullSource.delete',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  /* #endregion sapIntegration.sapPullSource */
+
+  /* #region sapIntegration.sapPullRecord */
+  {
+    id: '86539752-546b-59ef-905d-27170c88b287',
+    name: 'sapIntegration.sapPullRecord.access',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'd4ad0ddd-fb76-5b62-9ed2-3e43cecd862a',
+    name: 'sapIntegration.sapPullRecord.get',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '6ac0dfd5-112d-5b47-9fce-c39ff1ced5ca',
+    name: 'sapIntegration.sapPullRecord.create',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'ee87d725-021a-568f-b843-8503b16ba5b6',
+    name: 'sapIntegration.sapPullRecord.update',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: '52033a87-ee83-5a48-af5e-b929cd5d7bde',
+    name: 'sapIntegration.sapPullRecord.upsert',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  {
+    id: 'b22432c5-5ff0-559d-a7aa-7de0a42fe28e',
+    name: 'sapIntegration.sapPullRecord.delete',
+    boundedContextId: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
+    roleIds: [],
+  },
+  /* #endregion sapIntegration.sapPullRecord */
 ];
