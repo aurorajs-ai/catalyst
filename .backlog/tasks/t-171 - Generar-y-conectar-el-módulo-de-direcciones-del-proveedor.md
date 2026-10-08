@@ -1,10 +1,10 @@
 ---
 id: T-171
 title: Generar y conectar el módulo de direcciones del proveedor
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:35'
-updated_date: '2026-09-18 21:41'
+updated_date: '2026-10-08 14:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
