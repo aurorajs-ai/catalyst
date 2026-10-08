@@ -1,10 +1,10 @@
 ---
 id: T-150
 title: Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-08 14:52'
+updated_date: '2026-10-08 14:53'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
