@@ -1,10 +1,10 @@
 ---
 id: T-245
 title: 'Edición de eventos: duración y peso recalculados en cascada hasta la campaña'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 23:50'
-updated_date: '2026-10-08 07:23'
+updated_date: '2026-10-08 07:53'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -100,5 +100,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-10-08 06:41
 ---
 Sesión interactiva viva (worktree .claude/worktrees/T-245): vuelve a In Progress. Quedan el archivo de OpenSpec, la promoción de las reglas de negocio, el espejo del packager y el PR.
+---
+
+created: 2026-10-08 07:53
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
