@@ -3,10 +3,10 @@ id: T-247
 title: >-
   Construir las tablas de decisión del motor de reglas con guardado y orden
   atómicos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-07 11:01'
-updated_date: '2026-10-08 06:53'
+updated_date: '2026-10-08 07:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
