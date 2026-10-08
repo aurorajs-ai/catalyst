@@ -311,14 +311,21 @@ rules-engine-definition/
 ├── data-access/  rules-engine-definition-panel.graphql.ts   (entities, catalog, definitions with relations, save, reorders, options)
 │                 rules-engine-definition-panel.resolvers.ts (ResolveFn: entities)
 │                 rules-engine-definition-panel.derive.ts    (+ .spec.ts: draft ↔ payload, dirty parts, cell control kind, reorder lists, display text)
-├── features/     rules-engine-definition-panel.page.ts      (routed container, default export)
+├── features/     rules-engine-definition-panel.page.ts      (routed list: entity, compact tables, drag)
+│                 rules-engine-definition-detail.page.ts     (routed detail: structure + rules, one Save)
 └── ui/           rules-engine-definition-table.component.ts    (presentational compact table)
                   rules-engine-definition-editor.component.ts   (name, columns, rows)
                   rules-engine-definition-cell.component.ts     (typed control switch)
                   rules-engine-string-list-input.component.ts   (email list / allowed values)
 ```
 
-- Container-presentational: the page owns data and calls; `ui/` components take inputs and emit.
+- Container-presentational: the pages own data and calls; `ui/` components take inputs and emit.
+- List and detail (owner, visual pass of 3.13): the list reads and orders definitions; the detail
+  (`automation/rules-engine-definition/new` and `/:id`) composes one definition, with the structure
+  (name, then condition columns, then action columns, never interleaved) visually apart from the
+  rules (rows). Save returns to the list; leaving the detail with unsaved changes asks for
+  confirmation through the route's `canDeactivate`. One page holding both distracted from the
+  definition being composed.
 - Data: fetchers and composables of `@aurora/modules/graphql` (discovery protocol of
   `catalyst-data-layer` at apply time); the catalog is read with the generated field, operator and
   action-type documents filtered by `entityId`.

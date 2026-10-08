@@ -1,8 +1,8 @@
 ## Purpose
 
-Gives business administrators one screen where they compose the rules of an entity as decision
-tables with typed controls, and set their execution order by dragging, without JSON and without
-help from the development team (PRD F16).
+Gives business administrators a list screen where they read the decision tables of an entity and
+set their execution order by dragging, and a detail screen where they compose one decision table
+with typed controls, without JSON and without help from the development team (PRD F16).
 
 ## ADDED Requirements
 
@@ -37,10 +37,14 @@ labels), and one line per row with each cell's value, inactive rows visibly dist
   rows
 - **THEN** the panel shows its name, three column headers and three rows with their cell values
 
-### Requirement: A definition is edited on one screen with typed controls
+### Requirement: A definition is edited on its own detail screen with typed controls
 
-Selecting or creating a definition SHALL open its editor on the same screen. The editor SHALL let the
-user set the name, add, remove and order condition and action columns, set a condition column's
+Creating a definition, or selecting one in the list, SHALL open its detail screen, which has its own
+address. The detail SHALL show the structure (the name, the condition columns and the action
+columns) apart from the rules (the rows). Condition columns SHALL be grouped before action columns
+and SHALL NOT be interleaved with them: the order of condition columns has no effect on evaluation,
+and the order of action columns is the order in which a row runs its actions. The detail SHALL let
+the user set the name, add, remove and order condition and action columns, set a condition column's
 allowed values, and add, edit, deactivate and remove rows. Each cell SHALL use a control typed by its
 column: a text input for `TEXT`, a numeric input for `NUMBER`, a selection list when the column
 declares allowed values or the field is `OPTIONS`, an asynchronous search for `REFERENCE`, a toggle
@@ -62,15 +66,20 @@ reference code SHALL be displayed with its label.
 ### Requirement: One Save persists the whole definition
 
 The editor SHALL have one Save action that sends the complete definition to the atomic save
-operation. While saving, the editor SHALL prevent a second submission. On success it SHALL show the
-persisted definition; on rejection it SHALL keep the user's edits, show the translated error and
-leave every persisted definition unchanged. Leaving the editor with unsaved changes SHALL ask for
-confirmation.
+operation. While saving, the editor SHALL prevent a second submission. On success it SHALL return to the
+list, which shows the persisted definition; on rejection it SHALL keep the user's edits, show the translated error and
+leave every persisted definition unchanged. Leaving the detail screen with unsaved changes SHALL
+ask for confirmation.
 
 #### Scenario: Successful save
 
 - **WHEN** the user adds a row and presses Save
 - **THEN** the definition is persisted in one request and the list shows the new row
+
+#### Scenario: Leaving with unsaved changes
+
+- **WHEN** the user edits a cell and navigates back to the list without saving
+- **THEN** the panel asks for confirmation and stays on the detail if the user cancels
 
 #### Scenario: Rejected save keeps the edits
 
@@ -80,8 +89,9 @@ confirmation.
 
 ### Requirement: Order is changed by dragging
 
-The user SHALL reorder the definitions of the entity, and the rows inside a definition, by dragging
-a handle. Each completed drag SHALL be persisted through the matching atomic reorder operation with
+In the list, the user SHALL reorder the definitions of the entity, and the rows inside a
+definition, by dragging a handle. In the detail, the row order is part of the definition and is
+persisted by its Save. Each completed drag SHALL be persisted through the matching atomic reorder operation with
 the complete ordered list; on failure the panel SHALL restore the previous order and show the error.
 Rows SHALL NOT be dragged from one definition to another.
 
