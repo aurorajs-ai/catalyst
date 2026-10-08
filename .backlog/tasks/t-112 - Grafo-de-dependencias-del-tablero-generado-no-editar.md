@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-08 14:02'
+updated_date: '2026-10-08 14:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,7 +49,7 @@ LISTAS — sin dependencias abiertas
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
-  T-252 [To Do] - Verificar el sondeo delta contra el S/4 de IAG7
+  T-252 [In Progress] - Verificar el sondeo delta contra el S/4 de IAG7
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
