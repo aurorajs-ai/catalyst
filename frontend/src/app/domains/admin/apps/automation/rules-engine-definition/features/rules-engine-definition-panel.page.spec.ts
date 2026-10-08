@@ -597,6 +597,102 @@ describe('RulesEngineDefinitionPanelPage', () => {
     });
   });
 
+  describe('option labels in the table', () => {
+    const partnerField = {
+      id: 'f-partner',
+      entityId: 'e-1',
+      code: 'PARTNER',
+      label: 'Partner',
+      valueType: ValueType.REFERENCE,
+    };
+
+    function partnerDefinition() {
+      const cell = (rowId: string, value: string) => ({
+        id: `${rowId}-c`,
+        columnId: 'c-partner',
+        value,
+        parameters: null,
+      });
+
+      return {
+        id: 'd-5',
+        entityId: 'e-1',
+        name: 'Partners',
+        sort: 0,
+        columns: [
+          {
+            id: 'c-partner',
+            kind: ColumnKind.CONDITION,
+            sort: 0,
+            fieldId: 'f-partner',
+            operatorId: 'o-eq',
+            actionTypeId: null,
+            allowedValues: null,
+          },
+        ],
+        rows: [
+          { id: 'p-1', sort: 0, isActive: true, cells: [cell('p-1', 'P-1')] },
+          { id: 'p-2', sort: 1, isActive: true, cells: [cell('p-2', 'P-2')] },
+          { id: 'p-3', sort: 2, isActive: true, cells: [cell('p-3', 'P-1')] },
+        ],
+      };
+    }
+
+    function partnerOverrides(options: Handler): Record<string, Handler> {
+      return {
+        AutomationGetRulesEngineFields: () => of({ data: { objects: [partnerField] } }),
+        AutomationGetRulesEngineDefinitionsForPanel: () =>
+          of({ data: { objects: [partnerDefinition()] } }),
+        AutomationGetOptionsRulesEngineEntity: options,
+      };
+    }
+
+    it('shows the label of a stored reference, resolving each target in one call', async () => {
+      const { fixture, backend } = await setup({
+        overrides: partnerOverrides(() =>
+          of({
+            data: {
+              automationGetOptionsRulesEngineEntity: [
+                { code: 'P-1', label: 'Partner One' },
+                { code: 'P-2', label: 'Partner Two' },
+              ],
+            },
+          }),
+        ),
+      });
+
+      const calls = backend.callsOf('AutomationGetOptionsRulesEngineEntity');
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0].variables.payload).toEqual({
+        entityId: 'e-1',
+        fieldCode: 'PARTNER',
+        codes: ['P-1', 'P-2'],
+      });
+
+      const text = rowTexts(fixture, 0).join(' | ');
+
+      expect(text).toContain('Partner One');
+      expect(text).toContain('Partner Two');
+      expect(text).not.toContain('P-1');
+    });
+
+    it('shows the code until the label arrives, then the label', async () => {
+      const pending = new Subject<unknown>();
+      const { fixture } = await setup({ overrides: partnerOverrides(() => pending) });
+
+      expect(rowTexts(fixture, 0).join(' ')).toContain('P-1');
+
+      pending.next({
+        data: { automationGetOptionsRulesEngineEntity: [{ code: 'P-1', label: 'Partner One' }] },
+      });
+      pending.complete();
+      await settle(fixture);
+
+      expect(rowTexts(fixture, 0).join(' ')).toContain('Partner One');
+    });
+  });
+
   describe('permissions', () => {
     it('is read-only without either permission', async () => {
       const { fixture } = await setup({ permissions: [] });
