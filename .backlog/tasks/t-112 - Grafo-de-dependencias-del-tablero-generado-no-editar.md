@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-08 18:47'
+updated_date: '2026-10-08 18:58'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,7 +32,7 @@ LISTAS — sin dependencias abiertas
   T-150 [In Progress] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
-  T-155 [To Do] - Crear el visor de PDF e imagen con miniaturas y paginación
+  T-155 [In Progress] - Crear el visor de PDF e imagen con miniaturas y paginación
   T-157 [In Progress] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
