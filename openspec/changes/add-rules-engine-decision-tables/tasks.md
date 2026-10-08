@@ -93,7 +93,7 @@ so no security-review task applies.
 - [x] 3.13 Visual pass with `layout-design-system` and the Spartan skill; the user runs `pnpm dev` and composes a fixture definition end to end (create, save, edit a row, drag a row and a definition, delete). Verify: owner confirmation in the task notes.
 - [x] 3.14 Docs: a panel paragraph in `cliter/automation/CONTEXT.md` and the `catalyst-automation` skill (where the panel lives, why no generated frontend for the definition modules); run `catalyst-update-skill-registry`. Verify: both files point to `rules-engine-definition/features/rules-engine-definition-panel.page.ts`.
 - [x] 3.15 Prettier on the diff, frontend lint, `pnpm hr:lint-barrels`, scoped frontend tests. Verify: all pass.
-- [ ] 3.16 SPEC CONFORMITY (fresh context, read-only verifier): every requirement and scenario of `rules-engine-admin-panel`, implemented / partial / missing with file:line and test. Verify: nothing partial or missing.
+- [x] 3.16 SPEC CONFORMITY (fresh context, read-only verifier): every requirement and scenario of `rules-engine-admin-panel`, implemented / partial / missing with file:line and test. Verify: nothing partial or missing.
 - [ ] 3.17 `judgment-day` with two blind judges, verified findings fixed, one scoped re-judge. Verify: final verdict APPROVED.
 - [ ] 3.18 Tick every T-139 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 - [ ] 3.19 After the three PRs are merged, run `/opsx:archive add-rules-engine-decision-tables`. Verify: the change sits under `openspec/changes/archive/` and the main specs are updated.

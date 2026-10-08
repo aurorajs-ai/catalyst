@@ -113,7 +113,7 @@ columns, allowed values, new and deleted definitions, definition drag) SHALL be 
 `automation.rulesEngineDefinition.update`; row controls (cells, active flag, new and deleted rows,
 row drag) only with `automation.rulesEngineDefinitionRow.update`. Without either, the panel SHALL be
 read-only. The navigation SHALL no longer offer rules, conditions, actions, mailboxes or destination
-codes. All panel texts SHALL be translated in the automation translation scope.
+codes. Every text specific to the panel SHALL be translated in the automation translation scope; generic texts (cancel, delete, saved) reuse the global keys.
 
 #### Scenario: Rows-only editor
 
