@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 31,
-  "totalRules": 188,
-  "activeRules": 158,
+  "totalFiles": 33,
+  "totalRules": 193,
+  "activeRules": 163,
   "derogatedRules": 30,
   "proposedRules": 0,
   "byId": {
@@ -11748,6 +11748,171 @@
       "severity": "informational",
       "last_updated": "2026-06-24"
     },
+    "BR-SAP-PULL-RECORD-001": {
+      "id": "BR-SAP-PULL-RECORD-001",
+      "title": "La extracción guarda cada registro como una fila `PENDING` con su payload y solo la purga por retención elimina filas `PROCESSED`",
+      "filePath": "cliter/sap-integration/business-rules/sap-pull-record.md",
+      "bounded_contexts": [
+        "sap-integration"
+      ],
+      "aggregates": [
+        "sap-integration/sap-pull-record"
+      ],
+      "paths": [
+        "cliter/sap-integration/sap-pull-record.aurora.yaml",
+        "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts"
+      ],
+      "keywords": [
+        "registro extraído",
+        "pull record",
+        "cola en tabla",
+        "table queue",
+        "purga por retención",
+        "retention purge",
+        "timbre",
+        "doorbell",
+        "payload OData"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
+    },
+    "BR-SAP-PULL-RECORD-002": {
+      "id": "BR-SAP-PULL-RECORD-002",
+      "title": "Al final de cada ciclo, aunque no haya filas nuevas, se emite un aviso sin datos por objeto de negocio",
+      "filePath": "cliter/sap-integration/business-rules/sap-pull-record.md",
+      "bounded_contexts": [
+        "sap-integration"
+      ],
+      "aggregates": [
+        "sap-integration/sap-pull-record"
+      ],
+      "paths": [
+        "cliter/sap-integration/sap-pull-record.aurora.yaml",
+        "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts"
+      ],
+      "keywords": [
+        "registro extraído",
+        "pull record",
+        "cola en tabla",
+        "table queue",
+        "purga por retención",
+        "retention purge",
+        "timbre",
+        "doorbell",
+        "payload OData"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-10-08"
+    },
+    "BR-SAP-PULL-SOURCE-001": {
+      "id": "BR-SAP-PULL-SOURCE-001",
+      "title": "La marca de cada pasada solo avanza cuando todas las páginas del ciclo quedaron guardadas como filas",
+      "filePath": "cliter/sap-integration/business-rules/sap-pull-source.md",
+      "bounded_contexts": [
+        "sap-integration"
+      ],
+      "aggregates": [
+        "sap-integration/sap-pull-source"
+      ],
+      "paths": [
+        "cliter/sap-integration/sap-pull-source.aurora.yaml",
+        "backend/src/@app/sap-integration/application/services/sap-pull-delta.ts",
+        "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-lock.ts"
+      ],
+      "keywords": [
+        "extracción por delta",
+        "delta pull",
+        "marca de agua",
+        "watermark",
+        "paginado keyset",
+        "keyset pagination",
+        "solape de ventana",
+        "window overlap",
+        "bloqueo advisory",
+        "advisory lock",
+        "fuente de extracción",
+        "pull source"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
+    },
+    "BR-SAP-PULL-SOURCE-002": {
+      "id": "BR-SAP-PULL-SOURCE-002",
+      "title": "El filtro delta incluye los registros nunca modificados por su fecha y hora de creación y relee un solape de ventana antes de la marca",
+      "filePath": "cliter/sap-integration/business-rules/sap-pull-source.md",
+      "bounded_contexts": [
+        "sap-integration"
+      ],
+      "aggregates": [
+        "sap-integration/sap-pull-source"
+      ],
+      "paths": [
+        "cliter/sap-integration/sap-pull-source.aurora.yaml",
+        "backend/src/@app/sap-integration/application/services/sap-pull-delta.ts",
+        "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-lock.ts"
+      ],
+      "keywords": [
+        "extracción por delta",
+        "delta pull",
+        "marca de agua",
+        "watermark",
+        "paginado keyset",
+        "keyset pagination",
+        "solape de ventana",
+        "window overlap",
+        "bloqueo advisory",
+        "advisory lock",
+        "fuente de extracción",
+        "pull source"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
+    },
+    "BR-SAP-PULL-SOURCE-003": {
+      "id": "BR-SAP-PULL-SOURCE-003",
+      "title": "Dos extracciones de la misma fuente nunca corren a la vez",
+      "filePath": "cliter/sap-integration/business-rules/sap-pull-source.md",
+      "bounded_contexts": [
+        "sap-integration"
+      ],
+      "aggregates": [
+        "sap-integration/sap-pull-source"
+      ],
+      "paths": [
+        "cliter/sap-integration/sap-pull-source.aurora.yaml",
+        "backend/src/@app/sap-integration/application/services/sap-pull-delta.ts",
+        "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts",
+        "backend/src/@app/sap-integration/application/workers/sap-pull-lock.ts"
+      ],
+      "keywords": [
+        "extracción por delta",
+        "delta pull",
+        "marca de agua",
+        "watermark",
+        "paginado keyset",
+        "keyset pagination",
+        "solape de ventana",
+        "window overlap",
+        "bloqueo advisory",
+        "advisory lock",
+        "fuente de extracción",
+        "pull source"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
+    },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
       "title": "Una definición de campo personalizado pertenece a un grupo y su key es inmutable",
@@ -12281,7 +12446,12 @@
       "BR-REPORT-015"
     ],
     "sap-integration": [
-      "BR-SAP-EVENT-LOG-001"
+      "BR-SAP-EVENT-LOG-001",
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002",
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
     ],
     "tools": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -12879,6 +13049,15 @@
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
+    ],
+    "sap-integration/sap-pull-record": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "sap-integration/sap-pull-source": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
     ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -19902,6 +20081,102 @@
     "bullmq": [
       "BR-SAP-EVENT-LOG-001"
     ],
+    "registro extraído": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "pull record": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "cola en tabla": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "table queue": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "purga por retención": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "retention purge": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "timbre": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "doorbell": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "payload odata": [
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "extracción por delta": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "delta pull": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "marca de agua": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "watermark": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "paginado keyset": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "keyset pagination": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "solape de ventana": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "window overlap": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "bloqueo advisory": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "advisory lock": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "fuente de extracción": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
+    "pull source": [
+      "BR-SAP-PULL-SOURCE-001",
+      "BR-SAP-PULL-SOURCE-002",
+      "BR-SAP-PULL-SOURCE-003"
+    ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
@@ -23611,6 +23886,57 @@
       "pattern": "backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts",
       "ruleIds": [
         "BR-SAP-EVENT-LOG-001"
+      ]
+    },
+    {
+      "pattern": "cliter/sap-integration/sap-pull-record.aurora.yaml",
+      "ruleIds": [
+        "BR-SAP-PULL-RECORD-001",
+        "BR-SAP-PULL-RECORD-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts",
+      "ruleIds": [
+        "BR-SAP-PULL-RECORD-001",
+        "BR-SAP-PULL-RECORD-002",
+        "BR-SAP-PULL-SOURCE-001",
+        "BR-SAP-PULL-SOURCE-002",
+        "BR-SAP-PULL-SOURCE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts",
+      "ruleIds": [
+        "BR-SAP-PULL-RECORD-001",
+        "BR-SAP-PULL-RECORD-002",
+        "BR-SAP-PULL-SOURCE-001",
+        "BR-SAP-PULL-SOURCE-002",
+        "BR-SAP-PULL-SOURCE-003"
+      ]
+    },
+    {
+      "pattern": "cliter/sap-integration/sap-pull-source.aurora.yaml",
+      "ruleIds": [
+        "BR-SAP-PULL-SOURCE-001",
+        "BR-SAP-PULL-SOURCE-002",
+        "BR-SAP-PULL-SOURCE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/sap-integration/application/services/sap-pull-delta.ts",
+      "ruleIds": [
+        "BR-SAP-PULL-SOURCE-001",
+        "BR-SAP-PULL-SOURCE-002",
+        "BR-SAP-PULL-SOURCE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/sap-integration/application/workers/sap-pull-lock.ts",
+      "ruleIds": [
+        "BR-SAP-PULL-SOURCE-001",
+        "BR-SAP-PULL-SOURCE-002",
+        "BR-SAP-PULL-SOURCE-003"
       ]
     },
     {
