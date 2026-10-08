@@ -297,7 +297,7 @@ La edición de un evento valida el estado que dejaría tras aplicarse, no solo l
 ### Implementa
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts:91` — captura `endAt` una sola vez; `:104` — lo persiste con `endAt.toISOString()`.
-- `backend/src/database/migrations/drizzle/20261007121546_repair-production-event-end-at-offset/migration.sql:8` — `UPDATE` de reparación con el predicado de desfase de 3600 s o 7200 s (±1 s), aplicado al arrancar.
+- `backend/src/database/migrations/drizzle/20261008065726_repair-production-event-end-at-offset/migration.sql:8` — `UPDATE` de reparación con el predicado de desfase de 3600 s o 7200 s (±1 s), aplicado al arrancar.
 
 ### Tests
 
