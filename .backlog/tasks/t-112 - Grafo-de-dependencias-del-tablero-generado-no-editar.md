@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-08 07:00'
+updated_date: '2026-10-08 07:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,6 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura
+  T-139 [To Do] - Construir el panel de administración visual del motor de reglas
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
@@ -48,12 +49,10 @@ LISTAS — sin dependencias abiertas
   T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
   T-245 [In Progress] - Edición de eventos: duración y peso recalculados en cascada hasta la campaña
-  T-247 [To Do] - Construir las tablas de decisión del motor de reglas con guardado y orden atómicos
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
-  T-139 [To Do] - Construir el panel de administración visual del motor de reglas  espera a: T-247
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas  espera a: T-135
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-155, T-171
