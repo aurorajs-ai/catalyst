@@ -244,6 +244,8 @@
     "DetailSubtitle": "Compón la estructura y las reglas de una definición y guárdala como un todo.",
     "DetailBack": "Volver al listado",
     "DetailLoading": "Cargando la definición",
+    "DetailNotFoundTitle": "Definición no encontrada",
+    "DetailNotFound": "Esta definición no existe o ya no está disponible.",
     "LeaveTitle": "¿Salir sin guardar?",
     "LeaveMessage": "Las modificaciones de esta definición no se han guardado. Si sales, se perderán.",
     "LeaveStay": "Seguir editando",
