@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-08 14:47'
+updated_date: '2026-10-08 14:52'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -37,7 +37,7 @@ LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-164 [To Do] - Abrir la escritura programática de campos personalizados por un puerto
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
-  T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
+  T-171 [In Progress] - Generar y conectar el módulo de direcciones del proveedor
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
@@ -49,14 +49,13 @@ LISTAS — sin dependencias abiertas
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-252 [In Progress] - Verificar el sondeo delta contra el S/4 de IAG7
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas  espera a: T-135
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-155, T-171
-  T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-171, T-252
+  T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-171
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164

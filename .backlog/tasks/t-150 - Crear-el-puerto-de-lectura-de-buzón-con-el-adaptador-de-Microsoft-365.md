@@ -4,6 +4,7 @@ title: Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
+updated_date: '2026-10-08 14:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -27,7 +28,7 @@ Evidencia: medición del 2026-09-18, sin dependencia ni código de Graph o IMAP.
 Hecho cuando: un consumidor inyecta el puerto, lista los correos nuevos de un buzón con sus adjuntos y marca un correo como procesado.
 
 Va supervisada: añade una dependencia a backend/package.json, que ningún carril puede tocar.
-Artefactos nuevos permitidos: el puerto de buzón y su submódulo adaptador. Su lugar (módulo de plataforma o contexto) y el protocolo (Graph API o IMAP) se deciden en /opsx:explore con el propietario.
+Artefactos nuevos permitidos: el puerto de buzón y su submódulo adaptador de Microsoft 365 (Graph API). El adaptador IMAP es T-253. El lugar del puerto (módulo de plataforma o contexto) se decide en /opsx:explore con el propietario.
 
 Test command: pnpm --filter aurora-back test
 <!-- SECTION:DESCRIPTION:END -->
