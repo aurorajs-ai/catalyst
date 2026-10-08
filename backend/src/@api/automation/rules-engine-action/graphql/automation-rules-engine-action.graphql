@@ -16,7 +16,7 @@ type AutomationRulesEngineAction {
   ruleId: ID!
   rule: AutomationRulesEngineRule
   """
-  Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity.
+  Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity.
   """
   actionTypeId: ID!
   actionType: AutomationRulesEngineActionType
@@ -83,20 +83,4 @@ type Query {
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): Pagination!
-}
-
-type Mutation {
-  automationCreateRulesEngineAction(
-    payload: AutomationCreateRulesEngineActionInput!
-  ): AutomationRulesEngineAction
-
-  automationUpdateRulesEngineActionById(
-    payload: AutomationUpdateRulesEngineActionByIdInput!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineAction
-
-  automationDeleteRulesEngineActionById(
-    id: ID!
-    constraint: QueryStatementInput
-  ): AutomationRulesEngineAction
 }

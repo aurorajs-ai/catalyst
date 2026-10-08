@@ -526,4 +526,160 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion automation.rulesEngineAction */
+
+  /* #region automation.rulesEngineDefinition */
+  {
+    id: '9a9d5d2d-329b-5629-bb51-8dfb90538e76',
+    name: 'automation.rulesEngineDefinition.access',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'd24b89c7-2dca-59d8-bbae-bff7b052a9d5',
+    name: 'automation.rulesEngineDefinition.get',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '4e9743c8-2cb4-591e-a2bb-09a3b49e709e',
+    name: 'automation.rulesEngineDefinition.create',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'bb07c32d-6271-54b8-be64-7f412caca132',
+    name: 'automation.rulesEngineDefinition.update',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'cb01f46b-095b-54fd-8853-3d255bf4d636',
+    name: 'automation.rulesEngineDefinition.upsert',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '397b763c-d27d-5cdd-be27-f40bdb196e41',
+    name: 'automation.rulesEngineDefinition.delete',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  /* #endregion automation.rulesEngineDefinition */
+
+  /* #region automation.rulesEngineDefinitionColumn */
+  {
+    id: 'f73028ec-4408-5586-b1e0-3aed0fc3f0e7',
+    name: 'automation.rulesEngineDefinitionColumn.access',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '04b5797d-88a8-5656-840c-006a472df29d',
+    name: 'automation.rulesEngineDefinitionColumn.get',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'e4b8dc04-5f7a-5efd-9a3f-154e18d13366',
+    name: 'automation.rulesEngineDefinitionColumn.create',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '5518fb44-e10e-56b9-9bb4-33ff96dd917a',
+    name: 'automation.rulesEngineDefinitionColumn.update',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'ac862e77-97f1-5f6b-b37d-09458773bec6',
+    name: 'automation.rulesEngineDefinitionColumn.upsert',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'a148ea3b-dde1-5e2c-a848-ed9ad06e2010',
+    name: 'automation.rulesEngineDefinitionColumn.delete',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  /* #endregion automation.rulesEngineDefinitionColumn */
+
+  /* #region automation.rulesEngineDefinitionRow */
+  {
+    id: '83d54dfa-e60d-5fc5-b25d-e0f1ae082acb',
+    name: 'automation.rulesEngineDefinitionRow.access',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '0f51e519-9dd2-5bbb-8999-a97a4e8aa71a',
+    name: 'automation.rulesEngineDefinitionRow.get',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'c0c35393-8633-5645-a2d8-bdc1bd7a417e',
+    name: 'automation.rulesEngineDefinitionRow.create',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'bb98ef38-10d1-57e5-a6fe-da56e282cf22',
+    name: 'automation.rulesEngineDefinitionRow.update',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'b989dd29-b7c6-5892-8ec5-11dce2671411',
+    name: 'automation.rulesEngineDefinitionRow.upsert',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '90f45b6a-512c-5456-84c2-6f36ea3a1844',
+    name: 'automation.rulesEngineDefinitionRow.delete',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  /* #endregion automation.rulesEngineDefinitionRow */
+
+  /* #region automation.rulesEngineDefinitionCell */
+  {
+    id: 'a05994cc-308f-541f-97f9-96f11d64ce7f',
+    name: 'automation.rulesEngineDefinitionCell.access',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '56d73e41-e65d-53b2-80e7-7a434e61dcb4',
+    name: 'automation.rulesEngineDefinitionCell.get',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '5e333438-7fc9-5457-a42a-ec5cda5a7e47',
+    name: 'automation.rulesEngineDefinitionCell.create',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '1705afbc-d0db-5cf0-adbe-cd79921b268d',
+    name: 'automation.rulesEngineDefinitionCell.update',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: '34577efe-93f6-5b36-965a-f8c5854ebfeb',
+    name: 'automation.rulesEngineDefinitionCell.upsert',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  {
+    id: 'c25e0044-4668-5c00-8728-aa002467f99f',
+    name: 'automation.rulesEngineDefinitionCell.delete',
+    boundedContextId: 'f79a6af6-d44a-5a70-a754-6efda9099dd3',
+    roleIds: [],
+  },
+  /* #endregion automation.rulesEngineDefinitionCell */
 ];

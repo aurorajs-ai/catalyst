@@ -49,6 +49,39 @@ export type AutomationCreateRulesEngineConditionInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type AutomationCreateRulesEngineDefinitionCellInput = {
+  columnId: Scalars['ID']['input'];
+  definitionRowId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  parameters?: InputMaybe<Scalars['JSON']['input']>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationCreateRulesEngineDefinitionColumnInput = {
+  actionTypeId?: InputMaybe<Scalars['ID']['input']>;
+  allowedValues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  definitionId: Scalars['ID']['input'];
+  fieldId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  kind: AutomationRulesEngineDefinitionColumnKindEnum;
+  operatorId?: InputMaybe<Scalars['ID']['input']>;
+  sort: Scalars['GraphQLInt']['input'];
+};
+
+export type AutomationCreateRulesEngineDefinitionInput = {
+  entityId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  sort: Scalars['GraphQLInt']['input'];
+};
+
+export type AutomationCreateRulesEngineDefinitionRowInput = {
+  definitionId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  sort: Scalars['GraphQLInt']['input'];
+};
+
 export type AutomationCreateRulesEngineEntityInput = {
   entityType: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
@@ -69,6 +102,8 @@ export type AutomationCreateRulesEngineOperatorInput = {
 };
 
 export type AutomationCreateRulesEngineRuleInput = {
+  definitionId: Scalars['ID']['input'];
+  definitionRowId: Scalars['ID']['input'];
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
@@ -139,10 +174,28 @@ export type AutomationGetOptionsRulesEngineEntityInput = {
   search?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+/**
+ * Payload of the definition reorder: every definition id of the entity, in the new order. It must be
+ * exactly the current set of the entity, with no missing, repeated or foreign id.
+ */
+export type AutomationReorderRulesEngineDefinitionInput = {
+  definitionIds: Array<Scalars['ID']['input']>;
+  entityId: Scalars['ID']['input'];
+};
+
+/**
+ * Payload of the row reorder: every row id of the definition, in the new order. It must be exactly the
+ * current set of the definition, with no missing, repeated or foreign id.
+ */
+export type AutomationReorderRulesEngineDefinitionRowInput = {
+  definitionId: Scalars['ID']['input'];
+  rowIds: Array<Scalars['ID']['input']>;
+};
+
 export type AutomationRulesEngineAction = {
   __typename?: 'AutomationRulesEngineAction';
   actionType?: Maybe<AutomationRulesEngineActionType>;
-  /** Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity. */
+  /** Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity. */
   actionTypeId: Scalars['ID']['output'];
   /** Timestamp when the action was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -193,7 +246,7 @@ export type AutomationRulesEngineCondition = {
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   field?: Maybe<AutomationRulesEngineField>;
-  /** Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity. */
+  /** Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; saving the definition rejects a field of another entity. */
   fieldId: Scalars['ID']['output'];
   /** Unique identifier for the condition. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -209,6 +262,115 @@ export type AutomationRulesEngineCondition = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Text the operator compares the fact against (for example "A-1" for EQUALS). Required when the operator takes a value and absent when it does not; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding. */
   value?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type AutomationRulesEngineDefinition = {
+  __typename?: 'AutomationRulesEngineDefinition';
+  /** One-to-many navigation to the columns of the definition: the conditions to compare and the actions to run. Written only through the save operation. */
+  columns?: Maybe<Array<Maybe<AutomationRulesEngineDefinitionColumn>>>;
+  /** Timestamp when the definition was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  entity?: Maybe<AutomationRulesEngineEntity>;
+  /** Foreign key to the rules-engine entity this definition evaluates. Fixed at creation (createOnly): its columns point at the fields and action types of that entity's catalog, and its generated rules belong to it. */
+  entityId: Scalars['ID']['output'];
+  /** Unique identifier for the definition. UUID v4 format, supplied by the client on the first save so the same payload can create or update it. */
+  id: Scalars['ID']['output'];
+  /** Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all definition records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** One-to-many navigation to the rows of the definition; each row generates one rule. Written only through the save operation. */
+  rows?: Maybe<Array<Maybe<AutomationRulesEngineDefinitionRow>>>;
+  /** Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist. */
+  sort: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationRulesEngineDefinitionCell = {
+  __typename?: 'AutomationRulesEngineDefinitionCell';
+  column?: Maybe<AutomationRulesEngineDefinitionColumn>;
+  /** Foreign key to the column this cell fills. Fixed at creation (createOnly): the cell value is only meaningful for the kind and type of that column. It must belong to the same definition as the row. */
+  columnId: Scalars['ID']['output'];
+  /** Timestamp when the cell was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  definitionRow?: Maybe<AutomationRulesEngineDefinitionRow>;
+  /** Foreign key to the row this cell belongs to. Fixed at creation (createOnly). Combined with columnId, forms the unique constraint that keeps one cell per row and column. It is named definitionRowId because every aggregate already owns the auto-increment rowId column. */
+  definitionRowId: Scalars['ID']['output'];
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the cell. UUID v4 format, generated by the save operation. */
+  id: Scalars['ID']['output'];
+  /** Parameters of an action cell, keyed by the parameter codes the action type declares. It holds codes and plain values (a state code, a number, e-mail addresses), never foreign aggregate ids, the same justification as the parameters of a rule action. NULL in every condition cell and in an action cell whose action takes none. */
+  parameters?: Maybe<Scalars['JSON']['output']>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all cell records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Text a condition cell compares the fact against. Required when the column's operator takes a value and absent when it does not. NULL in every action cell. */
+  value?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type AutomationRulesEngineDefinitionColumn = {
+  __typename?: 'AutomationRulesEngineDefinitionColumn';
+  actionType?: Maybe<AutomationRulesEngineActionType>;
+  /** Foreign key to the action type an ACTION column runs. It must belong to the entity of the definition. NULL for a CONDITION column. */
+  actionTypeId?: Maybe<Scalars['ID']['output']>;
+  /** Optional list of plain text values a CONDITION cell may hold, a value array without identity (it references no aggregate). When present, a cell value must be one of them; NULL accepts any value the field's type allows. The array is replaced as a whole on every save. */
+  allowedValues?: Maybe<Array<Scalars['GraphQLString']['output']>>;
+  /** Timestamp when the column was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  definition?: Maybe<AutomationRulesEngineDefinition>;
+  /** Foreign key to the definition this column belongs to. Fixed at creation (createOnly): the field and action type checks compare against the definition's entity. */
+  definitionId: Scalars['ID']['output'];
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  field?: Maybe<AutomationRulesEngineField>;
+  /** Foreign key to the field a CONDITION column compares. It must belong to the entity of the definition. NULL for an ACTION column. */
+  fieldId?: Maybe<Scalars['ID']['output']>;
+  /** Unique identifier for the column. UUID v4 format, supplied by the client on the save so the cells of the same payload can point at it. */
+  id: Scalars['ID']['output'];
+  /** What the column holds. CONDITION: a field and an operator, and each cell is the value the operator compares against. ACTION: an action type, and each cell is the parameters of that action. Fixed at creation (createOnly): changing it would invalidate every cell of the column. */
+  kind: AutomationRulesEngineDefinitionColumnKindEnum;
+  operator?: Maybe<AutomationRulesEngineOperator>;
+  /** Foreign key to the operator a CONDITION column applies. Its requiresValue flag decides whether the cells of the column carry a value. NULL for an ACTION column. */
+  operatorId?: Maybe<Scalars['ID']['output']>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all column records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Position of the column among the columns of its definition, ascending. For an ACTION column it becomes the sort of the generated actions, so actions run in column order. */
+  sort: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum AutomationRulesEngineDefinitionColumnKindEnum {
+  ACTION = 'ACTION',
+  CONDITION = 'CONDITION',
+}
+
+export type AutomationRulesEngineDefinitionRow = {
+  __typename?: 'AutomationRulesEngineDefinitionRow';
+  /** One-to-many navigation to the cells of the row, at most one per column. A missing cell means "any value" in a condition column and "do nothing" in an action column. Written only through the save operation. */
+  cells?: Maybe<Array<Maybe<AutomationRulesEngineDefinitionCell>>>;
+  /** Timestamp when the row was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  definition?: Maybe<AutomationRulesEngineDefinition>;
+  /** Foreign key to the definition this row belongs to. Fixed at creation (createOnly): a row never moves to another table, so its generated rule keeps its definition. */
+  definitionId: Scalars['ID']['output'];
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the row. UUID v4 format, supplied by the client on the save so the same payload can create or update it. */
+  id: Scalars['ID']['output'];
+  /** False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all row records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Position of the row among the rows of its definition, ascending. It is the second level of the evaluation order, after the definition's own position. Renumbered by the save and the reorder operations. */
+  sort: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type AutomationRulesEngineEntity = {
@@ -291,12 +453,18 @@ export type AutomationRulesEngineOption = {
 
 export type AutomationRulesEngineRule = {
   __typename?: 'AutomationRulesEngineRule';
-  /** One-to-many navigation to the actions of the rule, edited from the rule's own detail screen. When the rule matches, its actions run one at a time by ascending sort, then creation order. */
+  /** One-to-many navigation to the actions of the rule, generated from the action cells of its row. When the rule matches, its actions run one at a time by ascending sort, then creation order. */
   actions?: Maybe<Array<Maybe<AutomationRulesEngineAction>>>;
-  /** One-to-many navigation to the conditions of the rule, edited from the rule's own detail screen. The rule matches when every condition holds; a rule with no conditions always matches. */
+  /** One-to-many navigation to the conditions of the rule, generated from the condition cells of its row. The rule matches when every condition holds; a rule with no conditions always matches. */
   conditions?: Maybe<Array<Maybe<AutomationRulesEngineCondition>>>;
   /** Timestamp when the rule was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  definition?: Maybe<AutomationRulesEngineDefinition>;
+  /** Foreign key to the decision table this rule was generated from. Written only when the definition is saved and fixed at creation (createOnly): a rule never moves to another table. It lets the evaluator group rules by definition and lets a definition delete cascade to its rules. */
+  definitionId: Scalars['ID']['output'];
+  definitionRow?: Maybe<AutomationRulesEngineDefinitionRow>;
+  /** Foreign key to the one row of the decision table that generated this rule. Unique: a row generates exactly one rule. Written only when the definition is saved and fixed at creation (createOnly). */
+  definitionRowId: Scalars['ID']['output'];
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   entity?: Maybe<AutomationRulesEngineEntity>;
@@ -304,16 +472,60 @@ export type AutomationRulesEngineRule = {
   entityId: Scalars['ID']['output'];
   /** Unique identifier for the rule. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** False takes the rule out of every evaluation: it is neither evaluated nor reported. Lets the client switch a rule off without deleting its conditions and actions. */
+  /** False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Human-readable name of the rule shown in the admin screens and in the evaluation result. */
+  /** Human-readable name of the rule shown in the admin screens and in the evaluation result. Generated from the name of its definition. */
   name: Scalars['GraphQLString']['output'];
-  /** Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. */
+  /** Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row. */
   priority: Scalars['GraphQLInt']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all rule records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+/** The value of one row in one column: value for a condition column, parameters for an action column. */
+export type AutomationSaveRulesEngineDefinitionCellInput = {
+  columnId: Scalars['ID']['input'];
+  parameters?: InputMaybe<Scalars['JSON']['input']>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+/**
+ * A column of the saved definition. A CONDITION column carries fieldId and operatorId, an ACTION
+ * column carries actionTypeId; allowedValues restricts the values a condition cell may hold.
+ */
+export type AutomationSaveRulesEngineDefinitionColumnInput = {
+  actionTypeId?: InputMaybe<Scalars['ID']['input']>;
+  allowedValues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  fieldId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  kind: AutomationRulesEngineDefinitionColumnKindEnum;
+  operatorId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+/**
+ * Payload of the save operation: the whole definition, replacing what is stored. The client generates
+ * every id (a UUID), so one payload creates or updates. An id missing from the payload is deleted:
+ * array order is the stored order (sort) of columns and rows. entityId must equal the stored one when
+ * the definition already exists.
+ */
+export type AutomationSaveRulesEngineDefinitionInput = {
+  columns: Array<AutomationSaveRulesEngineDefinitionColumnInput>;
+  entityId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  rows: Array<AutomationSaveRulesEngineDefinitionRowInput>;
+};
+
+/**
+ * A row of the saved definition. A cell absent from cells means any value in a condition column and no
+ * action in an action column.
+ */
+export type AutomationSaveRulesEngineDefinitionRowInput = {
+  cells: Array<AutomationSaveRulesEngineDefinitionCellInput>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
 };
 
 export type AutomationStateMachineCategory = {
@@ -490,6 +702,60 @@ export type AutomationUpdateRulesEngineConditionsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   operatorId?: InputMaybe<Scalars['ID']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionCellByIdInput = {
+  id: Scalars['ID']['input'];
+  parameters?: InputMaybe<Scalars['JSON']['input']>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionCellsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  parameters?: InputMaybe<Scalars['JSON']['input']>;
+  value?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionColumnByIdInput = {
+  actionTypeId?: InputMaybe<Scalars['ID']['input']>;
+  allowedValues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  fieldId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  operatorId?: InputMaybe<Scalars['ID']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionColumnsInput = {
+  actionTypeId?: InputMaybe<Scalars['ID']['input']>;
+  allowedValues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  fieldId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  operatorId?: InputMaybe<Scalars['ID']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionRowByIdInput = {
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionRowsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateRulesEngineDefinitionsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type AutomationUpdateRulesEngineEntitiesInput = {
@@ -3856,27 +4122,22 @@ export type NorthwindUpdateShipmentsInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  automationCreateRulesEngineAction?: Maybe<AutomationRulesEngineAction>;
-  automationCreateRulesEngineCondition?: Maybe<AutomationRulesEngineCondition>;
-  automationCreateRulesEngineRule?: Maybe<AutomationRulesEngineRule>;
   automationCreateStateMachineState?: Maybe<AutomationStateMachineState>;
   automationCreateStateMachineTransition?: Maybe<AutomationStateMachineTransition>;
   automationCreateStateMachineTransitionRole?: Maybe<AutomationStateMachineTransitionRole>;
   automationCreateStateMachineTransitionRoles: Scalars['Boolean']['output'];
-  automationDeleteRulesEngineActionById?: Maybe<AutomationRulesEngineAction>;
-  automationDeleteRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
-  automationDeleteRulesEngineRuleById?: Maybe<AutomationRulesEngineRule>;
+  automationDeleteRulesEngineDefinitionById?: Maybe<AutomationRulesEngineDefinition>;
   automationDeleteStateMachineStateById?: Maybe<AutomationStateMachineState>;
   automationDeleteStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
   automationDeleteStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
   automationDeleteStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
-  automationUpdateRulesEngineActionById?: Maybe<AutomationRulesEngineAction>;
+  automationReorderRulesEngineDefinition: Scalars['Boolean']['output'];
+  automationReorderRulesEngineDefinitionRow: Scalars['Boolean']['output'];
+  automationSaveRulesEngineDefinition?: Maybe<AutomationRulesEngineDefinition>;
   automationUpdateRulesEngineActionTypeById?: Maybe<AutomationRulesEngineActionType>;
-  automationUpdateRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
   automationUpdateRulesEngineEntityById?: Maybe<AutomationRulesEngineEntity>;
   automationUpdateRulesEngineFieldById?: Maybe<AutomationRulesEngineField>;
   automationUpdateRulesEngineOperatorById?: Maybe<AutomationRulesEngineOperator>;
-  automationUpdateRulesEngineRuleById?: Maybe<AutomationRulesEngineRule>;
   automationUpdateStateMachineCategoryById?: Maybe<AutomationStateMachineCategory>;
   automationUpdateStateMachineMachineById?: Maybe<AutomationStateMachineMachine>;
   automationUpdateStateMachineStateById?: Maybe<AutomationStateMachineState>;
@@ -4243,18 +4504,6 @@ export type Mutation = {
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
 };
 
-export type MutationAutomationCreateRulesEngineActionArgs = {
-  payload: AutomationCreateRulesEngineActionInput;
-};
-
-export type MutationAutomationCreateRulesEngineConditionArgs = {
-  payload: AutomationCreateRulesEngineConditionInput;
-};
-
-export type MutationAutomationCreateRulesEngineRuleArgs = {
-  payload: AutomationCreateRulesEngineRuleInput;
-};
-
 export type MutationAutomationCreateStateMachineStateArgs = {
   payload: AutomationCreateStateMachineStateInput;
 };
@@ -4271,17 +4520,7 @@ export type MutationAutomationCreateStateMachineTransitionRolesArgs = {
   payload: Array<InputMaybe<AutomationCreateStateMachineTransitionRoleInput>>;
 };
 
-export type MutationAutomationDeleteRulesEngineActionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineConditionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineRuleByIdArgs = {
+export type MutationAutomationDeleteRulesEngineDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
@@ -4307,19 +4546,21 @@ export type MutationAutomationDeleteStateMachineTransitionRolesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type MutationAutomationUpdateRulesEngineActionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineActionByIdInput;
+export type MutationAutomationReorderRulesEngineDefinitionArgs = {
+  payload: AutomationReorderRulesEngineDefinitionInput;
+};
+
+export type MutationAutomationReorderRulesEngineDefinitionRowArgs = {
+  payload: AutomationReorderRulesEngineDefinitionRowInput;
+};
+
+export type MutationAutomationSaveRulesEngineDefinitionArgs = {
+  payload: AutomationSaveRulesEngineDefinitionInput;
 };
 
 export type MutationAutomationUpdateRulesEngineActionTypeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateRulesEngineActionTypeByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineConditionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineConditionByIdInput;
 };
 
 export type MutationAutomationUpdateRulesEngineEntityByIdArgs = {
@@ -4335,11 +4576,6 @@ export type MutationAutomationUpdateRulesEngineFieldByIdArgs = {
 export type MutationAutomationUpdateRulesEngineOperatorByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateRulesEngineOperatorByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineRuleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineRuleByIdInput;
 };
 
 export type MutationAutomationUpdateStateMachineCategoryByIdArgs = {
@@ -7197,6 +7433,14 @@ export type Query = {
   automationFindRulesEngineActionTypeById?: Maybe<AutomationRulesEngineActionType>;
   automationFindRulesEngineCondition?: Maybe<AutomationRulesEngineCondition>;
   automationFindRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
+  automationFindRulesEngineDefinition?: Maybe<AutomationRulesEngineDefinition>;
+  automationFindRulesEngineDefinitionById?: Maybe<AutomationRulesEngineDefinition>;
+  automationFindRulesEngineDefinitionCell?: Maybe<AutomationRulesEngineDefinitionCell>;
+  automationFindRulesEngineDefinitionCellById?: Maybe<AutomationRulesEngineDefinitionCell>;
+  automationFindRulesEngineDefinitionColumn?: Maybe<AutomationRulesEngineDefinitionColumn>;
+  automationFindRulesEngineDefinitionColumnById?: Maybe<AutomationRulesEngineDefinitionColumn>;
+  automationFindRulesEngineDefinitionRow?: Maybe<AutomationRulesEngineDefinitionRow>;
+  automationFindRulesEngineDefinitionRowById?: Maybe<AutomationRulesEngineDefinitionRow>;
   automationFindRulesEngineEntity?: Maybe<AutomationRulesEngineEntity>;
   automationFindRulesEngineEntityById?: Maybe<AutomationRulesEngineEntity>;
   automationFindRulesEngineField?: Maybe<AutomationRulesEngineField>;
@@ -7221,6 +7465,10 @@ export type Query = {
   automationGetRulesEngineActionTypes: Array<Maybe<AutomationRulesEngineActionType>>;
   automationGetRulesEngineActions: Array<Maybe<AutomationRulesEngineAction>>;
   automationGetRulesEngineConditions: Array<Maybe<AutomationRulesEngineCondition>>;
+  automationGetRulesEngineDefinitionCells: Array<Maybe<AutomationRulesEngineDefinitionCell>>;
+  automationGetRulesEngineDefinitionColumns: Array<Maybe<AutomationRulesEngineDefinitionColumn>>;
+  automationGetRulesEngineDefinitionRows: Array<Maybe<AutomationRulesEngineDefinitionRow>>;
+  automationGetRulesEngineDefinitions: Array<Maybe<AutomationRulesEngineDefinition>>;
   automationGetRulesEngineEntities: Array<Maybe<AutomationRulesEngineEntity>>;
   automationGetRulesEngineFields: Array<Maybe<AutomationRulesEngineField>>;
   automationGetRulesEngineOperators: Array<Maybe<AutomationRulesEngineOperator>>;
@@ -7234,6 +7482,10 @@ export type Query = {
   automationPaginateRulesEngineActionTypes: Pagination;
   automationPaginateRulesEngineActions: Pagination;
   automationPaginateRulesEngineConditions: Pagination;
+  automationPaginateRulesEngineDefinitionCells: Pagination;
+  automationPaginateRulesEngineDefinitionColumns: Pagination;
+  automationPaginateRulesEngineDefinitionRows: Pagination;
+  automationPaginateRulesEngineDefinitions: Pagination;
   automationPaginateRulesEngineEntities: Pagination;
   automationPaginateRulesEngineFields: Pagination;
   automationPaginateRulesEngineOperators: Pagination;
@@ -7629,6 +7881,46 @@ export type QueryAutomationFindRulesEngineConditionByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryAutomationFindRulesEngineDefinitionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionCellArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionCellByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionColumnArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionColumnByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionRowArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationFindRulesEngineDefinitionRowByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryAutomationFindRulesEngineEntityArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7749,6 +8041,26 @@ export type QueryAutomationGetRulesEngineConditionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryAutomationGetRulesEngineDefinitionCellsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationGetRulesEngineDefinitionColumnsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationGetRulesEngineDefinitionRowsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationGetRulesEngineDefinitionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryAutomationGetRulesEngineEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7810,6 +8122,26 @@ export type QueryAutomationPaginateRulesEngineActionsArgs = {
 };
 
 export type QueryAutomationPaginateRulesEngineConditionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationPaginateRulesEngineDefinitionCellsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationPaginateRulesEngineDefinitionColumnsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationPaginateRulesEngineDefinitionRowsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryAutomationPaginateRulesEngineDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -11077,546 +11409,6 @@ export type AutomationUpdateRulesEngineActionTypeByIdMutation = {
   } | null;
 };
 
-export type AutomationRulesEngineActionFieldsFragment = {
-  __typename?: 'AutomationRulesEngineAction';
-  rowId: number;
-  ruleId: string;
-  actionTypeId: string;
-  parameters?: any | null;
-  sort: number;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  rule?: {
-    __typename?: 'AutomationRulesEngineRule';
-    id: string;
-    rowId: number;
-    name: string;
-    priority: number;
-    isActive: boolean;
-  } | null;
-  actionType?: {
-    __typename?: 'AutomationRulesEngineActionType';
-    id: string;
-    rowId: number;
-    code: string;
-    label: string;
-  } | null;
-};
-
-export type AutomationPaginateRulesEngineActionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineActionsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineActionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineActionsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineAction';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineActionByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineActionByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineAction';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineActionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineActionQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineAction';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineActionMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineActionInput;
-}>;
-
-export type AutomationCreateRulesEngineActionMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineAction?: {
-    __typename?: 'AutomationRulesEngineAction';
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineActionByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineActionByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineActionByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineActionById?: {
-    __typename?: 'AutomationRulesEngineAction';
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineActionByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineActionByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineActionById?: {
-    __typename?: 'AutomationRulesEngineAction';
-    rowId: number;
-    ruleId: string;
-    actionTypeId: string;
-    parameters?: any | null;
-    sort: number;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    actionType?: {
-      __typename?: 'AutomationRulesEngineActionType';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationRulesEngineConditionFieldsFragment = {
-  __typename?: 'AutomationRulesEngineCondition';
-  rowId: number;
-  ruleId: string;
-  fieldId: string;
-  operatorId: string;
-  value?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  rule?: {
-    __typename?: 'AutomationRulesEngineRule';
-    id: string;
-    rowId: number;
-    name: string;
-    priority: number;
-    isActive: boolean;
-  } | null;
-  field?: {
-    __typename?: 'AutomationRulesEngineField';
-    id: string;
-    rowId: number;
-    code: string;
-    label: string;
-  } | null;
-  operator?: {
-    __typename?: 'AutomationRulesEngineOperator';
-    id: string;
-    rowId: number;
-    code: string;
-    label: string;
-    requiresValue: boolean;
-  } | null;
-};
-
-export type AutomationPaginateRulesEngineConditionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineConditionsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineConditionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineConditionsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineCondition';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineConditionByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineConditionByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineCondition';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineConditionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineConditionQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineCondition';
-    id: string;
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineConditionMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineConditionInput;
-}>;
-
-export type AutomationCreateRulesEngineConditionMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineCondition?: {
-    __typename?: 'AutomationRulesEngineCondition';
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineConditionByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineConditionByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineConditionByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineConditionById?: {
-    __typename?: 'AutomationRulesEngineCondition';
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineConditionByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineConditionByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineConditionById?: {
-    __typename?: 'AutomationRulesEngineCondition';
-    rowId: number;
-    ruleId: string;
-    fieldId: string;
-    operatorId: string;
-    value?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    rule?: {
-      __typename?: 'AutomationRulesEngineRule';
-      id: string;
-      rowId: number;
-      name: string;
-      priority: number;
-      isActive: boolean;
-    } | null;
-    field?: {
-      __typename?: 'AutomationRulesEngineField';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-    } | null;
-    operator?: {
-      __typename?: 'AutomationRulesEngineOperator';
-      id: string;
-      rowId: number;
-      code: string;
-      label: string;
-      requiresValue: boolean;
-    } | null;
-  } | null;
-};
-
 export type AutomationRulesEngineEntityFieldsFragment = {
   __typename?: 'AutomationRulesEngineEntity';
   rowId: number;
@@ -11934,192 +11726,6 @@ export type AutomationUpdateRulesEngineOperatorByIdMutation = {
     requiresValue: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationRulesEngineRuleFieldsFragment = {
-  __typename?: 'AutomationRulesEngineRule';
-  rowId: number;
-  entityId: string;
-  name: string;
-  priority: number;
-  isActive: boolean;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  entity?: {
-    __typename?: 'AutomationRulesEngineEntity';
-    id: string;
-    rowId: number;
-    entityType: string;
-    label: string;
-  } | null;
-};
-
-export type AutomationPaginateRulesEngineRulesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineRulesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineRulesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineRulesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineRule';
-    id: string;
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineRuleByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineRuleByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineRule';
-    id: string;
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineRuleQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineRuleQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineRule';
-    id: string;
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineRuleMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineRuleInput;
-}>;
-
-export type AutomationCreateRulesEngineRuleMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineRule?: {
-    __typename?: 'AutomationRulesEngineRule';
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineRuleByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineRuleByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineRuleByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineRuleById?: {
-    __typename?: 'AutomationRulesEngineRule';
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineRuleByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineRuleByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineRuleById?: {
-    __typename?: 'AutomationRulesEngineRule';
-    rowId: number;
-    entityId: string;
-    name: string;
-    priority: number;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    entity?: {
-      __typename?: 'AutomationRulesEngineEntity';
-      id: string;
-      rowId: number;
-      entityType: string;
-      label: string;
-    } | null;
   } | null;
 };
 

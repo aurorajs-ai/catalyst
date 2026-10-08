@@ -10,9 +10,12 @@ import {
 /* #region customizations */
 import {
   AutomationRulesEngineBuiltInOperatorsRegistration,
+  AutomationRulesEngineDefinitionCatalogService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
+  AutomationRulesEngineRenumberService,
   AutomationRulesEngineStateCodeOptionsService,
+  AutomationRulesEngineWritePlanExecutorService,
 } from '@app/automation/shared/index.js';
 import {
   AutomationRulesEngineEvaluatorAdapter,
@@ -40,6 +43,22 @@ import {
   AutomationRulesEngineConditionApiControllers,
   AutomationRulesEngineConditionApiResolvers,
 } from './rules-engine-condition/index.js';
+import {
+  AutomationRulesEngineDefinitionCellApiControllers,
+  AutomationRulesEngineDefinitionCellApiResolvers,
+} from './rules-engine-definition-cell/index.js';
+import {
+  AutomationRulesEngineDefinitionColumnApiControllers,
+  AutomationRulesEngineDefinitionColumnApiResolvers,
+} from './rules-engine-definition-column/index.js';
+import {
+  AutomationRulesEngineDefinitionRowApiControllers,
+  AutomationRulesEngineDefinitionRowApiResolvers,
+} from './rules-engine-definition-row/index.js';
+import {
+  AutomationRulesEngineDefinitionApiControllers,
+  AutomationRulesEngineDefinitionApiResolvers,
+} from './rules-engine-definition/index.js';
 import {
   AutomationRulesEngineEntityApiControllers,
   AutomationRulesEngineEntityApiResolvers,
@@ -97,6 +116,10 @@ import {
     ...AutomationRulesEngineRuleApiControllers,
     ...AutomationRulesEngineConditionApiControllers,
     ...AutomationRulesEngineActionApiControllers,
+    ...AutomationRulesEngineDefinitionApiControllers,
+    ...AutomationRulesEngineDefinitionColumnApiControllers,
+    ...AutomationRulesEngineDefinitionRowApiControllers,
+    ...AutomationRulesEngineDefinitionCellApiControllers,
   ],
   providers: [
     {
@@ -125,6 +148,12 @@ import {
     AutomationRulesEngineMoveToStateService,
     AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
+    // Decision tables (add-rules-engine-decision-tables, design D3/D4/D9): the save validates
+    // against the catalog service, the plan executor is the only writer of rules, conditions and
+    // actions, and the renumber service ends every save, reorder and delete. Internal, not exported.
+    AutomationRulesEngineDefinitionCatalogService,
+    AutomationRulesEngineWritePlanExecutorService,
+    AutomationRulesEngineRenumberService,
     /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
     ...AutomationStateMachineCategoryApiResolvers,
@@ -139,6 +168,10 @@ import {
     ...AutomationRulesEngineRuleApiResolvers,
     ...AutomationRulesEngineConditionApiResolvers,
     ...AutomationRulesEngineActionApiResolvers,
+    ...AutomationRulesEngineDefinitionApiResolvers,
+    ...AutomationRulesEngineDefinitionColumnApiResolvers,
+    ...AutomationRulesEngineDefinitionRowApiResolvers,
+    ...AutomationRulesEngineDefinitionCellApiResolvers,
   ],
   exports: [
     AutomationStateMachineRegistrarAdapter,

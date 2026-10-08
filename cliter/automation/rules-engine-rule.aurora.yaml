@@ -12,7 +12,7 @@ front:
   solidIcon: lucideScale
   displayField: name
 description: |
-  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. OR is expressed as two rules. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
+  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. OR is expressed as two rules. A rule is the generated projection of one row of a decision table: it is written only by saving its definition, never through its own create, update or delete, which are excluded from the API and the UI so a rule cannot diverge from its row. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
 aggregateProperties:
   - name: id
     type: id
@@ -42,24 +42,50 @@ aggregateProperties:
       Foreign key to the rules-engine entity this rule evaluates. Fixed at creation (createOnly): moving a rule to another entity would leave its conditions and actions pointing at the old entity's catalog.
     widget:
       type: select
+  - name: definitionId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineDefinition
+      modulePath: automation/rules-engine-definition
+      key: id
+      field: definition
+    description: |
+      Foreign key to the decision table this rule was generated from. Written only when the definition is saved and fixed at creation (createOnly): a rule never moves to another table. It lets the evaluator group rules by definition and lets a definition delete cascade to its rules.
+  - name: definitionRowId
+    type: id
+    nullable: false
+    createOnly: true
+    index: unique
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineDefinitionRow
+      modulePath: automation/rules-engine-definition-row
+      key: id
+      field: definitionRow
+    description: |
+      Foreign key to the one row of the decision table that generated this rule. Unique: a row generates exactly one rule. Written only when the definition is saved and fixed at creation (createOnly).
   - name: name
     type: varchar
     maxLength: 128
     nullable: false
     description: |
-      Human-readable name of the rule shown in the admin screens and in the evaluation result.
+      Human-readable name of the rule shown in the admin screens and in the evaluation result. Generated from the name of its definition.
   - name: priority
     type: int
     unsigned: true
     nullable: false
     description: |
-      Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it.
+      Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.
   - name: isActive
     type: boolean
     nullable: false
     defaultValue: true
     description: |
-      False takes the rule out of every evaluation: it is neither evaluated nor reported. Lets the client switch a rule off without deleting its conditions and actions.
+      False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off.
   - name: conditions
     type: relationship
     nullable: true
@@ -73,7 +99,7 @@ aggregateProperties:
     widget:
       type: grid-elements-manager
     description: |
-      One-to-many navigation to the conditions of the rule, edited from the rule's own detail screen. The rule matches when every condition holds; a rule with no conditions always matches.
+      One-to-many navigation to the conditions of the rule, generated from the condition cells of its row. The rule matches when every condition holds; a rule with no conditions always matches.
   - name: actions
     type: relationship
     nullable: true
@@ -87,7 +113,7 @@ aggregateProperties:
     widget:
       type: grid-elements-manager
     description: |
-      One-to-many navigation to the actions of the rule, edited from the rule's own detail screen. When the rule matches, its actions run one at a time by ascending sort, then creation order.
+      One-to-many navigation to the actions of the rule, generated from the action cells of its row. When the rule matches, its actions run one at a time by ascending sort, then creation order.
   - name: createdAt
     type: dateTime
     nullable: true
@@ -105,12 +131,24 @@ aggregateProperties:
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - api
+      - ui
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
+  - updateById
   - updateAndIncrement
   - upsert
+excludedFiles:
+  - src/@api/automation/rules-engine-rule/dto/automation-create-rules-engine-rule.dto.ts
+  - src/@api/automation/rules-engine-rule/controllers/automation-update-rules-engine-rule-by-id.controller.ts
+  - src/@api/automation/rules-engine-rule/resolvers/automation-update-rules-engine-rule-by-id.resolver.ts
+  - src/@api/automation/rules-engine-rule/controllers/automation-delete-rules-engine-rule-by-id.controller.ts
+  - src/@api/automation/rules-engine-rule/resolvers/automation-delete-rules-engine-rule-by-id.resolver.ts
