@@ -691,6 +691,57 @@ describe('RulesEngineDefinitionPanelPage', () => {
 
       expect(rowTexts(fixture, 0).join(' ')).toContain('Partner One');
     });
+
+    it('keeps each column its own label when two fields store the same code', async () => {
+      const siteField = { ...partnerField, id: 'f-site', code: 'SITE', label: 'Site' };
+      const definition = partnerDefinition();
+      const cell = (id: string, columnId: string) => ({
+        id,
+        columnId,
+        value: 'ACTIVE',
+        parameters: null,
+      });
+
+      definition.columns.push({
+        ...definition.columns[0],
+        id: 'c-site',
+        sort: 1,
+        fieldId: 'f-site',
+      });
+      definition.rows = [
+        {
+          id: 'p-1',
+          sort: 0,
+          isActive: true,
+          cells: [cell('a', 'c-partner'), cell('b', 'c-site')],
+        },
+      ];
+
+      const labels: Record<string, string> = { PARTNER: 'Active partner', SITE: 'Active site' };
+      const { fixture } = await setup({
+        overrides: {
+          AutomationGetRulesEngineFields: () =>
+            of({ data: { objects: [partnerField, siteField] } }),
+          AutomationGetRulesEngineDefinitionsForPanel: () =>
+            of({ data: { objects: [definition] } }),
+          AutomationGetOptionsRulesEngineEntity: ({ payload }) =>
+            of({
+              data: {
+                automationGetOptionsRulesEngineEntity: [
+                  { code: 'ACTIVE', label: labels[payload.fieldCode] },
+                ],
+              },
+            }),
+        },
+      });
+
+      const cells = Array.from(
+        root(fixture).querySelectorAll('automation-rules-engine-definition-table tbody tr td'),
+      ).map((td) => td.textContent!.trim());
+
+      expect(cells).toContain('Active partner');
+      expect(cells).toContain('Active site');
+    });
   });
 
   describe('permissions', () => {

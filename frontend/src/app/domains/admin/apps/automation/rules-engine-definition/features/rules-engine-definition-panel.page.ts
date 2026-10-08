@@ -38,12 +38,14 @@ import {
   mutateReorderRulesEngineDefinitionRows,
   mutateReorderRulesEngineDefinitions,
   mutateSaveRulesEngineDefinition,
+  optionsTargetKey,
   PARAMETER_TYPE,
   queryRulesEngineCatalog,
   queryRulesEngineDefinitions,
   queryRulesEngineOptions,
   type DefinitionDraft,
   type OptionLabelLookup,
+  type OptionsTarget,
   type RulesEngineCatalog,
   type RulesEngineEntityRow,
 } from '../data-access';
@@ -58,16 +60,14 @@ import {
 const PERMISSION_STRUCTURE = 'automation.rulesEngineDefinition.update';
 const PERMISSION_ROWS = 'automation.rulesEngineDefinitionRow.update';
 
-/** One options query: the field or the action parameter whose codes are resolved together. */
-interface OptionsTarget {
-  key: string;
-  target: { fieldCode: string } | { actionTypeCode: string; parameterCode: string };
+/** One options query: the target whose stored codes are resolved together. */
+interface OptionsRequest {
+  target: OptionsTarget;
   codes: Set<string>;
 }
 
-/** Condition values have no parameter code; the lookup keys them by an empty one. */
-function labelKey(parameterCode: string | null, code: string): string {
-  return `${parameterCode ?? ''}\u0000${code}`;
+function labelKey(target: OptionsTarget, code: string): string {
+  return `${optionsTargetKey(target)}\u0000${code}`;
 }
 
 /**
@@ -77,11 +77,13 @@ function labelKey(parameterCode: string | null, code: string): string {
 function collectOptionsTargets(
   definitions: readonly DefinitionDraft[],
   catalog: RulesEngineCatalog,
-): OptionsTarget[] {
-  const targets = new Map<string, OptionsTarget>();
-  const add = (key: string, target: OptionsTarget['target'], code: unknown): void => {
+): OptionsRequest[] {
+  const targets = new Map<string, OptionsRequest>();
+  const add = (target: OptionsTarget, code: unknown): void => {
     if (typeof code === 'string' && code !== '') {
-      (targets.get(key) ?? targets.set(key, { key, target, codes: new Set() }).get(key)!).codes.add(
+      const key = optionsTargetKey(target);
+
+      (targets.get(key) ?? targets.set(key, { target, codes: new Set() }).get(key)!).codes.add(
         code,
       );
     }
@@ -99,7 +101,6 @@ function collectOptionsTargets(
           ) {
             for (const row of definition.rows) {
               add(
-                `${actionType!.code}.${parameter.code}`,
                 { actionTypeCode: actionType!.code, parameterCode: parameter.code },
                 row.cells[column.id]?.parameters?.[parameter.code],
               );
@@ -120,7 +121,7 @@ function collectOptionsTargets(
           field.valueType === AutomationRulesEngineFieldValueTypeEnum.REFERENCE)
       ) {
         for (const row of definition.rows) {
-          add(field.code, { fieldCode: field.code }, row.cells[column.id]?.value);
+          add({ fieldCode: field.code }, row.cells[column.id]?.value);
         }
       }
     }
@@ -388,7 +389,7 @@ export default class RulesEngineDefinitionPanelPage {
   protected readonly labelOf = computed<OptionLabelLookup>(() => {
     const labels = this.optionLabels();
 
-    return (code, parameterCode) => labels.get(labelKey(parameterCode, code));
+    return (code, target) => labels.get(labelKey(target, code));
   });
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
@@ -560,10 +561,9 @@ export default class RulesEngineDefinitionPanelPage {
           next: (options) =>
             this.optionLabels.update((labels) => {
               const next = new Map(labels);
-              const parameterCode = 'parameterCode' in target ? target.parameterCode : null;
 
               for (const option of options) {
-                next.set(labelKey(parameterCode, option.code), option.label);
+                next.set(labelKey(target, option.code), option.label);
               }
 
               return next;

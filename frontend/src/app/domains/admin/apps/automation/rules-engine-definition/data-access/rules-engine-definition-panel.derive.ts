@@ -569,13 +569,25 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   return moved;
 }
 
+/** What resolves a stored option code: a condition's field, or one parameter of an action type. */
+export type OptionsTarget =
+  { fieldCode: string } | { actionTypeCode: string; parameterCode: string };
+
+/** Two targets are the same lookup exactly when their keys are equal. */
+export function optionsTargetKey(target: OptionsTarget): string {
+  return 'fieldCode' in target
+    ? `field:${target.fieldCode}`
+    : `action:${target.actionTypeCode}:${target.parameterCode}`;
+}
+
 /**
- * Resolves a stored option code to the label the options query returned for it; `parameterCode` is
- * set for an action parameter and null for a condition value.
+ * Resolves a stored option code to the label the options query returned for it. The target is
+ * part of the question: two fields of one entity may store the same code with different labels.
  */
-export type OptionLabelLookup = (code: string, parameterCode: string | null) => string | undefined;
+export type OptionLabelLookup = (code: string, target: OptionsTarget) => string | undefined;
 
 function formatParameterValue(
+  actionTypeCode: string,
   parameter: RulesEngineActionParameter,
   value: unknown,
   labelOf: OptionLabelLookup,
@@ -587,7 +599,7 @@ function formatParameterValue(
   const text = String(value);
 
   return parameter.type === PARAMETER_TYPE.OPTIONS || parameter.type === PARAMETER_TYPE.REFERENCE
-    ? (labelOf(text, parameter.code) ?? text)
+    ? (labelOf(text, { actionTypeCode, parameterCode: parameter.code }) ?? text)
     : text;
 }
 
@@ -611,7 +623,7 @@ export function cellDisplayText(
       .filter((parameter) => !isParameterMissing(sent[parameter.code]))
       .map(
         (parameter) =>
-          `${parameter.label}: ${formatParameterValue(parameter, sent[parameter.code], labelOf)}`,
+          `${parameter.label}: ${formatParameterValue(actionType?.code ?? '', parameter, sent[parameter.code], labelOf)}`,
       );
 
     return parts.length > 0 ? parts.join('; ') : PRESENT_MARK;
@@ -628,5 +640,7 @@ export function cellDisplayText(
   const isOption =
     field?.valueType === VALUE_TYPE.OPTIONS || field?.valueType === VALUE_TYPE.REFERENCE;
 
-  return isOption && value !== '' ? (labelOf(value, null) ?? value) : value;
+  return isOption && value !== '' && field
+    ? (labelOf(value, { fieldCode: field.code }) ?? value)
+    : value;
 }
