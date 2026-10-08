@@ -4,7 +4,7 @@ title: Construir el panel de administración visual del motor de reglas
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-08 07:18'
+updated_date: '2026-10-08 12:13'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,4 +53,6 @@ Test command: pnpm --filter aurora-front test
 
 <!-- SECTION:NOTES:BEGIN -->
 Consentimiento del propietario (2026-10-07, sesión de T-139): a la pregunta «¿Das tu consentimiento explícito a estos seis artefactos (A1–A6 de openspec/changes/add-rules-engine-decision-tables/proposal.md) para pasar a /opsx:apply con T-246?» respondió «si».
+
+Pasada visual (3.13, 2026-10-08): el propietario probó el ciclo en pnpm dev del worktree (puerto 4287). Cambios pedidos y hechos: condiciones y acciones separadas (577812878), listado y detalle en pantallas distintas con spec y diseño actualizados (38aead02b, 90499e440), «Condición/Acción incompleta». Confirmación: «tiene muy buena pinta, de momento lo dejamos así». El pulido visual y los tooltips quedan en T-251.
 <!-- SECTION:NOTES:END -->
