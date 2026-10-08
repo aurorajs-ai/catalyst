@@ -20,10 +20,7 @@ import {
   ProductionPlanningDrizzleProductionOrderPositionRepository,
   type ProductionPlanningPositionAccumulatorDeltas,
 } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.js';
-import {
-  INITIAL_WEIGHING_PROCESS_ID,
-  PRIMARY_CONDITIONING_PROCESS_ID,
-} from '@app/production-planning/shared/index.js';
+import { WEIGHT_BUCKET_BY_PROCESS } from '@app/production-planning/shared/index.js';
 import {
   ApplySchema,
   DRIZZLE_CONNECTION,
@@ -38,20 +35,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ProductionPlanningUpdateProductionOrderPositionEventByIdPayload } from '../production-planning-production-order-position-event.payload-types.js';
 
 // #region customizations
-type AccumulatorColumn = keyof ProductionPlanningPositionAccumulatorDeltas;
-
 /** What a finished event contributes to the lot and campaign accumulators. */
 interface EventContribution {
   processId: string;
   weight: number;
   duration: number;
 }
-
-// Same mapping as `finish-production` (BR-PROD-POSITION-001); any other process feeds no bucket.
-const WEIGHT_BUCKET_BY_PROCESS: Record<string, AccumulatorColumn> = {
-  [INITIAL_WEIGHING_PROCESS_ID]: 'totalWeight',
-  [PRIMARY_CONDITIONING_PROCESS_ID]: 'totalProcessedWeight',
-};
 
 // Stored rows carry timestamps as Postgres strings; the payload carries ISO strings.
 const toEpochMs = (instant: string): number => new Date(instant).getTime();
