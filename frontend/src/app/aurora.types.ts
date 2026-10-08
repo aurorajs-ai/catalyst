@@ -6882,8 +6882,6 @@ export type ProductionPlanningCreateProductionOrderPositionEventInput = {
   productionOrderPositionId: Scalars['ID']['input'];
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
 };
@@ -7177,7 +7175,7 @@ export type ProductionPlanningProductionOrderPositionEvent = {
   processId: Scalars['ID']['output'];
   /** Production order position relationship to event */
   productionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
-  /** Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. */
+  /** Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns. */
   productionOrderPositionId: Scalars['ID']['output'];
   /** Room relationship to production order position event */
   room?: Maybe<ProductionPlanningRoom>;
@@ -7369,11 +7367,8 @@ export type ProductionPlanningUpdateProductionOrderPositionEventByIdInput = {
   issueTypeId?: InputMaybe<Scalars['ID']['input']>;
   observations?: InputMaybe<Scalars['GraphQLString']['input']>;
   processId?: InputMaybe<Scalars['ID']['input']>;
-  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
 };
@@ -7386,11 +7381,8 @@ export type ProductionPlanningUpdateProductionOrderPositionEventsInput = {
   issueTypeId?: InputMaybe<Scalars['ID']['input']>;
   observations?: InputMaybe<Scalars['GraphQLString']['input']>;
   processId?: InputMaybe<Scalars['ID']['input']>;
-  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
 };

@@ -407,7 +407,6 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
       .createEvent({
         id: crypto.randomUUID(),
         productionOrderPositionId: positionId,
-        status: 'IN_PROGRESS' as never,
         // typeStop is non-nullable with default WORK_STOP (schema); the real
         // reason is set at finish time by the finish-production flow.
         typeStop: 'WORK_STOP' as never,

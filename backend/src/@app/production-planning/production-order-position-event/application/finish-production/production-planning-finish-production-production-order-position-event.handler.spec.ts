@@ -106,7 +106,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
     ).resolves.toBe(true);
   });
 
-  it('closes the event with duration in seconds and no-Z timezone-formatted endAt when timezone is given', async () => {
+  it('closes the event with duration in seconds and endAt as a UTC instant whatever the caller timezone', async () => {
     findEventByIdService.main.mockResolvedValue({
       id: 'event-1',
       productionOrderPositionId: 'pos-1',
@@ -141,7 +141,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
         totalWeight: 500,
         typeStop: 'PROCESS_COMPLETED',
         totalDuration: 1800, // 10:30 - 10:00 = 30 min = 1800s
-        endAt: '2026-07-12 12:30:00', // no trailing Z: reinterpreted by the timezone VO
+        endAt: '2026-07-12T10:30:00.000Z',
       }),
       undefined,
       { timezone: 'Europe/Madrid' },

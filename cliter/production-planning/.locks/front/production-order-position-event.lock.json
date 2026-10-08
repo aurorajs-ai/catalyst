@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:58a6a9804ac81f989f74f5e7e3c97af6488e30c1",
+      "integrity": "sha1:3ec31f9bfcb09fc8c300b8a28bc8c6cec7d3e941",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/production-order-position-event.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.detail-config.ts"
     },
     {
-      "integrity": "sha1:f57f37583133ca48429ef4c858ddde18c85e5997",
+      "integrity": "sha1:223130f92a237443dacf81ee3b190eeb9c859efa",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.list-config.ts"
     },
     {
-      "integrity": "sha1:caa35e028d2a508f9516f0b3681553bb38a868a3",
+      "integrity": "sha1:edfe574c4e2fa7ec8390b55b2b713e16812ea706",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.resolvers.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-detail.component.ts"
     },
     {
-      "integrity": "sha1:8f3ac450cc47cfbec472d6fc3fe9d71c2168af81",
+      "integrity": "sha1:3c889f2aff144d5f51ea339b2d38bad2040cd9ca",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-form.component.ts"
     },
     {
