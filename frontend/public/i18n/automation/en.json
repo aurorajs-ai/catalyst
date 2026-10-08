@@ -166,5 +166,9 @@
     "NoRulesEngineActionTypesFound": "No rules engine action types found.",
     "RulesEngineEntity": "Entity",
     "Parameters": "Parameters"
+  },
+  "rules-engine-definition": {
+    "Title": "Rules",
+    "Subtitle": "Compose the rules of an entity as decision tables and set the order they run in."
   }
 }

@@ -11409,6 +11409,157 @@ export type AutomationUpdateRulesEngineActionTypeByIdMutation = {
   } | null;
 };
 
+export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
+  __typename?: 'AutomationRulesEngineDefinition';
+  id: string;
+  entityId: string;
+  name: string;
+  sort: number;
+  columns?: Array<{
+    __typename?: 'AutomationRulesEngineDefinitionColumn';
+    id: string;
+    kind: AutomationRulesEngineDefinitionColumnKindEnum;
+    sort: number;
+    fieldId?: string | null;
+    operatorId?: string | null;
+    actionTypeId?: string | null;
+    allowedValues?: Array<string> | null;
+  } | null> | null;
+  rows?: Array<{
+    __typename?: 'AutomationRulesEngineDefinitionRow';
+    id: string;
+    sort: number;
+    isActive: boolean;
+    cells?: Array<{
+      __typename?: 'AutomationRulesEngineDefinitionCell';
+      id: string;
+      columnId: string;
+      value?: string | null;
+      parameters?: any | null;
+    } | null> | null;
+  } | null> | null;
+};
+
+export type AutomationGetRulesEngineDefinitionsForPanelQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type AutomationGetRulesEngineDefinitionsForPanelQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'AutomationRulesEngineDefinition';
+    id: string;
+    entityId: string;
+    name: string;
+    sort: number;
+    columns?: Array<{
+      __typename?: 'AutomationRulesEngineDefinitionColumn';
+      id: string;
+      kind: AutomationRulesEngineDefinitionColumnKindEnum;
+      sort: number;
+      fieldId?: string | null;
+      operatorId?: string | null;
+      actionTypeId?: string | null;
+      allowedValues?: Array<string> | null;
+    } | null> | null;
+    rows?: Array<{
+      __typename?: 'AutomationRulesEngineDefinitionRow';
+      id: string;
+      sort: number;
+      isActive: boolean;
+      cells?: Array<{
+        __typename?: 'AutomationRulesEngineDefinitionCell';
+        id: string;
+        columnId: string;
+        value?: string | null;
+        parameters?: any | null;
+      } | null> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type AutomationSaveRulesEngineDefinitionMutationVariables = Exact<{
+  payload: AutomationSaveRulesEngineDefinitionInput;
+}>;
+
+export type AutomationSaveRulesEngineDefinitionMutation = {
+  __typename?: 'Mutation';
+  automationSaveRulesEngineDefinition?: {
+    __typename?: 'AutomationRulesEngineDefinition';
+    id: string;
+    entityId: string;
+    name: string;
+    sort: number;
+    columns?: Array<{
+      __typename?: 'AutomationRulesEngineDefinitionColumn';
+      id: string;
+      kind: AutomationRulesEngineDefinitionColumnKindEnum;
+      sort: number;
+      fieldId?: string | null;
+      operatorId?: string | null;
+      actionTypeId?: string | null;
+      allowedValues?: Array<string> | null;
+    } | null> | null;
+    rows?: Array<{
+      __typename?: 'AutomationRulesEngineDefinitionRow';
+      id: string;
+      sort: number;
+      isActive: boolean;
+      cells?: Array<{
+        __typename?: 'AutomationRulesEngineDefinitionCell';
+        id: string;
+        columnId: string;
+        value?: string | null;
+        parameters?: any | null;
+      } | null> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type AutomationDeleteRulesEngineDefinitionForPanelMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+export type AutomationDeleteRulesEngineDefinitionForPanelMutation = {
+  __typename?: 'Mutation';
+  automationDeleteRulesEngineDefinitionById?: {
+    __typename?: 'AutomationRulesEngineDefinition';
+    id: string;
+  } | null;
+};
+
+export type AutomationReorderRulesEngineDefinitionMutationVariables = Exact<{
+  payload: AutomationReorderRulesEngineDefinitionInput;
+}>;
+
+export type AutomationReorderRulesEngineDefinitionMutation = {
+  __typename?: 'Mutation';
+  automationReorderRulesEngineDefinition: boolean;
+};
+
+export type AutomationReorderRulesEngineDefinitionRowMutationVariables = Exact<{
+  payload: AutomationReorderRulesEngineDefinitionRowInput;
+}>;
+
+export type AutomationReorderRulesEngineDefinitionRowMutation = {
+  __typename?: 'Mutation';
+  automationReorderRulesEngineDefinitionRow: boolean;
+};
+
+export type AutomationGetOptionsRulesEngineEntityQueryVariables = Exact<{
+  payload: AutomationGetOptionsRulesEngineEntityInput;
+}>;
+
+export type AutomationGetOptionsRulesEngineEntityQuery = {
+  __typename?: 'Query';
+  automationGetOptionsRulesEngineEntity: Array<{
+    __typename?: 'AutomationRulesEngineOption';
+    code: string;
+    label: string;
+  }>;
+};
+
 export type AutomationRulesEngineEntityFieldsFragment = {
   __typename?: 'AutomationRulesEngineEntity';
   rowId: number;

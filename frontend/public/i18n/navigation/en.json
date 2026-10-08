@@ -148,6 +148,7 @@
   "StateMachineTransitions": "StateMachineTransitions",
   "StateMachineHistories": "StateMachineHistories",
   "StatefulItems": "StatefulItems",
+  "RulesEngineDefinitions": "Rules",
   "RulesEngineEntities": "Rules engine entities",
   "RulesEngineFields": "Rules engine fields",
   "RulesEngineOperators": "Rules engine operators",

@@ -166,5 +166,9 @@
     "NoRulesEngineActionTypesFound": "No se encontraron tipos de acción.",
     "RulesEngineEntity": "Entidad",
     "Parameters": "Parámetros"
+  },
+  "rules-engine-definition": {
+    "Title": "Reglas",
+    "Subtitle": "Compón las reglas de una entidad como tablas de decisión y define el orden en que se ejecutan."
   }
 }
