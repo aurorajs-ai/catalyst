@@ -1,10 +1,10 @@
 ---
 id: T-164
 title: Abrir la escritura programática de campos personalizados por un puerto
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-09-18 21:12'
+updated_date: '2026-10-08 18:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
