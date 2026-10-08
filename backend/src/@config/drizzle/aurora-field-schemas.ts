@@ -50,6 +50,7 @@ import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { BusinessPartnerPortalPartnerAddressFieldSchema } from '@app/business-partner-portal/partner-address/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPartnerPaymentMethodFieldSchema } from '@app/business-partner-portal/partner-payment-method/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
@@ -234,4 +235,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
   SapIntegrationSapPullSource: SapIntegrationSapPullSourceFieldSchema,
   SapIntegrationSapPullRecord: SapIntegrationSapPullRecordFieldSchema,
+  BusinessPartnerPortalPartnerAddress: BusinessPartnerPortalPartnerAddressFieldSchema,
 };

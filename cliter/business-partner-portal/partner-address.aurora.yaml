@@ -9,6 +9,8 @@ hasAuditing: true
 front:
   outlineIcon: lucideMapPin
   solidIcon: lucideMapPin
+  embedSupport: true
+  detailMode: dialog
   displayField: label
 description: |
   Physical locations and addresses associated with business partners. Manages shipping addresses, billing addresses, office locations, and warehouses for each partner. Each address belongs to exactly one business partner (many-to-one relationship). Supports multiple address types per partner and integrates with geographic data from the common bounded context. Related modules: business-partner (parent entity), common/country, common/administrative-area-level-1, common/administrative-area-level-2, common/administrative-area-level-3.
@@ -27,6 +29,14 @@ aggregateProperties:
     nullable: false
     description: |
       Auto-incrementing sequential identifier for the partner address. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations.
+  - name: externalId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    index: index
+    indexName: bpp_partner_addr_external_id
+    description: |
+      Identifier of this address in the source ERP system (the SAP address number of the supplier). Links the projected address to its SAP record so a later synchronization updates it instead of creating a duplicate. NULL for an address created by hand in the portal, which has no SAP counterpart.
   - name: tenantId
     type: id
     nullable: false

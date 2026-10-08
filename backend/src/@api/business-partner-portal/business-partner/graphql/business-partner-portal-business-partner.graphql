@@ -60,6 +60,10 @@ type BusinessPartnerPortalBusinessPartner {
   """
   contacts: [BusinessPartnerPortalPartnerContact]
   """
+  One-to-many relationship with partner addresses. Represents all physical locations of this business partner (billing, shipping, office, warehouse). The address of type BILLING is the billing address of the partner. NULL or empty indicates no addresses registered.
+  """
+  addresses: [BusinessPartnerPortalPartnerAddress]
+  """
   One-to-many relationship with partner payment methods. Represents all configured payment methods of this business partner, used both to collect from and to pay the partner (bank accounts, credit cards, payment gateways). Each partner can have multiple partner payment methods for different payment scenarios. NULL or empty indicates no partner payment methods configured. Used during payment processing and invoice generation.
   """
   partnerPaymentMethods: [BusinessPartnerPortalPartnerPaymentMethod]
