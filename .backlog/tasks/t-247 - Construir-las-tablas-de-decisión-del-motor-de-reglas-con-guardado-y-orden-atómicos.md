@@ -3,10 +3,10 @@ id: T-247
 title: >-
   Construir las tablas de decisión del motor de reglas con guardado y orden
   atómicos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-07 11:01'
-updated_date: '2026-10-08 07:10'
+updated_date: '2026-10-08 07:13'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,4 +67,24 @@ DoD: unitarios automation 378/378; e2e 116/116; Prettier limpio en el código es
 Puertas: conformidad con la spec (todo implementado; spec ajustada al 401/403 del guard), /security-review sin hallazgos confirmados, judgment-day APPROVED (dos jueces, solo avisos teóricos).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/416
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #416
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-08 07:13
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
