@@ -228,9 +228,6 @@
       "PARAMETER_REQUIRED": "Falta un parámetro obligatorio.",
       "PARAMETER_INVALID": "Un parámetro tiene un valor no válido."
     },
-    "EditorColumns": "Columnas",
-    "EditorCondition": "Condición",
-    "EditorAction": "Acción",
     "EntityLabel": "Entidad",
     "NewDefinition": "Nueva definición",
     "CloseEditor": "Cerrar el editor",
@@ -243,6 +240,8 @@
     "DiscardKeep": "Seguir editando",
     "DiscardConfirm": "Descartar cambios",
     "DeleteTitle": "Eliminar definición",
-    "LoadingDefinitions": "Cargando definiciones"
+    "LoadingDefinitions": "Cargando definiciones",
+    "EditorConditions": "Condiciones (si…)",
+    "EditorActions": "Acciones (entonces…)"
   }
 }

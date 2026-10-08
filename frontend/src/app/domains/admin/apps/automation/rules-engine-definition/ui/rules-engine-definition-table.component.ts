@@ -10,6 +10,7 @@ import { AutomationRulesEngineDefinitionColumnKindEnum } from '@src/src/app/auro
 import {
   cellDisplayText,
   columnLabel,
+  groupColumns,
   type DefinitionDraft,
   type OptionLabelLookup,
   type RulesEngineCatalog,
@@ -117,7 +118,11 @@ export interface RulesEngineRowDrop {
                 </th>
               }
               @for (column of view().columns; track column.id) {
-                <th hlmTh>
+                <th
+                  [attr.data-group-start]="column.startsActions ? '' : null"
+                  [class]="column.startsActions ? groupDivider : ''"
+                  hlmTh
+                >
                   {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
                   @if (column.isAction) {
                     <span
@@ -171,7 +176,10 @@ export interface RulesEngineRowDrop {
                   </td>
                 }
                 @for (cell of row.cells; track $index) {
-                  <td hlmTd>
+                  <td
+                    [class]="cell.startsActions ? groupDivider : ''"
+                    hlmTd
+                  >
                     @if (cell.text !== '') {
                       {{ cell.text }}
                     } @else {
@@ -229,23 +237,32 @@ export class RulesEngineDefinitionTable {
   /** A keyboard move of the definition: the container reorders and persists it. */
   readonly definitionShift = output<-1 | 1>();
 
+  /** Separates the conditions (left) from the actions (right). */
+  protected readonly groupDivider = 'border-l-2 border-border';
+
   protected readonly displayName = computed(() => this.definition().name.trim() || null);
 
   protected readonly view = computed(() => {
-    const { columns, rows } = this.definition();
+    const { rows } = this.definition();
+    const columns = groupColumns(this.definition().columns);
+    const firstAction = columns.findIndex(
+      (column) => column.kind === AutomationRulesEngineDefinitionColumnKindEnum.ACTION,
+    );
     const catalog = this.catalog();
     const labelOf = this.labelOf();
 
     return {
-      columns: columns.map((column) => ({
+      columns: columns.map((column, index) => ({
         id: column.id,
+        startsActions: index === firstAction,
         label: columnLabel(column, catalog),
         isAction: column.kind === AutomationRulesEngineDefinitionColumnKindEnum.ACTION,
       })),
       rows: rows.map((row) => ({
         id: row.id,
         isActive: row.isActive,
-        cells: columns.map((column) => ({
+        cells: columns.map((column, index) => ({
+          startsActions: index === firstAction,
           text: cellDisplayText(row.cells[column.id], column, catalog, labelOf),
           isAction: column.kind === AutomationRulesEngineDefinitionColumnKindEnum.ACTION,
         })),

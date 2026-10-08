@@ -186,6 +186,27 @@ describe('RulesEngineDefinitionTable', () => {
     ]);
   });
 
+  it('should list conditions before actions and mark where the actions start', async () => {
+    const [code, partner, exists, hold] = definition.columns;
+    const { fixture } = await setup({
+      definition: { ...definition, columns: [code, hold, partner, exists] },
+    });
+
+    expect(headers(fixture)).toEqual([
+      'Code equals',
+      'Partner equals',
+      'Code exists',
+      'Hold Action',
+      'Status',
+    ]);
+    expect(
+      Array.from(root(fixture).querySelectorAll('thead th[data-group-start]')).map((th) =>
+        th.textContent!.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual(['Hold Action']);
+    expect(cellsOf(bodyRows(fixture)[0])[3]).toContain('Days: 7');
+  });
+
   it('should name a definition with no name and a column with nothing picked yet', async () => {
     const { fixture } = await setup({
       definition: {

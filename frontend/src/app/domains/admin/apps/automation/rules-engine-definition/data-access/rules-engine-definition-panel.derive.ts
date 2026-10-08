@@ -99,6 +99,20 @@ function cloneParameters(parameters: unknown): Record<string, unknown> | null {
     : (JSON.parse(JSON.stringify(parameters)) as Record<string, unknown>);
 }
 
+/**
+ * Conditions first, then actions, each kind keeping its own order. The engine requires every
+ * condition to hold, so their order means nothing, while the actions run in column order: a
+ * single mixed list would suggest a meaning the engine does not have.
+ */
+export function groupColumns<T extends { kind: AutomationRulesEngineDefinitionColumnKindEnum }>(
+  columns: readonly T[],
+): T[] {
+  return [
+    ...columns.filter((column) => column.kind !== COLUMN_KIND.ACTION),
+    ...columns.filter((column) => column.kind === COLUMN_KIND.ACTION),
+  ];
+}
+
 export function draftFromDefinition(definition: RulesEngineDefinitionSource): DefinitionDraft {
   const columns = compact(definition.columns).sort((first, second) => first.sort - second.sort);
   const rows = compact(definition.rows).sort((first, second) => first.sort - second.sort);
@@ -107,14 +121,16 @@ export function draftFromDefinition(definition: RulesEngineDefinitionSource): De
     id: definition.id,
     entityId: definition.entityId,
     name: definition.name,
-    columns: columns.map((column) => ({
-      id: column.id,
-      kind: column.kind,
-      fieldId: column.fieldId ?? null,
-      operatorId: column.operatorId ?? null,
-      actionTypeId: column.actionTypeId ?? null,
-      allowedValues: column.allowedValues ? [...column.allowedValues] : null,
-    })),
+    columns: groupColumns(
+      columns.map((column) => ({
+        id: column.id,
+        kind: column.kind,
+        fieldId: column.fieldId ?? null,
+        operatorId: column.operatorId ?? null,
+        actionTypeId: column.actionTypeId ?? null,
+        allowedValues: column.allowedValues ? [...column.allowedValues] : null,
+      })),
+    ),
     rows: rows.map((row) => ({
       id: row.id,
       isActive: row.isActive,
@@ -151,16 +167,18 @@ function toSaveColumn(column: DraftColumn): SaveColumn {
 export function draftToSavePayload(
   draft: DefinitionDraft,
 ): AutomationSaveRulesEngineDefinitionInput {
+  const columns = groupColumns(draft.columns);
+
   return {
     id: draft.id,
     entityId: draft.entityId,
     name: draft.name,
-    columns: draft.columns.map(toSaveColumn),
+    columns: columns.map(toSaveColumn),
     rows: draft.rows.map((row): SaveRow => ({
       id: row.id,
       isActive: row.isActive,
       // Column order, and only columns that still exist: the server rejects a cell of a stranger.
-      cells: draft.columns.flatMap((column): SaveRow['cells'] => {
+      cells: columns.flatMap((column): SaveRow['cells'] => {
         const cell = row.cells[column.id];
 
         if (!cell) {

@@ -327,7 +327,15 @@ describe('RulesEngineDefinitionEditor', () => {
       const columns = lastChange(state).columns;
 
       expect(columns).toHaveLength(5);
-      expect(columns[3]).toMatchObject({
+      // The new condition joins the conditions, before the existing action.
+      expect(columns.map((column) => column.kind)).toEqual([
+        ColumnKind.CONDITION,
+        ColumnKind.CONDITION,
+        ColumnKind.CONDITION,
+        ColumnKind.ACTION,
+        ColumnKind.ACTION,
+      ]);
+      expect(columns[2]).toMatchObject({
         kind: ColumnKind.CONDITION,
         fieldId: null,
         operatorId: null,
@@ -351,6 +359,36 @@ describe('RulesEngineDefinitionEditor', () => {
       ]);
     });
 
+    it('should keep an added action after every condition', async () => {
+      const state = await setup();
+
+      testButton(state.fixture, 'add-action').click();
+
+      const columns = lastChange(state).columns;
+
+      expect(columns.slice(0, 2).map((column) => column.id)).toEqual(['c-code', 'c-note']);
+      expect(columns.slice(2).map((column) => column.kind)).toEqual([
+        ColumnKind.ACTION,
+        ColumnKind.ACTION,
+      ]);
+    });
+
+    it('should show conditions and actions in two sections with their own add button', async () => {
+      const { fixture } = await setup();
+      const sections = Array.from(root(fixture).querySelectorAll('section[data-section]'));
+
+      expect(sections.map((section) => section.getAttribute('data-section'))).toEqual([
+        'conditions',
+        'actions',
+      ]);
+      expect(sections[0].querySelector('[data-testid="add-condition"]')).not.toBeNull();
+      expect(sections[0].querySelector('[data-testid="add-action"]')).toBeNull();
+      expect(sections[1].querySelector('[data-testid="add-action"]')).not.toBeNull();
+      expect(sections[0].textContent).toContain('Code equals');
+      expect(sections[0].textContent).not.toContain('Hold');
+      expect(sections[1].textContent).toContain('Hold');
+    });
+
     it('should reorder columns with the move buttons', async () => {
       const state = await setup();
 
@@ -363,8 +401,11 @@ describe('RulesEngineDefinitionEditor', () => {
         'c-hold',
       ]);
 
-      // The first column cannot move earlier and the last cannot move later.
+      // Each section is its own list: the first condition cannot move earlier and the last cannot
+      // move later, and the only action cannot move at all (it never crosses into the conditions).
       expect(button(state.fixture, 'Move Note equals earlier').disabled).toBe(true);
+      expect(button(state.fixture, 'Move Code equals later').disabled).toBe(true);
+      expect(button(state.fixture, 'Move Hold earlier').disabled).toBe(true);
       expect(button(state.fixture, 'Move Hold later').disabled).toBe(true);
     });
 
@@ -507,6 +548,7 @@ describe('RulesEngineDefinitionEditor', () => {
       expect(testButton(fixture, 'add-condition').disabled).toBe(true);
       expect(testButton(fixture, 'add-action').disabled).toBe(true);
       expect(button(fixture, 'Remove column Note equals').disabled).toBe(true);
+      expect(button(fixture, 'Remove column Hold').disabled).toBe(true);
       expect(button(fixture, 'Move Code equals later').disabled).toBe(true);
       expect(
         root(fixture)

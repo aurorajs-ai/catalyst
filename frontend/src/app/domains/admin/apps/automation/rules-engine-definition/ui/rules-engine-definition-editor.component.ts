@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   Component,
@@ -11,7 +12,6 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronUp, lucidePlus, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
-import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -24,6 +24,7 @@ import { AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind } from '@sr
 import {
   canRestrictValues,
   columnLabel,
+  groupColumns,
   moveItem,
   validateDraft,
   type DefinitionDraft,
@@ -59,7 +60,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
     TranslocoDirective,
     NgIcon,
     HlmAlertImports,
-    HlmBadgeImports,
+    NgTemplateOutlet,
     HlmButtonImports,
     HlmCardImports,
     HlmFieldImports,
@@ -94,239 +95,252 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
         />
       </div>
 
-      <section class="flex flex-col gap-3">
+      <section
+        class="flex flex-col gap-3"
+        data-section="conditions"
+      >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-semibold">
-            {{ t('automation.rules-engine-definition.EditorColumns') }}
+            {{ t('automation.rules-engine-definition.EditorConditions') }}
           </h3>
-          <div class="flex gap-2">
-            <button
-              data-testid="add-condition"
-              type="button"
-              [disabled]="!canEditStructure()"
-              variant="outline"
-              size="sm"
-              hlmBtn
-              (click)="addColumn(columnKind.CONDITION)"
-            >
-              <ng-icon name="lucidePlus" />
-              {{ t('automation.rules-engine-definition.EditorAddCondition') }}
-            </button>
-            <button
-              data-testid="add-action"
-              type="button"
-              [disabled]="!canEditStructure()"
-              variant="outline"
-              size="sm"
-              hlmBtn
-              (click)="addColumn(columnKind.ACTION)"
-            >
-              <ng-icon name="lucidePlus" />
-              {{ t('automation.rules-engine-definition.EditorAddAction') }}
-            </button>
-          </div>
+          <button
+            data-testid="add-condition"
+            type="button"
+            [disabled]="!canEditStructure()"
+            variant="outline"
+            size="sm"
+            hlmBtn
+            (click)="addColumn(columnKind.CONDITION)"
+          >
+            <ng-icon name="lucidePlus" />
+            {{ t('automation.rules-engine-definition.EditorAddCondition') }}
+          </button>
         </div>
 
-        @for (
-          column of columnViews();
-          track column.id;
-          let index = $index;
-          let first = $first;
-          let last = $last
-        ) {
-          <div
-            size="sm"
-            hlmCard
-          >
-            <div
-              class="flex flex-col gap-3"
-              hlmCardContent
-            >
-              <div class="flex items-center gap-2">
-                <span
-                  variant="outline"
-                  hlmBadge
-                >
-                  {{
-                    column.isAction
-                      ? t('automation.rules-engine-definition.EditorAction')
-                      : t('automation.rules-engine-definition.EditorCondition')
-                  }}
-                </span>
-                <span class="text-sm font-medium">
-                  {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
-                </span>
-                <div class="ml-auto flex gap-1">
-                  <button
-                    type="button"
-                    [attr.aria-label]="
-                      t('automation.rules-engine-definition.EditorMoveColumnEarlier', {
-                        label: column.name,
-                      })
-                    "
-                    [disabled]="!canEditStructure() || first"
-                    variant="ghost"
-                    size="icon-xs"
-                    hlmBtn
-                    (click)="moveColumn(index, -1)"
-                  >
-                    <ng-icon name="lucideChevronUp" />
-                  </button>
-                  <button
-                    type="button"
-                    [attr.aria-label]="
-                      t('automation.rules-engine-definition.EditorMoveColumnLater', {
-                        label: column.name,
-                      })
-                    "
-                    [disabled]="!canEditStructure() || last"
-                    variant="ghost"
-                    size="icon-xs"
-                    hlmBtn
-                    (click)="moveColumn(index, 1)"
-                  >
-                    <ng-icon name="lucideChevronDown" />
-                  </button>
-                  <button
-                    type="button"
-                    [attr.aria-label]="
-                      t('automation.rules-engine-definition.EditorRemoveColumn', {
-                        label: column.name,
-                      })
-                    "
-                    [disabled]="!canEditStructure()"
-                    variant="ghost"
-                    size="icon-xs"
-                    hlmBtn
-                    (click)="removeColumn(column.id)"
-                  >
-                    <ng-icon name="lucideTrash2" />
-                  </button>
-                </div>
-              </div>
+        @for (column of conditionViews(); track column.id; let first = $first; let last = $last) {
+          <ng-container
+            *ngTemplateOutlet="columnCard; context: { $implicit: column, first: first, last: last }"
+          />
+        }
+      </section>
 
-              @if (column.isAction) {
+      <section
+        class="flex flex-col gap-3"
+        data-section="actions"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold">
+            {{ t('automation.rules-engine-definition.EditorActions') }}
+          </h3>
+          <button
+            data-testid="add-action"
+            type="button"
+            [disabled]="!canEditStructure()"
+            variant="outline"
+            size="sm"
+            hlmBtn
+            (click)="addColumn(columnKind.ACTION)"
+          >
+            <ng-icon name="lucidePlus" />
+            {{ t('automation.rules-engine-definition.EditorAddAction') }}
+          </button>
+        </div>
+
+        @for (column of actionViews(); track column.id; let first = $first; let last = $last) {
+          <ng-container
+            *ngTemplateOutlet="columnCard; context: { $implicit: column, first: first, last: last }"
+          />
+        }
+      </section>
+
+      <ng-template
+        #columnCard
+        let-column
+        let-first="first"
+        let-last="last"
+      >
+        <div
+          size="sm"
+          hlmCard
+        >
+          <div
+            class="flex flex-col gap-3"
+            hlmCardContent
+          >
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium">
+                {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
+              </span>
+              <div class="ml-auto flex gap-1">
+                <button
+                  type="button"
+                  [attr.aria-label]="
+                    t('automation.rules-engine-definition.EditorMoveColumnEarlier', {
+                      label: column.name,
+                    })
+                  "
+                  [disabled]="!canEditStructure() || first"
+                  variant="ghost"
+                  size="icon-xs"
+                  hlmBtn
+                  (click)="moveColumn(column.id, -1)"
+                >
+                  <ng-icon name="lucideChevronUp" />
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-label]="
+                    t('automation.rules-engine-definition.EditorMoveColumnLater', {
+                      label: column.name,
+                    })
+                  "
+                  [disabled]="!canEditStructure() || last"
+                  variant="ghost"
+                  size="icon-xs"
+                  hlmBtn
+                  (click)="moveColumn(column.id, 1)"
+                >
+                  <ng-icon name="lucideChevronDown" />
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-label]="
+                    t('automation.rules-engine-definition.EditorRemoveColumn', {
+                      label: column.name,
+                    })
+                  "
+                  [disabled]="!canEditStructure()"
+                  variant="ghost"
+                  size="icon-xs"
+                  hlmBtn
+                  (click)="removeColumn(column.id)"
+                >
+                  <ng-icon name="lucideTrash2" />
+                </button>
+              </div>
+            </div>
+
+            @if (column.isAction) {
+              <div hlmField>
+                <label
+                  [for]="idOf('type-' + column.id)"
+                  hlmFieldLabel
+                >
+                  {{ t('automation.rules-engine-definition.EditorActionType') }}
+                </label>
+                <hlm-native-select
+                  [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
+                  [disabled]="!canEditStructure()"
+                  [selectId]="idOf('type-' + column.id)"
+                  [value]="column.actionTypeId ?? ''"
+                  (valueChange)="setActionType(column.id, $event)"
+                >
+                  <option
+                    [selected]="!column.actionTypeId"
+                    value=""
+                    hlmNativeSelectOption
+                  >
+                    {{ t('automation.rules-engine-definition.EditorSelect') }}
+                  </option>
+                  @for (actionType of catalog().actionTypes; track actionType.id) {
+                    <option
+                      [selected]="actionType.id === column.actionTypeId"
+                      [value]="actionType.id"
+                      hlmNativeSelectOption
+                    >
+                      {{ actionType.label }}
+                    </option>
+                  }
+                </hlm-native-select>
+              </div>
+            } @else {
+              <div class="grid gap-3 md:grid-cols-2">
                 <div hlmField>
                   <label
-                    [for]="idOf('type-' + column.id)"
+                    [for]="idOf('field-' + column.id)"
                     hlmFieldLabel
                   >
-                    {{ t('automation.rules-engine-definition.EditorActionType') }}
+                    {{ t('automation.rules-engine-definition.EditorField') }}
                   </label>
                   <hlm-native-select
                     [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
                     [disabled]="!canEditStructure()"
-                    [selectId]="idOf('type-' + column.id)"
-                    [value]="column.actionTypeId ?? ''"
-                    (valueChange)="setActionType(column.id, $event)"
+                    [selectId]="idOf('field-' + column.id)"
+                    [value]="column.fieldId ?? ''"
+                    (valueChange)="setField(column.id, $event)"
                   >
                     <option
-                      [selected]="!column.actionTypeId"
+                      [selected]="!column.fieldId"
                       value=""
                       hlmNativeSelectOption
                     >
                       {{ t('automation.rules-engine-definition.EditorSelect') }}
                     </option>
-                    @for (actionType of catalog().actionTypes; track actionType.id) {
+                    @for (field of catalog().fields; track field.id) {
                       <option
-                        [selected]="actionType.id === column.actionTypeId"
-                        [value]="actionType.id"
+                        [selected]="field.id === column.fieldId"
+                        [value]="field.id"
                         hlmNativeSelectOption
                       >
-                        {{ actionType.label }}
+                        {{ field.label }}
                       </option>
                     }
                   </hlm-native-select>
                 </div>
-              } @else {
-                <div class="grid gap-3 md:grid-cols-2">
-                  <div hlmField>
-                    <label
-                      [for]="idOf('field-' + column.id)"
-                      hlmFieldLabel
+                <div hlmField>
+                  <label
+                    [for]="idOf('operator-' + column.id)"
+                    hlmFieldLabel
+                  >
+                    {{ t('automation.rules-engine-definition.EditorOperator') }}
+                  </label>
+                  <hlm-native-select
+                    [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
+                    [disabled]="!canEditStructure()"
+                    [selectId]="idOf('operator-' + column.id)"
+                    [value]="column.operatorId ?? ''"
+                    (valueChange)="setOperator(column.id, $event)"
+                  >
+                    <option
+                      [selected]="!column.operatorId"
+                      value=""
+                      hlmNativeSelectOption
                     >
-                      {{ t('automation.rules-engine-definition.EditorField') }}
-                    </label>
-                    <hlm-native-select
-                      [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
-                      [disabled]="!canEditStructure()"
-                      [selectId]="idOf('field-' + column.id)"
-                      [value]="column.fieldId ?? ''"
-                      (valueChange)="setField(column.id, $event)"
-                    >
+                      {{ t('automation.rules-engine-definition.EditorSelect') }}
+                    </option>
+                    @for (operator of catalog().operators; track operator.id) {
                       <option
-                        [selected]="!column.fieldId"
-                        value=""
+                        [selected]="operator.id === column.operatorId"
+                        [value]="operator.id"
                         hlmNativeSelectOption
                       >
-                        {{ t('automation.rules-engine-definition.EditorSelect') }}
+                        {{ operator.label }}
                       </option>
-                      @for (field of catalog().fields; track field.id) {
-                        <option
-                          [selected]="field.id === column.fieldId"
-                          [value]="field.id"
-                          hlmNativeSelectOption
-                        >
-                          {{ field.label }}
-                        </option>
-                      }
-                    </hlm-native-select>
-                  </div>
-                  <div hlmField>
-                    <label
-                      [for]="idOf('operator-' + column.id)"
-                      hlmFieldLabel
-                    >
-                      {{ t('automation.rules-engine-definition.EditorOperator') }}
-                    </label>
-                    <hlm-native-select
-                      [aria-invalid]="hasIssue('COLUMN_INCOMPLETE', column.id)"
-                      [disabled]="!canEditStructure()"
-                      [selectId]="idOf('operator-' + column.id)"
-                      [value]="column.operatorId ?? ''"
-                      (valueChange)="setOperator(column.id, $event)"
-                    >
-                      <option
-                        [selected]="!column.operatorId"
-                        value=""
-                        hlmNativeSelectOption
-                      >
-                        {{ t('automation.rules-engine-definition.EditorSelect') }}
-                      </option>
-                      @for (operator of catalog().operators; track operator.id) {
-                        <option
-                          [selected]="operator.id === column.operatorId"
-                          [value]="operator.id"
-                          hlmNativeSelectOption
-                        >
-                          {{ operator.label }}
-                        </option>
-                      }
-                    </hlm-native-select>
-                  </div>
+                    }
+                  </hlm-native-select>
                 </div>
-                @if (column.canRestrict) {
-                  <div hlmField>
-                    <label
-                      [for]="idOf('allowed-' + column.id)"
-                      hlmFieldLabel
-                    >
-                      {{ t('automation.rules-engine-definition.EditorAllowedValues') }}
-                    </label>
-                    <automation-rules-engine-string-list-input
-                      [ariaLabel]="t('automation.rules-engine-definition.EditorAllowedValues')"
-                      [disabled]="!canEditStructure()"
-                      [inputId]="idOf('allowed-' + column.id)"
-                      [values]="column.allowedValues ?? []"
-                      (valuesChange)="setAllowedValues(column.id, $event)"
-                    />
-                  </div>
-                }
+              </div>
+              @if (column.canRestrict) {
+                <div hlmField>
+                  <label
+                    [for]="idOf('allowed-' + column.id)"
+                    hlmFieldLabel
+                  >
+                    {{ t('automation.rules-engine-definition.EditorAllowedValues') }}
+                  </label>
+                  <automation-rules-engine-string-list-input
+                    [ariaLabel]="t('automation.rules-engine-definition.EditorAllowedValues')"
+                    [disabled]="!canEditStructure()"
+                    [inputId]="idOf('allowed-' + column.id)"
+                    [values]="column.allowedValues ?? []"
+                    (valuesChange)="setAllowedValues(column.id, $event)"
+                  />
+                </div>
               }
-            </div>
+            }
           </div>
-        }
-      </section>
+        </div>
+      </ng-template>
 
       <section class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
@@ -523,6 +537,13 @@ export class RulesEngineDefinitionEditor {
     });
   });
 
+  protected readonly conditionViews = computed(() =>
+    this.columnViews().filter((column) => !column.isAction),
+  );
+  protected readonly actionViews = computed(() =>
+    this.columnViews().filter((column) => column.isAction),
+  );
+
   private readonly issues = computed(() =>
     this.showIssues() ? validateDraft(this.working(), this.catalog()) : [],
   );
@@ -570,7 +591,7 @@ export class RulesEngineDefinitionEditor {
       allowedValues: null,
     };
 
-    this.edit((draft) => ({ ...draft, columns: [...draft.columns, column] }));
+    this.edit((draft) => ({ ...draft, columns: groupColumns([...draft.columns, column]) }));
   }
 
   protected removeColumn(columnId: string): void {
@@ -581,8 +602,22 @@ export class RulesEngineDefinitionEditor {
     }));
   }
 
-  protected moveColumn(index: number, step: -1 | 1): void {
-    this.edit((draft) => ({ ...draft, columns: moveItem(draft.columns, index, index + step) }));
+  /** Moves within the column's own section: a condition never crosses into the actions. */
+  protected moveColumn(columnId: string, step: -1 | 1): void {
+    this.edit((draft) => {
+      const kind = draft.columns.find((column) => column.id === columnId)?.kind;
+      const section = draft.columns.filter((column) => column.kind === kind);
+      const from = section.findIndex((column) => column.id === columnId);
+      const to = from + step;
+
+      if (to < 0 || to >= section.length) {
+        return draft;
+      }
+
+      const others = draft.columns.filter((column) => column.kind !== kind);
+
+      return { ...draft, columns: groupColumns([...moveItem(section, from, to), ...others]) };
+    });
   }
 
   /** A new field has its own value type: the old cells and allowed values mean nothing to it. */
