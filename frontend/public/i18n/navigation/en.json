@@ -151,8 +151,5 @@
   "RulesEngineEntities": "Rules engine entities",
   "RulesEngineFields": "Rules engine fields",
   "RulesEngineOperators": "Rules engine operators",
-  "RulesEngineActionTypes": "Rules engine action types",
-  "RulesEngineConditions": "Rules engine conditions",
-  "RulesEngineActions": "Rules engine actions",
-  "RulesEngineRules": "Rules engine rules"
+  "RulesEngineActionTypes": "Rules engine action types"
 }

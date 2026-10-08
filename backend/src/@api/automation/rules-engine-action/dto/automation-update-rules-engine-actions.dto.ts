@@ -15,7 +15,7 @@ export class AutomationUpdateRulesEngineActionsDto {
   @ApiProperty({
     type: String,
     description:
-      "Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity.",
+      "Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity.",
     example: '675434bb-b180-54c2-a906-7429831baced',
   })
   actionTypeId?: string;

@@ -244,9 +244,12 @@ recipients inline in the row are what the PRD examples describe (`PRD_Portal_Pro
 
 ### D9 — One write door
 
-`rules-engine-rule`, `rules-engine-condition`, `rules-engine-action`: `create`, `updateById` and
-`deleteById` move to qualified entries `{ operation, layers: [api, ui] }` (the `app` layer stays: the
-save handler uses the services); `update`/`delete`/bulk remain fully excluded as today. Reads stay.
+`rules-engine-rule`, `rules-engine-condition`, `rules-engine-action`: `create` moves to a qualified
+entry `{ operation, layers: [api, ui] }` (the `app` layer stays: the save handler uses the services).
+The generator accepts `layers` only on `create`, so `updateById` and `deleteById` are removed with a
+plain `excludedOperations` entry plus `excludedFiles` for their api controllers, resolvers and DTO,
+following the `rules-engine-entity` / `rules-engine-field` precedent; the column, row and cell writes
+are removed the same way. `update`/`delete`/bulk remain fully excluded as today. Reads stay.
 Because YAML cannot remove the list screens or navigation entries, their frontend folders are
 deleted with their routes, navigation entries, icons and i18n; `cliter/automation/CONTEXT.md`
 records that their frontend must not be regenerated (doing so would only bring back read-only

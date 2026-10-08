@@ -4,6 +4,8 @@
  */
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
+import { AutomationRulesEngineDefinitionRowFieldSchema } from '@app/automation/rules-engine-definition-row/domain/index.js';
+import { AutomationRulesEngineDefinitionFieldSchema } from '@app/automation/rules-engine-definition/domain/index.js';
 import { AutomationRulesEngineEntityFieldSchema } from '@app/automation/rules-engine-entity/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -30,6 +32,32 @@ export const AutomationRulesEngineRuleFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'one',
     target: () => AutomationRulesEngineEntityFieldSchema,
+  },
+  {
+    name: 'definitionId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+    createOnly: true,
+  },
+  {
+    name: 'definition',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => AutomationRulesEngineDefinitionFieldSchema,
+  },
+  {
+    name: 'definitionRowId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+    createOnly: true,
+  },
+  {
+    name: 'definitionRow',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => AutomationRulesEngineDefinitionRowFieldSchema,
   },
   {
     name: 'name',

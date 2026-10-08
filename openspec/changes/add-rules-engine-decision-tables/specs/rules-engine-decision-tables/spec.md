@@ -180,7 +180,9 @@ ordering or deleting rows and their cells) SHALL require the permission
 `automation.rulesEngineDefinitionRow.update`. A save SHALL be accepted only when the account holds
 the permission of every part it changes; deleting a column also deletes its cells under the
 structure permission alone. A caller without a valid token SHALL be rejected with 401, and one
-lacking a required permission with 403, before any write.
+lacking a required permission SHALL be rejected before any write: the save rejects a missing part
+permission with 403; an operation whose single permission is checked by the `@Auth` guard is
+rejected the way that guard rejects (GraphQL 403; REST HTTP 401 with body `statusCode: 403`).
 
 #### Scenario: Rows-only editor changes a row
 
@@ -200,4 +202,4 @@ lacking a required permission with 403, before any write.
 #### Scenario: Reordering definitions needs the structure permission
 
 - **WHEN** an account holding only the rows permission reorders the definitions of an entity
-- **THEN** it is rejected with 403
+- **THEN** it is rejected by the permission guard
