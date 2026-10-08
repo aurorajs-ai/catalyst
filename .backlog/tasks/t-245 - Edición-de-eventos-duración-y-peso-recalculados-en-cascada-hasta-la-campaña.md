@@ -4,7 +4,7 @@ title: 'Edición de eventos: duración y peso recalculados en cascada hasta la c
 status: In Progress
 assignee: []
 created_date: '2026-10-06 23:50'
-updated_date: '2026-10-08 07:02'
+updated_date: '2026-10-08 07:23'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,7 +58,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -76,6 +76,17 @@ Evidencia de los criterios de aceptación (rama task/T-245):
 - #8 `openspec/changes/archive/2026-10-08-event-edit-cascade-recompute/proposal.md:69-73` declara 4 reglas nuevas, promovidas como BR-PROD-HEADER-009, BR-PROD-POSITION-010, BR-PROD-EVENT-003 y BR-PROD-EVENT-004 (activas).
 
 Verificación: 7.1 tests (backend 118/118, frontend 315/315, e2e 18/18), 7.2 conformidad con la spec, 7.3 security review (hallazgo MEDIUM corregido con createOnly), 7.4 judgment-day con 2 jueces (1 WARNING real verificado y corregido en 4d0e8f0e2; nueva revisión limpia). Revisión tras el merge de main: tipos del frontend regenerados (d101ee2ab).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex con decisiones de diseño y de maquetación del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #417
 <!-- SECTION:NOTES:END -->
 
 ## Comments
