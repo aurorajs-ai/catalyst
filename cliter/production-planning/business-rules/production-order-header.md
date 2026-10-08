@@ -5,7 +5,7 @@ aggregates:
   - production-planning/production-order-header
   - production-planning/production-order-position
   - production-planning/production-order-position-event
-last_updated: 2026-07-13
+last_updated: 2026-10-08
 keywords:
   - production order header
   - cabecera de orden de producción
@@ -410,6 +410,7 @@ suma la duración del evento, y escribe el resultado.
 
 - **BR-PROD-HEADER-003** — cascada de estado al finalizar (mismo trigger).
 - **BR-PROD-POSITION-001** — acumulación de pesos (mismo trigger).
+- **BR-PROD-HEADER-009** — `extiende` esta regla: al editar un evento `DONE`, recalcula la duración y aplica el delta sobre position y header en una transacción.
 
 ---
 
@@ -752,3 +753,106 @@ Sin esta regla, el paso 3 degradaría una campaña que ya tenía trabajo histór
 
 - **BR-PROD-HEADER-006** — reapertura del header al añadir position sobre campaña `DONE`. Esta regla (008) cierra el ciclo: cuando el usuario reabre una campaña y luego la provisiona, va directo a `IN_PROGRESS` en lugar de degradar a `PROVISIONED`.
 - **BR-PROD-HEADER-001** — sube el header a `IN_PROGRESS` al crear el primer evento. Esta regla (008) y la 001 son rutas distintas para alcanzar `IN_PROGRESS` desde `PENDING`: 008 sin crear evento (basta con tener positions DONE históricos), 001 con creación de evento (basta con el primer trigger productivo).
+
+---
+
+## BR-PROD-HEADER-009 — Recálculo de la duración y cascada por delta a lote y campaña al editar un evento DONE, atómica y en una transacción
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | openspec/changes/archive/2026-10-08-event-edit-cascade-recompute/proposal.md |
+| Trigger en | `production-planning/production-order-position-event` (edición de un evento `DONE`) |
+| Efecto en  | `production-planning/production-order-position.totalDuration`          |
+|            | `production-planning/production-order-header.totalDuration`            |
+
+### Enunciado
+
+Al editar un evento `DONE`, el servidor recalcula `totalDuration` a partir de las fechas resultantes (`startAt`, `endAt`) y suma la diferencia con la duración almacenada sobre el lote y la campaña. El evento y las dos acumulaciones se confirman o se revierten juntos en una única transacción, y el incremento es atómico (`COALESCE(col, 0) + delta`), de modo que un acumulador `NULL` no se queda en `NULL`.
+
+### Diagrama de cascada
+
+```
+updateById(event)  [evento DONE]
+  |
+  v  transaccion unica
+SELECT ... FOR UPDATE del evento (serializa ediciones concurrentes)
+  |
+  v
+valida el estado resultante (BR-PROD-EVENT-003); si falla -> 400, nada escrito
+  |
+  v
+newDuration = round((endAt - startAt) / 1000)
+  |
+  v
+UPDATE event (totalDuration = newDuration)
+  |
+  v  deltaDuration = newDuration - (totalDuration previo ?? 0)
+  |  (delta 0 y sin delta de peso -> no hay incremento)
+  +--> position.totalDuration = COALESCE(.., 0) + delta
+  |
+  +--> header.totalDuration   = COALESCE(.., 0) + delta
+  |
+  v  commit
+emit productionPlanning.productionOrderPosition.updated (refresco del panel)
+```
+
+### Casos exhaustivos
+
+| # | Estado del evento | Edición | Duración previa | Duración nueva | Delta sobre position y header |
+| - | ----------------- | ------- | --------------- | -------------- | ----------------------------- |
+| 1 | `DONE` | `endAt` 10 min más tarde | 3600 s | 4200 s | +600 s en ambos |
+| 2 | `DONE` | solo `startAt` 10 min antes (`endAt` almacenado) | 3600 s | 4200 s | +600 s en ambos |
+| 3 | `DONE` | `endAt` igual a `startAt` | 3600 s | 0 s | -3600 s en ambos |
+| 4 | `DONE` | `totalDuration` almacenado `null`, edición sin cambio de fechas | `null` (cuenta como 0) | 3600 s | +3600 s en ambos |
+| 5 | `DONE` | `endAt` con 600 ms de más | 3600 s | 3601 s (redondeo a segundos) | +1 s en ambos |
+| 6 | `DONE` | edición sin efecto sobre duración ni peso (p. ej. solo `observations`) | 3600 s | 3600 s | 0: no se emite ningún incremento |
+| 7 | `DONE` | cambio de duración y de peso a la vez | 3600 s | 4200 s | una única sentencia por agregado con `totalDuration` y el cubo de peso (ver BR-PROD-POSITION-010) |
+| 8 | `DONE` | acumulador del lote o campaña `NULL` | cualquiera | cualquiera | el delta pasa a ser el valor (`COALESCE`) |
+| 9 | `IN_PROGRESS` | cualquier edición válida | n/a | n/a | sin cascada: no se toca ningún acumulador y `totalDuration` no entra en el update |
+| 10 | `DONE` | falla la validación (BR-PROD-EVENT-003) | n/a | n/a | 400; ni evento ni acumuladores cambian; no se emite el refresco |
+| 11 | `DONE` | falla cualquier escritura de la transacción | n/a | n/a | se revierte todo (evento, lote y campaña); no se emite el refresco |
+| 12 | `DONE` | dos ediciones concurrentes del mismo evento | n/a | n/a | se serializan por el bloqueo de fila; cada una parte del estado ya confirmado por la anterior |
+| 13 | cualquiera | el id no existe | n/a | n/a | 404; nada escrito |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: la edición no corrige acumulaciones erróneas previas; solo mantiene el invariante "acumulador = suma de los eventos `DONE`" a partir de su estado almacenado. La migración de reparación de BR-PROD-EVENT-004 existe para que un `end_at` desplazado no se cuele en el primer delta.
+- **[ASUNCIÓN]**: `finish-production` sigue siendo un read-modify-write no atómico (BR-PROD-HEADER-004). Una edición simultánea a un finish sobre el mismo lote puede perder la lectura del finish; las ediciones, en cambio, nunca pisan un finish porque incrementan en SQL.
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:140` — abre la transacción única y enhebra `tx` en `handlerMeta.repositoryOptions`.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:147` — lectura bloqueada del evento (`findByIdForUpdate`).
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:59` — `durationSeconds`: `round((endAt - startAt) / 1000)`.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:170` — recálculo de `newDuration` solo para eventos `DONE`.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:67` — `accumulatorDeltas`: delta de duración y de peso, descartando ceros.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:206` — aplica los deltas a lote (`:213`) y campaña (`:214`) dentro de `tx`.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:227` — emite `productionPlanning.productionOrderPosition.updated` tras el commit.
+- `backend/src/@app/production-planning/production-order-position-event/infrastructure/drizzle/production-planning-drizzle-production-order-position-event.repository.ts:52` — `findByIdForUpdate` (`SELECT ... FOR UPDATE`).
+- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:133` — `incrementAccumulators` del lote.
+- `backend/src/@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.ts:57` — `incrementAccumulators` de la campaña.
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.spec.ts`
+  - `transaction threading` > `'runs the locked read, the event update and the position lookup on the transaction'` (caso 11, hilo de `tx`) y `'answers 404 and writes nothing when the event does not exist'` (caso 13).
+  - `duration recompute and delta` > `'recomputes the duration from the resulting dates and cascades the delta'` (caso 1), `'recomputes from a stored endAt when only startAt is submitted'` (caso 2), `'counts a null previous duration as 0'` (caso 4), `'rounds the duration to whole seconds'` (caso 5), `'combines duration and weight deltas in ONE map per aggregate'` (caso 7), `'issues no increment when every delta is zero'` (caso 6).
+  - `IN_PROGRESS event` > `'touches no accumulator and leaves totalDuration out of the update'` (caso 9).
+  - `validation of the resulting state (400, nothing written)` > `'accepts an endAt equal to startAt (zero duration)'` (caso 3).
+  - `position updated event` > `'emits once, with the position id, only after the transaction committed'`, `'does not emit when validation rejects the edit'` (caso 10) y `'does not emit when a write fails and the transaction rolls back'` (caso 11).
+- `backend/test/acceptance/production-planning/production-order-position-event-edit-cascade.e2e-spec.ts`
+  - `'recomputes the duration and moves duration and weight between buckets on lot and campaign'` — caso 1 contra la base de datos real, incluido que la lectura previa de `updateById` no se bloquea con el lock de la fila.
+  - `'answers 400 and leaves event, lot and campaign unchanged when endAt precedes startAt'` — caso 10.
+- `backend/test/acceptance/production-planning/production-order-accumulator-increment.e2e-spec.ts`
+  - `'a null accumulator plus a delta equals the delta (COALESCE)'` (caso 8), `'several columns move together, negative deltas included'`, `'an empty map and zero deltas issue no write'`, `'a zero delta alongside a real one only moves the real column'`, `'a write inside a transaction that rolls back leaves the row unchanged'` (caso 11).
+  - `event repository findByIdForUpdate` > `'returns the row, or undefined when it does not exist'`, `'joins the caller transaction: it sees an uncommitted change made earlier in it'`, `'holds a row lock until the transaction ends (FOR UPDATE)'` (caso 12).
+
+### Reglas relacionadas
+
+- **BR-PROD-HEADER-004** — `extiende`: sigue rigiendo la acumulación de duración al finalizar el evento; esta regla la complementa al editar (recálculo y delta). No se repite aquí su tabla de casos.
+- **BR-PROD-POSITION-010** — mismo handler y misma transacción: el delta de peso por cubo de proceso.
+- **BR-PROD-EVENT-003** — validaciones previas a la cascada.
+- **BR-PROD-EVENT-004** — la reparación de `end_at` evita que un desplazamiento heredado se acumule en el primer delta.
+- **BR-PROD-HEADER-003** — la edición no cambia estados de lote ni de campaña.
