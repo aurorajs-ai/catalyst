@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **188**
-  - Activas: 158
+- Reglas totales: **193**
+  - Activas: 163
   - Derogadas: 30
   - Propuestas: 0
-- Archivos: 31
+- Archivos: 33
 
 ## Catálogo
 
@@ -193,6 +193,11 @@
 | `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-FAVORITE-001` | El favorito de un reporte pertenece exclusivamente a la cuenta del JWT | reporting | report-favorite | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-favorite.md) |
 | `BR-SAP-EVENT-LOG-001` | El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter). | sap-integration | sap-event-log | `active` | `informational` | 2026-06-24 | [link](../../cliter/sap-integration/business-rules/sap-event-log.md) |
+| `BR-SAP-PULL-RECORD-001` | La extracción guarda cada registro como una fila `PENDING` con su payload y solo la purga por retención elimina filas `PROCESSED` | sap-integration | sap-pull-record | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-record.md) |
+| `BR-SAP-PULL-RECORD-002` | Al final de cada ciclo, aunque no haya filas nuevas, se emite un aviso sin datos por objeto de negocio | sap-integration | sap-pull-record | `active` | `informational` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-record.md) |
+| `BR-SAP-PULL-SOURCE-001` | La marca de cada pasada solo avanza cuando todas las páginas del ciclo quedaron guardadas como filas | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
+| `BR-SAP-PULL-SOURCE-002` | El filtro delta incluye los registros nunca modificados por su fecha y hora de creación y relee un solape de ventana antes de la marca | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
+| `BR-SAP-PULL-SOURCE-003` | Dos extracciones de la misma fuente nunca corren a la vez | sap-integration | sap-pull-source | `active` | `blocking` | 2026-10-08 | [link](../../cliter/sap-integration/business-rules/sap-pull-source.md) |
 | `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-005` | El `code` de una opción es inmutable tras la creación | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |

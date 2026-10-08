@@ -3,31 +3,41 @@
 ## Purpose
 TBD - created by archiving change add-sap-integration-bc. Update Purpose after archive.
 ## Requirements
+
 ### Requirement: SyncState registra el estado de sincronización por conexión y tipo de entidad
 
-El bounded context `sap-integration` SHALL mantener una entidad `SyncState` que
-registra, por combinación de conexión SAP (`connectionId`) y tipo de entidad SAP
-(`entityType`), los siguientes contadores: timestamp del último sync exitoso
-(`lastSyncAt`), lag actual (diferencia en segundos entre `lastSyncAt` y el momento
-presente), número de eventos procesados con éxito (`processedCount`) y número de
-eventos fallidos incluyendo dead-lettered (`failedCount`). El `SyncState` MUST
-actualizarse en el mismo job que ejecuta la proyección, antes de marcar el job
-como completado.
+The `sap-integration` bounded context SHALL maintain a `SyncState` entity that records, per combination of SAP connection (`connectionId`) and entity type (`entityType`), these counters: timestamp of the last successful sync (`lastSyncAt`), current lag (difference in seconds between `lastSyncAt` and the present), number of successfully processed units (`processedCount`) and number of failed units, including dead-lettered ones (`failedCount`). On the event path a unit is an event, and `SyncState` MUST be updated in the same job that runs the projection, before the job is marked completed. On the delta pull path a unit is one extraction cycle of a business object, and `entityType` is the business object code: `SyncState` MUST be updated when the cycle ends successfully, and when the cycle exhausts its retries.
 
 #### Scenario: Sync exitoso actualiza lastSyncAt y processedCount
 
-- **WHEN** el worker completa la proyección de un evento sin error
-- **THEN** el `SyncState` para la combinación `connectionId` + `entityType` del evento actualiza `lastSyncAt` al timestamp actual y suma 1 a `processedCount`
+- **WHEN** the worker completes the projection of an event without error
+- **THEN** the `SyncState` for the event's `connectionId` + `entityType` sets `lastSyncAt` to the current timestamp and adds 1 to `processedCount`
 
 #### Scenario: Sync fallido (dead-lettered) incrementa failedCount
 
-- **WHEN** un job agota todos sus reintentos y el evento pasa a `dead-lettered`
-- **THEN** el `SyncState` correspondiente suma 1 a `failedCount` sin modificar `lastSyncAt` ni `processedCount`
+- **WHEN** a job exhausts all its retries and the event becomes `dead-lettered`
+- **THEN** the corresponding `SyncState` adds 1 to `failedCount` without modifying `lastSyncAt` or `processedCount`
 
 #### Scenario: Lag aumenta si no llegan eventos nuevos
 
-- **WHEN** `lastSyncAt` tiene más de N segundos de antigüedad y no ha llegado ningún evento nuevo
-- **THEN** el lag calculado refleja el tiempo transcurrido desde `lastSyncAt`, indicando posible retraso o inactividad en la sincronización
+- **WHEN** `lastSyncAt` is more than N seconds old and no new event has arrived
+- **THEN** the computed lag reflects the time elapsed since `lastSyncAt`, indicating a possible delay or inactivity in the synchronization
+
+#### Scenario: A successful pull cycle updates the business object's SyncState
+
+- **WHEN** an extraction cycle of business object `BusinessPartner` ends successfully
+- **THEN** the `SyncState` for that connection and `entityType = 'BusinessPartner'` sets `lastSyncAt` to the current timestamp and adds 1 to `processedCount`
+- **AND** `processedCount` counts cycles, not extracted records
+
+#### Scenario: A pull cycle that exhausts its retries increments failedCount
+
+- **WHEN** an extraction cycle of business object `BusinessPartner` fails on its last allowed attempt
+- **THEN** the `SyncState` for that connection and `entityType = 'BusinessPartner'` adds 1 to `failedCount` without modifying `lastSyncAt` or `processedCount`
+
+#### Scenario: A pull cycle with zero new records still counts as a successful cycle
+
+- **WHEN** an extraction cycle ends successfully and stored no record
+- **THEN** `lastSyncAt` is updated and `processedCount` adds 1
 
 ### Requirement: El EventLog es consultable como audit trail de la ingesta
 
@@ -69,4 +79,3 @@ El dashboard queda fuera del alcance el pulido visual avanzado (diferido).
 
 - **WHEN** existe al menos un evento con `status = 'dead-lettered'` en el EventLog
 - **THEN** el dashboard lo muestra con ese estado diferenciado (p.ej. indicador de error), permitiendo al operador identificarlo sin necesitar acceso directo a la BD
-
