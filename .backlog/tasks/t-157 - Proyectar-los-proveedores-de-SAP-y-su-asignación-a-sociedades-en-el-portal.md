@@ -1,10 +1,10 @@
 ---
 id: T-157
 title: Proyectar los proveedores de SAP y su asignación a sociedades en el portal
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 13:59'
+updated_date: '2026-10-08 18:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
