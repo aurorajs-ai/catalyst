@@ -117,8 +117,19 @@ export const automationRoutes: Routes = [
     path: 'rules-engine-definition',
     loadComponent: () =>
       import('./rules-engine-definition/features/rules-engine-definition-panel.page'),
-    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
     resolve: { entities: rulesEngineDefinitionPanelResolver },
+  },
+  {
+    path: 'rules-engine-definition/new',
+    loadComponent: () =>
+      import('./rules-engine-definition/features/rules-engine-definition-detail.page'),
+    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
+  },
+  {
+    path: 'rules-engine-definition/:id',
+    loadComponent: () =>
+      import('./rules-engine-definition/features/rules-engine-definition-detail.page'),
+    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
   },
   {
     path: 'rules-engine-entity',

@@ -78,79 +78,107 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
       *transloco="let t; scope: 'automation'"
       class="flex flex-col gap-6"
     >
-      <div hlmField>
-        <label
-          [for]="idOf('name')"
-          hlmFieldLabel
+      <section
+        [attr.aria-labelledby]="idOf('structure-title')"
+        data-block="structure"
+        hlmCard
+      >
+        <div
+          class="flex flex-col gap-4"
+          hlmCardContent
         >
-          {{ t('automation.rules-engine-definition.EditorName') }}
-        </label>
-        <input
-          [disabled]="!canEditStructure()"
-          [forceInvalid]="hasIssue('NAME_INVALID')"
-          [id]="idOf('name')"
-          [value]="working().name"
-          hlmInput
-          (input)="setName($event)"
-        />
-      </div>
-
-      <section
-        class="flex flex-col gap-3"
-        data-section="conditions"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold">
-            {{ t('automation.rules-engine-definition.EditorConditions') }}
-          </h3>
-          <button
-            data-testid="add-condition"
-            type="button"
-            [disabled]="!canEditStructure()"
-            variant="outline"
-            size="sm"
-            hlmBtn
-            (click)="addColumn(columnKind.CONDITION)"
+          <h2
+            class="text-base font-semibold"
+            [id]="idOf('structure-title')"
           >
-            <ng-icon name="lucidePlus" />
-            {{ t('automation.rules-engine-definition.EditorAddCondition') }}
-          </button>
-        </div>
+            {{ t('automation.rules-engine-definition.EditorStructure') }}
+          </h2>
+          <div hlmField>
+            <label
+              [for]="idOf('name')"
+              hlmFieldLabel
+            >
+              {{ t('automation.rules-engine-definition.EditorName') }}
+            </label>
+            <input
+              [disabled]="!canEditStructure()"
+              [forceInvalid]="hasIssue('NAME_INVALID')"
+              [id]="idOf('name')"
+              [value]="working().name"
+              hlmInput
+              (input)="setName($event)"
+            />
+          </div>
 
-        @for (column of conditionViews(); track column.id; let first = $first; let last = $last) {
-          <ng-container
-            *ngTemplateOutlet="columnCard; context: { $implicit: column, first: first, last: last }"
-          />
-        }
-      </section>
-
-      <section
-        class="flex flex-col gap-3"
-        data-section="actions"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold">
-            {{ t('automation.rules-engine-definition.EditorActions') }}
-          </h3>
-          <button
-            data-testid="add-action"
-            type="button"
-            [disabled]="!canEditStructure()"
-            variant="outline"
-            size="sm"
-            hlmBtn
-            (click)="addColumn(columnKind.ACTION)"
+          <section
+            class="flex flex-col gap-3"
+            data-section="conditions"
           >
-            <ng-icon name="lucidePlus" />
-            {{ t('automation.rules-engine-definition.EditorAddAction') }}
-          </button>
-        </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">
+                {{ t('automation.rules-engine-definition.EditorConditions') }}
+              </h3>
+              <button
+                data-testid="add-condition"
+                type="button"
+                [disabled]="!canEditStructure()"
+                variant="outline"
+                size="sm"
+                hlmBtn
+                (click)="addColumn(columnKind.CONDITION)"
+              >
+                <ng-icon name="lucidePlus" />
+                {{ t('automation.rules-engine-definition.EditorAddCondition') }}
+              </button>
+            </div>
 
-        @for (column of actionViews(); track column.id; let first = $first; let last = $last) {
-          <ng-container
-            *ngTemplateOutlet="columnCard; context: { $implicit: column, first: first, last: last }"
-          />
-        }
+            @for (
+              column of conditionViews();
+              track column.id;
+              let first = $first;
+              let last = $last
+            ) {
+              <ng-container
+                *ngTemplateOutlet="
+                  columnCard;
+                  context: { $implicit: column, first: first, last: last }
+                "
+              />
+            }
+          </section>
+
+          <section
+            class="flex flex-col gap-3"
+            data-section="actions"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">
+                {{ t('automation.rules-engine-definition.EditorActions') }}
+              </h3>
+              <button
+                data-testid="add-action"
+                type="button"
+                [disabled]="!canEditStructure()"
+                variant="outline"
+                size="sm"
+                hlmBtn
+                (click)="addColumn(columnKind.ACTION)"
+              >
+                <ng-icon name="lucidePlus" />
+                {{ t('automation.rules-engine-definition.EditorAddAction') }}
+              </button>
+            </div>
+
+            @for (column of actionViews(); track column.id; let first = $first; let last = $last) {
+              <ng-container
+                *ngTemplateOutlet="
+                  columnCard;
+                  context: { $implicit: column, first: first, last: last }
+                "
+              />
+            }
+          </section>
+        </div>
       </section>
 
       <ng-template
@@ -169,7 +197,12 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
           >
             <div class="flex items-center gap-2">
               <span class="text-sm font-medium">
-                {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
+                {{
+                  column.label ||
+                    (column.isAction
+                      ? t('automation.rules-engine-definition.ActionIncomplete')
+                      : t('automation.rules-engine-definition.ConditionIncomplete'))
+                }}
               </span>
               <div class="ml-auto flex gap-1">
                 <button
@@ -342,109 +375,164 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
         </div>
       </ng-template>
 
-      <section class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold">
-            {{ t('automation.rules-engine-definition.EditorRows') }}
-          </h3>
-          @if (working().columns.length > 0) {
-            <button
-              data-testid="add-row"
-              type="button"
-              [disabled]="!canEditRows()"
-              variant="outline"
-              size="sm"
-              hlmBtn
-              (click)="addRow()"
+      <section
+        [attr.aria-labelledby]="idOf('rules-title')"
+        data-block="rules"
+        hlmCard
+      >
+        <div
+          class="flex flex-col gap-4"
+          hlmCardContent
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2
+              class="text-base font-semibold"
+              [id]="idOf('rules-title')"
             >
-              <ng-icon name="lucidePlus" />
-              {{ t('automation.rules-engine-definition.EditorAddRow') }}
-            </button>
-          }
-        </div>
+              {{ t('automation.rules-engine-definition.EditorRules') }}
+            </h2>
+            @if (working().columns.length > 0) {
+              <button
+                data-testid="add-row"
+                type="button"
+                [disabled]="!canEditRows()"
+                variant="outline"
+                size="sm"
+                hlmBtn
+                (click)="addRow()"
+              >
+                <ng-icon name="lucidePlus" />
+                {{ t('automation.rules-engine-definition.EditorAddRow') }}
+              </button>
+            }
+          </div>
 
-        @if (working().columns.length === 0) {
-          <p class="text-muted-foreground text-sm">
-            {{ t('automation.rules-engine-definition.EditorNoColumns') }}
-          </p>
-        } @else if (working().rows.length === 0) {
-          <p class="text-muted-foreground text-sm">
-            {{ t('automation.rules-engine-definition.EditorNoRows') }}
-          </p>
-        } @else {
-          <div hlmTableContainer>
-            <table hlmTable>
-              <thead hlmTHead>
-                <tr hlmTr>
-                  <th hlmTh>{{ t('automation.rules-engine-definition.EditorRowActiveHeader') }}</th>
-                  @for (column of columnViews(); track column.id) {
-                    <th hlmTh>
-                      {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
-                    </th>
-                  }
-                  <th hlmTh></th>
-                </tr>
-              </thead>
-              <tbody hlmTBody>
-                @for (row of working().rows; track row.id; let index = $index) {
+          @if (working().columns.length === 0) {
+            <p class="text-muted-foreground text-sm">
+              {{ t('automation.rules-engine-definition.EditorNoColumns') }}
+            </p>
+          } @else if (working().rows.length === 0) {
+            <p class="text-muted-foreground text-sm">
+              {{ t('automation.rules-engine-definition.EditorNoRows') }}
+            </p>
+          } @else {
+            <div hlmTableContainer>
+              <table hlmTable>
+                <thead hlmTHead>
                   <tr hlmTr>
-                    <td hlmTd>
-                      <hlm-switch
-                        [aria-label]="
-                          t('automation.rules-engine-definition.EditorRowActive', {
-                            position: index + 1,
-                          })
-                        "
-                        [checked]="row.isActive"
-                        [disabled]="!canEditRows()"
-                        (checkedChange)="setActive(row.id, $event)"
-                      />
-                    </td>
-                    @for (column of working().columns; track column.id; let columnIndex = $index) {
+                    <th hlmTh>
+                      {{ t('automation.rules-engine-definition.EditorRowActiveHeader') }}
+                    </th>
+                    @for (column of columnViews(); track column.id) {
+                      <th hlmTh>
+                        {{
+                          column.label ||
+                            (column.isAction
+                              ? t('automation.rules-engine-definition.ActionIncomplete')
+                              : t('automation.rules-engine-definition.ConditionIncomplete'))
+                        }}
+                      </th>
+                    }
+                    <th hlmTh></th>
+                  </tr>
+                </thead>
+                <tbody hlmTBody>
+                  @for (row of working().rows; track row.id; let index = $index) {
+                    <tr hlmTr>
                       <td hlmTd>
-                        <automation-rules-engine-definition-cell
-                          [ariaLabel]="
-                            t('automation.rules-engine-definition.EditorIssueLocation', {
-                              row: index + 1,
-                              column:
-                                columnViews()[columnIndex].label ||
-                                t('automation.rules-engine-definition.ColumnIncomplete'),
+                        <hlm-switch
+                          [aria-label]="
+                            t('automation.rules-engine-definition.EditorRowActive', {
+                              position: index + 1,
                             })
                           "
-                          [catalog]="catalog()"
-                          [cell]="row.cells[column.id]"
-                          [column]="column"
+                          [checked]="row.isActive"
                           [disabled]="!canEditRows()"
-                          [entityId]="working().entityId"
-                          [issues]="issuesOf(row.id, column.id)"
-                          [loadOptions]="loadOptions()"
-                          (cellChange)="setCell(row.id, column.id, $event)"
+                          (checkedChange)="setActive(row.id, $event)"
                         />
                       </td>
-                    }
-                    <td hlmTd>
-                      <button
-                        type="button"
-                        [attr.aria-label]="
-                          t('automation.rules-engine-definition.EditorRemoveRow', {
-                            position: index + 1,
-                          })
-                        "
-                        [disabled]="!canEditRows()"
-                        variant="ghost"
-                        size="icon-xs"
-                        hlmBtn
-                        (click)="removeRow(row.id)"
-                      >
-                        <ng-icon name="lucideTrash2" />
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
+                      @for (
+                        column of working().columns;
+                        track column.id;
+                        let columnIndex = $index
+                      ) {
+                        <td hlmTd>
+                          <automation-rules-engine-definition-cell
+                            [ariaLabel]="
+                              t('automation.rules-engine-definition.EditorIssueLocation', {
+                                row: index + 1,
+                                column:
+                                  columnViews()[columnIndex].label ||
+                                  (columnViews()[columnIndex].isAction
+                                    ? t('automation.rules-engine-definition.ActionIncomplete')
+                                    : t('automation.rules-engine-definition.ConditionIncomplete')),
+                              })
+                            "
+                            [catalog]="catalog()"
+                            [cell]="row.cells[column.id]"
+                            [column]="column"
+                            [disabled]="!canEditRows()"
+                            [entityId]="working().entityId"
+                            [issues]="issuesOf(row.id, column.id)"
+                            [loadOptions]="loadOptions()"
+                            (cellChange)="setCell(row.id, column.id, $event)"
+                          />
+                        </td>
+                      }
+                      <td hlmTd>
+                        <button
+                          type="button"
+                          [attr.aria-label]="
+                            t('automation.rules-engine-definition.EditorMoveRowEarlier', {
+                              position: index + 1,
+                            })
+                          "
+                          [disabled]="!canEditRows() || $first"
+                          variant="ghost"
+                          size="icon-xs"
+                          hlmBtn
+                          (click)="moveRow(index, -1)"
+                        >
+                          <ng-icon name="lucideChevronUp" />
+                        </button>
+                        <button
+                          type="button"
+                          [attr.aria-label]="
+                            t('automation.rules-engine-definition.EditorMoveRowLater', {
+                              position: index + 1,
+                            })
+                          "
+                          [disabled]="!canEditRows() || $last"
+                          variant="ghost"
+                          size="icon-xs"
+                          hlmBtn
+                          (click)="moveRow(index, 1)"
+                        >
+                          <ng-icon name="lucideChevronDown" />
+                        </button>
+                        <button
+                          type="button"
+                          [attr.aria-label]="
+                            t('automation.rules-engine-definition.EditorRemoveRow', {
+                              position: index + 1,
+                            })
+                          "
+                          [disabled]="!canEditRows()"
+                          variant="ghost"
+                          size="icon-xs"
+                          hlmBtn
+                          (click)="removeRow(row.id)"
+                        >
+                          <ng-icon name="lucideTrash2" />
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       </section>
 
       @if (issueViews().length > 0) {
@@ -463,7 +551,9 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                         row: issue.rowNumber,
                         column:
                           issue.columnLabel ||
-                          t('automation.rules-engine-definition.ColumnIncomplete'),
+                          (issue.isAction
+                            ? t('automation.rules-engine-definition.ActionIncomplete')
+                            : t('automation.rules-engine-definition.ConditionIncomplete')),
                       })
                     }}:
                   }
@@ -556,6 +646,8 @@ export class RulesEngineDefinitionEditor {
       code: issue.code,
       rowNumber: issue.rowId ? rows.findIndex((row) => row.id === issue.rowId) + 1 : null,
       columnLabel: views[columns.findIndex((column) => column.id === issue.columnId)]?.label ?? '',
+      isAction:
+        views[columns.findIndex((column) => column.id === issue.columnId)]?.isAction ?? false,
     }));
   });
 
@@ -655,6 +747,10 @@ export class RulesEngineDefinitionEditor {
     const row: DraftRow = { id: crypto.randomUUID(), isActive: true, cells: {} };
 
     this.edit((draft) => ({ ...draft, rows: [...draft.rows, row] }));
+  }
+
+  protected moveRow(index: number, step: -1 | 1): void {
+    this.edit((draft) => ({ ...draft, rows: moveItem(draft.rows, index, index + step) }));
   }
 
   protected removeRow(rowId: string): void {

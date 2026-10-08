@@ -123,7 +123,12 @@ export interface RulesEngineRowDrop {
                   [class]="column.startsActions ? groupDivider : ''"
                   hlmTh
                 >
-                  {{ column.label || t('automation.rules-engine-definition.ColumnIncomplete') }}
+                  {{
+                    column.label ||
+                      (column.isAction
+                        ? t('automation.rules-engine-definition.ActionIncomplete')
+                        : t('automation.rules-engine-definition.ConditionIncomplete'))
+                  }}
                   @if (column.isAction) {
                     <span
                       variant="outline"
