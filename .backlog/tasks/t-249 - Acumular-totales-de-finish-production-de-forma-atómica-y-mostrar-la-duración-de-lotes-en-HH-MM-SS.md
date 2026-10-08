@@ -3,10 +3,10 @@ id: T-249
 title: >-
   Acumular totales de finish-production de forma atómica y mostrar la duración
   de lotes en HH:MM:SS
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 08:00'
-updated_date: '2026-10-08 08:24'
+updated_date: '2026-10-08 08:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,3 +79,12 @@ Verificación: pnpm --filter aurora-back test src/@app/production-planning/ → 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #418
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-08 08:33
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
