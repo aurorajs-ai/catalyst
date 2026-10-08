@@ -282,7 +282,7 @@ explícito y trazable.
 NO es legítimo dejar `proposed` con `[VERIFICAR]` en headers como resultado de una sesión
 interrumpida del Workflow A (sub-paso 5.b). Si ves uno, completa el body antes de commitear.
 
-### Citas `@rule` en código (opcional)
+### Citas `@rule` en código
 
 ```typescript
 /**
@@ -296,7 +296,11 @@ async cancel(eventId: string): Promise<void> {
 }
 ```
 
-- Es **opcional**, no enforcement.
-- Mejora la legibilidad para futuros lectores.
+- Quien implementa o cambia un comportamiento cubierto por una regla activa la cita en el JSDoc de
+  esa función, en el mismo cambio, por cualquier camino (SDD, directo o despachado). En SDD la cita
+  va dentro de la tarea de implementación, nunca en una tarea aparte al final.
+- Ningún lint ni puerta lo exige, y el código que nadie toca no se completa a posteriori.
+- Las reglas relevantes llegan al prompt por el hook `inject-prompt-context.ts`; `pnpm br:check
+  BR-...` confirma que el identificador existe antes de citarlo.
 - El audit reporta orphans (`@rule` sin entry en catálogo) y zombies (regla activa sin ningún
   `@rule` tras 30 días). Ambos son advisory; no bloquean builds.
