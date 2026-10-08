@@ -8,7 +8,7 @@ description:
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '1.1'
   auto_invoke:
     'Mentioning business rules, BR-XXX-YYY-NNN, derogating rules,
     active/derogated/proposed rules, /business-rules:*, files under
@@ -73,7 +73,9 @@ entry point (see "Anti-patterns" below).
 8. **Rules are post-implementation**, not preconditions. A proposal can
    declare it will create BR-X and BR-Y; the catalog is updated AFTER
    archive via `/business-rules:promote`.
-9. **`@rule` in code is optional**, not enforcement.
+9. **Code that implements or changes a rule cites it** with `@rule` in the
+   JSDoc of that function, in the same change, on every path. No lint or gate
+   enforces it, and untouched code is not back-filled.
 10. **Modifying `openspec/`**: only `openspec/config.yaml` (where the
     extension that injects business rules into `/opsx:propose` lives).
     Nothing else under `openspec/`.
