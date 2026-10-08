@@ -5,7 +5,8 @@
  *  - Orphan citations: code references a rule ID that does not exist in the catalog.
  *  - Zombie rules: an `activa` rule older than 30 days without any code citation.
  *
- * Citations are OPTIONAL. This script reports findings; it does not fail builds.
+ * The change that implements a rule cites it (root CLAUDE.md, "Business rules"); nothing enforces
+ * it, so this script reports findings and never fails builds.
  *
  * Invoked via `pnpm br:validate:citations`.
  */
