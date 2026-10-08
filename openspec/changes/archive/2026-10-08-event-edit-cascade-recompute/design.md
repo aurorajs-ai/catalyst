@@ -138,7 +138,7 @@ change's delta. Instant semantics now match the framework `dateTime` contract.
 
 ### D5 — Data repair as a Drizzle custom migration applied at boot
 
-`backend/src/database/migrations/drizzle/20261007121546_repair-production-event-end-at-offset/`
+`backend/src/database/migrations/drizzle/20261008065726_repair-production-event-end-at-offset/`
 (`pnpm db:generate --name repair-production-event-end-at-offset --custom`):
 
 ```sql

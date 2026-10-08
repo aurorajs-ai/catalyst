@@ -1,7 +1,7 @@
 {
-  "id": "c9e65f09-7efe-4562-91e7-0d4b122ef19e",
+  "id": "1176f6a6-7906-4843-a3a8-c2ff8fd16cea",
   "prevIds": [
-    "bf7c7839-e405-4d10-aa1b-693f218f1fb0"
+    "6ded0b76-2b14-47b6-84d4-6355d3712af5"
   ],
   "version": "8",
   "dialect": "postgres",
@@ -26,18 +26,6 @@
     },
     {
       "isRlsEnabled": false,
-      "name": "automation_rules_engine_destination_code_mailbox",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "automation_rules_engine_destination_code",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
       "name": "automation_rules_engine_entity",
       "entityType": "tables",
       "schema": "public"
@@ -45,12 +33,6 @@
     {
       "isRlsEnabled": false,
       "name": "automation_rules_engine_field",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "automation_rules_engine_mailbox",
       "entityType": "tables",
       "schema": "public"
     },
@@ -651,6 +633,19 @@
       "table": "automation_rules_engine_action_type"
     },
     {
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "parameters",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "automation_rules_engine_action_type"
+    },
+    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -949,132 +944,6 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "rules_engine_destination_code_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code_mailbox"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "mailbox_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code_mailbox"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": {
-        "type": "byDefault",
-        "name": "automation_rules_engine_destination_code_row_id_seq",
-        "increment": "1",
-        "startWith": "1",
-        "minValue": "1",
-        "maxValue": "9223372036854775807",
-        "cache": 1,
-        "cycle": false
-      },
-      "name": "row_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "varchar(64)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
       "name": "id",
       "entityType": "columns",
       "schema": "public",
@@ -1242,6 +1111,19 @@
       "table": "automation_rules_engine_field"
     },
     {
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'TEXT'",
+      "generated": null,
+      "identity": null,
+      "name": "value_type",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "automation_rules_engine_field"
+    },
+    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1279,106 +1161,6 @@
       "entityType": "columns",
       "schema": "public",
       "table": "automation_rules_engine_field"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": {
-        "type": "byDefault",
-        "name": "automation_rules_engine_mailbox_row_id_seq",
-        "increment": "1",
-        "startWith": "1",
-        "minValue": "1",
-        "maxValue": "9223372036854775807",
-        "cache": 1,
-        "cycle": false
-      },
-      "name": "row_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "varchar(128)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "email",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
     },
     {
       "type": "uuid",
@@ -14906,48 +14688,6 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "automation_rules_engine_destination_code_row_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "code",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "automation_rules_engine_destination_code_code",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "row_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
       "name": "automation_rules_engine_entity_row_id",
       "entityType": "indexes",
       "schema": "public",
@@ -15022,48 +14762,6 @@
       "entityType": "indexes",
       "schema": "public",
       "table": "automation_rules_engine_field"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "row_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "automation_rules_engine_mailbox_row_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "email",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "automation_rules_engine_mailbox_email",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox"
     },
     {
       "nameExplicit": true,
@@ -20837,17 +20535,6 @@
     },
     {
       "columns": [
-        "rules_engine_destination_code_id",
-        "mailbox_id"
-      ],
-      "nameExplicit": false,
-      "name": "automation_rules_engine_destination_code_mailbox_pkey",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code_mailbox"
-    },
-    {
-      "columns": [
         "state_machine_transition_id",
         "role_id"
       ],
@@ -21002,16 +20689,6 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "automation_rules_engine_destination_code_pkey",
-      "schema": "public",
-      "table": "automation_rules_engine_destination_code",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
       "name": "automation_rules_engine_entity_pkey",
       "schema": "public",
       "table": "automation_rules_engine_entity",
@@ -21025,16 +20702,6 @@
       "name": "automation_rules_engine_field_pkey",
       "schema": "public",
       "table": "automation_rules_engine_field",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "automation_rules_engine_mailbox_pkey",
-      "schema": "public",
-      "table": "automation_rules_engine_mailbox",
       "entityType": "pks"
     },
     {
