@@ -458,14 +458,15 @@ gestionado por OpenSpec CLI y `openspec update` puede regenerarlo.
   - Procedimiento de 7 pasos para detección de conflictos en propose.
   - Convenciones (idiomas mixtos, casing, IDs).
   - Ciclo de vida post-implementación.
-  - Citas opcionales `@rule`.
+  - Citas `@rule` en el código que implementa una regla.
 - **`rules.proposal`** (6 reglas): obliga a incluir sección
   `## Business rules affected` con sub-acciones `mantiene/deroga/extiende/Nuevas`,
   halt en conflictos, etc.
 - **`rules.design`** (2): referencias por ID en cambios no triviales.
 - **`rules.specs`** (2): citar IDs cuando spec codifica regla conocida.
 - **`rules.tasks`** (2): incluir `/business-rules:promote` final si hay
-  cambios; sugerir cita `@rule` opcional.
+  cambios; la tarea de implementación que toca una regla incluye su cita
+  `@rule` (nunca una tarea aparte).
 
 **Cómo se materializa**: cuando Claude ejecuta `/opsx:propose`, llama a
 `openspec instructions <artifact> --json`. La respuesta incluye nuestro
@@ -489,7 +490,7 @@ generado por `.claude/scripts/generate-skills-index.ts`.
 
 - Dónde vive el catálogo y para qué sirve.
 - Que las reglas son **memoria + detector**, no enforcement.
-- Que `@rule` en código es opcional.
+- Que el código que implementa o cambia una regla la cita con `@rule`.
 - Que tras `/opsx:archive` debe sugerir `/business-rules:promote`.
 - Que la mezcla de idiomas es deliberada — **do NOT harmonize**.
 
