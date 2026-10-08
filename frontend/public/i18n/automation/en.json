@@ -230,6 +230,19 @@
     },
     "EditorColumns": "Columns",
     "EditorCondition": "Condition",
-    "EditorAction": "Action"
+    "EditorAction": "Action",
+    "EntityLabel": "Entity",
+    "NewDefinition": "New definition",
+    "CloseEditor": "Close editor",
+    "EditorHeadingNew": "New definition",
+    "EditorHeadingEdit": "Editing {{name}}",
+    "NoEntities": "There are no entities with rules to manage.",
+    "NoDefinitions": "This entity has no definitions yet.",
+    "DiscardTitle": "Discard unsaved changes?",
+    "DiscardMessage": "The edits to this definition have not been saved. If you continue, they are lost.",
+    "DiscardKeep": "Keep editing",
+    "DiscardConfirm": "Discard changes",
+    "DeleteTitle": "Delete definition",
+    "LoadingDefinitions": "Loading definitions"
   }
 }
