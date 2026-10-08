@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:9168a72a4a4ff9d7e22618cb1fb03eaf557531ad",
+      "integrity": "sha1:372de97ec7fefaf5b09d5151745746d7fbacf783",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/rules-engine-action-type.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.detail-config.ts"
     },
     {
-      "integrity": "sha1:866f4d2f0d60297188cefe000cc0a8e88e1b293c",
+      "integrity": "sha1:64e0fd4d516eef600319b5e9d59fe6d20f27b564",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.graphql.ts"
     },
     {

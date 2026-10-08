@@ -412,6 +412,10 @@
     "EventType.SUPPLIER_DATA_COPIED": "Datos del proveedor copiados",
     "EventType.LEGAL_ENTITY_DATA_COPIED": "Datos de la sociedad copiados",
     "EventType.SUPPLIER_TIN_MISMATCH": "CIF de proveedor no coincide",
-    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "CIF de cliente sin sociedad"
+    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "CIF de cliente sin sociedad",
+    "EventType.TAX_UNMATCHED": "Impuesto sin casar con el catálogo",
+    "EventType.TAX_AMBIGUOUS": "Impuesto ambiguo",
+    "EventType.TAX_AMOUNT_MISMATCH": "Cuota de impuesto no cuadra",
+    "EventType.TOTAL_AMOUNT_MISMATCH": "Importes de la factura no cuadran"
   }
 }

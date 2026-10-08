@@ -3,7 +3,7 @@ bounded_contexts:
   - production-planning
 aggregates:
   - production-planning/production-order-position
-last_updated: 2026-07-13
+last_updated: 2026-10-08
 keywords:
   - production order position
   - position de orden de producción
@@ -83,8 +83,9 @@ un campo distinto del position según el `processId` del evento:
   primario), el peso se acumula en `position.processedWeight`.
 - Para cualquier otro `processId`, no se acumula peso.
 
-La operación es read-modify-write no atómico: lee el valor previo, suma el
-peso del evento, escribe.
+La operación es un incremento atómico en SQL (`COALESCE(col, 0) + delta`) dentro
+de la misma transacción que cierra el evento (BR-PROD-HEADER-004): no lee el
+valor previo para calcular la suma.
 
 > **[NOTA DE MIGRACIÓN 2026-07-13 — import a catalyst]**: los campos del
 > esquema catalyst se renombraron respecto al legacy manteniendo la semántica:
@@ -118,11 +119,11 @@ peso del evento, escribe.
 ### Implementa
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
-  — métodos privados `buildPositionWeightPayload` / `buildHeaderWeightPayload`
-  seleccionan el campo según `processId` (constantes de `shared/process.ts`).
+  — el método privado `buildAccumulatorDeltas` selecciona el campo según
+  `processId` mediante `WEIGHT_BUCKET_BY_PROCESS` (`shared/process.ts`).
 - `backend/src/@app/production-planning/shared/process.ts`
-  — definición de `INITIAL_WEIGHING_PROCESS_ID` y
-  `PRIMARY_CONDITIONING_PROCESS_ID`.
+  — definición de `INITIAL_WEIGHING_PROCESS_ID`,
+  `PRIMARY_CONDITIONING_PROCESS_ID` y `WEIGHT_BUCKET_BY_PROCESS`.
 
 ### Tests
 
@@ -135,6 +136,7 @@ peso del evento, escribe.
   mismo handler, distinta dimensión: state machine vs derived).
 - **BR-PROD-HEADER-004** — acumulación de duración (mismo trigger, mismo
   handler).
+- **BR-PROD-POSITION-010** — `extiende` esta regla: al editar un evento `DONE`, aplica el delta de peso por cubo de proceso (incluido el traslado entre cubos).
 
 ---
 
@@ -642,3 +644,75 @@ efecto hasta reiniciar el proceso backend.
 - **BR-PROD-POSITION-007** — mismo patrón de oferta acotada para las combinaciones equipo × formato; los operarios son el tercer recurso del mismo dialog.
 - **BR-PROD-POSITION-008** — a diferencia del snapshot de equipos, `accounts` es una relación real (pivot), no una copia: no hay semántica de "refresco".
 
+---
+
+## BR-PROD-POSITION-010 — Cascada por delta del peso por cubo de proceso al editar un evento DONE, incluido el traslado entre cubos al cambiar de proceso
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | openspec/changes/archive/2026-10-08-event-edit-cascade-recompute/proposal.md |
+| Trigger en | `production-planning/production-order-position-event` (edición de un evento `DONE`) |
+| Efecto en  | `production-planning/production-order-position.{totalWeight, totalProcessedWeight}` |
+|            | `production-planning/production-order-header.{totalWeight, totalProcessedWeight}` |
+
+### Enunciado
+
+Al editar un evento `DONE`, su aportación de peso se retira del cubo del proceso almacenado y se suma al cubo del proceso resultante, en lote y campaña (`INITIAL_WEIGHING` alimenta `totalWeight`, `PRIMARY_CONDITIONING` alimenta `totalProcessedWeight`, cualquier otro proceso no alimenta ninguno). En el mismo cubo el efecto neto es `nuevo - antiguo`; un peso `null` cuenta como 0.
+
+### Diagrama de cascada
+
+```
+updateById(event)  [evento DONE]
+  |
+  v  misma transaccion que BR-PROD-HEADER-009
+bucket(processId almacenado)  --  retira  -pesoAntiguo
+bucket(processId resultante)  --  suma    +pesoNuevo
+  |        (mismo cubo: -antiguo + nuevo = delta neto)
+  v
+deltas {totalWeight?, totalProcessedWeight?, totalDuration?}  (sin ceros)
+  |
+  +--> position  SET col = COALESCE(col, 0) + delta
+  |
+  +--> header    SET col = COALESCE(col, 0) + delta
+```
+
+### Casos exhaustivos
+
+Pesos en gramos. Cubo A = `totalWeight` (`INITIAL_WEIGHING`); cubo B = `totalProcessedWeight` (`PRIMARY_CONDITIONING`). Evento almacenado: proceso `INITIAL_WEIGHING`, peso 50000, salvo indicación.
+
+| # | Proceso almacenado | Edición | Delta en cubo A | Delta en cubo B |
+| - | ------------------ | ------- | --------------- | --------------- |
+| 1 | `INITIAL_WEIGHING` | peso 60000 | +10000 | sin cambio |
+| 2 | `INITIAL_WEIGHING` | proceso a `PRIMARY_CONDITIONING` | -50000 | +50000 |
+| 3 | `INITIAL_WEIGHING` | proceso a `PRIMARY_CONDITIONING` y peso 52000 | -50000 | +52000 |
+| 4 | otro proceso (sin cubo) | peso 60000 | sin cambio | sin cambio |
+| 5 | `INITIAL_WEIGHING` | proceso a otro sin cubo | -50000 | sin cambio |
+| 6 | otro proceso (sin cubo) | proceso a `PRIMARY_CONDITIONING` | sin cambio | +50000 |
+| 7 | `INITIAL_WEIGHING`, peso almacenado `null` | peso 3000 | +3000 | sin cambio |
+| 8 | `INITIAL_WEIGHING` | peso a `null` | -50000 | sin cambio |
+| 9 | cualquiera, evento `IN_PROGRESS` | cualquier edición | sin cambio | sin cambio |
+| 10 | cualquiera | mover el evento a otro lote (`productionOrderPositionId`) | rechazado: 400 `BAD_USER_INPUT`, nada cambia | rechazado |
+
+El caso 10 no es un traslado entre lotes: `productionOrderPositionId` es `createOnly` (ver BR-PROD-EVENT-003), de modo que la cascada solo toca el lote almacenado.
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:51` — `WEIGHT_BUCKET_BY_PROCESS`: mapeo proceso a cubo (mismas constantes de `shared/process.ts` que `finish-production`).
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:67` — `accumulatorDeltas`: retira el peso antiguo de su cubo, suma el nuevo al suyo y descarta ceros.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:193` — calcula los deltas con pesos `?? 0` y proceso almacenado vs resultante.
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.ts:213` — aplica el mismo mapa de deltas a lote (`:213`) y campaña (`:214`).
+- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:133` y `backend/src/@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.ts:57` — `incrementAccumulators` atómico con `COALESCE`.
+- `cliter/production-planning/production-order-position-event.aurora.yaml:35` — `productionOrderPositionId` declarado `createOnly`.
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.handler.spec.ts` — `weight delta by process bucket` > `'moves newWeight - oldWeight inside the same bucket'` (caso 1), `'moves the weight between buckets when the process changes'` (2), `'moves the NEW weight into the new bucket and removes the OLD weight from the old one'` (3), `'contributes nothing for a process without bucket'` (4), `'subtracts the old weight when leaving a bucket for a process without bucket'` (5), `'adds the weight when entering a bucket from a process without bucket'` (6), `'counts a null stored weight as 0'` (7), `'counts a weight cleared to null as 0'` (8); `IN_PROGRESS event` > `'touches no accumulator and leaves totalDuration out of the update'` (9).
+- `backend/test/acceptance/production-planning/production-order-position-event-edit-cascade.e2e-spec.ts` — `'recomputes the duration and moves duration and weight between buckets on lot and campaign'` (caso 2 contra la base real, en lote y campaña) y `'answers 400 and leaves both lots unchanged when the event is moved to another lot'` (caso 10).
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-001** — `extiende`: sigue rigiendo la acumulación de peso por proceso al finalizar el evento y fija el mapeo de cubos; esta regla lo complementa al editar. No se repite aquí su tabla de casos.
+- **BR-PROD-HEADER-009** — mismo handler y misma transacción: recálculo y delta de duración.
+- **BR-PROD-EVENT-003** — validaciones previas y `productionOrderPositionId` de solo creación.

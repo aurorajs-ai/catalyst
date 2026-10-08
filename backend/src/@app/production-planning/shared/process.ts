@@ -17,3 +17,13 @@ export const PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS = [
   '97833e74-f839-47c4-9875-1e07563ed594', // montaje
   'e564eaaf-8da5-4026-9eb9-d8b6c0b4b772', // limpieza
 ];
+
+/**
+ * Accumulator column fed by a finished event, per process; any other process feeds no weight bucket.
+ *
+ * @rule BR-PROD-POSITION-001
+ */
+export const WEIGHT_BUCKET_BY_PROCESS: Record<string, 'totalWeight' | 'totalProcessedWeight'> = {
+  [INITIAL_WEIGHING_PROCESS_ID]: 'totalWeight',
+  [PRIMARY_CONDITIONING_PROCESS_ID]: 'totalProcessedWeight',
+};

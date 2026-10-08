@@ -53,6 +53,18 @@ const declaration: AutomationStateMachineDeclaration = {
   },
 };
 
+/**
+ * The states the machine is seeded with (minimum and configured), as `{ code, label }`. The rules
+ * engine registration offers them as the options of the `STATE` field; a state an administrator
+ * adds later is not listed, which is enough for a fixture.
+ */
+export const FIXTURE_STATEFUL_ITEM_STATE_OPTIONS = [
+  ...declaration.minimumStates,
+  ...(declaration.initialConfiguration?.states ?? []),
+]
+  .sort((a, b) => a.sort - b.sort)
+  .map(({ code, name }) => ({ code, label: name }));
+
 @Injectable()
 export class FixtureStateMachineRegistration implements OnApplicationBootstrap {
   constructor(

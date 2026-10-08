@@ -1,20 +1,26 @@
 /**
  * E2E acceptance test — the configurable rules engine, proven end to end on the fixture bounded
- * context (`cliter/fixture/stateful-item`), per `openspec/changes/add-rules-engine/design.md` D13
- * and the specs `rules-engine` and `rules-engine-consumer`.
+ * context (`cliter/fixture/stateful-item`), per `openspec/changes/add-rules-engine-decision-tables`
+ * and the specs `rules-engine`, `rules-engine-consumer` and `rules-engine-decision-tables`.
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it the way a consumer and
  * an administrator would: the evaluation through the `AUTOMATION_RULES_ENGINE_EVALUATOR` port, the
- * configuration (rules, conditions, actions, destinations, catalog labels) through GraphQL and REST
- * with `supertest`. The boot registration of `FixtureStatefulItem` runs when the app initializes.
+ * configuration (decision tables, reorders, deletes, catalog labels, options) through GraphQL and
+ * REST with `supertest`. The boot registration of `FixtureStatefulItem` runs when the app
+ * initializes.
+ *
+ * Every rule of the suite is authored the only way the API allows: a one-row definition saved with
+ * `automationSaveRulesEngineDefinition` (`authorRule`), whose generated rule the evaluator reads.
+ * Rules, conditions and actions have no write operation of their own.
  *
  * Two kinds of rows, two lifetimes:
  * - The catalog written by the fixture registration (entity, fields, action types, operators) is
  *   permanent framework state, like a migration: this suite never deletes it.
  * - Everything the suite creates is removed in `afterAll` (and swept again in `beforeAll`, so a run
- *   that died halfway leaves nothing behind): rules (named `e2e-re-*`), fixture items and their
- *   history, destination codes and mailboxes (`e2e-re-*`), the `E2eRulesEngineProbe` entity with
- *   its catalog, the `STARTS_WITH` operator and the catalog rows that simulate a dropped code.
+ *   that died halfway leaves nothing behind): definitions (named `e2e-re-*`) with their columns,
+ *   rows, cells and generated rules, fixture items and their history, the test accounts, the
+ *   `E2eRulesEngineProbe` entity with its catalog, the `STARTS_WITH` operator and the catalog rows
+ *   that simulate a dropped code.
  *
  * The probe entity: some rules need an action that WRITES and then fails, a field that counts its
  * resolutions or a resolver that throws, and the fixture declares none of those. The suite registers
@@ -69,26 +75,23 @@ const NAME_PREFIX = 'e2e-re-';
 const RUN_PREFIX = `${NAME_PREFIX}${RUN_KEY}-`;
 
 const ACCOUNT_ID = randomUUID();
-const MAILBOX_IDS = [randomUUID(), randomUUID()];
-const MAILBOX_EMAILS = MAILBOX_IDS.map((_, index) => `${RUN_PREFIX}${index + 1}@contoso.test`);
-const DESTINATION_ID = randomUUID();
-const DESTINATION_CODE = `${RUN_PREFIX}1`;
+const RECIPIENTS = ['1@contoso.com', '2@contoso.com'];
+
+const STRUCTURE_PERMISSION = 'automation.rulesEngineDefinition.update';
+const ROWS_PERMISSION = 'automation.rulesEngineDefinitionRow.update';
 
 const PERMISSIONS = [
   'fixture.statefulItem.get',
   'fixture.statefulItem.create',
   'fixture.statefulItem.update',
-  ...[
-    'rulesEngineRule',
-    'rulesEngineCondition',
-    'rulesEngineAction',
-    'rulesEngineMailbox',
-    'rulesEngineDestinationCode',
-  ].flatMap((module) =>
-    ['get', 'create', 'update', 'delete'].map((action) => `automation.${module}.${action}`),
+  ...['rulesEngineRule', 'rulesEngineCondition', 'rulesEngineAction'].map(
+    (module) => `automation.${module}.get`,
   ),
   'automation.rulesEngineField.get',
   'automation.rulesEngineField.update',
+  'automation.rulesEngineEntity.get',
+  STRUCTURE_PERMISSION,
+  ROWS_PERMISSION,
 ];
 
 type Row = Record<string, unknown>;
@@ -105,14 +108,100 @@ interface FixtureItem {
   stateId: string;
 }
 
+/** A one-row decision table: the shape every scenario that only needs "a rule" is written in. */
 interface RuleSpec {
   name: string;
+  /** Authoring order: definitions are placed by ascending value, then by call order. */
   priority: number;
   isActive?: boolean;
   entityType?: string;
   conditions?: { field: string; operator: string; value?: string }[];
   actions?: { type: string; parameters?: Record<string, unknown>; sort?: number }[];
 }
+
+/** A decision table with keys instead of ids, so a scenario can name its columns and rows. */
+interface TableSpec {
+  entityType?: string;
+  name: string;
+  conditions?: { key: string; field: string; operator: string; allowedValues?: string[] }[];
+  actions?: { key: string; type: string }[];
+  rows: {
+    key: string;
+    isActive?: boolean;
+    /** Condition column key → value; action column key → parameters. An absent key is an absent cell. */
+    cells: Record<string, string | Record<string, unknown> | null>;
+  }[];
+}
+
+interface SavePayload {
+  id: string;
+  entityId: string;
+  name: string;
+  columns: Row[];
+  rows: { id: string; isActive: boolean; cells: Row[] }[];
+}
+
+interface Table {
+  payload: SavePayload;
+  columnIds: Record<string, string>;
+  rowIds: Record<string, string>;
+}
+
+interface AuthoredRule {
+  definitionId: string;
+  rowId: string;
+  payload: SavePayload;
+}
+
+const SAVE_MUTATION = `
+  mutation ($payload: AutomationSaveRulesEngineDefinitionInput!) {
+    automationSaveRulesEngineDefinition(payload: $payload) {
+      id
+      entityId
+      name
+      sort
+      columns {
+        id
+        kind
+        sort
+        fieldId
+        operatorId
+        actionTypeId
+        allowedValues
+      }
+      rows {
+        id
+        sort
+        isActive
+        cells {
+          columnId
+          value
+          parameters
+        }
+      }
+    }
+  }
+`;
+
+const REORDER_DEFINITIONS_MUTATION = `
+  mutation ($payload: AutomationReorderRulesEngineDefinitionInput!) {
+    automationReorderRulesEngineDefinition(payload: $payload)
+  }
+`;
+
+const REORDER_ROWS_MUTATION = `
+  mutation ($payload: AutomationReorderRulesEngineDefinitionRowInput!) {
+    automationReorderRulesEngineDefinitionRow(payload: $payload)
+  }
+`;
+
+const DELETE_DEFINITION_MUTATION = `
+  mutation ($id: ID!) {
+    automationDeleteRulesEngineDefinitionById(id: $id) {
+      id
+    }
+  }
+`;
 
 /**
  * Counts how many times the probe's `COUNTED` resolver ran (to prove the almanac memoization) and
@@ -130,6 +219,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   let registry: AutomationRulesEngineRegistryService;
   let tmpKeysDir: string;
   let token: string;
+  let structureOnlyToken: string;
+  let rowsOnlyToken: string;
+  let noPermissionToken: string;
+
+  const accountIds: string[] = [];
+  /** Definitions authored through `authorRule`, in call order: the input of the priority placement. */
+  const authored: { entityType: string; definitionId: string; priority: number }[] = [];
 
   const stateIds: Record<string, string> = {};
   const itemIds: string[] = [];
@@ -140,13 +236,38 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   const count = async (query: ReturnType<typeof sql>): Promise<number> =>
     Number((await rows(query))[0].n);
 
-  function graphql(query: string, variables?: Record<string, unknown>) {
-    return request(app.getHttpServer())
-      .post('/graphql')
-      .set('Authorization', `Bearer ${token}`)
-      .set('Content-Type', 'application/json')
-      .send({ query, variables });
+  /** `bearer` undefined sends no Authorization header: the anonymous caller. */
+  function graphqlAs(
+    bearer: string | undefined,
+    query: string,
+    variables?: Record<string, unknown>,
+  ) {
+    const call = request(app.getHttpServer()).post('/graphql');
+
+    if (bearer) {
+      call.set('Authorization', `Bearer ${bearer}`);
+    }
+
+    return call.set('Content-Type', 'application/json').send({ query, variables });
   }
+
+  const graphql = (query: string, variables?: Record<string, unknown>) =>
+    graphqlAs(token, query, variables);
+
+  const restAs = (
+    bearer: string | undefined,
+    method: 'post' | 'put' | 'delete',
+    path: string,
+    body?: object,
+  ) => {
+    const call = request(app.getHttpServer())[method](path);
+
+    if (bearer) {
+      call.set('Authorization', `Bearer ${bearer}`);
+    }
+
+    return body ? call.send(body) : call;
+  };
 
   const originalErrorOf = (body: GraphqlBody) => body.errors?.[0]?.extensions?.originalError;
 
@@ -188,19 +309,62 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       .map((row) => row.code as string)
       .sort((a, b) => a.localeCompare(b));
 
+  /**
+   * A restart starts with an empty in-memory registry and runs the same boot hooks against the
+   * persisted catalog: emptying the registry is the part of a restart this suite can reproduce
+   * without booting a second application.
+   */
+  const reboot = async () => {
+    const registryState = registry as unknown as {
+      entities: Map<string, unknown>;
+      operators: Map<string, unknown>;
+    };
+    registryState.entities.delete(ENTITY_TYPE);
+    for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS']) {
+      registryState.operators.delete(code);
+    }
+
+    await moduleRef
+      .get(AutomationRulesEngineBuiltInOperatorsRegistration, { strict: false })
+      .onApplicationBootstrap();
+    await moduleRef.get(FixtureRulesEngineRegistration, { strict: false }).onApplicationBootstrap();
+  };
+
   // ---- cleanup ---------------------------------------------------------------------------------
 
-  /** Every rule this suite named, plus every rule of the probe entity (the suite owns it). */
+  /**
+   * Every definition this suite named, plus every definition of the probe entity (the suite owns
+   * it), with all it generated. Children first: each foreign key points at its parent.
+   */
   const purgeRules = async () => {
-    const owned = sql`SELECT r.id FROM automation_rules_engine_rule r
-      LEFT JOIN automation_rules_engine_entity e ON e.id = r.entity_id
-      WHERE r.name LIKE ${`${NAME_PREFIX}%`} OR e.entity_type = ${PROBE_ENTITY_TYPE}`;
+    const owned = sql`SELECT d.id FROM automation_rules_engine_definition d
+      LEFT JOIN automation_rules_engine_entity e ON e.id = d.entity_id
+      WHERE d.name LIKE ${`${NAME_PREFIX}%`} OR e.entity_type = ${PROBE_ENTITY_TYPE}`;
+    const ownedRules = sql`SELECT id FROM automation_rules_engine_rule
+      WHERE definition_id IN (${owned})`;
+    const ownedRows = sql`SELECT id FROM automation_rules_engine_definition_row
+      WHERE definition_id IN (${owned})`;
 
-    await db.execute(sql`DELETE FROM automation_rules_engine_action WHERE rule_id IN (${owned})`);
     await db.execute(
-      sql`DELETE FROM automation_rules_engine_condition WHERE rule_id IN (${owned})`,
+      sql`DELETE FROM automation_rules_engine_action WHERE rule_id IN (${ownedRules})`,
     );
-    await db.execute(sql`DELETE FROM automation_rules_engine_rule WHERE id IN (${owned})`);
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_condition WHERE rule_id IN (${ownedRules})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_rule WHERE definition_id IN (${owned})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_definition_cell WHERE definition_row_id IN (${ownedRows})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_definition_row WHERE definition_id IN (${owned})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_definition_column WHERE definition_id IN (${owned})`,
+    );
+    await db.execute(sql`DELETE FROM automation_rules_engine_definition WHERE id IN (${owned})`);
+    authored.length = 0;
   };
 
   /** Catalog rows the suite created itself: the probe, the dropped codes and the new operator. */
@@ -217,22 +381,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       sql`DELETE FROM automation_rules_engine_entity WHERE entity_type = ${PROBE_ENTITY_TYPE}`,
     );
     await db.execute(sql`DELETE FROM automation_rules_engine_operator WHERE code = 'STARTS_WITH'`);
-  };
-
-  const purgeDestinations = async () => {
-    const owned = sql`SELECT id FROM automation_rules_engine_destination_code
-      WHERE code LIKE ${`${NAME_PREFIX}%`}`;
-
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_destination_code_mailbox
-        WHERE rules_engine_destination_code_id IN (${owned})`,
-    );
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_destination_code WHERE id IN (${owned})`,
-    );
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_mailbox WHERE email LIKE ${`${NAME_PREFIX}%`}`,
-    );
   };
 
   const purgeItems = async () => {
@@ -307,33 +455,203 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
   const ruleName = (label: string) => `${RUN_PREFIX}${label}`;
 
-  /** Inserts a rule with its conditions and actions straight into the tables, in call order. */
-  const createRule = async (spec: RuleSpec): Promise<string> => {
+  /** Builds a save payload from a keyed table: ids are generated, array order is the stored order. */
+  const buildTable = async (spec: TableSpec): Promise<Table> => {
     const entityType = spec.entityType ?? ENTITY_TYPE;
-    const ruleId = randomUUID();
-
-    await db.execute(sql`INSERT INTO automation_rules_engine_rule
-      (id, entity_id, name, priority, is_active, created_at)
-      VALUES (${ruleId}, ${await entityId(entityType)}, ${ruleName(spec.name)}, ${spec.priority},
-        ${spec.isActive ?? true}, NOW())`);
+    const columnIds: Record<string, string> = {};
+    const columns: Row[] = [];
 
     for (const condition of spec.conditions ?? []) {
-      await db.execute(sql`INSERT INTO automation_rules_engine_condition
-        (id, rule_id, field_id, operator_id, value, created_at)
-        VALUES (${randomUUID()}, ${ruleId}, ${await fieldId(entityType, condition.field)},
-          ${await operatorId(condition.operator)}, ${condition.value ?? null}, NOW())`);
+      columnIds[condition.key] = randomUUID();
+      columns.push({
+        id: columnIds[condition.key],
+        kind: 'CONDITION',
+        fieldId: await fieldId(entityType, condition.field),
+        operatorId: await operatorId(condition.operator),
+        ...(condition.allowedValues ? { allowedValues: condition.allowedValues } : {}),
+      });
     }
 
     for (const action of spec.actions ?? []) {
-      await db.execute(sql`INSERT INTO automation_rules_engine_action
-        (id, rule_id, action_type_id, parameters, sort, created_at)
-        VALUES (${randomUUID()}, ${ruleId}, ${await actionTypeId(entityType, action.type)},
-          ${action.parameters ? JSON.stringify(action.parameters) : null}::jsonb,
-          ${action.sort ?? 0}, NOW())`);
+      columnIds[action.key] = randomUUID();
+      columns.push({
+        id: columnIds[action.key],
+        kind: 'ACTION',
+        actionTypeId: await actionTypeId(entityType, action.type),
+      });
     }
 
-    return ruleId;
+    const actionKeys = new Set((spec.actions ?? []).map((action) => action.key));
+    const rowIds: Record<string, string> = {};
+    const tableRows = spec.rows.map((row) => {
+      rowIds[row.key] = randomUUID();
+
+      return {
+        id: rowIds[row.key],
+        isActive: row.isActive ?? true,
+        cells: Object.entries(row.cells).map(([key, content]) =>
+          actionKeys.has(key)
+            ? { columnId: columnIds[key], parameters: content }
+            : { columnId: columnIds[key], value: content },
+        ),
+      };
+    });
+
+    return {
+      payload: {
+        id: randomUUID(),
+        entityId: await entityId(entityType),
+        name: spec.name,
+        columns,
+        rows: tableRows,
+      },
+      columnIds,
+      rowIds,
+    };
   };
+
+  const saveAs = (bearer: string | undefined, payload: SavePayload) =>
+    graphqlAs(bearer, SAVE_MUTATION, { payload });
+
+  /** Saves with the all-permissions account and expects success. */
+  const saveOk = async (payload: SavePayload) => {
+    const res = await saveAs(token, payload);
+
+    expect(res.body.errors).toBeUndefined();
+
+    return res.body.data!.automationSaveRulesEngineDefinition;
+  };
+
+  const saveTable = async (spec: TableSpec): Promise<Table> => {
+    const table = await buildTable(spec);
+
+    await saveOk(table.payload);
+
+    return table;
+  };
+
+  /** Definition ids of an entity in their stored order. */
+  const definitionIdsOf = async (entityType: string): Promise<string[]> =>
+    (
+      await rows(sql`SELECT d.id FROM automation_rules_engine_definition d
+        JOIN automation_rules_engine_entity e ON e.id = d.entity_id
+        WHERE e.entity_type = ${entityType} ORDER BY d.sort, d.row_id`)
+    ).map((row) => row.id as string);
+
+  /**
+   * Places the definitions authored through `authorRule` by ascending authoring priority (then call
+   * order), after any definition this suite did not author, through the real reorder API. The
+   * engine derives the stored priorities from that order.
+   */
+  const placeAuthoredDefinitions = async (entityType: string) => {
+    const stored = await definitionIdsOf(entityType);
+    const mine = authored
+      .filter((definition) => definition.entityType === entityType)
+      .map((definition, order) => ({ ...definition, order }))
+      .sort((first, second) => first.priority - second.priority || first.order - second.order)
+      .map((definition) => definition.definitionId);
+    const desired = [...stored.filter((id) => !mine.includes(id)), ...mine];
+
+    if (desired.every((id, index) => id === stored[index])) {
+      return;
+    }
+
+    const res = await graphql(REORDER_DEFINITIONS_MUTATION, {
+      payload: { entityId: await entityId(entityType), definitionIds: desired },
+    });
+
+    expect(res.body.errors).toBeUndefined();
+  };
+
+  /**
+   * Authors one rule the only way the API allows: a one-row definition (one condition column per
+   * condition, one action column per action, ordered by `sort` then call order) saved through the
+   * save mutation, then placed among the entity's definitions by `priority`.
+   */
+  const authorRule = async (spec: RuleSpec): Promise<AuthoredRule> => {
+    const actions = (spec.actions ?? [])
+      .map((action, index) => ({ action, index }))
+      .sort(
+        (first, second) =>
+          (first.action.sort ?? 0) - (second.action.sort ?? 0) || first.index - second.index,
+      );
+    const cells: Record<string, string | Record<string, unknown> | null> = {};
+
+    for (const [index, condition] of (spec.conditions ?? []).entries()) {
+      cells[`condition-${index}`] = condition.value ?? null;
+    }
+
+    for (const [position, { action }] of actions.entries()) {
+      cells[`action-${position}`] = action.parameters ?? null;
+    }
+
+    const table = await buildTable({
+      entityType: spec.entityType,
+      name: ruleName(spec.name),
+      conditions: (spec.conditions ?? []).map((condition, index) => ({
+        key: `condition-${index}`,
+        field: condition.field,
+        operator: condition.operator,
+      })),
+      actions: actions.map(({ action }, position) => ({
+        key: `action-${position}`,
+        type: action.type,
+      })),
+      rows: [{ key: 'row', isActive: spec.isActive, cells }],
+    });
+
+    await saveOk(table.payload);
+    authored.push({
+      entityType: spec.entityType ?? ENTITY_TYPE,
+      definitionId: table.payload.id,
+      priority: spec.priority,
+    });
+    await placeAuthoredDefinitions(spec.entityType ?? ENTITY_TYPE);
+
+    return { definitionId: table.payload.id, rowId: table.rowIds.row, payload: table.payload };
+  };
+
+  /** How many rows each level of a definition holds, as numbers (counts come back as text). */
+  const footprint = async (definitionId: string) => {
+    const ownRules = sql`SELECT id FROM automation_rules_engine_rule WHERE definition_id = ${definitionId}`;
+    const ownRows = sql`SELECT id FROM automation_rules_engine_definition_row WHERE definition_id = ${definitionId}`;
+    const result = (
+      await rows(sql`SELECT
+        (SELECT count(*) FROM automation_rules_engine_definition WHERE id = ${definitionId}) AS definitions,
+        (SELECT count(*) FROM automation_rules_engine_definition_column WHERE definition_id = ${definitionId}) AS columns,
+        (SELECT count(*) FROM automation_rules_engine_definition_row WHERE definition_id = ${definitionId}) AS rows,
+        (SELECT count(*) FROM automation_rules_engine_definition_cell WHERE definition_row_id IN (${ownRows})) AS cells,
+        (SELECT count(*) FROM automation_rules_engine_rule WHERE definition_id = ${definitionId}) AS rules,
+        (SELECT count(*) FROM automation_rules_engine_condition WHERE rule_id IN (${ownRules})) AS conditions,
+        (SELECT count(*) FROM automation_rules_engine_action WHERE rule_id IN (${ownRules})) AS actions`)
+    )[0];
+
+    return Object.fromEntries(Object.entries(result).map(([key, value]) => [key, Number(value)]));
+  };
+
+  const NOTHING = {
+    definitions: 0,
+    columns: 0,
+    rows: 0,
+    cells: 0,
+    rules: 0,
+    conditions: 0,
+    actions: 0,
+  };
+
+  /** Stored priority of the rule of each row of an entity, by row id. */
+  const prioritiesOf = async (entityType: string): Promise<Record<string, number>> =>
+    Object.fromEntries(
+      (
+        await rows(sql`SELECT r.definition_row_id, r.priority FROM automation_rules_engine_rule r
+          JOIN automation_rules_engine_entity e ON e.id = r.entity_id
+          WHERE e.entity_type = ${entityType}`)
+      ).map((row) => [row.definition_row_id as string, Number(row.priority)]),
+    );
+
+  const rulesOfDefinition = async (definitionId: string) =>
+    rows(sql`SELECT id, name, priority, is_active, entity_id FROM automation_rules_engine_rule
+      WHERE definition_id = ${definitionId} ORDER BY priority`);
 
   const evaluate = (
     item: { id: string },
@@ -379,6 +697,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         {
           code: 'COUNTED',
           label: 'Counted',
+          valueType: 'TEXT',
           resolve: () => {
             probeCalls.counted += 1;
 
@@ -388,11 +707,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         {
           code: 'STORED_CHANNEL',
           label: 'Stored channel',
+          valueType: 'TEXT',
           resolve: (item, options) => readChannel(item.id, options),
         },
         {
           code: 'BROKEN',
           label: 'Broken',
+          valueType: 'TEXT',
           resolve: () => {
             throw new Error('resolver exploded');
           },
@@ -409,12 +730,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         {
           code: 'WRITE_CHANNEL',
           label: 'Write channel',
+          parameters: [{ code: 'channel', label: 'Channel', type: 'TEXT', required: true }],
           execute: (context) =>
             writeChannel(context.item.id, context.parameters.channel as string, context.options),
         },
         {
           code: 'WRITE_CHANNEL_THEN_FAIL',
           label: 'Write channel then fail',
+          parameters: [{ code: 'channel', label: 'Channel', type: 'TEXT', required: true }],
           execute: async (context) => {
             await writeChannel(
               context.item.id,
@@ -433,6 +756,23 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         },
       ],
     };
+  };
+
+  // ---- accounts --------------------------------------------------------------------------------
+
+  /** An active account holding exactly `permissions`, and a bearer token for it. */
+  const createAccountToken = async (accountId: string, permissions: string[]): Promise<string> => {
+    await db.execute(sql`
+      INSERT INTO iam_account
+        (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
+      VALUES (
+        ${accountId}, 'USER', ${`e2e-re-${accountId}@test.local`}, ${`e2e-re-${accountId}`},
+        true, ${randomUUID()}, ARRAY[]::varchar[], ${JSON.stringify({ all: permissions })}::jsonb,
+        ARRAY[]::uuid[], NOW()
+      )`);
+    accountIds.push(accountId);
+
+    return (await createAccessTokenFixture(db, jwtSigner, { accountId })).token;
   };
 
   // ---- boot ------------------------------------------------------------------------------------
@@ -466,17 +806,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     // A run that died halfway left rows behind: sweep them before the suite measures anything.
     await purgeRules();
     await purgeOwnCatalog();
-    await purgeDestinations();
 
-    await db.execute(sql`
-      INSERT INTO iam_account
-        (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
-      VALUES (
-        ${ACCOUNT_ID}, 'USER', ${`e2e-re-${ACCOUNT_ID}@test.local`}, ${`e2e-re-${ACCOUNT_ID}`},
-        true, ${randomUUID()}, ARRAY[]::varchar[], ${JSON.stringify({ all: PERMISSIONS })}::jsonb,
-        ARRAY[]::uuid[], NOW()
-      )`);
-    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
+    token = await createAccountToken(ACCOUNT_ID, PERMISSIONS);
+    structureOnlyToken = await createAccountToken(randomUUID(), [STRUCTURE_PERMISSION]);
+    rowsOnlyToken = await createAccountToken(randomUUID(), [ROWS_PERMISSION]);
+    noPermissionToken = await createAccountToken(randomUUID(), ['automation.rulesEngineRule.get']);
 
     for (const state of await rows(
       sql`SELECT s.id, s.code FROM automation_state_machine_state s
@@ -487,42 +821,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     }
 
     await registrar.registerEntity(probeDeclaration());
-
-    // The destination every evaluation scenario resolves: one code, two mailboxes, through the API.
-    for (const [index, id] of MAILBOX_IDS.entries()) {
-      const res = await graphql(
-        `
-          mutation ($payload: AutomationCreateRulesEngineMailboxInput!) {
-            automationCreateRulesEngineMailbox(payload: $payload) {
-              id
-            }
-          }
-        `,
-        { payload: { id, name: `E2E mailbox ${index + 1}`, email: MAILBOX_EMAILS[index] } },
-      );
-
-      expect(res.body.errors).toBeUndefined();
-    }
-
-    const destination = await graphql(
-      `
-        mutation ($payload: AutomationCreateRulesEngineDestinationCodeInput!) {
-          automationCreateRulesEngineDestinationCode(payload: $payload) {
-            id
-          }
-        }
-      `,
-      {
-        payload: {
-          id: DESTINATION_ID,
-          code: DESTINATION_CODE,
-          name: 'E2E destination',
-          mailboxIds: MAILBOX_IDS,
-        },
-      },
-    );
-
-    expect(destination.body.errors).toBeUndefined();
   }, 120_000);
 
   afterEach(async () => {
@@ -535,9 +833,10 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     await purgeRules();
     await purgeItems();
     await purgeOwnCatalog();
-    await purgeDestinations();
     await deleteAccessTokenFixtures(db);
-    await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
+    for (const accountId of accountIds) {
+      await db.execute(sql`DELETE FROM iam_account WHERE id = ${accountId}`);
+    }
     await app.close();
     rmSync(tmpKeysDir, { recursive: true, force: true });
   });
@@ -549,9 +848,43 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   describe('registration', () => {
     it('holds the fixture entity with its fields, its actions and MOVE_TO_STATE', async () => {
       expect(await catalogCodes('field', ENTITY_TYPE)).toEqual(['CHANNEL', 'CODE', 'STATE']);
+      // Containment, not equality: registration never deletes a catalog row, so a long-lived
+      // database keeps action types a former fixture declared (e.g. RECORD_DESTINATIONS).
       expect(await catalogCodes('action_type', ENTITY_TYPE)).toEqual(
-        ['FAIL', 'MOVE_TO_STATE', 'RECORD_DESTINATIONS'].sort((a, b) => a.localeCompare(b)),
+        expect.arrayContaining(['ASSOCIATE_PARTNER', 'FAIL', 'FORWARD', 'HOLD', 'MOVE_TO_STATE']),
       );
+    });
+
+    it('persists the declared value types of the fields and the typed parameters of the actions', async () => {
+      const valueTypes = await rows(
+        sql`SELECT f.code, f.value_type FROM automation_rules_engine_field f
+          JOIN automation_rules_engine_entity e ON e.id = f.entity_id
+          WHERE e.entity_type = ${ENTITY_TYPE}`,
+      );
+      const parameters = await rows(
+        sql`SELECT t.code, t.parameters FROM automation_rules_engine_action_type t
+          JOIN automation_rules_engine_entity e ON e.id = t.entity_id
+          WHERE e.entity_type = ${ENTITY_TYPE}`,
+      );
+      const parametersOf = (code: string) =>
+        parameters.find((row) => row.code === code)!.parameters;
+
+      expect(
+        Object.fromEntries(valueTypes.map((row) => [row.code as string, row.value_type])),
+      ).toMatchObject({ CODE: 'TEXT', CHANNEL: 'TEXT', STATE: 'OPTIONS' });
+      expect(parametersOf('FORWARD')).toEqual([
+        { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+      ]);
+      expect(parametersOf('HOLD')).toEqual([
+        { code: 'days', label: 'Days', type: 'NUMBER', required: true },
+      ]);
+      expect(parametersOf('ASSOCIATE_PARTNER')).toEqual([
+        { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
+      ]);
+      expect(parametersOf('MOVE_TO_STATE')).toEqual([
+        { code: 'stateCode', label: 'State', type: 'OPTIONS', required: true },
+      ]);
+      expect(parametersOf('FAIL')).toBeNull();
     });
 
     it('holds only what an entity declared, with MOVE_TO_STATE only when it opted in', async () => {
@@ -619,24 +952,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const before = await counts();
 
       try {
-        // A restart starts with an empty in-memory registry and runs the same boot hooks against the
-        // persisted catalog: emptying the registry is the part of a restart this test can reproduce
-        // without booting a second application.
-        const registryState = registry as unknown as {
-          entities: Map<string, unknown>;
-          operators: Map<string, unknown>;
-        };
-        registryState.entities.delete(ENTITY_TYPE);
-        for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS']) {
-          registryState.operators.delete(code);
-        }
-
-        await moduleRef
-          .get(AutomationRulesEngineBuiltInOperatorsRegistration, { strict: false })
-          .onApplicationBootstrap();
-        await moduleRef
-          .get(FixtureRulesEngineRegistration, { strict: false })
-          .onApplicationBootstrap();
+        await reboot();
 
         expect(await counts()).toEqual(before);
         expect(
@@ -667,6 +983,132 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       }
     });
 
+    it('syncs the code-owned metadata on reboot without touching a label or a dropped code', async () => {
+      const channelId = await fieldId(ENTITY_TYPE, 'CHANNEL');
+      const holdId = await actionTypeId(ENTITY_TYPE, 'HOLD');
+      const labelOf = async (table: string, id: string) =>
+        (
+          await rows(
+            sql`SELECT label FROM ${sql.raw(`automation_rules_engine_${table}`)} WHERE id = ${id}`,
+          )
+        )[0].label as string;
+      const originalLabels = {
+        channel: await labelOf('field', channelId),
+        hold: await labelOf('action_type', holdId),
+      };
+
+      // A code the declaration no longer lists keeps the metadata it last had.
+      await db.execute(sql`INSERT INTO automation_rules_engine_field
+        (id, entity_id, code, label, value_type, created_at)
+        VALUES (${randomUUID()}, ${await entityId(ENTITY_TYPE)}, 'DROPPED_FROM_CODE', 'Dropped', 'NUMBER', NOW())`);
+      await db.execute(sql`UPDATE automation_rules_engine_field
+        SET value_type = 'NUMBER', label = ${`Renamed ${RUN_KEY}`} WHERE id = ${channelId}`);
+      await db.execute(sql`UPDATE automation_rules_engine_action_type
+        SET parameters = NULL, label = ${`Renamed ${RUN_KEY}`} WHERE id = ${holdId}`);
+
+      try {
+        await reboot();
+
+        const channel = (
+          await rows(
+            sql`SELECT value_type, label FROM automation_rules_engine_field WHERE id = ${channelId}`,
+          )
+        )[0];
+        const hold = (
+          await rows(
+            sql`SELECT parameters, label FROM automation_rules_engine_action_type WHERE id = ${holdId}`,
+          )
+        )[0];
+
+        expect(channel).toEqual({ value_type: 'TEXT', label: `Renamed ${RUN_KEY}` });
+        expect(hold).toEqual({
+          parameters: [{ code: 'days', label: 'Days', type: 'NUMBER', required: true }],
+          label: `Renamed ${RUN_KEY}`,
+        });
+        expect(
+          (
+            await rows(
+              sql`SELECT value_type FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
+            )
+          )[0].value_type,
+        ).toBe('NUMBER');
+      } finally {
+        await db.execute(sql`UPDATE automation_rules_engine_field
+          SET label = ${originalLabels.channel} WHERE id = ${channelId}`);
+        await db.execute(sql`UPDATE automation_rules_engine_action_type
+          SET label = ${originalLabels.hold} WHERE id = ${holdId}`);
+        await db.execute(
+          sql`DELETE FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
+        );
+      }
+    });
+
+    it('writes nothing to the catalog on a reboot when the metadata is unchanged', async () => {
+      // `xmin` is the id of the transaction that last wrote a row: any UPDATE changes it.
+      const lastWriters = async () =>
+        (
+          await rows(sql`SELECT
+            (SELECT string_agg(f.xmin::text, ',' ORDER BY f.id)
+               FROM automation_rules_engine_field f
+               JOIN automation_rules_engine_entity e ON e.id = f.entity_id
+               WHERE e.entity_type = ${ENTITY_TYPE}) AS fields,
+            (SELECT string_agg(t.xmin::text, ',' ORDER BY t.id)
+               FROM automation_rules_engine_action_type t
+               JOIN automation_rules_engine_entity e ON e.id = t.entity_id
+               WHERE e.entity_type = ${ENTITY_TYPE}) AS action_types`)
+        )[0];
+      const before = await lastWriters();
+
+      await reboot();
+
+      expect(await lastWriters()).toEqual(before);
+    });
+
+    it('fails the boot naming the entity and the field, before any write, on a missing value type', async () => {
+      const entityType = `E2eMissingValueType${RUN_KEY}`;
+
+      await expect(
+        registrar.registerEntity({
+          entityType,
+          label: 'Untyped',
+          fields: [{ code: 'CODE', label: 'Code', resolve: () => null } as never],
+          actions: [],
+        }),
+      ).rejects.toThrow(new RegExp(`${entityType}.*"CODE".*value type`));
+
+      expect(
+        await count(sql`SELECT count(*) AS n FROM automation_rules_engine_entity
+          WHERE entity_type = ${entityType}`),
+      ).toBe(0);
+    });
+
+    it('fails the boot naming the entity, the action and the parameter, on an options type without a resolver', async () => {
+      const entityType = `E2eNoResolver${RUN_KEY}`;
+
+      await expect(
+        registrar.registerEntity({
+          entityType,
+          label: 'No resolver',
+          fields: [],
+          actions: [
+            {
+              code: 'ASSOCIATE',
+              label: 'Associate',
+              parameters: [
+                { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
+              ],
+              execute: async () => undefined,
+            },
+          ],
+        }),
+      ).rejects.toThrow(new RegExp(`${entityType}.*"ASSOCIATE".*"partnerCode".*resolver`));
+
+      expect(
+        await count(sql`SELECT count(*) AS n FROM automation_rules_engine_entity
+          WHERE entity_type = ${entityType}`),
+      ).toBe(0);
+    });
+
     it('fails the boot for the same entity type registered twice in one process', async () => {
       await expect(registrar.registerEntity(probeDeclaration())).rejects.toThrow(
         `"${PROBE_ENTITY_TYPE}" is already registered`,
@@ -682,8 +1124,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           entityType,
           label: 'Duplicate',
           fields: [
-            { code: 'CODE', label: 'Code', resolve },
-            { code: 'CODE', label: 'Code again', resolve },
+            { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve },
+            { code: 'CODE', label: 'Code again', valueType: 'TEXT', resolve },
           ],
           actions: [],
         }),
@@ -729,6 +1171,41 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       },
     );
 
+    it('rejects a client that sends a value type or parameters, and keeps what the code wrote', async () => {
+      const codeFieldId = await fieldId(ENTITY_TYPE, 'CODE');
+
+      const field = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineFieldByIdInput!) {
+            automationUpdateRulesEngineFieldById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: codeFieldId, valueType: 'NUMBER' } },
+      );
+      const actionType = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineActionTypeByIdInput!) {
+            automationUpdateRulesEngineActionTypeById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: await actionTypeId(ENTITY_TYPE, 'HOLD'), parameters: [] } },
+      );
+
+      expect(field.body.errors?.[0]?.message).toContain('valueType');
+      expect(actionType.body.errors?.[0]?.message).toContain('parameters');
+      expect(
+        (
+          await rows(
+            sql`SELECT value_type FROM automation_rules_engine_field WHERE id = ${codeFieldId}`,
+          )
+        )[0].value_type,
+      ).toBe('TEXT');
+    });
+
     it.each([
       ['rules-engine-entity', 'create'],
       ['rules-engine-field', 'create'],
@@ -744,264 +1221,1025 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   });
 
   // =============================================================================================
-  // Configuration through the API
+  // Options query
   // =============================================================================================
 
-  describe('configuration', () => {
-    it('stores a destination code with several mailboxes and reads both back', async () => {
-      // The code and its two mailboxes were created through the API in `beforeAll`.
-      const read = await graphql(
-        `
-          query ($id: ID, $constraint: QueryStatementInput) {
-            automationFindRulesEngineDestinationCodeById(id: $id, constraint: $constraint) {
-              code
-              mailboxes {
-                email
-              }
-            }
-          }
-        `,
-        // A relation is loaded only when the query asks for it.
-        { id: DESTINATION_ID, constraint: { relations: { mailboxes: true } } },
-      );
+  describe('options query', () => {
+    const optionsQuery = `
+      query ($payload: AutomationGetOptionsRulesEngineEntityInput!) {
+        automationGetOptionsRulesEngineEntity(payload: $payload) {
+          code
+          label
+        }
+      }
+    `;
 
-      expect(
-        read.body
-          .data!.automationFindRulesEngineDestinationCodeById.mailboxes.map(
-            (mailbox: Row) => mailbox.email,
-          )
-          .sort((a: string, b: string) => a.localeCompare(b)),
-      ).toEqual([...MAILBOX_EMAILS].sort((a, b) => a.localeCompare(b)));
+    const options = async (target: Record<string, unknown>) =>
+      graphql(optionsQuery, { payload: { entityId: await entityId(ENTITY_TYPE), ...target } });
+
+    const partner = { actionTypeCode: 'ASSOCIATE_PARTNER', parameterCode: 'partnerCode' };
+
+    it('searches a reference parameter and returns code and label pairs', async () => {
+      const res = await options({ ...partner, search: 'acm' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationGetOptionsRulesEngineEntity).toEqual([
+        { code: 'P-1', label: 'Acme Corporation' },
+      ]);
     });
 
-    it('configures a rule through the API and the next evaluation uses it', async () => {
-      const item = await newItem(DESTINATION_CODE);
-      const ruleId = randomUUID();
+    it('resolves stored codes to their labels', async () => {
+      const res = await options({ ...partner, codes: ['P-1', 'P-2'] });
 
-      const created = await graphql(
-        `
-          mutation (
-            $rule: AutomationCreateRulesEngineRuleInput!
-            $condition: AutomationCreateRulesEngineConditionInput!
-            $action: AutomationCreateRulesEngineActionInput!
-          ) {
-            rule: automationCreateRulesEngineRule(payload: $rule) {
-              id
-            }
-            condition: automationCreateRulesEngineCondition(payload: $condition) {
-              id
-            }
-            action: automationCreateRulesEngineAction(payload: $action) {
-              id
-            }
-          }
-        `,
-        {
-          rule: {
-            id: ruleId,
-            entityId: await entityId(ENTITY_TYPE),
-            name: ruleName('api-configured'),
-            priority: 10,
-            isActive: true,
-          },
-          condition: {
-            id: randomUUID(),
-            ruleId,
-            fieldId: await fieldId(ENTITY_TYPE, 'CODE'),
-            operatorId: await operatorId('EQUALS'),
-            value: item.code,
-          },
-          action: {
-            id: randomUUID(),
-            ruleId,
-            actionTypeId: await actionTypeId(ENTITY_TYPE, 'RECORD_DESTINATIONS'),
-            parameters: { destinationCode: DESTINATION_CODE },
-            sort: 1,
-          },
-        },
+      expect(res.body.errors).toBeUndefined();
+      expect(
+        res.body
+          .data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code)
+          .sort((a: string, b: string) => a.localeCompare(b)),
+      ).toEqual(['P-1', 'P-2']);
+    });
+
+    it('answers the options of a field', async () => {
+      const res = await options({ fieldCode: 'STATE', search: 'ready' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationGetOptionsRulesEngineEntity).toEqual([
+        { code: 'READY', label: 'Ready' },
+      ]);
+    });
+
+    it('lists the states of the entity machine as the options of MOVE_TO_STATE stateCode', async () => {
+      const res = await options({ actionTypeCode: 'MOVE_TO_STATE', parameterCode: 'stateCode' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(
+        res.body.data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code),
+      ).toEqual(expect.arrayContaining(['RECEIVED', 'READY']));
+    });
+
+    it('answers over REST with the same options', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/automation/rules-engine-entity/get-options')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ entityId: await entityId(ENTITY_TYPE), ...partner, search: 'contoso' })
+        .expect(200);
+
+      expect(res.body).toEqual([{ code: 'P-2', label: 'Contoso Ltd' }]);
+    });
+
+    it.each([
+      ['no target', {}, 'rulesEngineOptionsTargetInvalid'],
+      [
+        'a field and an action parameter',
+        { fieldCode: 'STATE', ...partner },
+        'rulesEngineOptionsTargetInvalid',
+      ],
+      ['a field of another entity', { fieldCode: 'COUNTED' }, 'rulesEngineOptionsFieldUnknown'],
+      [
+        'an action type of another entity',
+        { actionTypeCode: 'COUNT_RUN', parameterCode: 'x' },
+        'rulesEngineOptionsActionTypeUnknown',
+      ],
+      [
+        'a parameter the action does not declare',
+        { actionTypeCode: 'ASSOCIATE_PARTNER', parameterCode: 'other' },
+        'rulesEngineOptionsParameterUnknown',
+      ],
+      [
+        'a field whose type takes no options',
+        { fieldCode: 'CODE' },
+        'rulesEngineOptionsTypeWithoutOptions',
+      ],
+      [
+        'a parameter whose type takes no options',
+        { actionTypeCode: 'HOLD', parameterCode: 'days' },
+        'rulesEngineOptionsTypeWithoutOptions',
+      ],
+    ])('rejects %s with a translated error', async (_name, target, key) => {
+      const res = await options(target);
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: `automation.error.${key}`,
+      });
+    });
+
+    it('rejects an unknown entity with a translated error', async () => {
+      const res = await graphql(optionsQuery, {
+        payload: { entityId: randomUUID(), fieldCode: 'CODE' },
+      });
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: 'automation.error.rulesEngineOptionsEntityUnknown',
+      });
+    });
+
+    it('rejects a catalog code that the running code does not register', async () => {
+      await db.execute(sql`INSERT INTO automation_rules_engine_field
+        (id, entity_id, code, label, created_at)
+        VALUES (${randomUUID()}, ${await entityId(ENTITY_TYPE)}, 'DROPPED_FROM_CODE', 'Dropped', NOW())`);
+
+      const res = await options({ fieldCode: 'DROPPED_FROM_CODE' });
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: 'automation.error.rulesEngineOptionsNotRegistered',
+      });
+      await db.execute(
+        sql`DELETE FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
       );
-      expect(created.body.errors).toBeUndefined();
+    });
 
-      const result = await evaluate(item);
-      const rule = ruleOf(result, 'api-configured');
+    it('answers 401 to an anonymous caller over REST and GraphQL', async () => {
+      await request(app.getHttpServer())
+        .post('/automation/rules-engine-entity/get-options')
+        .send({ entityId: await entityId(ENTITY_TYPE), ...partner })
+        .expect(401);
+
+      const anonymous = await request(app.getHttpServer())
+        .post('/graphql')
+        .set('Content-Type', 'application/json')
+        .send({
+          query: optionsQuery,
+          variables: { payload: { entityId: await entityId(ENTITY_TYPE), ...partner } },
+        });
+
+      expect(anonymous.body.data?.automationGetOptionsRulesEngineEntity).toBeUndefined();
+      expect(originalErrorOf(anonymous.body)).toMatchObject({ statusCode: 401 });
+    });
+  });
+
+  // =============================================================================================
+  // Decision tables through the API
+  // =============================================================================================
+
+  /** Rows that each carry one `COUNT_RUN` cell: enough to observe priorities, no side effects. */
+  const probeTable = (name: string, rowKeys: string[]): TableSpec => ({
+    entityType: PROBE_ENTITY_TYPE,
+    name: ruleName(name),
+    actions: [{ key: 'count', type: 'COUNT_RUN' }],
+    rows: rowKeys.map((key) => ({ key, cells: { count: null } })),
+  });
+
+  /** One condition column and one parameterised action column on the probe entity. */
+  const editableTable = (name: string): TableSpec => ({
+    entityType: PROBE_ENTITY_TYPE,
+    name: ruleName(name),
+    conditions: [{ key: 'counted', field: 'COUNTED', operator: 'EQUALS' }],
+    actions: [{ key: 'write', type: 'WRITE_CHANNEL' }],
+    rows: [{ key: 'row', cells: { counted: 'a', write: { channel: 'one' } } }],
+  });
+
+  /** The save payload of `table` with its only row's condition value changed. */
+  const withCellChanged = (table: Table, value: string): SavePayload => ({
+    ...table.payload,
+    rows: table.payload.rows.map((row) => ({
+      ...row,
+      cells: row.cells.map((cell) =>
+        cell.columnId === table.columnIds.counted ? { ...cell, value } : cell,
+      ),
+    })),
+  });
+
+  /** The save payload of `table` with one more condition column that no cell fills. */
+  const withColumnAdded = async (table: Table): Promise<SavePayload> => ({
+    ...table.payload,
+    columns: [
+      ...table.payload.columns,
+      {
+        id: randomUUID(),
+        kind: 'CONDITION',
+        fieldId: await fieldId(PROBE_ENTITY_TYPE, 'STORED_CHANNEL'),
+        operatorId: await operatorId('EXISTS'),
+      },
+    ],
+  });
+
+  const conditionValuesOf = async (definitionId: string) =>
+    (
+      await rows(sql`SELECT c.value FROM automation_rules_engine_condition c
+        JOIN automation_rules_engine_rule r ON r.id = c.rule_id
+        WHERE r.definition_id = ${definitionId}`)
+    ).map((row) => row.value);
+
+  const definitionNameOf = async (definitionId: string) =>
+    (
+      await rows(
+        sql`SELECT name FROM automation_rules_engine_definition WHERE id = ${definitionId}`,
+      )
+    )[0]?.name;
+
+  describe('authoring through the save API', () => {
+    it('saves a definition and the next evaluation uses the rule it generated', async () => {
+      const item = await newItem();
+
+      await authorRule({
+        name: 'api-configured',
+        priority: 10,
+        conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
+        actions: [{ type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 }],
+      });
+
+      const rule = ruleOf(await evaluate(item), 'api-configured');
 
       expect(rule.isMatched).toBe(true);
       expect(rule.actions).toHaveLength(1);
       expect(rule.actions[0]).toMatchObject({
-        actionTypeCode: 'RECORD_DESTINATIONS',
+        actionTypeCode: 'FORWARD',
         status: 'succeeded',
-        parameters: { destinationCode: DESTINATION_CODE },
+        parameters: { recipients: RECIPIENTS },
       });
     });
 
-    it('deletes a rule together with its conditions and actions', async () => {
-      const ruleId = await createRule({
-        name: 'to-delete',
-        priority: 1,
+    it('saves over REST and returns the definition with its columns, rows and cells', async () => {
+      const table = await buildTable(editableTable('rest-save'));
+
+      const res = await restAs(
+        token,
+        'post',
+        '/automation/rules-engine-definition/save',
+        table.payload,
+      ).expect(201);
+
+      expect(res.body).toMatchObject({ id: table.payload.id, name: ruleName('rest-save') });
+      expect(res.body.columns).toHaveLength(2);
+      expect(res.body.rows).toHaveLength(1);
+      expect(res.body.rows[0].cells).toHaveLength(2);
+      expect(await footprint(table.payload.id)).toMatchObject({
+        rules: 1,
+        conditions: 1,
+        actions: 1,
+      });
+    });
+
+    it('generates one rule per row with its conditions, its actions in column order and its active flag', async () => {
+      const table = await saveTable({
+        entityType: PROBE_ENTITY_TYPE,
+        name: ruleName('mapping'),
         conditions: [
-          { field: 'CODE', operator: 'EQUALS', value: 'x' },
-          { field: 'CHANNEL', operator: 'EXISTS' },
+          { key: 'counted', field: 'COUNTED', operator: 'EQUALS' },
+          { key: 'stored', field: 'STORED_CHANNEL', operator: 'EXISTS' },
         ],
+        actions: [
+          { key: 'read', type: 'READ_CHANNEL' },
+          { key: 'write', type: 'WRITE_CHANNEL' },
+        ],
+        rows: [
+          {
+            key: 'full',
+            cells: { counted: 'x', stored: null, read: null, write: { channel: 'c1' } },
+          },
+          // The cells of `counted` and `stored` are absent: "any value", so no condition at all.
+          { key: 'actions-only', cells: { write: { channel: 'c2' } } },
+          { key: 'off', isActive: false, cells: { counted: 'y' } },
+        ],
+      });
+
+      const rules = await rulesOfDefinition(table.payload.id);
+      const ruleOfRow = async (rowKey: string) =>
+        (
+          await rows(sql`SELECT id, name, is_active, entity_id FROM automation_rules_engine_rule
+            WHERE definition_row_id = ${table.rowIds[rowKey]}`)
+        )[0];
+      const conditionsOfRow = async (rowKey: string) =>
+        rows(sql`SELECT f.code AS field, o.code AS operator, c.value
+          FROM automation_rules_engine_condition c
+          JOIN automation_rules_engine_field f ON f.id = c.field_id
+          JOIN automation_rules_engine_operator o ON o.id = c.operator_id
+          WHERE c.rule_id = ${(await ruleOfRow(rowKey)).id as string}
+          ORDER BY f.code`);
+      const actionsOfRow = async (rowKey: string) =>
+        rows(sql`SELECT t.code AS type, a.sort, a.parameters FROM automation_rules_engine_action a
+          JOIN automation_rules_engine_action_type t ON t.id = a.action_type_id
+          WHERE a.rule_id = ${(await ruleOfRow(rowKey)).id as string}
+          ORDER BY a.sort`);
+
+      expect(rules).toHaveLength(3);
+      for (const rule of rules) {
+        expect(rule).toMatchObject({
+          name: ruleName('mapping'),
+          entity_id: await entityId(PROBE_ENTITY_TYPE),
+        });
+      }
+      expect(await conditionsOfRow('full')).toEqual([
+        { field: 'COUNTED', operator: 'EQUALS', value: 'x' },
+        { field: 'STORED_CHANNEL', operator: 'EXISTS', value: null },
+      ]);
+      expect(
+        (await actionsOfRow('full')).map((action) => [action.type, Number(action.sort)]),
+      ).toEqual([
+        ['READ_CHANNEL', 0],
+        ['WRITE_CHANNEL', 1],
+      ]);
+      expect(await conditionsOfRow('actions-only')).toEqual([]);
+      expect((await actionsOfRow('actions-only')).map((action) => action.type)).toEqual([
+        'WRITE_CHANNEL',
+      ]);
+      expect((await ruleOfRow('off')).is_active).toBe(false);
+      expect(await conditionsOfRow('off')).toEqual([
+        { field: 'COUNTED', operator: 'EQUALS', value: 'y' },
+      ]);
+    });
+
+    it('keeps the rule of an edited row and replaces its conditions', async () => {
+      const table = await saveTable(editableTable('edit-row'));
+      const ruleIdBefore = (await rulesOfDefinition(table.payload.id))[0].id;
+
+      await saveOk(withCellChanged(table, 'b'));
+
+      const rules = await rulesOfDefinition(table.payload.id);
+
+      expect(rules).toHaveLength(1);
+      expect(rules[0].id).toBe(ruleIdBefore);
+      expect(await conditionValuesOf(table.payload.id)).toEqual(['b']);
+    });
+
+    it('removes the rule of a removed row and the cells of a removed column', async () => {
+      const table = await saveTable({
+        ...editableTable('remove'),
+        rows: [
+          { key: 'keep', cells: { counted: 'a', write: { channel: 'one' } } },
+          { key: 'drop', cells: { counted: 'b', write: { channel: 'two' } } },
+        ],
+      });
+
+      await saveOk({
+        ...table.payload,
+        columns: table.payload.columns.filter((column) => column.id !== table.columnIds.counted),
+        rows: table.payload.rows
+          .filter((row) => row.id === table.rowIds.keep)
+          .map((row) => ({
+            ...row,
+            cells: row.cells.filter((cell) => cell.columnId !== table.columnIds.counted),
+          })),
+      });
+
+      expect(await footprint(table.payload.id)).toEqual({
+        definitions: 1,
+        columns: 1,
+        rows: 1,
+        cells: 1,
+        rules: 1,
+        conditions: 0,
+        actions: 1,
+      });
+    });
+
+    it('lets a client read a generated rule with its definition, row, conditions and actions', async () => {
+      const rule = await authorRule({
+        name: 'readable',
+        priority: 1,
+        conditions: [{ field: 'CODE', operator: 'EQUALS', value: 'x' }],
         actions: [{ type: 'FAIL' }],
       });
 
-      const res = await graphql(
-        `
-          mutation ($id: ID!) {
-            automationDeleteRulesEngineRuleById(id: $id) {
-              id
-            }
-          }
-        `,
-        { id: ruleId },
-      );
-      expect(res.body.errors).toBeUndefined();
+      const res = await restAs(token, 'post', '/automation/rules-engine-rules/get', {
+        query: {
+          where: { name: { eq: ruleName('readable') } },
+          relations: { conditions: true, actions: true, definition: true, definitionRow: true },
+        },
+      }).expect(200);
 
-      expect(
-        await count(sql`SELECT
-          (SELECT count(*) FROM automation_rules_engine_rule WHERE id = ${ruleId})
-          + (SELECT count(*) FROM automation_rules_engine_condition WHERE rule_id = ${ruleId})
-          + (SELECT count(*) FROM automation_rules_engine_action WHERE rule_id = ${ruleId}) AS n`),
-      ).toBe(0);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0]).toMatchObject({
+        definitionId: rule.definitionId,
+        definitionRowId: rule.rowId,
+        definition: { id: rule.definitionId },
+        definitionRow: { id: rule.rowId },
+      });
+      expect(res.body[0].conditions).toHaveLength(1);
+      expect(res.body[0].actions).toHaveLength(1);
     });
   });
 
-  describe('save-time guards through the API', () => {
-    const createCondition = (variables: Record<string, unknown>) =>
-      graphql(
-        `
-          mutation ($payload: AutomationCreateRulesEngineConditionInput!) {
-            automationCreateRulesEngineCondition(payload: $payload) {
-              id
-            }
-          }
-        `,
-        { payload: { id: randomUUID(), ...variables } },
-      );
+  describe('save-time guards', () => {
+    const expectRejected = async (payload: SavePayload, key: string) => {
+      const res = await saveAs(token, payload);
 
-    const conditionsOf = (ruleId: string) =>
-      count(
-        sql`SELECT count(*) AS n FROM automation_rules_engine_condition WHERE rule_id = ${ruleId}`,
-      );
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: `automation.error.${key}`,
+      });
+      expect(await footprint(payload.id)).toEqual(NOTHING);
+    };
 
-    it('rejects a condition on a field of another entity with a translated error and persists nothing', async () => {
-      const ruleId = await createRule({ name: 'guard-foreign-field', priority: 1 });
+    it('rejects a column on a field of another entity', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-foreign-field'),
+        conditions: [{ key: 'c', field: 'CODE', operator: 'EXISTS' }],
+        rows: [{ key: 'r', cells: {} }],
+      });
+      table.payload.columns[0].fieldId = await fieldId(PROBE_ENTITY_TYPE, 'COUNTED');
 
-      const res = await createCondition({
-        ruleId,
-        fieldId: await fieldId(PROBE_ENTITY_TYPE, 'COUNTED'),
-        operatorId: await operatorId('EXISTS'),
+      await expectRejected(table.payload, 'rulesEngineDefinitionColumnTargetUnknown');
+    });
+
+    it('rejects an action column whose type belongs to another entity', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-foreign-action'),
+        actions: [{ key: 'a', type: 'FAIL' }],
+        rows: [{ key: 'r', cells: { a: null } }],
+      });
+      table.payload.columns[0].actionTypeId = await actionTypeId(PROBE_ENTITY_TYPE, 'READ_CHANNEL');
+
+      await expectRejected(table.payload, 'rulesEngineDefinitionColumnTargetUnknown');
+    });
+
+    it('rejects an operator that takes a value filled without one', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-missing-value'),
+        conditions: [{ key: 'c', field: 'CODE', operator: 'EQUALS' }],
+        rows: [{ key: 'r', cells: { c: null } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineConditionValueRequired');
+    });
+
+    it('rejects an operator that takes no value filled with one', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-superfluous-value'),
+        conditions: [{ key: 'c', field: 'CHANNEL', operator: 'EXISTS' }],
+        rows: [{ key: 'r', cells: { c: 'x' } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineConditionValueForbidden');
+    });
+
+    it('rejects a value outside the allowed values of its column', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-allowed-values'),
+        conditions: [{ key: 'c', field: 'CHANNEL', operator: 'EQUALS', allowedValues: ['1', '2'] }],
+        rows: [{ key: 'r', cells: { c: '3' } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineDefinitionValueNotAllowed');
+    });
+
+    it('rejects a condition value that is not an option of an OPTIONS field', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-unknown-state'),
+        conditions: [{ key: 'c', field: 'STATE', operator: 'EQUALS' }],
+        rows: [{ key: 'r', cells: { c: 'NOT_A_STATE' } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineDefinitionValueUnknownOption');
+    });
+
+    it.each([
+      [
+        'an invalid email',
+        'FORWARD',
+        { recipients: ['1@contoso.com', 'not-an-email'] },
+        'ParameterInvalid',
+      ],
+      ['a text where a number is expected', 'HOLD', { days: 'three' }, 'ParameterInvalid'],
+      ['a missing required parameter', 'HOLD', {}, 'ParameterRequired'],
+      ['an unknown parameter', 'HOLD', { days: 1, extra: true }, 'ParameterUnknown'],
+      [
+        'an unknown reference code',
+        'ASSOCIATE_PARTNER',
+        { partnerCode: 'P-404' },
+        'ParameterUnknownOption',
+      ],
+      [
+        'an unknown state code',
+        'MOVE_TO_STATE',
+        { stateCode: 'NOT_A_STATE' },
+        'ParameterUnknownOption',
+      ],
+    ])('rejects %s in an action cell', async (_name, type, parameters, key) => {
+      const table = await buildTable({
+        name: ruleName('guard-parameters'),
+        actions: [{ key: 'a', type }],
+        rows: [{ key: 'r', cells: { a: parameters } }],
+      });
+
+      await expectRejected(table.payload, `rulesEngineDefinition${key}`);
+    });
+
+    it('rejects a save that moves a stored definition to another entity and changes nothing', async () => {
+      const table = await saveTable(editableTable('guard-entity'));
+      const res = await saveAs(token, {
+        ...table.payload,
+        entityId: await entityId(ENTITY_TYPE),
+        name: ruleName('guard-entity-moved'),
       });
 
       expect(originalErrorOf(res.body)).toMatchObject({
         statusCode: 400,
-        translation: 'automation.error.rulesEngineConditionFieldForeign',
+        translation: 'automation.error.rulesEngineDefinitionEntityChanged',
       });
-      expect(await conditionsOf(ruleId)).toBe(0);
+      expect(await definitionNameOf(table.payload.id)).toBe(ruleName('guard-entity'));
     });
 
-    it('rejects updating a condition to a field of another entity and keeps the row', async () => {
-      const ruleId = await createRule({
-        name: 'guard-foreign-field-update',
-        priority: 1,
-        conditions: [{ field: 'CODE', operator: 'EXISTS' }],
-      });
-      const condition = (
-        await rows(
-          sql`SELECT id, field_id FROM automation_rules_engine_condition WHERE rule_id = ${ruleId}`,
-        )
-      )[0];
+    it('persists nothing when the write fails halfway', async () => {
+      const existing = await saveTable(probeTable('atomic-existing', ['kept']));
+      const footprintBefore = await footprint(existing.payload.id);
+      const prioritiesBefore = await prioritiesOf(PROBE_ENTITY_TYPE);
+      const failing = await buildTable(probeTable('atomic-failing', ['one', 'two', 'three']));
 
-      const res = await graphql(
-        `
-          mutation ($payload: AutomationUpdateRulesEngineConditionByIdInput!) {
-            automationUpdateRulesEngineConditionById(payload: $payload) {
-              id
-            }
-          }
-        `,
-        {
-          payload: {
-            id: condition.id,
-            fieldId: await fieldId(PROBE_ENTITY_TYPE, 'COUNTED'),
+      // Validation never looks at other definitions, so the third row reuses the id of a row that
+      // another definition stores: its insert violates the primary key after the definition, the
+      // column and the first two rows were written inside the transaction.
+      failing.payload.rows[2].id = existing.rowIds.kept;
+
+      const res = await saveAs(token, failing.payload);
+
+      expect(res.body.errors).toBeDefined();
+      expect(await footprint(failing.payload.id)).toEqual(NOTHING);
+      expect(await footprint(existing.payload.id)).toEqual(footprintBefore);
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual(prioritiesBefore);
+    });
+  });
+
+  describe('priority and order', () => {
+    it('derives priorities in two levels, in steps of 10, renumbering the whole entity', async () => {
+      const first = await saveTable(probeTable('levels-1', ['a', 'b']));
+      const second = await saveTable(probeTable('levels-2', ['c']));
+
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({
+        [first.rowIds.a]: 10,
+        [first.rowIds.b]: 20,
+        [second.rowIds.c]: 30,
+      });
+
+      const extra = randomUUID();
+      await saveOk({
+        ...first.payload,
+        rows: [
+          ...first.payload.rows,
+          {
+            id: extra,
+            isActive: true,
+            cells: [{ columnId: first.columnIds.count, parameters: null }],
           },
+        ],
+      });
+
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({
+        [first.rowIds.a]: 10,
+        [first.rowIds.b]: 20,
+        [extra]: 30,
+        [second.rowIds.c]: 40,
+      });
+    });
+
+    it('keeps the definitions of equal authoring priority in call order and never leaves a tie', async () => {
+      const first = await authorRule({ name: 'z-created-first', priority: 10 });
+      const second = await authorRule({ name: 'a-created-second', priority: 10 });
+
+      const priorities = await prioritiesOf(ENTITY_TYPE);
+
+      expect(priorities[first.rowId]).toBeLessThan(priorities[second.rowId]);
+      expect(orderOf(await evaluate(await newItem()))).toEqual([
+        'z-created-first',
+        'a-created-second',
+      ]);
+    });
+
+    it('leaves the priorities of another entity alone', async () => {
+      const other = await authorRule({ name: 'other-entity', priority: 1 });
+      const before = (await rulesOfDefinition(other.definitionId))[0].priority;
+
+      await saveTable(probeTable('priority-isolation', ['a']));
+
+      expect((await rulesOfDefinition(other.definitionId))[0].priority).toBe(before);
+    });
+
+    it('reorders the definitions of an entity atomically over GraphQL', async () => {
+      const first = await saveTable(probeTable('reorder-1', ['a', 'b']));
+      const second = await saveTable(probeTable('reorder-2', ['c']));
+
+      const res = await graphql(REORDER_DEFINITIONS_MUTATION, {
+        payload: {
+          entityId: await entityId(PROBE_ENTITY_TYPE),
+          definitionIds: [second.payload.id, first.payload.id],
         },
-      );
-
-      expect(originalErrorOf(res.body)).toMatchObject({
-        translation: 'automation.error.rulesEngineConditionFieldForeign',
       });
-      expect(
-        (
-          await rows(
-            sql`SELECT field_id FROM automation_rules_engine_condition WHERE id = ${condition.id}`,
-          )
-        )[0].field_id,
-      ).toBe(condition.field_id);
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationReorderRulesEngineDefinition).toBe(true);
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({
+        [second.rowIds.c]: 10,
+        [first.rowIds.a]: 20,
+        [first.rowIds.b]: 30,
+      });
     });
 
-    it('rejects an operator that takes a value saved without one', async () => {
-      const ruleId = await createRule({ name: 'guard-missing-value', priority: 1 });
+    it('reorders the rows of a definition atomically over REST', async () => {
+      const table = await saveTable(probeTable('reorder-rows', ['a', 'b', 'c']));
 
-      const res = await createCondition({
-        ruleId,
-        fieldId: await fieldId(ENTITY_TYPE, 'CODE'),
-        operatorId: await operatorId('EQUALS'),
-      });
+      await restAs(token, 'post', '/automation/rules-engine-definition-row/reorder', {
+        definitionId: table.payload.id,
+        rowIds: [table.rowIds.c, table.rowIds.a, table.rowIds.b],
+      }).expect(201);
 
-      expect(originalErrorOf(res.body)).toMatchObject({
-        translation: 'automation.error.rulesEngineConditionValueRequired',
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({
+        [table.rowIds.c]: 10,
+        [table.rowIds.a]: 20,
+        [table.rowIds.b]: 30,
       });
-      expect(await conditionsOf(ruleId)).toBe(0);
     });
 
-    it('rejects an operator that takes no value saved with one', async () => {
-      const ruleId = await createRule({ name: 'guard-superfluous-value', priority: 1 });
+    it('reorders the rows over GraphQL and the definitions over REST', async () => {
+      const first = await saveTable(probeTable('mixed-1', ['a', 'b']));
+      const second = await saveTable(probeTable('mixed-2', ['c']));
 
-      const res = await createCondition({
-        ruleId,
-        fieldId: await fieldId(ENTITY_TYPE, 'CHANNEL'),
-        operatorId: await operatorId('EXISTS'),
-        value: 'x',
+      const rowsRes = await graphql(REORDER_ROWS_MUTATION, {
+        payload: { definitionId: first.payload.id, rowIds: [first.rowIds.b, first.rowIds.a] },
       });
+      expect(rowsRes.body.errors).toBeUndefined();
+      expect(rowsRes.body.data!.automationReorderRulesEngineDefinitionRow).toBe(true);
 
-      expect(originalErrorOf(res.body)).toMatchObject({
-        translation: 'automation.error.rulesEngineConditionValueForbidden',
+      await restAs(token, 'post', '/automation/rules-engine-definition/reorder', {
+        entityId: await entityId(PROBE_ENTITY_TYPE),
+        definitionIds: [second.payload.id, first.payload.id],
+      }).expect(201);
+
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({
+        [second.rowIds.c]: 10,
+        [first.rowIds.b]: 20,
+        [first.rowIds.a]: 30,
       });
-      expect(await conditionsOf(ruleId)).toBe(0);
     });
 
-    it('rejects an action of a type that belongs to another entity', async () => {
-      const ruleId = await createRule({ name: 'guard-foreign-action', priority: 1 });
+    describe('a list that is not exactly the current set', () => {
+      const reorderFixtures = async () => {
+        const first = await saveTable(probeTable('invalid-1', ['a', 'b']));
+        const second = await saveTable(probeTable('invalid-2', ['c']));
 
-      const res = await graphql(
-        `
-          mutation ($payload: AutomationCreateRulesEngineActionInput!) {
-            automationCreateRulesEngineAction(payload: $payload) {
-              id
-            }
-          }
-        `,
-        {
+        return { first, second, prioritiesBefore: await prioritiesOf(PROBE_ENTITY_TYPE) };
+      };
+
+      it.each([
+        ['misses a definition', (ids: string[]) => ids.slice(0, 1)],
+        ['repeats a definition', (ids: string[]) => [ids[0], ids[0]]],
+        ['names a foreign definition', (ids: string[]) => [...ids, randomUUID()]],
+      ])('rejects a definition list that %s and changes nothing', async (_name, mutate) => {
+        const { first, second, prioritiesBefore } = await reorderFixtures();
+
+        const res = await graphql(REORDER_DEFINITIONS_MUTATION, {
           payload: {
-            id: randomUUID(),
-            ruleId,
-            actionTypeId: await actionTypeId(PROBE_ENTITY_TYPE, 'READ_CHANNEL'),
-            sort: 1,
+            entityId: await entityId(PROBE_ENTITY_TYPE),
+            definitionIds: mutate([first.payload.id, second.payload.id]),
           },
-        },
-      );
+        });
 
-      expect(originalErrorOf(res.body)).toMatchObject({
-        statusCode: 400,
-        translation: 'automation.error.rulesEngineActionTypeForeign',
+        expect(originalErrorOf(res.body)).toMatchObject({
+          statusCode: 400,
+          translation: 'automation.error.rulesEngineReorderListInvalid',
+        });
+        expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual(prioritiesBefore);
       });
-      expect(
-        await count(
-          sql`SELECT count(*) AS n FROM automation_rules_engine_action WHERE rule_id = ${ruleId}`,
+
+      it.each([
+        ['misses a row', (ids: string[]) => ids.slice(0, 1)],
+        ['repeats a row', (ids: string[]) => [ids[0], ids[0]]],
+        ['names a foreign row', (ids: string[]) => [...ids, randomUUID()]],
+      ])('rejects a row list that %s and changes nothing', async (_name, mutate) => {
+        const { first, prioritiesBefore } = await reorderFixtures();
+
+        const res = await graphql(REORDER_ROWS_MUTATION, {
+          payload: {
+            definitionId: first.payload.id,
+            rowIds: mutate([first.rowIds.a, first.rowIds.b]),
+          },
+        });
+
+        expect(originalErrorOf(res.body)).toMatchObject({
+          statusCode: 400,
+          translation: 'automation.error.rulesEngineReorderListInvalid',
+        });
+        expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual(prioritiesBefore);
+      });
+    });
+  });
+
+  describe('deleting a definition', () => {
+    it('deletes its columns, rows, cells and rules and renumbers the entity', async () => {
+      const first = await saveTable({
+        ...editableTable('delete-1'),
+        rows: [
+          { key: 'a', cells: { counted: 'a', write: { channel: 'one' } } },
+          { key: 'b', cells: { counted: 'b', write: { channel: 'two' } } },
+        ],
+      });
+      const second = await saveTable(probeTable('delete-2', ['c']));
+
+      expect(await footprint(first.payload.id)).toMatchObject({
+        columns: 2,
+        rows: 2,
+        cells: 4,
+        rules: 2,
+        conditions: 2,
+        actions: 2,
+      });
+
+      const res = await graphql(DELETE_DEFINITION_MUTATION, { id: first.payload.id });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationDeleteRulesEngineDefinitionById.id).toBe(first.payload.id);
+      expect(await footprint(first.payload.id)).toEqual(NOTHING);
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual({ [second.rowIds.c]: 10 });
+    });
+
+    it('deletes over REST', async () => {
+      const table = await saveTable(editableTable('delete-rest'));
+
+      await restAs(
+        token,
+        'delete',
+        `/automation/rules-engine-definition/delete/${table.payload.id}`,
+      ).expect(200);
+
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+  });
+
+  // =============================================================================================
+  // Authentication and authorization
+  // =============================================================================================
+
+  describe('authentication and authorization', () => {
+    // Two different failures reach the caller, and this suite asserts each one as it really is:
+    // - `@Auth` (AuthorizationPermissionsGuard) rejects an account that holds none of the listed
+    //   permissions with an UnauthorizedException whose BODY says statusCode 403: the HTTP status
+    //   over REST is 401, the body and the GraphQL `originalError` say 403.
+    // - The save handler rejects a part the account may not change with a ForbiddenException: the
+    //   HTTP status over REST is 403 as well.
+    const guardRejection = (res: { status: number; body: Row }) => {
+      expect(res.status).toBe(401);
+      expect(res.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+    };
+
+    it('answers 401 to an anonymous caller on every operation, over REST', async () => {
+      const table = await buildTable(editableTable('anonymous'));
+
+      await restAs(
+        undefined,
+        'post',
+        '/automation/rules-engine-definition/save',
+        table.payload,
+      ).expect(401);
+      await restAs(undefined, 'post', '/automation/rules-engine-definition/reorder', {
+        entityId: table.payload.entityId,
+        definitionIds: [],
+      }).expect(401);
+      await restAs(undefined, 'post', '/automation/rules-engine-definition-row/reorder', {
+        definitionId: table.payload.id,
+        rowIds: [],
+      }).expect(401);
+      await restAs(
+        undefined,
+        'delete',
+        `/automation/rules-engine-definition/delete/${table.payload.id}`,
+      ).expect(401);
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+
+    it('answers 401 to an anonymous caller on every operation, over GraphQL', async () => {
+      const table = await buildTable(editableTable('anonymous-graphql'));
+
+      for (const [query, variables] of [
+        [SAVE_MUTATION, { payload: table.payload }],
+        [
+          REORDER_DEFINITIONS_MUTATION,
+          { payload: { entityId: table.payload.entityId, definitionIds: [] } },
+        ],
+        [REORDER_ROWS_MUTATION, { payload: { definitionId: table.payload.id, rowIds: [] } }],
+        [DELETE_DEFINITION_MUTATION, { id: table.payload.id }],
+      ] as const) {
+        const res = await graphqlAs(undefined, query, variables);
+
+        expect(originalErrorOf(res.body)).toMatchObject({ statusCode: 401 });
+      }
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+
+    it('rejects an account with neither definition permission at the guard', async () => {
+      const table = await buildTable(editableTable('no-permission'));
+
+      guardRejection(
+        await restAs(
+          noPermissionToken,
+          'post',
+          '/automation/rules-engine-definition/save',
+          table.payload,
         ),
-      ).toBe(0);
+      );
+      expect(originalErrorOf((await saveAs(noPermissionToken, table.payload)).body)).toMatchObject({
+        statusCode: 403,
+      });
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
     });
+
+    it('lets an account holding only the rows permission change a cell', async () => {
+      const table = await saveTable(editableTable('rows-only-cell'));
+
+      const res = await saveAs(rowsOnlyToken, withCellChanged(table, 'b'));
+
+      expect(res.body.errors).toBeUndefined();
+      expect(await conditionValuesOf(table.payload.id)).toEqual(['b']);
+    });
+
+    it('rejects, with a 403 from the handler, an account holding only the rows permission that adds a column', async () => {
+      const table = await saveTable(editableTable('rows-only-column'));
+      const payload = await withColumnAdded(table);
+      const before = await footprint(table.payload.id);
+
+      const rest = await restAs(
+        rowsOnlyToken,
+        'post',
+        '/automation/rules-engine-definition/save',
+        payload,
+      );
+      const graphqlRes = await saveAs(rowsOnlyToken, payload);
+
+      expect(rest.status).toBe(403);
+      expect(rest.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+      expect(rest.body.message).toContain(STRUCTURE_PERMISSION);
+      expect(originalErrorOf(graphqlRes.body)).toMatchObject({ statusCode: 403 });
+      expect(await footprint(table.payload.id)).toEqual(before);
+    });
+
+    it('rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell', async () => {
+      const table = await saveTable(editableTable('structure-only-cell'));
+
+      const rest = await restAs(
+        structureOnlyToken,
+        'post',
+        '/automation/rules-engine-definition/save',
+        withCellChanged(table, 'b'),
+      );
+
+      expect(rest.status).toBe(403);
+      expect(rest.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+      expect(rest.body.message).toContain(ROWS_PERMISSION);
+      expect(await conditionValuesOf(table.payload.id)).toEqual(['a']);
+    });
+
+    it('lets an account holding only the structure permission rename a definition and create an empty one', async () => {
+      const table = await saveTable(editableTable('structure-only-rename'));
+
+      const renamed = await saveAs(structureOnlyToken, {
+        ...table.payload,
+        name: ruleName('structure-only-renamed'),
+      });
+      const empty = await buildTable({ ...editableTable('structure-only-empty'), rows: [] });
+      const created = await saveAs(structureOnlyToken, empty.payload);
+
+      expect(renamed.body.errors).toBeUndefined();
+      expect(created.body.errors).toBeUndefined();
+      expect(await definitionNameOf(table.payload.id)).toBe(ruleName('structure-only-renamed'));
+      expect(await footprint(empty.payload.id)).toMatchObject({
+        definitions: 1,
+        columns: 2,
+        rows: 0,
+      });
+    });
+
+    it('requires both permissions to create a definition that already carries rows', async () => {
+      const table = await buildTable(editableTable('structure-only-new-rows'));
+
+      const rest = await restAs(
+        structureOnlyToken,
+        'post',
+        '/automation/rules-engine-definition/save',
+        table.payload,
+      );
+
+      expect(rest.status).toBe(403);
+      expect(rest.body.message).toContain(ROWS_PERMISSION);
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+
+    it('requires the structure permission to reorder the definitions of an entity', async () => {
+      const first = await saveTable(probeTable('perm-order-1', ['a']));
+      const second = await saveTable(probeTable('perm-order-2', ['b']));
+      const prioritiesBefore = await prioritiesOf(PROBE_ENTITY_TYPE);
+      const payload = {
+        entityId: await entityId(PROBE_ENTITY_TYPE),
+        definitionIds: [second.payload.id, first.payload.id],
+      };
+
+      guardRejection(
+        await restAs(rowsOnlyToken, 'post', '/automation/rules-engine-definition/reorder', payload),
+      );
+      expect(
+        originalErrorOf(
+          (await graphqlAs(rowsOnlyToken, REORDER_DEFINITIONS_MUTATION, { payload })).body,
+        ),
+      ).toMatchObject({ statusCode: 403 });
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual(prioritiesBefore);
+
+      await restAs(
+        structureOnlyToken,
+        'post',
+        '/automation/rules-engine-definition/reorder',
+        payload,
+      ).expect(201);
+      expect((await prioritiesOf(PROBE_ENTITY_TYPE))[second.rowIds.b]).toBe(10);
+    });
+
+    it('requires the rows permission to reorder the rows of a definition', async () => {
+      const table = await saveTable(probeTable('perm-order-rows', ['a', 'b']));
+      const prioritiesBefore = await prioritiesOf(PROBE_ENTITY_TYPE);
+      const payload = {
+        definitionId: table.payload.id,
+        rowIds: [table.rowIds.b, table.rowIds.a],
+      };
+
+      guardRejection(
+        await restAs(
+          structureOnlyToken,
+          'post',
+          '/automation/rules-engine-definition-row/reorder',
+          payload,
+        ),
+      );
+      expect(
+        originalErrorOf(
+          (await graphqlAs(structureOnlyToken, REORDER_ROWS_MUTATION, { payload })).body,
+        ),
+      ).toMatchObject({ statusCode: 403 });
+      expect(await prioritiesOf(PROBE_ENTITY_TYPE)).toEqual(prioritiesBefore);
+
+      await restAs(
+        rowsOnlyToken,
+        'post',
+        '/automation/rules-engine-definition-row/reorder',
+        payload,
+      ).expect(201);
+      expect((await prioritiesOf(PROBE_ENTITY_TYPE))[table.rowIds.b]).toBe(10);
+    });
+
+    it('requires the structure permission to delete a definition', async () => {
+      const table = await saveTable(editableTable('perm-delete'));
+      const before = await footprint(table.payload.id);
+
+      guardRejection(
+        await restAs(
+          rowsOnlyToken,
+          'delete',
+          `/automation/rules-engine-definition/delete/${table.payload.id}`,
+        ),
+      );
+      expect(await footprint(table.payload.id)).toEqual(before);
+
+      await restAs(
+        structureOnlyToken,
+        'delete',
+        `/automation/rules-engine-definition/delete/${table.payload.id}`,
+      ).expect(200);
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+  });
+
+  // =============================================================================================
+  // Rules, conditions and actions have no write operation
+  // =============================================================================================
+
+  describe('rules, conditions and actions are read-only through the API', () => {
+    const MODULES: [string, string, string][] = [
+      ['Rule', 'rules-engine-rule', 'rules-engine-rules'],
+      ['Condition', 'rules-engine-condition', 'rules-engine-conditions'],
+      ['Action', 'rules-engine-action', 'rules-engine-actions'],
+    ];
+
+    it.each(MODULES)('exposes no write operation on %s over GraphQL', async (module) => {
+      for (const operation of [
+        `automationCreateRulesEngine${module}(payload: {})`,
+        `automationCreateRulesEngine${module}s(payload: [])`,
+        `automationUpdateRulesEngine${module}ById(payload: {})`,
+        `automationUpdateRulesEngine${module}s(payload: {})`,
+        `automationUpsertRulesEngine${module}(payload: {})`,
+        `automationDeleteRulesEngine${module}ById(id: "${randomUUID()}")`,
+        `automationDeleteRulesEngine${module}s(query: {})`,
+      ]) {
+        const res = await graphql(`mutation { ${operation} { id } }`);
+
+        expect(res.body.errors?.[0]?.message).toContain('Cannot query field');
+      }
+    });
+
+    it.each(MODULES)(
+      'exposes no write route on %s over REST',
+      async (_module, singular, plural) => {
+        const id = randomUUID();
+
+        for (const [method, path] of [
+          ['post', `/automation/${singular}/create`],
+          ['post', `/automation/${plural}/create`],
+          ['put', `/automation/${singular}/update`],
+          ['put', `/automation/${plural}/update`],
+          ['delete', `/automation/${singular}/delete/${id}`],
+          ['delete', `/automation/${plural}/delete`],
+        ] as const) {
+          await restAs(token, method, path, {}).expect(404);
+        }
+      },
+    );
   });
 
   // =============================================================================================
@@ -1009,14 +2247,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   // =============================================================================================
 
   describe('evaluation', () => {
-    it('runs a rule end to end: destinations by field, a failing action, a move to READY', async () => {
-      const item = await newItem(DESTINATION_CODE);
-      await createRule({
+    it('runs a rule end to end: a forward, a failing action, a move to READY', async () => {
+      const item = await newItem();
+      await authorRule({
         name: 'end-to-end',
         priority: 1,
         conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
         actions: [
-          { type: 'RECORD_DESTINATIONS', parameters: { destinationField: 'CHANNEL' }, sort: 1 },
+          { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
           { type: 'FAIL', sort: 2 },
           { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 3 },
         ],
@@ -1027,11 +2265,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       expect(rule.isMatched).toBe(true);
       expect(rule.actions.map((action) => [action.actionTypeCode, action.status])).toEqual([
-        ['RECORD_DESTINATIONS', 'succeeded'],
+        ['FORWARD', 'succeeded'],
         ['FAIL', 'failed'],
         ['MOVE_TO_STATE', 'succeeded'],
       ]);
-      expect(rule.actions[0].output).toEqual({ emails: expect.arrayContaining(MAILBOX_EMAILS) });
+      expect(rule.actions[0].output).toEqual({ recipients: RECIPIENTS });
       expect(rule.actions[1].error).toMatchObject({
         code: 'ACTION_FAILED',
         message: 'FAIL action always fails',
@@ -1052,7 +2290,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         ];
 
         for (const [index, [name, field, operator, value]] of conditions.entries()) {
-          await createRule({
+          await authorRule({
             name,
             priority: index,
             conditions: [{ field, operator, value }],
@@ -1095,12 +2333,12 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           evaluate: (fact, value) => typeof fact === 'string' && fact.startsWith(value ?? ''),
         });
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'starts-with',
           priority: 1,
           conditions: [{ field: 'CODE', operator: 'STARTS_WITH', value: RUN_PREFIX }],
         });
-        await createRule({
+        await authorRule({
           name: 'starts-with-no',
           priority: 2,
           conditions: [{ field: 'CODE', operator: 'STARTS_WITH', value: 'zz-' }],
@@ -1124,9 +2362,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       it('runs every matching rule by ascending priority and skips the one that does not match', async () => {
         const item = await newItem();
         const matches = [{ field: 'CODE', operator: 'EQUALS', value: item.code }];
-        await createRule({ name: 'p20', priority: 20, conditions: matches });
-        await createRule({ name: 'p10', priority: 10, conditions: matches });
-        await createRule({
+        await authorRule({ name: 'p20', priority: 20, conditions: matches });
+        await authorRule({ name: 'p10', priority: 10, conditions: matches });
+        await authorRule({
           name: 'p15-no',
           priority: 15,
           conditions: [{ field: 'CODE', operator: 'EQUALS', value: 'nope' }],
@@ -1139,26 +2377,22 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(ruleOf(result, 'p15-no').actions).toEqual([]);
       });
 
-      it('breaks a priority tie by creation order, whatever the names say', async () => {
+      it('runs definitions of equal authoring priority in call order, whatever the names say', async () => {
         const item = await newItem();
-        await createRule({ name: 'z-created-first', priority: 10 });
-        await createRule({ name: 'a-created-second', priority: 10 });
+        await authorRule({ name: 'z-created-first', priority: 10 });
+        await authorRule({ name: 'a-created-second', priority: 10 });
 
         expect(orderOf(await evaluate(item))).toEqual(['z-created-first', 'a-created-second']);
       });
 
       it('runs the actions of a rule by ascending sort, then creation order', async () => {
-        const item = await newItem(DESTINATION_CODE);
-        await createRule({
+        const item = await newItem();
+        await authorRule({
           name: 'action-order',
           priority: 1,
           actions: [
             { type: 'FAIL', sort: 2 },
-            {
-              type: 'RECORD_DESTINATIONS',
-              parameters: { destinationCode: DESTINATION_CODE },
-              sort: 1,
-            },
+            { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
             { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 2 },
           ],
         });
@@ -1166,7 +2400,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         const rule = ruleOf(await evaluate(item), 'action-order');
 
         expect(rule.actions.map((action) => action.actionTypeCode)).toEqual([
-          'RECORD_DESTINATIONS',
+          'FORWARD',
           'FAIL',
           'MOVE_TO_STATE',
         ]);
@@ -1174,13 +2408,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('lets a later rule match on the effect of an earlier rule', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'a-moves',
           priority: 1,
           conditions: [{ field: 'STATE', operator: 'EQUALS', value: 'RECEIVED' }],
           actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
         });
-        await createRule({
+        await authorRule({
           name: 'b-sees-ready',
           priority: 2,
           conditions: [{ field: 'STATE', operator: 'EQUALS', value: 'READY' }],
@@ -1197,13 +2431,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('does not evaluate an earlier rule again after a later rule moved the item', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'b-first',
           priority: 1,
           conditions: [{ field: 'STATE', operator: 'EQUALS', value: 'READY' }],
           actions: [{ type: 'FAIL' }],
         });
-        await createRule({
+        await authorRule({
           name: 'a-moves-later',
           priority: 2,
           actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
@@ -1220,8 +2454,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('matches a rule with no conditions and ignores an inactive one', async () => {
         const item = await newItem();
-        await createRule({ name: 'no-conditions', priority: 1 });
-        await createRule({
+        await authorRule({ name: 'no-conditions', priority: 1 });
+        await authorRule({
           name: 'inactive',
           priority: 2,
           isActive: false,
@@ -1237,7 +2471,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('re-runs the actions on every call and reads the configuration again each time', async () => {
         const item = await newItem();
-        const ruleId = await createRule({
+        const rule = await authorRule({
           name: 're-evaluated',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
@@ -1252,9 +2486,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         }
         expect(probeCalls.actionRuns).toBe(2);
 
-        await db.execute(
-          sql`UPDATE automation_rules_engine_rule SET is_active = false WHERE id = ${ruleId}`,
-        );
+        // Switching the row off through the save API switches its rule off.
+        await saveOk({
+          ...rule.payload,
+          rows: rule.payload.rows.map((row) => ({ ...row, isActive: false })),
+        });
 
         expect(orderOf(await evaluate(item, PROBE_ENTITY_TYPE))).toEqual([]);
         expect(probeCalls.actionRuns).toBe(2);
@@ -1264,7 +2500,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     describe('failure isolation', () => {
       it('rolls back only the failing action between two succeeding ones', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'abc',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
@@ -1290,7 +2526,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('lets a later rule see the rolled-back state, not the failed action write', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'writes-then-fails',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
@@ -1299,13 +2535,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
             { type: 'WRITE_CHANNEL_THEN_FAIL', parameters: { channel: 'after' }, sort: 2 },
           ],
         });
-        await createRule({
+        await authorRule({
           name: 'sees-before',
           priority: 2,
           entityType: PROBE_ENTITY_TYPE,
           conditions: [{ field: 'STORED_CHANNEL', operator: 'EQUALS', value: 'before' }],
         });
-        await createRule({
+        await authorRule({
           name: 'sees-after',
           priority: 3,
           entityType: PROBE_ENTITY_TYPE,
@@ -1320,7 +2556,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('rolls back every write of the evaluation when the consumer transaction rolls back', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'in-consumer-transaction',
           priority: 1,
           actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
@@ -1346,13 +2582,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       it('resolves a shared fact once while no action runs', async () => {
         const item = await newItem();
         const never = (value: string) => ({ field: 'COUNTED', operator: 'EQUALS', value });
-        await createRule({
+        await authorRule({
           name: 'first',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
           conditions: [{ field: 'COUNTED', operator: 'EXISTS' }, never('no-1')],
         });
-        await createRule({
+        await authorRule({
           name: 'second',
           priority: 2,
           entityType: PROBE_ENTITY_TYPE,
@@ -1366,14 +2602,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('resolves the fact again for the rule after one that ran an action', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'acts',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
           conditions: [{ field: 'COUNTED', operator: 'EXISTS' }],
           actions: [{ type: 'READ_CHANNEL' }],
         });
-        await createRule({
+        await authorRule({
           name: 'reads-again',
           priority: 2,
           entityType: PROBE_ENTITY_TYPE,
@@ -1387,13 +2623,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('reports a throwing resolver as an error, does not match its rule and evaluates the rest', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'broken',
           priority: 1,
           entityType: PROBE_ENTITY_TYPE,
           conditions: [{ field: 'BROKEN', operator: 'EXISTS' }],
         });
-        await createRule({
+        await authorRule({
           name: 'healthy',
           priority: 2,
           entityType: PROBE_ENTITY_TYPE,
@@ -1428,13 +2664,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('reports a condition on a dropped field as an error naming it, and the rule does not match', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'dropped-field',
           priority: 1,
           conditions: [{ field: 'LEGACY', operator: 'EXISTS' }],
           actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
         });
-        await createRule({ name: 'other', priority: 2 });
+        await authorRule({ name: 'other', priority: 2 });
 
         const result = await evaluate(item);
 
@@ -1449,17 +2685,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
 
       it('reports an action of a dropped type as failed naming it while the others still run', async () => {
-        const item = await newItem(DESTINATION_CODE);
-        await createRule({
+        const item = await newItem();
+        await authorRule({
           name: 'dropped-action',
           priority: 1,
           actions: [
             { type: 'OLD_ACTION', sort: 1 },
-            {
-              type: 'RECORD_DESTINATIONS',
-              parameters: { destinationCode: DESTINATION_CODE },
-              sort: 2,
-            },
+            { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 2 },
           ],
         });
 
@@ -1484,7 +2716,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
     describe('MOVE_TO_STATE', () => {
       const move = (stateCode: string, name = `move-${stateCode}`) =>
-        createRule({
+        authorRule({
           name,
           priority: 1,
           actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode } }],
@@ -1540,9 +2772,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(await automaticHistoryCount(item.id)).toBe(historyBefore);
       });
 
-      it('fails the action for a state code the machine does not have', async () => {
+      it('fails the action for a state code the machine no longer has', async () => {
         const item = await newItem();
-        await move('NOT_A_STATE');
+        await move('READY', 'move-NOT_A_STATE');
+        // The save rejects an unknown state code, so the code is withdrawn from the stored action
+        // afterwards: the way a state removed from the machine would leave a saved rule behind.
+        await db.execute(sql`UPDATE automation_rules_engine_action SET parameters = '{"stateCode":"NOT_A_STATE"}'::jsonb
+          WHERE rule_id IN (SELECT id FROM automation_rules_engine_rule WHERE name = ${ruleName('move-NOT_A_STATE')})`);
 
         const rule = ruleOf(await evaluate(item), 'move-NOT_A_STATE');
 
@@ -1552,7 +2788,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       it('starts each of two moves in one evaluation from the state the previous one left', async () => {
         const item = await newItem();
-        await createRule({
+        await authorRule({
           name: 'two-moves',
           priority: 1,
           actions: [
@@ -1569,49 +2805,17 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
     });
 
-    describe('destinations', () => {
-      const recordDestinations = (parameters: Record<string, unknown>) =>
-        createRule({
-          name: 'destinations',
-          priority: 1,
-          actions: [{ type: 'RECORD_DESTINATIONS', parameters }],
-        });
+    describe('the fixture actions', () => {
+      it.each([
+        ['FORWARD', { recipients: RECIPIENTS }],
+        ['HOLD', { days: 3 }],
+        ['ASSOCIATE_PARTNER', { partnerCode: 'P-1' }],
+      ])('%s succeeds and returns its parameters as output', async (type, parameters) => {
+        await authorRule({ name: 'fixture-action', priority: 1, actions: [{ type, parameters }] });
 
-      it('resolves a destination by a fixed code with its distinct mailboxes', async () => {
-        await recordDestinations({ destinationCode: DESTINATION_CODE });
+        const rule = ruleOf(await evaluate(await newItem()), 'fixture-action');
 
-        const rule = ruleOf(await evaluate(await newItem()), 'destinations');
-
-        expect(rule.actions[0].status).toBe('succeeded');
-        expect(
-          (rule.actions[0].output!.emails as string[]).sort((a, b) => a.localeCompare(b)),
-        ).toEqual([...MAILBOX_EMAILS].sort((a, b) => a.localeCompare(b)));
-      });
-
-      it('resolves a destination from the value of a field of the item', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem(DESTINATION_CODE)), 'destinations');
-
-        expect(rule.actions[0].status).toBe('succeeded');
-        expect((rule.actions[0].output!.emails as string[]).length).toBe(MAILBOX_EMAILS.length);
-      });
-
-      it('receives nothing when the field value matches no destination code', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem(`${RUN_PREFIX}unknown`)), 'destinations');
-
-        expect(rule.actions[0]).toMatchObject({ status: 'failed' });
-        expect(rule.actions[0].error!.message).toContain('found no destination');
-      });
-
-      it('receives nothing when the field has no value', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem()), 'destinations');
-
-        expect(rule.actions[0]).toMatchObject({ status: 'failed' });
+        expect(rule.actions[0]).toMatchObject({ status: 'succeeded', output: parameters });
       });
     });
   });

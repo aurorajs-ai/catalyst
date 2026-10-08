@@ -4,6 +4,8 @@
  */
 import { AutomationRulesEngineActionDto } from '@api/automation/rules-engine-action/index.js';
 import { AutomationRulesEngineConditionDto } from '@api/automation/rules-engine-condition/index.js';
+import { AutomationRulesEngineDefinitionRowDto } from '@api/automation/rules-engine-definition-row/index.js';
+import { AutomationRulesEngineDefinitionDto } from '@api/automation/rules-engine-definition/index.js';
 import { AutomationRulesEngineEntityDto } from '@api/automation/rules-engine-entity/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
@@ -40,35 +42,63 @@ export class AutomationRulesEngineRuleDto {
   @ApiProperty({
     type: String,
     description:
-      'Human-readable name of the rule shown in the admin screens and in the evaluation result.',
+      'Foreign key to the decision table this rule was generated from. Written only when the definition is saved and fixed at creation (createOnly): a rule never moves to another table. It lets the evaluator group rules by definition and lets a definition delete cascade to its rules.',
+    example: 'd1541efc-2742-5d46-8365-c17661455ec6',
+  })
+  definitionId: string;
+
+  @ApiProperty({
+    type: () => AutomationRulesEngineDefinitionDto,
+    description: 'AutomationRulesEngineDefinition [input here api field description]',
+  })
+  definition?: WrapperType<AutomationRulesEngineDefinitionDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the one row of the decision table that generated this rule. Unique: a row generates exactly one rule. Written only when the definition is saved and fixed at creation (createOnly).',
+    example: 'e56055f7-7dbc-5c1e-bfeb-2c5033f2aada',
+  })
+  definitionRowId: string;
+
+  @ApiProperty({
+    type: () => AutomationRulesEngineDefinitionRowDto,
+    description: 'AutomationRulesEngineDefinitionRow [input here api field description]',
+  })
+  definitionRow?: WrapperType<AutomationRulesEngineDefinitionRowDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Human-readable name of the rule shown in the admin screens and in the evaluation result. Generated from the name of its definition.',
   })
   name: string;
 
   @ApiProperty({
     type: Number,
     description:
-      'Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it.',
+      'Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.',
   })
   priority: number;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'False takes the rule out of every evaluation: it is neither evaluated nor reported. Lets the client switch a rule off without deleting its conditions and actions.',
+      'False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off.',
   })
   isActive: boolean;
 
   @ApiProperty({
     type: () => [AutomationRulesEngineConditionDto],
     description:
-      "One-to-many navigation to the conditions of the rule, edited from the rule's own detail screen. The rule matches when every condition holds; a rule with no conditions always matches.",
+      'One-to-many navigation to the conditions of the rule, generated from the condition cells of its row. The rule matches when every condition holds; a rule with no conditions always matches.',
   })
   conditions?: WrapperType<AutomationRulesEngineConditionDto>[];
 
   @ApiProperty({
     type: () => [AutomationRulesEngineActionDto],
     description:
-      "One-to-many navigation to the actions of the rule, edited from the rule's own detail screen. When the rule matches, its actions run one at a time by ascending sort, then creation order.",
+      'One-to-many navigation to the actions of the rule, generated from the action cells of its row. When the rule matches, its actions run one at a time by ascending sort, then creation order.',
   })
   actions?: WrapperType<AutomationRulesEngineActionDto>[];
 

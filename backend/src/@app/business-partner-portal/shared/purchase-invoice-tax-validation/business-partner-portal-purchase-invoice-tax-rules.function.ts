@@ -1,0 +1,281 @@
+import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
+import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { businessPartnerPortalRoundAmount as round } from './business-partner-portal-round-amount.function.js';
+
+export type BusinessPartnerPortalPurchaseInvoiceTaxRowKind = 'POSITION_TAX' | 'TAX_BREAKDOWN';
+
+export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesInput {
+  header: {
+    subtotal: number;
+    totalAmount: number;
+    /** Tax term of the total check when the invoice has no breakdown rows. */
+    taxAmount: number;
+    fiscalPositionId: string | null;
+  };
+  /**
+   * `positionTotal` is the net amount of the line as printed: the base of its taxes. A row with a
+   * stored `taxId` keeps it (see the rules below).
+   */
+  positions: {
+    id: string;
+    positionTotal: number;
+    taxes: {
+      id: string;
+      taxId: string | null;
+      percentage: number | null;
+      amount: number | null;
+    }[];
+  }[];
+  breakdowns: {
+    id: string;
+    taxId: string | null;
+    percentage: number | null;
+    base: number | null;
+    amount: number | null;
+  }[];
+  legalEntity: {
+    administrativeAreaLevel1Id: string | null;
+    sendWithUnmatchedTaxes: boolean;
+    rowAmountTolerance: number;
+    totalAmountTolerance: number;
+  };
+  /** Active purchase-side taxes of the country of the legal entity, regional ones included. */
+  catalog: BusinessPartnerPortalPurchaseTax[];
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceTaxMatch {
+  rowKind: BusinessPartnerPortalPurchaseInvoiceTaxRowKind;
+  rowId: string;
+  /** The catalog tax of the row; null when it has no single candidate. */
+  taxId: string | null;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceTaxTrace {
+  eventType: EventType;
+  detail: Record<string, string | number | boolean | string[] | null>;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesResult {
+  matches: BusinessPartnerPortalPurchaseInvoiceTaxMatch[];
+  /** One row per finding, to be written to the invoice trace. */
+  traces: BusinessPartnerPortalPurchaseInvoiceTaxTrace[];
+  /** True when some finding sends the invoice to review (an unmatched tax sent anyway does not). */
+  requiresReview: boolean;
+}
+
+/** Categories whose rows reduce the total whatever sign the OCR read. */
+const WITHHOLDING_CATEGORIES: ReadonlySet<string> = new Set(['WITHHOLDING', 'RENTAL_WITHHOLDING']);
+
+interface TaxRow {
+  rowKind: BusinessPartnerPortalPurchaseInvoiceTaxRowKind;
+  rowId: string;
+  storedTaxId: string | null;
+  percentage: number | null;
+  base: number | null;
+  amount: number | null;
+}
+
+/**
+ * Candidates of one read percentage: the catalog taxes with that percentage (rounded to two
+ * decimals). Taxes that are not withholdings come from the legal entity region when the catalog
+ * has any for it and from the national ones otherwise. The national withholdings (category
+ * WITHHOLDING or RENTAL_WITHHOLDING, no region) are always added, so a regional tax at the same
+ * rate does not hide them. The fiscal position of the invoice, when it has one, then narrows the
+ * combined set. A negative read amount keeps only the withholdings; a positive, zero or missing one
+ * keeps every candidate.
+ */
+function candidatesOf(
+  percentage: number,
+  amount: number | null,
+  { catalog, legalEntity, header }: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
+): BusinessPartnerPortalPurchaseTax[] {
+  const read = round(percentage);
+  const sameRate = catalog.filter((tax) => round(tax.percentage) === read);
+  const regional = legalEntity.administrativeAreaLevel1Id
+    ? sameRate.filter(
+        (tax) => tax.administrativeAreaLevel1Id === legalEntity.administrativeAreaLevel1Id,
+      )
+    : [];
+  const national = sameRate.filter((tax) => tax.administrativeAreaLevel1Id === null);
+  const nationalWithholdings = national.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category));
+  const territorial = regional.length > 0 ? regional : national;
+  const combined = [...new Set([...territorial, ...nationalWithholdings])];
+
+  const bySign =
+    amount !== null && round(amount) < 0
+      ? combined.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category))
+      : combined;
+
+  return header.fiscalPositionId
+    ? bySign.filter((tax) => tax.fiscalPositionIds.includes(header.fiscalPositionId!))
+    : bySign;
+}
+
+/** What a breakdown row adds to the invoice total: withholdings subtract, the rest add as read. */
+function contribution(
+  amount: number | null,
+  tax: BusinessPartnerPortalPurchaseTax | undefined,
+): number {
+  if (amount === null) return 0;
+
+  return tax && WITHHOLDING_CATEGORIES.has(tax.category) ? -Math.abs(amount) : amount;
+}
+
+/**
+ * The tax rules of a purchase invoice, as a pure function over the rows read and the catalog,
+ * with no I/O, so any caller applies the same decisions. Every rule runs, none stops at the first
+ * failure.
+ *
+ * Rule 1, candidates: per tax row (of the positions and of the breakdown) one catalog tax is
+ * chosen by percentage, region first (national withholdings always included), then the fiscal
+ * position. One candidate matches the row,
+ * none leaves it unmatched (`TAX_UNMATCHED`, which sends the invoice to review unless the legal
+ * entity sends unmatched taxes), several are always `TAX_AMBIGUOUS`. A row without percentage has
+ * nothing to look for, so it is unmatched. A row with a negative read amount only considers
+ * withholdings; any other amount considers every candidate. A row that already stores a `taxId` (chosen by a
+ * reviewer or by an earlier run) keeps it: it is not searched, raises neither finding and is not
+ * rewritten, but rules 2 and 3 still run on it.
+ *
+ * Rule 2, row amount: independent of the catalog and of the flag, `base x percentage / 100`
+ * rounded to cents must equal the amount read within `rowAmountTolerance`
+ * (`TAX_AMOUNT_MISMATCH`). The base of a position tax is the net amount of its line; the base of a
+ * breakdown row is its own. Magnitudes are compared: the sign belongs to rule 3. A row without
+ * base or amount has nothing to compare and is not evaluated.
+ *
+ * Rule 3, sums, within `totalAmountTolerance` (`TOTAL_AMOUNT_MISMATCH`): the net amounts of the
+ * lines add up to the subtotal, and subtotal plus the breakdown rows equals the total. A breakdown
+ * row of a matched or stored WITHHOLDING or RENTAL_WITHHOLDING tax subtracts its absolute amount,
+ * whatever sign was read; any other row, including one whose stored tax is not in the catalog,
+ * adds its amount as read, so a negative amount subtracts. An invoice without breakdown rows uses
+ * the header `taxAmount`, as read, as the tax term. A pass-through expense is just an added row: it sits outside the subtotal.
+ * The header discount is not part of the sums: the extraction does not fill it and the printed
+ * subtotal already carries it.
+ *
+ * Amounts are rounded to cents before every comparison.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-010
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ */
+export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
+  input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
+): BusinessPartnerPortalPurchaseInvoiceTaxRulesResult {
+  const { header, positions, breakdowns, legalEntity } = input;
+  const traces: BusinessPartnerPortalPurchaseInvoiceTaxTrace[] = [];
+  let requiresReview = false;
+
+  const rows: TaxRow[] = [
+    ...positions.flatMap((position) =>
+      position.taxes.map((tax) => ({
+        rowKind: 'POSITION_TAX' as const,
+        rowId: tax.id,
+        storedTaxId: tax.taxId,
+        percentage: tax.percentage,
+        base: position.positionTotal,
+        amount: tax.amount,
+      })),
+    ),
+    ...breakdowns.map((row) => ({
+      rowKind: 'TAX_BREAKDOWN' as const,
+      rowId: row.id,
+      storedTaxId: row.taxId,
+      percentage: row.percentage,
+      base: row.base,
+      amount: row.amount,
+    })),
+  ];
+
+  // Rule 1
+  const matchedTax = new Map<string, BusinessPartnerPortalPurchaseTax>();
+  const matches = rows.map(({ rowKind, rowId, storedTaxId, percentage, amount }) => {
+    if (storedTaxId) {
+      const storedTax = input.catalog.find((tax) => tax.id === storedTaxId);
+
+      if (storedTax) matchedTax.set(`${rowKind}:${rowId}`, storedTax);
+
+      return { rowKind, rowId, taxId: storedTaxId };
+    }
+
+    const candidates = percentage === null ? [] : candidatesOf(percentage, amount, input);
+    const row = { rowKind, rowId, percentage };
+
+    if (candidates.length === 1) {
+      matchedTax.set(`${rowKind}:${rowId}`, candidates[0]);
+      return { rowKind, rowId, taxId: candidates[0].id };
+    }
+    if (candidates.length === 0) {
+      traces.push({
+        eventType: EventType.TAX_UNMATCHED,
+        detail: { ...row, sent: legalEntity.sendWithUnmatchedTaxes },
+      });
+      requiresReview ||= !legalEntity.sendWithUnmatchedTaxes;
+    } else {
+      traces.push({
+        eventType: EventType.TAX_AMBIGUOUS,
+        detail: { ...row, candidateCodes: candidates.map((tax) => tax.code) },
+      });
+      requiresReview = true;
+    }
+
+    return { rowKind, rowId, taxId: null };
+  });
+
+  // Rule 2
+  for (const { rowKind, rowId, percentage, base, amount } of rows) {
+    if (percentage === null || base === null || amount === null) continue;
+
+    const expectedAmount = round((base * round(percentage)) / 100);
+    const difference = round(Math.abs(expectedAmount) - Math.abs(round(amount)));
+
+    if (Math.abs(difference) > legalEntity.rowAmountTolerance) {
+      traces.push({
+        eventType: EventType.TAX_AMOUNT_MISMATCH,
+        detail: {
+          rowKind,
+          rowId,
+          percentage,
+          base: round(base),
+          expectedAmount,
+          readAmount: round(amount),
+          tolerance: legalEntity.rowAmountTolerance,
+        },
+      });
+      requiresReview = true;
+    }
+  }
+
+  // Rule 3
+  const checkSum = (check: 'LINES_VS_SUBTOTAL' | 'TOTAL', expected: number, read: number) => {
+    if (Math.abs(round(expected - read)) <= legalEntity.totalAmountTolerance) return;
+
+    traces.push({
+      eventType: EventType.TOTAL_AMOUNT_MISMATCH,
+      detail: {
+        check,
+        expectedAmount: round(expected),
+        readAmount: round(read),
+        tolerance: legalEntity.totalAmountTolerance,
+      },
+    });
+    requiresReview = true;
+  };
+
+  checkSum(
+    'LINES_VS_SUBTOTAL',
+    positions.reduce((sum, position) => sum + round(position.positionTotal), 0),
+    header.subtotal,
+  );
+  checkSum(
+    'TOTAL',
+    breakdowns.length === 0
+      ? round(header.subtotal) + round(header.taxAmount)
+      : breakdowns.reduce(
+          (sum, row) =>
+            sum + round(contribution(row.amount, matchedTax.get(`TAX_BREAKDOWN:${row.id}`))),
+          round(header.subtotal),
+        ),
+    header.totalAmount,
+  );
+
+  return { matches, traces, requiresReview };
+}

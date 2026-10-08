@@ -15,7 +15,7 @@ export class AutomationUpdateRulesEngineActionByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity.",
+      "Foreign key to the action type that runs. It must belong to the same entity as the action's rule; saving the definition rejects an action type of another entity.",
     example: '675434bb-b180-54c2-a906-7429831baced',
   })
   actionTypeId?: string;
@@ -23,7 +23,7 @@ export class AutomationUpdateRulesEngineActionByIdDto {
   @ApiProperty({
     type: Object,
     description:
-      'Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the destination code of a mail action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a destination code, a field code), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.',
+      'Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the recipients of a forward action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a field code, e-mail addresses), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.',
   })
   parameters?: any;
 

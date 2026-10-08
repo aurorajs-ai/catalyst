@@ -13,27 +13,27 @@ import { ProductionPlanningUpdateProductionOrderPositionEventByIdDto } from '@ap
 // Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
 // handlers close a circular require (header <-> position <-> position-event), leaving the
 // class undefined at decoration time and crashing NestJS DI at boot.
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.js';
 import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service.js';
+import { ProductionPlanningDrizzleProductionOrderHeaderRepository } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.js';
 import { ProductionPlanningFindProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/find/production-planning-find-production-order-position-event-by-id.service.js';
 import { ProductionPlanningUpdateProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.service.js';
+import { ProductionPlanningDrizzleProductionOrderPositionEventRepository } from '@app/production-planning/production-order-position-event/infrastructure/drizzle/production-planning-drizzle-production-order-position-event.repository.js';
 import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service.js';
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service.js';
 import { ProductionPlanningUpdateProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/update/production-planning-update-production-order-position-by-id.service.js';
 import {
-  INITIAL_WEIGHING_PROCESS_ID,
-  PRIMARY_CONDITIONING_PROCESS_ID,
-} from '@app/production-planning/shared/index.js';
-import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable } from '@nestjs/common';
+  ProductionPlanningDrizzleProductionOrderPositionRepository,
+  type ProductionPlanningPositionAccumulatorDeltas,
+} from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.js';
+import { WEIGHT_BUCKET_BY_PROCESS } from '@app/production-planning/shared/index.js';
+import {
+  DRIZZLE_CONNECTION,
+  HandlerMeta,
+  QueryStatement,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import dayjs from 'dayjs';
-import timezonePlugin from 'dayjs/plugin/timezone.js';
-import utc from 'dayjs/plugin/utc.js';
-
-dayjs.extend(utc);
-dayjs.extend(timezonePlugin);
-
 type FinishProductionPayload =
   | ProductionPlanningUpdateProductionOrderPositionEventByIdInput
   | ProductionPlanningUpdateProductionOrderPositionEventByIdDto;
@@ -47,39 +47,45 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
     private readonly findPositionByIdService: ProductionPlanningFindProductionOrderPositionByIdService,
     private readonly getPositionsService: ProductionPlanningGetProductionOrderPositionsService,
     private readonly updatePositionByIdService: ProductionPlanningUpdateProductionOrderPositionByIdService,
-    private readonly findHeaderByIdService: ProductionPlanningFindProductionOrderHeaderByIdService,
     private readonly updateHeaderByIdService: ProductionPlanningUpdateProductionOrderHeaderByIdService,
+    private readonly eventRepository: ProductionPlanningDrizzleProductionOrderPositionEventRepository,
+    private readonly positionRepository: ProductionPlanningDrizzleProductionOrderPositionRepository,
+    private readonly headerRepository: ProductionPlanningDrizzleProductionOrderHeaderRepository,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
   ) {}
 
   /**
-   * Finishes an in-progress production event. Ported from legacy 7-step flow, adapted to
-   * catalyst's plain services (no command/query bus) and renamed fields (weight→totalWeight,
-   * duration→totalDuration, initialWeight→totalWeight, processedWeight→totalProcessedWeight).
+   * Finishes an in-progress production event, adapted to catalyst's plain services (no
+   * command/query bus) with renamed fields (weight→totalWeight, duration→totalDuration,
+   * initialWeight→totalWeight, processedWeight→totalProcessedWeight).
    *
    * 1. BR-PROD-EVENT-001: validates that typeStop=ISSUE carries issueTypeId or non-empty
-   *    observations — rejects before any cascade runs.
+   *    observations — rejects before any write runs.
+   *
+   * Steps 2-7 run in ONE transaction: they commit or roll back together. The event row is
+   * locked first and must be IN_PROGRESS, so an event cannot be finished twice.
+   *
    * 2. Reads the event (resolves position/process server-side, does not trust the client).
    * 3. Closes the event: status=DONE + totalWeight/typeStop/observations/endAt + totalDuration
    *    (seconds, computed server-side).
    * 4. Resolves the header via the position.
-   * 5-6. Accumulates weight into position.totalWeight or .totalProcessedWeight depending on
-   *    whether processId is INITIAL_WEIGHING_PROCESS_ID or PRIMARY_CONDITIONING_PROCESS_ID;
-   *    transitions the position to ON_HOLD; sums totalDuration.
-   * 7. Repeats the accumulation at header level (totalWeight/totalProcessedWeight,
-   *    totalDuration); cascades to ON_HOLD if no sibling position remains IN_PROGRESS.
+   * 5-6. Transitions the position to ON_HOLD and adds the duration and the weight to its
+   *    accumulators — totalWeight for INITIAL_WEIGHING_PROCESS_ID, totalProcessedWeight for
+   *    PRIMARY_CONDITIONING_PROCESS_ID, none for any other process.
+   * 7. Adds the same deltas to the header; cascades it to ON_HOLD if no sibling position
+   *    remains IN_PROGRESS.
    *
-   * TODO (non-atomicity, ported as-is — not a goal of this migration): steps 5-7 are
-   * read-modify-write increments, not atomic. Two events finishing in parallel on different
-   * positions of the same header can lose kilos (last writer wins). A future improvement is an
-   * atomic increment at the repository layer.
+   * BR-PROD-HEADER-004: the accumulators move through `incrementAccumulators`, a single
+   * `SET col = COALESCE(col, 0) + delta` statement per row, so concurrent finishes and event
+   * edits never lose a sum. No previous total is read to compute one.
    *
-   * Timezone gotcha (ported verbatim): `endAt` is formatted WITHOUT a trailing `Z` in the
-   * caller's timezone before being persisted, because Aurora's timestamp VO resolves
-   * `applyTimezone` via `dayjs.tz(value, applyTimezone)` — which reinterprets the string as if
-   * it were ALREADY in that timezone. Passing an ISO string with `Z` (UTC) would double-apply
-   * the offset.
+   * `endAt` is persisted as a UTC instant (`toISOString()`), never formatted in the caller's
+   * timezone: a zone-less string is stored as if it were UTC and shifts the instant by the
+   * caller's offset.
    *
    * @rule BR-PROD-EVENT-001
+   * @rule BR-PROD-HEADER-004
    */
   async main(
     payload: FinishProductionPayload,
@@ -88,96 +94,120 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
   ): Promise<boolean> {
     this.assertIssueOrFreeFormCause(payload);
 
-    // 1-2. Read the event to resolve position/process server-side.
-    const event = await this.findEventByIdService.main(payload.id, constraint, handlerMeta);
+    const positionId = await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+      };
+      const options = txHandlerMeta.repositoryOptions;
 
-    const positionId = event.productionOrderPositionId;
-    const processId = event.processId;
-    const weight = payload.totalWeight ?? event.totalWeight;
+      // Locked first so two concurrent finishes serialize: the loser sees DONE and is rejected
+      // before it writes or accumulates anything.
+      const locked = await this.eventRepository.findByIdForUpdate(payload.id, options);
+      if (!locked) {
+        throw new NotFoundException(
+          `ProductionPlanningProductionOrderPositionEvent with id: ${payload.id}, not found`,
+        );
+      }
+      if (locked.status !== ProductionPlanningProductionOrderPositionEventStatusEnum.IN_PROGRESS) {
+        throw new BadRequestException('Only an in-progress event can be finished.');
+      }
 
-    // 3. Close the event. Capture `endAt` once so the same value backs the accumulated
-    //    duration cascaded below.
-    const endAt = new Date();
-    const timezone = handlerMeta?.timezone;
-    const endAtForCommand = timezone
-      ? dayjs(endAt).tz(timezone).format('YYYY-MM-DD HH:mm:ss')
-      : endAt.toISOString();
-    const durationSeconds = event.startAt
-      ? Math.max(0, Math.round((endAt.getTime() - new Date(event.startAt).getTime()) / 1000))
-      : 0;
+      // 2. Read the event to resolve position/process server-side.
+      const event = await this.findEventByIdService.main(payload.id, constraint, txHandlerMeta);
 
-    await this.updateEventByIdService.main(
-      {
-        id: payload.id,
-        status: ProductionPlanningProductionOrderPositionEventStatusEnum.DONE,
-        totalWeight: weight,
-        typeStop: payload.typeStop,
-        issueTypeId: payload.issueTypeId ?? undefined,
-        observations: payload.observations,
-        endAt: endAtForCommand,
-        totalDuration: durationSeconds,
-      },
-      constraint,
-      handlerMeta,
-    );
+      const eventPositionId = event.productionOrderPositionId;
+      const weight = payload.totalWeight ?? event.totalWeight;
 
-    // 4. Resolve the header via the position.
-    const position = await this.findPositionByIdService.main(positionId);
-    const headerId = position.productionOrderHeaderId;
+      // 3. Close the event. Capture `endAt` once so the same value backs the accumulated
+      //    duration cascaded below.
+      const endAt = new Date();
+      const durationSeconds = event.startAt
+        ? Math.max(0, Math.round((endAt.getTime() - new Date(event.startAt).getTime()) / 1000))
+        : 0;
 
-    // 5-6. Transition the position to ON_HOLD, accumulate the weight, sum the duration.
-    await this.updatePositionByIdService.main(
-      {
-        id: positionId,
-        status: ProductionPlanningProductionOrderPositionStatusEnum.ON_HOLD,
-        ...this.buildPositionWeightPayload(processId, weight, position),
-        // TODO: replace this read-modify-write sum with an atomic-sum API once available.
-        totalDuration: (position.totalDuration ?? 0) + durationSeconds,
-      },
-      undefined,
-      undefined,
-    );
-
-    // 7. Read the header, check for IN_PROGRESS siblings, and accumulate/cascade. Wrapped in
-    //    try/finally (D4) so the emit ALWAYS follows this header cascade — never fires while it
-    //    is still stale — even when the header update rejects (the event + position changes
-    //    above already persisted).
-    try {
-      const header = await this.findHeaderByIdService.main(headerId);
-
-      const inProgressSiblings = await this.getPositionsService.main({
-        where: {
-          productionOrderHeaderId: { eq: headerId },
-          status: { eq: ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS },
-        },
-      });
-
-      await this.updateHeaderByIdService.main(
+      await this.updateEventByIdService.main(
         {
-          id: headerId,
-          ...this.buildHeaderWeightPayload(processId, weight, header),
-          // TODO: replace this read-modify-write sum with an atomic-sum API once available.
-          totalDuration: (header.totalDuration ?? 0) + durationSeconds,
-          ...(inProgressSiblings.length === 0
-            ? { status: ProductionPlanningProductionOrderHeaderStatusEnum.ON_HOLD }
-            : {}),
+          id: payload.id,
+          status: ProductionPlanningProductionOrderPositionEventStatusEnum.DONE,
+          totalWeight: weight,
+          typeStop: payload.typeStop,
+          issueTypeId: payload.issueTypeId ?? undefined,
+          observations: payload.observations,
+          endAt: endAt.toISOString(),
+          totalDuration: durationSeconds,
         },
-        undefined,
-        undefined,
+        constraint,
+        txHandlerMeta,
       );
 
-      return true;
-    } finally {
-      // Manual emit (not `@EmitEvent`): the positionId is computed INSIDE main(), not derivable
-      // from an argument or the (unrelated, boolean) return value — so the declarative decorator
-      // doesn't fit here. Same event topic/shape the standard update handler emits, so
-      // `ProductionPlanningPositionLivePushSubscriber` (D1) reacts identically regardless of
-      // which flow triggered the position change.
-      this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-        payload: positionId,
-        meta: { timestamp: new Date().toISOString() },
-      });
-    }
+      // 4. Resolve the header via the position.
+      const position = await this.findPositionByIdService.main(
+        eventPositionId,
+        undefined,
+        txHandlerMeta,
+      );
+      const headerId = position.productionOrderHeaderId;
+      const deltas = this.buildAccumulatorDeltas(event.processId, weight, durationSeconds);
+
+      // 5-6. Position: ON_HOLD plus the atomic increments.
+      await this.updatePositionByIdService.main(
+        {
+          id: eventPositionId,
+          status: ProductionPlanningProductionOrderPositionStatusEnum.ON_HOLD,
+        },
+        undefined,
+        txHandlerMeta,
+      );
+      await this.positionRepository.incrementAccumulators(eventPositionId, deltas, options);
+
+      // 7. Header: atomic increments, then the ON_HOLD cascade when no sibling is IN_PROGRESS.
+      await this.headerRepository.incrementAccumulators(headerId, deltas, options);
+      const inProgressSiblings = await this.getPositionsService.main(
+        {
+          where: {
+            productionOrderHeaderId: { eq: headerId },
+            status: { eq: ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS },
+          },
+        },
+        undefined,
+        txHandlerMeta,
+      );
+      if (inProgressSiblings.length === 0) {
+        await this.updateHeaderByIdService.main(
+          { id: headerId, status: ProductionPlanningProductionOrderHeaderStatusEnum.ON_HOLD },
+          undefined,
+          txHandlerMeta,
+        );
+      }
+
+      return eventPositionId;
+    });
+
+    // Manual emit (not `@EmitEvent`): the positionId is computed INSIDE the transaction, not
+    // derivable from an argument or the (unrelated, boolean) return value — so the declarative
+    // decorator doesn't fit here. It follows the commit so the live-push refresh never reads
+    // pre-finish totals. Same event topic/shape the standard update handler emits, so
+    // `ProductionPlanningPositionLivePushSubscriber` (D1) reacts identically regardless of
+    // which flow triggered the position change.
+    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+      payload: positionId,
+      meta: { timestamp: new Date().toISOString() },
+    });
+
+    return true;
+  }
+
+  /** Duration always; weight only when present and the process feeds a weight bucket. */
+  private buildAccumulatorDeltas(
+    processId: string,
+    weight: number | undefined | null,
+    durationSeconds: number,
+  ): ProductionPlanningPositionAccumulatorDeltas {
+    const deltas: ProductionPlanningPositionAccumulatorDeltas = { totalDuration: durationSeconds };
+    const bucket = WEIGHT_BUCKET_BY_PROCESS[processId];
+    if (weight != null && bucket) deltas[bucket] = weight;
+    return deltas;
   }
 
   /**
@@ -196,37 +226,5 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
         'Cannot finalize event with typeStop = ISSUE without an issue type or non-empty observations.',
       );
     }
-  }
-
-  private buildPositionWeightPayload(
-    processId: string,
-    weight: number | undefined | null,
-    position: { totalWeight?: number | null; totalProcessedWeight?: number | null },
-  ): { totalWeight: number } | { totalProcessedWeight: number } | Record<string, never> {
-    if (weight == null) return {};
-    // TODO: replace these read-modify-write sums with an atomic-sum API once available.
-    if (processId === INITIAL_WEIGHING_PROCESS_ID) {
-      return { totalWeight: (position.totalWeight ?? 0) + weight };
-    }
-    if (processId === PRIMARY_CONDITIONING_PROCESS_ID) {
-      return { totalProcessedWeight: (position.totalProcessedWeight ?? 0) + weight };
-    }
-    return {};
-  }
-
-  private buildHeaderWeightPayload(
-    processId: string,
-    weight: number | undefined | null,
-    header: { totalWeight?: number | null; totalProcessedWeight?: number | null },
-  ): { totalWeight: number } | { totalProcessedWeight: number } | Record<string, never> {
-    if (weight == null) return {};
-    // TODO: replace these read-modify-write sums with an atomic-sum API once available.
-    if (processId === INITIAL_WEIGHING_PROCESS_ID) {
-      return { totalWeight: (header.totalWeight ?? 0) + weight };
-    }
-    if (processId === PRIMARY_CONDITIONING_PROCESS_ID) {
-      return { totalProcessedWeight: (header.totalProcessedWeight ?? 0) + weight };
-    }
-    return {};
   }
 }

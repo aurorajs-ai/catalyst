@@ -115,9 +115,12 @@ The position `close` flow (BR-PROD-POSITION-005, BR-PROD-HEADER-005), the positi
 (BR-PROD-HEADER-002, BR-PROD-POSITION-004) SHALL emit
 `productionPlanning.productionOrderPosition.updated` only AFTER their header cascade completes —
 or after the flow decides no header update applies — so the refresh never reads a pre-cascade
-header. When the header cascade fails, the event SHALL still be emitted for the position change
-that already persisted, and the failure SHALL still propagate to the caller. A flow that returns
-before touching the position emits nothing, as today.
+header. In the `close` and `delete` flows, when the header cascade fails, the event SHALL still
+be emitted for the position change that already persisted, and the failure SHALL still propagate
+to the caller. The `finish-production` flow runs all its writes in one transaction and SHALL emit
+only after that transaction commits: when any write fails, nothing persists, nothing is emitted,
+and the failure propagates to the caller. A flow that returns before touching the position emits
+nothing.
 
 #### Scenario: Closing the last open position
 - **WHEN** the last non-terminal position of a header is closed
@@ -140,9 +143,15 @@ before touching the position emits nothing, as today.
   `productionPlanning.productionOrderPosition.updated` is emitted
 
 #### Scenario: The header cascade fails
-- **WHEN** the header update of any of these flows rejects after the position update persisted
+- **WHEN** the header update of the `close` or `delete` flow rejects after the position update
+  persisted
 - **THEN** `productionPlanning.productionOrderPosition.updated` is still emitted and the caller
   receives the header error
+
+#### Scenario: A finish-production write fails
+- **WHEN** any write of the `finish-production` transaction rejects
+- **THEN** the transaction rolls back, `productionPlanning.productionOrderPosition.updated` is not
+  emitted, and the caller receives the error
 
 ### Requirement: Dashboard client recovers after access-token expiry
 The dashboard socket client SHALL read the current access token at EVERY connection attempt,
@@ -188,3 +197,14 @@ handler MUST NOT reject, and other sockets MUST NOT be affected.
   `positions:initial` snapshot rejects
 - **THEN** the error is logged with the account id, that socket is disconnected, no unhandled
   rejection escapes the connection handler, and other connected sockets keep receiving refreshes
+
+### Requirement: Event edit refreshes the position after commit
+A successful event edit (`updateById` of `production-order-position-event`) SHALL emit `productionPlanning.productionOrderPosition.updated` with the event's position id strictly AFTER its transaction commits, so the operator dashboard re-reads accumulators that already include the edit. A rejected edit (validation error or rolled-back transaction) SHALL emit no position refresh.
+
+#### Scenario: A committed edit triggers the position refresh
+- **WHEN** a `DONE` event is edited and its transaction commits
+- **THEN** `productionPlanning.productionOrderPosition.updated` is emitted once with the event's position id, after the commit
+
+#### Scenario: A rejected edit emits nothing
+- **WHEN** an event edit is rejected with 400 or its transaction rolls back
+- **THEN** `productionPlanning.productionOrderPosition.updated` is not emitted

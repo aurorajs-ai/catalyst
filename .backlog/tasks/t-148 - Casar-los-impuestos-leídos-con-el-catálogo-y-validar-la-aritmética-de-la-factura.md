@@ -3,10 +3,10 @@ id: T-148
 title: >-
   Casar los impuestos leídos con el catálogo y validar la aritmética de la
   factura
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-28 16:35'
+updated_date: '2026-10-07 20:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,22 +53,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La regla de candidatos filtra por scope PURCHASES, país de la sociedad receptora, isActive, porcentaje leído y posición fiscal de la cabecera (si la tiene): 1 candidato casa, 0 deja la fila sin casar y aplica legalEntity.sendWithUnmatchedTaxes (false: revisión TAX_UNMATCHED; true: sigue y la trazabilidad lo registra), 2 o más van siempre a revisión TAX_AMBIGUOUS con los códigos de los candidatos
-- [ ] #2 Un impuesto leído sin casar queda en la factura con su porcentaje, su importe y su texto, y taxId vacío
-- [ ] #3 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
-- [ ] #4 Las reglas se ejecutan todas y la factura va a revisión con todos los motivos a la vez
-- [ ] #5 El mismo validador es el que usa la pantalla de edición al guardar
-- [ ] #6 Tests con los casos: 21 % nacional casado; base 100, 0 % y cuota 21 (TAX_AMOUNT_MISMATCH); 0 % sin posición fiscal (TAX_AMBIGUOUS); 7 % sin candidato con el flag a false (TAX_UNMATCHED) y a true (sigue); base 33,33 al 21 % con cuota 7,00 (casa por redondeo); retención de IRPF; suplido; factura sin impuestos
-- [ ] #7 Cada fila de impuesto cumple cuota = redondear(base × porcentaje / 100, 2) dentro de legalEntity.rowAmountTolerance; si no, revisión TAX_AMOUNT_MISMATCH, aunque el impuesto no case
-- [ ] #8 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, dentro de legalEntity.totalAmountTolerance
+- [x] #1 La regla de candidatos filtra por scope PURCHASES, país de la sociedad receptora, isActive, porcentaje leído y posición fiscal de la cabecera (si la tiene): 1 candidato casa, 0 deja la fila sin casar y aplica legalEntity.sendWithUnmatchedTaxes (false: revisión TAX_UNMATCHED; true: sigue y la trazabilidad lo registra), 2 o más van siempre a revisión TAX_AMBIGUOUS con los códigos de los candidatos
+- [x] #2 Un impuesto leído sin casar queda en la factura con su porcentaje, su importe y su texto, y taxId vacío
+- [x] #3 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
+- [x] #4 Las reglas se ejecutan todas y la factura va a revisión con todos los motivos a la vez
+- [x] #5 El mismo validador es el que usa la pantalla de edición al guardar
+- [x] #6 Tests con los casos: 21 % nacional casado; base 100, 0 % y cuota 21 (TAX_AMOUNT_MISMATCH); 0 % sin posición fiscal (TAX_AMBIGUOUS); 7 % sin candidato con el flag a false (TAX_UNMATCHED) y a true (sigue); base 33,33 al 21 % con cuota 7,00 (casa por redondeo); retención de IRPF; suplido; factura sin impuestos
+- [x] #7 Cada fila de impuesto cumple cuota = redondear(base × porcentaje / 100, 2) dentro de legalEntity.rowAmountTolerance; si no, revisión TAX_AMOUNT_MISMATCH, aunque el impuesto no case
+- [x] #8 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, dentro de legalEntity.totalAmountTolerance
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -77,4 +77,42 @@ Files to touch:
 2026-09-28 (sesión de T-124): el tipo de operación pasa a llamarse posición fiscal (fiscal-position) y el catálogo sigue el modelo de FacturaDirecta (grupo, categoría funcional, un solo ámbito). El signo lo decide la categoría: WITHHOLDING y RENTAL_WITHHOLDING restan, PASS_THROUGH va fuera de la base. El comportamiento con impuestos sin casar se configura por sociedad (T-211). Pendiente del equipo de SAP: qué hace su SAP con un 0 %, con las retenciones (tipo + código) y con el recargo de equivalencia junto a un IVA.
 
 2026-09-28 (sesión de T-124): el impuesto tiene un territorio opcional (administrativeAreaLevel1Id en fiscal/tax: IGIC en Canarias ES-CN, IPSI en Ceuta ES-CE y Melilla ES-ML, IVA regional en Madeira PT-MA y Azores PT-AC). La regla de candidatos filtra por territorio antes que por país: si hay impuestos para la región de la sociedad receptora (legalEntity.administrativeAreaLevel1Id), se usan esos; si no, los del país sin región. Dentro del IGIC, el tipo cero (0 %, STANDARD_VAT) y el exento (0 %, EXEMPT_VAT) siguen siendo ambiguos por porcentaje: los desempataría el texto legal de la factura (label). Es el mismo caso que la compra intracomunitaria de bienes frente a servicios. Las facturas de proveedores de Canarias, Ceuta y Melilla a sociedades peninsulares son extracomunitarias a efectos de IVA.
+
+2026-10-07 (sesión interactiva, rama task/T-148). Evidencia por criterio:
+- #1 candidatos: `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts` (`candidatesOf`): scope PURCHASES + país + isActive en el adaptador `backend/src/@bridges/fiscal/tax/adapters/fiscal-purchase-tax-reader.adapter.ts`; porcentaje, territorio y posición fiscal en el núcleo. 1 casa, 0 aplica sendWithUnmatchedTaxes (TAX_UNMATCHED o traza con detail.sent=true), 2+ TAX_AMBIGUOUS con los códigos. Paso nuevo de la identificación tras duplicate.
+- #2 sin casar: el servicio solo escribe taxId; porcentaje, importe y texto quedan intactos.
+- #3 redondeo: `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.ts`, usado al comparar y en el mapper de la extracción.
+- #4 todos los motivos: el núcleo no corta en el primer fallo; test «collects every reason at once».
+- #5 reutilizable: función pura exportada sin E/S (`businessPartnerPortalValidatePurchaseInvoiceTaxes`); la pantalla de T-154 la llamará al guardar.
+- #6 tests: los ocho casos del criterio en `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/*.spec.ts` (333 tests verdes en business-partner-portal/shared).
+- #7 cuota por fila: regla 2 con rowAmountTolerance, compara magnitudes, también en filas sin casar.
+- #8 totales: líneas (positionTotal) = subtotal y subtotal + desglose = total con totalAmountTolerance; sin desglose usa el taxAmount de la cabecera.
+Decisiones del propietario en la sesión: retención casada resta siempre |cuota|, el resto suma la cuota leída con su signo; impuestos indirectos por región primero y retenciones nacionales siempre candidatas; cuota negativa deja solo retenciones; un taxId ya guardado se respeta al repetir la identificación. Reglas BR-BPP-PURCHASE-INVOICE-HEADER-010..012.
+Verificación: judgment-day (1 juez + 2 re-juicios) APROBADO; /code-review medium con hallazgos verificados y corregidos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el propietario nombró la tarea en una sesión interactiva (/task T-148)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #415
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-07 20:48
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Validador de impuestos de la factura extraída como paso de la identificación: casa cada impuesto leído con el catálogo fiscal (región, retenciones nacionales, posición fiscal, desempate por signo), valida cuota por fila y totales, y manda a revisión con todos los motivos. BR-BPP-PURCHASE-INVOICE-HEADER-010..012. PR #415.
+<!-- SECTION:FINAL_SUMMARY:END -->

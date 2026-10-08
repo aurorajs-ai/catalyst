@@ -1,0 +1,118 @@
+## Purpose
+
+Gives business administrators one screen where they compose the rules of an entity as decision
+tables with typed controls, and set their execution order by dragging, without JSON and without
+help from the development team (PRD F16).
+
+## ADDED Requirements
+
+### Requirement: The panel works on one entity at a time
+
+The panel SHALL let the user choose one rules-engine entity and SHALL show only that entity's
+definitions. Every field, operator and action type it offers SHALL come from the catalog of the
+chosen entity (operators are global), with the client-edited labels. The panel SHALL NOT compare
+the catalog with the running registration: a code the running code no longer registers fails
+visibly at evaluation (BR-AUTOMATION-RULES-ENGINE-005).
+
+#### Scenario: Only the entity's vocabulary is offered
+
+- **WHEN** the user chooses `FixtureStatefulItem` and adds a condition column
+- **THEN** the field list holds exactly `CODE`, `CHANNEL` and `STATE`, and the action-type list of
+  a new action column holds only the fixture's action types
+
+#### Scenario: Switching entity
+
+- **WHEN** the user switches to another entity
+- **THEN** only the other entity's definitions are listed
+
+### Requirement: Definitions are listed in execution order as compact tables
+
+The panel SHALL list the definitions of the entity in their execution order, each rendered as a
+compact decision table: its name, one header per column (field and operator, or action type, with
+labels), and one line per row with each cell's value, inactive rows visibly distinguished.
+
+#### Scenario: Reading a definition
+
+- **WHEN** the entity has a definition with two condition columns, one action column and three
+  rows
+- **THEN** the panel shows its name, three column headers and three rows with their cell values
+
+### Requirement: A definition is edited on one screen with typed controls
+
+Selecting or creating a definition SHALL open its editor on the same screen. The editor SHALL let the
+user set the name, add, remove and order condition and action columns, set a condition column's
+allowed values, and add, edit, deactivate and remove rows. Each cell SHALL use a control typed by its
+column: a text input for `TEXT`, a numeric input for `NUMBER`, a selection list when the column
+declares allowed values or the field is `OPTIONS`, an asynchronous search for `REFERENCE`, a toggle
+for an operator that takes no value, an email-list input for `EMAIL_LIST`, and, for an action cell,
+one typed control per declared parameter. The panel SHALL never show or ask for JSON. A stored
+reference code SHALL be displayed with its label.
+
+#### Scenario: Typed controls instead of JSON
+
+- **WHEN** the user edits a row of a definition with columns `STATE EQUALS`, `FORWARD` and `HOLD`
+- **THEN** the state is picked from a list of states, the recipients are typed as an email list and
+  the days as a number, and no JSON text is shown
+
+#### Scenario: A stored reference shows its label
+
+- **WHEN** the user opens a definition whose `ASSOCIATE_PARTNER` cell holds code `P-1`
+- **THEN** the cell shows the label of partner `P-1`
+
+### Requirement: One Save persists the whole definition
+
+The editor SHALL have one Save action that sends the complete definition to the atomic save
+operation. While saving, the editor SHALL prevent a second submission. On success it SHALL show the
+persisted definition; on rejection it SHALL keep the user's edits, show the translated error and
+leave every persisted definition unchanged. Leaving the editor with unsaved changes SHALL ask for
+confirmation.
+
+#### Scenario: Successful save
+
+- **WHEN** the user adds a row and presses Save
+- **THEN** the definition is persisted in one request and the list shows the new row
+
+#### Scenario: Rejected save keeps the edits
+
+- **WHEN** the user enters an invalid email and presses Save
+- **THEN** the translated error is shown, the edits remain on screen and the persisted definition is
+  unchanged
+
+### Requirement: Order is changed by dragging
+
+The user SHALL reorder the definitions of the entity, and the rows inside a definition, by dragging
+a handle. Each completed drag SHALL be persisted through the matching atomic reorder operation with
+the complete ordered list; on failure the panel SHALL restore the previous order and show the error.
+Rows SHALL NOT be dragged from one definition to another.
+
+#### Scenario: Dragging a definition first
+
+- **WHEN** the user drags the second definition above the first
+- **THEN** the order is persisted and the rules of the dragged definition run first
+
+#### Scenario: Failed reorder restores the order
+
+- **WHEN** a row drag is rejected by the server
+- **THEN** the rows return to their previous order and the error is shown
+
+### Requirement: The panel honors the two permissions
+
+The panel SHALL be reachable through one navigation entry "Reglas" in the automation group, shown
+only to accounts holding `automation.rulesEngineDefinition.access`. Structure controls (name,
+columns, allowed values, new and deleted definitions, definition drag) SHALL be available only with
+`automation.rulesEngineDefinition.update`; row controls (cells, active flag, new and deleted rows,
+row drag) only with `automation.rulesEngineDefinitionRow.update`. Without either, the panel SHALL be
+read-only. The navigation SHALL no longer offer rules, conditions, actions, mailboxes or destination
+codes. All panel texts SHALL be translated in the automation translation scope.
+
+#### Scenario: Rows-only editor
+
+- **WHEN** an account holding only the rows permission opens a definition
+- **THEN** it can edit cells and rows but the column, name and definition-order controls are
+  disabled
+
+#### Scenario: Navigation entry
+
+- **WHEN** an account with access opens the sidebar
+- **THEN** it sees "Reglas" and no entry for rules, conditions, actions, mailboxes or destination
+  codes

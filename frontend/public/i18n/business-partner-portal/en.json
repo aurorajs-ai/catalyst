@@ -412,6 +412,10 @@
     "EventType.SUPPLIER_DATA_COPIED": "Supplier Data Copied",
     "EventType.LEGAL_ENTITY_DATA_COPIED": "Legal Entity Data Copied",
     "EventType.SUPPLIER_TIN_MISMATCH": "Supplier Tin Mismatch",
-    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "Customer Tin Without Legal Entity"
+    "EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY": "Customer Tin Without Legal Entity",
+    "EventType.TAX_UNMATCHED": "Tax Unmatched",
+    "EventType.TAX_AMBIGUOUS": "Tax Ambiguous",
+    "EventType.TAX_AMOUNT_MISMATCH": "Tax Amount Mismatch",
+    "EventType.TOTAL_AMOUNT_MISMATCH": "Total Amount Mismatch"
   }
 }

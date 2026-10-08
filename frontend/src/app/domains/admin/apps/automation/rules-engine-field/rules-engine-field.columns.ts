@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-field.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationRulesEngineField } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getRulesEngineFieldStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -60,6 +61,19 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'valueType',
+      id: 'valueType',
+      size: 120,
+      label: () => translator?.translate('automation.rules-engine-field.ValueType') ?? 'ValueType',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'automation.rules-engine-field.ValueType' },
+        }),
     },
   ];
 };
