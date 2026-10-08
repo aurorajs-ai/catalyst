@@ -1,0 +1,206 @@
+# rules-engine-decision-tables Specification
+
+## Purpose
+Lets an administrator author the rules of a rules-engine entity as decision tables: a definition
+with condition and action columns and one row per rule, saved and reordered atomically, from which
+the engine's ordinary rules are generated.
+
+## Requirements
+
+### Requirement: A definition is a decision table of one entity
+
+A definition SHALL belong to exactly one rules-engine entity, fixed at creation, and SHALL have a
+name and a position among the definitions of that entity. It SHALL hold ordered columns of two
+kinds: a condition column (a field and an operator, and, only when the operator takes a value and
+the field's value type is `TEXT` or `NUMBER`, an optional list of allowed values) and an action
+column (an action type). It SHALL hold ordered rows; each row has an active flag and at most one
+cell per column. A condition cell holds the value compared by its column's operator; an absent
+condition cell means "any value" and produces no condition. An action cell holds the parameters of
+its column's action type; a present action cell means the row runs that action, an absent one means
+it does not. Every definition SHALL be evaluated with hit policy COLLECT (implements
+BR-AUTOMATION-RULES-ENGINE-001).
+
+#### Scenario: A free rule is a one-row definition
+
+- **WHEN** an administrator saves a definition with one condition column `CODE EQUALS`, one action
+  column `HOLD` and one row with `A-1` and `days = 7`
+- **THEN** exactly one rule exists for the entity, with condition `CODE EQUALS "A-1"` and action
+  `HOLD` with parameters `{ "days": 7 }`
+
+#### Scenario: An empty condition cell matches any value
+
+- **WHEN** a row leaves the cell of column `CHANNEL EQUALS` empty
+- **THEN** its rule has no condition on `CHANNEL`
+
+#### Scenario: The entity of a definition cannot change
+
+- **WHEN** an existing definition is saved with another entity
+- **THEN** the save is rejected with a translated error and nothing changes
+
+### Requirement: Saving a definition generates its rules
+
+Saving a definition SHALL make the persisted rules of that definition equal to its rows: one rule
+per row, created for a new row, updated for an existing row, deleted with its conditions and actions
+for a removed row. Each generated rule SHALL carry the definition's entity, the definition's name,
+the row's active flag, the definition and the row it comes from, one condition per present
+condition cell (field and operator of its column, value of the cell) and one action per present
+action cell (action type of its column, parameters of the cell, execution order equal to the
+column's position). Generated rules SHALL be evaluated by the unchanged evaluator. Nothing other
+than the decision-table operations SHALL write rules, conditions or actions.
+
+#### Scenario: Editing a row updates its rule
+
+- **WHEN** an administrator changes the `CODE EQUALS` cell of a saved row from `A-1` to `B-2`
+- **THEN** the same rule now has the condition `CODE EQUALS "B-2"` and no condition with `A-1`
+
+#### Scenario: Removing a row removes its rule
+
+- **WHEN** an administrator saves a definition without one of its previous rows
+- **THEN** that row's rule, conditions and actions no longer exist
+
+#### Scenario: Action order follows the columns
+
+- **WHEN** a row has the action cells of columns `FORWARD` (first) and `MOVE_TO_STATE` (second)
+- **THEN** its rule runs `FORWARD` before `MOVE_TO_STATE`
+
+#### Scenario: Inactive row
+
+- **WHEN** a row is saved inactive
+- **THEN** its rule is inactive and an evaluation neither runs nor reports it
+
+### Requirement: A definition is saved atomically
+
+The save operation SHALL receive the complete desired state of one definition (name, columns, rows
+and cells, with client-generated identifiers) and SHALL write the definition, its columns, rows,
+cells and generated rules, and renumber the priorities of the entity, inside one transaction. Any
+rejection or failure SHALL leave the database exactly as it was. A column or row that the payload no
+longer contains SHALL be deleted with its cells and its rules. Deleting a definition SHALL delete its
+columns, rows, cells and generated rules in one transaction and renumber the entity.
+
+#### Scenario: A failure in the middle writes nothing
+
+- **WHEN** a save with three rows fails while generating the rule of the third row
+- **THEN** no definition, column, row, cell or rule of that save is persisted, and the rules that
+  existed before are unchanged
+
+#### Scenario: Deleting a column deletes its cells
+
+- **WHEN** an administrator saves a definition without its column `CHANNEL EXISTS`
+- **THEN** no cell of that column remains and no generated rule has a condition on `CHANNEL`
+  coming from it
+
+#### Scenario: Deleting a definition
+
+- **WHEN** an administrator deletes a definition with two rows
+- **THEN** the definition, its columns, rows and cells and both rules no longer exist, and the
+  priorities of the other definitions are renumbered
+
+### Requirement: Columns and cells are validated before any write
+
+A save SHALL be rejected with a translated error before any write when: a column's field, operator
+or action type does not exist or belongs to another entity; a condition column of an operator that
+takes no value declares allowed values; allowed values are declared for a field of type `OPTIONS`
+or `REFERENCE`, or are empty, blank or duplicated; a cell refers to a column of another definition
+or two cells of a row target the same column; a condition cell lacks a value its operator requires
+or carries one its operator forbids (implements BR-AUTOMATION-RULES-ENGINE-007); a condition value
+is not a number for a `NUMBER` field, is not one of its column's allowed values, or is not an
+existing option code for an `OPTIONS` or `REFERENCE` field; an action cell lacks a required
+parameter, carries an unknown parameter, or carries a value that does not match its declared type
+(`NUMBER` a finite number, `TEXT` a string, `EMAIL_LIST` a non-empty list of valid distinct email
+addresses, `OPTIONS` or `REFERENCE` an existing option code).
+
+#### Scenario: Value outside the allowed list
+
+- **WHEN** column `CHANNEL EQUALS` allows `1` and `2` and a row fills it with `3`
+- **THEN** the save is rejected with a translated error naming the column and the value
+
+#### Scenario: Invalid email
+
+- **WHEN** a `FORWARD` cell carries recipients `1@contoso.com` and `not-an-email`
+- **THEN** the save is rejected with a translated error naming the parameter
+
+#### Scenario: Unknown reference code
+
+- **WHEN** an `ASSOCIATE_PARTNER` cell carries a partner code its resolver does not return
+- **THEN** the save is rejected with a translated error
+
+#### Scenario: Missing required parameter
+
+- **WHEN** a `HOLD` cell carries no `days`
+- **THEN** the save is rejected with a translated error
+
+### Requirement: Priority is derived in two levels
+
+The priority of every generated rule of an entity SHALL be derived from the position of its
+definition among the definitions of the entity and the position of its row inside the definition,
+ordering all rows of the first definition before all rows of the second, and SHALL be renumbered for
+the whole entity, in steps of 10, by every save, definition deletion and reorder (for example,
+definition 1 row 1 → 10, definition 1 row 2 → 20, definition 2 row 1 → 30). Rows of different
+definitions SHALL NOT interleave; interleaving is expressed by another definition placed where it
+must run. Rules of different entities SHALL never affect each other's priorities.
+
+#### Scenario: A new row shifts later definitions
+
+- **WHEN** an entity has definitions D1 (rows 10, 20) and D2 (row 30) and a row is appended to D1
+- **THEN** the priorities are D1: 10, 20, 30 and D2: 40
+
+#### Scenario: Another entity is untouched
+
+- **WHEN** a definition of entity A is saved
+- **THEN** no rule of entity B changes its priority
+
+### Requirement: Definitions and rows are reordered atomically
+
+The engine SHALL offer one operation that receives an entity and the complete ordered list of its
+definitions, and one that receives a definition and the complete ordered list of its rows. Each SHALL
+store the new positions and renumber the priorities of the entity in one transaction. A list that is
+missing an element, repeats one, or contains one that does not belong to the entity or definition
+SHALL be rejected with a translated error before any write.
+
+#### Scenario: Moving a definition first
+
+- **WHEN** definitions D1 (10, 20) and D2 (30) are reordered as D2, D1
+- **THEN** the priorities are D2: 10 and D1: 20, 30
+
+#### Scenario: Moving a row up
+
+- **WHEN** the rows R1, R2 of a definition are reordered as R2, R1
+- **THEN** R2's rule runs before R1's rule
+
+#### Scenario: Incomplete list rejected
+
+- **WHEN** a reorder of three definitions lists only two
+- **THEN** it is rejected with a translated error and no position changes
+
+### Requirement: Structure and rows are guarded by two permissions
+
+Changing the structure of a definition (creating it, its name, its columns and their allowed
+values, the order of the definitions, deleting it) SHALL require the permission
+`automation.rulesEngineDefinition.update`. Changing its rows (adding, editing, deactivating,
+ordering or deleting rows and their cells) SHALL require the permission
+`automation.rulesEngineDefinitionRow.update`. A save SHALL be accepted only when the account holds
+the permission of every part it changes; deleting a column also deletes its cells under the
+structure permission alone. A caller without a valid token SHALL be rejected with 401, and one
+lacking a required permission SHALL be rejected before any write: the save rejects a missing part
+permission with 403; an operation whose single permission is checked by the `@Auth` guard is
+rejected the way that guard rejects (GraphQL 403; REST HTTP 401 with body `statusCode: 403`).
+
+#### Scenario: Rows-only editor changes a row
+
+- **WHEN** an account holding only the rows permission saves a definition changing one cell
+- **THEN** the save is accepted
+
+#### Scenario: Rows-only editor cannot add a column
+
+- **WHEN** the same account saves the definition adding a condition column
+- **THEN** the save is rejected with 403 and nothing changes
+
+#### Scenario: Structure-only editor cannot edit a row
+
+- **WHEN** an account holding only the structure permission saves a definition changing one cell
+- **THEN** the save is rejected with 403 and nothing changes
+
+#### Scenario: Reordering definitions needs the structure permission
+
+- **WHEN** an account holding only the rows permission reorders the definitions of an entity
+- **THEN** it is rejected by the permission guard
