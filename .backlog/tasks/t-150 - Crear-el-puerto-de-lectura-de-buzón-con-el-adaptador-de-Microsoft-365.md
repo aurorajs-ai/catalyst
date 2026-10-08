@@ -4,7 +4,7 @@ title: Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-08 14:53'
+updated_date: '2026-10-08 18:37'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -27,10 +27,10 @@ Problema: el PRD ACME (F1) lee el buzón de cada sociedad y declara la conexión
 Evidencia: medición del 2026-09-18, sin dependencia ni código de Graph o IMAP. PRD F1.
 Hecho cuando: un consumidor inyecta el puerto, lista los correos nuevos de un buzón con sus adjuntos y marca un correo como procesado.
 
-Va supervisada: añade una dependencia a backend/package.json, que ningún carril puede tocar.
-Artefactos nuevos permitidos: el puerto de buzón y su submódulo adaptador de Microsoft 365 (Graph API). El adaptador IMAP es T-253. El lugar del puerto (módulo de plataforma o contexto) se decide en /opsx:explore con el propietario.
+Va supervisada: regenera el espejo del packager, que ningún carril puede escribir. No añade dependencias: el adaptador usa fetch sobre HTTP directo (change add-mailbox-reader-port, D7).
+Artefactos nuevos permitidos: el puerto de buzón en @aurora/modules/mailbox, su submódulo adaptador de Microsoft 365 (Graph API) y su enlace en @config/mailbox. El adaptador IMAP es T-253.
 
-Test command: pnpm --filter aurora-back test
+Test command: pnpm --filter aurora-back test src/@aurora/modules/mailbox/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
