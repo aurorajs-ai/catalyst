@@ -44,7 +44,7 @@
 - [x] 7.2 SPEC CONFORMITY — in FRESH context, not by the implementer, a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests) walks every requirement and scenario of the three delta specs in `specs/` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes here do not count as evidence. Any partial or missing item goes back to implementation before 7.3.
 - [x] 7.3 Security review — in FRESH context, not by the implementer, run `/security-review` over the diff, scoped to the raw SQL it introduces (the `sql` increment fragments, the `FOR UPDATE` read, the data migration); fix confirmed findings before 7.4.
 - [x] 7.4 FINAL verification — in FRESH context, not by the implementer, run `judgment-day` with two blind judges (Complex change touching a data boundary): orchestrator verifies every severe finding against the code → fix → one scoped re-judge; judges must also check that each new test would FAIL if the logic it covers broke. Add `/code-review high` only if the diff ends up touching `packages/`. Verify the verdict is clean.
-- [ ] 7.5 Tick every acceptance criterion of Backlog task T-245 with its evidence before opening the PR.
+- [x] 7.5 Tick every acceptance criterion of Backlog task T-245 with its evidence before opening the PR.
 
 ## 8. Archive, business rules and push
 
