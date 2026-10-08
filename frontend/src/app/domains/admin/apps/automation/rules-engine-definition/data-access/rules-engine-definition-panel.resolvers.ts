@@ -66,6 +66,16 @@ export function queryRulesEngineDefinitions(
   }).pipe(map(compact));
 }
 
+/** One definition with its columns, rows and cells, or `null` when the id matches none. */
+export function queryRulesEngineDefinition(
+  id: string,
+): Observable<RulesEngineDefinitionSource | null> {
+  return queryGet(getDefinitionsQuery, 'objects', {
+    query: { where: { id: { eq: id } }, limit: 1 },
+    constraint: { relations: { columns: true, rows: { relations: { cells: true } } } },
+  }).pipe(map((definitions) => compact(definitions)[0] ?? null));
+}
+
 export function mutateSaveRulesEngineDefinition(
   payload: AutomationSaveRulesEngineDefinitionInput,
 ): Observable<RulesEngineDefinitionSource | null> {

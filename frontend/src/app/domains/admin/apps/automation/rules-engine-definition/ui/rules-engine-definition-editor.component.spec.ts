@@ -527,6 +527,43 @@ describe('RulesEngineDefinitionEditor', () => {
       expect('c-note' in lastChange(state).rows[0].cells).toBe(false);
     });
 
+    it('should name a column with nothing picked by its kind', async () => {
+      const { fixture } = await setup({ draft: { ...persisted(), rows: [] } });
+
+      testButton(fixture, 'add-condition').click();
+      testButton(fixture, 'add-action').click();
+      await settle(fixture);
+
+      expect(root(fixture).textContent).toContain('Incomplete condition');
+      expect(root(fixture).textContent).toContain('Incomplete action');
+      expect(root(fixture).textContent).not.toContain('Incomplete column');
+    });
+
+    it('should keep the structure and the rules in two separate blocks', async () => {
+      const { fixture } = await setup();
+      const blocks = Array.from(root(fixture).querySelectorAll('section[data-block]'));
+
+      expect(blocks.map((block) => block.getAttribute('data-block'))).toEqual([
+        'structure',
+        'rules',
+      ]);
+      expect(blocks[0].querySelector('input')).not.toBeNull();
+      expect(blocks[0].querySelector('[data-testid="add-row"]')).toBeNull();
+      expect(blocks[1].querySelector('[data-testid="add-row"]')).not.toBeNull();
+      expect(blocks[1].textContent).not.toContain('Allowed values');
+    });
+
+    it('should reorder rows with the move buttons, the order being part of the draft', async () => {
+      const state = await setup();
+
+      button(state.fixture, 'Move row 1 later').click();
+      await settle(state.fixture);
+
+      expect(lastChange(state).rows.map((row) => row.id)).toEqual(['r-2', 'r-1']);
+      expect(button(state.fixture, 'Move row 1 earlier').disabled).toBe(true);
+      expect(button(state.fixture, 'Move row 2 later').disabled).toBe(true);
+    });
+
     it('should invite the user to add a column before composing rows', async () => {
       const { fixture } = await setup({ draft: { ...persisted(), columns: [], rows: [] } });
 
@@ -559,6 +596,7 @@ describe('RulesEngineDefinitionEditor', () => {
       expect(byLabel(fixture, 'Row 1, Note equals').disabled).toBe(false);
       expect(testButton(fixture, 'add-row').disabled).toBe(false);
       expect(button(fixture, 'Remove row 1').disabled).toBe(false);
+      expect(button(fixture, 'Move row 1 later').disabled).toBe(false);
       expect(testButton(fixture, 'save').disabled).toBe(false);
     });
 
@@ -572,6 +610,7 @@ describe('RulesEngineDefinitionEditor', () => {
       expect(byLabel(fixture, 'Row 1, Note equals').disabled).toBe(true);
       expect(testButton(fixture, 'add-row').disabled).toBe(true);
       expect(button(fixture, 'Remove row 1').disabled).toBe(true);
+      expect(button(fixture, 'Move row 1 later').disabled).toBe(true);
       expect(
         (
           root(fixture).querySelector(

@@ -10,11 +10,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CurrentAccountService, listContainerClass } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideTableProperties, lucideX } from '@ng-icons/lucide';
+import { lucidePlus, lucideTableProperties } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -29,15 +29,11 @@ import {
 import { finalize, forkJoin, type Observable, type Subscription } from 'rxjs';
 import {
   actionParameters,
-  definitionDirtyParts,
   draftFromDefinition,
-  draftToSavePayload,
-  emptyDraft,
   moveItem,
   mutateDeleteRulesEngineDefinition,
   mutateReorderRulesEngineDefinitionRows,
   mutateReorderRulesEngineDefinitions,
-  mutateSaveRulesEngineDefinition,
   optionsTargetKey,
   PARAMETER_TYPE,
   queryRulesEngineCatalog,
@@ -49,8 +45,6 @@ import {
   type RulesEngineCatalog,
   type RulesEngineEntityRow,
 } from '../data-access';
-import type { RulesEngineOptionsLoader } from '../ui/rules-engine-definition-cell.component';
-import { RulesEngineDefinitionEditor } from '../ui/rules-engine-definition-editor.component';
 import {
   RulesEngineDefinitionTable,
   type RulesEngineRowDrop,
@@ -130,17 +124,11 @@ function collectOptionsTargets(
   return [...targets.values()];
 }
 
-/** What the one confirmation dialog is asking; `name` fills the delete message. */
-interface Confirmation {
-  kind: 'discard' | 'delete';
-  name: string;
-}
-
 @Component({
   selector: 'automation-rules-engine-definition-panel',
   providers: [
     provideTranslocoScope('automation'),
-    provideIcons({ lucidePlus, lucideTableProperties, lucideX }),
+    provideIcons({ lucidePlus, lucideTableProperties }),
   ],
   imports: [
     CdkDrag,
@@ -153,7 +141,6 @@ interface Confirmation {
     HlmFieldImports,
     HlmNativeSelectImports,
     HlmSpinnerImports,
-    RulesEngineDefinitionEditor,
     RulesEngineDefinitionTable,
   ],
   host: { class: 'block' },
@@ -204,7 +191,6 @@ interface Confirmation {
             {{ t('automation.rules-engine-definition.EntityLabel') }}
           </label>
           <hlm-native-select
-            [disabled]="editing() !== null"
             [selectId]="entitySelectId"
             [value]="entityId() ?? ''"
             (valueChange)="onEntityChange($event)"
@@ -231,56 +217,6 @@ interface Confirmation {
           <hlm-spinner />
         </div>
       } @else if (catalog(); as catalog) {
-        @if (editing(); as draft) {
-          <section
-            [attr.aria-labelledby]="editorHeadingId"
-            hlmCard
-          >
-            <div
-              class="flex flex-col gap-4"
-              hlmCardContent
-            >
-              <div class="flex items-center justify-between gap-2">
-                <h2
-                  class="text-base font-semibold"
-                  [id]="editorHeadingId"
-                >
-                  @if (isNewDefinition()) {
-                    {{ t('automation.rules-engine-definition.EditorHeadingNew') }}
-                  } @else {
-                    {{
-                      t('automation.rules-engine-definition.EditorHeadingEdit', {
-                        name: draft.name,
-                      })
-                    }}
-                  }
-                </h2>
-                <button
-                  data-testid="close-editor"
-                  type="button"
-                  [attr.aria-label]="t('automation.rules-engine-definition.CloseEditor')"
-                  variant="ghost"
-                  size="icon-sm"
-                  hlmBtn
-                  (click)="onCloseEditor()"
-                >
-                  <ng-icon name="lucideX" />
-                </button>
-              </div>
-              <automation-rules-engine-definition-editor
-                [canEditRows]="canEditRows()"
-                [canEditStructure]="canEditStructure()"
-                [catalog]="catalog"
-                [draft]="draft"
-                [loadOptions]="loadOptions"
-                [saving]="saving()"
-                (draftChange)="working.set($event)"
-                (save)="onSave($event)"
-              />
-            </div>
-          </section>
-        }
-
         <div
           class="flex flex-col gap-3"
           [cdkDropListDisabled]="!canEditStructure()"
@@ -293,9 +229,8 @@ interface Confirmation {
               cdkDrag
             >
               <div hlmCardContent>
-                <!-- Rows of the edited definition stay put: Save sends the editor's row order. -->
                 <automation-rules-engine-definition-table
-                  [canEditRows]="canEditRows() && editing()?.id !== definition.id"
+                  [canEditRows]="canEditRows()"
                   [canEditStructure]="canEditStructure()"
                   [catalog]="catalog"
                   [definition]="definition"
@@ -315,45 +250,28 @@ interface Confirmation {
         </div>
       }
 
-      <hlm-alert-dialog (closed)="answer(false)">
+      <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
-            @if (confirmation()?.kind === 'delete') {
-              <h2 hlmAlertDialogTitle>
-                {{ t('automation.rules-engine-definition.DeleteTitle') }}
-              </h2>
-              <p hlmAlertDialogDescription>
-                {{ t('DeleteConfirmation', { name: confirmation()?.name }) }}
-              </p>
-            } @else {
-              <h2 hlmAlertDialogTitle>
-                {{ t('automation.rules-engine-definition.DiscardTitle') }}
-              </h2>
-              <p hlmAlertDialogDescription>
-                {{ t('automation.rules-engine-definition.DiscardMessage') }}
-              </p>
-            }
+            <h2 hlmAlertDialogTitle>
+              {{ t('automation.rules-engine-definition.DeleteTitle') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: definitionToDelete()?.name }) }}
+            </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
             <button
               hlmAlertDialogCancel
               (click)="ctx.close()"
             >
-              @if (confirmation()?.kind === 'delete') {
-                {{ t('Cancel') }}
-              } @else {
-                {{ t('automation.rules-engine-definition.DiscardKeep') }}
-              }
+              {{ t('Cancel') }}
             </button>
             <button
               hlmAlertDialogAction
-              (click)="answer(true); ctx.close()"
+              (click)="onConfirmDelete(); ctx.close()"
             >
-              @if (confirmation()?.kind === 'delete') {
-                {{ t('Delete') }}
-              } @else {
-                {{ t('automation.rules-engine-definition.DiscardConfirm') }}
-              }
+              {{ t('Delete') }}
             </button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
@@ -365,12 +283,12 @@ export default class RulesEngineDefinitionPanelPage {
   private readonly account = inject(CurrentAccountService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
-  private readonly confirmDialog = viewChild(HlmAlertDialog);
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   protected readonly containerClass = listContainerClass('standalone');
   protected readonly entitySelectId = 'rules-engine-panel-entity';
-  protected readonly editorHeadingId = 'rules-engine-panel-editor-heading';
 
   protected readonly entities: RulesEngineEntityRow[] =
     inject(ActivatedRoute).snapshot.data['entities'] ?? [];
@@ -392,52 +310,16 @@ export default class RulesEngineDefinitionPanelPage {
     return (code, target) => labels.get(labelKey(target, code));
   });
   protected readonly loading = signal(false);
-  protected readonly saving = signal(false);
   private readonly reordering = signal(false);
 
-  /** The definition the editor opened with (persisted, or the empty draft of a new one). */
-  protected readonly editing = signal<DefinitionDraft | null>(null);
-  /** The editor's current edits; they only leave this signal through a successful Save. */
-  protected readonly working = signal<DefinitionDraft | null>(null);
-  protected readonly confirmation = signal<Confirmation | null>(null);
-
-  protected readonly isNewDefinition = computed(() => {
-    const draft = this.editing();
-
-    return draft !== null && !this.definitions().some((definition) => definition.id === draft.id);
-  });
-
-  private readonly isDirty = computed(() => {
-    const original = this.editing();
-    const current = this.working();
-
-    if (!original || !current) {
-      return false;
-    }
-
-    const parts = definitionDirtyParts(original, current);
-
-    return parts.structure || parts.rows;
-  });
-
   private loadSubscription: Subscription | null = null;
-  private resolveConfirmation: ((accepted: boolean) => void) | null = null;
-
-  /** The cell asks for options without owning an injection context: the fetcher needs one. */
-  protected readonly loadOptions: RulesEngineOptionsLoader = (payload) =>
-    this.inContext(() => queryRulesEngineOptions(payload));
-
   constructor() {
-    const first = this.entities[0];
+    const requested = inject(ActivatedRoute).snapshot.queryParamMap.get('entityId');
+    const initial = this.entities.find((entity) => entity.id === requested) ?? this.entities[0];
 
-    if (first) {
-      this.loadEntity(first.id);
+    if (initial) {
+      this.loadEntity(initial.id);
     }
-  }
-
-  /** The route's `canDeactivate`: leaving with unsaved edits asks first. */
-  canLeave(): Promise<boolean> {
-    return this.confirmDiscard();
   }
 
   // ─── entity ────────────────────────────────────────────────────────────
@@ -475,74 +357,20 @@ export default class RulesEngineDefinitionPanelPage {
       });
   }
 
-  // ─── editor ────────────────────────────────────────────────────────────
+  // ─── navigation ────────────────────────────────────────────────────────
 
-  protected async onNew(): Promise<void> {
-    const entityId = this.entityId();
-
-    if (entityId && (await this.confirmDiscard())) {
-      this.openEditor(emptyDraft(entityId, crypto.randomUUID()));
-    }
-  }
-
-  protected async onEdit(definition: DefinitionDraft): Promise<void> {
-    if (await this.confirmDiscard()) {
-      this.openEditor(definition);
-    }
-  }
-
-  protected async onCloseEditor(): Promise<void> {
-    if (await this.confirmDiscard()) {
-      this.openEditor(null);
-    }
-  }
-
-  private openEditor(draft: DefinitionDraft | null): void {
-    this.editing.set(draft);
-    this.working.set(draft);
-  }
-
-  protected onSave(draft: DefinitionDraft): void {
-    // The editor disables its button while saving; this keeps a second submission out regardless.
-    if (this.saving()) {
-      return;
-    }
-
-    this.saving.set(true);
-    this.inContext(() => mutateSaveRulesEngineDefinition(draftToSavePayload(draft)))
-      .pipe(finalize(() => this.saving.set(false)))
-      .subscribe({
-        next: (saved) => (saved ? this.applySaved(draftFromDefinition(saved)) : this.reload()),
-        // The error link shows the translated message; `working` keeps the user's edits.
-        error: () => undefined,
-      });
-  }
-
-  private applySaved(persisted: DefinitionDraft): void {
-    this.definitions.update((definitions) =>
-      definitions.some((definition) => definition.id === persisted.id)
-        ? definitions.map((definition) => (definition.id === persisted.id ? persisted : definition))
-        : [...definitions, persisted],
-    );
-
-    this.resolveLabels([persisted]);
-
-    if (this.editing()?.id === persisted.id) {
-      this.openEditor(persisted);
-    }
-
-    toast.success(this.transloco.translate('Saved.M'));
-  }
-
-  /** A save the server answered with nothing: show what is persisted. */
-  private reload(): void {
+  protected onNew(): void {
     const entityId = this.entityId();
 
     if (entityId) {
-      this.inContext(() => queryRulesEngineDefinitions(entityId))
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((definitions) => this.definitions.set(definitions.map(draftFromDefinition)));
+      this.router.navigate(['/automation/rules-engine-definition/new'], {
+        queryParams: { entityId },
+      });
     }
+  }
+
+  protected onEdit(definition: DefinitionDraft): void {
+    this.router.navigate(['/automation/rules-engine-definition', definition.id]);
   }
 
   /** Labels arrive after the first render: the table shows the code until they do. */
@@ -575,12 +403,17 @@ export default class RulesEngineDefinitionPanelPage {
 
   // ─── delete ────────────────────────────────────────────────────────────
 
-  protected async onRemove(definition: DefinitionDraft): Promise<void> {
-    const name =
-      definition.name.trim() ||
-      this.transloco.translate('automation.rules-engine-definition.TableUntitled');
+  protected readonly definitionToDelete = signal<DefinitionDraft | null>(null);
 
-    if (!(await this.ask({ kind: 'delete', name }))) {
+  protected onRemove(definition: DefinitionDraft): void {
+    this.definitionToDelete.set(definition);
+    this.deleteDialog()?.open();
+  }
+
+  protected onConfirmDelete(): void {
+    const definition = this.definitionToDelete();
+
+    if (!definition) {
       return;
     }
 
@@ -589,13 +422,9 @@ export default class RulesEngineDefinitionPanelPage {
         this.definitions.update((definitions) =>
           definitions.filter((candidate) => candidate.id !== definition.id),
         );
-
-        if (this.editing()?.id === definition.id) {
-          this.openEditor(null);
-        }
-
         toast.success(this.transloco.translate('Deleted.M'));
       },
+      // The error link shows the translated message; the definition stays listed.
       error: () => undefined,
     });
   }
@@ -668,26 +497,6 @@ export default class RulesEngineDefinitionPanelPage {
       .subscribe({
         error: () => this.definitions.set(previous),
       });
-  }
-
-  // ─── confirmation ──────────────────────────────────────────────────────
-
-  private confirmDiscard(): Promise<boolean> {
-    return this.isDirty() ? this.ask({ kind: 'discard', name: '' }) : Promise.resolve(true);
-  }
-
-  private ask(confirmation: Confirmation): Promise<boolean> {
-    return new Promise((resolve) => {
-      this.resolveConfirmation = resolve;
-      this.confirmation.set(confirmation);
-      this.confirmDialog()?.open();
-    });
-  }
-
-  /** Also reached by closing the dialog with Escape: then the answer is "no". */
-  protected answer(accepted: boolean): void {
-    this.resolveConfirmation?.(accepted);
-    this.resolveConfirmation = null;
   }
 
   private inContext<T>(run: () => T): T {

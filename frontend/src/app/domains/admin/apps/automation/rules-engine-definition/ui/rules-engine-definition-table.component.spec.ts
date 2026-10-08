@@ -218,7 +218,7 @@ describe('RulesEngineDefinitionTable', () => {
     });
 
     expect(root(fixture).querySelector('h2')!.textContent).toContain('Untitled definition');
-    expect(headers(fixture)[0]).toBe('Incomplete column');
+    expect(headers(fixture)[0]).toBe('Incomplete condition');
   });
 
   it('should show each cell as text, resolving stored codes to their labels', async () => {
