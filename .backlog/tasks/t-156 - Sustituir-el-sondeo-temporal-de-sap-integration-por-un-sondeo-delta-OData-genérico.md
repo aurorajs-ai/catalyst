@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 09:43'
+updated_date: '2026-10-08 09:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,10 +47,10 @@ Test command: pnpm --filter aurora-back test sap-integration
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,6 +66,17 @@ Evidencia de los criterios (cambio OpenSpec add-sap-odata-delta-pull, rama task/
 - AC8: business-partner-polling.sync.ts y su spec borrados; grep sin referencias.
 - Pendientes: AC4 y AC9 necesitan acceso al S/4 de ACME (tareas 12.4 y 12.5 del cambio).
 Verificación: 253 tests de sap-integration en verde, suite completa del backend en verde, conformidad de specs, /security-review y judgment-day (3 rondas, APROBADO).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con decisiones de diseño del responsable y mode:supervised
+- **Resultado del intento 1:** Blocked (AC4 y AC9 pendientes de acceso al S/4 de ACME; PR #419 abierto)
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #419
 <!-- SECTION:NOTES:END -->
 
 ## Comments
