@@ -244,6 +244,8 @@
     "DetailSubtitle": "Compose the structure and the rules of one definition, then save it as a whole.",
     "DetailBack": "Back to the list",
     "DetailLoading": "Loading the definition",
+    "DetailNotFoundTitle": "Definition not found",
+    "DetailNotFound": "This definition does not exist or is no longer available.",
     "LeaveTitle": "Leave without saving?",
     "LeaveMessage": "The edits to this definition have not been saved. If you leave, they are lost.",
     "LeaveStay": "Keep editing",

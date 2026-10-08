@@ -72,6 +72,8 @@ const LIST_URL = '/automation/rules-engine-definition';
             />
             @if (isNew()) {
               {{ t('automation.rules-engine-definition.DetailTitleNew') }}
+            } @else if (notFound()) {
+              {{ t('automation.rules-engine-definition.DetailNotFoundTitle') }}
             } @else {
               {{ title() || t('automation.rules-engine-definition.TableUntitled') }}
             }
@@ -113,6 +115,13 @@ const LIST_URL = '/automation/rules-engine-definition';
             (save)="onSave($event)"
           />
         }
+      } @else {
+        <p
+          data-testid="not-found"
+          class="text-muted-foreground text-sm"
+        >
+          {{ t('automation.rules-engine-definition.DetailNotFound') }}
+        </p>
       }
 
       <hlm-alert-dialog (closed)="answer(false)">
@@ -169,6 +178,8 @@ export default class RulesEngineDefinitionDetailPage {
 
   protected readonly isNew = signal(false);
   protected readonly title = computed(() => this.editing()?.name.trim() ?? '');
+  /** Nothing to edit once the load ended: unknown id, failed load, or `/new` without an entity. */
+  protected readonly notFound = computed(() => !this.loading() && !this.editing());
 
   private readonly isDirty = computed(() => {
     const original = this.editing();
@@ -297,6 +308,9 @@ export default class RulesEngineDefinitionDetailPage {
 
     if (entityId) {
       this.goToList(entityId);
+    } else {
+      // The list falls back to the first entity when the query parameter is absent.
+      this.router.navigate([LIST_URL]);
     }
   }
 

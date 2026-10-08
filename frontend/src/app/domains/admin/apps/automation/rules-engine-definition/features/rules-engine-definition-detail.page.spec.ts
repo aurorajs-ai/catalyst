@@ -254,6 +254,41 @@ describe('RulesEngineDefinitionDetailPage', () => {
     });
   });
 
+  describe('definition not available', () => {
+    const MESSAGE = 'This definition does not exist or is no longer available.';
+
+    async function expectNotFoundWithWorkingBack(
+      fixture: ReturnType<typeof TestBed.createComponent>,
+      navigate: ReturnType<typeof vi.fn>,
+    ) {
+      expect(root(fixture).querySelector('[data-testid="not-found"]')!.textContent).toContain(
+        MESSAGE,
+      );
+      expect(root(fixture).querySelector('h1')!.textContent).not.toContain('Untitled');
+
+      await clickByTestId(fixture, 'back');
+
+      expect(navigate).toHaveBeenCalledWith(LIST);
+    }
+
+    it('shows the not-found message and a working Back when the id matches no definition', async () => {
+      const { fixture, navigate } = await setup({ id: 'gone' });
+
+      await expectNotFoundWithWorkingBack(fixture, navigate);
+    });
+
+    it('shows the not-found message and a working Back when the load fails', async () => {
+      const { fixture, navigate } = await setup({
+        id: 'd-1',
+        overrides: {
+          AutomationGetRulesEngineDefinitionsForPanel: () => throwError(() => new Error('boom')),
+        },
+      });
+
+      await expectNotFoundWithWorkingBack(fixture, navigate);
+    });
+  });
+
   describe('permissions', () => {
     it('locks the structure and keeps the rows with only the rows permission', async () => {
       const { fixture } = await setup({ id: 'd-1', permissions: [ROWS] });
