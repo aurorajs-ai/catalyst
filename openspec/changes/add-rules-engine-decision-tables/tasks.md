@@ -69,7 +69,7 @@ Starts after T-246 is merged. TDD and runners as in section 1.
 - [x] 2.28 SPEC CONFORMITY (fresh context, read-only verifier): every requirement and scenario of `rules-engine-decision-tables`, plus `rules-engine` "Rules, conditions and actions are read-only through the API" and "Conditions and actions stay inside their rule's entity", plus `rules-engine-consumer` "Fixture proof"; implemented / partial / missing with file:line and test. Verify: nothing partial or missing.
 - [x] 2.29 `/security-review` over the T-247 diff in fresh context (new mutations, `@Auth` wiring, permission parts in the handler, purge SQL); fix confirmed findings. Verify: report attached to the PR.
 - [x] 2.30 `judgment-day` with two blind judges (authorization and data boundary touched), verified findings fixed, one scoped re-judge. Verify: final verdict APPROVED.
-- [ ] 2.31 Tick every T-247 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
+- [x] 2.31 Tick every T-247 acceptance criterion with evidence and open the PR to `main`. Verify: PR URL in the task.
 
 ## 3. T-139 — Visual panel (frontend)
 
