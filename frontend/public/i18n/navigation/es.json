@@ -154,7 +154,5 @@
   "RulesEngineActionTypes": "Tipos de acción del motor de reglas",
   "RulesEngineConditions": "Condiciones del motor de reglas",
   "RulesEngineActions": "Acciones del motor de reglas",
-  "RulesEngineMailboxes": "Buzones del motor de reglas",
-  "RulesEngineDestinationCodes": "Códigos de destino del motor de reglas",
   "RulesEngineRules": "Reglas del motor de reglas"
 }

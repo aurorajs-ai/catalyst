@@ -32,11 +32,8 @@
 import { AutomationRulesEngineActionTypeFieldSchema } from '@app/automation/rules-engine-action-type/domain/index.js';
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
-import { AutomationRulesEngineDestinationCodeMailboxFieldSchema } from '@app/automation/rules-engine-destination-code-mailbox/domain/index.js';
-import { AutomationRulesEngineDestinationCodeFieldSchema } from '@app/automation/rules-engine-destination-code/domain/index.js';
 import { AutomationRulesEngineEntityFieldSchema } from '@app/automation/rules-engine-entity/domain/index.js';
 import { AutomationRulesEngineFieldFieldSchema } from '@app/automation/rules-engine-field/domain/index.js';
-import { AutomationRulesEngineMailboxFieldSchema } from '@app/automation/rules-engine-mailbox/domain/index.js';
 import { AutomationRulesEngineOperatorFieldSchema } from '@app/automation/rules-engine-operator/domain/index.js';
 import { AutomationRulesEngineRuleFieldSchema } from '@app/automation/rules-engine-rule/domain/index.js';
 import { AutomationStateMachineCategoryFieldSchema } from '@app/automation/state-machine-category/domain/index.js';
@@ -221,10 +218,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineField: AutomationRulesEngineFieldFieldSchema,
   AutomationRulesEngineOperator: AutomationRulesEngineOperatorFieldSchema,
   AutomationRulesEngineActionType: AutomationRulesEngineActionTypeFieldSchema,
-  AutomationRulesEngineMailbox: AutomationRulesEngineMailboxFieldSchema,
-  AutomationRulesEngineDestinationCode: AutomationRulesEngineDestinationCodeFieldSchema,
-  AutomationRulesEngineDestinationCodeMailbox:
-    AutomationRulesEngineDestinationCodeMailboxFieldSchema,
   AutomationRulesEngineRule: AutomationRulesEngineRuleFieldSchema,
   AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
   AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,

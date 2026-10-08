@@ -9,7 +9,7 @@ capability (write path, required semantics, filtering, boot registration, and th
 frontend form/list wiring), of the `automation` configurable state machine (boot registration, entry,
 manual and automatic transitions, role authorization, history, category filter) and of the
 `automation` rules engine (boot registration, operators, priority order, cumulative evaluation,
-failure isolation, `MOVE_TO_STATE`, destinations), covered by `backend/test/acceptance/fixture/`.
+failure isolation, `MOVE_TO_STATE`, typed fields and action parameters, the options query), covered by `backend/test/acceptance/fixture/`.
 
 ## Modules
 
@@ -26,11 +26,14 @@ failure isolation, `MOVE_TO_STATE`, destinations), covered by `backend/test/acce
 - **Nothing depends on it.** No other bounded context's YAML, code, or business rule may reference
   `fixture/custom-field-parent`, `fixture/custom-field-child` or `fixture/stateful-item`. If a real dependency ever appears,
   that is a sign the entity has stopped being a fixture and belongs in a real BC instead.
-- **Rules-engine declaration.** Fields `CODE`, `CHANNEL` (the nullable column, so `EXISTS` and
-  `NOT_EXISTS` have something to tell apart; its text is the destination code of the
-  `RECORD_DESTINATIONS` action) and `STATE` (the code of the persisted state, read through the options
-  the engine passes). Actions: `RECORD_DESTINATIONS` (destinations by a fixed code or by a field,
-  returned as output), `FAIL` (always throws) and the built-in `MOVE_TO_STATE`. No fixture code calls
+- **Rules-engine declaration.** Fields `CODE` and `CHANNEL` (`TEXT`; `CHANNEL` is the nullable
+  column, so `EXISTS` and `NOT_EXISTS` have something to tell apart) and `STATE` (`OPTIONS`: the code
+  of the persisted state, read through the options the engine passes, with the states the fixture
+  machine is seeded with as options). Actions, shaped like the PRD ones and free of side effects, each
+  returning its parameters as output: `FORWARD` (required `EMAIL_LIST` parameter `recipients`),
+  `HOLD` (required `NUMBER` parameter `days`) and `ASSOCIATE_PARTNER` (required `REFERENCE` parameter
+  `partnerCode`, searched in a constant list of five fake partners kept in the registration file: no
+  aggregate for them); `FAIL` (always throws) and the built-in `MOVE_TO_STATE`. No fixture code calls
   `evaluate`: the acceptance suite is the consumer.
 - **UI footprint.** Generation adds three admin menu entries (Custom Field Parents, Custom Field
   Children, Stateful Items) and their permissions, exactly like any other generated module — nothing hand-wired.

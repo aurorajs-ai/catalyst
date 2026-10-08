@@ -7,6 +7,7 @@ import { FiscalHandlers, FiscalRepositories, FiscalServices } from '@app/fiscal/
 import { FiscalCatalogSeeder } from '@app/fiscal/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import { FiscalPurchaseTaxReaderAdapter } from '@bridges/fiscal/tax/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { FiscalPositionApiControllers, FiscalPositionApiResolvers } from './position/index.js';
 import { FiscalTaxGroupApiControllers, FiscalTaxGroupApiResolvers } from './tax-group/index.js';
@@ -41,6 +42,11 @@ import { FiscalTaxApiControllers, FiscalTaxApiResolvers } from './tax/index.js';
     ...FiscalPositionApiResolvers,
     ...FiscalTaxApiResolvers,
     ...FiscalTaxPositionApiResolvers,
+    // manually maintained, re-apply after regen: cross-BC adapter for the
+    // IBusinessPartnerPortalPurchaseTaxReader port (zero-leak variant) — see
+    // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
+    FiscalPurchaseTaxReaderAdapter,
   ],
+  exports: [FiscalPurchaseTaxReaderAdapter],
 })
 export class FiscalModule {}

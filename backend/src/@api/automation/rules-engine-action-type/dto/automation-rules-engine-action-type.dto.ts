@@ -50,6 +50,13 @@ export class AutomationRulesEngineActionTypeDto {
   label: string;
 
   @ApiProperty({
+    type: Object,
+    description:
+      'Declaration of the typed parameters the action takes, as an array of objects with code, label, type, required; the options resolver of an OPTIONS or REFERENCE parameter is code and stays in the in-memory registry. It lets a client render one control per parameter and validate what it stores. Owned by the code: the registration writes it and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). NULL means the action takes no parameters. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds parameter declarations (codes, labels, types), never foreign aggregate ids.',
+  })
+  parameters?: any;
+
+  @ApiProperty({
     type: String,
     description:
       'Timestamp when the action type was created. Automatically set by the system. Part of the audit trail.',
