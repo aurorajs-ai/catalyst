@@ -22,8 +22,13 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import {
+  AutomationRulesEngineDefinitionColumnKindEnum,
+  AutomationRulesEngineFieldValueTypeEnum,
+} from '@src/src/app/aurora.types';
 import { finalize, forkJoin, type Observable, type Subscription } from 'rxjs';
 import {
+  actionParameters,
   definitionDirtyParts,
   draftFromDefinition,
   draftToSavePayload,
@@ -33,10 +38,12 @@ import {
   mutateReorderRulesEngineDefinitionRows,
   mutateReorderRulesEngineDefinitions,
   mutateSaveRulesEngineDefinition,
+  PARAMETER_TYPE,
   queryRulesEngineCatalog,
   queryRulesEngineDefinitions,
   queryRulesEngineOptions,
   type DefinitionDraft,
+  type OptionLabelLookup,
   type RulesEngineCatalog,
   type RulesEngineEntityRow,
 } from '../data-access';
@@ -50,6 +57,77 @@ import {
 /** The two permissions the panel splits its controls on (design D10). */
 const PERMISSION_STRUCTURE = 'automation.rulesEngineDefinition.update';
 const PERMISSION_ROWS = 'automation.rulesEngineDefinitionRow.update';
+
+/** One options query: the field or the action parameter whose codes are resolved together. */
+interface OptionsTarget {
+  key: string;
+  target: { fieldCode: string } | { actionTypeCode: string; parameterCode: string };
+  codes: Set<string>;
+}
+
+/** Condition values have no parameter code; the lookup keys them by an empty one. */
+function labelKey(parameterCode: string | null, code: string): string {
+  return `${parameterCode ?? ''}\u0000${code}`;
+}
+
+/**
+ * The stored codes of the definitions grouped by what resolves them, so each target costs one
+ * options query however many cells hold a code.
+ */
+function collectOptionsTargets(
+  definitions: readonly DefinitionDraft[],
+  catalog: RulesEngineCatalog,
+): OptionsTarget[] {
+  const targets = new Map<string, OptionsTarget>();
+  const add = (key: string, target: OptionsTarget['target'], code: unknown): void => {
+    if (typeof code === 'string' && code !== '') {
+      (targets.get(key) ?? targets.set(key, { key, target, codes: new Set() }).get(key)!).codes.add(
+        code,
+      );
+    }
+  };
+
+  for (const definition of definitions) {
+    for (const column of definition.columns) {
+      if (column.kind === AutomationRulesEngineDefinitionColumnKindEnum.ACTION) {
+        const actionType = catalog.actionTypes.find((type) => type.id === column.actionTypeId);
+
+        for (const parameter of actionType ? actionParameters(actionType) : []) {
+          if (
+            parameter.type === PARAMETER_TYPE.OPTIONS ||
+            parameter.type === PARAMETER_TYPE.REFERENCE
+          ) {
+            for (const row of definition.rows) {
+              add(
+                `${actionType!.code}.${parameter.code}`,
+                { actionTypeCode: actionType!.code, parameterCode: parameter.code },
+                row.cells[column.id]?.parameters?.[parameter.code],
+              );
+            }
+          }
+        }
+
+        continue;
+      }
+
+      const field = catalog.fields.find((candidate) => candidate.id === column.fieldId);
+      const operator = catalog.operators.find((candidate) => candidate.id === column.operatorId);
+
+      if (
+        field &&
+        operator?.requiresValue &&
+        (field.valueType === AutomationRulesEngineFieldValueTypeEnum.OPTIONS ||
+          field.valueType === AutomationRulesEngineFieldValueTypeEnum.REFERENCE)
+      ) {
+        for (const row of definition.rows) {
+          add(field.code, { fieldCode: field.code }, row.cells[column.id]?.value);
+        }
+      }
+    }
+  }
+
+  return [...targets.values()];
+}
 
 /** What the one confirmation dialog is asking; `name` fills the delete message. */
 interface Confirmation {
@@ -220,6 +298,7 @@ interface Confirmation {
                   [canEditStructure]="canEditStructure()"
                   [catalog]="catalog"
                   [definition]="definition"
+                  [labelOf]="labelOf()"
                   (definitionShift)="onDefinitionShift(index, $event)"
                   (edit)="onEdit(definition)"
                   (remove)="onRemove(definition)"
@@ -304,6 +383,13 @@ export default class RulesEngineDefinitionPanelPage {
   protected readonly catalog = signal<RulesEngineCatalog | null>(null);
   /** The persisted definitions of the chosen entity, in execution order. */
   protected readonly definitions = signal<DefinitionDraft[]>([]);
+  /** Resolved option labels by `labelKey`; a code without one shows as stored. */
+  private readonly optionLabels = signal<ReadonlyMap<string, string>>(new Map());
+  protected readonly labelOf = computed<OptionLabelLookup>(() => {
+    const labels = this.optionLabels();
+
+    return (code, parameterCode) => labels.get(labelKey(parameterCode, code));
+  });
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   private readonly reordering = signal(false);
@@ -367,6 +453,7 @@ export default class RulesEngineDefinitionPanelPage {
     this.entityId.set(entityId);
     this.catalog.set(null);
     this.definitions.set([]);
+    this.optionLabels.set(new Map());
     this.loading.set(true);
     this.loadSubscription = forkJoin({
       catalog: this.inContext(() => queryRulesEngineCatalog(entityId)),
@@ -380,6 +467,7 @@ export default class RulesEngineDefinitionPanelPage {
         next: ({ catalog, definitions }) => {
           this.catalog.set(catalog);
           this.definitions.set(definitions.map(draftFromDefinition));
+          this.resolveLabels(this.definitions());
         },
         // The error link has already shown the translated message.
         error: () => undefined,
@@ -436,6 +524,8 @@ export default class RulesEngineDefinitionPanelPage {
         : [...definitions, persisted],
     );
 
+    this.resolveLabels([persisted]);
+
     if (this.editing()?.id === persisted.id) {
       this.openEditor(persisted);
     }
@@ -451,6 +541,35 @@ export default class RulesEngineDefinitionPanelPage {
       this.inContext(() => queryRulesEngineDefinitions(entityId))
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((definitions) => this.definitions.set(definitions.map(draftFromDefinition)));
+    }
+  }
+
+  /** Labels arrive after the first render: the table shows the code until they do. */
+  private resolveLabels(definitions: readonly DefinitionDraft[]): void {
+    const entityId = this.entityId();
+    const catalog = this.catalog();
+
+    if (!entityId || !catalog) {
+      return;
+    }
+
+    for (const { target, codes } of collectOptionsTargets(definitions, catalog)) {
+      this.inContext(() => queryRulesEngineOptions({ entityId, ...target, codes: [...codes] }))
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (options) =>
+            this.optionLabels.update((labels) => {
+              const next = new Map(labels);
+              const parameterCode = 'parameterCode' in target ? target.parameterCode : null;
+
+              for (const option of options) {
+                next.set(labelKey(parameterCode, option.code), option.label);
+              }
+
+              return next;
+            }),
+          error: () => undefined,
+        });
     }
   }
 
