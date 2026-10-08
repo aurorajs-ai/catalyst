@@ -230,6 +230,19 @@
     },
     "EditorColumns": "Columnas",
     "EditorCondition": "Condición",
-    "EditorAction": "Acción"
+    "EditorAction": "Acción",
+    "EntityLabel": "Entidad",
+    "NewDefinition": "Nueva definición",
+    "CloseEditor": "Cerrar el editor",
+    "EditorHeadingNew": "Nueva definición",
+    "EditorHeadingEdit": "Editando {{name}}",
+    "NoEntities": "No hay entidades con reglas que gestionar.",
+    "NoDefinitions": "Esta entidad todavía no tiene definiciones.",
+    "DiscardTitle": "¿Descartar los cambios sin guardar?",
+    "DiscardMessage": "Las modificaciones de esta definición no se han guardado. Si continúas, se perderán.",
+    "DiscardKeep": "Seguir editando",
+    "DiscardConfirm": "Descartar cambios",
+    "DeleteTitle": "Eliminar definición",
+    "LoadingDefinitions": "Cargando definiciones"
   }
 }
