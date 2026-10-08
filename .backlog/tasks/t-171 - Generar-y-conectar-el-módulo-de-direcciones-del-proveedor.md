@@ -4,7 +4,7 @@ title: Generar y conectar el módulo de direcciones del proveedor
 status: In Progress
 assignee: []
 created_date: '2026-09-18 21:35'
-updated_date: '2026-10-08 14:47'
+updated_date: '2026-10-08 16:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,18 +47,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El YAML se revisa con la skill catalyst-schema antes de generar y sus relaciones con common resuelven
-- [ ] #2 Las direcciones se crean y se editan desde la ficha del proveedor
-- [ ] #3 La regeneración de business-partner conserva el servicio de provisión IAM y sus dos tests e2e pasan
-- [ ] #4 CONTEXT.md deja de declarar partner-address como pendiente, la migración está generada y pnpm db:check pasa
-- [ ] #5 La dirección de facturación es la de type BILLING, que el YAML ya declara; no se añade ningún campo nuevo para ello
-- [ ] #6 partner-address gana externalId (nullable, indexado) para guardar el identificador de la dirección en SAP; una dirección creada a mano lo lleva vacío
+- [x] #1 El YAML se revisa con la skill catalyst-schema antes de generar y sus relaciones con common resuelven
+- [x] #2 Las direcciones se crean y se editan desde la ficha del proveedor
+- [x] #3 La regeneración de business-partner conserva el servicio de provisión IAM y sus dos tests e2e pasan
+- [x] #4 CONTEXT.md deja de declarar partner-address como pendiente, la migración está generada y pnpm db:check pasa
+- [x] #5 La dirección de facturación es la de type BILLING, que el YAML ya declara; no se añade ningún campo nuevo para ello
+- [x] #6 partner-address gana externalId (nullable, indexado) para guardar el identificador de la dirección en SAP; una dirección creada a mano lo lleva vacío
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-171, commits ae69c4b84 y 1c7bea191):
+- AC1: YAML revisado con catalyst-schema. Las relaciones con common/country y administrative-area-level-1/2/3 resuelven (YAML y código generado presentes). Se añadieron front.embedSupport y detailMode: dialog, que exige el grid-elements-manager.
+- AC2: probado en la app del worktree. Ficha de SYSCOVER > Direcciones: alta BILLING (Creado correctamente) y edición de la ciudad (Guardado correctamente). Test partner-address-list.component.spec.ts para las opciones del embed.
+- AC3: los e2e business-partner-portal-iam-provisioning y partner-contact-tenant-scoping pasan en serie (55/55). Ningún handler de business-partner ni partner-contact cambió.
+- AC4: CONTEXT.md ya no declara partner-address pendiente. Migración 20261008145610_add-partner-address (1 CREATE TABLE + 7 índices). pnpm db:check: sin drift.
+- AC5: la dirección de facturación es type BILLING. No se añadió ningún campo.
+- AC6: externalId varchar(64) nullable con índice bpp_partner_addr_external_id. Una dirección creada a mano guarda '' (cadena vacía), igual que business-partner: el handler varchar solo hace trim.
+- DoD1: el comando declarado no encuentra ficheros (partner-address no tiene specs generados, como sus hermanos). Evidencia sustituta: pnpm --filter aurora-back test business-partner-portal 66/66 ficheros, 783 tests; specs del front acotados 16/16.
+- DoD2: Prettier pasa en el diff. hr:lint-barrels sin violaciones blocking en lo staged.
+- Revisión: /security-review sin hallazgos; judgment-day con dos jueces más /code-review medium; cinco correcciones verificadas (opciones del embed, test tautológico, ruta propia, documentación, claves i18n de columnas) y re-juicio limpio.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/424
+<!-- SECTION:NOTES:END -->
