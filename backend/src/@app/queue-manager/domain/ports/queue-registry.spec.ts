@@ -106,6 +106,23 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
+  it('includes the SAP delta pull queue ("sap-pull") in the registry', () => {
+    expect(receiver.getNames()).toContain('sap-pull');
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the SAP pull queue', () => {
+    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue['sap-pull'];
+    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
+    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
+  });
+
+  it('carries a retention entry for every registered queue', () => {
+    const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue;
+    for (const name of receiver.getNames()) {
+      expect(retention[name], `retention entry of "${name}"`).toBeDefined();
+    }
+  });
+
   it('returns a string array', () => {
     expect(Array.isArray(receiver.getNames())).toBe(true);
   });
