@@ -1,9 +1,10 @@
 ---
 id: T-155
 title: Crear el visor de PDF e imagen con miniaturas y paginación
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-10-08 18:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
