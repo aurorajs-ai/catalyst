@@ -3,10 +3,10 @@ id: T-156
 title: >-
   Sustituir el sondeo temporal de sap-integration por un sondeo delta OData
   genérico
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 10:08'
+updated_date: '2026-10-08 13:45'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -90,5 +90,10 @@ Criterios reescritos en la exploración del 2026-10-07, antes de escribir códig
 created: 2026-10-08 10:08
 ---
 PR mergeado: tarea completada.
+---
+
+created: 2026-10-08 13:45
+---
+Done escrito a mano revertido a In Progress: la rama task/T-156 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 ---
 <!-- COMMENTS:END -->
