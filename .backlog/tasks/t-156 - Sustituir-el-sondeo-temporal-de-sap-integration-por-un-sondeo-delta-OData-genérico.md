@@ -3,10 +3,10 @@ id: T-156
 title: >-
   Sustituir el sondeo temporal de sap-integration por un sondeo delta OData
   genérico
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 09:46'
+updated_date: '2026-10-08 10:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -85,5 +85,10 @@ Verificación: 253 tests de sap-integration en verde, suite completa del backend
 created: 2026-10-07 21:44
 ---
 Criterios reescritos en la exploración del 2026-10-07, antes de escribir código: el sondeo deja de usar el contrato de proyector y pasa a fuentes configurables en tabla, registros con estado y aviso por EventEmitter2. La tarea volvió a To Do para el ajuste y vuelve a In Progress.
+---
+
+created: 2026-10-08 10:08
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
