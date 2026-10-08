@@ -49,18 +49,6 @@ export type AutomationCreateRulesEngineConditionInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type AutomationCreateRulesEngineDestinationCodeInput = {
-  code: Scalars['GraphQLString']['input'];
-  id: Scalars['ID']['input'];
-  mailboxIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type AutomationCreateRulesEngineDestinationCodeMailboxInput = {
-  mailboxId: Scalars['ID']['input'];
-  rulesEngineDestinationCodeId: Scalars['ID']['input'];
-};
-
 export type AutomationCreateRulesEngineEntityInput = {
   entityType: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
@@ -72,12 +60,6 @@ export type AutomationCreateRulesEngineFieldInput = {
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   label: Scalars['GraphQLString']['input'];
-};
-
-export type AutomationCreateRulesEngineMailboxInput = {
-  email: Scalars['GraphQLString']['input'];
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
 };
 
 export type AutomationCreateRulesEngineOperatorInput = {
@@ -143,6 +125,20 @@ export type AutomationCreateStateMachineTransitionRoleInput = {
   stateMachineTransitionId: Scalars['ID']['input'];
 };
 
+/**
+ * Payload of the options query. Exactly one target: a field (fieldCode) OR one parameter of an action
+ * type (actionTypeCode and parameterCode). search filters by text, codes resolves stored codes to
+ * their labels; at most 50 options come back.
+ */
+export type AutomationGetOptionsRulesEngineEntityInput = {
+  actionTypeCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  codes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  entityId: Scalars['ID']['input'];
+  fieldCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  parameterCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  search?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type AutomationRulesEngineAction = {
   __typename?: 'AutomationRulesEngineAction';
   actionType?: Maybe<AutomationRulesEngineActionType>;
@@ -154,7 +150,7 @@ export type AutomationRulesEngineAction = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the action. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the destination code of a mail action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a destination code, a field code), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters. */
+  /** Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the recipients of a forward action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a field code, e-mail addresses), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters. */
   parameters?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all action records. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -182,6 +178,8 @@ export type AutomationRulesEngineActionType = {
   id: Scalars['ID']['output'];
   /** Human-readable name of the action type shown in the admin screens and in the action dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it. */
   label: Scalars['GraphQLString']['output'];
+  /** Declaration of the typed parameters the action takes, as an array of objects with code, label, type, required; the options resolver of an OPTIONS or REFERENCE parameter is code and stays in the in-memory registry. It lets a client render one control per parameter and validate what it stores. Owned by the code: the registration writes it and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). NULL means the action takes no parameters. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds parameter declarations (codes, labels, types), never foreign aggregate ids. */
+  parameters?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all action type records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
@@ -211,34 +209,6 @@ export type AutomationRulesEngineCondition = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Text the operator compares the fact against (for example "A-1" for EQUALS). Required when the operator takes a value and absent when it does not; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding. */
   value?: Maybe<Scalars['GraphQLString']['output']>;
-};
-
-export type AutomationRulesEngineDestinationCode = {
-  __typename?: 'AutomationRulesEngineDestinationCode';
-  /** Business identifier of the destination, unique. Resolved by exact text match (the same rule as the EQUALS operator), so an item field holding "1" resolves the destination coded "1" and no other. */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the destination code was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the destination code. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Many-to-many relationship defining the mailboxes that receive what is sent to this destination code. Managed through the automation_rules_engine_destination_code_mailbox pivot table. A mailbox deleted from its own screen leaves an orphan pivot row that resolves to nothing. NULL or empty means the destination has no recipients. */
-  mailboxes?: Maybe<Array<Maybe<AutomationRulesEngineMailbox>>>;
-  /** Human-readable name of the destination shown in the admin screens and handed to actions in the destination snapshot. */
-  name: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all destination code records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type AutomationRulesEngineDestinationCodeMailbox = {
-  __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-  mailbox?: Maybe<AutomationRulesEngineMailbox>;
-  mailboxId: Scalars['ID']['output'];
-  rulesEngineDestinationCode?: Maybe<AutomationRulesEngineDestinationCode>;
-  rulesEngineDestinationCodeId: Scalars['ID']['output'];
 };
 
 export type AutomationRulesEngineEntity = {
@@ -278,25 +248,16 @@ export type AutomationRulesEngineField = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Type of the value the field exposes, which tells a client how to render and validate the value of a condition on it: free text, a number, one code out of a list, or one code that references consumer data (OPTIONS and REFERENCE take their choices from the consumer's options resolver). Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default TEXT exists only so the migration can add the column to rows registered before the type existed; the next boot overwrites it with the declared type. */
+  valueType: AutomationRulesEngineFieldValueTypeEnum;
 };
 
-export type AutomationRulesEngineMailbox = {
-  __typename?: 'AutomationRulesEngineMailbox';
-  /** Timestamp when the mailbox was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Email address of the mailbox. Unique: one row per address, so a destination code can never list the same address twice through two rows. */
-  email: Scalars['GraphQLString']['output'];
-  /** Unique identifier for the mailbox. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Human-readable name of the mailbox owner or team shown in the admin screens and in the destination snapshot handed to actions. */
-  name: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all mailbox records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
+export enum AutomationRulesEngineFieldValueTypeEnum {
+  NUMBER = 'NUMBER',
+  OPTIONS = 'OPTIONS',
+  REFERENCE = 'REFERENCE',
+  TEXT = 'TEXT',
+}
 
 export type AutomationRulesEngineOperator = {
   __typename?: 'AutomationRulesEngineOperator';
@@ -316,6 +277,16 @@ export type AutomationRulesEngineOperator = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+/**
+ * One selectable value of a field or action parameter, as the consumer's options resolver returns it.
+ * Only the stored code and the text a person reads: nothing else of the consumer's data leaves.
+ */
+export type AutomationRulesEngineOption = {
+  __typename?: 'AutomationRulesEngineOption';
+  code: Scalars['GraphQLString']['output'];
+  label: Scalars['GraphQLString']['output'];
 };
 
 export type AutomationRulesEngineRule = {
@@ -521,30 +492,6 @@ export type AutomationUpdateRulesEngineConditionsInput = {
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type AutomationUpdateRulesEngineDestinationCodeByIdInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  mailboxIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput = {
-  mailboxId: Scalars['ID']['input'];
-  rulesEngineDestinationCodeId: Scalars['ID']['input'];
-};
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxesInput = {
-  mailboxId?: InputMaybe<Scalars['ID']['input']>;
-  rulesEngineDestinationCodeId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodesInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  mailboxIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
 export type AutomationUpdateRulesEngineEntitiesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   label?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -563,18 +510,6 @@ export type AutomationUpdateRulesEngineFieldByIdInput = {
 export type AutomationUpdateRulesEngineFieldsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   label?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type AutomationUpdateRulesEngineMailboxByIdInput = {
-  email?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type AutomationUpdateRulesEngineMailboxesInput = {
-  email?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type AutomationUpdateRulesEngineOperatorByIdInput = {
@@ -1447,9 +1382,9 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. Stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
   detail: Scalars['JSON']['output'];
-  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
   /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -1469,6 +1404,10 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
   RULE_ACTION = 'RULE_ACTION',
   SUPPLIER_DATA_COPIED = 'SUPPLIER_DATA_COPIED',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
+  TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
+  TAX_AMOUNT_MISMATCH = 'TAX_AMOUNT_MISMATCH',
+  TAX_UNMATCHED = 'TAX_UNMATCHED',
+  TOTAL_AMOUNT_MISMATCH = 'TOTAL_AMOUNT_MISMATCH',
 }
 
 export type BusinessPartnerPortalSupplierDocument = {
@@ -3919,12 +3858,6 @@ export type Mutation = {
   __typename?: 'Mutation';
   automationCreateRulesEngineAction?: Maybe<AutomationRulesEngineAction>;
   automationCreateRulesEngineCondition?: Maybe<AutomationRulesEngineCondition>;
-  automationCreateRulesEngineDestinationCode?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationCreateRulesEngineDestinationCodeMailbox?: Maybe<AutomationRulesEngineDestinationCodeMailbox>;
-  automationCreateRulesEngineDestinationCodeMailboxes: Scalars['Boolean']['output'];
-  automationCreateRulesEngineDestinationCodes: Scalars['Boolean']['output'];
-  automationCreateRulesEngineMailbox?: Maybe<AutomationRulesEngineMailbox>;
-  automationCreateRulesEngineMailboxes: Scalars['Boolean']['output'];
   automationCreateRulesEngineRule?: Maybe<AutomationRulesEngineRule>;
   automationCreateStateMachineState?: Maybe<AutomationStateMachineState>;
   automationCreateStateMachineTransition?: Maybe<AutomationStateMachineTransition>;
@@ -3932,14 +3865,6 @@ export type Mutation = {
   automationCreateStateMachineTransitionRoles: Scalars['Boolean']['output'];
   automationDeleteRulesEngineActionById?: Maybe<AutomationRulesEngineAction>;
   automationDeleteRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
-  automationDeleteRulesEngineDestinationCodeById?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationDeleteRulesEngineDestinationCodeMailboxById?: Maybe<AutomationRulesEngineDestinationCodeMailbox>;
-  automationDeleteRulesEngineDestinationCodeMailboxes: Array<
-    Maybe<AutomationRulesEngineDestinationCodeMailbox>
-  >;
-  automationDeleteRulesEngineDestinationCodes: Array<Maybe<AutomationRulesEngineDestinationCode>>;
-  automationDeleteRulesEngineMailboxById?: Maybe<AutomationRulesEngineMailbox>;
-  automationDeleteRulesEngineMailboxes: Array<Maybe<AutomationRulesEngineMailbox>>;
   automationDeleteRulesEngineRuleById?: Maybe<AutomationRulesEngineRule>;
   automationDeleteStateMachineStateById?: Maybe<AutomationStateMachineState>;
   automationDeleteStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
@@ -3948,16 +3873,8 @@ export type Mutation = {
   automationUpdateRulesEngineActionById?: Maybe<AutomationRulesEngineAction>;
   automationUpdateRulesEngineActionTypeById?: Maybe<AutomationRulesEngineActionType>;
   automationUpdateRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
-  automationUpdateRulesEngineDestinationCodeById?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationUpdateRulesEngineDestinationCodeMailboxById?: Maybe<AutomationRulesEngineDestinationCodeMailbox>;
-  automationUpdateRulesEngineDestinationCodeMailboxes: Array<
-    Maybe<AutomationRulesEngineDestinationCodeMailbox>
-  >;
-  automationUpdateRulesEngineDestinationCodes: Array<Maybe<AutomationRulesEngineDestinationCode>>;
   automationUpdateRulesEngineEntityById?: Maybe<AutomationRulesEngineEntity>;
   automationUpdateRulesEngineFieldById?: Maybe<AutomationRulesEngineField>;
-  automationUpdateRulesEngineMailboxById?: Maybe<AutomationRulesEngineMailbox>;
-  automationUpdateRulesEngineMailboxes: Array<Maybe<AutomationRulesEngineMailbox>>;
   automationUpdateRulesEngineOperatorById?: Maybe<AutomationRulesEngineOperator>;
   automationUpdateRulesEngineRuleById?: Maybe<AutomationRulesEngineRule>;
   automationUpdateStateMachineCategoryById?: Maybe<AutomationStateMachineCategory>;
@@ -3966,8 +3883,6 @@ export type Mutation = {
   automationUpdateStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
   automationUpdateStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
   automationUpdateStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
-  automationUpsertRulesEngineDestinationCode?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationUpsertRulesEngineMailbox?: Maybe<AutomationRulesEngineMailbox>;
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalCreateBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
@@ -4336,30 +4251,6 @@ export type MutationAutomationCreateRulesEngineConditionArgs = {
   payload: AutomationCreateRulesEngineConditionInput;
 };
 
-export type MutationAutomationCreateRulesEngineDestinationCodeArgs = {
-  payload: AutomationCreateRulesEngineDestinationCodeInput;
-};
-
-export type MutationAutomationCreateRulesEngineDestinationCodeMailboxArgs = {
-  payload: AutomationCreateRulesEngineDestinationCodeMailboxInput;
-};
-
-export type MutationAutomationCreateRulesEngineDestinationCodeMailboxesArgs = {
-  payload: Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeMailboxInput>>;
-};
-
-export type MutationAutomationCreateRulesEngineDestinationCodesArgs = {
-  payload: Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeInput>>;
-};
-
-export type MutationAutomationCreateRulesEngineMailboxArgs = {
-  payload: AutomationCreateRulesEngineMailboxInput;
-};
-
-export type MutationAutomationCreateRulesEngineMailboxesArgs = {
-  payload: Array<InputMaybe<AutomationCreateRulesEngineMailboxInput>>;
-};
-
 export type MutationAutomationCreateRulesEngineRuleArgs = {
   payload: AutomationCreateRulesEngineRuleInput;
 };
@@ -4388,37 +4279,6 @@ export type MutationAutomationDeleteRulesEngineActionByIdArgs = {
 export type MutationAutomationDeleteRulesEngineConditionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineDestinationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineDestinationCodeMailboxByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  mailboxId: Scalars['ID']['input'];
-  rulesEngineDestinationCodeId: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineDestinationCodeMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationAutomationDeleteRulesEngineDestinationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationAutomationDeleteRulesEngineMailboxByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationAutomationDeleteRulesEngineMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationAutomationDeleteRulesEngineRuleByIdArgs = {
@@ -4462,28 +4322,6 @@ export type MutationAutomationUpdateRulesEngineConditionByIdArgs = {
   payload: AutomationUpdateRulesEngineConditionByIdInput;
 };
 
-export type MutationAutomationUpdateRulesEngineDestinationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineDestinationCodeByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineDestinationCodeMailboxByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineDestinationCodeMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineDestinationCodeMailboxesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationAutomationUpdateRulesEngineDestinationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineDestinationCodesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationAutomationUpdateRulesEngineEntityByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateRulesEngineEntityByIdInput;
@@ -4492,17 +4330,6 @@ export type MutationAutomationUpdateRulesEngineEntityByIdArgs = {
 export type MutationAutomationUpdateRulesEngineFieldByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateRulesEngineFieldByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineMailboxByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineMailboxByIdInput;
-};
-
-export type MutationAutomationUpdateRulesEngineMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: AutomationUpdateRulesEngineMailboxesInput;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationAutomationUpdateRulesEngineOperatorByIdArgs = {
@@ -4544,14 +4371,6 @@ export type MutationAutomationUpdateStateMachineTransitionRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateStateMachineTransitionRolesInput;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationAutomationUpsertRulesEngineDestinationCodeArgs = {
-  payload: AutomationUpdateRulesEngineDestinationCodeByIdInput;
-};
-
-export type MutationAutomationUpsertRulesEngineMailboxArgs = {
-  payload: AutomationUpdateRulesEngineMailboxByIdInput;
 };
 
 export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
@@ -7372,16 +7191,10 @@ export type Query = {
   automationFindRulesEngineActionTypeById?: Maybe<AutomationRulesEngineActionType>;
   automationFindRulesEngineCondition?: Maybe<AutomationRulesEngineCondition>;
   automationFindRulesEngineConditionById?: Maybe<AutomationRulesEngineCondition>;
-  automationFindRulesEngineDestinationCode?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationFindRulesEngineDestinationCodeById?: Maybe<AutomationRulesEngineDestinationCode>;
-  automationFindRulesEngineDestinationCodeMailbox?: Maybe<AutomationRulesEngineDestinationCodeMailbox>;
-  automationFindRulesEngineDestinationCodeMailboxById?: Maybe<AutomationRulesEngineDestinationCodeMailbox>;
   automationFindRulesEngineEntity?: Maybe<AutomationRulesEngineEntity>;
   automationFindRulesEngineEntityById?: Maybe<AutomationRulesEngineEntity>;
   automationFindRulesEngineField?: Maybe<AutomationRulesEngineField>;
   automationFindRulesEngineFieldById?: Maybe<AutomationRulesEngineField>;
-  automationFindRulesEngineMailbox?: Maybe<AutomationRulesEngineMailbox>;
-  automationFindRulesEngineMailboxById?: Maybe<AutomationRulesEngineMailbox>;
   automationFindRulesEngineOperator?: Maybe<AutomationRulesEngineOperator>;
   automationFindRulesEngineOperatorById?: Maybe<AutomationRulesEngineOperator>;
   automationFindRulesEngineRule?: Maybe<AutomationRulesEngineRule>;
@@ -7398,16 +7211,12 @@ export type Query = {
   automationFindStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
   automationFindStateMachineTransitionRole?: Maybe<AutomationStateMachineTransitionRole>;
   automationFindStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
+  automationGetOptionsRulesEngineEntity: Array<AutomationRulesEngineOption>;
   automationGetRulesEngineActionTypes: Array<Maybe<AutomationRulesEngineActionType>>;
   automationGetRulesEngineActions: Array<Maybe<AutomationRulesEngineAction>>;
   automationGetRulesEngineConditions: Array<Maybe<AutomationRulesEngineCondition>>;
-  automationGetRulesEngineDestinationCodeMailboxes: Array<
-    Maybe<AutomationRulesEngineDestinationCodeMailbox>
-  >;
-  automationGetRulesEngineDestinationCodes: Array<Maybe<AutomationRulesEngineDestinationCode>>;
   automationGetRulesEngineEntities: Array<Maybe<AutomationRulesEngineEntity>>;
   automationGetRulesEngineFields: Array<Maybe<AutomationRulesEngineField>>;
-  automationGetRulesEngineMailboxes: Array<Maybe<AutomationRulesEngineMailbox>>;
   automationGetRulesEngineOperators: Array<Maybe<AutomationRulesEngineOperator>>;
   automationGetRulesEngineRules: Array<Maybe<AutomationRulesEngineRule>>;
   automationGetStateMachineCategories: Array<Maybe<AutomationStateMachineCategory>>;
@@ -7419,11 +7228,8 @@ export type Query = {
   automationPaginateRulesEngineActionTypes: Pagination;
   automationPaginateRulesEngineActions: Pagination;
   automationPaginateRulesEngineConditions: Pagination;
-  automationPaginateRulesEngineDestinationCodeMailboxes: Pagination;
-  automationPaginateRulesEngineDestinationCodes: Pagination;
   automationPaginateRulesEngineEntities: Pagination;
   automationPaginateRulesEngineFields: Pagination;
-  automationPaginateRulesEngineMailboxes: Pagination;
   automationPaginateRulesEngineOperators: Pagination;
   automationPaginateRulesEngineRules: Pagination;
   automationPaginateStateMachineCategories: Pagination;
@@ -7817,27 +7623,6 @@ export type QueryAutomationFindRulesEngineConditionByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryAutomationFindRulesEngineDestinationCodeArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationFindRulesEngineDestinationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryAutomationFindRulesEngineDestinationCodeMailboxArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationFindRulesEngineDestinationCodeMailboxByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  mailboxId?: InputMaybe<Scalars['ID']['input']>;
-  rulesEngineDestinationCodeId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type QueryAutomationFindRulesEngineEntityArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7854,16 +7639,6 @@ export type QueryAutomationFindRulesEngineFieldArgs = {
 };
 
 export type QueryAutomationFindRulesEngineFieldByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryAutomationFindRulesEngineMailboxArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationFindRulesEngineMailboxByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -7949,6 +7724,10 @@ export type QueryAutomationFindStateMachineTransitionRoleByIdArgs = {
   stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryAutomationGetOptionsRulesEngineEntityArgs = {
+  payload: AutomationGetOptionsRulesEngineEntityInput;
+};
+
 export type QueryAutomationGetRulesEngineActionTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7964,27 +7743,12 @@ export type QueryAutomationGetRulesEngineConditionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryAutomationGetRulesEngineDestinationCodeMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationGetRulesEngineDestinationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryAutomationGetRulesEngineEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryAutomationGetRulesEngineFieldsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationGetRulesEngineMailboxesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8044,27 +7808,12 @@ export type QueryAutomationPaginateRulesEngineConditionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryAutomationPaginateRulesEngineDestinationCodeMailboxesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationPaginateRulesEngineDestinationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryAutomationPaginateRulesEngineEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryAutomationPaginateRulesEngineFieldsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryAutomationPaginateRulesEngineMailboxesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -11193,6 +10942,7 @@ export type AutomationRulesEngineActionTypeFieldsFragment = {
   entityId: string;
   code: string;
   label: string;
+  parameters?: any | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   entity?: {
@@ -11228,6 +10978,7 @@ export type AutomationGetRulesEngineActionTypesQuery = {
     entityId: string;
     code: string;
     label: string;
+    parameters?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -11254,6 +11005,7 @@ export type AutomationFindRulesEngineActionTypeByIdQuery = {
     entityId: string;
     code: string;
     label: string;
+    parameters?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -11280,6 +11032,7 @@ export type AutomationFindRulesEngineActionTypeQuery = {
     entityId: string;
     code: string;
     label: string;
+    parameters?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -11305,6 +11058,7 @@ export type AutomationUpdateRulesEngineActionTypeByIdMutation = {
     entityId: string;
     code: string;
     label: string;
+    parameters?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -11857,493 +11611,6 @@ export type AutomationDeleteRulesEngineConditionByIdMutation = {
   } | null;
 };
 
-export type AutomationRulesEngineDestinationCodeMailboxFieldsFragment = {
-  __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-  rulesEngineDestinationCode?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-  } | null;
-  mailbox?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    id: string;
-    rowId: number;
-    name: string;
-    email: string;
-  } | null;
-};
-
-export type AutomationPaginateRulesEngineDestinationCodeMailboxesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineDestinationCodeMailboxesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineDestinationCodeMailboxesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineDestinationCodeMailboxesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCodeId: string;
-    mailboxId: string;
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineDestinationCodeMailboxByIdQueryVariables = Exact<{
-  rulesEngineDestinationCodeId?: InputMaybe<Scalars['ID']['input']>;
-  mailboxId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineDestinationCodeMailboxByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCodeId: string;
-    mailboxId: string;
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineDestinationCodeMailboxQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineDestinationCodeMailboxQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCodeId: string;
-    mailboxId: string;
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineDestinationCodeMailboxMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineDestinationCodeMailboxInput;
-}>;
-
-export type AutomationCreateRulesEngineDestinationCodeMailboxMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineDestinationCodeMailbox?: {
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeMailboxInput>>
-    | InputMaybe<AutomationCreateRulesEngineDestinationCodeMailboxInput>;
-}>;
-
-export type AutomationCreateRulesEngineDestinationCodeMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineDestinationCodeMailboxes: boolean;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineDestinationCodeMailboxById?: {
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineDestinationCodeMailboxesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineDestinationCodeMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineDestinationCodeMailboxes: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null>;
-};
-
-export type AutomationDeleteRulesEngineDestinationCodeMailboxByIdMutationVariables = Exact<{
-  rulesEngineDestinationCodeId: Scalars['ID']['input'];
-  mailboxId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineDestinationCodeMailboxByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineDestinationCodeMailboxById?: {
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineDestinationCodeMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineDestinationCodeMailboxes: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCodeMailbox';
-    rulesEngineDestinationCode?: {
-      __typename?: 'AutomationRulesEngineDestinationCode';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-    } | null;
-    mailbox?: {
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null;
-  } | null>;
-};
-
-export type AutomationRulesEngineDestinationCodeFieldsFragment = {
-  __typename?: 'AutomationRulesEngineDestinationCode';
-  rowId: number;
-  code: string;
-  name: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  mailboxes?: Array<{
-    __typename?: 'AutomationRulesEngineMailbox';
-    id: string;
-    rowId: number;
-    name: string;
-    email: string;
-  } | null> | null;
-};
-
-export type AutomationPaginateRulesEngineDestinationCodesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineDestinationCodesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineDestinationCodesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineDestinationCodesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineDestinationCodeByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineDestinationCodeByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineDestinationCodeQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineDestinationCodeQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineDestinationCodeMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineDestinationCodeInput;
-}>;
-
-export type AutomationCreateRulesEngineDestinationCodeMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineDestinationCode?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineDestinationCodesMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeInput>>
-    | InputMaybe<AutomationCreateRulesEngineDestinationCodeInput>;
-}>;
-
-export type AutomationCreateRulesEngineDestinationCodesMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineDestinationCodes: boolean;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodeByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineDestinationCodeByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineDestinationCodeByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineDestinationCodeById?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineDestinationCodesMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineDestinationCodesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineDestinationCodesMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineDestinationCodes: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null>;
-};
-
-export type AutomationDeleteRulesEngineDestinationCodeByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineDestinationCodeByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineDestinationCodeById?: {
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineDestinationCodesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineDestinationCodesMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineDestinationCodes: Array<{
-    __typename?: 'AutomationRulesEngineDestinationCode';
-    rowId: number;
-    code: string;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    mailboxes?: Array<{
-      __typename?: 'AutomationRulesEngineMailbox';
-      id: string;
-      rowId: number;
-      name: string;
-      email: string;
-    } | null> | null;
-  } | null>;
-};
-
 export type AutomationRulesEngineEntityFieldsFragment = {
   __typename?: 'AutomationRulesEngineEntity';
   rowId: number;
@@ -12440,6 +11707,7 @@ export type AutomationRulesEngineFieldFieldsFragment = {
   entityId: string;
   code: string;
   label: string;
+  valueType: AutomationRulesEngineFieldValueTypeEnum;
   createdAt?: string | null;
   updatedAt?: string | null;
   entity?: {
@@ -12475,6 +11743,7 @@ export type AutomationGetRulesEngineFieldsQuery = {
     entityId: string;
     code: string;
     label: string;
+    valueType: AutomationRulesEngineFieldValueTypeEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12501,6 +11770,7 @@ export type AutomationFindRulesEngineFieldByIdQuery = {
     entityId: string;
     code: string;
     label: string;
+    valueType: AutomationRulesEngineFieldValueTypeEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12527,6 +11797,7 @@ export type AutomationFindRulesEngineFieldQuery = {
     entityId: string;
     code: string;
     label: string;
+    valueType: AutomationRulesEngineFieldValueTypeEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12552,6 +11823,7 @@ export type AutomationUpdateRulesEngineFieldByIdMutation = {
     entityId: string;
     code: string;
     label: string;
+    valueType: AutomationRulesEngineFieldValueTypeEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12562,175 +11834,6 @@ export type AutomationUpdateRulesEngineFieldByIdMutation = {
       label: string;
     } | null;
   } | null;
-};
-
-export type AutomationRulesEngineMailboxFieldsFragment = {
-  __typename?: 'AutomationRulesEngineMailbox';
-  rowId: number;
-  name: string;
-  email: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-};
-
-export type AutomationPaginateRulesEngineMailboxesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationPaginateRulesEngineMailboxesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type AutomationGetRulesEngineMailboxesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationGetRulesEngineMailboxesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'AutomationRulesEngineMailbox';
-    id: string;
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type AutomationFindRulesEngineMailboxByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineMailboxByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    id: string;
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationFindRulesEngineMailboxQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationFindRulesEngineMailboxQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    id: string;
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineMailboxMutationVariables = Exact<{
-  payload: AutomationCreateRulesEngineMailboxInput;
-}>;
-
-export type AutomationCreateRulesEngineMailboxMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineMailbox?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationCreateRulesEngineMailboxesMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<AutomationCreateRulesEngineMailboxInput>>
-    | InputMaybe<AutomationCreateRulesEngineMailboxInput>;
-}>;
-
-export type AutomationCreateRulesEngineMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationCreateRulesEngineMailboxes: boolean;
-};
-
-export type AutomationUpdateRulesEngineMailboxByIdMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineMailboxByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineMailboxByIdMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineMailboxById?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationUpdateRulesEngineMailboxesMutationVariables = Exact<{
-  payload: AutomationUpdateRulesEngineMailboxesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationUpdateRulesEngineMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationUpdateRulesEngineMailboxes: Array<{
-    __typename?: 'AutomationRulesEngineMailbox';
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type AutomationDeleteRulesEngineMailboxByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineMailboxByIdMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineMailboxById?: {
-    __typename?: 'AutomationRulesEngineMailbox';
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type AutomationDeleteRulesEngineMailboxesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type AutomationDeleteRulesEngineMailboxesMutation = {
-  __typename?: 'Mutation';
-  automationDeleteRulesEngineMailboxes: Array<{
-    __typename?: 'AutomationRulesEngineMailbox';
-    rowId: number;
-    name: string;
-    email: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
 };
 
 export type AutomationRulesEngineOperatorFieldsFragment = {

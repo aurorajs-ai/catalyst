@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:eb21db54bfdc9cc2a8a861285a53fa15e3db1d2e",
+      "integrity": "sha1:649a664e517d2e370c831307fa99a0e94c219564",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/rules-engine-field.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/data-access/rules-engine-field.detail-config.ts"
     },
     {
-      "integrity": "sha1:b89db1b4422f4061cf55f0ea762e251119f69236",
+      "integrity": "sha1:5efc0dc86b48550104bfb420fa06198ef44e0117",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/data-access/rules-engine-field.graphql.ts"
     },
     {

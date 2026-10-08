@@ -7,7 +7,7 @@ description: >
   optional `MOVE_TO_STATE`). Both are consumed through ports registered at boot, never by importing
   `automation` code. Trigger: whenever an entity needs a LIFECYCLE or STATE MACHINE (statuses,
   transitions, who may run them, history) editable without a deploy, or needs RULES (conditions
-  and actions, "reglas", priorities, destinations) the client configures — EVEN IF the user does not
+  and actions, "reglas", priorities, typed parameters, options) the client configures — EVEN IF the user does not
   name the `automation` BC. Also fires on `AUTOMATION_STATE_MACHINE_REGISTRAR`,
   `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
   `AUTOMATION_RULES_ENGINE_REGISTRAR`, `AUTOMATION_RULES_ENGINE_EVALUATOR`, `MOVE_TO_STATE`,
@@ -27,8 +27,8 @@ metadata:
 
 - An aggregate needs states, allowed transitions, role-gated transitions and history that the client
   edits with no deploy → **state-machine**.
-- A client must configure "when X holds, do Y" for an entity, with priorities, mail destinations and
-  an optional state move → **rules-engine**.
+- A client must configure "when X holds, do Y" for an entity, with priorities, typed action
+  parameters and an optional state move → **rules-engine**.
 - You are wiring a registration provider, calling `transition` / `evaluate`, or debugging why a rule
   did not see an earlier action's effect.
 
@@ -136,8 +136,9 @@ color, `categoryCode`, `isInitial`) or `null`.
 
 ## rules-engine — client-edited rules over a consuming entity
 
-The client configures cumulative rules (conditions plus actions) and mail destinations in tables; the
-consumer declares in code what is comparable (fields) and what can be done (actions). The engine knows
+The client configures cumulative rules (conditions plus actions) in tables; the consumer declares in
+code what is comparable (fields, each with a value type) and what can be done (actions, each with
+typed parameters). The engine knows
 no concrete field or action, persists no result and keeps no log. The only action it provides is
 `MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
 `backend/src/@bridges/automation/rules-engine/ports/`, provided globally by `BridgesModule`; the
@@ -153,12 +154,29 @@ await this.registrar.registerEntity<MyItem>({
   entityType: 'MyAggregate',       // same string as the item's state machine entityType, if it has one
   label: 'My aggregates',
   fields: [
-    { code: 'CODE', label: 'Code', resolve: (item) => item.code },
-    // A field an action can change reads PERSISTED state through the run's options:
-    { code: 'STATE', label: 'State', resolve: (item, options) => this.readStateCode(item.id, options) },
+    { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve: (item) => item.code },
+    {
+      code: 'STATE', label: 'State',
+      valueType: 'OPTIONS',          // OPTIONS and REFERENCE require `options`; the other types forbid it
+      options: ({ search, codes, limit }) => this.findStateOptions(search, codes, limit),
+      // A field an action can change reads PERSISTED state through the run's options:
+      resolve: (item, options) => this.readStateCode(item.id, options),
+    },
   ],
   actions: [
-    { code: 'NOTIFY', label: 'Notify', execute: (context) => this.notify(context) },
+    {
+      code: 'HOLD', label: 'Hold',
+      parameters: [{ code: 'days', label: 'Days', type: 'NUMBER', required: true }],
+      execute: (context) => this.hold(context),   // reads context.parameters.days
+    },
+    {
+      code: 'ASSOCIATE_PARTNER', label: 'Associate partner',
+      parameters: [{
+        code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true,
+        options: ({ search, codes, limit }) => this.findPartnerOptions(search, codes, limit),
+      }],
+      execute: (context) => this.associate(context),
+    },
   ],
   stateMachine: {                  // optional: enables the built-in MOVE_TO_STATE
     readStateId: (item) => item.stateId,
@@ -167,6 +185,14 @@ await this.registrar.registerEntity<MyItem>({
 });
 ```
 
+- **Value types.** A field is `TEXT`, `NUMBER`, `OPTIONS` or `REFERENCE`; a parameter is one of
+  those or `EMAIL_LIST` (a non-empty array of distinct addresses). A value and a parameter store
+  CODES, never foreign aggregate ids. `OPTIONS` and `REFERENCE` take an options resolver
+  `({ search?, codes?, limit }) => Promise<{ code, label }[]>`: `search` filters by text, `codes`
+  resolves stored codes to their labels. **A resolver returns only `{ code, label }`**: the engine
+  maps whatever else you return away, because the resolver answers an authenticated query and
+  nothing else of your data may leave through it. Return at most `limit` (50); the engine truncates
+  too.
 - `resolve(item, options)` may be sync or async and returns the fact. `item` is only required to
   carry `id` (`AutomationRulesEngineItem`); the engine never mutates it.
 - `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
@@ -175,16 +201,32 @@ await this.registrar.registerEntity<MyItem>({
 - **Custom operators** go through `registerOperator({ code, label, requiresValue, evaluate(fact, value) })`.
   Operators are global, not per entity. The four built-ins (`EXISTS`, `NOT_EXISTS`, `EQUALS`,
   `NOT_EQUALS`) use the same path.
-- Validated before any write: an empty or duplicated code, or a consumer action using the reserved
-  `MOVE_TO_STATE`, fails boot naming the entry.
+- Validated before any write: an empty or duplicated code, a missing or unknown value type, an
+  options type without a resolver (or any other type with one), a duplicated parameter code within an
+  action, or a consumer action using the reserved `MOVE_TO_STATE`, fails boot naming the entity and
+  the entry. The built-in `MOVE_TO_STATE` declares its own required `OPTIONS` parameter `stateCode`,
+  whose options are the states of the entity's machine; you declare nothing for it.
 
 ### Catalog in tables
 
 `registerEntity` ensures, in one transaction, the entity, each field and each action type: found by
-code, created when missing, **never updated or deleted**. The client edits only the `label` of
-those rows (they cannot create or delete them), so a label edit survives every boot and a code the
-declaration later drops stays in the catalog. Resolvers, handlers and operator functions live in an
-in-memory registry keyed by the same codes: tables name, code implements.
+code and created when missing. An existing field or action type gets only the metadata the code owns
+rewritten (`valueType` of the field, `parameters` of the action type: type, label and required flag,
+no resolver) and only when it differs from the declaration; the **label is never written and no row is
+ever deleted**. The client edits only the `label` of those rows (they cannot create or delete them,
+and the code-owned metadata is `readOnly` to them), so a label edit survives every boot and a code
+the declaration later drops stays in the catalog with its last metadata. Resolvers, handlers and
+operator functions live in an in-memory registry keyed by the same codes: tables name, code
+implements.
+
+### Options query
+
+`automationGetOptionsRulesEngineEntity` (GraphQL) and `POST automation/rules-engine-entity/get-options`
+(REST), behind `automation.rulesEngineEntity.get`, return up to 50 `{ code, label }` options of ONE
+target of an entity: a field (`fieldCode`) or a parameter of an action type (`actionTypeCode` +
+`parameterCode`), filtered by `search` or resolved from stored `codes`. A target that is not of the
+entity, is not registered in the running process or has a type without options is a translated 400.
+It is what a client uses to render a select and to show the label of a stored code.
 
 ### Evaluate — `AUTOMATION_RULES_ENGINE_EVALUATOR`
 
@@ -210,11 +252,9 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 | Member | What it is |
 | ------ | ---------- |
 | `entityType`, `item` | What is being evaluated |
-| `parameters` | The action row's jsonb, `{}` when it has none. Opaque to the engine; holds codes (a state code, a destination code, a field code), never foreign ids |
+| `parameters` | The action row's jsonb, `{}` when it has none. Holds the values of the parameters the action declared (a state code, a number, a list of e-mail addresses), codes and never foreign ids; the action reads its recipients, amounts and references here |
 | `options` | `RepositoryOptions` of THIS action's savepoint: every write made through it rolls back alone when the action throws |
 | `facts.get(fieldCode)` | The run's memoized fact |
-| `destinations.findByCode(code)` | A destination code with its distinct mailboxes, or `null` |
-| `destinations.findByField(fieldCode)` | Same, taking the text form of the fact as the code; `null` when the fact does not exist or the code does not |
 
 ### Rule-by-rule semantics and what a consumer must do because of them
 
@@ -263,12 +303,12 @@ invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep thos
 
 ## Measured traps
 
-- **A many-to-many relation is not returned unless the query asks for it.** Reading
-  `mailboxes` of a destination code through GraphQL needs `constraint: { relations: { mailboxes: true } }`;
-  without it the e2e failed. Relations are eager only when the `relations` block names them.
+- **A relation is not returned unless the query asks for it.** Relations are loaded only when the
+  `relations` block names them (the evaluator adapter names `conditions` and `actions` of a rule for
+  this reason).
 - **A barrel import can close a cycle that breaks Nest DI at boot.** Inside `automation`, handlers
-  import the `shared` barrel, so the destination resolver imports the destination-code service by its leaf
-  path, and the rule delete handler imports services directly instead of the module barrels. Those leaf
+  import the `shared` barrel, so the state-code options service imports the state-machine services by
+  their leaf path, and the rule delete handler imports services directly instead of the module barrels. Those leaf
   paths are deliberate: do not "tidy" them into barrels. The Nest error ("argument at index [N] is not
   available") looks like a missing provider even when it is registered.
 - **Prove DI with an `AppModule` compile probe.** `tsc` and unit tests do not build the container.
@@ -291,7 +331,7 @@ invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep thos
 | ----- | ---- |
 | YAML (`stateId` relation, `channel`) | `cliter/fixture/stateful-item.aurora.yaml` |
 | State machine registration | `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts` |
-| Rules engine registration (fields `CODE`, `CHANNEL`, `STATE`; actions `RECORD_DESTINATIONS`, `FAIL`; `stateMachine` binding) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
+| Rules engine registration (`TEXT` fields `CODE`, `CHANNEL`, `OPTIONS` field `STATE`; actions `FORWARD`, `HOLD`, `ASSOCIATE_PARTNER`, `FAIL`; `stateMachine` binding) | `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` |
 | Wiring in the consumer module | `backend/src/@api/fixture/fixture.module.ts` |
 | `enter` on create / `transition` per change | `backend/src/@app/fixture/stateful-item/application/{create,transition}/` handlers |
 | End to end | `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`, `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts` |

@@ -5,7 +5,7 @@
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it the way a consumer and
  * an administrator would: the evaluation through the `AUTOMATION_RULES_ENGINE_EVALUATOR` port, the
- * configuration (rules, conditions, actions, destinations, catalog labels) through GraphQL and REST
+ * configuration (rules, conditions, actions, catalog labels, options) through GraphQL and REST
  * with `supertest`. The boot registration of `FixtureStatefulItem` runs when the app initializes.
  *
  * Two kinds of rows, two lifetimes:
@@ -13,7 +13,7 @@
  *   permanent framework state, like a migration: this suite never deletes it.
  * - Everything the suite creates is removed in `afterAll` (and swept again in `beforeAll`, so a run
  *   that died halfway leaves nothing behind): rules (named `e2e-re-*`), fixture items and their
- *   history, destination codes and mailboxes (`e2e-re-*`), the `E2eRulesEngineProbe` entity with
+ *   history, the `E2eRulesEngineProbe` entity with
  *   its catalog, the `STARTS_WITH` operator and the catalog rows that simulate a dropped code.
  *
  * The probe entity: some rules need an action that WRITES and then fails, a field that counts its
@@ -69,26 +69,18 @@ const NAME_PREFIX = 'e2e-re-';
 const RUN_PREFIX = `${NAME_PREFIX}${RUN_KEY}-`;
 
 const ACCOUNT_ID = randomUUID();
-const MAILBOX_IDS = [randomUUID(), randomUUID()];
-const MAILBOX_EMAILS = MAILBOX_IDS.map((_, index) => `${RUN_PREFIX}${index + 1}@contoso.test`);
-const DESTINATION_ID = randomUUID();
-const DESTINATION_CODE = `${RUN_PREFIX}1`;
+const RECIPIENTS = ['1@contoso.com', '2@contoso.com'];
 
 const PERMISSIONS = [
   'fixture.statefulItem.get',
   'fixture.statefulItem.create',
   'fixture.statefulItem.update',
-  ...[
-    'rulesEngineRule',
-    'rulesEngineCondition',
-    'rulesEngineAction',
-    'rulesEngineMailbox',
-    'rulesEngineDestinationCode',
-  ].flatMap((module) =>
+  ...['rulesEngineRule', 'rulesEngineCondition', 'rulesEngineAction'].flatMap((module) =>
     ['get', 'create', 'update', 'delete'].map((action) => `automation.${module}.${action}`),
   ),
   'automation.rulesEngineField.get',
   'automation.rulesEngineField.update',
+  'automation.rulesEngineEntity.get',
 ];
 
 type Row = Record<string, unknown>;
@@ -188,6 +180,27 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       .map((row) => row.code as string)
       .sort((a, b) => a.localeCompare(b));
 
+  /**
+   * A restart starts with an empty in-memory registry and runs the same boot hooks against the
+   * persisted catalog: emptying the registry is the part of a restart this suite can reproduce
+   * without booting a second application.
+   */
+  const reboot = async () => {
+    const registryState = registry as unknown as {
+      entities: Map<string, unknown>;
+      operators: Map<string, unknown>;
+    };
+    registryState.entities.delete(ENTITY_TYPE);
+    for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS']) {
+      registryState.operators.delete(code);
+    }
+
+    await moduleRef
+      .get(AutomationRulesEngineBuiltInOperatorsRegistration, { strict: false })
+      .onApplicationBootstrap();
+    await moduleRef.get(FixtureRulesEngineRegistration, { strict: false }).onApplicationBootstrap();
+  };
+
   // ---- cleanup ---------------------------------------------------------------------------------
 
   /** Every rule this suite named, plus every rule of the probe entity (the suite owns it). */
@@ -217,22 +230,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       sql`DELETE FROM automation_rules_engine_entity WHERE entity_type = ${PROBE_ENTITY_TYPE}`,
     );
     await db.execute(sql`DELETE FROM automation_rules_engine_operator WHERE code = 'STARTS_WITH'`);
-  };
-
-  const purgeDestinations = async () => {
-    const owned = sql`SELECT id FROM automation_rules_engine_destination_code
-      WHERE code LIKE ${`${NAME_PREFIX}%`}`;
-
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_destination_code_mailbox
-        WHERE rules_engine_destination_code_id IN (${owned})`,
-    );
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_destination_code WHERE id IN (${owned})`,
-    );
-    await db.execute(
-      sql`DELETE FROM automation_rules_engine_mailbox WHERE email LIKE ${`${NAME_PREFIX}%`}`,
-    );
   };
 
   const purgeItems = async () => {
@@ -379,6 +376,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         {
           code: 'COUNTED',
           label: 'Counted',
+          valueType: 'TEXT',
           resolve: () => {
             probeCalls.counted += 1;
 
@@ -388,11 +386,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         {
           code: 'STORED_CHANNEL',
           label: 'Stored channel',
+          valueType: 'TEXT',
           resolve: (item, options) => readChannel(item.id, options),
         },
         {
           code: 'BROKEN',
           label: 'Broken',
+          valueType: 'TEXT',
           resolve: () => {
             throw new Error('resolver exploded');
           },
@@ -466,7 +466,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     // A run that died halfway left rows behind: sweep them before the suite measures anything.
     await purgeRules();
     await purgeOwnCatalog();
-    await purgeDestinations();
 
     await db.execute(sql`
       INSERT INTO iam_account
@@ -487,42 +486,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     }
 
     await registrar.registerEntity(probeDeclaration());
-
-    // The destination every evaluation scenario resolves: one code, two mailboxes, through the API.
-    for (const [index, id] of MAILBOX_IDS.entries()) {
-      const res = await graphql(
-        `
-          mutation ($payload: AutomationCreateRulesEngineMailboxInput!) {
-            automationCreateRulesEngineMailbox(payload: $payload) {
-              id
-            }
-          }
-        `,
-        { payload: { id, name: `E2E mailbox ${index + 1}`, email: MAILBOX_EMAILS[index] } },
-      );
-
-      expect(res.body.errors).toBeUndefined();
-    }
-
-    const destination = await graphql(
-      `
-        mutation ($payload: AutomationCreateRulesEngineDestinationCodeInput!) {
-          automationCreateRulesEngineDestinationCode(payload: $payload) {
-            id
-          }
-        }
-      `,
-      {
-        payload: {
-          id: DESTINATION_ID,
-          code: DESTINATION_CODE,
-          name: 'E2E destination',
-          mailboxIds: MAILBOX_IDS,
-        },
-      },
-    );
-
-    expect(destination.body.errors).toBeUndefined();
   }, 120_000);
 
   afterEach(async () => {
@@ -535,7 +498,6 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     await purgeRules();
     await purgeItems();
     await purgeOwnCatalog();
-    await purgeDestinations();
     await deleteAccessTokenFixtures(db);
     await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
     await app.close();
@@ -549,9 +511,43 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   describe('registration', () => {
     it('holds the fixture entity with its fields, its actions and MOVE_TO_STATE', async () => {
       expect(await catalogCodes('field', ENTITY_TYPE)).toEqual(['CHANNEL', 'CODE', 'STATE']);
+      // Containment, not equality: registration never deletes a catalog row, so a long-lived
+      // database keeps action types a former fixture declared (e.g. RECORD_DESTINATIONS).
       expect(await catalogCodes('action_type', ENTITY_TYPE)).toEqual(
-        ['FAIL', 'MOVE_TO_STATE', 'RECORD_DESTINATIONS'].sort((a, b) => a.localeCompare(b)),
+        expect.arrayContaining(['ASSOCIATE_PARTNER', 'FAIL', 'FORWARD', 'HOLD', 'MOVE_TO_STATE']),
       );
+    });
+
+    it('persists the declared value types of the fields and the typed parameters of the actions', async () => {
+      const valueTypes = await rows(
+        sql`SELECT f.code, f.value_type FROM automation_rules_engine_field f
+          JOIN automation_rules_engine_entity e ON e.id = f.entity_id
+          WHERE e.entity_type = ${ENTITY_TYPE}`,
+      );
+      const parameters = await rows(
+        sql`SELECT t.code, t.parameters FROM automation_rules_engine_action_type t
+          JOIN automation_rules_engine_entity e ON e.id = t.entity_id
+          WHERE e.entity_type = ${ENTITY_TYPE}`,
+      );
+      const parametersOf = (code: string) =>
+        parameters.find((row) => row.code === code)!.parameters;
+
+      expect(
+        Object.fromEntries(valueTypes.map((row) => [row.code as string, row.value_type])),
+      ).toMatchObject({ CODE: 'TEXT', CHANNEL: 'TEXT', STATE: 'OPTIONS' });
+      expect(parametersOf('FORWARD')).toEqual([
+        { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+      ]);
+      expect(parametersOf('HOLD')).toEqual([
+        { code: 'days', label: 'Days', type: 'NUMBER', required: true },
+      ]);
+      expect(parametersOf('ASSOCIATE_PARTNER')).toEqual([
+        { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
+      ]);
+      expect(parametersOf('MOVE_TO_STATE')).toEqual([
+        { code: 'stateCode', label: 'State', type: 'OPTIONS', required: true },
+      ]);
+      expect(parametersOf('FAIL')).toBeNull();
     });
 
     it('holds only what an entity declared, with MOVE_TO_STATE only when it opted in', async () => {
@@ -619,24 +615,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const before = await counts();
 
       try {
-        // A restart starts with an empty in-memory registry and runs the same boot hooks against the
-        // persisted catalog: emptying the registry is the part of a restart this test can reproduce
-        // without booting a second application.
-        const registryState = registry as unknown as {
-          entities: Map<string, unknown>;
-          operators: Map<string, unknown>;
-        };
-        registryState.entities.delete(ENTITY_TYPE);
-        for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS']) {
-          registryState.operators.delete(code);
-        }
-
-        await moduleRef
-          .get(AutomationRulesEngineBuiltInOperatorsRegistration, { strict: false })
-          .onApplicationBootstrap();
-        await moduleRef
-          .get(FixtureRulesEngineRegistration, { strict: false })
-          .onApplicationBootstrap();
+        await reboot();
 
         expect(await counts()).toEqual(before);
         expect(
@@ -667,6 +646,132 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       }
     });
 
+    it('syncs the code-owned metadata on reboot without touching a label or a dropped code', async () => {
+      const channelId = await fieldId(ENTITY_TYPE, 'CHANNEL');
+      const holdId = await actionTypeId(ENTITY_TYPE, 'HOLD');
+      const labelOf = async (table: string, id: string) =>
+        (
+          await rows(
+            sql`SELECT label FROM ${sql.raw(`automation_rules_engine_${table}`)} WHERE id = ${id}`,
+          )
+        )[0].label as string;
+      const originalLabels = {
+        channel: await labelOf('field', channelId),
+        hold: await labelOf('action_type', holdId),
+      };
+
+      // A code the declaration no longer lists keeps the metadata it last had.
+      await db.execute(sql`INSERT INTO automation_rules_engine_field
+        (id, entity_id, code, label, value_type, created_at)
+        VALUES (${randomUUID()}, ${await entityId(ENTITY_TYPE)}, 'DROPPED_FROM_CODE', 'Dropped', 'NUMBER', NOW())`);
+      await db.execute(sql`UPDATE automation_rules_engine_field
+        SET value_type = 'NUMBER', label = ${`Renamed ${RUN_KEY}`} WHERE id = ${channelId}`);
+      await db.execute(sql`UPDATE automation_rules_engine_action_type
+        SET parameters = NULL, label = ${`Renamed ${RUN_KEY}`} WHERE id = ${holdId}`);
+
+      try {
+        await reboot();
+
+        const channel = (
+          await rows(
+            sql`SELECT value_type, label FROM automation_rules_engine_field WHERE id = ${channelId}`,
+          )
+        )[0];
+        const hold = (
+          await rows(
+            sql`SELECT parameters, label FROM automation_rules_engine_action_type WHERE id = ${holdId}`,
+          )
+        )[0];
+
+        expect(channel).toEqual({ value_type: 'TEXT', label: `Renamed ${RUN_KEY}` });
+        expect(hold).toEqual({
+          parameters: [{ code: 'days', label: 'Days', type: 'NUMBER', required: true }],
+          label: `Renamed ${RUN_KEY}`,
+        });
+        expect(
+          (
+            await rows(
+              sql`SELECT value_type FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
+            )
+          )[0].value_type,
+        ).toBe('NUMBER');
+      } finally {
+        await db.execute(sql`UPDATE automation_rules_engine_field
+          SET label = ${originalLabels.channel} WHERE id = ${channelId}`);
+        await db.execute(sql`UPDATE automation_rules_engine_action_type
+          SET label = ${originalLabels.hold} WHERE id = ${holdId}`);
+        await db.execute(
+          sql`DELETE FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
+        );
+      }
+    });
+
+    it('writes nothing to the catalog on a reboot when the metadata is unchanged', async () => {
+      // `xmin` is the id of the transaction that last wrote a row: any UPDATE changes it.
+      const lastWriters = async () =>
+        (
+          await rows(sql`SELECT
+            (SELECT string_agg(f.xmin::text, ',' ORDER BY f.id)
+               FROM automation_rules_engine_field f
+               JOIN automation_rules_engine_entity e ON e.id = f.entity_id
+               WHERE e.entity_type = ${ENTITY_TYPE}) AS fields,
+            (SELECT string_agg(t.xmin::text, ',' ORDER BY t.id)
+               FROM automation_rules_engine_action_type t
+               JOIN automation_rules_engine_entity e ON e.id = t.entity_id
+               WHERE e.entity_type = ${ENTITY_TYPE}) AS action_types`)
+        )[0];
+      const before = await lastWriters();
+
+      await reboot();
+
+      expect(await lastWriters()).toEqual(before);
+    });
+
+    it('fails the boot naming the entity and the field, before any write, on a missing value type', async () => {
+      const entityType = `E2eMissingValueType${RUN_KEY}`;
+
+      await expect(
+        registrar.registerEntity({
+          entityType,
+          label: 'Untyped',
+          fields: [{ code: 'CODE', label: 'Code', resolve: () => null } as never],
+          actions: [],
+        }),
+      ).rejects.toThrow(new RegExp(`${entityType}.*"CODE".*value type`));
+
+      expect(
+        await count(sql`SELECT count(*) AS n FROM automation_rules_engine_entity
+          WHERE entity_type = ${entityType}`),
+      ).toBe(0);
+    });
+
+    it('fails the boot naming the entity, the action and the parameter, on an options type without a resolver', async () => {
+      const entityType = `E2eNoResolver${RUN_KEY}`;
+
+      await expect(
+        registrar.registerEntity({
+          entityType,
+          label: 'No resolver',
+          fields: [],
+          actions: [
+            {
+              code: 'ASSOCIATE',
+              label: 'Associate',
+              parameters: [
+                { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
+              ],
+              execute: async () => undefined,
+            },
+          ],
+        }),
+      ).rejects.toThrow(new RegExp(`${entityType}.*"ASSOCIATE".*"partnerCode".*resolver`));
+
+      expect(
+        await count(sql`SELECT count(*) AS n FROM automation_rules_engine_entity
+          WHERE entity_type = ${entityType}`),
+      ).toBe(0);
+    });
+
     it('fails the boot for the same entity type registered twice in one process', async () => {
       await expect(registrar.registerEntity(probeDeclaration())).rejects.toThrow(
         `"${PROBE_ENTITY_TYPE}" is already registered`,
@@ -682,8 +787,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           entityType,
           label: 'Duplicate',
           fields: [
-            { code: 'CODE', label: 'Code', resolve },
-            { code: 'CODE', label: 'Code again', resolve },
+            { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve },
+            { code: 'CODE', label: 'Code again', valueType: 'TEXT', resolve },
           ],
           actions: [],
         }),
@@ -729,6 +834,41 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       },
     );
 
+    it('rejects a client that sends a value type or parameters, and keeps what the code wrote', async () => {
+      const codeFieldId = await fieldId(ENTITY_TYPE, 'CODE');
+
+      const field = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineFieldByIdInput!) {
+            automationUpdateRulesEngineFieldById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: codeFieldId, valueType: 'NUMBER' } },
+      );
+      const actionType = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineActionTypeByIdInput!) {
+            automationUpdateRulesEngineActionTypeById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: await actionTypeId(ENTITY_TYPE, 'HOLD'), parameters: [] } },
+      );
+
+      expect(field.body.errors?.[0]?.message).toContain('valueType');
+      expect(actionType.body.errors?.[0]?.message).toContain('parameters');
+      expect(
+        (
+          await rows(
+            sql`SELECT value_type FROM automation_rules_engine_field WHERE id = ${codeFieldId}`,
+          )
+        )[0].value_type,
+      ).toBe('TEXT');
+    });
+
     it.each([
       ['rules-engine-entity', 'create'],
       ['rules-engine-field', 'create'],
@@ -744,38 +884,162 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   });
 
   // =============================================================================================
+  // Options query
+  // =============================================================================================
+
+  describe('options query', () => {
+    const optionsQuery = `
+      query ($payload: AutomationGetOptionsRulesEngineEntityInput!) {
+        automationGetOptionsRulesEngineEntity(payload: $payload) {
+          code
+          label
+        }
+      }
+    `;
+
+    const options = async (target: Record<string, unknown>) =>
+      graphql(optionsQuery, { payload: { entityId: await entityId(ENTITY_TYPE), ...target } });
+
+    const partner = { actionTypeCode: 'ASSOCIATE_PARTNER', parameterCode: 'partnerCode' };
+
+    it('searches a reference parameter and returns code and label pairs', async () => {
+      const res = await options({ ...partner, search: 'acm' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationGetOptionsRulesEngineEntity).toEqual([
+        { code: 'P-1', label: 'Acme Corporation' },
+      ]);
+    });
+
+    it('resolves stored codes to their labels', async () => {
+      const res = await options({ ...partner, codes: ['P-1', 'P-2'] });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(
+        res.body
+          .data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code)
+          .sort((a: string, b: string) => a.localeCompare(b)),
+      ).toEqual(['P-1', 'P-2']);
+    });
+
+    it('answers the options of a field', async () => {
+      const res = await options({ fieldCode: 'STATE', search: 'ready' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.automationGetOptionsRulesEngineEntity).toEqual([
+        { code: 'READY', label: 'Ready' },
+      ]);
+    });
+
+    it('lists the states of the entity machine as the options of MOVE_TO_STATE stateCode', async () => {
+      const res = await options({ actionTypeCode: 'MOVE_TO_STATE', parameterCode: 'stateCode' });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(
+        res.body.data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code),
+      ).toEqual(expect.arrayContaining(['RECEIVED', 'READY']));
+    });
+
+    it('answers over REST with the same options', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/automation/rules-engine-entity/get-options')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ entityId: await entityId(ENTITY_TYPE), ...partner, search: 'contoso' })
+        .expect(200);
+
+      expect(res.body).toEqual([{ code: 'P-2', label: 'Contoso Ltd' }]);
+    });
+
+    it.each([
+      ['no target', {}, 'rulesEngineOptionsTargetInvalid'],
+      [
+        'a field and an action parameter',
+        { fieldCode: 'STATE', ...partner },
+        'rulesEngineOptionsTargetInvalid',
+      ],
+      ['a field of another entity', { fieldCode: 'COUNTED' }, 'rulesEngineOptionsFieldUnknown'],
+      [
+        'an action type of another entity',
+        { actionTypeCode: 'COUNT_RUN', parameterCode: 'x' },
+        'rulesEngineOptionsActionTypeUnknown',
+      ],
+      [
+        'a parameter the action does not declare',
+        { actionTypeCode: 'ASSOCIATE_PARTNER', parameterCode: 'other' },
+        'rulesEngineOptionsParameterUnknown',
+      ],
+      [
+        'a field whose type takes no options',
+        { fieldCode: 'CODE' },
+        'rulesEngineOptionsTypeWithoutOptions',
+      ],
+      [
+        'a parameter whose type takes no options',
+        { actionTypeCode: 'HOLD', parameterCode: 'days' },
+        'rulesEngineOptionsTypeWithoutOptions',
+      ],
+    ])('rejects %s with a translated error', async (_name, target, key) => {
+      const res = await options(target);
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: `automation.error.${key}`,
+      });
+    });
+
+    it('rejects an unknown entity with a translated error', async () => {
+      const res = await graphql(optionsQuery, {
+        payload: { entityId: randomUUID(), fieldCode: 'CODE' },
+      });
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: 'automation.error.rulesEngineOptionsEntityUnknown',
+      });
+    });
+
+    it('rejects a catalog code that the running code does not register', async () => {
+      await db.execute(sql`INSERT INTO automation_rules_engine_field
+        (id, entity_id, code, label, created_at)
+        VALUES (${randomUUID()}, ${await entityId(ENTITY_TYPE)}, 'DROPPED_FROM_CODE', 'Dropped', NOW())`);
+
+      const res = await options({ fieldCode: 'DROPPED_FROM_CODE' });
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        statusCode: 400,
+        translation: 'automation.error.rulesEngineOptionsNotRegistered',
+      });
+      await db.execute(
+        sql`DELETE FROM automation_rules_engine_field WHERE code = 'DROPPED_FROM_CODE'`,
+      );
+    });
+
+    it('answers 401 to an anonymous caller over REST and GraphQL', async () => {
+      await request(app.getHttpServer())
+        .post('/automation/rules-engine-entity/get-options')
+        .send({ entityId: await entityId(ENTITY_TYPE), ...partner })
+        .expect(401);
+
+      const anonymous = await request(app.getHttpServer())
+        .post('/graphql')
+        .set('Content-Type', 'application/json')
+        .send({
+          query: optionsQuery,
+          variables: { payload: { entityId: await entityId(ENTITY_TYPE), ...partner } },
+        });
+
+      expect(anonymous.body.data?.automationGetOptionsRulesEngineEntity).toBeUndefined();
+      expect(originalErrorOf(anonymous.body)).toMatchObject({ statusCode: 401 });
+    });
+  });
+
+  // =============================================================================================
   // Configuration through the API
   // =============================================================================================
 
   describe('configuration', () => {
-    it('stores a destination code with several mailboxes and reads both back', async () => {
-      // The code and its two mailboxes were created through the API in `beforeAll`.
-      const read = await graphql(
-        `
-          query ($id: ID, $constraint: QueryStatementInput) {
-            automationFindRulesEngineDestinationCodeById(id: $id, constraint: $constraint) {
-              code
-              mailboxes {
-                email
-              }
-            }
-          }
-        `,
-        // A relation is loaded only when the query asks for it.
-        { id: DESTINATION_ID, constraint: { relations: { mailboxes: true } } },
-      );
-
-      expect(
-        read.body
-          .data!.automationFindRulesEngineDestinationCodeById.mailboxes.map(
-            (mailbox: Row) => mailbox.email,
-          )
-          .sort((a: string, b: string) => a.localeCompare(b)),
-      ).toEqual([...MAILBOX_EMAILS].sort((a, b) => a.localeCompare(b)));
-    });
-
     it('configures a rule through the API and the next evaluation uses it', async () => {
-      const item = await newItem(DESTINATION_CODE);
+      const item = await newItem();
       const ruleId = randomUUID();
 
       const created = await graphql(
@@ -814,8 +1078,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           action: {
             id: randomUUID(),
             ruleId,
-            actionTypeId: await actionTypeId(ENTITY_TYPE, 'RECORD_DESTINATIONS'),
-            parameters: { destinationCode: DESTINATION_CODE },
+            actionTypeId: await actionTypeId(ENTITY_TYPE, 'FORWARD'),
+            parameters: { recipients: RECIPIENTS },
             sort: 1,
           },
         },
@@ -828,9 +1092,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       expect(rule.isMatched).toBe(true);
       expect(rule.actions).toHaveLength(1);
       expect(rule.actions[0]).toMatchObject({
-        actionTypeCode: 'RECORD_DESTINATIONS',
+        actionTypeCode: 'FORWARD',
         status: 'succeeded',
-        parameters: { destinationCode: DESTINATION_CODE },
+        parameters: { recipients: RECIPIENTS },
       });
     });
 
@@ -1009,14 +1273,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   // =============================================================================================
 
   describe('evaluation', () => {
-    it('runs a rule end to end: destinations by field, a failing action, a move to READY', async () => {
-      const item = await newItem(DESTINATION_CODE);
+    it('runs a rule end to end: a forward, a failing action, a move to READY', async () => {
+      const item = await newItem();
       await createRule({
         name: 'end-to-end',
         priority: 1,
         conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
         actions: [
-          { type: 'RECORD_DESTINATIONS', parameters: { destinationField: 'CHANNEL' }, sort: 1 },
+          { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
           { type: 'FAIL', sort: 2 },
           { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 3 },
         ],
@@ -1027,11 +1291,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
       expect(rule.isMatched).toBe(true);
       expect(rule.actions.map((action) => [action.actionTypeCode, action.status])).toEqual([
-        ['RECORD_DESTINATIONS', 'succeeded'],
+        ['FORWARD', 'succeeded'],
         ['FAIL', 'failed'],
         ['MOVE_TO_STATE', 'succeeded'],
       ]);
-      expect(rule.actions[0].output).toEqual({ emails: expect.arrayContaining(MAILBOX_EMAILS) });
+      expect(rule.actions[0].output).toEqual({ recipients: RECIPIENTS });
       expect(rule.actions[1].error).toMatchObject({
         code: 'ACTION_FAILED',
         message: 'FAIL action always fails',
@@ -1148,17 +1412,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
 
       it('runs the actions of a rule by ascending sort, then creation order', async () => {
-        const item = await newItem(DESTINATION_CODE);
+        const item = await newItem();
         await createRule({
           name: 'action-order',
           priority: 1,
           actions: [
             { type: 'FAIL', sort: 2 },
-            {
-              type: 'RECORD_DESTINATIONS',
-              parameters: { destinationCode: DESTINATION_CODE },
-              sort: 1,
-            },
+            { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
             { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 2 },
           ],
         });
@@ -1166,7 +1426,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         const rule = ruleOf(await evaluate(item), 'action-order');
 
         expect(rule.actions.map((action) => action.actionTypeCode)).toEqual([
-          'RECORD_DESTINATIONS',
+          'FORWARD',
           'FAIL',
           'MOVE_TO_STATE',
         ]);
@@ -1449,17 +1709,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
 
       it('reports an action of a dropped type as failed naming it while the others still run', async () => {
-        const item = await newItem(DESTINATION_CODE);
+        const item = await newItem();
         await createRule({
           name: 'dropped-action',
           priority: 1,
           actions: [
             { type: 'OLD_ACTION', sort: 1 },
-            {
-              type: 'RECORD_DESTINATIONS',
-              parameters: { destinationCode: DESTINATION_CODE },
-              sort: 2,
-            },
+            { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 2 },
           ],
         });
 
@@ -1569,49 +1825,17 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
     });
 
-    describe('destinations', () => {
-      const recordDestinations = (parameters: Record<string, unknown>) =>
-        createRule({
-          name: 'destinations',
-          priority: 1,
-          actions: [{ type: 'RECORD_DESTINATIONS', parameters }],
-        });
+    describe('the fixture actions', () => {
+      it.each([
+        ['FORWARD', { recipients: RECIPIENTS }],
+        ['HOLD', { days: 3 }],
+        ['ASSOCIATE_PARTNER', { partnerCode: 'P-1' }],
+      ])('%s succeeds and returns its parameters as output', async (type, parameters) => {
+        await createRule({ name: 'fixture-action', priority: 1, actions: [{ type, parameters }] });
 
-      it('resolves a destination by a fixed code with its distinct mailboxes', async () => {
-        await recordDestinations({ destinationCode: DESTINATION_CODE });
+        const rule = ruleOf(await evaluate(await newItem()), 'fixture-action');
 
-        const rule = ruleOf(await evaluate(await newItem()), 'destinations');
-
-        expect(rule.actions[0].status).toBe('succeeded');
-        expect(
-          (rule.actions[0].output!.emails as string[]).sort((a, b) => a.localeCompare(b)),
-        ).toEqual([...MAILBOX_EMAILS].sort((a, b) => a.localeCompare(b)));
-      });
-
-      it('resolves a destination from the value of a field of the item', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem(DESTINATION_CODE)), 'destinations');
-
-        expect(rule.actions[0].status).toBe('succeeded');
-        expect((rule.actions[0].output!.emails as string[]).length).toBe(MAILBOX_EMAILS.length);
-      });
-
-      it('receives nothing when the field value matches no destination code', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem(`${RUN_PREFIX}unknown`)), 'destinations');
-
-        expect(rule.actions[0]).toMatchObject({ status: 'failed' });
-        expect(rule.actions[0].error!.message).toContain('found no destination');
-      });
-
-      it('receives nothing when the field has no value', async () => {
-        await recordDestinations({ destinationField: 'CHANNEL' });
-
-        const rule = ruleOf(await evaluate(await newItem()), 'destinations');
-
-        expect(rule.actions[0]).toMatchObject({ status: 'failed' });
+        expect(rule.actions[0]).toMatchObject({ status: 'succeeded', output: parameters });
       });
     });
   });

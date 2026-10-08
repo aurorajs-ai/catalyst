@@ -5,6 +5,7 @@ import type {
   BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 
 // Column length of purchase-invoice-position.description.
 const POSITION_DESCRIPTION_MAX_LENGTH = 510;
@@ -43,8 +44,6 @@ const cutTo = (value: string | null | undefined, maxLength: number): string | nu
 // worse than none.
 const toCountryCode = (country: string | null | undefined): string | null =>
   country != null && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null;
-
-const roundToCents = (value: number): number => Math.round(value * 100) / 100;
 
 /**
  * Maps what the OCR read into the rows of a purchase invoice (header, positions with their read
@@ -95,7 +94,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
           discountAmount: 0,
           // The column is quantity x unitPrice; the printed amount stands in when either is missing.
           subtotal: hasQuantityAndUnitPrice
-            ? roundToCents(line.quantity! * line.unitPrice!)
+            ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
             : (line.amount ?? 0),
           positionTotal: line.amount ?? 0,
         },

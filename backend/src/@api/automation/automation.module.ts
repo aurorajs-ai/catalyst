@@ -10,9 +10,9 @@ import {
 /* #region customizations */
 import {
   AutomationRulesEngineBuiltInOperatorsRegistration,
-  AutomationRulesEngineDestinationResolverService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
+  AutomationRulesEngineStateCodeOptionsService,
 } from '@app/automation/shared/index.js';
 import {
   AutomationRulesEngineEvaluatorAdapter,
@@ -41,14 +41,6 @@ import {
   AutomationRulesEngineConditionApiResolvers,
 } from './rules-engine-condition/index.js';
 import {
-  AutomationRulesEngineDestinationCodeMailboxApiControllers,
-  AutomationRulesEngineDestinationCodeMailboxApiResolvers,
-} from './rules-engine-destination-code-mailbox/index.js';
-import {
-  AutomationRulesEngineDestinationCodeApiControllers,
-  AutomationRulesEngineDestinationCodeApiResolvers,
-} from './rules-engine-destination-code/index.js';
-import {
   AutomationRulesEngineEntityApiControllers,
   AutomationRulesEngineEntityApiResolvers,
 } from './rules-engine-entity/index.js';
@@ -56,10 +48,6 @@ import {
   AutomationRulesEngineFieldApiControllers,
   AutomationRulesEngineFieldApiResolvers,
 } from './rules-engine-field/index.js';
-import {
-  AutomationRulesEngineMailboxApiControllers,
-  AutomationRulesEngineMailboxApiResolvers,
-} from './rules-engine-mailbox/index.js';
 import {
   AutomationRulesEngineOperatorApiControllers,
   AutomationRulesEngineOperatorApiResolvers,
@@ -106,9 +94,6 @@ import {
     ...AutomationRulesEngineFieldApiControllers,
     ...AutomationRulesEngineOperatorApiControllers,
     ...AutomationRulesEngineActionTypeApiControllers,
-    ...AutomationRulesEngineMailboxApiControllers,
-    ...AutomationRulesEngineDestinationCodeApiControllers,
-    ...AutomationRulesEngineDestinationCodeMailboxApiControllers,
     ...AutomationRulesEngineRuleApiControllers,
     ...AutomationRulesEngineConditionApiControllers,
     ...AutomationRulesEngineActionApiControllers,
@@ -132,13 +117,13 @@ import {
     /* #region customizations */
     // Rules engine (add-rules-engine, design.md D4/D5/D12). The two adapters implement the open-host
     // IAutomationRulesEngine{Registrar,Evaluator} ports (zero-leak, exported below); the registry,
-    // the destination resolver, the MOVE_TO_STATE service and the built-in operators boot provider
+    // the MOVE_TO_STATE service and the built-in operators boot provider
     // are internal and are NOT exported.
     AutomationRulesEngineRegistrarAdapter,
     AutomationRulesEngineEvaluatorAdapter,
     AutomationRulesEngineRegistryService,
-    AutomationRulesEngineDestinationResolverService,
     AutomationRulesEngineMoveToStateService,
+    AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
     /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
@@ -151,9 +136,6 @@ import {
     ...AutomationRulesEngineFieldApiResolvers,
     ...AutomationRulesEngineOperatorApiResolvers,
     ...AutomationRulesEngineActionTypeApiResolvers,
-    ...AutomationRulesEngineMailboxApiResolvers,
-    ...AutomationRulesEngineDestinationCodeApiResolvers,
-    ...AutomationRulesEngineDestinationCodeMailboxApiResolvers,
     ...AutomationRulesEngineRuleApiResolvers,
     ...AutomationRulesEngineConditionApiResolvers,
     ...AutomationRulesEngineActionApiResolvers,

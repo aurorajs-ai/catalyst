@@ -123,10 +123,6 @@ function harness(initial: Record<string, unknown> = {}) {
           throw error;
         }
       },
-      createDestinations: () => ({
-        findByCode: async () => null,
-        findByField: async () => null,
-      }),
     });
 
   return { store, log, resolverCalls, handlers, savepoints, field, run };
@@ -400,7 +396,7 @@ describe('automationRulesEngineRun', () => {
       expect(seen[0]).not.toBe(seen[1]);
     });
 
-    it('gives the handler the entity, the item, the parameters and the run memo', async () => {
+    it('gives the handler exactly the entity, the item, the parameters, the options and the run memo', async () => {
       const h = harness({ CODE: 'A-1' });
       h.field('CODE');
       let received: AutomationRulesEngineActionContext<Item> | undefined;
@@ -411,19 +407,21 @@ describe('automationRulesEngineRun', () => {
       };
 
       await h.run([
-        rule(
-          'R',
-          1,
-          [condition('CODE', 'EXISTS')],
-          [action('NOTIFY', 0, 5, { destinationCode: '1' })],
-        ),
+        rule('R', 1, [condition('CODE', 'EXISTS')], [action('NOTIFY', 0, 5, { days: 3 })]),
       ]);
 
       expect(received).toMatchObject({
         entityType: 'Thing',
         item,
-        parameters: { destinationCode: '1' },
+        parameters: { days: 3 },
       });
+      expect(Object.keys(received!).sort()).toEqual([
+        'entityType',
+        'facts',
+        'item',
+        'options',
+        'parameters',
+      ]);
       expect(fact).toBe('A-1');
       // The condition and the action read the same memoised fact.
       expect(h.resolverCalls.CODE).toBe(1);
