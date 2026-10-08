@@ -1,49 +1,81 @@
 {
   "files": [
     {
-      "integrity": "sha1:3d04de0b3967eafcfdc0d878b244eb5cab877b15",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.html"
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/en.json"
     },
     {
-      "integrity": "sha1:cf751357c6e29940e9639f545966fcbff3c19d4f",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/business-partner-portal.component.ts"
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/es.json"
     },
     {
-      "integrity": "sha1:0a08737b6fb89f20d7192201caf82a6a7d48b0f2",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address-detail.component.html"
+      "integrity": "sha1:7681e533c29ca99498b2b6e099ad8f4d4d70c4ab",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.navigation.ts"
     },
     {
-      "integrity": "sha1:7fb57719dcf0088bb97eecf27296555bd75d26a6",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address-detail.component.ts"
+      "integrity": "sha1:e5048fb6e50f1baf7b89e821968bcc5ed894e933",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.routes.ts"
     },
     {
-      "integrity": "sha1:a8c8007da2025d98950b83079c0a3fc781a51728",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address-list.component.html"
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:5fd5679c18e07aa0b54712f8d03b39ce66d77980",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address-list.component.ts"
+      "integrity": "sha1:21ef0e6d2f8894f735017a737504487c18005045",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/partner-address.columns.ts"
     },
     {
-      "integrity": "sha1:71f7d376728808b76497f245bc92e8bfba9d7283",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address.columns-config.ts"
+      "integrity": "sha1:28df35c160f429701888ccd56b8b5aec84f35a28",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.detail-config.ts"
     },
     {
-      "integrity": "sha1:8746963ef0757f277e1d880aa3b32812480814e2",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address.graphql.ts"
+      "integrity": "sha1:c92dd61fab52ccf227b54ad137750da1e461434b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.graphql.ts"
     },
     {
-      "integrity": "sha1:27d1e86da9502246109e87b7b231b3e8529bd0f7",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address.resolvers.ts"
+      "integrity": "sha1:75bac635ce0708536fa2ee0a49a07fe2cf3b850b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.list-config.ts"
     },
     {
-      "integrity": "sha1:afbd29e9e602b356b1851e31f16b4a04d180c6ed",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/partner-address.service.ts"
+      "integrity": "sha1:3c6e06b89366a2d62bef8bf1d7c59164b168bf6a",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/partner-address.resolvers.ts"
     },
     {
-      "integrity": "sha1:7b37e6c330e9494d9aaeefae0874e1dda6368908",
-      "path": "frontend/src/app/modules/admin/apps/business-partner-portal/partner-address/index.ts"
+      "integrity": "sha1:655b12c9d9bee72916102ccdb63b3f5226f26661",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:e157e6520950c20b0365aa807aaa268fa96289eb",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:81a8087ff670917c259dbad03a942a43c3e448df",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-form.component.ts"
+    },
+    {
+      "integrity": "sha1:2c5f2bc6015724f92a577b6d692c9b038f6dc216",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:9d6ac7430492450e7a05f5e48d1b8a313ede5388",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list.component.ts"
+    },
+    {
+      "integrity": "sha1:5824eba9aac8a29a90c3614e53964f9ab472f232",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/index.ts"
+    },
+    {
+      "integrity": "sha1:1437ad6a1cec0cd4e3b4f8ba7459bd53f89872fd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/index.ts"
+    },
+    {
+      "integrity": "sha1:5a827bf00684adf44bd0cfa6bb35af3eb6bc1fc8",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/index.ts"
+    },
+    {
+      "integrity": "sha1:56f348cba073f54bd0b3db164837856a873d0302",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-form-embed.component.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

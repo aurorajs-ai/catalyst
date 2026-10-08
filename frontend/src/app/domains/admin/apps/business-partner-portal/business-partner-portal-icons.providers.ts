@@ -9,6 +9,7 @@ import {
   lucideCreditCard,
   lucideFileText,
   lucideLandmark,
+  lucideMapPin,
   lucideReceipt,
   lucideSettings,
 } from '@ng-icons/lucide';
@@ -20,6 +21,7 @@ export const businessPartnerPortalIcons = {
   lucideCreditCard,
   lucideFileText,
   lucideLandmark,
+  lucideMapPin,
   lucideReceipt,
   lucideSettings,
 };

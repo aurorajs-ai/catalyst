@@ -154,5 +154,6 @@
   "RulesEngineOperators": "Operadores del motor de reglas",
   "RulesEngineActionTypes": "Tipos de acción del motor de reglas",
   "SapPullSources": "Fuentes de extracción SAP",
-  "SapPullRecords": "Registros extraídos de SAP"
+  "SapPullRecords": "Registros extraídos de SAP",
+  "PartnerAddresses": "Direcciones de partners"
 }

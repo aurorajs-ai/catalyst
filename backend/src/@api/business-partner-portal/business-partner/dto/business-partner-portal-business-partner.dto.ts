@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
+import { BusinessPartnerPortalPartnerAddressDto } from '@api/business-partner-portal/partner-address/index.js';
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalPartnerPaymentMethodDto } from '@api/business-partner-portal/partner-payment-method/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
@@ -120,6 +121,13 @@ export class BusinessPartnerPortalBusinessPartnerDto {
       'One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.',
   })
   contacts?: WrapperType<BusinessPartnerPortalPartnerContactDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalPartnerAddressDto],
+    description:
+      'One-to-many relationship with partner addresses. Represents all physical locations of this business partner (billing, shipping, office, warehouse). The address of type BILLING is the billing address of the partner. NULL or empty indicates no addresses registered.',
+  })
+  addresses?: WrapperType<BusinessPartnerPortalPartnerAddressDto>[];
 
   @ApiProperty({
     type: () => [BusinessPartnerPortalPartnerPaymentMethodDto],

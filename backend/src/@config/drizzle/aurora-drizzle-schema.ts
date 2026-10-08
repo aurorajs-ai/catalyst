@@ -178,6 +178,28 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.commonLang.id,
     }),
   },
+  businessPartnerPortalPartnerAddress: {
+    administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
+      from: r.businessPartnerPortalPartnerAddress.administrativeAreaLevel1Id,
+      to: r.commonAdministrativeAreaLevel1.id,
+    }),
+    administrativeAreaLevel2: r.one.commonAdministrativeAreaLevel2({
+      from: r.businessPartnerPortalPartnerAddress.administrativeAreaLevel2Id,
+      to: r.commonAdministrativeAreaLevel2.id,
+    }),
+    administrativeAreaLevel3: r.one.commonAdministrativeAreaLevel3({
+      from: r.businessPartnerPortalPartnerAddress.administrativeAreaLevel3Id,
+      to: r.commonAdministrativeAreaLevel3.id,
+    }),
+    country: r.one.commonCountry({
+      from: r.businessPartnerPortalPartnerAddress.countryId,
+      to: r.commonCountry.id,
+    }),
+    tenant: r.one.iamTenant({
+      from: r.businessPartnerPortalPartnerAddress.tenantId,
+      to: r.iamTenant.id,
+    }),
+  },
   businessPartnerPortalPurchaseInvoiceHeader: {
     fiscalPosition: r.one.fiscalPosition({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.fiscalPositionId,
@@ -370,6 +392,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...businessPartnerPortalRelations.businessPartnerPortalLegalEntityContact.relations,
       ...crossBcRelations.businessPartnerPortalLegalEntityContact.relations,
+    },
+  },
+  businessPartnerPortalPartnerAddress: {
+    ...businessPartnerPortalRelations.businessPartnerPortalPartnerAddress,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalPartnerAddress.relations,
+      ...crossBcRelations.businessPartnerPortalPartnerAddress.relations,
     },
   },
   businessPartnerPortalPurchaseInvoiceHeader: {

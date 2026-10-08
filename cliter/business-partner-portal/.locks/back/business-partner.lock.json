@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.service.ts"
     },
     {
-      "integrity": "sha1:5f4464249893715137f108193abce18be8145c80",
+      "integrity": "sha1:2c7617ca38aaf3578f4629f738e9df2f4994e78f",
       "path": "backend/src/@app/business-partner-portal/business-partner/domain/business-partner-portal-business-partner.field-schema.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/controllers/business-partner-portal-update-business-partner-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:045b51b8a72a39d6edbe75f07637de78620ff54d",
+      "integrity": "sha1:d24921376f46490801e959e29c3b9e6dbe199bb5",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-business-partner.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/index.ts"
     },
     {
-      "integrity": "sha1:c1c83e1d066180bcd4f458680256ca5053688406",
+      "integrity": "sha1:7d2517ffc3593951e0de04e202be15999682a9dd",
       "path": "backend/src/@api/business-partner-portal/business-partner/graphql/business-partner-portal-business-partner.graphql"
     },
     {
