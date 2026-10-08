@@ -21,7 +21,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | ------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`. `tinKeys` (calculado por el sistema) guarda las claves de comparacion del `tin`.                                                                    |
 | `partner-contact`         | BusinessPartnerPortalPartnerContact          | Personas de contacto asociadas a cada partner. Nombre, cargo, departamento, email, telefono, idioma preferido. Soporta contacto primario por partner. Relacion 1:1 opcional con iam/user para acceso al portal (`isUser`, `userId`).                                                  |
-| `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
+| `partner-address`         | BusinessPartnerPortalPartnerAddress          | Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. La direccion de facturacion del partner es la direccion de tipo `BILLING`. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. `externalId` guarda el id de la direccion en SAP (NULL cuando se crea a mano). Se crean y editan desde el detalle de `business-partner` (relacion `addresses`, grid embebido como `partner-contact`). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
@@ -76,12 +76,12 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
        +------------------------ Views --------------------------------+
 ```
 
-> **Nota fase 1/fase 2 (addresses)**: el bloque `ADDRESSES (1:N)` de este diagrama representa el
-> diseño de dominio completo, pero **no esta activo todavia**. El modulo `partner-address` no esta
-> generado: su YAML existe en `cliter/` con su FK `businessPartnerId`, pero `business-partner` no
-> declara el campo `addresses` y no hay codigo generado. Los modulos de `common` de los que depende
-> (country y administrative areas 1/2/3) ya estan generados; generar `partner-address` y restaurar
-> `addresses` es el trabajo de fase 2.
+> **Nota (addresses)**: el bloque `ADDRESSES (1:N)` de este diagrama esta activo. `business-partner`
+> declara la relacion `addresses` (one-to-many hacia `partner-address` por `businessPartnerId`) y el
+> detalle del partner la muestra como grid embebido con alta y edicion, igual que `contacts`. La
+> direccion de facturacion del partner es la direccion de tipo `BILLING`. `partner-address` tiene
+> `hasTenant: false` pero `tenantId` obligatorio: el formulario embebido lo toma del `tenantId` del
+> partner padre.
 
 ## Key Business Rules
 
@@ -90,9 +90,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - **Unicidad de codigo**: Cada partner tiene un `code` unico que no puede cambiar una vez asignado
 - **Integracion ERP**: Campo `externalId` permite vincular con ID del partner en sistema origen
 - **Contacto primario**: Solo un contacto por partner puede tener `isPrimary=true`
-- **Direccion primaria**: Solo una direccion por partner puede tener `isPrimary=true` (regla de
-  dominio del modulo `partner-address`, **fase 2**, sin generar; no aplicable todavia en el codigo
-  generado)
+- **Direccion primaria**: Solo una direccion por partner deberia tener `isPrimary=true` (regla de
+  dominio del modulo `partner-address`). El codigo generado aun no la hace cumplir: ningun handler
+  la comprueba
 - **Soft delete**: Todos los registros usan `deletedAt` para preservar historial
 
 ### Portal Access (Partner Contacts)
@@ -390,7 +390,7 @@ Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema
 - **common/administrative-area-level-3**: Municipios/localidades, mismo modulo y misma relacion.
 
 > Las cuatro dependencias hacia `common/*` (`country` y `administrativeAreaLevel1/2/3`) estan activas
-> en `legal-entity`. `partner-address` sigue en **fase 2**, sin generar.
+> en `legal-entity`, y en `partner-address` (direcciones del partner, mismas cuatro relaciones).
 
 ### Planned (not yet declared)
 
@@ -557,8 +557,5 @@ GET    /business-partner-portal/supplier-documents/:id/download # Get signed URL
    - **Antivirus**: Escaneo del archivo subido antes de aceptarlo
    - **Duplicados**: Hash SHA-256 (`fileHash`) para detectar documentos identicos
    - **Proveedor**: Restringir el alta a partners de tipo SUPPLIER/VENDOR
-8. **`partner-address` (fase 2)**: generar el modulo, restaurar la relacion `addresses` en
-   `business-partner.aurora.yaml`; sus dependencias de `common` (country + administrative areas
-   1/2/3) ya estan generadas
-9. **Webhook SAP VIM / callback de sistema externo**: declarar el `additionalApi` de tipo webhook
+8. **Webhook SAP VIM / callback de sistema externo**: declarar el `additionalApi` de tipo webhook
    para recibir la notificacion de fin de procesamiento (hoy no existe en el esquema)
