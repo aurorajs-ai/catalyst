@@ -3,6 +3,7 @@
 ## Purpose
 TBD - created by archiving change add-sap-sync-error-tracking. Update Purpose after archive.
 ## Requirements
+
 ### Requirement: Persist SAP sync failures in a unified store
 
 The system SHALL persist every SAP integration sync failure as a `SapSyncError` record, regardless of which path (EVENT_MESH or POLLING) produced it, capturing its origin, failure stage, affected entity, error message, and the failing payload. The aggregate is produced by Cliter codegen from `cliter/sap-integration/sap-sync-error.aurora.yaml` (HR-CODEGEN-001). It does NOT modify the `SapEventLog` schema.
@@ -34,16 +35,16 @@ The system SHALL tag each `SapSyncError` with a `source` value of `EVENT_MESH` o
 
 ### Requirement: Classify the failure stage via `stage`
 
-The system SHALL classify each `SapSyncError` with a `stage` value of `FETCH` or `PROJECT`, orthogonal to `source`. `FETCH` means the data could not be obtained from SAP (e.g. TLS, auth, 4xx, 429, network). `PROJECT` means the data could not be mapped or persisted (e.g. ACL validation, DB constraint). `stage` MUST NOT be collapsed into `source`. For the POLLING path, `stage` MUST be derived precisely per leg (scan catch → `FETCH`, per-record catch → `PROJECT`). For the EVENT_MESH path, `stage` records `PROJECT` for all dead-lettered events as a known limitation: `@OnWorkerEvent('failed')` only receives the final `Error` at exhaustion and does not carry a reliable fetch-vs-project signal across BullMQ retry serialization; precise per-leg classification for EVENT_MESH is deferred until SAP Event Mesh is wired and the path can be exercised end-to-end.
+The system SHALL classify each `SapSyncError` with a `stage` value of `FETCH` or `PROJECT`, orthogonal to `source`. `FETCH` means the data could not be obtained from SAP (e.g. TLS, auth, 4xx, 429, network). `PROJECT` means the data could not be mapped or persisted (e.g. ACL validation, DB constraint). `stage` MUST NOT be collapsed into `source`. For the POLLING path, `stage` MUST be derived per failed extraction cycle: `FETCH` when the read from SAP failed, `PROJECT` when storing the extracted records or the watermark in Aurora failed. For the EVENT_MESH path, `stage` records `PROJECT` for all dead-lettered events as a known limitation: `@OnWorkerEvent('failed')` only receives the final `Error` at exhaustion and does not carry a reliable fetch-vs-project signal across BullMQ retry serialization; precise per-leg classification for EVENT_MESH is deferred until SAP Event Mesh is wired and the path can be exercised end-to-end.
 
 #### Scenario: POLLING fetch-time failure is classified FETCH
 
-- **WHEN** the POLLING path fails at the scan level (data could not be obtained from SAP)
+- **WHEN** a POLLING extraction cycle fails while reading from SAP
 - **THEN** the stored `stage` is `FETCH`
 
 #### Scenario: POLLING projection-time failure is classified PROJECT
 
-- **WHEN** the POLLING path fails while mapping or persisting a fetched record
+- **WHEN** a POLLING extraction cycle fails while storing the extracted records or the watermark
 - **THEN** the stored `stage` is `PROJECT`
 
 #### Scenario: EVENT_MESH dead-letter records PROJECT stage (known limitation)
@@ -79,21 +80,6 @@ The system SHALL record a `SapSyncError` with `source=EVENT_MESH` when the `SapS
 - **THEN** no `SapSyncError` is recorded
 - **AND** BullMQ is allowed to schedule the next retry
 
-### Requirement: POLLING path records scan-level and per-record failures
-
-The system SHALL record a `SapSyncError` with `source=POLLING` for each failure caught by the polling sync: the scan-level catch records `stage=FETCH` with no `entityKey`, and the per-record catch records `stage=PROJECT` with the record's `entityKey` and `payload`. One recording is added per existing catch; the polling file remains throwaway while the `SapSyncError` store is permanent.
-
-#### Scenario: Scan-level failure recorded as FETCH without a key
-
-- **WHEN** the polling scan fails at the scan level (e.g. the collection fetch throws)
-- **THEN** a `SapSyncError` is recorded with `source=POLLING`, `stage=FETCH`, the `entityType`, the `errorMessage` and no `entityKey`
-
-#### Scenario: Per-record failure recorded as PROJECT with the key and payload
-
-- **WHEN** projecting a single polled record fails
-- **THEN** a `SapSyncError` is recorded with `source=POLLING`, `stage=PROJECT`, the `entityType`, the record's `entityKey`, the `errorMessage` and the record as `payload`
-- **AND** the scan continues with the remaining records
-
 ### Requirement: Read-only Sync Errors dashboard view
 
 The system SHALL provide a read-only "Sync Errors" dashboard list over `SapSyncError` with columns `source`, `entityType`, `entityKey`, `stage`, `errorMessage` and `occurredAt`, filterable by `source` and `entityType` via the standard paginate `QueryStatement`, wired into the SAP monitoring navigation and routes. The view MUST NOT offer create, edit, delete, or replay actions — manual dead-letter replay remains out of scope.
@@ -109,3 +95,26 @@ The system SHALL provide a read-only "Sync Errors" dashboard list over `SapSyncE
 - **WHEN** a user views a Sync Errors entry
 - **THEN** no create, edit, delete, or replay affordance is presented
 
+### Requirement: POLLING path records one error per failed extraction cycle
+
+The system SHALL record one `SapSyncError` with `source=POLLING` when a delta pull extraction cycle of a business object exhausts its retries. The row carries `stage` (`FETCH` or `PROJECT`), `entityType` set to the business object code, the `errorMessage` and no `entityKey`. A failed attempt that BullMQ will retry MUST NOT record a row. Failures of individual extracted records do not produce `SapSyncError` rows: they live on the pull record row (`FAILED`, attempts, error message), written by its consumer.
+
+#### Scenario: Exhausted SAP read is recorded as FETCH without a key
+
+- **WHEN** a cycle of business object `BusinessPartner` fails reading from SAP on its last allowed attempt
+- **THEN** a `SapSyncError` is recorded with `source=POLLING`, `stage=FETCH`, `entityType='BusinessPartner'`, the `errorMessage` and no `entityKey`
+
+#### Scenario: Exhausted storage failure is recorded as PROJECT
+
+- **WHEN** a cycle fails storing records or the watermark on its last allowed attempt
+- **THEN** a `SapSyncError` is recorded with `source=POLLING`, `stage=PROJECT`, `entityType` equal to the business object code and no `entityKey`
+
+#### Scenario: A retryable failure records nothing
+
+- **WHEN** a cycle attempt fails and further attempts remain
+- **THEN** no `SapSyncError` is recorded
+
+#### Scenario: A consumer failure on a pull record does not create a SapSyncError
+
+- **WHEN** a consumer marks a pull record `FAILED`
+- **THEN** no `SapSyncError` row is created for it
