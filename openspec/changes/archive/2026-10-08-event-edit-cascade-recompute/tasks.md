@@ -48,5 +48,5 @@
 
 ## 8. Archive, business rules and push
 
-- [ ] 8.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the four new rules of the proposal (fill their bodies, set them `active`), then optionally add `@rule` citations with the assigned identifiers to the update handler and `finish-production`; verify `pnpm br:generate && pnpm br:validate` pass.
-- [ ] 8.2 Before EVERY push (and after 8.1), regenerate the packager mirror with `node scripts/packager/publish.mjs`, commit any drift under `packages/cli/src/templates/{backend,frontend,monorepo}`, and verify `pnpm test:packager` passes.
+- [x] 8.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the four new rules of the proposal (fill their bodies, set them `active`), then optionally add `@rule` citations with the assigned identifiers to the update handler and `finish-production`; verify `pnpm br:generate && pnpm br:validate` pass.
+- [x] 8.2 Before EVERY push (and after 8.1), regenerate the packager mirror with `node scripts/packager/publish.mjs`, commit any drift under `packages/cli/src/templates/{backend,frontend,monorepo}`, and verify `pnpm test:packager` passes.
