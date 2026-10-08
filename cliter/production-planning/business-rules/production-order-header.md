@@ -373,8 +373,10 @@ header.status = ON_HOLD
 
 Cuando un evento se finaliza, la duración de la actividad (en segundos) se
 acumula sobre `position.duration` y sobre `header.totalDuration`. La
-operación es un read-modify-write no atómico: el handler lee el valor previo,
-suma la duración del evento, y escribe el resultado.
+operación es un incremento atómico (`COALESCE(col, 0) + delta`, una sola
+sentencia por fila) dentro de la misma transacción que cierra el evento, pasa
+el position a `ON_HOLD` y aplica la cascada al header: todo se confirma o se
+revierte junto. El handler no lee el total previo para calcular la suma.
 
 ### Casos exhaustivos
 
@@ -386,20 +388,20 @@ suma la duración del evento, y escribe el resultado.
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: la operación es read-modify-write no atómica. Si dos
-  finalizaciones concurrentes ocurren sobre el mismo position/header, una de
-  las acumulaciones puede perderse. Confirmar si producción tiene paralelismo
-  real y si hace falta atomizar (lock, increment SQL). En catalyst el gap está
-  documentado como TODO explícito en el propio handler (heredado del legacy,
-  fuera de alcance de la migración).
+- **[ASUNCIÓN]**: dos finalizaciones concurrentes sobre el mismo position/header
+  no pierden ninguna acumulación, porque cada una incrementa en SQL en lugar de
+  escribir un total leído antes. Un fallo a mitad del flujo no deja el evento en
+  `DONE` con totales parciales: la transacción lo revierte todo y no se emite el
+  aviso de actualización en vivo.
 
 ### Implementa
 
 - `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
   — cálculo de `durationSeconds` (server-side, `Math.round((endAt - startAt) /
-  1000)`) y suma sobre `position.totalDuration` y `header.totalDuration`
-  (campos renombrados respecto al legacy: `duration` → `totalDuration` a
-  nivel position).
+  1000)`) e incremento atómico (`incrementAccumulators`) sobre
+  `position.totalDuration` y `header.totalDuration`, dentro de una única
+  transacción (campos renombrados respecto al legacy: `duration` →
+  `totalDuration` a nivel position).
 
 ### Tests
 
@@ -819,7 +821,7 @@ emit productionPlanning.productionOrderPosition.updated (refresco del panel)
 ### Asunciones a verificar
 
 - **[ASUNCIÓN]**: la edición no corrige acumulaciones erróneas previas; solo mantiene el invariante "acumulador = suma de los eventos `DONE`" a partir de su estado almacenado. La migración de reparación de BR-PROD-EVENT-004 existe para que un `end_at` desplazado no se cuele en el primer delta.
-- **[ASUNCIÓN]**: `finish-production` sigue siendo un read-modify-write no atómico (BR-PROD-HEADER-004). Una edición simultánea a un finish sobre el mismo lote puede perder la lectura del finish; las ediciones, en cambio, nunca pisan un finish porque incrementan en SQL.
+- **[ASUNCIÓN]**: `finish-production` también incrementa en SQL dentro de una transacción (BR-PROD-HEADER-004). Una edición simultánea a un finish sobre el mismo lote no pierde ninguna de las dos sumas.
 
 ### Implementa
 

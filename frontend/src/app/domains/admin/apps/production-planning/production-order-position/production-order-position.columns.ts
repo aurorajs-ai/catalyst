@@ -9,7 +9,7 @@ import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations — weight columns render in kilograms, reusing the single kg-label
 // helper the results block and the `gramsToKg` pipe also consume (`@rule BR-PROD` domain unit
 // convention)
-import { kilogramsLabel } from '../shared';
+import { formatSecondsAsHms, kilogramsLabel } from '../shared';
 // #endregion
 import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 // #region AI customizations — equipments column formatting (design.md D13)
@@ -206,16 +206,19 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       // #endregion
     },
     {
-      accessorKey: 'totalDuration',
+      // #region AI customizations — seconds rendered as HH:MM:SS in the accessor itself, so screen and
+      // export agree; empty while the duration is not computed yet
+      accessorFn: (row) => (row.totalDuration == null ? '' : formatSecondsAsHms(row.totalDuration)),
       id: 'totalDuration',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.production-order-position.TotalDuration') ??
         'TotalDuration',
       sortable: true,
-      filterable: true,
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
       accessorFn: (row) =>
