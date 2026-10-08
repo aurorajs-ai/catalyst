@@ -22,7 +22,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.1'
+  version: '1.2'
 ---
 
 ## When to Use
@@ -292,6 +292,17 @@ generated rules and knows nothing about definitions. A "free" rule is a one-row 
   `@ApplySchema`), the definition `deleteById` handler (cascade and renumber) and its `@Auth`
   (`.update`, not the generated `.delete`), and the hand-written save and reorder inputs in the module
   GraphQL files. The services of the write plan are imported by leaf path (see "Measured traps").
+- **The admin panel is hand-written.** Two routed pages in
+  `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/`: the list
+  (`features/rules-engine-definition-panel.page.ts`, route `automation/rules-engine-definition`:
+  entity, compact tables, definition and row drag) and the detail
+  (`features/rules-engine-definition-detail.page.ts`, routes `…/new?entityId=` and `…/:id`: the
+  structure apart from the rows, condition columns always before action columns, one Save). Its
+  data access and the pure derivation (draft, payload, dirty parts, client checks mirroring the
+  server) live in `data-access/`; the presentational components in `ui/`. **Never run `catalyst
+  generate front` for the four definition modules**: it would emit list and detail screens that
+  duplicate the panel. A regen of the automation navigation or routes drops the hand-added "Reglas"
+  entry and the three panel routes: re-apply them.
 - **Constraint for new actions: an irreversible external side effect (an e-mail, a call to SAP) must
   be emitted AFTER the evaluation's transaction commits, as an event, never inside the action.** A
   savepoint cannot undo it and the consumer's transaction may still roll back. Actions that change
