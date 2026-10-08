@@ -1,0 +1,605 @@
+import '@angular/compiler';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { AsyncSearchSelect } from '@aurora';
+import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
+import {
+  AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineFieldValueTypeEnum as ValueType,
+  type AutomationGetOptionsRulesEngineEntityInput,
+  type AutomationRulesEngineOption,
+} from '@src/src/app/aurora.types';
+import { Observable, of, Subject } from 'rxjs';
+import automationEn from '../../../../../../../../public/i18n/automation/en.json';
+import {
+  DRAFT_ISSUE,
+  type DraftCell,
+  type DraftColumn,
+  type DraftIssue,
+  type RulesEngineCatalog,
+} from '../data-access';
+import {
+  RulesEngineDefinitionCell,
+  type RulesEngineOptionsLoader,
+} from './rules-engine-definition-cell.component';
+import { RulesEngineStringListInput } from './rules-engine-string-list-input.component';
+
+const catalog: RulesEngineCatalog = {
+  fields: [
+    { id: 'f-code', code: 'CODE', label: 'Code', valueType: ValueType.TEXT },
+    { id: 'f-amount', code: 'AMOUNT', label: 'Amount', valueType: ValueType.NUMBER },
+    { id: 'f-state', code: 'STATE', label: 'State', valueType: ValueType.OPTIONS },
+    { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
+  ],
+  operators: [
+    { id: 'o-eq', code: 'EQUALS', label: 'equals', requiresValue: true },
+    { id: 'o-exists', code: 'EXISTS', label: 'exists', requiresValue: false },
+  ],
+  actionTypes: [
+    {
+      id: 'a-forward',
+      code: 'FORWARD',
+      label: 'Forward',
+      parameters: [{ code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true }],
+    },
+    {
+      id: 'a-hold',
+      code: 'HOLD',
+      label: 'Hold',
+      parameters: [{ code: 'days', label: 'Days', type: 'NUMBER', required: true }],
+    },
+    {
+      id: 'a-associate',
+      code: 'ASSOCIATE_PARTNER',
+      label: 'Associate partner',
+      parameters: [{ code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true }],
+    },
+    {
+      id: 'a-move',
+      code: 'MOVE_TO_STATE',
+      label: 'Move to state',
+      parameters: [{ code: 'stateCode', label: 'State', type: 'OPTIONS', required: true }],
+    },
+    {
+      id: 'a-note',
+      code: 'NOTE',
+      label: 'Note',
+      parameters: [
+        { code: 'text', label: 'Text', type: 'TEXT', required: false },
+        { code: 'days', label: 'Days', type: 'NUMBER', required: false },
+      ],
+    },
+    { id: 'a-fail', code: 'FAIL', label: 'Fail', parameters: null },
+  ],
+};
+
+function condition(fieldId: string, operatorId = 'o-eq', allowedValues?: string[]): DraftColumn {
+  return {
+    id: `c-${fieldId}-${operatorId}`,
+    kind: ColumnKind.CONDITION,
+    fieldId,
+    operatorId,
+    actionTypeId: null,
+    allowedValues: allowedValues ?? null,
+  };
+}
+
+function action(actionTypeId: string): DraftColumn {
+  return {
+    id: `c-${actionTypeId}`,
+    kind: ColumnKind.ACTION,
+    fieldId: null,
+    operatorId: null,
+    actionTypeId,
+    allowedValues: null,
+  };
+}
+
+const STATES: AutomationRulesEngineOption[] = [
+  { code: 'OPEN', label: 'Open' },
+  { code: 'CLOSED', label: 'Closed' },
+];
+const PARTNERS: AutomationRulesEngineOption[] = [
+  { code: 'P-1', label: 'Acme Ltd' },
+  { code: 'P-2', label: 'Globex' },
+];
+
+/** Answers like the options query: by `codes`, by `search`, or the plain list. */
+function optionsLoader(): ReturnType<typeof vi.fn<RulesEngineOptionsLoader>> {
+  return vi.fn<RulesEngineOptionsLoader>(
+    (
+      payload: AutomationGetOptionsRulesEngineEntityInput,
+    ): Observable<AutomationRulesEngineOption[]> => {
+      const all =
+        payload.fieldCode === 'STATE' || payload.parameterCode === 'stateCode' ? STATES : PARTNERS;
+
+      if (payload.codes) {
+        return of(all.filter((option) => payload.codes!.includes(option.code)));
+      }
+
+      return of(
+        payload.search
+          ? all.filter((option) =>
+              option.label.toLowerCase().includes(payload.search!.toLowerCase()),
+            )
+          : all,
+      );
+    },
+  );
+}
+
+interface SetupOptions {
+  column: DraftColumn;
+  cell?: DraftCell;
+  disabled?: boolean;
+  issues?: DraftIssue[];
+  loadOptions?: RulesEngineOptionsLoader;
+}
+
+async function setup(options: SetupOptions): Promise<{
+  fixture: ComponentFixture<RulesEngineDefinitionCell>;
+  emitted: (DraftCell | undefined)[];
+}> {
+  TestBed.configureTestingModule({
+    imports: [
+      RulesEngineDefinitionCell,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {}, 'automation/en': automationEn as unknown as Translation },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+  });
+
+  const fixture = TestBed.createComponent(RulesEngineDefinitionCell);
+  const emitted: (DraftCell | undefined)[] = [];
+
+  fixture.componentRef.setInput('column', options.column);
+  fixture.componentRef.setInput('catalog', catalog);
+  fixture.componentRef.setInput('cell', options.cell);
+  fixture.componentRef.setInput('entityId', 'e-1');
+  fixture.componentRef.setInput('ariaLabel', 'Cell');
+  fixture.componentRef.setInput('disabled', options.disabled ?? false);
+  fixture.componentRef.setInput('issues', options.issues ?? []);
+  fixture.componentRef.setInput('loadOptions', options.loadOptions ?? optionsLoader());
+  fixture.componentInstance.cellChange.subscribe((cell) => emitted.push(cell));
+  await settle(fixture);
+
+  return { fixture, emitted };
+}
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+function root(fixture: ComponentFixture<unknown>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+
+function inputs(fixture: ComponentFixture<unknown>): HTMLInputElement[] {
+  return Array.from(root(fixture).querySelectorAll('input'));
+}
+
+function selectElement(fixture: ComponentFixture<unknown>): HTMLSelectElement {
+  return root(fixture).querySelector('select') as HTMLSelectElement;
+}
+
+function optionTexts(select: HTMLSelectElement): string[] {
+  return Array.from(select.options).map((option) => option.textContent!.trim());
+}
+
+function typeInto(fixture: ComponentFixture<unknown>, input: HTMLInputElement, text: string): void {
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+}
+
+function choose(
+  fixture: ComponentFixture<unknown>,
+  select: HTMLSelectElement,
+  value: string,
+): void {
+  select.value = value;
+  select.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+}
+
+function clearButton(fixture: ComponentFixture<unknown>): HTMLButtonElement | null {
+  return root(fixture).querySelector('button[data-testid="clear"]');
+}
+
+function switchOf(fixture: ComponentFixture<unknown>): HTMLElement | null {
+  return root(fixture).querySelector('[role="switch"]');
+}
+
+function searchSelect(fixture: ComponentFixture<unknown>): AsyncSearchSelect {
+  return fixture.debugElement.query(By.directive(AsyncSearchSelect)).componentInstance;
+}
+
+describe('RulesEngineDefinitionCell', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  describe('a text condition', () => {
+    it('should show the stored value in a text input and never a JSON text', async () => {
+      const { fixture } = await setup({
+        column: condition('f-code'),
+        cell: { value: 'A-1', parameters: null },
+      });
+
+      expect(inputs(fixture)).toHaveLength(1);
+      expect(inputs(fixture)[0].value).toBe('A-1');
+      expect(root(fixture).querySelector('textarea')).toBeNull();
+      expect(root(fixture).textContent).not.toContain('{');
+    });
+
+    it('should offer an empty input named "Any value" when the cell is absent', async () => {
+      const { fixture } = await setup({ column: condition('f-code') });
+
+      expect(inputs(fixture)[0].value).toBe('');
+      expect(inputs(fixture)[0].placeholder).toBe('Any value');
+      expect(clearButton(fixture)).toBeNull();
+    });
+
+    it('should create the cell with the typed value', async () => {
+      const { fixture, emitted } = await setup({ column: condition('f-code') });
+
+      typeInto(fixture, inputs(fixture)[0], 'B-2');
+
+      expect(emitted).toEqual([{ value: 'B-2', parameters: null }]);
+    });
+
+    it('should keep a blank typed value as a cell, never as an absent one', async () => {
+      const { fixture, emitted } = await setup({
+        column: condition('f-code'),
+        cell: { value: 'A-1', parameters: null },
+      });
+
+      typeInto(fixture, inputs(fixture)[0], '');
+
+      expect(emitted).toEqual([{ value: '', parameters: null }]);
+    });
+
+    it('should make the cell absent with the clear button', async () => {
+      const { fixture, emitted } = await setup({
+        column: condition('f-code'),
+        cell: { value: 'A-1', parameters: null },
+      });
+
+      clearButton(fixture)!.click();
+
+      expect(emitted).toEqual([undefined]);
+      expect(clearButton(fixture)!.getAttribute('aria-label')).toBe('Clear Cell');
+    });
+
+    it('should mark the input invalid when an issue appears for the cell, and unmark it after', async () => {
+      const issue: DraftIssue = { code: DRAFT_ISSUE.VALUE_REQUIRED, columnId: 'c', rowId: 'r' };
+      const { fixture } = await setup({ column: condition('f-code') });
+
+      expect(inputs(fixture)[0].getAttribute('aria-invalid')).toBeNull();
+
+      fixture.componentRef.setInput('issues', [issue]);
+      await settle(fixture);
+
+      expect(inputs(fixture)[0].getAttribute('aria-invalid')).toBe('true');
+      expect(inputs(fixture)[0].getAttribute('data-matches-spartan-invalid')).toBe('true');
+
+      fixture.componentRef.setInput('issues', []);
+      await settle(fixture);
+
+      expect(inputs(fixture)[0].getAttribute('aria-invalid')).toBeNull();
+    });
+
+    it('should disable every control when disabled', async () => {
+      const { fixture } = await setup({
+        column: condition('f-code'),
+        cell: { value: 'A-1', parameters: null },
+        disabled: true,
+      });
+
+      expect(inputs(fixture)[0].disabled).toBe(true);
+      expect(clearButton(fixture)!.disabled).toBe(true);
+    });
+  });
+
+  describe('a number condition', () => {
+    it('should use a numeric input and keep the value as the string the draft stores', async () => {
+      const { fixture, emitted } = await setup({ column: condition('f-amount') });
+
+      expect(inputs(fixture)[0].type).toBe('number');
+
+      typeInto(fixture, inputs(fixture)[0], '12.5');
+
+      expect(emitted).toEqual([{ value: '12.5', parameters: null }]);
+    });
+  });
+
+  describe('a condition with allowed values', () => {
+    const column = condition('f-code', 'o-eq', ['A-1', 'B-2']);
+
+    it('should offer exactly the allowed values plus the empty choice', async () => {
+      const { fixture } = await setup({ column, cell: { value: 'B-2', parameters: null } });
+
+      expect(inputs(fixture)).toHaveLength(0);
+      expect(optionTexts(selectElement(fixture))).toEqual(['Any value', 'A-1', 'B-2']);
+      expect(selectElement(fixture).value).toBe('B-2');
+    });
+
+    it('should emit the chosen value, and an absent cell for the empty choice', async () => {
+      const { fixture, emitted } = await setup({
+        column,
+        cell: { value: 'B-2', parameters: null },
+      });
+
+      choose(fixture, selectElement(fixture), 'A-1');
+      choose(fixture, selectElement(fixture), '');
+
+      expect(emitted).toEqual([{ value: 'A-1', parameters: null }, undefined]);
+    });
+  });
+
+  describe('an options condition', () => {
+    it('should load the list of the field and show labels, selecting the stored code', async () => {
+      const loadOptions = optionsLoader();
+      const { fixture } = await setup({
+        column: condition('f-state'),
+        cell: { value: 'CLOSED', parameters: null },
+        loadOptions,
+      });
+
+      expect(loadOptions).toHaveBeenCalledWith({ entityId: 'e-1', fieldCode: 'STATE' });
+      expect(optionTexts(selectElement(fixture))).toEqual(['Any value', 'Open', 'Closed']);
+      expect(selectElement(fixture).selectedOptions[0].textContent!.trim()).toBe('Closed');
+    });
+
+    it('should emit the code of the chosen label', async () => {
+      const { fixture, emitted } = await setup({ column: condition('f-state') });
+
+      choose(fixture, selectElement(fixture), 'OPEN');
+
+      expect(emitted).toEqual([{ value: 'OPEN', parameters: null }]);
+    });
+
+    it('should resolve a stored code the list does not hold by its code', async () => {
+      const loadOptions = vi.fn<RulesEngineOptionsLoader>((payload) =>
+        of(payload.codes ? [{ code: 'ARCHIVED', label: 'Archived' }] : STATES),
+      );
+      const { fixture } = await setup({
+        column: condition('f-state'),
+        cell: { value: 'ARCHIVED', parameters: null },
+        loadOptions,
+      });
+
+      expect(loadOptions).toHaveBeenCalledWith({
+        entityId: 'e-1',
+        fieldCode: 'STATE',
+        codes: ['ARCHIVED'],
+      });
+      expect(selectElement(fixture).selectedOptions[0].textContent!.trim()).toBe('Archived');
+    });
+  });
+
+  describe('a reference condition', () => {
+    it('should resolve the label of a stored code by its code, never showing the code', async () => {
+      const loadOptions = optionsLoader();
+      const { fixture } = await setup({
+        column: condition('f-partner'),
+        cell: { value: 'P-1', parameters: null },
+        loadOptions,
+      });
+
+      expect(loadOptions).toHaveBeenCalledWith({
+        entityId: 'e-1',
+        fieldCode: 'PARTNER',
+        codes: ['P-1'],
+      });
+      expect(searchSelect(fixture).value()).toBe('P-1');
+      expect(searchSelect(fixture).options()).toEqual([{ value: 'P-1', label: 'Acme Ltd' }]);
+      expect(inputs(fixture)[0].value).toBe('Acme Ltd');
+    });
+
+    it('should not call the options query on an absent cell until the user searches', async () => {
+      const loadOptions = optionsLoader();
+      const { fixture } = await setup({ column: condition('f-partner'), loadOptions });
+
+      expect(loadOptions).not.toHaveBeenCalled();
+
+      searchSelect(fixture).searchChange.emit('glob');
+      await settle(fixture);
+
+      expect(loadOptions).toHaveBeenCalledWith({
+        entityId: 'e-1',
+        fieldCode: 'PARTNER',
+        search: 'glob',
+      });
+      expect(searchSelect(fixture).options()).toEqual([{ value: 'P-2', label: 'Globex' }]);
+    });
+
+    it('should show the spinner while a search is in flight and ignore a stale answer', async () => {
+      const first = new Subject<AutomationRulesEngineOption[]>();
+      const second = new Subject<AutomationRulesEngineOption[]>();
+      const loadOptions = vi
+        .fn<RulesEngineOptionsLoader>()
+        .mockReturnValueOnce(first)
+        .mockReturnValueOnce(second);
+      const { fixture } = await setup({ column: condition('f-partner'), loadOptions });
+
+      searchSelect(fixture).searchChange.emit('a');
+      searchSelect(fixture).searchChange.emit('ac');
+      await settle(fixture);
+
+      expect(searchSelect(fixture).loading()).toBe(true);
+
+      second.next(PARTNERS.slice(0, 1));
+      second.complete();
+      first.next([{ code: 'STALE', label: 'Stale' }]);
+      await settle(fixture);
+
+      expect(searchSelect(fixture).loading()).toBe(false);
+      expect(searchSelect(fixture).options()).toEqual([{ value: 'P-1', label: 'Acme Ltd' }]);
+    });
+
+    it('should emit the code of the picked option and an absent cell when it is cleared', async () => {
+      const { fixture, emitted } = await setup({
+        column: condition('f-partner'),
+        cell: { value: 'P-1', parameters: null },
+      });
+
+      searchSelect(fixture).value.set('P-2');
+      searchSelect(fixture).value.set(null);
+
+      expect(emitted).toEqual([{ value: 'P-2', parameters: null }, undefined]);
+    });
+  });
+
+  describe('an operator without a value', () => {
+    const column = condition('f-code', 'o-exists');
+
+    it('should be a switch whose state is whether the cell exists', async () => {
+      const present = await setup({ column, cell: { value: null, parameters: null } });
+      TestBed.resetTestingModule();
+      const absent = await setup({ column });
+
+      expect(inputs(present.fixture)).toHaveLength(0);
+      expect(switchOf(present.fixture)!.getAttribute('aria-checked')).toBe('true');
+      expect(switchOf(absent.fixture)!.getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('should create the cell without a value when switched on, and drop it when off', async () => {
+      const { fixture, emitted } = await setup({ column });
+
+      switchOf(fixture)!.click();
+      fixture.componentRef.setInput('cell', { value: null, parameters: null });
+      await settle(fixture);
+      switchOf(fixture)!.click();
+
+      expect(emitted).toEqual([{ value: null, parameters: null }, undefined]);
+    });
+  });
+
+  describe('an action cell', () => {
+    it('should type the recipients of FORWARD as an email list', async () => {
+      const { fixture, emitted } = await setup({ column: action('a-forward') });
+      const list = fixture.debugElement.query(By.directive(RulesEngineStringListInput));
+
+      expect(list).not.toBeNull();
+
+      typeInto(fixture, inputs(fixture)[0], 'not-an-email');
+      (root(fixture).querySelector('button[data-testid="add"]') as HTMLButtonElement).click();
+      expect(emitted).toEqual([]);
+
+      typeInto(fixture, inputs(fixture)[0], 'ops@example.com');
+      (root(fixture).querySelector('button[data-testid="add"]') as HTMLButtonElement).click();
+
+      expect(emitted).toEqual([{ value: null, parameters: { recipients: ['ops@example.com'] } }]);
+    });
+
+    it('should type the days of HOLD as a number, not as text', async () => {
+      const { fixture, emitted } = await setup({ column: action('a-hold') });
+
+      typeInto(fixture, inputs(fixture)[0], '7');
+
+      expect(inputs(fixture)[0].type).toBe('number');
+      expect(emitted).toEqual([{ value: null, parameters: { days: 7 } }]);
+    });
+
+    it('should drop an optional parameter the user empties and keep its siblings', async () => {
+      const { fixture, emitted } = await setup({
+        column: action('a-note'),
+        cell: { value: null, parameters: { text: 'hi', days: 3 } },
+      });
+      const [text, days] = inputs(fixture);
+
+      expect(text.type).toBe('text');
+      expect(text.value).toBe('hi');
+      expect(days.value).toBe('3');
+      expect(root(fixture).textContent).toContain('Text');
+      expect(root(fixture).textContent).toContain('Days');
+
+      typeInto(fixture, days, '');
+
+      expect(emitted).toEqual([{ value: null, parameters: { text: 'hi' } }]);
+    });
+
+    it('should not mutate the parameters object it received', async () => {
+      const parameters = { text: 'hi', days: 3 };
+      const { fixture } = await setup({
+        column: action('a-note'),
+        cell: { value: null, parameters },
+      });
+
+      typeInto(fixture, inputs(fixture)[1], '9');
+
+      expect(parameters).toEqual({ text: 'hi', days: 3 });
+    });
+
+    it('should pick the state of MOVE_TO_STATE from the action parameter list', async () => {
+      const loadOptions = optionsLoader();
+      const { fixture, emitted } = await setup({ column: action('a-move'), loadOptions });
+
+      expect(loadOptions).toHaveBeenCalledWith({
+        entityId: 'e-1',
+        actionTypeCode: 'MOVE_TO_STATE',
+        parameterCode: 'stateCode',
+      });
+
+      choose(fixture, selectElement(fixture), 'CLOSED');
+
+      expect(emitted).toEqual([{ value: null, parameters: { stateCode: 'CLOSED' } }]);
+    });
+
+    it('should search the partner of ASSOCIATE_PARTNER and show a stored one by label', async () => {
+      const loadOptions = optionsLoader();
+      const { fixture, emitted } = await setup({
+        column: action('a-associate'),
+        cell: { value: null, parameters: { partnerCode: 'P-1' } },
+        loadOptions,
+      });
+
+      expect(loadOptions).toHaveBeenCalledWith({
+        entityId: 'e-1',
+        actionTypeCode: 'ASSOCIATE_PARTNER',
+        parameterCode: 'partnerCode',
+        codes: ['P-1'],
+      });
+      expect(inputs(fixture)[0].value).toBe('Acme Ltd');
+
+      searchSelect(fixture).value.set('P-2');
+
+      expect(emitted).toEqual([{ value: null, parameters: { partnerCode: 'P-2' } }]);
+    });
+
+    it('should be a switch for an action type with no parameters', async () => {
+      const { fixture, emitted } = await setup({ column: action('a-fail') });
+
+      switchOf(fixture)!.click();
+
+      expect(emitted).toEqual([{ value: null, parameters: null }]);
+    });
+
+    it('should mark only the parameter an issue names', async () => {
+      const { fixture } = await setup({
+        column: action('a-note'),
+        cell: { value: null, parameters: { text: 'hi', days: 3 } },
+      });
+
+      fixture.componentRef.setInput('issues', [
+        { code: DRAFT_ISSUE.PARAMETER_INVALID, columnId: 'c', rowId: 'r', parameterCode: 'days' },
+      ]);
+      await settle(fixture);
+      const [text, days] = inputs(fixture);
+
+      expect(days.getAttribute('aria-invalid')).toBe('true');
+      expect(text.getAttribute('aria-invalid')).toBeNull();
+    });
+  });
+
+  it('should render nothing to edit while the column has not picked its field and operator', async () => {
+    const { fixture } = await setup({
+      column: { ...condition('f-code'), operatorId: null },
+    });
+
+    expect(inputs(fixture)).toHaveLength(0);
+    expect(selectElement(fixture)).toBeNull();
+  });
+});

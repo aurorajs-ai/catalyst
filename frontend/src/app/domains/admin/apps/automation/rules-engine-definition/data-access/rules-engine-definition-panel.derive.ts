@@ -309,6 +309,20 @@ export function parameterControlKind(type: RulesEngineParameterType): CellContro
   return CELL_CONTROL[type];
 }
 
+/** The header text of a column; empty while the column has not picked everything it needs. */
+export function columnLabel(column: DraftColumn, catalog: RulesEngineCatalog): string {
+  if (column.kind === COLUMN_KIND.ACTION) {
+    return (
+      catalog.actionTypes.find((candidate) => candidate.id === column.actionTypeId)?.label ?? ''
+    );
+  }
+
+  const field = catalog.fields.find((candidate) => candidate.id === column.fieldId);
+  const operator = catalog.operators.find((candidate) => candidate.id === column.operatorId);
+
+  return field && operator ? `${field.label} ${operator.label}` : '';
+}
+
 /** A type that declares none has `null` parameters: its cell carries no data. */
 export function actionParameters(
   actionType: Pick<AutomationRulesEngineActionType, 'parameters'>,
@@ -344,6 +358,11 @@ function hasText(value: string | null | undefined): value is string {
   return value !== null && value !== undefined && value !== '';
 }
 
+/** The address shape the server accepts; the string-list input reuses it to reject at typing time. */
+export function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value);
+}
+
 function isParameterMissing(value: unknown): boolean {
   return value === undefined || value === null || value === '';
 }
@@ -356,12 +375,20 @@ function isParameterValid(type: RulesEngineParameterType, value: unknown): boole
       return (
         Array.isArray(value) &&
         value.length > 0 &&
-        value.every((email) => typeof email === 'string' && EMAIL_PATTERN.test(email)) &&
+        value.every((email) => typeof email === 'string' && isValidEmail(email)) &&
         new Set(value).size === value.length
       );
     default:
       return typeof value === 'string';
   }
+}
+
+/** Allowed values narrow a free-value field compared to a value; other fields already pick from a list. */
+export function canRestrictValues(
+  valueType: AutomationRulesEngineFieldValueTypeEnum,
+  requiresValue: boolean,
+): boolean {
+  return requiresValue && takesFreeValue(valueType);
 }
 
 function allowedValuesIssue(
@@ -375,7 +402,7 @@ function allowedValuesIssue(
     return null;
   }
 
-  if (!operator.requiresValue || !takesFreeValue(field.valueType)) {
+  if (!canRestrictValues(field.valueType, operator.requiresValue)) {
     return DRAFT_ISSUE.ALLOWED_VALUES_FORBIDDEN;
   }
 

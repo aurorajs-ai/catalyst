@@ -4,14 +4,17 @@ import {
 } from '@src/src/app/aurora.types';
 import {
   actionParameters,
+  canRestrictValues,
   CELL_CONTROL,
   cellDisplayText,
+  columnLabel,
   conditionControlKind,
   definitionDirtyParts,
   DRAFT_ISSUE,
   draftFromDefinition,
   draftToSavePayload,
   emptyDraft,
+  isValidEmail,
   moveItem,
   parameterControlKind,
   validateDraft,
@@ -872,5 +875,55 @@ describe('cellDisplayText', () => {
     expect(cellDisplayText({ value: null, parameters: null }, failColumn, catalog, labelOf)).toBe(
       '✓',
     );
+  });
+});
+
+describe('isValidEmail', () => {
+  it('should accept an address with a local part, an at sign and a dotted domain', () => {
+    expect(isValidEmail('ops@example.com')).toBe(true);
+  });
+
+  it('should reject text without an at sign, without a dotted domain or with spaces', () => {
+    expect(isValidEmail('ops')).toBe(false);
+    expect(isValidEmail('ops@example')).toBe(false);
+    expect(isValidEmail('o ps@example.com')).toBe(false);
+    expect(isValidEmail('')).toBe(false);
+  });
+});
+
+describe('columnLabel', () => {
+  it('should name a condition column by its field and its operator', () => {
+    const draft = persistedDraft();
+
+    expect(columnLabel(draft.columns[1], catalog)).toBe('State equals');
+  });
+
+  it('should name an action column by its action type', () => {
+    const draft = persistedDraft();
+
+    expect(columnLabel(draft.columns[2], catalog)).toBe('Hold');
+  });
+
+  it('should be empty while a column has not picked everything it needs', () => {
+    const draft = persistedDraft();
+
+    expect(columnLabel({ ...draft.columns[0], operatorId: null }, catalog)).toBe('');
+    expect(columnLabel({ ...draft.columns[2], actionTypeId: 'a-gone' }, catalog)).toBe('');
+  });
+});
+
+describe('canRestrictValues', () => {
+  it('should allow a restriction for a free-value field compared to a value', () => {
+    expect(canRestrictValues(ValueType.TEXT, true)).toBe(true);
+    expect(canRestrictValues(ValueType.NUMBER, true)).toBe(true);
+  });
+
+  it('should refuse it for options and references, which already pick from a list', () => {
+    expect(canRestrictValues(ValueType.OPTIONS, true)).toBe(false);
+    expect(canRestrictValues(ValueType.REFERENCE, true)).toBe(false);
+  });
+
+  it('should refuse it when the operator takes no value', () => {
+    expect(canRestrictValues(ValueType.TEXT, false)).toBe(false);
   });
 });
