@@ -17,6 +17,7 @@ import {
   type BusinessPartnerPortalLegalEntity,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
+import { PartnerAddressListComponent } from '../../partner-address/features';
 import { PartnerContactListComponent } from '../../partner-contact/features';
 import { BUSINESS_PARTNER_DETAIL_CONFIG } from '../data-access/business-partner.detail-config';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';
@@ -31,6 +32,7 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
     HlmSpinnerImports,
     BusinessPartnerFormComponent,
     PartnerContactListComponent,
+    PartnerAddressListComponent,
   ],
   providers: [provideIcons({ lucideBuilding2 }), provideTranslocoScope('business-partner-portal')],
   template: `
@@ -108,6 +110,27 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
             <div hlmCardContent>
               <!-- #region AI customizations — thread parent tenantId to embed contacts (D5/D6) -->
               <au-partner-contact-list
+                [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                [parentTenantId]="shell.initial()?.tenantId ?? ''"
+                mode="embed"
+                surface="card"
+              />
+              <!-- #endregion AI customizations -->
+            </div>
+          </section>
+        }
+
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('business-partner-portal.partner-address.Title') }}</h3>
+            </div>
+            <div hlmCardContent>
+              <!-- #region AI customizations — thread parent tenantId to embed addresses (D5/D6) -->
+              <au-partner-address-list
                 [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
                 [parentTenantId]="shell.initial()?.tenantId ?? ''"
                 mode="embed"

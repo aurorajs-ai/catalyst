@@ -144,6 +144,21 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.
+  - name: addresses
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-elements-manager
+    relationship:
+      type: one-to-many
+      singularName: address
+      aggregateName: BusinessPartnerPortalPartnerAddress
+      modulePath: business-partner-portal/partner-address
+      key: businessPartnerId
+      field: businessPartner
+      avoidConstraint: true
+    description: |
+      One-to-many relationship with partner addresses. Represents all physical locations of this business partner (billing, shipping, office, warehouse). The address of type BILLING is the billing address of the partner. NULL or empty indicates no addresses registered.
   - name: partnerPaymentMethods
     type: relationship
     nullable: true

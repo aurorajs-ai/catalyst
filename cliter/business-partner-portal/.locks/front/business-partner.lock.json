@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/data-access/index.ts"
     },
     {
-      "integrity": "sha1:6eca9f4ee6311017777b14855123547f78743d0b",
+      "integrity": "sha1:f5ef98012cf1c01d79282020fec5b028092e155b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/features/business-partner-detail.component.ts"
     },
     {
