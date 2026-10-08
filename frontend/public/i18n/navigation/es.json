@@ -156,5 +156,7 @@
   "RulesEngineActions": "Acciones del motor de reglas",
   "RulesEngineMailboxes": "Buzones del motor de reglas",
   "RulesEngineDestinationCodes": "Códigos de destino del motor de reglas",
-  "RulesEngineRules": "Reglas del motor de reglas"
+  "RulesEngineRules": "Reglas del motor de reglas",
+  "SapPullSources": "SapPullSources",
+  "SapPullRecords": "SapPullRecords"
 }

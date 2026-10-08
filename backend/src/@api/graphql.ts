@@ -222,6 +222,12 @@ export enum SapIntegrationSapEventLogStatusEnum {
     DEAD_LETTERED = "DEAD_LETTERED"
 }
 
+export enum SapIntegrationSapPullRecordStatusEnum {
+    PENDING = "PENDING",
+    PROCESSED = "PROCESSED",
+    FAILED = "FAILED"
+}
+
 export enum SapIntegrationSapSyncErrorSourceEnum {
     EVENT_MESH = "EVENT_MESH",
     POLLING = "POLLING"
@@ -2898,6 +2904,111 @@ export interface SapIntegrationUpdateSapEventLogsInput {
     connectionId?: Nullable<GraphQLString>;
 }
 
+export interface SapIntegrationCreateSapPullRecordInput {
+    id: string;
+    businessObjectCode: GraphQLString;
+    sapKey: GraphQLString;
+    payload: JSON;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: GraphQLInt;
+    errorMessage?: Nullable<GraphQLString>;
+    processedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationUpdateSapPullRecordByIdInput {
+    id: string;
+    businessObjectCode?: Nullable<GraphQLString>;
+    sapKey?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    status?: Nullable<SapIntegrationSapPullRecordStatusEnum>;
+    attempts?: Nullable<GraphQLInt>;
+    errorMessage?: Nullable<GraphQLString>;
+    processedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationUpdateSapPullRecordsInput {
+    id?: Nullable<string>;
+    businessObjectCode?: Nullable<GraphQLString>;
+    sapKey?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    status?: Nullable<SapIntegrationSapPullRecordStatusEnum>;
+    attempts?: Nullable<GraphQLInt>;
+    errorMessage?: Nullable<GraphQLString>;
+    processedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationCreateSapPullSourceInput {
+    id: string;
+    businessObjectCode: GraphQLString;
+    service: GraphQLString;
+    entitySet: GraphQLString;
+    keyField: GraphQLString;
+    expand?: Nullable<GraphQLString>;
+    select?: Nullable<GraphQLString>;
+    creationDateField: GraphQLString;
+    creationTimeField: GraphQLString;
+    changeDateField: GraphQLString;
+    changeTimeField: GraphQLString;
+    pageSize: GraphQLInt;
+    intervalMinutes: GraphQLInt;
+    overlapSeconds: GraphQLInt;
+    maxAttempts: GraphQLInt;
+    retentionDays: GraphQLInt;
+    isActive: GraphQLBoolean;
+    watermarkDate?: Nullable<GraphQLISODateTime>;
+    watermarkTime?: Nullable<GraphQLString>;
+    creationWatermarkDate?: Nullable<GraphQLISODateTime>;
+    creationWatermarkTime?: Nullable<GraphQLString>;
+}
+
+export interface SapIntegrationUpdateSapPullSourceByIdInput {
+    id: string;
+    businessObjectCode?: Nullable<GraphQLString>;
+    service?: Nullable<GraphQLString>;
+    entitySet?: Nullable<GraphQLString>;
+    keyField?: Nullable<GraphQLString>;
+    expand?: Nullable<GraphQLString>;
+    select?: Nullable<GraphQLString>;
+    creationDateField?: Nullable<GraphQLString>;
+    creationTimeField?: Nullable<GraphQLString>;
+    changeDateField?: Nullable<GraphQLString>;
+    changeTimeField?: Nullable<GraphQLString>;
+    pageSize?: Nullable<GraphQLInt>;
+    intervalMinutes?: Nullable<GraphQLInt>;
+    overlapSeconds?: Nullable<GraphQLInt>;
+    maxAttempts?: Nullable<GraphQLInt>;
+    retentionDays?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+    watermarkDate?: Nullable<GraphQLISODateTime>;
+    watermarkTime?: Nullable<GraphQLString>;
+    creationWatermarkDate?: Nullable<GraphQLISODateTime>;
+    creationWatermarkTime?: Nullable<GraphQLString>;
+}
+
+export interface SapIntegrationUpdateSapPullSourcesInput {
+    id?: Nullable<string>;
+    businessObjectCode?: Nullable<GraphQLString>;
+    service?: Nullable<GraphQLString>;
+    entitySet?: Nullable<GraphQLString>;
+    keyField?: Nullable<GraphQLString>;
+    expand?: Nullable<GraphQLString>;
+    select?: Nullable<GraphQLString>;
+    creationDateField?: Nullable<GraphQLString>;
+    creationTimeField?: Nullable<GraphQLString>;
+    changeDateField?: Nullable<GraphQLString>;
+    changeTimeField?: Nullable<GraphQLString>;
+    pageSize?: Nullable<GraphQLInt>;
+    intervalMinutes?: Nullable<GraphQLInt>;
+    overlapSeconds?: Nullable<GraphQLInt>;
+    maxAttempts?: Nullable<GraphQLInt>;
+    retentionDays?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+    watermarkDate?: Nullable<GraphQLISODateTime>;
+    watermarkTime?: Nullable<GraphQLString>;
+    creationWatermarkDate?: Nullable<GraphQLISODateTime>;
+    creationWatermarkTime?: Nullable<GraphQLString>;
+}
+
 export interface SapIntegrationCreateSapSyncErrorInput {
     id: string;
     source: SapIntegrationSapSyncErrorSourceEnum;
@@ -3559,6 +3670,14 @@ export interface IQuery {
     sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
     sapIntegrationPaginateSapEventLogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    sapIntegrationFindSapPullRecord(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationFindSapPullRecordById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationGetSapPullRecords(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord>[] | Promise<Nullable<SapIntegrationSapPullRecord>[]>;
+    sapIntegrationPaginateSapPullRecords(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    sapIntegrationFindSapPullSource(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationFindSapPullSourceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationGetSapPullSources(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource>[] | Promise<Nullable<SapIntegrationSapPullSource>[]>;
+    sapIntegrationPaginateSapPullSources(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     sapIntegrationFindSapSyncError(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationFindSapSyncErrorById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationGetSapSyncErrors(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
@@ -3940,6 +4059,19 @@ export interface IMutation {
     sapIntegrationUpsertSapEventLog(payload: SapIntegrationUpdateSapEventLogByIdInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationDeleteSapEventLogById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationDeleteSapEventLogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
+    sapIntegrationCreateSapPullRecord(payload: SapIntegrationCreateSapPullRecordInput): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationCreateSapPullRecords(payload: Nullable<SapIntegrationCreateSapPullRecordInput>[]): boolean | Promise<boolean>;
+    sapIntegrationUpdateSapPullRecordById(payload: SapIntegrationUpdateSapPullRecordByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationUpdateSapPullRecords(payload: SapIntegrationUpdateSapPullRecordsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord>[] | Promise<Nullable<SapIntegrationSapPullRecord>[]>;
+    sapIntegrationUpsertSapPullRecord(payload: SapIntegrationUpdateSapPullRecordByIdInput): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationDeleteSapPullRecordById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord> | Promise<Nullable<SapIntegrationSapPullRecord>>;
+    sapIntegrationDeleteSapPullRecords(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullRecord>[] | Promise<Nullable<SapIntegrationSapPullRecord>[]>;
+    sapIntegrationCreateSapPullSource(payload: SapIntegrationCreateSapPullSourceInput): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationUpdateSapPullSourceById(payload: SapIntegrationUpdateSapPullSourceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationUpdateSapPullSources(payload: SapIntegrationUpdateSapPullSourcesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource>[] | Promise<Nullable<SapIntegrationSapPullSource>[]>;
+    sapIntegrationUpsertSapPullSource(payload: SapIntegrationUpdateSapPullSourceByIdInput): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationDeleteSapPullSourceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
+    sapIntegrationDeleteSapPullSources(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource>[] | Promise<Nullable<SapIntegrationSapPullSource>[]>;
     sapIntegrationCreateSapSyncError(payload: SapIntegrationCreateSapSyncErrorInput): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationUpdateSapSyncErrorById(payload: SapIntegrationUpdateSapSyncErrorByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationUpdateSapSyncErrors(payload: SapIntegrationUpdateSapSyncErrorsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
@@ -5484,6 +5616,49 @@ export interface SapIntegrationSapEventLog {
     attempts: GraphQLInt;
     lastAttemptAt?: Nullable<GraphQLISODateTime>;
     connectionId?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationSapPullRecord {
+    id: string;
+    rowId: GraphQLInt;
+    businessObjectCode: GraphQLString;
+    sapKey: GraphQLString;
+    payload: JSON;
+    status: SapIntegrationSapPullRecordStatusEnum;
+    attempts: GraphQLInt;
+    errorMessage?: Nullable<GraphQLString>;
+    processedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface SapIntegrationSapPullSource {
+    id: string;
+    rowId: GraphQLInt;
+    businessObjectCode: GraphQLString;
+    service: GraphQLString;
+    entitySet: GraphQLString;
+    keyField: GraphQLString;
+    expand?: Nullable<GraphQLString>;
+    select?: Nullable<GraphQLString>;
+    creationDateField: GraphQLString;
+    creationTimeField: GraphQLString;
+    changeDateField: GraphQLString;
+    changeTimeField: GraphQLString;
+    pageSize: GraphQLInt;
+    intervalMinutes: GraphQLInt;
+    overlapSeconds: GraphQLInt;
+    maxAttempts: GraphQLInt;
+    retentionDays: GraphQLInt;
+    isActive: GraphQLBoolean;
+    watermarkDate?: Nullable<GraphQLISODateTime>;
+    watermarkTime?: Nullable<GraphQLString>;
+    creationWatermarkDate?: Nullable<GraphQLISODateTime>;
+    creationWatermarkTime?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

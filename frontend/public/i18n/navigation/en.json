@@ -156,5 +156,7 @@
   "RulesEngineActions": "Rules engine actions",
   "RulesEngineMailboxes": "Rules engine mailboxes",
   "RulesEngineDestinationCodes": "Rules engine destination codes",
-  "RulesEngineRules": "Rules engine rules"
+  "RulesEngineRules": "Rules engine rules",
+  "SapPullSources": "SapPullSources",
+  "SapPullRecords": "SapPullRecords"
 }

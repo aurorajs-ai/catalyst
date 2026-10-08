@@ -33,6 +33,20 @@ export const sapIntegrationNavigation: NavItem[] = [
         icon: 'lucideAlertCircle',
         permission: 'sapIntegration.sapSyncError.access',
       },
+      {
+        title: 'SapPullSources',
+        translation: 'navigation.SapPullSources',
+        url: '/sap-integration/sap-pull-source',
+        icon: 'lucideDownloadCloud',
+        permission: 'sapIntegration.sapPullSource.access',
+      },
+      {
+        title: 'SapPullRecords',
+        translation: 'navigation.SapPullRecords',
+        url: '/sap-integration/sap-pull-record',
+        icon: 'lucideInbox',
+        permission: 'sapIntegration.sapPullRecord.access',
+      },
     ],
   },
 ];

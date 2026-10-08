@@ -1,0 +1,2 @@
+ALTER TABLE "sap_integration_sap_pull_source" ADD COLUMN "creation_watermark_date" date;--> statement-breakpoint
+ALTER TABLE "sap_integration_sap_pull_source" ADD COLUMN "creation_watermark_time" varchar(8);

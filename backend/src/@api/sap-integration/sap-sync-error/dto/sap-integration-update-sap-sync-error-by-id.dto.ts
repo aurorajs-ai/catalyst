@@ -19,7 +19,7 @@ export class SapIntegrationUpdateSapSyncErrorByIdDto {
   @ApiProperty({
     enum: SapIntegrationSapSyncErrorSourceEnum,
     description:
-      'Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la sincronización periódica OData (BusinessPartnerPollingSync). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?".',
+      'Origen del error: canal de integración que produjo el fallo. EVENT_MESH indica que el error proviene de la ruta basada en CloudEvents (BullMQ worker). POLLING indica que proviene de la extracción periódica OData por delta (ruta pull, SapPullWorker). Es el eje de unificación D1: permite al dashboard filtrar errores por canal y responder a la pregunta "¿qué canal está degradado?".',
   })
   source?: SapIntegrationSapSyncErrorSourceEnum;
 
@@ -61,7 +61,7 @@ export class SapIntegrationUpdateSapSyncErrorByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (el poller no genera registros en SapEventLog).',
+      'Enlace lógico (no FK) al campo eventId de SapEventLog cuando source=EVENT_MESH. Permite correlacionar el error con el evento CloudEvents original y su estado de ciclo de vida (DEAD_LETTERED). NULL cuando source=POLLING (la ruta pull no genera registros en SapEventLog).',
   })
   eventId?: string;
 
