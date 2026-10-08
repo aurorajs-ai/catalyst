@@ -6,6 +6,7 @@ import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/busin
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
+import { businessPartnerPortalPartnerAddressTable } from '@app/business-partner-portal/partner-address/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPartnerPaymentMethodTable } from '@app/business-partner-portal/partner-payment-method/index.js';
 import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/index.js';
@@ -34,6 +35,7 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalPurchaseInvoiceTaxBreakdown:
     businessPartnerPortalPurchaseInvoiceTaxBreakdownTable,
   businessPartnerPortalPurchaseInvoiceTrace: businessPartnerPortalPurchaseInvoiceTraceTable,
+  businessPartnerPortalPartnerAddress: businessPartnerPortalPartnerAddressTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -41,6 +43,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     contacts: r.many.businessPartnerPortalPartnerContact({
       from: r.businessPartnerPortalBusinessPartner.id,
       to: r.businessPartnerPortalPartnerContact.businessPartnerId,
+    }),
+    addresses: r.many.businessPartnerPortalPartnerAddress({
+      from: r.businessPartnerPortalBusinessPartner.id,
+      to: r.businessPartnerPortalPartnerAddress.businessPartnerId,
     }),
     partnerPaymentMethods: r.many.businessPartnerPortalPartnerPaymentMethod({
       from: r.businessPartnerPortalBusinessPartner.id,
@@ -169,6 +175,12 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
       from: r.businessPartnerPortalPurchaseInvoiceTrace.purchaseInvoiceHeaderId,
       to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+    }),
+  },
+  businessPartnerPortalPartnerAddress: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalPartnerAddress.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
     }),
   },
 }));

@@ -39,6 +39,15 @@ export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
     SUPPLIER_TIN_MISMATCH = "SUPPLIER_TIN_MISMATCH"
 }
 
+export enum BusinessPartnerPortalPartnerAddressTypeEnum {
+    BILLING = "BILLING",
+    SHIPPING = "SHIPPING",
+    OFFICE = "OFFICE",
+    WAREHOUSE = "WAREHOUSE",
+    HEADQUARTERS = "HEADQUARTERS",
+    OTHER = "OTHER"
+}
+
 export enum BusinessPartnerPortalPaymentMethodTypeEnum {
     ELECTRONIC = "ELECTRONIC",
     CASH = "CASH",
@@ -876,6 +885,72 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     isActive?: Nullable<GraphQLBoolean>;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalCreatePartnerAddressInput {
+    id: string;
+    externalId?: Nullable<GraphQLString>;
+    tenantId: string;
+    businessPartnerId: string;
+    type: BusinessPartnerPortalPartnerAddressTypeEnum;
+    label?: Nullable<GraphQLString>;
+    addressLine1: GraphQLString;
+    addressLine2?: Nullable<GraphQLString>;
+    city: GraphQLString;
+    postalCode?: Nullable<GraphQLString>;
+    countryId: string;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    isPrimary: GraphQLBoolean;
+    isActive: GraphQLBoolean;
+    notes?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdatePartnerAddressByIdInput {
+    id: string;
+    externalId?: Nullable<GraphQLString>;
+    tenantId?: Nullable<string>;
+    businessPartnerId?: Nullable<string>;
+    type?: Nullable<BusinessPartnerPortalPartnerAddressTypeEnum>;
+    label?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    isPrimary?: Nullable<GraphQLBoolean>;
+    isActive?: Nullable<GraphQLBoolean>;
+    notes?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdatePartnerAddressesInput {
+    id?: Nullable<string>;
+    externalId?: Nullable<GraphQLString>;
+    tenantId?: Nullable<string>;
+    businessPartnerId?: Nullable<string>;
+    type?: Nullable<BusinessPartnerPortalPartnerAddressTypeEnum>;
+    label?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    isPrimary?: Nullable<GraphQLBoolean>;
+    isActive?: Nullable<GraphQLBoolean>;
+    notes?: Nullable<GraphQLString>;
 }
 
 export interface BusinessPartnerPortalCreatePartnerContactInput {
@@ -3501,6 +3576,12 @@ export interface IQuery {
     businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     businessPartnerPortalPaginateLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPartnerAddress(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
+    businessPartnerPortalFindPartnerAddressById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
+    businessPartnerPortalGetPartnerAddresses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress>[] | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
+    businessPartnerPortalPaginatePartnerAddresses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalPaginatePartnerAddressTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress>[] | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
+    businessPartnerPortalFindByIdPartnerAddressTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress>[] | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
     businessPartnerPortalFindPartnerContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -3859,6 +3940,12 @@ export interface IMutation {
     businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalCreatePartnerAddress(payload: BusinessPartnerPortalCreatePartnerAddressInput): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
+    businessPartnerPortalUpdatePartnerAddressById(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
+    businessPartnerPortalDeletePartnerAddressById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
+    businessPartnerPortalCreatePartnerAddressTenant(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    businessPartnerPortalUpdateByIdPartnerAddressTenant(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    businessPartnerPortalDeleteByIdPartnerAddressTenant(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalCreatePartnerContact(payload: BusinessPartnerPortalCreatePartnerContactInput): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -4454,6 +4541,7 @@ export interface BusinessPartnerPortalBusinessPartner {
     phoneCountryPrefix?: Nullable<GraphQLString>;
     phoneSanitized?: Nullable<GraphQLString>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalPartnerContact>[]>;
+    addresses?: Nullable<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
     partnerPaymentMethods?: Nullable<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
     legalEntities?: Nullable<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     meta?: Nullable<JSON>;
@@ -4509,6 +4597,38 @@ export interface BusinessPartnerPortalLegalEntity {
     businessPartners?: Nullable<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     meta?: Nullable<JSON>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalPartnerAddress {
+    id: string;
+    rowId: GraphQLInt;
+    externalId?: Nullable<GraphQLString>;
+    tenantId: string;
+    tenant?: Nullable<IamTenant>;
+    businessPartnerId: string;
+    businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
+    type: BusinessPartnerPortalPartnerAddressTypeEnum;
+    label?: Nullable<GraphQLString>;
+    addressLine1: GraphQLString;
+    addressLine2?: Nullable<GraphQLString>;
+    city: GraphQLString;
+    postalCode?: Nullable<GraphQLString>;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel2?: Nullable<CommonAdministrativeAreaLevel2>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    administrativeAreaLevel3?: Nullable<CommonAdministrativeAreaLevel3>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    isPrimary: GraphQLBoolean;
+    isActive: GraphQLBoolean;
+    notes?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

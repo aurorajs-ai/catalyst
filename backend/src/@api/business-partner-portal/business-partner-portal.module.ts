@@ -89,6 +89,10 @@ import {
   BusinessPartnerPortalLegalEntityApiResolvers,
 } from './legal-entity/index.js';
 import {
+  BusinessPartnerPortalPartnerAddressApiControllers,
+  BusinessPartnerPortalPartnerAddressApiResolvers,
+} from './partner-address/index.js';
+import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
 } from './partner-contact/index.js';
@@ -146,6 +150,7 @@ import {
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
+    ...BusinessPartnerPortalPartnerAddressApiControllers,
   ],
   providers: [
     {
@@ -196,6 +201,7 @@ import {
     ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
+    ...BusinessPartnerPortalPartnerAddressApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

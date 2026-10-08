@@ -39,7 +39,8 @@
       "PARTNER": "Socio",
       "OTHER": "Otro"
     },
-    "Website": "Sitio web"
+    "Website": "Sitio web",
+    "Addresses": "Direcciones"
   },
   "partner-contact": {
     "Account": "Cuenta",
@@ -417,5 +418,43 @@
     "EventType.TAX_AMBIGUOUS": "Impuesto ambiguo",
     "EventType.TAX_AMOUNT_MISMATCH": "Cuota de impuesto no cuadra",
     "EventType.TOTAL_AMOUNT_MISMATCH": "Importes de la factura no cuadran"
+  },
+  "partner-address": {
+    "RowId": "ID de fila",
+    "ExternalId": "ID de dirección en SAP",
+    "TenantId": "Tenant",
+    "Tenant": "Tenant",
+    "BusinessPartnerId": "Partner",
+    "BusinessPartner": "Partner",
+    "Type": "Tipo",
+    "Label": "Etiqueta",
+    "AddressLine1": "Dirección (línea 1)",
+    "AddressLine2": "Dirección (línea 2)",
+    "City": "Ciudad",
+    "PostalCode": "Código postal",
+    "CountryId": "País",
+    "Country": "País",
+    "AdministrativeAreaLevel1Id": "Comunidad autónoma",
+    "AdministrativeAreaLevel1": "Comunidad autónoma",
+    "AdministrativeAreaLevel2Id": "Provincia",
+    "AdministrativeAreaLevel2": "Provincia",
+    "AdministrativeAreaLevel3Id": "Municipio",
+    "AdministrativeAreaLevel3": "Municipio",
+    "Latitude": "Latitud",
+    "Longitude": "Longitud",
+    "IsPrimary": "Dirección principal",
+    "IsActive": "Activa",
+    "Notes": "Notas",
+    "Type.BILLING": "Facturación",
+    "Type.SHIPPING": "Envío",
+    "Type.OFFICE": "Oficina",
+    "Type.WAREHOUSE": "Almacén",
+    "Type.HEADQUARTERS": "Sede central",
+    "Type.OTHER": "Otra",
+    "Title": "Direcciones",
+    "PartnerAddress": "Dirección",
+    "PartnerAddressDetails": "Detalle de la dirección",
+    "PartnerAddressDetailsDescription": "Completa la información de la dirección.",
+    "NoPartnerAddressesFound": "No se encontraron direcciones."
   }
 }

@@ -39,7 +39,8 @@
       "PARTNER": "Partner",
       "OTHER": "Other"
     },
-    "Website": "Website"
+    "Website": "Website",
+    "Addresses": "Addresses"
   },
   "partner-contact": {
     "Account": "Account",
@@ -417,5 +418,43 @@
     "EventType.TAX_AMBIGUOUS": "Tax Ambiguous",
     "EventType.TAX_AMOUNT_MISMATCH": "Tax Amount Mismatch",
     "EventType.TOTAL_AMOUNT_MISMATCH": "Total Amount Mismatch"
+  },
+  "partner-address": {
+    "RowId": "Row ID",
+    "ExternalId": "SAP address ID",
+    "TenantId": "Tenant",
+    "Tenant": "Tenant",
+    "BusinessPartnerId": "Partner",
+    "BusinessPartner": "Partner",
+    "Type": "Type",
+    "Label": "Label",
+    "AddressLine1": "Address line 1",
+    "AddressLine2": "Address line 2",
+    "City": "City",
+    "PostalCode": "Postal code",
+    "CountryId": "Country",
+    "Country": "Country",
+    "AdministrativeAreaLevel1Id": "Region",
+    "AdministrativeAreaLevel1": "Region",
+    "AdministrativeAreaLevel2Id": "Province",
+    "AdministrativeAreaLevel2": "Province",
+    "AdministrativeAreaLevel3Id": "Municipality",
+    "AdministrativeAreaLevel3": "Municipality",
+    "Latitude": "Latitude",
+    "Longitude": "Longitude",
+    "IsPrimary": "Primary address",
+    "IsActive": "Active",
+    "Notes": "Notes",
+    "Type.BILLING": "Billing",
+    "Type.SHIPPING": "Shipping",
+    "Type.OFFICE": "Office",
+    "Type.WAREHOUSE": "Warehouse",
+    "Type.HEADQUARTERS": "Headquarters",
+    "Type.OTHER": "Other",
+    "Title": "Addresses",
+    "PartnerAddress": "Address",
+    "PartnerAddressDetails": "Address details",
+    "PartnerAddressDetailsDescription": "Fill in the address information.",
+    "NoPartnerAddressesFound": "No addresses found."
   }
 }

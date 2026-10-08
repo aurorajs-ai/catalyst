@@ -1,0 +1,75 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ */
+import { BusinessPartnerPortalPartnerAddress, CommonCountry } from '@api/graphql.js';
+import { BusinessPartnerPortalDrizzlePartnerAddressRepository } from '@app/business-partner-portal/partner-address/infrastructure/drizzle/business-partner-portal-drizzle-partner-address.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindPartnerAddressService {
+  constructor(private readonly repository: BusinessPartnerPortalDrizzlePartnerAddressRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPartnerAddress> {
+    const partnerAddress = await this.repository.find({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    if (!partnerAddress) return partnerAddress;
+
+    let flattened = partnerAddress;
+    flattened = this.flattenCountryI18n(flattened);
+
+    return flattened;
+  }
+
+  // Flattens the joined `countryI18n` companion row of the `country`
+  // relation — the related sub-record exposes the translated fields as top-level scalars, not
+  // nested under the companion relation.
+  private flattenCountryI18n(
+    row: BusinessPartnerPortalPartnerAddress & {
+      country?:
+        | (CommonCountry & {
+            countryI18n?: Pick<
+              CommonCountry,
+              | 'name'
+              | 'slug'
+              | 'administrativeAreaLevel1'
+              | 'administrativeAreaLevel2'
+              | 'administrativeAreaLevel3'
+            >[];
+          })
+        | null;
+    },
+  ): BusinessPartnerPortalPartnerAddress {
+    if (!row.country) return row;
+
+    const { countryI18n, ...country } = row.country;
+    const {
+      name,
+      slug,
+      administrativeAreaLevel1,
+      administrativeAreaLevel2,
+      administrativeAreaLevel3,
+    } = countryI18n?.[0] ?? {};
+
+    return {
+      ...row,
+      country: {
+        ...country,
+        name,
+        slug,
+        administrativeAreaLevel1,
+        administrativeAreaLevel2,
+        administrativeAreaLevel3,
+      },
+    };
+  }
+}
