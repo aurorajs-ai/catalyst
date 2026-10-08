@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 18:40'
+updated_date: '2026-10-08 19:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -68,6 +68,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Nota de T-142 (2026-10-06): al volcar un proveedor en la factura, si tiene dirección BILLING con isActive = true, el volcado escribe esa dirección y sustituye la que leyó el OCR; si no tiene, la cabecera mantiene la del OCR. Con varias BILLING activas se usa la primera; recomendación: ordenar por isPrimary y después por rowId. Falta decidir cómo se cuadra con la dirección del OCR. Escribir los proveedores a través de los handlers del maestro: el listener de T-142 libera las facturas bloqueadas con sus eventos created/updated.
+
+## Mapeo SAP→portal medido contra el S/4 de IAG7 (2026-10-08, 4.201 proveedores)
+
+- Proveedor: `Supplier` no vacío (todos con rol FLVN00). Razón social: `BusinessPartnerFullName` con trim (SAP antepone un espacio).
+- CIF (`tin`): `to_BusinessPartnerTax`, prioridad ES1 > ES0 > tipo terminado en 0 > el primero; nulo si no hay. Medido: 82 sin número, 4.054 con uno, 65 con dos (60 ES0+ES1 = mismo CIF; 4 ES1+DE1; 1 FR1+FR0). Decidido con el propietario.
+- Sociedades: `to_Supplier/to_SupplierCompany.CompanyCode` (I001…I010) contra `legal-entity.externalId`; casa con todas las coincidencias; sin sociedad = log.
+- Baja: `BusinessPartnerIsBlocked` o `IsMarkedForArchiving` → `IamTenant.isActive = false`.
+- Dirección: solo la de uso `XXDEFAULT` (cada proveedor tiene exactamente una; las otras 4.096 no tienen uso), como BILLING principal, `externalId = AddressID`, país por ISO alfa-2. Incompleta (76 sin calle, 60 sin ciudad; 64 proveedores sin ninguna completa) o país `ZZ` = no se proyecta y queda en el log. Decidido con el propietario.
+- Áreas administrativas 1/2/3 = null: `Region` solo tiene valor en 24 de 4.201 direcciones, con código INE (`28`, `08`) frente al ISO 3166-2 local (`ES-M`); County/District/CityCode vacíos en todas. Decidido con el propietario.
+- Expand necesario: `to_BusinessPartnerTax,to_BusinessPartnerAddress/to_AddressUsage,to_Supplier/to_SupplierCompany` (el expand anidado funciona en IAG7).
+- CA #3 pendiente: el propietario pide a IAG7 el 2026-10-09 un cambio de sociedad en el BP 1000000 para medir si mueve `LastChangeTime`.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
