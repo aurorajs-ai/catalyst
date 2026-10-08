@@ -118,6 +118,8 @@ import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-catego
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain/index.js';
+import { SapIntegrationSapPullRecordFieldSchema } from '@app/sap-integration/sap-pull-record/domain/index.js';
+import { SapIntegrationSapPullSourceFieldSchema } from '@app/sap-integration/sap-pull-source/domain/index.js';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain/index.js';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
@@ -230,4 +232,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineDefinitionColumn: AutomationRulesEngineDefinitionColumnFieldSchema,
   AutomationRulesEngineDefinitionRow: AutomationRulesEngineDefinitionRowFieldSchema,
   AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
+  SapIntegrationSapPullSource: SapIntegrationSapPullSourceFieldSchema,
+  SapIntegrationSapPullRecord: SapIntegrationSapPullRecordFieldSchema,
 };

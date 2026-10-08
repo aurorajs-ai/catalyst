@@ -1,0 +1,229 @@
+# @aurora-catalyst-generated
+# @source cliter/sap-integration/sap-pull-source.aurora.yaml
+
+type SapIntegrationSapPullSource {
+  """
+  Unique identifier of the source. UUID v4 generated automatically. Primary key.
+  """
+  id: ID!
+  """
+  Sequential auto-incremented identifier. Internal use: stable ordering of rows. Not exposed in external APIs.
+  """
+  rowId: GraphQLInt!
+  """
+  Code of the business object, for example "BusinessPartner". It is the key consumers listen on (the end-of-cycle doorbell event carries it) and the entityType of the monitoring rows. One source per business object: the unique index rejects a second row with the same code.
+  """
+  businessObjectCode: GraphQLString!
+  """
+  Path segment of the OData service that exposes the entity set. Example: "API_BUSINESS_PARTNER". Appended to the SAP connection base URL.
+  """
+  service: GraphQLString!
+  """
+  Name of the OData entity set to extract. Example: "A_BusinessPartner".
+  """
+  entitySet: GraphQLString!
+  """
+  Name of the property that is the entity key. Example: "BusinessPartner". It is the last $orderby tiebreaker of every pass, so it must be unique and never null. Its value is stored as sapKey in each extracted record.
+  """
+  keyField: GraphQLString!
+  """
+  Optional $expand in OData comma syntax. Example: "to_BusinessPartnerAddress,to_Supplier". NULL requests no expansion.
+  """
+  expand: GraphQLString
+  """
+  Optional $select in OData comma syntax. When set, the request selects these properties plus the key field and the four date and time fields, because the cycle cannot compute the watermark without them. NULL requests every property.
+  """
+  select: GraphQLString
+  """
+  Name of the property holding the creation date of a record. Example: "CreationDate". Pass B reads the records without change date ordered by it.
+  """
+  creationDateField: GraphQLString!
+  """
+  Name of the property holding the creation time of a record, paired with the creation date. Example: "CreationTime".
+  """
+  creationTimeField: GraphQLString!
+  """
+  Name of the property holding the last change date of a record. Example: "LastChangeDate". It is null for a record never modified, which is why the cycle reads two passes.
+  """
+  changeDateField: GraphQLString!
+  """
+  Name of the property holding the last change time of a record, paired with the change date. Example: "LastChangeTime".
+  """
+  changeTimeField: GraphQLString!
+  """
+  Number of records requested per page ($top). A pass ends when a page returns fewer records than this value.
+  """
+  pageSize: GraphQLInt!
+  """
+  Minutes between two scheduled extraction cycles of this source. Changing it from the panel reschedules the job.
+  """
+  intervalMinutes: GraphQLInt!
+  """
+  Seconds subtracted from the watermark to build the lower bound of the first page of each pass, so records committed late in SAP are read again. Duplicates are absorbed by the idempotent consumer. Raise it above 3600 if SAP stamps change times in a local time zone with daylight saving.
+  """
+  overlapSeconds: GraphQLInt!
+  """
+  Maximum processing attempts of an extracted record. A record is retryable while it is FAILED and its attempts are below this value. Read by the consumer of the records, not by the extraction.
+  """
+  maxAttempts: GraphQLInt!
+  """
+  Days a PROCESSED record is kept after its processedAt before the extraction cycle purges it. PENDING and FAILED records are never purged.
+  """
+  retentionDays: GraphQLInt!
+  """
+  Only active sources get a scheduled extraction job. Defaults to false so a new source is reviewed before it starts, and so the first cycle (a full load when no watermark exists) is a deliberate act.
+  """
+  isActive: GraphQLBoolean!
+  """
+  SAP-side calendar date of the newest change already stored by pass A (records with a change date). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with watermarkTime means pass A never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction.
+  """
+  watermarkDate: GraphQLISODateTime
+  """
+  SAP-side time of day, HH:MM:SS, paired with watermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with watermarkDate means pass A never ran.
+  """
+  watermarkTime: GraphQLString
+  """
+  SAP-side calendar date of the newest creation already stored by pass B (records never modified). It is SAP's own wall-clock date, compared against SAP and never read as an Aurora instant. NULL together with creationWatermarkTime means pass B never ran: its first cycle is a full load. Editable from the panel: rewinding it is the way to force a re-extraction.
+  """
+  creationWatermarkDate: GraphQLISODateTime
+  """
+  SAP-side time of day, HH:MM:SS, paired with creationWatermarkDate. It is a string on purpose: it is SAP's own wall-clock time and the schema has no time-of-day type. NULL together with creationWatermarkDate means pass B never ran.
+  """
+  creationWatermarkTime: GraphQLString
+  """
+  Timestamp of creation of the source. Generated automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification. Updated when the operator edits the source or when a completed cycle advances the watermark.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Timestamp of deletion. NULL means the source is active in the catalog.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input SapIntegrationCreateSapPullSourceInput {
+  id: ID!
+  businessObjectCode: GraphQLString!
+  service: GraphQLString!
+  entitySet: GraphQLString!
+  keyField: GraphQLString!
+  expand: GraphQLString
+  select: GraphQLString
+  creationDateField: GraphQLString!
+  creationTimeField: GraphQLString!
+  changeDateField: GraphQLString!
+  changeTimeField: GraphQLString!
+  pageSize: GraphQLInt!
+  intervalMinutes: GraphQLInt!
+  overlapSeconds: GraphQLInt!
+  maxAttempts: GraphQLInt!
+  retentionDays: GraphQLInt!
+  isActive: GraphQLBoolean!
+  watermarkDate: GraphQLISODateTime
+  watermarkTime: GraphQLString
+  creationWatermarkDate: GraphQLISODateTime
+  creationWatermarkTime: GraphQLString
+}
+
+input SapIntegrationUpdateSapPullSourceByIdInput {
+  id: ID!
+  businessObjectCode: GraphQLString
+  service: GraphQLString
+  entitySet: GraphQLString
+  keyField: GraphQLString
+  expand: GraphQLString
+  select: GraphQLString
+  creationDateField: GraphQLString
+  creationTimeField: GraphQLString
+  changeDateField: GraphQLString
+  changeTimeField: GraphQLString
+  pageSize: GraphQLInt
+  intervalMinutes: GraphQLInt
+  overlapSeconds: GraphQLInt
+  maxAttempts: GraphQLInt
+  retentionDays: GraphQLInt
+  isActive: GraphQLBoolean
+  watermarkDate: GraphQLISODateTime
+  watermarkTime: GraphQLString
+  creationWatermarkDate: GraphQLISODateTime
+  creationWatermarkTime: GraphQLString
+}
+
+input SapIntegrationUpdateSapPullSourcesInput {
+  id: ID
+  businessObjectCode: GraphQLString
+  service: GraphQLString
+  entitySet: GraphQLString
+  keyField: GraphQLString
+  expand: GraphQLString
+  select: GraphQLString
+  creationDateField: GraphQLString
+  creationTimeField: GraphQLString
+  changeDateField: GraphQLString
+  changeTimeField: GraphQLString
+  pageSize: GraphQLInt
+  intervalMinutes: GraphQLInt
+  overlapSeconds: GraphQLInt
+  maxAttempts: GraphQLInt
+  retentionDays: GraphQLInt
+  isActive: GraphQLBoolean
+  watermarkDate: GraphQLISODateTime
+  watermarkTime: GraphQLString
+  creationWatermarkDate: GraphQLISODateTime
+  creationWatermarkTime: GraphQLString
+}
+type Query {
+  sapIntegrationFindSapPullSource(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationFindSapPullSourceById(
+    id: ID
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationGetSapPullSources(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullSource]!
+
+  sapIntegrationPaginateSapPullSources(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  sapIntegrationCreateSapPullSource(
+    payload: SapIntegrationCreateSapPullSourceInput!
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationUpdateSapPullSourceById(
+    payload: SapIntegrationUpdateSapPullSourceByIdInput!
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationUpdateSapPullSources(
+    payload: SapIntegrationUpdateSapPullSourcesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullSource]!
+
+  sapIntegrationUpsertSapPullSource(
+    payload: SapIntegrationUpdateSapPullSourceByIdInput!
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationDeleteSapPullSourceById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullSource
+
+  sapIntegrationDeleteSapPullSources(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullSource]!
+}

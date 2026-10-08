@@ -4,14 +4,18 @@
  */
 import {
   lucideAlertCircle,
+  lucideDownloadCloud,
   lucideFileText,
+  lucideInbox,
   lucidePlugZap,
   lucideRefreshCw,
 } from '@ng-icons/lucide';
 
 export const sapIntegrationIcons = {
   lucideAlertCircle,
+  lucideDownloadCloud,
   lucideFileText,
+  lucideInbox,
   lucidePlugZap,
   lucideRefreshCw,
 };

@@ -112,12 +112,19 @@ export interface SapCollectionSpec {
   skip?: number;
   /** Navigation properties to expand. */
   expand?: string[];
+  /** Raw OData $filter expression; the caller escapes literals, the client percent-encodes it. */
+  filter?: string;
+  /** Properties for $orderby, in order. */
+  orderBy?: string[];
+  /** Properties for $select. */
+  select?: string[];
   /** OData protocol version — only 'v2' is supported (adds $format=json). */
   odataVersion?: 'v2' | 'v4';
 }
 
 /**
- * Builds the OData collection URL with $top/$skip/$expand/$format.
+ * Builds the OData collection URL with $top/$skip/$expand/$filter/$orderby/$select/$format.
+ * Options the spec does not carry are omitted.
  *
  * IMPORTANT: manual string concatenation is used — NOT URLSearchParams — because
  * URLSearchParams percent-encodes '$', turning '$top' into '%24top', which the
@@ -145,6 +152,18 @@ function buildODataCollectionUrl(baseUrl: string, spec: SapCollectionSpec): stri
     parts.push(`$expand=${spec.expand.map(encodeURIComponent).join('%2C')}`);
   }
 
+  if (spec.filter !== undefined) {
+    parts.push(`$filter=${encodeURIComponent(spec.filter)}`);
+  }
+
+  if (spec.orderBy && spec.orderBy.length > 0) {
+    parts.push(`$orderby=${spec.orderBy.map(encodeURIComponent).join(',')}`);
+  }
+
+  if (spec.select && spec.select.length > 0) {
+    parts.push(`$select=${spec.select.map(encodeURIComponent).join('%2C')}`);
+  }
+
   return parts.length > 0 ? `${entityUrl}?${parts.join('&')}` : entityUrl;
 }
 
@@ -152,14 +171,11 @@ function buildODataCollectionUrl(baseUrl: string, spec: SapCollectionSpec): stri
  * Extracts the record array from an OData response envelope.
  *   - V2: data.d.results (SAP standard V2 collection shape)
  *   - V4: data.value
- *   - Anything else: [] (safe degradation — caller sees an empty page)
+ *   - Anything else throws: a 200 that is not an OData collection (a login page, a proxy
+ *     body) must fail the request, not read as an empty page that ends a pass.
  */
 function parseCollectionResponse(data: unknown): unknown[] {
-  if (data === null || data === undefined || typeof data !== 'object') {
-    return [];
-  }
-
-  const obj = data as Record<string, unknown>;
+  const obj = (data !== null && typeof data === 'object' ? data : {}) as Record<string, unknown>;
 
   // OData V2 collection envelope: { d: { results: [...] } }
   if (obj['d'] !== null && obj['d'] !== undefined && typeof obj['d'] === 'object') {
@@ -174,7 +190,7 @@ function parseCollectionResponse(data: unknown): unknown[] {
     return obj['value'] as unknown[];
   }
 
-  return [];
+  throw new Error('SAP collection response has neither d.results nor value array');
 }
 
 class Semaphore {
@@ -250,7 +266,7 @@ export class SapClient {
   /**
    * Fetches an OData COLLECTION (not a single entity by key).
    *
-   * Builds the collection URL with $top/$skip/$expand/$format=json (V2 only) using
+   * Builds the collection URL with $filter/$orderby/$select/$top/$skip/$expand/$format=json (V2 only) using
    * manual string concatenation — NOT URLSearchParams — because URLSearchParams
    * percent-encodes '$', which breaks OData query option parsing on the SAP gateway.
    *
@@ -258,7 +274,7 @@ export class SapClient {
    * throttle as fetch(). Returns the raw record array:
    *   - OData V2 envelope: data.d.results (array)
    *   - OData V4 envelope: data.value (array)
-   *   - Anything else:     [] (safe degradation)
+   *   - Anything else:     throws (a 200 that is not an OData collection)
    */
   async fetchCollection(spec: SapCollectionSpec): Promise<unknown[]> {
     await this.semaphore.acquire();

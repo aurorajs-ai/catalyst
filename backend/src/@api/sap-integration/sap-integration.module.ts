@@ -16,21 +16,22 @@
  *   - SapIngestHandler, SapEventMeshConsumer, SapEventMeshScheduler providers (ingestion flow — D11/HR-FLOWS-001)
  *   - SapSyncWorker, EventLogService, SyncStateService (projection + state — W6/HR-MODULES-001)
  *   - SapMonitoringQueryService (monitoring query/filter service — W7/HR-MODULES-001)
- *   - BusinessPartnerPollingSync (TEMPORARY — remove with the polling sync)
+ *   - SapPullScheduler, SapPullWorker, SapPullExtractorService (delta pull flow — HR-FLOWS-001/HR-MODULES-001)
  */
 import {
-  BusinessPartnerPollingSync,
   SapEventMeshConsumer,
   SapEventMeshScheduler,
   SapIngestHandler,
+  SapPullScheduler,
 } from '@app/sap-integration/application/consumers/index.js';
 import {
   EventLogService,
   SapMonitoringQueryService,
+  SapPullExtractorService,
   SapSyncErrorService,
   SyncStateService,
 } from '@app/sap-integration/application/services/index.js';
-import { SapSyncWorker } from '@app/sap-integration/application/workers/index.js';
+import { SapPullWorker, SapSyncWorker } from '@app/sap-integration/application/workers/index.js';
 import {
   SapIntegrationHandlers,
   SapIntegrationRepositories,
@@ -53,6 +54,14 @@ import {
   SapIntegrationSapEventLogApiControllers,
   SapIntegrationSapEventLogApiResolvers,
 } from './sap-event-log/index.js';
+import {
+  SapIntegrationSapPullRecordApiControllers,
+  SapIntegrationSapPullRecordApiResolvers,
+} from './sap-pull-record/index.js';
+import {
+  SapIntegrationSapPullSourceApiControllers,
+  SapIntegrationSapPullSourceApiResolvers,
+} from './sap-pull-source/index.js';
 import {
   SapIntegrationSapSyncErrorApiControllers,
   SapIntegrationSapSyncErrorApiResolvers,
@@ -77,6 +86,8 @@ import {
     ...SapIntegrationSapEventLogApiControllers,
     ...SapIntegrationSapSyncStateApiControllers,
     ...SapIntegrationSapSyncErrorApiControllers,
+    ...SapIntegrationSapPullSourceApiControllers,
+    ...SapIntegrationSapPullRecordApiControllers,
   ],
   providers: [
     {
@@ -110,8 +121,12 @@ import {
     SapMonitoringQueryService,
     // Manually maintained — sync error writer service (W2 / HR-MODULES-001)
     SapSyncErrorService,
-    // TEMPORARY — remove with the polling sync (business-partner-polling.sync.ts)
-    BusinessPartnerPollingSync,
+    // Manually maintained — delta pull flow (HR-FLOWS-001 / HR-MODULES-001)
+    SapPullScheduler,
+    SapPullWorker,
+    SapPullExtractorService,
+    ...SapIntegrationSapPullSourceApiResolvers,
+    ...SapIntegrationSapPullRecordApiResolvers,
   ],
 })
 export class SapIntegrationModule {}

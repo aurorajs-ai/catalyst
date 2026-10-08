@@ -1,0 +1,145 @@
+# @aurora-catalyst-generated
+# @source cliter/sap-integration/sap-pull-record.aurora.yaml
+enum SapIntegrationSapPullRecordStatusEnum {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+type SapIntegrationSapPullRecord {
+  """
+  Unique identifier of the record row. UUID v4 generated automatically. Primary key.
+  """
+  id: ID!
+  """
+  Sequential auto-incremented identifier. Consumers process rows in ascending rowId so the newest extraction of a key lands last. Not exposed in external APIs.
+  """
+  rowId: GraphQLInt!
+  """
+  Code of the business object this record belongs to, copied from the source at extraction time. Scalar, not a relation: the consumer knows the code, and deleting a source must not cascade over unprocessed rows. Consumers read the rows by this code and status.
+  """
+  businessObjectCode: GraphQLString!
+  """
+  Value of the key field of the source for this record. Example: the BusinessPartner number. Several rows may share it, one per extraction.
+  """
+  sapKey: GraphQLString!
+  """
+  Raw OData record exactly as SAP returned it, with no mapping and no type conversion. It is a value stored as received, not a reference to another aggregate. The consumer is the anti-corruption layer that translates it.
+  """
+  payload: JSON!
+  """
+  Single discriminator of the outcome of processing. PENDING: stored and waiting for the consumer. PROCESSED: the consumer handled it. FAILED: the consumer could not handle it and may retry while attempts stay below the source maxAttempts.
+  """
+  status: SapIntegrationSapPullRecordStatusEnum!
+  """
+  Number of failed processing attempts. Incremented by the consumer on each failure. A record is retryable while it is FAILED and attempts is below the source maxAttempts.
+  """
+  attempts: GraphQLInt!
+  """
+  Message of the last processing failure written by the consumer. NULL when the record has never failed.
+  """
+  errorMessage: GraphQLString
+  """
+  Instant the consumer marked the record PROCESSED. The retention purge measures the age of a row from it. NULL while the record is PENDING or FAILED.
+  """
+  processedAt: GraphQLISODateTime
+  """
+  Timestamp of extraction: the moment the row was stored. Generated automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last status change written by the consumer.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Timestamp of deletion. NULL for every live row. The retention purge removes rows physically.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input SapIntegrationCreateSapPullRecordInput {
+  id: ID!
+  businessObjectCode: GraphQLString!
+  sapKey: GraphQLString!
+  payload: JSON!
+  status: SapIntegrationSapPullRecordStatusEnum!
+  attempts: GraphQLInt!
+  errorMessage: GraphQLString
+  processedAt: GraphQLISODateTime
+}
+
+input SapIntegrationUpdateSapPullRecordByIdInput {
+  id: ID!
+  businessObjectCode: GraphQLString
+  sapKey: GraphQLString
+  payload: JSON
+  status: SapIntegrationSapPullRecordStatusEnum
+  attempts: GraphQLInt
+  errorMessage: GraphQLString
+  processedAt: GraphQLISODateTime
+}
+
+input SapIntegrationUpdateSapPullRecordsInput {
+  id: ID
+  businessObjectCode: GraphQLString
+  sapKey: GraphQLString
+  payload: JSON
+  status: SapIntegrationSapPullRecordStatusEnum
+  attempts: GraphQLInt
+  errorMessage: GraphQLString
+  processedAt: GraphQLISODateTime
+}
+type Query {
+  sapIntegrationFindSapPullRecord(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationFindSapPullRecordById(
+    id: ID
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationGetSapPullRecords(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullRecord]!
+
+  sapIntegrationPaginateSapPullRecords(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  sapIntegrationCreateSapPullRecord(
+    payload: SapIntegrationCreateSapPullRecordInput!
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationCreateSapPullRecords(payload: [SapIntegrationCreateSapPullRecordInput]!): Boolean!
+
+  sapIntegrationUpdateSapPullRecordById(
+    payload: SapIntegrationUpdateSapPullRecordByIdInput!
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationUpdateSapPullRecords(
+    payload: SapIntegrationUpdateSapPullRecordsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullRecord]!
+
+  sapIntegrationUpsertSapPullRecord(
+    payload: SapIntegrationUpdateSapPullRecordByIdInput!
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationDeleteSapPullRecordById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): SapIntegrationSapPullRecord
+
+  sapIntegrationDeleteSapPullRecords(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [SapIntegrationSapPullRecord]!
+}

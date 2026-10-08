@@ -2,7 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
-import { of, throwError } from 'rxjs';
+import { from, of, throwError } from 'rxjs';
 import type { Mock } from 'vitest';
 import { SAP_CONNECTION_PORT } from '../ports/sap-connection.port.js';
 import { SapClient, SapThrottleError, mergeSpecs } from './sap-client.js';
@@ -446,15 +446,179 @@ describe('SapClient.fetchCollection()', () => {
     expect(result).toEqual(records);
   });
 
-  it('(col-d) returns [] when the response body has neither d.results nor value', async () => {
-    httpService.get.mockReturnValue(of({ data: {} }));
+  it.each([
+    ['an empty object', {}],
+    ['an HTML page', '<html>login</html>'],
+    ['null', null],
+    ['a d envelope without results', { d: { Other: 1 } }],
+    ['a non-array value', { value: 'x' }],
+  ])(
+    '(col-d) throws instead of returning an empty page when the 200 body is %s',
+    async (_, data) => {
+      httpService.get.mockReturnValue(of({ data }));
 
-    const result = await client.fetchCollection({
-      service: 'API_BUSINESS_PARTNER',
-      entitySet: 'A_BusinessPartner',
+      await expect(
+        client.fetchCollection({
+          service: 'API_BUSINESS_PARTNER',
+          entitySet: 'A_BusinessPartner',
+        }),
+      ).rejects.toThrow(/neither d\.results nor value/);
+    },
+  );
+
+  describe('delta options', () => {
+    const filter =
+      "LastChangeDate ne null and (LastChangeDate gt datetime'2026-10-08T00:00:00' or " +
+      "(LastChangeDate eq datetime'2026-10-08T00:00:00' and BusinessPartner gt 'O''Neil (1)'))";
+
+    it('(col-e) carries $filter, $orderby, $select and $top, and no $skip when none is given', async () => {
+      httpService.get.mockReturnValue(of({ data: { d: { results: [] } } }));
+
+      await client.fetchCollection({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+        filter,
+        orderBy: ['LastChangeDate', 'LastChangeTime', 'BusinessPartner'],
+        select: ['BusinessPartner', 'LastChangeDate'],
+        top: 500,
+      });
+
+      const url: string = httpService.get.mock.calls[0][0];
+      expect(url).toBe(
+        `${BASE_URL}/API_BUSINESS_PARTNER/A_BusinessPartner?$format=json&$top=500` +
+          `&$filter=${encodeURIComponent(filter)}` +
+          '&$orderby=LastChangeDate,LastChangeTime,BusinessPartner' +
+          '&$select=BusinessPartner%2CLastChangeDate',
+      );
+      expect(url).not.toContain('$skip');
+      expect(url).not.toContain('%24');
     });
 
-    expect(result).toEqual([]);
+    it('(col-f) omits every option the spec does not carry', async () => {
+      httpService.get.mockReturnValue(of({ data: { d: { results: [] } } }));
+
+      await client.fetchCollection({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+      });
+
+      expect(httpService.get.mock.calls[0][0]).toBe(
+        `${BASE_URL}/API_BUSINESS_PARTNER/A_BusinessPartner?$format=json`,
+      );
+    });
+
+    it('(col-g) percent-encodes spaces and the characters that would end the filter value', async () => {
+      httpService.get.mockReturnValue(of({ data: { d: { results: [] } } }));
+
+      await client.fetchCollection({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+        filter: "BusinessPartner eq 'A&$top=1#x'",
+      });
+
+      const url: string = httpService.get.mock.calls[0][0];
+      const query = url.split('?')[1];
+      expect(query).not.toContain(' ');
+      expect(query.split('&')).toEqual([
+        '$format=json',
+        "$filter=BusinessPartner%20eq%20'A%26%24top%3D1%23x'",
+      ]);
+    });
+
+    it('(col-h) sends $skip only when the spec carries it', async () => {
+      httpService.get.mockReturnValue(of({ data: { d: { results: [] } } }));
+
+      await client.fetchCollection({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+        top: 10,
+        skip: 20,
+      });
+
+      expect(httpService.get.mock.calls[0][0]).toContain('$skip=20');
+    });
+  });
+
+  describe('shared transport behaviour', () => {
+    it('(col-i) retries a 429 with backoff and returns the page of the second attempt', async () => {
+      vi.useFakeTimers();
+      try {
+        const records = [{ BusinessPartner: 'BP-1' }];
+        httpService.get
+          .mockReturnValueOnce(throwError(() => buildAxiosError(429)))
+          .mockReturnValueOnce(of({ data: { d: { results: records } } }));
+
+        const resultPromise = client.fetchCollection({
+          service: 'API_BUSINESS_PARTNER',
+          entitySet: 'A_BusinessPartner',
+        });
+        await vi.runAllTimersAsync();
+
+        expect(await resultPromise).toEqual(records);
+        expect(httpService.get).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('(col-j) throws SapThrottleError once the 429 retries are exhausted', async () => {
+      vi.useFakeTimers();
+      try {
+        httpService.get.mockReturnValue(throwError(() => buildAxiosError(429)));
+
+        const assertion = expect(
+          client.fetchCollection({ service: 'S', entitySet: 'E' }),
+        ).rejects.toBeInstanceOf(SapThrottleError);
+        await vi.runAllTimersAsync();
+        await assertion;
+
+        expect(httpService.get).toHaveBeenCalledTimes(4);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('(col-k) invalidates the credentials and retries once on a 401', async () => {
+      httpService.get
+        .mockReturnValueOnce(throwError(() => buildAxiosError(401)))
+        .mockReturnValueOnce(of({ data: { value: [{ Id: 'x' }] } }));
+
+      const result = await client.fetchCollection({ service: 'S', entitySet: 'E' });
+
+      expect(connectionPort.invalidate).toHaveBeenCalledTimes(1);
+      expect(result).toEqual([{ Id: 'x' }]);
+    });
+
+    it('(col-l) counts against the global concurrency limit', async () => {
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          SapClient,
+          { provide: HttpService, useValue: httpService },
+          { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
+          {
+            provide: ConfigService,
+            useValue: buildConfigService({ SAP_CLIENT_MAX_CONCURRENCY: 1 }),
+          },
+        ],
+      }).compile();
+      const single = moduleRef.get(SapClient);
+
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      httpService.get
+        .mockReturnValueOnce(from(gate.then(() => ({ data: { value: [] } }))))
+        .mockReturnValueOnce(of({ data: { value: [] } }));
+
+      const first = single.fetchCollection({ service: 'S', entitySet: 'E' });
+      const second = single.fetchCollection({ service: 'S', entitySet: 'E' });
+      await vi.waitFor(() => expect(httpService.get).toHaveBeenCalledTimes(1));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(httpService.get).toHaveBeenCalledTimes(1);
+
+      release();
+      await Promise.all([first, second]);
+      expect(httpService.get).toHaveBeenCalledTimes(2);
+    });
   });
 });
 
