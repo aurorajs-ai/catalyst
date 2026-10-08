@@ -1,10 +1,10 @@
 ---
 id: T-171
 title: Generar y conectar el módulo de direcciones del proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:35'
-updated_date: '2026-10-08 16:40'
+updated_date: '2026-10-08 18:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,4 +78,24 @@ Evidencia de los criterios (rama task/T-171, commits ae69c4b84 y 1c7bea191):
 - Revisión: /security-review sin hallazgos; judgment-day con dos jueces más /code-review medium; cinco correcciones verificadas (opciones del embed, test tautológico, ruta propia, documentación, claves i18n de columnas) y re-juicio limpio.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/424
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #424
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-08 18:39
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
