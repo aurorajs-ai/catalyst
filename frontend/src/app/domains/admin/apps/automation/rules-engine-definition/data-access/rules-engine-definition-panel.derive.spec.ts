@@ -147,6 +147,25 @@ describe('draftFromDefinition', () => {
     expect(draft.rows.map((row) => row.id)).toEqual(['r-1', 'r-2']);
   });
 
+  it('should open an interleaved stored definition with conditions first, keeping each kind order', () => {
+    const interleaved: RulesEngineDefinitionSource = {
+      ...source,
+      columns: [
+        { ...source.columns![1]!, id: 'c-code', sort: 1 },
+        { ...source.columns![0]!, id: 'c-hold', sort: 2 },
+        { ...source.columns![2]!, id: 'c-state', sort: 3 },
+        { ...source.columns![0]!, id: 'c-hold-2', sort: 4 },
+      ],
+    };
+
+    expect(draftFromDefinition(interleaved).columns.map((column) => column.id)).toEqual([
+      'c-code',
+      'c-state',
+      'c-hold',
+      'c-hold-2',
+    ]);
+  });
+
   it('should key the cells of a row by column and leave absent cells out', () => {
     const [first, second] = persistedDraft().rows;
 
@@ -197,8 +216,22 @@ describe('draftToSavePayload', () => {
 
     const payload = draftToSavePayload(draft);
 
-    expect(payload.columns.map((column) => column.id)).toEqual(['c-hold', 'c-state', 'c-code']);
+    // Conditions first, each kind keeping its own order: the actions run in column order.
+    expect(payload.columns.map((column) => column.id)).toEqual(['c-state', 'c-code', 'c-hold']);
     expect(payload.rows.map((row) => row.id)).toEqual(['r-2', 'r-1']);
+  });
+
+  it('should emit conditions before actions even when the draft interleaves them', () => {
+    const draft = persistedDraft();
+    const [code, state, hold] = draft.columns;
+
+    draft.columns = [code, hold, state];
+
+    expect(draftToSavePayload(draft).columns.map((column) => column.id)).toEqual([
+      'c-code',
+      'c-state',
+      'c-hold',
+    ]);
   });
 
   it('should send the references that belong to the kind of each column and nothing else', () => {
