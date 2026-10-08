@@ -1,0 +1,111 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-definition-column.aurora.yaml
+enum AutomationRulesEngineDefinitionColumnKindEnum {
+  CONDITION
+  ACTION
+}
+
+type AutomationRulesEngineDefinitionColumn {
+  """
+  Unique identifier for the column. UUID v4 format, supplied by the client on the save so the cells of the same payload can point at it.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all column records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the definition this column belongs to. Fixed at creation (createOnly): the field and action type checks compare against the definition's entity.
+  """
+  definitionId: ID!
+  definition: AutomationRulesEngineDefinition
+  """
+  What the column holds. CONDITION: a field and an operator, and each cell is the value the operator compares against. ACTION: an action type, and each cell is the parameters of that action. Fixed at creation (createOnly): changing it would invalidate every cell of the column.
+  """
+  kind: AutomationRulesEngineDefinitionColumnKindEnum!
+  """
+  Position of the column among the columns of its definition, ascending. For an ACTION column it becomes the sort of the generated actions, so actions run in column order.
+  """
+  sort: GraphQLInt!
+  """
+  Foreign key to the field a CONDITION column compares. It must belong to the entity of the definition. NULL for an ACTION column.
+  """
+  fieldId: ID
+  field: AutomationRulesEngineField
+  """
+  Foreign key to the operator a CONDITION column applies. Its requiresValue flag decides whether the cells of the column carry a value. NULL for an ACTION column.
+  """
+  operatorId: ID
+  operator: AutomationRulesEngineOperator
+  """
+  Foreign key to the action type an ACTION column runs. It must belong to the entity of the definition. NULL for a CONDITION column.
+  """
+  actionTypeId: ID
+  actionType: AutomationRulesEngineActionType
+  """
+  Optional list of plain text values a CONDITION cell may hold, a value array without identity (it references no aggregate). When present, a cell value must be one of them; NULL accepts any value the field's type allows. The array is replaced as a whole on every save.
+  """
+  allowedValues: [GraphQLString!]
+  """
+  Timestamp when the column was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineDefinitionColumnInput {
+  id: ID!
+  definitionId: ID!
+  kind: AutomationRulesEngineDefinitionColumnKindEnum!
+  sort: GraphQLInt!
+  fieldId: ID
+  operatorId: ID
+  actionTypeId: ID
+  allowedValues: [GraphQLString!]
+}
+
+input AutomationUpdateRulesEngineDefinitionColumnByIdInput {
+  id: ID!
+  sort: GraphQLInt
+  fieldId: ID
+  operatorId: ID
+  actionTypeId: ID
+  allowedValues: [GraphQLString!]
+}
+
+input AutomationUpdateRulesEngineDefinitionColumnsInput {
+  id: ID
+  sort: GraphQLInt
+  fieldId: ID
+  operatorId: ID
+  actionTypeId: ID
+  allowedValues: [GraphQLString!]
+}
+type Query {
+  automationFindRulesEngineDefinitionColumn(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDefinitionColumn
+
+  automationFindRulesEngineDefinitionColumnById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDefinitionColumn
+
+  automationGetRulesEngineDefinitionColumns(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDefinitionColumn]!
+
+  automationPaginateRulesEngineDefinitionColumns(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}

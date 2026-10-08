@@ -5,11 +5,12 @@
 import { automationRulesEngineActionTypeTable } from '@app/automation/rules-engine-action-type/index.js';
 import { automationRulesEngineActionTable } from '@app/automation/rules-engine-action/index.js';
 import { automationRulesEngineConditionTable } from '@app/automation/rules-engine-condition/index.js';
-import { automationRulesEngineDestinationCodeMailboxTable } from '@app/automation/rules-engine-destination-code-mailbox/index.js';
-import { automationRulesEngineDestinationCodeTable } from '@app/automation/rules-engine-destination-code/index.js';
+import { automationRulesEngineDefinitionCellTable } from '@app/automation/rules-engine-definition-cell/index.js';
+import { automationRulesEngineDefinitionColumnTable } from '@app/automation/rules-engine-definition-column/index.js';
+import { automationRulesEngineDefinitionRowTable } from '@app/automation/rules-engine-definition-row/index.js';
+import { automationRulesEngineDefinitionTable } from '@app/automation/rules-engine-definition/index.js';
 import { automationRulesEngineEntityTable } from '@app/automation/rules-engine-entity/index.js';
 import { automationRulesEngineFieldTable } from '@app/automation/rules-engine-field/index.js';
-import { automationRulesEngineMailboxTable } from '@app/automation/rules-engine-mailbox/index.js';
 import { automationRulesEngineOperatorTable } from '@app/automation/rules-engine-operator/index.js';
 import { automationRulesEngineRuleTable } from '@app/automation/rules-engine-rule/index.js';
 import { automationStateMachineCategoryTable } from '@app/automation/state-machine-category/index.js';
@@ -31,12 +32,13 @@ export const automationSchema = {
   automationRulesEngineField: automationRulesEngineFieldTable,
   automationRulesEngineOperator: automationRulesEngineOperatorTable,
   automationRulesEngineActionType: automationRulesEngineActionTypeTable,
-  automationRulesEngineMailbox: automationRulesEngineMailboxTable,
-  automationRulesEngineDestinationCode: automationRulesEngineDestinationCodeTable,
-  automationRulesEngineDestinationCodeMailbox: automationRulesEngineDestinationCodeMailboxTable,
   automationRulesEngineRule: automationRulesEngineRuleTable,
   automationRulesEngineCondition: automationRulesEngineConditionTable,
   automationRulesEngineAction: automationRulesEngineActionTable,
+  automationRulesEngineDefinition: automationRulesEngineDefinitionTable,
+  automationRulesEngineDefinitionColumn: automationRulesEngineDefinitionColumnTable,
+  automationRulesEngineDefinitionRow: automationRulesEngineDefinitionRowTable,
+  automationRulesEngineDefinitionCell: automationRulesEngineDefinitionCellTable,
 };
 
 export const automationRelations = defineRelations(automationSchema, (r) => ({
@@ -105,31 +107,18 @@ export const automationRelations = defineRelations(automationSchema, (r) => ({
       to: r.automationRulesEngineEntity.id,
     }),
   },
-  automationRulesEngineMailbox: {},
-  automationRulesEngineDestinationCode: {
-    mailboxes: r.many.automationRulesEngineMailbox({
-      from: r.automationRulesEngineDestinationCode.id.through(
-        r.automationRulesEngineDestinationCodeMailbox.rulesEngineDestinationCodeId,
-      ),
-      to: r.automationRulesEngineMailbox.id.through(
-        r.automationRulesEngineDestinationCodeMailbox.mailboxId,
-      ),
-    }),
-  },
-  automationRulesEngineDestinationCodeMailbox: {
-    rulesEngineDestinationCode: r.one.automationRulesEngineDestinationCode({
-      from: r.automationRulesEngineDestinationCodeMailbox.rulesEngineDestinationCodeId,
-      to: r.automationRulesEngineDestinationCode.id,
-    }),
-    mailbox: r.one.automationRulesEngineMailbox({
-      from: r.automationRulesEngineDestinationCodeMailbox.mailboxId,
-      to: r.automationRulesEngineMailbox.id,
-    }),
-  },
   automationRulesEngineRule: {
     entity: r.one.automationRulesEngineEntity({
       from: r.automationRulesEngineRule.entityId,
       to: r.automationRulesEngineEntity.id,
+    }),
+    definition: r.one.automationRulesEngineDefinition({
+      from: r.automationRulesEngineRule.definitionId,
+      to: r.automationRulesEngineDefinition.id,
+    }),
+    definitionRow: r.one.automationRulesEngineDefinitionRow({
+      from: r.automationRulesEngineRule.definitionRowId,
+      to: r.automationRulesEngineDefinitionRow.id,
     }),
     conditions: r.many.automationRulesEngineCondition({
       from: r.automationRulesEngineRule.id,
@@ -162,6 +151,58 @@ export const automationRelations = defineRelations(automationSchema, (r) => ({
     actionType: r.one.automationRulesEngineActionType({
       from: r.automationRulesEngineAction.actionTypeId,
       to: r.automationRulesEngineActionType.id,
+    }),
+  },
+  automationRulesEngineDefinition: {
+    entity: r.one.automationRulesEngineEntity({
+      from: r.automationRulesEngineDefinition.entityId,
+      to: r.automationRulesEngineEntity.id,
+    }),
+    columns: r.many.automationRulesEngineDefinitionColumn({
+      from: r.automationRulesEngineDefinition.id,
+      to: r.automationRulesEngineDefinitionColumn.definitionId,
+    }),
+    rows: r.many.automationRulesEngineDefinitionRow({
+      from: r.automationRulesEngineDefinition.id,
+      to: r.automationRulesEngineDefinitionRow.definitionId,
+    }),
+  },
+  automationRulesEngineDefinitionColumn: {
+    definition: r.one.automationRulesEngineDefinition({
+      from: r.automationRulesEngineDefinitionColumn.definitionId,
+      to: r.automationRulesEngineDefinition.id,
+    }),
+    field: r.one.automationRulesEngineField({
+      from: r.automationRulesEngineDefinitionColumn.fieldId,
+      to: r.automationRulesEngineField.id,
+    }),
+    operator: r.one.automationRulesEngineOperator({
+      from: r.automationRulesEngineDefinitionColumn.operatorId,
+      to: r.automationRulesEngineOperator.id,
+    }),
+    actionType: r.one.automationRulesEngineActionType({
+      from: r.automationRulesEngineDefinitionColumn.actionTypeId,
+      to: r.automationRulesEngineActionType.id,
+    }),
+  },
+  automationRulesEngineDefinitionRow: {
+    definition: r.one.automationRulesEngineDefinition({
+      from: r.automationRulesEngineDefinitionRow.definitionId,
+      to: r.automationRulesEngineDefinition.id,
+    }),
+    cells: r.many.automationRulesEngineDefinitionCell({
+      from: r.automationRulesEngineDefinitionRow.id,
+      to: r.automationRulesEngineDefinitionCell.definitionRowId,
+    }),
+  },
+  automationRulesEngineDefinitionCell: {
+    definitionRow: r.one.automationRulesEngineDefinitionRow({
+      from: r.automationRulesEngineDefinitionCell.definitionRowId,
+      to: r.automationRulesEngineDefinitionRow.id,
+    }),
+    column: r.one.automationRulesEngineDefinitionColumn({
+      from: r.automationRulesEngineDefinitionCell.columnId,
+      to: r.automationRulesEngineDefinitionColumn.id,
     }),
   },
 }));

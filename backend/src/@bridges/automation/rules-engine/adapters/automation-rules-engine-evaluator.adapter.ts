@@ -8,7 +8,6 @@
  */
 import { AutomationGetRulesEngineRulesService } from '@app/automation/rules-engine-rule/index.js';
 import {
-  AutomationRulesEngineDestinationResolverService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
   automationRulesEngineRun,
@@ -20,13 +19,13 @@ import {
   type RepositoryOptions,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  AutomationRulesEngineEntityDeclaration,
-  AutomationRulesEngineEvaluationResult,
-  AutomationRulesEngineItem,
-  IAutomationRulesEngineEvaluator,
+import {
+  AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
+  type AutomationRulesEngineEntityDeclaration,
+  type AutomationRulesEngineEvaluationResult,
+  type AutomationRulesEngineItem,
+  type IAutomationRulesEngineEvaluator,
 } from '../ports/index.js';
-import { AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE } from './automation-rules-engine-move-to-state.constant.js';
 
 @Injectable()
 export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEngineEvaluator {
@@ -35,7 +34,6 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
     private readonly db: DrizzleDatabaseLike,
     private readonly registry: AutomationRulesEngineRegistryService,
     private readonly getRulesService: AutomationGetRulesEngineRulesService,
-    private readonly destinationResolver: AutomationRulesEngineDestinationResolverService,
     private readonly moveToStateService: AutomationRulesEngineMoveToStateService,
   ) {}
 
@@ -135,11 +133,6 @@ export class AutomationRulesEngineEvaluatorAdapter implements IAutomationRulesEn
         transaction.transaction!((savepoint) =>
           callback({ ...options, transaction: savepoint }),
         ) as ReturnType<typeof callback>,
-      createDestinations: (facts, actionOptions) => ({
-        findByCode: (code) => this.destinationResolver.findByCode(code, actionOptions),
-        findByField: (fieldCode) =>
-          this.destinationResolver.findByField(fieldCode, facts, actionOptions),
-      }),
     });
   }
 }

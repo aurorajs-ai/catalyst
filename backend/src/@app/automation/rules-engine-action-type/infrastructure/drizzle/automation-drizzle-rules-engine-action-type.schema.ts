@@ -3,7 +3,7 @@
  * @source cliter/automation/rules-engine-action-type.aurora.yaml
  */
 import { automationRulesEngineEntityTable } from '@app/automation/rules-engine-entity/infrastructure/drizzle/automation-drizzle-rules-engine-entity.schema.js';
-import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import { bigint, jsonb, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const automationRulesEngineActionTypeTable = pgTable(
   'automation_rules_engine_action_type',
@@ -15,6 +15,7 @@ export const automationRulesEngineActionTypeTable = pgTable(
       .references(() => automationRulesEngineEntityTable.id),
     code: varchar('code', { length: 64 }).notNull(),
     label: varchar('label', { length: 128 }).notNull(),
+    parameters: jsonb('parameters'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

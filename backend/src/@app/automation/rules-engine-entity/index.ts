@@ -21,6 +21,7 @@ import { AutomationUpdateRulesEngineEntityByIdService } from './application/upda
 import { AutomationCreateRulesEngineEntityHandler } from './application/create/automation-create-rules-engine-entity.handler.js';
 import { AutomationFindRulesEngineEntityByIdHandler } from './application/find/automation-find-rules-engine-entity-by-id.handler.js';
 import { AutomationFindRulesEngineEntityHandler } from './application/find/automation-find-rules-engine-entity.handler.js';
+import { AutomationGetOptionsRulesEngineEntityHandler } from './application/get-options/automation-get-options-rules-engine-entity.handler.js';
 import { AutomationGetRulesEngineEntitiesHandler } from './application/get/automation-get-rules-engine-entities.handler.js';
 import { AutomationPaginateRulesEngineEntitiesHandler } from './application/paginate/automation-paginate-rules-engine-entities.handler.js';
 import { AutomationUpdateRulesEngineEntityByIdHandler } from './application/update/automation-update-rules-engine-entity-by-id.handler.js';
@@ -40,6 +41,7 @@ export {
   AutomationCreateRulesEngineEntityHandler,
   AutomationFindRulesEngineEntityByIdHandler,
   AutomationFindRulesEngineEntityHandler,
+  AutomationGetOptionsRulesEngineEntityHandler,
   AutomationGetRulesEngineEntitiesHandler,
   AutomationPaginateRulesEngineEntitiesHandler,
   AutomationUpdateRulesEngineEntityByIdHandler,
@@ -52,6 +54,7 @@ export const AutomationRulesEngineEntityHandlers = [
   AutomationFindRulesEngineEntityByIdHandler,
   AutomationFindRulesEngineEntityHandler,
   AutomationUpdateRulesEngineEntityByIdHandler,
+  AutomationGetOptionsRulesEngineEntityHandler,
 ];
 
 export const AutomationRulesEngineEntityServices = [

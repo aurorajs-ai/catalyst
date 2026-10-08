@@ -2,10 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import {
-  ProductionPlanningProductionOrderPositionEventStatusEnum,
-  ProductionPlanningProductionOrderPositionEventTypeStopEnum,
-} from '@api/graphql.js';
+import { ProductionPlanningProductionOrderPositionEventTypeStopEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningUpdateProductionOrderPositionEventsDto {
@@ -19,25 +16,10 @@ export class ProductionPlanningUpdateProductionOrderPositionEventsDto {
   @ApiProperty({
     type: String,
     description:
-      'Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.',
-    example: '3da76aec-d9a3-5d90-ba00-e545d8430b20',
-  })
-  productionOrderPositionId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
       'Reference to the IAM account representing the operator who performed this event. Cross-bounded-context relationship to the iam bounded context, used for operator attribution and traceability of production activity.',
     example: '2416bff4-0667-5c51-bfa8-728f9a07454f',
   })
   accountId?: string;
-
-  @ApiProperty({
-    enum: ProductionPlanningProductionOrderPositionEventStatusEnum,
-    description:
-      'Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level.',
-  })
-  status?: ProductionPlanningProductionOrderPositionEventStatusEnum;
 
   @ApiProperty({
     type: String,
@@ -95,9 +77,9 @@ export class ProductionPlanningUpdateProductionOrderPositionEventsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time. Used for performance analysis and future batch planning.',
+      'Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
   })
-  totalDuration?: number;
+  totalWeight?: number;
 
   @ApiProperty({
     type: String,
@@ -105,11 +87,4 @@ export class ProductionPlanningUpdateProductionOrderPositionEventsDto {
       'Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.',
   })
   observations?: string;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
-  })
-  totalWeight?: number;
 }

@@ -5,6 +5,8 @@
  * on this module (productionOrderPosition, process, room, equipment, issueType) are same-BC
  * relations, out of this task's scope (only cross-BC relations are covered).
  */
+import { StatusBadgeCell } from '@aurora';
+import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared';
 import {
   getProductionOrderPositionEventEmbedColumns,
   getProductionOrderPositionEventStandaloneColumns,
@@ -60,5 +62,46 @@ describe('getProductionOrderPositionEventEmbedColumns', () => {
 
     expect(associations).not.toContain('productionOrderPosition');
     expect(associations).toContain('process');
+  });
+});
+
+describe.each([
+  ['standalone', getProductionOrderPositionEventStandaloneColumns],
+  ['embed', getProductionOrderPositionEventEmbedColumns],
+])('%s columns — status cell', (_, getColumns) => {
+  it('renders the event status as a colored badge, like the lot and campaign lists', () => {
+    const column = getColumns().find((c) => c.id === 'status')!;
+    const rendered = (column.cell as () => { component: unknown; inputs: unknown })();
+
+    expect(rendered.component).toBe(StatusBadgeCell);
+    expect(rendered.inputs).toEqual({
+      colors: PRODUCTION_EVENT_STATUS_COLORS,
+      prefix: 'production-planning.production-order-position-event.Status',
+    });
+  });
+});
+
+describe.each([
+  ['standalone', getProductionOrderPositionEventStandaloneColumns],
+  ['embed', getProductionOrderPositionEventEmbedColumns],
+])('%s columns — weight and duration cells', (_, getColumns) => {
+  const valueOf = (id: string, row: Record<string, unknown>) => {
+    const column = getColumns().find((c) => c.id === id)! as unknown as {
+      accessorFn: (row: Record<string, unknown>) => string;
+    };
+    return column.accessorFn(row);
+  };
+
+  it('renders the stored grams as kilograms with the Kg suffix', () => {
+    expect(valueOf('totalWeight', { totalWeight: 40000 })).toBe('40 Kg');
+  });
+
+  it('renders the stored seconds as HH:MM:SS', () => {
+    expect(valueOf('totalDuration', { totalDuration: 3725 })).toBe('01:02:05');
+  });
+
+  it('renders empty cells when the event has no weight or duration yet', () => {
+    expect(valueOf('totalWeight', { totalWeight: null })).toBe('');
+    expect(valueOf('totalDuration', { totalDuration: null })).toBe('');
   });
 });

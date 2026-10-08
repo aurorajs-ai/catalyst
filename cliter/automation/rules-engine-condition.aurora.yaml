@@ -14,7 +14,7 @@ front:
   detailMode: dialog
   displayField: "{fieldId} {operatorId} {value}"
 description: |
-  Module for the conditions of a rule: field, operator and, when the operator takes one, a value. Edited from the rule's detail through its grid. The field must belong to the entity of the rule, and the value is required exactly when the operator takes one; both are enforced by the create and update-by-id handlers, so an invalid condition never reaches the database. Bulk writes are excluded so no path bypasses those handlers.
+  Module for the conditions of a rule: field, operator and, when the operator takes one, a value. Generated from the condition cells of a decision-table row and written only by saving its definition: the create, update-by-id and delete operations are excluded from the API and the UI. The field must belong to the entity of the rule, and the value is required exactly when the operator takes one; the save operation enforces both with the same guard the create and update-by-id handlers use, so an invalid condition never reaches the database. Bulk writes are excluded so no path bypasses those handlers.
 aggregateProperties:
   - name: id
     type: id
@@ -52,7 +52,7 @@ aggregateProperties:
       key: id
       field: field
     description: |
-      Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity.
+      Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; saving the definition rejects a field of another entity.
     widget:
       type: select
   - name: operatorId
@@ -91,12 +91,24 @@ aggregateProperties:
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - api
+      - ui
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
+  - updateById
   - updateAndIncrement
   - upsert
+excludedFiles:
+  - src/@api/automation/rules-engine-condition/dto/automation-create-rules-engine-condition.dto.ts
+  - src/@api/automation/rules-engine-condition/controllers/automation-update-rules-engine-condition-by-id.controller.ts
+  - src/@api/automation/rules-engine-condition/resolvers/automation-update-rules-engine-condition-by-id.resolver.ts
+  - src/@api/automation/rules-engine-condition/controllers/automation-delete-rules-engine-condition-by-id.controller.ts
+  - src/@api/automation/rules-engine-condition/resolvers/automation-delete-rules-engine-condition-by-id.resolver.ts

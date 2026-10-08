@@ -1,10 +1,10 @@
 ---
 id: T-143
 title: Controlar las facturas duplicadas por NIF del proveedor y número de factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-07 07:01'
+updated_date: '2026-10-07 07:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,4 +67,24 @@ Evidencia de los criterios (rama task/T-143, commit f0918d7b2):
 - Seguimiento (sin incidente): la guarda de DUPLICATE está repetida en los handlers transition y force-duplicate; podría extraerse junto a `businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable`. Fuera de alcance: botón «Forzar» y campo en el frontend.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/413
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el propietario la trabajó en sesión interactiva con /task aunque la etiqueta era mode:headless
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #413
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-07 07:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

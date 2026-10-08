@@ -7,7 +7,7 @@ import { AutomationRulesEngineRegistryService } from './automation-rules-engine-
 const entity = (entityType = 'FixtureStatefulItem'): AutomationRulesEngineEntityDeclaration => ({
   entityType,
   label: 'Item',
-  fields: [{ code: 'CODE', label: 'Code', resolve: () => 'A-1' }],
+  fields: [{ code: 'CODE', label: 'Code', valueType: 'TEXT', resolve: () => 'A-1' }],
   actions: [{ code: 'NOTIFY', label: 'Notify', execute: async () => {} }],
 });
 

@@ -61,7 +61,7 @@
       "path": "backend/src/@app/automation/rules-engine-entity/domain/index.ts"
     },
     {
-      "integrity": "sha1:974c6e5acc113be7101ab36f21d4a8b3e45da2e2",
+      "integrity": "sha1:fe67a14ff388b2a0038cf9611e03cc83de0104a5",
       "path": "backend/src/@app/automation/rules-engine-entity/index.ts"
     },
     {
@@ -79,10 +79,6 @@
     {
       "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
       "path": "backend/src/@api/automation/automation.module.ts"
-    },
-    {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
     },
     {
       "integrity": "sha1:d45412f823ecd36bbdb17f127e1fb7b00bddb8c7",
@@ -121,11 +117,11 @@
       "path": "backend/src/@api/automation/rules-engine-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:82f34beb631926990cc5ab68d655fc11b73ed5fa",
+      "integrity": "sha1:8eaffc6c97a9ce5d3c644f734d61142f77c6fd90",
       "path": "backend/src/@api/automation/rules-engine-entity/graphql/automation-rules-engine-entity.graphql"
     },
     {
-      "integrity": "sha1:fd639a3edfe1950ef54ec6f35dfc32a7eb1e9455",
+      "integrity": "sha1:a6ed10cb16247482a1a7b95a3299fa7ed824df8a",
       "path": "backend/src/@api/automation/rules-engine-entity/index.ts"
     },
     {
@@ -147,6 +143,18 @@
     {
       "integrity": "sha1:89b0a142c9473b2f95343e082495906e99d4919e",
       "path": "backend/src/@api/automation/rules-engine-entity/resolvers/automation-update-rules-engine-entity-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:05e866a1fcb5e30c98886d38e7fe095ef0ec056f",
+      "path": "backend/src/@api/automation/rules-engine-entity/controllers/automation-get-options-rules-engine-entity.controller.ts"
+    },
+    {
+      "integrity": "sha1:1e1457876a0d60bea346a3fbbb6903e025d4e50b",
+      "path": "backend/src/@api/automation/rules-engine-entity/resolvers/automation-get-options-rules-engine-entity.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f7fc2945212772c0e32688b3347b6960dae91262",
+      "path": "backend/src/@app/automation/rules-engine-entity/application/get-options/automation-get-options-rules-engine-entity.handler.ts"
     }
   ],
   "version": "0.2.0"

@@ -7,13 +7,6 @@ import {
   rulesEngineActionTypeDetailResolver,
   rulesEngineActionTypeListResolver,
 } from './rules-engine-action-type/data-access';
-import { rulesEngineActionListResolver } from './rules-engine-action/data-access';
-import { rulesEngineConditionListResolver } from './rules-engine-condition/data-access';
-import {
-  rulesEngineDestinationCodeDetailResolver,
-  rulesEngineDestinationCodeListResolver,
-  rulesEngineDestinationCodeNewResolver,
-} from './rules-engine-destination-code/data-access';
 import {
   rulesEngineEntityDetailResolver,
   rulesEngineEntityListResolver,
@@ -23,19 +16,9 @@ import {
   rulesEngineFieldListResolver,
 } from './rules-engine-field/data-access';
 import {
-  rulesEngineMailboxDetailResolver,
-  rulesEngineMailboxListResolver,
-  rulesEngineMailboxNewResolver,
-} from './rules-engine-mailbox/data-access';
-import {
   rulesEngineOperatorDetailResolver,
   rulesEngineOperatorListResolver,
 } from './rules-engine-operator/data-access';
-import {
-  rulesEngineRuleDetailResolver,
-  rulesEngineRuleListResolver,
-  rulesEngineRuleNewResolver,
-} from './rules-engine-rule/data-access';
 import {
   stateMachineCategoryDetailResolver,
   stateMachineCategoryListResolver,
@@ -179,74 +162,5 @@ export const automationRoutes: Routes = [
       import('./rules-engine-action-type/features/rules-engine-action-type-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: rulesEngineActionTypeDetailResolver },
-  },
-  {
-    path: 'rules-engine-condition',
-    loadComponent: () =>
-      import('./rules-engine-condition/features/rules-engine-condition-list.component'),
-    resolve: { pagination: rulesEngineConditionListResolver },
-  },
-  {
-    path: 'rules-engine-action',
-    loadComponent: () =>
-      import('./rules-engine-action/features/rules-engine-action-list.component'),
-    resolve: { pagination: rulesEngineActionListResolver },
-  },
-  {
-    path: 'rules-engine-mailbox',
-    loadComponent: () =>
-      import('./rules-engine-mailbox/features/rules-engine-mailbox-list.component'),
-    resolve: { pagination: rulesEngineMailboxListResolver },
-  },
-  {
-    path: 'rules-engine-mailbox/new',
-    loadComponent: () =>
-      import('./rules-engine-mailbox/features/rules-engine-mailbox-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: rulesEngineMailboxNewResolver },
-  },
-  {
-    path: 'rules-engine-mailbox/edit/:id',
-    loadComponent: () =>
-      import('./rules-engine-mailbox/features/rules-engine-mailbox-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: rulesEngineMailboxDetailResolver },
-  },
-  {
-    path: 'rules-engine-destination-code',
-    loadComponent: () =>
-      import('./rules-engine-destination-code/features/rules-engine-destination-code-list.component'),
-    resolve: { pagination: rulesEngineDestinationCodeListResolver },
-  },
-  {
-    path: 'rules-engine-destination-code/new',
-    loadComponent: () =>
-      import('./rules-engine-destination-code/features/rules-engine-destination-code-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: rulesEngineDestinationCodeNewResolver },
-  },
-  {
-    path: 'rules-engine-destination-code/edit/:id',
-    loadComponent: () =>
-      import('./rules-engine-destination-code/features/rules-engine-destination-code-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: rulesEngineDestinationCodeDetailResolver },
-  },
-  {
-    path: 'rules-engine-rule',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-list.component'),
-    resolve: { pagination: rulesEngineRuleListResolver },
-  },
-  {
-    path: 'rules-engine-rule/new',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: rulesEngineRuleNewResolver },
-  },
-  {
-    path: 'rules-engine-rule/edit/:id',
-    loadComponent: () => import('./rules-engine-rule/features/rules-engine-rule-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: rulesEngineRuleDetailResolver },
   },
 ];

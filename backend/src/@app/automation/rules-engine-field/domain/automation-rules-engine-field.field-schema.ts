@@ -45,6 +45,13 @@ export const AutomationRulesEngineFieldFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'valueType',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE'],
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

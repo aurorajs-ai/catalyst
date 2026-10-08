@@ -89,10 +89,6 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
-    },
-    {
       "integrity": "sha1:49e14f265a583ce2e3f4082ddfdb3dec33b6ffc3",
       "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-create-rules-engine-condition.controller.ts"
     },
@@ -137,15 +133,15 @@
       "path": "backend/src/@api/automation/rules-engine-condition/dto/automation-update-rules-engine-conditions.dto.ts"
     },
     {
-      "integrity": "sha1:dd3c01aaaf47d1b87e39c95d8f997fa0a6ab6d10",
+      "integrity": "sha1:106f981203735f6697c54724c603d5c6cd38d157",
       "path": "backend/src/@api/automation/rules-engine-condition/dto/index.ts"
     },
     {
-      "integrity": "sha1:8df84857e6972660626d0b4bbf678474f2b341c2",
+      "integrity": "sha1:9d2fdc548ddf1d6748db4671f6d3a4193b991965",
       "path": "backend/src/@api/automation/rules-engine-condition/graphql/automation-rules-engine-condition.graphql"
     },
     {
-      "integrity": "sha1:96781578bba6032de1db422185757021dc14be7a",
+      "integrity": "sha1:a3a5cdf82d29a4a798a6b90c7c6b410dfddd91a2",
       "path": "backend/src/@api/automation/rules-engine-condition/index.ts"
     },
     {

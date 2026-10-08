@@ -60,6 +60,9 @@ import { BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService } from
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
+// Tax validation: the identification step that matches the read taxes with the fiscal catalog and
+// checks the arithmetic of the invoice. Leaf import, for the same cycle reason as above.
+import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -167,6 +170,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
     BusinessPartnerPortalPurchaseInvoiceDuplicateService,
+    BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,

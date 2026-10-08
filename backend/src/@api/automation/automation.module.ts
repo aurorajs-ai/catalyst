@@ -10,9 +10,12 @@ import {
 /* #region customizations */
 import {
   AutomationRulesEngineBuiltInOperatorsRegistration,
-  AutomationRulesEngineDestinationResolverService,
+  AutomationRulesEngineDefinitionCatalogService,
   AutomationRulesEngineMoveToStateService,
   AutomationRulesEngineRegistryService,
+  AutomationRulesEngineRenumberService,
+  AutomationRulesEngineStateCodeOptionsService,
+  AutomationRulesEngineWritePlanExecutorService,
 } from '@app/automation/shared/index.js';
 import {
   AutomationRulesEngineEvaluatorAdapter,
@@ -41,13 +44,21 @@ import {
   AutomationRulesEngineConditionApiResolvers,
 } from './rules-engine-condition/index.js';
 import {
-  AutomationRulesEngineDestinationCodeMailboxApiControllers,
-  AutomationRulesEngineDestinationCodeMailboxApiResolvers,
-} from './rules-engine-destination-code-mailbox/index.js';
+  AutomationRulesEngineDefinitionCellApiControllers,
+  AutomationRulesEngineDefinitionCellApiResolvers,
+} from './rules-engine-definition-cell/index.js';
 import {
-  AutomationRulesEngineDestinationCodeApiControllers,
-  AutomationRulesEngineDestinationCodeApiResolvers,
-} from './rules-engine-destination-code/index.js';
+  AutomationRulesEngineDefinitionColumnApiControllers,
+  AutomationRulesEngineDefinitionColumnApiResolvers,
+} from './rules-engine-definition-column/index.js';
+import {
+  AutomationRulesEngineDefinitionRowApiControllers,
+  AutomationRulesEngineDefinitionRowApiResolvers,
+} from './rules-engine-definition-row/index.js';
+import {
+  AutomationRulesEngineDefinitionApiControllers,
+  AutomationRulesEngineDefinitionApiResolvers,
+} from './rules-engine-definition/index.js';
 import {
   AutomationRulesEngineEntityApiControllers,
   AutomationRulesEngineEntityApiResolvers,
@@ -56,10 +67,6 @@ import {
   AutomationRulesEngineFieldApiControllers,
   AutomationRulesEngineFieldApiResolvers,
 } from './rules-engine-field/index.js';
-import {
-  AutomationRulesEngineMailboxApiControllers,
-  AutomationRulesEngineMailboxApiResolvers,
-} from './rules-engine-mailbox/index.js';
 import {
   AutomationRulesEngineOperatorApiControllers,
   AutomationRulesEngineOperatorApiResolvers,
@@ -106,12 +113,13 @@ import {
     ...AutomationRulesEngineFieldApiControllers,
     ...AutomationRulesEngineOperatorApiControllers,
     ...AutomationRulesEngineActionTypeApiControllers,
-    ...AutomationRulesEngineMailboxApiControllers,
-    ...AutomationRulesEngineDestinationCodeApiControllers,
-    ...AutomationRulesEngineDestinationCodeMailboxApiControllers,
     ...AutomationRulesEngineRuleApiControllers,
     ...AutomationRulesEngineConditionApiControllers,
     ...AutomationRulesEngineActionApiControllers,
+    ...AutomationRulesEngineDefinitionApiControllers,
+    ...AutomationRulesEngineDefinitionColumnApiControllers,
+    ...AutomationRulesEngineDefinitionRowApiControllers,
+    ...AutomationRulesEngineDefinitionCellApiControllers,
   ],
   providers: [
     {
@@ -132,14 +140,20 @@ import {
     /* #region customizations */
     // Rules engine (add-rules-engine, design.md D4/D5/D12). The two adapters implement the open-host
     // IAutomationRulesEngine{Registrar,Evaluator} ports (zero-leak, exported below); the registry,
-    // the destination resolver, the MOVE_TO_STATE service and the built-in operators boot provider
+    // the MOVE_TO_STATE service and the built-in operators boot provider
     // are internal and are NOT exported.
     AutomationRulesEngineRegistrarAdapter,
     AutomationRulesEngineEvaluatorAdapter,
     AutomationRulesEngineRegistryService,
-    AutomationRulesEngineDestinationResolverService,
     AutomationRulesEngineMoveToStateService,
+    AutomationRulesEngineStateCodeOptionsService,
     AutomationRulesEngineBuiltInOperatorsRegistration,
+    // Decision tables (add-rules-engine-decision-tables, design D3/D4/D9): the save validates
+    // against the catalog service, the plan executor is the only writer of rules, conditions and
+    // actions, and the renumber service ends every save, reorder and delete. Internal, not exported.
+    AutomationRulesEngineDefinitionCatalogService,
+    AutomationRulesEngineWritePlanExecutorService,
+    AutomationRulesEngineRenumberService,
     /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
     ...AutomationStateMachineCategoryApiResolvers,
@@ -151,12 +165,13 @@ import {
     ...AutomationRulesEngineFieldApiResolvers,
     ...AutomationRulesEngineOperatorApiResolvers,
     ...AutomationRulesEngineActionTypeApiResolvers,
-    ...AutomationRulesEngineMailboxApiResolvers,
-    ...AutomationRulesEngineDestinationCodeApiResolvers,
-    ...AutomationRulesEngineDestinationCodeMailboxApiResolvers,
     ...AutomationRulesEngineRuleApiResolvers,
     ...AutomationRulesEngineConditionApiResolvers,
     ...AutomationRulesEngineActionApiResolvers,
+    ...AutomationRulesEngineDefinitionApiResolvers,
+    ...AutomationRulesEngineDefinitionColumnApiResolvers,
+    ...AutomationRulesEngineDefinitionRowApiResolvers,
+    ...AutomationRulesEngineDefinitionCellApiResolvers,
   ],
   exports: [
     AutomationStateMachineRegistrarAdapter,
