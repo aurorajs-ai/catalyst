@@ -33,7 +33,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
   @ApiProperty({
     type: String,
     description:
-      'Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches.',
+      "Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns.",
     example: '3da76aec-d9a3-5d90-ba00-e545d8430b20',
   })
   productionOrderPositionId: string;
@@ -150,18 +150,18 @@ export class ProductionPlanningProductionOrderPositionEventDto {
   totalDuration?: number;
 
   @ApiProperty({
-    type: String,
-    description:
-      'Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.',
-  })
-  observations?: string;
-
-  @ApiProperty({
     type: Number,
     description:
       'Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
   })
   totalWeight?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners.',
+  })
+  observations?: string;
 
   @ApiProperty({
     type: String,

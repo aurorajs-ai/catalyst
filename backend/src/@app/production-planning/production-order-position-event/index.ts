@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  ProductionPlanningCreateProductionOrderPositionEventPayload,
+  ProductionPlanningUpdateProductionOrderPositionEventByIdPayload,
+  ProductionPlanningUpdateProductionOrderPositionEventsPayload,
+} from './application/production-planning-production-order-position-event.payload-types.js';
 export { ProductionPlanningDrizzleProductionOrderPositionEventRepository } from './infrastructure/drizzle/production-planning-drizzle-production-order-position-event.repository.js';
 export { productionPlanningProductionOrderPositionEventTable } from './infrastructure/drizzle/production-planning-drizzle-production-order-position-event.schema.js';
 
