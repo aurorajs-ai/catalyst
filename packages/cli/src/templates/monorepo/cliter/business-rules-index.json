@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 31,
-  "totalRules": 180,
-  "activeRules": 152,
+  "totalRules": 184,
+  "activeRules": 156,
   "derogatedRules": 28,
   "proposedRules": 0,
   "byId": {
@@ -9199,7 +9199,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-002": {
       "id": "BR-PROD-HEADER-002",
@@ -9235,7 +9235,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-003": {
       "id": "BR-PROD-HEADER-003",
@@ -9271,7 +9271,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-004": {
       "id": "BR-PROD-HEADER-004",
@@ -9307,7 +9307,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-005": {
       "id": "BR-PROD-HEADER-005",
@@ -9343,7 +9343,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-006": {
       "id": "BR-PROD-HEADER-006",
@@ -9379,7 +9379,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-007": {
       "id": "BR-PROD-HEADER-007",
@@ -9415,7 +9415,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-HEADER-008": {
       "id": "BR-PROD-HEADER-008",
@@ -9451,7 +9451,43 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
+    },
+    "BR-PROD-HEADER-009": {
+      "id": "BR-PROD-HEADER-009",
+      "title": "Recálculo de la duración y cascada por delta a lote y campaña al editar un evento DONE, atómica y en una transacción",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-EVENT-001": {
       "id": "BR-PROD-EVENT-001",
@@ -9486,7 +9522,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-26"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-EVENT-002": {
       "id": "BR-PROD-EVENT-002",
@@ -9521,7 +9557,77 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-26"
+      "last_updated": "2026-10-08"
+    },
+    "BR-PROD-EVENT-003": {
+      "id": "BR-PROD-EVENT-003",
+      "title": "Validaciones de la edición de evento (endAt solo en DONE, endAt no anterior a startAt) y status/totalDuration de solo lectura",
+      "filePath": "cliter/production-planning/business-rules/production-order-position-event.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
+      ],
+      "keywords": [
+        "production order position event",
+        "evento de producción",
+        "delete event",
+        "borrar evento",
+        "create event",
+        "crear evento",
+        "finish event",
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
+    },
+    "BR-PROD-EVENT-004": {
+      "id": "BR-PROD-EVENT-004",
+      "title": "Los instantes se persisten como ISO UTC (endAt de finish-production)",
+      "filePath": "cliter/production-planning/business-rules/production-order-position-event.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
+      ],
+      "keywords": [
+        "production order position event",
+        "evento de producción",
+        "delete event",
+        "borrar evento",
+        "create event",
+        "crear evento",
+        "finish event",
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-001": {
       "id": "BR-PROD-POSITION-001",
@@ -9553,7 +9659,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-002": {
       "id": "BR-PROD-POSITION-002",
@@ -9585,7 +9691,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-003": {
       "id": "BR-PROD-POSITION-003",
@@ -9617,7 +9723,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-004": {
       "id": "BR-PROD-POSITION-004",
@@ -9649,7 +9755,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-005": {
       "id": "BR-PROD-POSITION-005",
@@ -9681,7 +9787,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-006": {
       "id": "BR-PROD-POSITION-006",
@@ -9713,7 +9819,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-007": {
       "id": "BR-PROD-POSITION-007",
@@ -9745,7 +9851,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-008": {
       "id": "BR-PROD-POSITION-008",
@@ -9777,7 +9883,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
     },
     "BR-PROD-POSITION-009": {
       "id": "BR-PROD-POSITION-009",
@@ -9809,7 +9915,39 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-10-08"
+    },
+    "BR-PROD-POSITION-010": {
+      "id": "BR-PROD-POSITION-010",
+      "title": "Cascada por delta del peso por cubo de proceso al editar un evento DONE, incluido el traslado entre cubos al cambiar de proceso",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-08"
     },
     "BR-REPORT-CATEGORY-001": {
       "id": "BR-REPORT-CATEGORY-001",
@@ -11667,8 +11805,11 @@
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009",
       "BR-PROD-EVENT-001",
       "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004",
       "BR-PROD-POSITION-001",
       "BR-PROD-POSITION-002",
       "BR-PROD-POSITION-003",
@@ -11677,7 +11818,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "reporting": [
       "BR-REPORT-CATEGORY-001",
@@ -12217,7 +12359,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "production-planning/production-order-position": [
       "BR-PROD-HEADER-001",
@@ -12228,6 +12371,7 @@
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009",
       "BR-PROD-POSITION-001",
       "BR-PROD-POSITION-002",
       "BR-PROD-POSITION-003",
@@ -12236,7 +12380,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "production-planning/production-order-position-event": [
       "BR-PROD-HEADER-001",
@@ -12247,8 +12392,11 @@
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009",
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -17744,7 +17892,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "cabecera de orden de producción": [
       "BR-PROD-HEADER-001",
@@ -17754,7 +17903,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "cascada de in_progress al crear evento": [
       "BR-PROD-HEADER-001",
@@ -17764,7 +17914,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "in-progress cascade on event creation": [
       "BR-PROD-HEADER-001",
@@ -17774,7 +17925,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "revert pending al borrar evento": [
       "BR-PROD-HEADER-001",
@@ -17784,7 +17936,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "revert cascade on event delete": [
       "BR-PROD-HEADER-001",
@@ -17794,7 +17947,8 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "startdate header": [
       "BR-PROD-HEADER-001",
@@ -17804,55 +17958,80 @@
       "BR-PROD-HEADER-005",
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
-      "BR-PROD-HEADER-008"
+      "BR-PROD-HEADER-008",
+      "BR-PROD-HEADER-009"
     ],
     "production order position event": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "evento de producción": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "delete event": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "borrar evento": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "create event": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "crear evento": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "finish event": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "finalizar evento": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "operator dashboard": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "panel del operador": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "live positions": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "posiciones vivas": [
       "BR-PROD-EVENT-001",
-      "BR-PROD-EVENT-002"
+      "BR-PROD-EVENT-002",
+      "BR-PROD-EVENT-003",
+      "BR-PROD-EVENT-004"
     ],
     "production order position": [
       "BR-PROD-POSITION-001",
@@ -17863,7 +18042,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "position de orden de producción": [
       "BR-PROD-POSITION-001",
@@ -17874,7 +18054,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "lote": [
       "BR-PROD-POSITION-001",
@@ -17885,7 +18066,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "position status": [
       "BR-PROD-POSITION-001",
@@ -17896,7 +18078,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "cascada de estado del position": [
       "BR-PROD-POSITION-001",
@@ -17907,7 +18090,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "acumulación de pesos": [
       "BR-PROD-POSITION-001",
@@ -17918,7 +18102,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "weight accumulation": [
       "BR-PROD-POSITION-001",
@@ -17929,7 +18114,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "initial weighing": [
       "BR-PROD-POSITION-001",
@@ -17940,7 +18126,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "primary conditioning": [
       "BR-PROD-POSITION-001",
@@ -17951,7 +18138,8 @@
       "BR-PROD-POSITION-006",
       "BR-PROD-POSITION-007",
       "BR-PROD-POSITION-008",
-      "BR-PROD-POSITION-009"
+      "BR-PROD-POSITION-009",
+      "BR-PROD-POSITION-010"
     ],
     "color hex": [
       "BR-REPORT-CATEGORY-001",
@@ -22093,7 +22281,8 @@
         "BR-PROD-HEADER-005",
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
-        "BR-PROD-HEADER-008"
+        "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009"
       ]
     },
     {
@@ -22106,7 +22295,8 @@
         "BR-PROD-HEADER-005",
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
-        "BR-PROD-HEADER-008"
+        "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009"
       ]
     },
     {
@@ -22120,6 +22310,7 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -22128,7 +22319,8 @@
         "BR-PROD-POSITION-006",
         "BR-PROD-POSITION-007",
         "BR-PROD-POSITION-008",
-        "BR-PROD-POSITION-009"
+        "BR-PROD-POSITION-009",
+        "BR-PROD-POSITION-010"
       ]
     },
     {
@@ -22142,6 +22334,7 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -22150,7 +22343,8 @@
         "BR-PROD-POSITION-006",
         "BR-PROD-POSITION-007",
         "BR-PROD-POSITION-008",
-        "BR-PROD-POSITION-009"
+        "BR-PROD-POSITION-009",
+        "BR-PROD-POSITION-010"
       ]
     },
     {
@@ -22164,8 +22358,11 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-EVENT-001",
         "BR-PROD-EVENT-002",
+        "BR-PROD-EVENT-003",
+        "BR-PROD-EVENT-004",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -22174,7 +22371,8 @@
         "BR-PROD-POSITION-006",
         "BR-PROD-POSITION-007",
         "BR-PROD-POSITION-008",
-        "BR-PROD-POSITION-009"
+        "BR-PROD-POSITION-009",
+        "BR-PROD-POSITION-010"
       ]
     },
     {
@@ -22188,8 +22386,11 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-EVENT-001",
         "BR-PROD-EVENT-002",
+        "BR-PROD-EVENT-003",
+        "BR-PROD-EVENT-004",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -22198,7 +22399,8 @@
         "BR-PROD-POSITION-006",
         "BR-PROD-POSITION-007",
         "BR-PROD-POSITION-008",
-        "BR-PROD-POSITION-009"
+        "BR-PROD-POSITION-009",
+        "BR-PROD-POSITION-010"
       ]
     },
     {
@@ -22211,7 +22413,8 @@
         "BR-PROD-HEADER-005",
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
-        "BR-PROD-HEADER-008"
+        "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009"
       ]
     },
     {
@@ -22225,6 +22428,7 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -22233,7 +22437,8 @@
         "BR-PROD-POSITION-006",
         "BR-PROD-POSITION-007",
         "BR-PROD-POSITION-008",
-        "BR-PROD-POSITION-009"
+        "BR-PROD-POSITION-009",
+        "BR-PROD-POSITION-010"
       ]
     },
     {
@@ -22247,22 +22452,29 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
+        "BR-PROD-HEADER-009",
         "BR-PROD-EVENT-001",
-        "BR-PROD-EVENT-002"
+        "BR-PROD-EVENT-002",
+        "BR-PROD-EVENT-003",
+        "BR-PROD-EVENT-004"
       ]
     },
     {
       "pattern": "backend/src/@api/production-planning/production-dashboard/**",
       "ruleIds": [
         "BR-PROD-EVENT-001",
-        "BR-PROD-EVENT-002"
+        "BR-PROD-EVENT-002",
+        "BR-PROD-EVENT-003",
+        "BR-PROD-EVENT-004"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**",
       "ruleIds": [
         "BR-PROD-EVENT-001",
-        "BR-PROD-EVENT-002"
+        "BR-PROD-EVENT-002",
+        "BR-PROD-EVENT-003",
+        "BR-PROD-EVENT-004"
       ]
     },
     {
