@@ -460,6 +460,7 @@ Los handlers de create y de update de condición y de acción juzgan la fila tal
 - **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
 - **BR-AUTOMATION-STATE-MACHINE-006** — mismo patrón: guarda en el handler, rechazo traducido, comparación contra la fila persistida.
 - **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si, pese a la guarda, el código ya no inscribe el campo, operador o acción.
+- **BR-AUTOMATION-RULES-ENGINE-015** — extiende esta regla: las mismas guardas (campo y tipo de acción de la entidad, valor si y solo si el operador lo exige) se aplican al guardar una definición, con la misma función `assertAutomationRulesEngineCondition`, y se añade la comprobación de tipos de valores y parámetros. Las condiciones y acciones se escriben ahora solo desde la definición (**BR-AUTOMATION-RULES-ENGINE-012**).
 
 **Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un valor mal formado cambia el significado de la condición.
 
@@ -632,7 +633,7 @@ Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`
 | --------- | ---------------------------------------------------------------------- |
 | Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/add-rules-engine-decision-tables/proposal.md`        |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md` |
 | Efecto en | automation/rules-engine-entity, -field, -action-type, -operator        |
 
 ### Enunciado
@@ -715,11 +716,11 @@ Además: una declaración inválida o un segundo registro de la misma entidad u 
 - `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:231` — `'rejects a duplicated parameter code naming entity, action and code'`
 - `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:58` — `'rejects a second registration of the same entityType naming it, keeping the first'`
 - `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the four PRD operators through the registrar token, once each'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:512` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:849` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:521` — `'persists the declared value types of the fields and the typed parameters of the actions'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:553` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:567` — `'registers the four PRD operators through the same path with their value flags'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:578` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:915` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:649` — `'syncs the code-owned metadata on reboot without touching a label or a dropped code'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:709` — `'writes nothing to the catalog on a reboot when the metadata is unchanged'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:775` — `'fails the boot for the same entity type registered twice in one process'`
@@ -739,3 +740,408 @@ Además: una declaración inválida o un segundo registro de la misma entidad u 
 **Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente ante tipos de valor y parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
 
 **Diferencias título vs. código**: coincide para campos y tipos de acción. Matiz: el operador no sincroniza metadatos; si su `requiresValue` declarado cambiara, el registro no lo reescribe (ni su etiqueta), pese a ser `readOnly` para el cliente. El registro de operadores tampoco usa transacción (es una sola fila). La inmutabilidad frente al cliente descansa en `excludedOperations`, `createOnly` y `readOnly` de las YAML, no en un guard escrito a mano.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-012 — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición; las reglas, condiciones y acciones solo se escriben desde su definición.
+
+| Campo     | Valor                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                                |
+| Severidad | `blocking`                                                                                                              |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`                                      |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-row, -definition-cell, -rule, -condition, -action   |
+
+### Enunciado
+
+Guardar una definición hace que las reglas persistidas de esa definición sean exactamente sus filas: una regla por fila, con una condición por cada celda de condición presente y una acción por cada celda de acción presente. Una celda de condición ausente significa «cualquier valor» y no genera condición. Las reglas, condiciones y acciones no se escriben por ninguna otra vía: sus operaciones de escritura no existen en la API y solo el plan de escritura del guardado llama a sus servicios.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                  | Resultado                                                                                                                                                                                              |
+| -- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1  | Guardar una fila nueva                                                                     | Se crea una regla con id nuevo, la entidad de la definición, el nombre de la definición, el `isActive` de la fila, `definitionId`, `definitionRowId` y la prioridad derivada (BR-014)                  |
+| 2  | Guardar una fila ya existente                                                              | La regla conserva su id; sus condiciones y acciones se borran y se recrean desde las celdas; `name`, `priority` e `isActive` se actualizan solo si difieren                                           |
+| 3  | Quitar una fila del payload                                                                | Se borran su regla con sus condiciones y acciones, antes que la propia fila (la clave foránea apunta a la fila), y sus celdas                                                                          |
+| 4  | Celda de condición presente                                                                | Una condición con el campo y el operador de su columna y el valor de la celda (`null` si el operador no admite valor)                                                                                  |
+| 5  | Celda de condición ausente                                                                 | Ninguna condición: «cualquier valor». Una regla sin condiciones se cumple siempre (BR-002). Una celda guardada que el payload ya no trae se borra                                                      |
+| 6  | Celda de acción presente                                                                   | Una acción con el tipo de acción de su columna, los parámetros de la celda y `sort` igual a la posición de su columna entre las columnas de acción, de modo que las acciones se ejecutan en el orden de las columnas |
+| 7  | Celda de acción ausente                                                                    | Esa fila no ejecuta esa acción                                                                                                                                                                         |
+| 8  | Fila guardada como inactiva                                                                | Su regla queda inactiva: la evaluación ni la ejecuta ni la informa (BR-001)                                                                                                                            |
+| 9  | Renombrar la definición                                                                    | Todas sus reglas generadas toman el nuevo nombre                                                                                                                                                       |
+| 10 | Quitar una columna del payload                                                             | Se borran la columna y sus celdas; ninguna regla vuelve a generar condiciones ni acciones de esa columna                                                                                               |
+| 11 | Guardar con una `entityId` distinta de la de una definición ya guardada                    | `BadRequestException` `automation.error.rulesEngineDefinitionEntityChanged` (param `definitionId`); nada escrito                                                                                       |
+| 12 | Borrar una definición                                                                      | Equivale a guardarla sin columnas ni filas: el plan borra reglas, condiciones, acciones, celdas, filas y columnas, y después la definición                                                             |
+| 13 | Crear, actualizar o borrar una regla, condición o acción desde GraphQL o REST              | No existe: GraphQL responde `Cannot query field` y REST 404; las lecturas siguen disponibles. Las YAML excluyen esas operaciones y fijan `definitionRowId` como único y `createOnly`                    |
+| 14 | Evaluar las reglas generadas                                                               | Son reglas ordinarias: el evaluador no conoce las definiciones y aplica COLLECT (BR-001) y BR-002 sin cambios                                                                                          |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:79` — `automationRulesEngineBuildWritePlan`: calcula todo lo que escribe un guardado como delta contra lo persistido.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:253` — la regla de cada fila: id estable si existe (`:261`), borrado de sus condiciones y acciones (`:263`), creación con `definitionId` y `definitionRowId` si es nueva (`:275`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:286` — una condición por celda de condición presente (`:294`) y una acción por celda de acción presente, con `sort` por posición de columna (`:302`); una celda ausente se salta (`:290`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.ts:132` — filas quitadas: se lista su regla para borrarla (`:139`) y se borran las celdas que el payload ya no trae (`:150`).
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.ts:33` — `AutomationRulesEngineWritePlanExecutorService`: único código que llama a los servicios de crear, actualizar y borrar de regla, condición y acción; las reglas de filas quitadas se borran primero (`:57`).
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:146` — el guardado construye el plan y lo ejecuta; `entityId` inmutable en `:80`.
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts:64` — borrar una definición es guardarla vacía y luego borrarla.
+- `cliter/automation/rules-engine-rule.aurora.yaml:58` (`definitionRowId`, `createOnly`, `unique`) y `:132` (`excludedOperations`); `rules-engine-condition.aurora.yaml:92` y `rules-engine-action.aurora.yaml:85` — sin escritura en la API.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:195` — `'creates one rule per row mapped as design D2 says, with the derived priority'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:214` — `'creates one condition per present condition cell and one action per present action cell'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:273` — `'recreates the conditions and actions of every kept rule, as design D2 states'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:311` — `'updates the definition name and the name of every rule it generated'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:321` — `'updates the active flag of the row and of its rule, and the rule priority'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:386` — `'lists the rule of a removed row, with its children, for deletion before the row'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:400` — `'deletes a removed column with its cells and stops generating its conditions and actions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:414` — `'deletes a stored cell that the payload leaves out: absent means any value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:448` — `'numbers the actions by the position of their column among the action columns'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:198` — `'applies the groups in the order the foreign keys require'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:293` — `'rejects a payload that moves the definition to another entity, writing nothing'`
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.spec.ts:151` — `'plans the removal of every rule with its children, every cell, row and column, and nothing else'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1434` — `'saves a definition and the next evaluation uses the rule it generated'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1476` — `'generates one rule per row with its conditions, its actions in column order and its active flag'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1545` — `'keeps the rule of an edited row and replaces its conditions'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1558` — `'removes the rule of a removed row and the cells of a removed column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1589` — `'lets a client read a generated rule with its definition, row, conditions and actions'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1721` — `'rejects a save that moves a stored definition to another entity and changes nothing'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2210` — `it.each` `'exposes no write operation on %s over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2226` — `it.each` `'exposes no write route on %s over REST'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-001** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT.
+- **BR-AUTOMATION-RULES-ENGINE-002** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
+- **BR-AUTOMATION-RULES-ENGINE-007** — las mismas guardas de campo, tipo de acción y valor se aplican al guardar la definición (ver BR-015).
+- **BR-AUTOMATION-RULES-ENGINE-013** — el guardado completo es una transacción.
+- **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad que lleva cada regla generada.
+
+**Severidad `blocking`**: si una regla, condición o acción pudiera escribirse por otra vía, dejaría de coincidir con las filas de su definición y el panel mostraría una configuración distinta de la que el evaluador ejecuta.
+
+**Diferencias título vs. código**: coincide. Matiz: la «puerta única» descansa en las `excludedOperations` de las YAML y en que los servicios de aplicación solo los llama el ejecutor del plan; no hay ningún guard que impida a otro código inyectar esos servicios. La eliminación de una definición reutiliza el mismo plan con un payload vacío.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-013 — Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada.
+
+| Campo     | Valor                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                    |
+| Severidad | `blocking`                                                                                  |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`          |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-row, -definition-cell, -rule, -condition, -action |
+
+### Enunciado
+
+El guardado recibe el estado completo deseado de una definición y escribe la definición, sus columnas, sus filas, sus celdas, las reglas generadas con sus condiciones y acciones, y la renumeración de prioridades de la entidad dentro de una única transacción. Cualquier rechazo o fallo deja la base de datos exactamente como estaba; lo mismo valen la reordenación de definiciones y de filas y el borrado de una definición.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                               | Resultado                                                                                                                                                                         |
+| -- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Guardado correcto                                                                                       | Plan de escritura y renumeración se ejecutan dentro de `db.transaction`; todas las lecturas y escrituras reciben el mismo manejador con la transacción; la respuesta se lee después de confirmar |
+| 2  | Permiso insuficiente o validación fallida                                                               | Se rechaza antes de la primera escritura (BR-015, BR-016); nada escrito                                                                                                           |
+| 3  | Una escritura falla a mitad del plan (p. ej. la clave primaria de la tercera fila ya existe)             | El ejecutor se detiene en la primera escritura que falla y rechaza; la transacción deshace lo ya escrito; no se renumera ni se devuelve nada; las reglas anteriores quedan intactas |
+| 4  | Falla la renumeración al final                                                                          | Rechaza: nunca se confirma una entidad a medio renumerar                                                                                                                          |
+| 5  | Orden interno del plan                                                                                  | Reglas de filas quitadas, celdas, filas y columnas quitadas, definición, columnas, filas, celdas, hijos de las reglas que se conservan, reglas, condiciones y acciones; respeta las claves foráneas |
+| 6  | Reordenar definiciones o filas                                                                          | Las posiciones nuevas y la renumeración van en una transacción; una lista que no es exactamente el conjunto actual se rechaza antes de escribir; un fallo revierte las posiciones   |
+| 7  | Borrar una definición                                                                                   | Borrado en cascada, borrado de la definición y renumeración en una transacción; si falla la cascada no se borra la definición ni se renumera                                        |
+| 8  | Guardar sin cambios respecto a lo persistido                                                            | Se ejecuta igual la misma transacción; el plan no escribe filas de tabla salvo los hijos de las reglas, que se recrean                                                            |
+
+### Implementa
+
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:68` — `db.transaction` que envuelve lectura del estado guardado, permisos, validación, plan, ejecución y renumeración (`:159`); el manejador con la transacción se construye en `:69`.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:162` — la definición devuelta se lee tras la transacción.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.ts:55` — `main`: aplica los grupos del plan en el orden de las claves foráneas con el mismo `handlerMeta`; un fallo rechaza y el resto no se ejecuta.
+- `backend/src/@app/automation/rules-engine-definition/application/reorder/automation-reorder-rules-engine-definition.handler.ts:34` — reordenación de definiciones en una transacción (lista validada en `:45`, renumeración en `:61`).
+- `backend/src/@app/automation/rules-engine-definition-row/application/reorder/automation-reorder-rules-engine-definition-row.handler.ts:36` — reordenación de filas en una transacción (lista validada en `:59`, renumeración en `:71`).
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts:64` — cascada, borrado y renumeración en una transacción.
+
+### Tests
+
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:188` — `'applies the plan and renumbers the entity, both on the transaction handle'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:239` — `'returns the saved definition with its relations, read after the transaction'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:391` — `'rejects when a write fails in the middle of the plan and does not renumber or return'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:403` — `'rejects when the renumbering fails, so a half-renumbered entity is never committed'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:198` — `'applies the groups in the order the foreign keys require'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:229` — `'hands every write the same handler meta, so all of them share the transaction'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:236` — `'stops at the first failing write and rejects, leaving the rest unwritten'`
+- `backend/src/@app/automation/rules-engine-definition/application/reorder/automation-reorder-rules-engine-definition.handler.spec.ts:112` — `'rejects when a write fails, so the transaction rolls the positions back'`
+- `backend/src/@app/automation/rules-engine-definition-row/application/reorder/automation-reorder-rules-engine-definition-row.handler.spec.ts:119` — `'rejects when a write fails, so the transaction rolls the positions back'`
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.spec.ts:183` — `'deletes the children first, then the definition, then renumbers, all on the transaction handle'`
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.spec.ts:210` — `'rejects when the cascade fails and neither deletes the definition nor renumbers'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1736` — `'persists nothing when the write fails halfway'` (la huella de la definición nueva y de la existente y las prioridades de la entidad quedan como estaban)
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1867` — `'a list that is not exactly the current set'` (`it.each` en `:1875` y `:1896`): las prioridades no cambian
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1920` — `'deletes its columns, rows, cells and rules and renumbers the entity'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-012** — qué escribe el plan.
+- **BR-AUTOMATION-RULES-ENGINE-014** — la renumeración que cierra la transacción.
+- **BR-AUTOMATION-RULES-ENGINE-015** y **BR-AUTOMATION-RULES-ENGINE-016** — las comprobaciones que se hacen antes de la primera escritura.
+- **BR-AUTOMATION-RULES-ENGINE-004** — contraste: en la evaluación cada acción tiene su propio punto de guardado y el fallo de una no deshace a las demás; aquí no hay aislamiento parcial.
+
+**Severidad `blocking`**: un guardado a medias dejaría reglas que no corresponden a la tabla que el administrador ve, con prioridades con huecos o duplicadas, y la evaluación las ejecutaría igualmente.
+
+**Diferencias título vs. código**: coincide. Matiz: el caso 8 sale del código (el plan recrea siempre las condiciones y acciones de las reglas conservadas), no tiene test propio con esa formulación; lo cubre `'recreates the conditions and actions of every kept rule...'` (BR-012).
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-014 — La prioridad de las reglas de una entidad se deriva en dos niveles, posición de la definición y posición de la fila, y se renumera completa en cada guardado y reordenación; no se intercalan filas de definiciones distintas.
+
+| Campo     | Valor                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                    |
+| Severidad | `blocking`                                                                                  |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`          |
+| Efecto en | automation/rules-engine-definition, -definition-row, -rule                                  |
+
+### Enunciado
+
+La prioridad de cada regla generada es `10 × posición` de su fila en la lista de todas las filas de la entidad ordenadas por (posición de la definición, posición de la fila). Esa numeración se recalcula para toda la entidad en cada guardado, borrado de definición y reordenación, de modo que ningún hueco ni empate persiste y las filas de una definición se ejecutan siempre todas antes que las de la siguiente; para intercalar se coloca otra definición donde deba ejecutarse.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                   | Resultado                                                                                                                                                  |
+| -- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Definición D1 con filas a, b y definición D2 con fila c                                      | Prioridades a=10, b=20, c=30                                                                                                                               |
+| 2  | Añadir una fila a D1                                                                         | Se renumera todo: D1 = 10, 20, 30 y D2 = 40                                                                                                                |
+| 3  | Guardar una definición nueva                                                                 | Se coloca al final de las de su entidad (`sort` = mayor existente + 1) y sus filas toman las prioridades siguientes                                         |
+| 4  | Reordenar las definiciones de una entidad                                                    | La lista debe ser exactamente el conjunto actual; se guardan las posiciones nuevas y se renumera: D2, D1 da D2 = 10 y D1 = 20, 30                           |
+| 5  | Reordenar las filas de una definición                                                        | Igual, con la entidad tomada de la definición; la regla de la fila movida se ejecuta antes o después según su nueva posición                               |
+| 6  | Lista de reordenación a la que le falta un elemento, repite uno o incluye uno ajeno           | `BadRequestException` `automation.error.rulesEngineReorderListInvalid` (param `scope`); nada escrito                                                       |
+| 7  | Reordenar las filas de una definición que no existe                                          | `NotFoundException`                                                                                                                                        |
+| 8  | Fila inactiva                                                                                | Ocupa su hueco: reactivarla no desplaza a las demás                                                                                                        |
+| 9  | Filas de definiciones distintas                                                              | Nunca se intercalan: toda fila de una definición anterior se ejecuta antes que cualquiera de una posterior                                                 |
+| 10 | Guardar o reordenar en una entidad                                                           | Las reglas de otras entidades no cambian de prioridad (se filtra por entidad al calcular y al leer las reglas)                                             |
+| 11 | Tras cualquier guardado, borrado o reordenación                                              | Las posiciones de las definiciones pasan a 0..n-1 y solo se escriben las reglas cuya prioridad difiere; si ya es coherente no se escribe nada               |
+| 12 | Dos definiciones con la misma posición                                                       | Se respeta el orden de llegada; el empate no se guarda porque la renumeración lo elimina; el desempate por `rowId` del evaluador (BR-001) queda como red de seguridad que esta derivación no usa |
+| 13 | Borrar una definición                                                                        | Se renumera la entidad: las definiciones restantes cierran el hueco                                                                                        |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.ts:24` — `automationRulesEnginePriorities`: `10 × posición` sobre las filas ordenadas por (definición, fila); ignora otras entidades (`:30`); `PRIORITY_STEP` en `:2`.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.ts:57` — `automationRulesEnginePriorityDeltas`: solo las reglas cuya prioridad difiere.
+- `backend/src/@app/automation/shared/services/automation-rules-engine-renumber.service.ts:28` — `AutomationRulesEngineRenumberService.main`: definiciones a 0..n-1 (`:36`), prioridades derivadas (`:46`), escritura de los deltas (`:64`); lo llaman el guardado, ambas reordenaciones y el borrado.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:111` — prioridades de la entidad con las otras definiciones y la guardada (`:125`), posición de una definición nueva (`:120`), renumeración final (`:159`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-reorder-list.function.ts:8` — `automationRulesEngineAssertReorderList`: conjunto exacto, sin repetidos ni ajenos.
+- `backend/src/@app/automation/rules-engine-definition/application/reorder/automation-reorder-rules-engine-definition.handler.ts:45` y `backend/src/@app/automation/rules-engine-definition-row/application/reorder/automation-reorder-rules-engine-definition-row.handler.ts:59` — validación de la lista antes de escribir; `NotFoundException` en `:47` del segundo.
+- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.ts:104` — renumeración tras borrar.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.spec.ts:21` — `'numbers every row of the first definition before any row of the second, in steps of 10'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.spec.ts:30` — `'orders by the sort of definitions and rows, not by the order of the input'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.spec.ts:46` — `'numbers inactive rows too, so reactivating one does not shift the others'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.spec.ts:62` — `'ignores the definitions of other entities'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-priorities.function.spec.ts:78` — `'returns only the rules whose stored priority differs from the derived one'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-renumber.service.spec.ts:45` — `'closes the gap of definition positions and derives every priority from the new order'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-renumber.service.spec.ts:70` — `'writes nothing when positions and priorities are already consistent'`
+- `backend/src/@app/automation/shared/services/automation-rules-engine-renumber.service.spec.ts:86` — `'reads only the given entity, through the transaction handle'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-reorder-list.function.spec.ts:19` — `'rejects a list that misses an element, with a translated 400'` (y los tres casos siguientes)
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:215` — `'appends the definition after the existing ones and derives the priorities from the two levels'`
+- `backend/src/@app/automation/rules-engine-definition/application/reorder/automation-reorder-rules-engine-definition.handler.spec.ts:57` — `'stores the new positions of the definitions that moved and renumbers the entity, in one transaction'`
+- `backend/src/@app/automation/rules-engine-definition-row/application/reorder/automation-reorder-rules-engine-definition-row.handler.spec.ts:94` — `'rejects a definition that does not exist'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1757` — `'derives priorities in two levels, in steps of 10, renumbering the whole entity'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1788` — `'keeps the definitions of equal authoring priority in call order and never leaves a tie'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1801` — `'leaves the priorities of another entity alone'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1810` — `'reorders the definitions of an entity atomically over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1830` — `'reorders the rows of a definition atomically over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1845` — `'reorders the rows over GraphQL and the definitions over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1875` y `:1896` — `it.each` de listas que no son el conjunto actual
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2380` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-001** — el evaluador ejecuta por prioridad ascendente; esta regla es quien produce esas prioridades para las reglas generadas.
+- **BR-AUTOMATION-RULES-ENGINE-002** — el orden de prioridad es semántico: una regla posterior ve los efectos de las anteriores.
+- **BR-AUTOMATION-RULES-ENGINE-012** — las reglas a las que se asigna la prioridad.
+- **BR-AUTOMATION-RULES-ENGINE-013** — la renumeración va en la misma transacción que la escritura.
+
+**Severidad `blocking`**: el orden de prioridad decide qué ve cada regla de los efectos de las anteriores (BR-002); una numeración con huecos desordenados, empates o filas de definiciones intercaladas cambiaría el resultado de la evaluación sin que el panel lo muestre.
+
+**Diferencias título vs. código**: coincide. Matiz: la prioridad no se escribe por separado de la fila, la regla guarda la derivada y el evaluador solo la lee; no existe ningún campo de prioridad editable por el cliente en la tabla de decisión.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-015 — Los valores de condición y los parámetros de acción se validan contra el tipo que declara el código (número, lista de correos, valor permitido de la columna, código existente en las opciones) antes de escribir.
+
+| Campo     | Valor                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                    |
+| Severidad | `blocking`                                                                                  |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`          |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell                    |
+
+### Enunciado
+
+Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo o su parámetro (`TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`), a los valores permitidos de su columna y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. El primer incumplimiento se rechaza con una `BadRequestException` traducida y no se escribe nada.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                              | Resultado                                                                                                                                                                                  |
+| -- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1  | Celda de condición sobre campo `NUMBER` con valor que no es un número finito                            | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value`)                                                                                                        |
+| 2  | Celda de condición sobre campo `NUMBER` con un número finito                                           | Procede                                                                                                                                                                                    |
+| 3  | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor que no está en la lista          | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`)                                                                                                       |
+| 4  | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código                                                                                     |
+| 5  | Valor de celda de condición de más de 255 caracteres                                                   | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`)                                                                                                                         |
+| 6  | Valor ausente con un operador que lo exige, o presente con uno que no lo admite                         | Lo rechaza la guarda de BR-007 (`rulesEngineConditionValueRequired` / `rulesEngineConditionValueForbidden`); aquí se reutiliza la misma función                                           |
+| 7  | Valores permitidos en una columna cuyo operador no admite valor o cuyo campo es `OPTIONS` o `REFERENCE` | `automation.error.rulesEngineDefinitionAllowedValuesForbidden`                                                                                                                             |
+| 8  | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto                          | `automation.error.rulesEngineDefinitionAllowedValuesInvalid`                                                                                                                               |
+| 9  | Parámetro requerido ausente (`undefined`, `null` o cadena vacía)                                       | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite                                                     |
+| 10 | Clave de parámetro que el tipo de acción no declara                                                    | `automation.error.rulesEngineDefinitionParameterUnknown`                                                                                                                                   |
+| 11 | Parámetro `TEXT` que no es una cadena                                                                  | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`)                                                                                                                    |
+| 12 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale)                            | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
+| 13 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos                     | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
+| 14 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
+| 15 | Parámetros de una celda de acción que no son un objeto                                                 | `automation.error.rulesEngineDefinitionParametersInvalid`                                                                                                                                  |
+| 16 | Valor en una celda de acción, o parámetros en una celda de condición                                   | `automation.error.rulesEngineDefinitionCellKindMismatch`                                                                                                                                   |
+| 17 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged`                                                       |
+| 18 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna        | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated`                                                                                                           |
+| 19 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas                        | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated`                                                                                                                   |
+| 20 | Orden de las comprobaciones                                                                            | Primero todo lo que no necesita consultas; los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
+| 21 | El cliente (panel) valida lo que puede ver                                                             | `validateDraft` refleja estas comprobaciones salvo la existencia de un código de opción, que decide solo el servidor                                                                        |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:347` — `automationRulesEngineValidateDefinition`: nombre (`:351`), ids (`:359`), columnas (`:373`), celdas (`:380`), y al final las opciones (`:412`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:156` — `validateConditionCell`: guarda de BR-007 (`:176`), longitud (`:191`), `NUMBER` (`:199`), valores permitidos (`:207`), opciones (`:219`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:233` — `validateActionCell`: objeto (`:252`), parámetro desconocido (`:262`), requerido (`:276`), tipo (`:295`: `TEXT` `:296`, `NUMBER` `:301`, `EMAIL_LIST` `:306`, `OPTIONS`/`REFERENCE` `:316`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.ts:64` — `validateColumn`: destino existente y de la entidad, tipo fijo, valores permitidos (`:127`).
+- `backend/src/@app/automation/shared/services/automation-rules-engine-definition-catalog.service.ts:46` — lee los campos, operadores y tipos de acción del payload y construye `findOptionCodes` (`:110`), que pregunta al resolvedor por código (`:112`); `resolverOf` (`:135`) resuelve el de un campo, el de un parámetro o los estados de `MOVE_TO_STATE` (`:158`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-condition-guard.function.ts:18` — guarda compartida con BR-007.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:106` — la validación corre antes del primer escrito.
+- `backend/src/i18n/en/automation.json:25` — claves traducidas (`rulesEngineDefinition*`).
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:502` — `validateDraft`, la comprobación del cliente.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:130` — `'accepts a valid definition'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:137` — `'rejects a blank name and a name longer than 128 characters'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:228` — `'rejects allowed values on an operator that takes no value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:237` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:249` — `'rejects allowed values that are empty, blank or duplicated'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:356` — `'rejects a value that is not a number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:376` — `'accepts a finite number for a NUMBER field'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:386` — `'rejects a value outside the allowed list, naming the column and the value'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:407` — `'rejects a value longer than the stored column'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:414` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:446` — `'rejects a missing required parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:465` — `'rejects an unknown parameter key'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:477` — `'rejects parameters that are not an object'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:497` — `'requires a NUMBER parameter to be a finite number'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:507` — `'requires a TEXT parameter to be a string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:515` — `'rejects an invalid email, naming the parameter'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:523` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:550` — `'rejects a REFERENCE code the resolver does not return'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:573` — `'asks the resolvers nothing before the cheap checks have passed'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:364` — `'rejects an invalid payload with a translated 400 before the first write'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1669` — `'rejects a value outside the allowed values of its column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1679` — `'rejects a condition value that is not an option of an OPTIONS field'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1689` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:511` — `describe('validateDraft')`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-007** — la guarda de campo de la entidad y de valor exigido o prohibido por el operador; este guardado la reutiliza y añade la comprobación de tipos.
+- **BR-AUTOMATION-RULES-ENGINE-011** — los tipos de valor y los parámetros que declara el código y que el registro guarda en el catálogo.
+- **BR-AUTOMATION-RULES-ENGINE-012** — las celdas validadas son las que generan condiciones y acciones.
+- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
+- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
+
+**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación o enviaría la acción a un destinatario inválido.
+
+**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-012).
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-016 — Cambiar la estructura de una definición exige el permiso de estructura y cambiar sus filas exige el permiso de filas.
+
+| Campo     | Valor                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                    |
+| Severidad | `blocking`                                                                                  |
+| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`          |
+| Efecto en | automation/rules-engine-definition, -definition-column, -definition-row, -definition-cell   |
+
+### Enunciado
+
+Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambia: `automation.rulesEngineDefinition.update` para la estructura (nombre, columnas y sus valores permitidos, orden de las definiciones, creación y borrado) y `automation.rulesEngineDefinitionRow.update` para las filas (alta, baja, activación, orden y celdas de las columnas que se conservan). La comprobación compara el payload con lo guardado, se hace antes de validar y antes de la primera escritura, y rechaza con 403 la parte no permitida.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                                | Resultado                                                                                                                                                              |
+| -- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Cambia el nombre, una columna, sus valores permitidos o el orden de las columnas                          | Parte «estructura»: exige `automation.rulesEngineDefinition.update`                                                                                                    |
+| 2  | Cambia una celda (valor o parámetros), el indicador de activa de una fila, se añade o quita una fila o se reordenan las filas | Parte «filas»: exige `automation.rulesEngineDefinitionRow.update`                                                                                       |
+| 3  | Definición nueva sin filas                                                                               | Solo estructura                                                                                                                                                        |
+| 4  | Definición nueva que ya trae filas                                                                       | Estructura y filas: exige ambos permisos                                                                                                                               |
+| 5  | Se borra una columna con sus celdas                                                                      | Solo estructura: las celdas de una columna que no se conserva no cuentan como cambio de filas                                                                          |
+| 6  | Se rellena una celda de una columna añadida en el mismo guardado                                         | Ambas partes                                                                                                                                                           |
+| 7  | Payload igual a lo guardado                                                                              | Ninguna parte cambia: no se exige ninguno de los dos permisos en el manejador (el guard `@Auth` sigue exigiendo uno de ellos)                                          |
+| 8  | Cuenta con solo el permiso de filas que cambia la estructura                                             | `ForbiddenException` 403 con el listado de permisos que faltan; HTTP 403 en REST; nada escrito                                                                         |
+| 9  | Cuenta con solo el permiso de estructura que cambia una celda                                            | Igual que el caso 8                                                                                                                                                    |
+| 10 | Cuenta con solo el permiso de filas que cambia una celda; cuenta con solo el de estructura que renombra o crea una definición vacía | Procede                                                                                                                  |
+| 11 | Cuenta sin ninguno de los dos permisos                                                                   | Lo rechaza el guard `@Auth` antes del manejador: GraphQL 403; REST HTTP 401 con cuerpo `statusCode: 403`                                                               |
+| 12 | Llamada sin token válido                                                                                 | 401                                                                                                                                                                    |
+| 13 | Reordenar las definiciones de una entidad; borrar una definición                                         | Permiso de estructura (`@Auth('automation.rulesEngineDefinition.update')`; el borrado usa `.update`, no el `.delete` generado)                                         |
+| 14 | Reordenar las filas de una definición                                                                    | Permiso de filas (`@Auth('automation.rulesEngineDefinitionRow.update')`)                                                                                               |
+| 15 | Petición sin cuenta o sin `dPermissions`                                                                 | Se trata como cuenta sin permisos                                                                                                                                      |
+| 16 | Orden de comprobación                                                                                    | Permisos antes que validación y ambos antes de la primera escritura                                                                                                    |
+| 17 | Permisos que lee el manejador                                                                            | `dPermissions.all` de la cuenta autenticada (BR-IAM-ACCOUNT-007); el panel calcula `canEditStructure` y `canEditRows` con los mismos nombres y la misma separación de partes, pero decide el servidor |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:10` — constantes de los dos permisos (`:10`, `:14`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:116` — `automationRulesEngineDefinitionPermissionParts`: definición nueva (`:120`), si no estructura (`structureChanged` `:43`) y filas (`rowsChanged` `:88`; solo columnas que se conservan en `:103`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.ts:131` — `automationRulesEngineDefinitionMissingPermissions`: los permisos de las partes cambiadas que la cuenta no tiene, en orden estable.
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.ts:92` — cálculo de las partes y `ForbiddenException` (`:98`), antes de validar (`:106`) y de escribir.
+- `backend/src/@api/automation/rules-engine-definition/resolvers/automation-save-rules-engine-definition.resolver.ts:22` y `.../controllers/automation-save-rules-engine-definition.controller.ts:24` — `@Auth` con ambos permisos (basta uno para pasar el guard; el manejador exige el de cada parte cambiada).
+- `backend/src/@api/automation/rules-engine-definition/resolvers/automation-reorder-rules-engine-definition.resolver.ts:15`, `.../controllers/automation-reorder-rules-engine-definition.controller.ts:17`, `.../controllers/automation-delete-rules-engine-definition-by-id.controller.ts:17` — `@Auth('automation.rulesEngineDefinition.update')`.
+- `backend/src/@api/automation/rules-engine-definition-row/resolvers/automation-reorder-rules-engine-definition-row.resolver.ts:15` y `.../controllers/automation-reorder-rules-engine-definition-row.controller.ts:17` — `@Auth('automation.rulesEngineDefinitionRow.update')`.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.ts:259` — `definitionDirtyParts`: las partes del guardado con el mismo criterio que el servidor.
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/features/rules-engine-definition-detail.page.ts:167` y `.../features/rules-engine-definition-panel.page.ts:297` — `canEditStructure` y `canEditRows` según `hasPermission`.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:93` — `'touches nothing when the payload equals the persisted state'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:100` — `'counts a changed name as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:109` — `'counts an added column without cells as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:144` — `'counts deleting a column, with its cells, as structure only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:155` — `'counts an edited cell as rows only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:185` — `'counts a filled cell in a column added by the same save as both parts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:201` — `'counts the active flag, a removed row and a reordered row as rows only'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:217` — `'needs both parts for a new definition that carries rows'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:224` — `'needs the structure part only for a new definition without rows'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-permission-parts.function.spec.ts:260` — `'uses the two generated permission names of design D10'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:304` — `'rejects a structure change from an account that holds only the rows permission (403)'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:318` — `'rejects a row change from an account that holds only the structure permission (403)'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:332` — `'accepts a row change from an account that holds only the rows permission'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:341` — `'checks the permissions before it validates anything'`
+- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:352` — `'treats a request with no account as having no permission'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1976` — `'answers 401 to an anonymous caller on every operation, over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2001` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2020` — `'rejects an account with neither definition permission at the guard'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2037` — `'lets an account holding only the rows permission change a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2046` — `'rejects, with a 403 from the handler, an account holding only the rows permission that adds a column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2066` — `'rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2082` — `'lets an account holding only the structure permission rename a definition and create an empty one'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2102` — `'requires both permissions to create a definition that already carries rows'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2117` — `'requires the structure permission to reorder the definitions of an entity'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2145` — `'requires the rows permission to reorder the rows of a definition'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2177` — `'requires the structure permission to delete a definition'`
+- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:321` — `describe('definitionDirtyParts')`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-007** — de dónde sale `dPermissions.all`, que el manejador compara con los permisos de las partes.
+- **BR-AUTOMATION-RULES-ENGINE-012** — los cambios de estructura y de filas son los que generan o borran reglas.
+- **BR-AUTOMATION-RULES-ENGINE-013** — el rechazo ocurre antes de la transacción de escritura.
+- **BR-AUTOMATION-RULES-ENGINE-014** — reordenar definiciones es estructura y reordenar filas es filas.
+
+**Severidad `blocking`**: sin la separación, quien solo debe rellenar valores de la tabla podría añadir o quitar columnas, y quien solo diseña la estructura podría cambiar los valores que gobiernan los envíos; son dos responsabilidades distintas del administrador.
+
+**Diferencias título vs. código**: coincide. Matiz: hay dos formas de rechazo. El guard `@Auth` (cuenta sin ninguno de los dos permisos) lanza una `UnauthorizedException` cuyo cuerpo dice `statusCode: 403`, por lo que REST responde HTTP 401; el manejador lanza `ForbiddenException` por una parte no permitida, y REST responde HTTP 403. Además, con `@Auth` de la operación de guardado basta uno de los dos permisos para entrar: la exigencia por parte la hace el manejador, no el guard.
+
