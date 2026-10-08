@@ -65,12 +65,13 @@ context: |
   - Rules are MODIFIED by derogating the previous one and creating a new one
     with a NEW identifier; identifiers are NEVER reused.
 
-  ## Optional code citations
+  ## Code citations
 
-  Code MAY cite a rule with `@rule BR-<BC>-<AGG>-<NNN>` in JSDoc. Citations are
-  NOT enforced — they are aids for future readers. The audit reports orphan
-  citations (cite-but-no-rule) and zombie rules (rule-but-no-cite) without
-  failing builds.
+  Code that implements or changes behavior covered by an active rule cites it
+  with `@rule BR-<BC>-<AGG>-<NNN>` in the JSDoc of that function, in the same
+  change. No lint or gate enforces it, and untouched code is not back-filled.
+  The audit reports orphan citations (cite-but-no-rule) and zombie rules
+  (rule-but-no-cite) without failing builds.
 
   ## Harness Rules — a second catalog, consulted IN ADDITION to Business Rules
 
@@ -224,10 +225,10 @@ rules:
       change (deroga, extiende, or Nuevas), include a final task to invoke
       `/business-rules:promote` after `/opsx:archive` to crystallize the changes
       into the catalog.
-    - If the change adds code under paths that are covered by an active rule
-      (per the index's `byPath` lookup), consider including a task to add an
-      `@rule` JSDoc citation in the relevant function or service. This task is
-      optional, not required.
+    - When an implementation task writes or changes code that implements an
+      active rule (per the index's `byPath` lookup), that same task names the
+      rule and adds its `@rule` JSDoc citation. Never schedule citations as a
+      separate or optional task at the end.
     - Do NOT add a `/harness-rules:promote` task; no such lifecycle exists for
       Harness Rules (BR-only, deferred to a later slice). A proposal records
       COMPLY, VIOLATE, or DEROGATE against the existing catalog and never
