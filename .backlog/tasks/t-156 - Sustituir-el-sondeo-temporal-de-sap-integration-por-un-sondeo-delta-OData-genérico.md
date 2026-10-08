@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-07 21:44'
+updated_date: '2026-10-08 09:43'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -34,14 +34,14 @@ Test command: pnpm --filter aurora-back test sap-integration
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada objeto de negocio se declara como una fuente en una tabla de sap-integration (entity set, $expand, campos de fecha y hora de creación y de cambio, tamaño de página e intervalo), editable desde el panel; la extracción es genérica y no conoce ninguna entidad
-- [ ] #2 La marca de última extracción se guarda en la fila de la fuente y solo avanza cuando el lote entero quedó guardado
-- [ ] #3 El filtro cubre los registros nunca modificados, cuya fecha de cambio viene vacía, con la fecha de creación
+- [x] #1 Cada objeto de negocio se declara como una fuente en una tabla de sap-integration (entity set, $expand, campos de fecha y hora de creación y de cambio, tamaño de página e intervalo), editable desde el panel; la extracción es genérica y no conoce ninguna entidad
+- [x] #2 La marca de última extracción se guarda en la fila de la fuente y solo avanza cuando el lote entero quedó guardado
+- [x] #3 El filtro cubre los registros nunca modificados, cuya fecha de cambio viene vacía, con la fecha de creación
 - [ ] #4 La granularidad de fecha y hora se verifica contra el metadata del S/4 de IAG7 y el solape de ventana evita perder cambios
-- [ ] #5 Cada registro extraído se guarda como una fila con su payload y su estado, y al final de cada ciclo se emite un aviso por objeto de negocio para que el consumidor procese las filas pendientes
-- [ ] #6 La extracción corre como trabajo de BullMQ con un intervalo por fuente, visible en el Queue Manager, y un candado por fuente impide dos extracciones simultáneas del mismo objeto
-- [ ] #7 El camino por eventos no cambia: consumer, ingest, worker y SapEventProjector
-- [ ] #8 El sondeo temporal business-partner-polling.sync.ts queda borrado
+- [x] #5 Cada registro extraído se guarda como una fila con su payload y su estado, y al final de cada ciclo se emite un aviso por objeto de negocio para que el consumidor procese las filas pendientes
+- [x] #6 La extracción corre como trabajo de BullMQ con un intervalo por fuente, visible en el Queue Manager, y un candado por fuente impide dos extracciones simultáneas del mismo objeto
+- [x] #7 El camino por eventos no cambia: consumer, ingest, worker y SapEventProjector
+- [x] #8 El sondeo temporal business-partner-polling.sync.ts queda borrado
 - [ ] #9 Probado contra el SAP real de IAG7, con la evidencia en la tarea
 <!-- AC:END -->
 
@@ -52,6 +52,21 @@ Test command: pnpm --filter aurora-back test sap-integration
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (cambio OpenSpec add-sap-odata-delta-pull, rama task/T-156):
+- AC1: cliter/sap-integration/sap-pull-source.aurora.yaml + módulo generado (back y front); extractor genérico sap-pull-extractor.service.ts, test (aa) sin nombres de entidad.
+- AC2: una marca por pasada (watermarkDate/Time y creationWatermarkDate/Time) escrita tras el lote completo; tests (i), (i2), (n), (n2), (n3) del extractor.
+- AC3: pasada B por fecha de creación cuando la fecha de cambio es nula; buildDeltaFilter en sap-pull-delta.ts y sus tests.
+- AC5: una fila PENDING por registro (createBatch por página) y timbre por objeto al final de cada ciclo; sap-pull-worker.spec.ts (b), (c).
+- AC6: cola sap-pull registrada en el Queue Manager, job scheduler por fuente y candado consultivo por fuente; prueba en arranque real (12.3): el trabajo aparece al activar la fuente y desaparece al desactivarla.
+- AC7: el diff no toca consumer, ingest, SapSyncWorker ni SapEventProjector; solo el cambio aditivo de fetchCollection en sap-client.ts.
+- AC8: business-partner-polling.sync.ts y su spec borrados; grep sin referencias.
+- Pendientes: AC4 y AC9 necesitan acceso al S/4 de IAG7 (tareas 12.4 y 12.5 del cambio).
+Verificación: 253 tests de sap-integration en verde, suite completa del backend en verde, conformidad de specs, /security-review y judgment-day (3 rondas, APROBADO).
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
