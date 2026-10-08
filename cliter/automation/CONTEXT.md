@@ -119,6 +119,12 @@ result and keeps no log.
   flag and order) need `automation.rulesEngineDefinitionRow.update`. A save is accepted only when the
   account holds the permission of every part it changes; deleting a column also deletes its cells
   under the structure permission alone. A caller without a valid token gets 401.
+- **Admin panel.** The client composes the decision tables in a hand-written panel, not in
+  generated screens: a list page (`rules-engine-definition/features/rules-engine-definition-panel.page.ts`)
+  reads and orders the definitions of one entity, and a detail page
+  (`rules-engine-definition/features/rules-engine-definition-detail.page.ts`) composes one
+  definition: its structure (name, condition columns, then action columns) apart from its rows,
+  saved with one Save. The four definition modules have no generated frontend.
 - **Evaluation.** `evaluate(entityType, item, options)` reads the active rules of the entity on every
   call and processes them one at a time by ascending `priority`, ties by creation order (`rowId`).
   A rule matches when every condition holds (no conditions: always); its actions run one at a time by

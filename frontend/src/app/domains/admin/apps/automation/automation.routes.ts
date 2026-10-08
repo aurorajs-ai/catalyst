@@ -7,6 +7,7 @@ import {
   rulesEngineActionTypeDetailResolver,
   rulesEngineActionTypeListResolver,
 } from './rules-engine-action-type/data-access';
+import { rulesEngineDefinitionPanelResolver } from './rules-engine-definition/data-access';
 import {
   rulesEngineEntityDetailResolver,
   rulesEngineEntityListResolver,
@@ -111,6 +112,24 @@ export const automationRoutes: Routes = [
     loadComponent: () =>
       import('./state-machine-history/features/state-machine-history-list.component'),
     resolve: { pagination: stateMachineHistoryListResolver },
+  },
+  {
+    path: 'rules-engine-definition',
+    loadComponent: () =>
+      import('./rules-engine-definition/features/rules-engine-definition-panel.page'),
+    resolve: { entities: rulesEngineDefinitionPanelResolver },
+  },
+  {
+    path: 'rules-engine-definition/new',
+    loadComponent: () =>
+      import('./rules-engine-definition/features/rules-engine-definition-detail.page'),
+    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
+  },
+  {
+    path: 'rules-engine-definition/:id',
+    loadComponent: () =>
+      import('./rules-engine-definition/features/rules-engine-definition-detail.page'),
+    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
   },
   {
     path: 'rules-engine-entity',
