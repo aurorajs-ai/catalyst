@@ -48,6 +48,13 @@ export const automationNavigation: NavItem[] = [
         permission: 'automation.stateMachineHistory.access',
       },
       {
+        title: 'RulesEngineDefinitions',
+        translation: 'navigation.RulesEngineDefinitions',
+        url: '/automation/rules-engine-definition',
+        icon: 'lucideTableProperties',
+        permission: 'automation.rulesEngineDefinition.access',
+      },
+      {
         title: 'RulesEngineEntities',
         translation: 'navigation.RulesEngineEntities',
         url: '/automation/rules-engine-entity',

@@ -148,6 +148,7 @@
   "StateMachineTransitions": "Transiciones",
   "StateMachineHistories": "Historial de estados",
   "StatefulItems": "Elementos con estado",
+  "RulesEngineDefinitions": "Reglas",
   "RulesEngineEntities": "Entidades del motor de reglas",
   "RulesEngineFields": "Campos del motor de reglas",
   "RulesEngineOperators": "Operadores del motor de reglas",
