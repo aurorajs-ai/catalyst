@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-08 13:54'
+updated_date: '2026-10-08 13:59'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -77,6 +77,8 @@ Verificación: 253 tests de sap-integration en verde, suite completa del backend
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #419
+
+Los criterios 4 y 9 pasan a T-252: el reconciliador cerró T-156 al mergear el PR #420 y ambos dependen del acceso al S/4 de IAG7.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

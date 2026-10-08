@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-06 10:18'
+updated_date: '2026-10-08 13:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ dependencies:
   - T-156
   - T-131
   - T-171
+  - T-252
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
