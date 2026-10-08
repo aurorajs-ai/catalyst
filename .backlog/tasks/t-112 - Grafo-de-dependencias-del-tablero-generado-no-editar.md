@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-08 14:52'
+updated_date: '2026-10-08 14:57'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,7 +29,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
-  T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
+  T-150 [In Progress] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
   T-155 [To Do] - Crear el visor de PDF e imagen con miniaturas y paginación
@@ -60,6 +60,7 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
   T-167 [To Do] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto  espera a: T-164
+  T-253 [To Do] - Crear el adaptador IMAP del puerto de lectura de buzón  espera a: T-150
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
