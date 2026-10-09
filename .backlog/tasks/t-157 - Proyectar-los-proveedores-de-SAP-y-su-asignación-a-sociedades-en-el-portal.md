@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 12:01'
+updated_date: '2026-10-09 12:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,25 +43,25 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El proyector crea el proveedor con el mismo servicio de provisión IAM del alta manual, y un proveedor existente se actualiza sin crear otro tenant
-- [ ] #2 La asignación a sociedades casa el company code de SAP con el código SAP de legal-entity; un company code sin sociedad se ignora y queda en el log
+- [x] #1 El proyector crea el proveedor con el mismo servicio de provisión IAM del alta manual, y un proveedor existente se actualiza sin crear otro tenant
+- [x] #2 La asignación a sociedades casa el company code de SAP con el código SAP de legal-entity; un company code sin sociedad se ignora y queda en el log
 - [x] #3 Se verifica contra el SAP de IAG7 si un cambio de asignación a sociedad actualiza la fecha de cambio de la cabecera; si no, el proyector declara su propio sondeo de esa entidad
-- [ ] #4 La baja llega como bloqueo o marca de archivado y deja el proveedor inactivo, sin borrarlo
+- [x] #4 La baja llega como bloqueo o marca de archivado y deja el proveedor inactivo, sin borrarlo
 - [x] #5 Se mide la emisión del token de una cuenta de back-office con miles de tenants hijos y el resultado queda en la tarea
-- [ ] #6 Una factura bloqueada sin proveedor se re-identifica cuando llega su proveedor
-- [ ] #7 El proyector trae la razón social y la dirección del proveedor con to_BusinessPartnerAddress y las guarda en partner-address
-- [ ] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
-- [ ] #9 Las direcciones de SAP se casan por externalId: una existente se actualiza, una nueva se crea, y una dirección creada a mano, sin externalId, nunca se toca ni se borra
-- [ ] #10 La sincronización actualiza el maestro y nunca los datos de proveedor copiados en las facturas
+- [x] #6 Una factura bloqueada sin proveedor se re-identifica cuando llega su proveedor
+- [x] #7 El proyector trae la razón social y la dirección del proveedor con to_BusinessPartnerAddress y las guarda en partner-address
+- [x] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
+- [x] #9 Las direcciones de SAP se casan por externalId: una existente se actualiza, una nueva se crea, y una dirección creada a mano, sin externalId, nunca se toca ni se borra
+- [x] #10 La sincronización actualiza el maestro y nunca los datos de proveedor copiados en las facturas
 - [x] #11 Con SAP_EVENT_PROJECTOR_TOKEN ya resuelto por el proyector de business-partner-portal, se elimina el módulo Partner sin dejar rastro: @api/partner, @app/partner, @bridges/partner, cliter/partner, business-partner-projector.bridge.ts, sus entradas en graphql.ts, bridges.module.ts y aurora-drizzle-schema.spec.ts, sus tablas con una migración, y su bounded context y permisos en IAM; el backend arranca y la búsqueda de partner-replica no devuelve nada
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -85,6 +85,22 @@ CA #3 verificado 2026-10-09 contra el S/4 de IAG7: IAG7 quitó las sociedades I0
 CA #11 hecho en caa8d4c6c: borrados @api/@app/@bridges/cliter partner, business-partner-projector.bridge.ts y SAP_EVENT_PROJECTOR_TOKEN (sin proveedor; el worker descubre los projectors por @Handler). Migraciones 20261009095428_drop-partner-replica (solo DROP TABLE partner_partner_replica) y 20261009095441_purge-partner-rows (7 permisos partner.*, 0 enlaces a roles, 1 bounded context). El backend arranca (test/app.e2e-spec.ts en verde con DATABASE_MIGRATE_ON_BOOT=false, para no tocar la BD compartida). Búsqueda de partner-replica: vacía en backend/src, frontend/src, cliter y openspec/specs; solo queda un fixture sintético del CLI y la historia (migraciones, archivo). Dos jueces: sin defectos en código ni migraciones.
 
 CA #5 medido 2026-10-09 en local tras el ciclo completo (sondeo SAP de IAG7 y proyección con el backend de la rama): 4.131 proveedores proyectados como tenants hijos del tenant padre configurado. La cuenta de back-office ADMINd (hasAddChildTenants) con ese padre asignado resuelve 4.154 dTenants. AccountLoader.loadById con las opciones de emisión de token (refresco de permisos y tenants en modo strict): 48 ms la primera llamada en frío, de 19 a 21 ms las siguientes; sin refresco, de 7 a 8 ms. El JWT solo lleva sub, jti y client_id: dTenants no viaja en el token, así que su tamaño no crece con los tenants. Hallazgo de configuración local: el tenant padre configurado no existía en iam_tenant (parent_id sin FK); se creó IAG7 Proveedores con ese id y se asignó a ADMINd. Fallos esperables del ciclo: 37 proveedores sin sociedad local (solo existen I001 e I002) y 33 BP de categoría 3 sin ningún nombre en SAP.
+
+Evidencia de los CA #1, #2, #4 y #6 a #10 (2026-10-09). Dos jueces ciegos confirmaron cada criterio con código y test, en `shared/sap-supplier-projection/business-partner-portal-sap-supplier-projection.service.ts` (S) y su spec (T):
+- #1: alta con el create handler y `provisionTenantForBusinessPartnerCreate` (S:153-167); un proveedor existente pasa por el update handler sin tenant nuevo (S:170-176; T:229-251, 292-301).
+- #2: `CompanyCode` contra `legal-entity.externalId`; un código desconocido queda en el log (S:128-143; T:382-413).
+- #4: `isActive = !BusinessPartnerIsBlocked && !IsMarkedForArchiving` (parser:153); el evento Deleted solo desactiva el tenant (S:101-112; T:369-378, 626-651).
+- #6: toda escritura pasa por los handlers del maestro con @EmitEvent created/updated, que escucha el listener de T-142 (T:278-282, 300).
+- #7: razón social = nombre del tenant; dirección XXDEFAULT en partner-address (T:442-471).
+- #8: ningún campo bloqueado; SAP sobrescribe la edición local (T:353-359 tin, 515-523 dirección).
+- #9: casa por externalId = AddressID; una dirección sin externalId nunca se toca (T:501-566).
+- #10: la proyección no importa ningún escritor de facturas (T:654-665).
+- Comentario #1: purchasesFiscalPositionId nunca se envía; el test usa el update handler real (T:339-351).
+Corrección del juicio (005fde1d5): una XXDEFAULT nueva que no se puede proyectar ya no desactiva la dirección SAP anterior, con test; CONTEXT.md corregido: un proveedor sin sociedad falla su fila y, tras maxAttempts, solo vuelve cuando SAP lo cambia. Re-juicio aprobado.
+En INFO, sin incidente: el update de un proveedor sin cambios emite `updated` igualmente (solo en la ventana de solape o en una recarga completa) y la carrera teórica entre el camino de eventos y el sondeo.
+Puertas: 89 ficheros y 1.133 tests (business-partner-portal + sap-integration); Prettier limpio en el diff (graphql.ts ya venía sin formato de main); barrels sin avisos en la rama; espejo sincronizado; test:packager 304/304; cli:test 3.614 en verde.
+
+PR #430 abierto contra main (https://github.com/avvale/aurora-catalyst/pull/430). Tras el rebase sobre main, la retirada de partner es el commit e924e7fea (antes caa8d4c6c).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
