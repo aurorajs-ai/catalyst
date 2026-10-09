@@ -318,9 +318,9 @@ readByKey(entityType, itemId, repositoryOptions?): Promise<Record<key, ToolsCust
   the resulting state. A DATE value must be a date string — a JS `Date` is a 400.
 - **Transaction contract.** Pass your own transaction as `{ transaction: tx }` to write your rows
   and the values atomically: every read of the call (value rows, definitions, options) and every
-  value write run on it, and you own commit and rollback. Without it, the store opens its own
-  transaction for the call and runs everything on it — one pooled connection per call, never a
-  second one while a transaction is held.
+  value write run on it, and you own commit and rollback. Without it, a save opens its own
+  transaction and runs everything on it — one pooled connection per call, never a second one
+  while a transaction is held. `readByKey` without it opens no transaction and reads on the pool.
 - **Read.** `readByKey` returns `key` → typed value (NUMBER as a number, DATE as the stored string,
   MULTISELECT as option ids, ENCRYPTED as the stored ciphertext). A stored value whose definition
   is soft-deleted or no longer associated with the entity is left out.
