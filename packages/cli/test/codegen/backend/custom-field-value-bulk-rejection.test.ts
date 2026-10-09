@@ -141,7 +141,7 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
     // shape, minus `customFieldValues` — every field but `id` optional) was
     // passed straight to `upsertService.main`, typed with the CREATE input
     // (required fields). This is NOT specific to hasCustomFields: the
-    // currently-committed `partner-replica`/`sap-integration` generated
+    // currently-committed `sap-integration` generated
     // handlers (no hasCustomFields) already bridge this exact structural gap
     // with `payload as <Bc>Create<Module>Input` — but the template on disk
     // has since lost that cast for the plain `payload` branch too. No real
@@ -168,7 +168,7 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
       moduleNames: 'partner-replicas',
     };
 
-    it('casts payload to the CREATE input type, matching the committed partner-replica/sap-integration pattern', () => {
+    it('casts payload to the CREATE input type, matching the committed sap-integration pattern', () => {
       const rendered = render(UPSERT_HANDLER, buildTemplateData(PLAIN_UPSERT_SCHEMA));
       expect(rendered).to.match(/payload as PartnerCreatePartnerReplicaInput/);
     });

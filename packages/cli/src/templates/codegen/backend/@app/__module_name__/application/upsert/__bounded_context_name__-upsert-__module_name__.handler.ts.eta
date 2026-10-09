@@ -86,7 +86,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
      service's own parameter is the CREATE input (required fields) — upsert
      can insert a new row. The cast bridges that structural gap; it is the
      established pattern already committed for non-hasCustomFields modules
-     (partner-replica, sap-integration). */
+     (sap-integration). */
   const createInputType = it.fmt.toPascalCase(it.schema.boundedContextName) + 'Create' + it.fmt.toPascalCase(it.schema.moduleName) + 'Input';
 _%>
 <% if (isI18nEmbedded) { -%>

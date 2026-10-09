@@ -3,7 +3,6 @@ import { CommonModule } from '@api/common/common.module.js';
 import { FiscalModule } from '@api/fiscal/fiscal.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
 import { OAuthModule } from '@api/o-auth/o-auth.module.js';
-import { PartnerModule } from '@api/partner/partner.module.js';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { ToolsModule } from '@api/tools/tools.module.js';
@@ -48,7 +47,6 @@ import {
   businessPartnerPortalCountryReaderBridge,
   businessPartnerPortalPurchaseTaxReaderBridge,
   businessPartnerPortalSapPullQueueBridge,
-  businessPartnerProjectorBridge,
   credentialVerifierBridge,
   fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
@@ -68,7 +66,6 @@ import {
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers/index.js';
-import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration/sap-event/index.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
@@ -104,7 +101,6 @@ import { Global, Module } from '@nestjs/common';
     OAuthModule,
     IamModule,
     AuthenticationModule,
-    PartnerModule,
     SapIntegrationModule,
     ToolsModule,
     AutomationModule,
@@ -129,7 +125,6 @@ import { Global, Module } from '@nestjs/common';
     oAuthApplicationProvisionerBridge,
     oAuthSecondFactorBridge,
     accountCacheInvalidatorBridge,
-    businessPartnerProjectorBridge,
     productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
@@ -162,7 +157,6 @@ import { Global, Module } from '@nestjs/common';
     OAUTH_APPLICATION_PROVISIONER,
     OAUTH_SECOND_FACTOR,
     ACCOUNT_CACHE_INVALIDATOR,
-    SAP_EVENT_PROJECTOR_TOKEN,
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
     TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,

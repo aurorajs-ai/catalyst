@@ -43,12 +43,12 @@ SAP por lo que cambió desde la última extracción.
 ## Dependencies
 
 ### Uses (imports from)
-- `@bridges/sap-integration/` — puerto SapEventProjector + token DI
+- `@bridges/sap-integration/` — puerto SapEventProjector (el worker lo descubre por `@Handler`)
 - `@aurora/modules/handler-registry/` — KeyedHandlerRegistry + @Handler
 - `@config/bullmq/` — colas `sap-sync` y `sap-pull`
 
 ### Used by (potential consumers)
-- `partner` BC — proyecta réplica PartnerReplica via BusinessPartnerProjector
+- `business-partner-portal` BC — proyecta los proveedores SAP (IamTenant, business-partner, sus sociedades y partner-address) via BusinessPartnerPortalBusinessPartnerProjectorAdapter
 - Dashboard frontend — visualización de EventLog y SyncState
 - Consumidores de registros pull — leen `SapPullRecord` y escuchan el evento timbre de su objeto de negocio
 

@@ -36,7 +36,6 @@ import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { northwindSchema } from '@app/northwind/northwind.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
-import { partnerSchema } from '@app/partner/partner.relations.js';
 import {
   productionPlanningRelations,
   productionPlanningSchema,
@@ -226,7 +225,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     reportingSchema,
     northwindSchema,
     sapIntegrationSchema,
-    partnerSchema,
     businessPartnerPortalSchema,
     productionPlanningSchema,
     fixtureSchema,
