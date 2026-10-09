@@ -4,7 +4,7 @@ title: Crear el adaptador IMAP del puerto de lectura de buzón
 status: In Progress
 assignee: []
 created_date: '2026-10-08 14:51'
-updated_date: '2026-10-09 10:30'
+updated_date: '2026-10-09 12:11'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -38,18 +38,18 @@ Test command: pnpm --filter aurora-back test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El adaptador IMAP implementa el puerto de T-150: lista correos nuevos con sus adjuntos, marca uno como procesado o lo mueve de carpeta, y prueba la conexión
-- [ ] #2 Las credenciales llegan por parámetro desde el consumidor: el adaptador no sabe qué es una sociedad
-- [ ] #3 Ningún tipo de la librería IMAP sale del submódulo adaptador
-- [ ] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [x] #1 El adaptador IMAP implementa el puerto de T-150: lista correos nuevos con sus adjuntos, marca uno como procesado o lo mueve de carpeta, y prueba la conexión
+- [x] #2 Las credenciales llegan por parámetro desde el consumidor: el adaptador no sabe qué es una sociedad
+- [x] #3 Ningún tipo de la librería IMAP sale del submódulo adaptador
+- [x] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -61,3 +61,18 @@ Guarda de aislamiento observada fallando (tarea 6.1): con `export * from './imap
 
 Fuera de alcance, preexistente en main: `pnpm back:lint` falla por no-unused-vars en partner-address/*-tenant.handler.ts y `pnpm hr:lint-barrels` por HR-BARRELS-004 fuera de mailbox; tsc marca microsoft-365-token-cache.spec.ts:56. Ningún fichero del diff.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-09 12:10
+---
+Evidencia de los criterios (rama task/T-253):
+- #1: ImapMailboxReaderService implementa los cuatro métodos del puerto (backend/src/@aurora/modules/mailbox/imap/imap-mailbox-reader.service.ts). Sus casos están en imap-mailbox-reader.service.spec.ts: listMessages :362, getAttachmentContent :570, moveMessage :646 y testConnection :721. El despachador de @config/mailbox enruta por connection.provider, y mailbox-reader.module.spec.ts prueba el cableado DI real: falla si se intercambian los @Inject.
+- #2: las credenciales llegan solo por MailboxConnection.secret, y parseImapConnection (imap/imap-connection.ts) las lee. En imap/ no hay ninguna importación de @app.
+- #3: mailbox-isolation.spec.ts (5 tests). Con un export * temporal del submódulo IMAP en el barrel del puerto fallan 3 de 5; al revertirlo pasan 5 de 5.
+- #4: /security-review en contexto fresco, sin hallazgos de confianza alta. El secreto solo aporta servidor, puerto, secure, usuario y contraseña; rejectUnauthorized, STARTTLS obligatorio y logger:false son constantes.
+Puertas: judgment-day con dos jueces, APPROVED tras el re-juicio. /code-review high: 10 hallazgos comprobados; 3 corregidos (test del cableado DI, servername duplicado, regla obsoleta de la skill) y 7 descartados sin incidente. Revisión fresca de esas correcciones: sin hallazgos.
+DoD: tests acotados 414/414 en src/@aurora/modules/mailbox y src/@config/mailbox; build en verde; Prettier en verde; hr:lint-barrels sin violaciones en los ficheros del diff; test:packager 304/304; cli:test 3614 pasando.
+---
+<!-- COMMENTS:END -->

@@ -1,10 +1,10 @@
 ---
 id: T-155
 title: Crear el visor de PDF con miniaturas y paginación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 12:03'
+updated_date: '2026-10-09 12:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,4 +74,24 @@ Ajeno a la tarea: la suite completa (`pnpm --filter aurora-front test`) no compi
 PR: https://github.com/avvale/aurora-catalyst/pull/428 (commits `963965b2f` visor + espejo del packager).
 
 Presupuesto del bundle (2026-10-09): el check «Scaffold build check» falló con 2,01 MB de bundle inicial (límite 2 MB). Causa medida: el bundle inicial del scaffold llega al barrel `@aurora/components` y arrastraba el visor (+60 kB). Arreglo: el visor sale del barrel, igual que `chart`, y se importa desde `@aurora/components/pdf-viewer` (alias nuevo en tsconfig). Medido en local con catalyst new + add identity: 1,95 MB, igual que main. T-154 debe importar desde ese alias.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — añade una dependencia (`pdfjs-dist`) al package.json del frontend
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: rescate de rama
+- **Fallos de entorno:** reinicio del ordenador
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #428
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-09 12:12
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
