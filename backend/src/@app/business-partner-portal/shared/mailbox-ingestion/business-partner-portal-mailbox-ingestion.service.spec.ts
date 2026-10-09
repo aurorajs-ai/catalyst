@@ -282,6 +282,77 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
     });
   });
 
+  describe('size limit (APP_MAX_FILE_SIZE_UPLOADED, the cap of the manual channel)', () => {
+    const originalLimit = process.env.APP_MAX_FILE_SIZE_UPLOADED;
+
+    beforeEach(() => {
+      process.env.APP_MAX_FILE_SIZE_UPLOADED = '1000';
+    });
+
+    afterEach(() => {
+      if (originalLimit === undefined) delete process.env.APP_MAX_FILE_SIZE_UPLOADED;
+      else process.env.APP_MAX_FILE_SIZE_UPLOADED = originalLimit;
+    });
+
+    it('skips an attachment whose DECLARED size exceeds the limit before downloading it, and still moves the mail', async () => {
+      mailboxReader.listMessages.mockResolvedValue([
+        message({ attachments: [attachment({ size: 1001, name: 'huge.pdf' })] }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      expect(mailboxReader.getAttachmentContent).not.toHaveBeenCalled();
+      expect(receptionService.main).not.toHaveBeenCalled();
+      expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+      expect(calls).toEqual(['move:msg-1']);
+      const warning = vi.mocked(Logger.prototype.warn).mock.calls.flat().join(' ');
+      expect(warning).toContain('msg-1');
+      expect(warning).toContain('huge.pdf');
+    });
+
+    it('skips an attachment whose DOWNLOADED content exceeds the limit although it declared less, and still moves the mail', async () => {
+      contents = { 'att-1': Buffer.alloc(1001, 1) };
+      mailboxReader.listMessages.mockResolvedValue([
+        message({ attachments: [attachment({ size: 10 })] }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      expect(mailboxReader.getAttachmentContent).toHaveBeenCalledTimes(1);
+      expect(receptionService.main).not.toHaveBeenCalled();
+      expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+      expect(calls).toEqual(['move:msg-1']);
+    });
+
+    it('still ingests the attachments within the limit of the same mail', async () => {
+      contents = { big: Buffer.alloc(10), ok: Buffer.from('%PDF ok') };
+      mailboxReader.listMessages.mockResolvedValue([
+        message({
+          attachments: [
+            attachment({ attachmentRef: 'big', size: 5000 }),
+            attachment({ attachmentRef: 'ok', size: 7 }),
+          ],
+        }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      expect(receptionService.main).toHaveBeenCalledTimes(1);
+      expect(calls).toEqual([`document:${sha256(contents.ok)}`, 'move:msg-1']);
+    });
+
+    it('applies no limit when the variable is not a number, like the upload controllers', async () => {
+      delete process.env.APP_MAX_FILE_SIZE_UPLOADED;
+      mailboxReader.listMessages.mockResolvedValue([
+        message({ attachments: [attachment({ size: 999_999_999 })] }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      expect(receptionService.main).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('duplicates (fileHash)', () => {
     it('looks the hash up across ALL legal entities and creates nothing for a file already received', async () => {
       existingDocuments[sha256(contents['att-1'])] = { id: 'existing-document' };

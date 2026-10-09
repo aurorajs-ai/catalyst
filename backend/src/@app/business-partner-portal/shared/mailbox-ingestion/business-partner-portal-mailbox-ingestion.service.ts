@@ -168,11 +168,24 @@ export class BusinessPartnerPortalMailboxIngestionService {
     mimetype: string,
     legalEntityId: string,
   ): Promise<void> {
+    // The same cap as the manual channel (read like the upload controllers do: an unset or
+    // non-numeric value is NaN, which no size exceeds). The declared size is checked before
+    // downloading; it is approximate, so the downloaded bytes are checked again.
+    const maxFileSize = Number(process.env.APP_MAX_FILE_SIZE_UPLOADED);
+    if (attachment.size > maxFileSize) {
+      this.logSkippedOversize(message, attachment, maxFileSize);
+      return;
+    }
+
     const content = await this.mailboxReader.getAttachmentContent(
       connection,
       message.messageRef,
       attachment.attachmentRef,
     );
+    if (content.length > maxFileSize) {
+      this.logSkippedOversize(message, attachment, maxFileSize);
+      return;
+    }
     const fileHash = createHash('sha256').update(content).digest('hex');
 
     // Across ALL legal entities: the same file sent to two mailboxes is one document.
@@ -232,6 +245,17 @@ export class BusinessPartnerPortalMailboxIngestionService {
         .catch(() => undefined);
       throw error;
     }
+  }
+
+  // Like a non-accepted type: no document, and the mail is still moved. Never logs content.
+  private logSkippedOversize(
+    message: MailboxMessage,
+    attachment: MailboxAttachment,
+    maxFileSize: number,
+  ): void {
+    this.logger.warn(
+      `Attachment "${attachment.name}" of mail ${message.messageRef} exceeds the ${maxFileSize} bytes limit; skipped.`,
+    );
   }
 
   /**
