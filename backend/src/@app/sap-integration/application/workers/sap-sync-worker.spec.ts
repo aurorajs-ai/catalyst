@@ -17,7 +17,7 @@
  *    'failed', so job.attemptsMade is already the real count (1-indexed) when the
  *    hook fires. No adjustment needed — pass job.attemptsMade directly.
  */
-import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/index.js';
+import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/sap-event/index.js';
 import { Job } from 'bullmq';
 import type { Mock } from 'vitest';
 import type { EventLogService } from '../services/event-log.service.js';

@@ -1,4 +1,4 @@
-import type { SapFetchSpec } from '@bridges/sap-integration/index.js';
+import type { SapFetchSpec } from '@bridges/sap-integration/sap-event/index.js';
 import { HttpService } from '@nestjs/axios';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

@@ -2,10 +2,11 @@ import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
+import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import type { Mock } from 'vitest';
-import { SapPullStageError, sapPullPendingEvent } from '../services/sap-pull-delta.js';
+import { SapPullStageError } from '../services/sap-pull-delta.js';
 import { sapPullLockKey } from './sap-pull-lock.js';
 import { SapPullJobPayload, SapPullWorker } from './sap-pull-worker.js';
 

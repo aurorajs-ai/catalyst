@@ -175,8 +175,3 @@ export function deltaOrderBy(fields: SapPullFields, pass: SapPullPass): string[]
   const { date, time } = passFields(fields, pass);
   return [date, time, fields.keyField];
 }
-
-/** In-process doorbell: rows are pending for this business object; it carries no data. */
-export function sapPullPendingEvent(businessObjectCode: string): string {
-  return `sapIntegration.sapPullRecord.pending.${businessObjectCode}`;
-}
