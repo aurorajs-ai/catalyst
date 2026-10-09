@@ -4,6 +4,7 @@ title: Crear el visor de PDF e imagen con miniaturas y paginación
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-10-09 12:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,3 +47,9 @@ Test command: pnpm --filter aurora-front test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Presupuesto del bundle (2026-10-09): el check «Scaffold build check» falló con 2,01 MB de bundle inicial (límite 2 MB). Causa medida: el bundle inicial del scaffold llega al barrel `@aurora/components` y arrastraba el visor (+60 kB). Arreglo: el visor sale del barrel, igual que `chart`, y se importa desde `@aurora/components/pdf-viewer` (alias nuevo en tsconfig). Medido en local con catalyst new + add identity: 1,95 MB, igual que main. T-154 debe importar desde ese alias.
+<!-- SECTION:NOTES:END -->
