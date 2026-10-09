@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-09 07:54'
+updated_date: '2026-10-09 08:19'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -36,8 +36,9 @@ LISTAS — sin dependencias abiertas
   T-157 [In Progress] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-164 [In Progress] - Abrir la escritura programática de campos personalizados por un puerto
+  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
+  T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
@@ -57,8 +58,6 @@ EN ESPERA
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-155
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
-  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
-  T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto  espera a: T-164
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
