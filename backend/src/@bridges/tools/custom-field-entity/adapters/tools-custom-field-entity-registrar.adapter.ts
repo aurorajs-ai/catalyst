@@ -17,6 +17,11 @@
  * reboot of the registering BC. Both the create and update paths go through
  * the generated HANDLERS (not the services) so `@ApplySchema`/`@EmitEvent`
  * fire, mirroring `IamBoundedContextWriterAdapter`.
+ *
+ * It also keeps, in memory, the value repository each entity registers, so
+ * `ToolsCustomFieldValueStoreAdapter` can reach a consumer's satellite table
+ * by `entityType` (`valueRepositoryFor`). Boot providers run before the app
+ * serves any request, so the map is complete by the first write.
  */
 import {
   ToolsCreateCustomFieldEntityHandler,
@@ -24,18 +29,27 @@ import {
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
+import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/ports/index.js';
 import { Injectable } from '@nestjs/common';
 import type { IToolsCustomFieldEntityRegistrar } from '../ports/index.js';
 
 @Injectable()
 export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomFieldEntityRegistrar {
+  private readonly valueRepositories = new Map<string, IToolsCustomFieldValueRepository>();
+
   constructor(
     private readonly findService: ToolsFindCustomFieldEntityService,
     private readonly createHandler: ToolsCreateCustomFieldEntityHandler,
     private readonly updateHandler: ToolsUpdateCustomFieldEntityByIdHandler,
   ) {}
 
-  async register(entityType: string, label: string | null): Promise<void> {
+  async register(
+    entityType: string,
+    label: string | null,
+    valueRepository: IToolsCustomFieldValueRepository,
+  ): Promise<void> {
+    this.valueRepositories.set(entityType, valueRepository);
+
     const existing = await this.findService.main({
       where: { entityType: { eq: entityType } },
     } satisfies QueryStatement);
@@ -57,5 +71,16 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
 
     // isActive is intentionally NEVER written here — operator-owned, must
     // survive every reboot of the registering BC (design.md D5 amendment).
+  }
+
+  /** The value repository `entityType` registered at boot; throws when it never registered one. */
+  valueRepositoryFor(entityType: string): IToolsCustomFieldValueRepository {
+    const valueRepository = this.valueRepositories.get(entityType);
+    if (!valueRepository) {
+      throw new Error(
+        `No custom-field value repository registered for entityType "${entityType}" — only a module generated with hasCustomFields registers one at boot`,
+      );
+    }
+    return valueRepository;
   }
 }

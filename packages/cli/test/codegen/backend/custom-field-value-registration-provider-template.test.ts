@@ -77,7 +77,19 @@ describe('backend codegen — custom-field-entity registration provider template
     expect(rendered).to.match(/@Inject\(TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR\)/);
     expect(rendered).to.contain('IToolsCustomFieldEntityRegistrar');
     expect(rendered).to.match(/async onApplicationBootstrap\(/);
-    expect(rendered).to.match(/\.register\('IamCustomFieldsSample',\s*'Custom Fields Sample'\)/);
+    expect(rendered).to.match(
+      /\.register\(\s*'IamCustomFieldsSample',\s*'Custom Fields Sample',\s*this\.valueRepository,?\s*\)/,
+    );
+  });
+
+  it('hands the module value repository to tools, so the value store can reach this entity rows', () => {
+    const rendered = render(REGISTRATION_PROVIDER_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.contain(
+      'private readonly valueRepository: IamDrizzleCustomFieldsSampleCustomFieldValueRepository',
+    );
+    expect(rendered).to.match(
+      /import \{ IamDrizzleCustomFieldsSampleCustomFieldValueRepository \} from '\.\.\/\.\.\/infrastructure\/drizzle\/iam-drizzle-custom-fields-sample-custom-field-value\.repository\.js'/,
+    );
   });
 
   it('imports the port from the @bridges/tools/custom-field-entity consumption barrel', () => {

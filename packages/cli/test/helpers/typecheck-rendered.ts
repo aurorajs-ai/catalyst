@@ -702,8 +702,12 @@ export function typecheckRendered(options: TypecheckOptions): ts.Diagnostic[] {
     project.createSourceFile(
       servicePath,
       `export declare class ${bcPascal}${modPascal}CustomFieldValueService {
-  buildWritePlan(...args: unknown[]): Promise<unknown>;
-  applyWritePlan(...args: unknown[]): Promise<void>;
+  save(
+    itemId: string,
+    submissions: readonly unknown[] | null | undefined,
+    mode: 'create' | 'update',
+    repositoryOptions: Record<string, unknown>,
+  ): Promise<void>;
 }
 `,
     );
