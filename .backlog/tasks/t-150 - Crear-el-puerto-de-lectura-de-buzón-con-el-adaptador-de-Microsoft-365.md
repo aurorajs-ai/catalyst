@@ -4,7 +4,7 @@ title: Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-08 18:37'
+updated_date: '2026-10-09 07:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -35,16 +35,38 @@ Test command: pnpm --filter aurora-back test src/@aurora/modules/mailbox/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El puerto lista correos nuevos con sus adjuntos, marca uno como procesado o lo mueve de carpeta, y prueba la conexión
-- [ ] #2 Las credenciales llegan por parámetro desde el consumidor: el puerto no sabe qué es una sociedad
-- [ ] #3 Ningún tipo del proveedor de correo sale del submódulo adaptador
-- [ ] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [x] #1 El puerto lista correos nuevos con sus adjuntos, marca uno como procesado o lo mueve de carpeta, y prueba la conexión
+- [x] #2 Las credenciales llegan por parámetro desde el consumidor: el puerto no sabe qué es una sociedad
+- [x] #3 Ningún tipo del proveedor de correo sale del submódulo adaptador
+- [x] #4 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (change add-mailbox-reader-port):
+- AC1: MailboxReaderService (backend/src/@aurora/modules/mailbox/mailbox-reader.service.ts) con listMessages, getAttachmentContent, moveMessage y testConnection; el adaptador Microsoft 365 los cubre en microsoft-365/microsoft-365-mailbox-reader.service.spec.ts. «Procesado» = mover de carpeta (decisión de diseño D4: el indicador de leído no se usa).
+- AC2: MailboxConnection (dirección + secreto opaco) llega en cada llamada; ningún import de @app en @aurora/modules/mailbox ni en @config/mailbox.
+- AC3: mailbox-isolation.spec.ts fija que el barrel del puerto exporta solo 4 símbolos neutros y el sub-barrel solo el servicio; se le vio fallar al reexportar ./microsoft-365.
+- AC4: /security-review en contexto fresco: 0 altos y 0 medios; el bajo confirmado (errores de transporte al leer el cuerpo) corregido con tests. judgment-day con dos jueces más /code-review high: APPROVED tras tres rondas de corrección.
+- DoD: pnpm --filter aurora-back test src/@aurora/modules/mailbox/ (152 tests) y src/@config/mailbox/ (3) en verde; build, back:lint, test:packager y cli:test (3618) con exit 0; Prettier limpio; hr:lint-barrels sin avisos en los ficheros del cambio (265 avisos previos ajenos).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — decisiones de diseño con el propietario en /opsx:explore y regeneración del espejo del packager
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: corrección de triaje
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #425
+<!-- SECTION:NOTES:END -->
