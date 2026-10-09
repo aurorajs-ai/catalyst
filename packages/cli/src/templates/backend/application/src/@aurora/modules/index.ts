@@ -4,6 +4,7 @@ export * from './graphql/index.js';
 export * from './handler-registry/index.js';
 export * from './health/index.js';
 export * from './lang/index.js';
+export * from './mailbox/index.js';
 export * from './mailer/index.js';
 export * from './pdf/index.js';
 export * from './report-engine/index.js';
