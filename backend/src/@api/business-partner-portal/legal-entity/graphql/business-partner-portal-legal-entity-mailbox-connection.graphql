@@ -1,0 +1,17 @@
+# Hand-authored — NOT @aurora-catalyst-generated.
+#
+# Return type of the `test-mailbox-connection` additionalApi of legal-entity. The CLI scaffolds that
+# mutation with a bare `Boolean!`; the test needs to say WHY it failed, and a credential failure is
+# an outcome of the test, not an exception, so the generated Mutation field points at this type
+# (hand-refined, catalyst-handler-composer additional-apis-workflow Phase 3).
+
+type BusinessPartnerPortalTestMailboxConnectionResult {
+  """
+  True when the mailbox was reached, authenticated and every folder of the ingestion exists.
+  """
+  success: GraphQLBoolean!
+  """
+  Why the test failed. One of the mailbox port error codes (INVALID_CREDENTIALS, MAILBOX_UNREACHABLE, FOLDER_NOT_FOUND, PROVIDER_UNAVAILABLE, UNEXPECTED_RESPONSE) or CONFIGURATION_INCOMPLETE when the legal entity lacks its provider, address or credentials. NULL on success.
+  """
+  errorCode: GraphQLString
+}

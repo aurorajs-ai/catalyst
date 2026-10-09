@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d0c6b7abb716cc842d79c3b605752887067d547c",
+      "integrity": "sha1:aaa267b23be406fedf8743c94e533f0ef040bf6d",
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/business-partner-portal-legal-entity.field-schema.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/index.ts"
     },
     {
-      "integrity": "sha1:84e70e8772a99c3b20ae8912a24c50d090b0398f",
+      "integrity": "sha1:44e147fb6c6de4833ec1287dc20853a0bada22b7",
       "path": "backend/src/@app/business-partner-portal/legal-entity/index.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.ts"
     },
     {
-      "integrity": "sha1:d4147bacdb2be2a2438f637ec70b1f8b44b3fe9a",
+      "integrity": "sha1:4448dc6dd20aac6d863360cc29e8c9e16d94dd85",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.ts"
     },
     {
@@ -125,19 +125,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-update-legal-entity-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:9ce85e150241dd8cbac2bea583016de93e1fedc5",
+      "integrity": "sha1:a18b8da4631726dd95dc96c76f18fa89dcb8ae20",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:3a59c970c033c3513961492066b3d281b1789a4f",
+      "integrity": "sha1:425317d2e3cb87c5e606a95dbe03ea8802375ac3",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-create-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:1c77b21dbf3f99b20535500238ad68376c902af2",
+      "integrity": "sha1:1826b65809d5e5e6f0904739c077a83360895f41",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entity-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:eee8993cd55ec294324d2656f9be11876b494e84",
+      "integrity": "sha1:4dd866e27dd407d030d89ee7682b3b07dffe6a4d",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entities.dto.ts"
     },
     {
@@ -145,11 +145,11 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:a8df8519e73011e57bee7f304351fdb5535d2b89",
+      "integrity": "sha1:d534cb806d9a11f06cdbfb37e576fdaa6816e792",
       "path": "backend/src/@api/business-partner-portal/legal-entity/graphql/business-partner-portal-legal-entity.graphql"
     },
     {
-      "integrity": "sha1:7be434ef22f96650d6dd716de10a5b08b253d42e",
+      "integrity": "sha1:fab629e3a1706053ec98ad5770d79ae8a9fefbc9",
       "path": "backend/src/@api/business-partner-portal/legal-entity/index.ts"
     },
     {
@@ -387,6 +387,18 @@
     {
       "integrity": "sha1:a62003e3f00ed43c4072fc745b6607b9efb99980",
       "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-update-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3b995eb505e872783550a5f21031c6694c339a0d",
+      "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-test-mailbox-connection-legal-entity.controller.ts"
+    },
+    {
+      "integrity": "sha1:b7c88d7fafa26f44ce70cd62c84f49bd7d35dd9a",
+      "path": "backend/src/@api/business-partner-portal/legal-entity/resolvers/business-partner-portal-test-mailbox-connection-legal-entity.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9c2bdc3b5e60a7c3040703bbcb678c3ca91b59aa",
+      "path": "backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.ts"
     }
   ],
   "version": "0.2.0"

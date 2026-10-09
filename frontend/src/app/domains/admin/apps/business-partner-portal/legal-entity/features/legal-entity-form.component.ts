@@ -325,7 +325,40 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.MailboxProvider') }}
+          </label>
+          <hlm-select [formField]="signalForm.mailboxProvider">
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="mailboxProvider"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('business-partner-portal.legal-entity.MailboxProvider.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="MICROSOFT_365">
+                {{ t('business-partner-portal.legal-entity.MailboxProvider.MICROSOFT_365') }}
+              </hlm-select-item>
+              <hlm-select-item value="IMAP">
+                {{ t('business-partner-portal.legal-entity.MailboxProvider.IMAP') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.mailboxProvider().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-8">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.legal-entity.MailboxAddress') }}
           </label>
@@ -505,6 +538,7 @@ export class LegalEntityFormComponent {
     administrativeAreaLevel1Id: string | null;
     administrativeAreaLevel2Id: string | null;
     administrativeAreaLevel3Id: string | null;
+    mailboxProvider: string | null;
     mailboxAddress: string;
     mailboxCredentials: string;
     sendWithUnmatchedTaxes: boolean;
@@ -529,6 +563,7 @@ export class LegalEntityFormComponent {
       administrativeAreaLevel1Id: init?.administrativeAreaLevel1Id ?? null,
       administrativeAreaLevel2Id: init?.administrativeAreaLevel2Id ?? null,
       administrativeAreaLevel3Id: init?.administrativeAreaLevel3Id ?? null,
+      mailboxProvider: init?.mailboxProvider ?? null,
       mailboxAddress: init?.mailboxAddress ?? '',
       mailboxCredentials: init?.mailboxCredentials ?? '',
       sendWithUnmatchedTaxes: init?.sendWithUnmatchedTaxes ?? false,

@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-09T07:56:52.330Z`
-- Reglas totales: **198**
+- Generado: `2026-10-09T21:30:21.846Z`
+- Reglas totales: **199**
   - Activas: 168
-  - Derogadas: 30
+  - Derogadas: 31
   - Propuestas: 0
 - Archivos: 33
 
@@ -41,8 +41,9 @@
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
-| `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-003` | isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-001` | El número interno de la factura lo genera la base de datos con formato `YYYY/NNNNNN` y reinicio anual, y ningún cliente puede escribirlo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-002` | Tras crear la factura se emite y se espera el evento «factura extraída»; después pasa a `EXTRACTED`, y a `IN_REVIEW` si el documento era dudoso o un oyente falló | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-003` | Dos CIF coinciden si comparten una de sus dos claves normalizadas (completa y sin las dos primeras letras) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-07 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
