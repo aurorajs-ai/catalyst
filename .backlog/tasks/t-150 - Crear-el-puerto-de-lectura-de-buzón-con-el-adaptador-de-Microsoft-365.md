@@ -1,10 +1,10 @@
 ---
 id: T-150
 title: Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-09 07:09'
+updated_date: '2026-10-09 07:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Evidencia de los criterios (change add-mailbox-reader-port):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #425
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-09 07:52
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
