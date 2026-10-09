@@ -312,18 +312,10 @@ describe('ImapMailboxReaderService', () => {
       expect(client().options.doSTARTTLS).toBe(true);
     });
 
-    it('verifies the server certificate and names the host for SNI', async () => {
+    it('verifies the server certificate and sets no other TLS option', async () => {
       await service.testConnection(connection, []);
 
-      expect(client().options.tls.rejectUnauthorized).toBe(true);
-      expect(client().options.tls.servername).toBe(HOST);
-    });
-
-    it('leaves the SNI name out for an IP literal, which Node refuses there', async () => {
-      await service.testConnection(connectionWith({ host: '10.0.0.5' }), []);
-
-      expect(client().options.tls.rejectUnauthorized).toBe(true);
-      expect(client().options.tls).not.toHaveProperty('servername');
+      expect(client().options.tls).toEqual({ rejectUnauthorized: true });
     });
 
     it('takes host and port from the secret and sets bounded timeouts', async () => {

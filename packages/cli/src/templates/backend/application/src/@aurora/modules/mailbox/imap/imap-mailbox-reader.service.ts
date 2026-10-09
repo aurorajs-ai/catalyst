@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { FetchMessageObject, MailboxObject, MessageStructureObject } from 'imapflow';
 import { ImapFlow } from 'imapflow';
-import { isIP } from 'node:net';
 
 import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '../mailbox-reader.error.js';
 import { MailboxReaderService } from '../mailbox-reader.service.js';
@@ -276,11 +275,8 @@ export class ImapMailboxReaderService extends MailboxReaderService {
       auth: { user: parsed.username, pass: parsed.password },
       // STARTTLS must succeed when the connection does not start encrypted.
       doSTARTTLS: parsed.secure ? undefined : true,
-      tls: {
-        rejectUnauthorized: true,
-        // Node's SNI rejects IP literals; the certificate is still checked against the IP.
-        ...(isIP(parsed.host) === 0 ? { servername: parsed.host } : {}),
-      },
+      // imapflow derives the SNI name from the host itself, and leaves it out for an IP literal.
+      tls: { rejectUnauthorized: true },
       logger: false,
       disableAutoIdle: true,
       connectionTimeout: CONNECTION_TIMEOUT_MS,
