@@ -82,16 +82,27 @@ describe('backend codegen — custom-field-value repository template (hasCustomF
     expect(rendered).to.contain("this.aggregateName = 'IamCustomFieldsSampleCustomFieldValue';");
   });
 
-  it('finds persisted rows by parent id', () => {
+  it('implements the neutral tools value-repository contract', () => {
     const rendered = render(REPOSITORY_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-    expect(rendered).to.match(/async findByParentId\(/);
-    expect(rendered).to.contain('customFieldsSampleId: { eq: parentId }');
+    expect(rendered).to.match(
+      /export class IamDrizzleCustomFieldsSampleCustomFieldValueRepository\s+extends DrizzleRepositoryBase\s+implements IToolsCustomFieldValueRepository/,
+    );
+    expect(rendered).to.match(
+      /import \{[^}]*IToolsCustomFieldValueRepository[^}]*\} from '@bridges\/tools\/custom-field\/index\.js'/,
+    );
+  });
+
+  it('finds the rows of an item by mapping itemId to the parent FK column', () => {
+    const rendered = render(REPOSITORY_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/async findByItemId\(/);
+    expect(rendered).to.contain('customFieldsSampleId: { eq: itemId }');
     expect(rendered).to.contain('this.executeFindMany(');
   });
 
-  it('upserts on the (parentId, definitionId) conflict target', () => {
+  it('upserts a neutral row under the item FK, on the (parent FK, definitionId) conflict target', () => {
     const rendered = render(REPOSITORY_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-    expect(rendered).to.match(/async upsert\(/);
+    expect(rendered).to.match(/async upsert\(\s*itemId: string,\s*row: ToolsCustomFieldValueRow,/);
+    expect(rendered).to.match(/\{\s*\.\.\.row,\s*customFieldsSampleId: itemId\s*\}/);
     expect(rendered).to.contain('this.executeUpsert(');
     expect(rendered).to.match(
       /conflictTarget:\s*\[iamCustomFieldsSampleCustomFieldValueTable\.customFieldsSampleId,\s*iamCustomFieldsSampleCustomFieldValueTable\.definitionId\]/,
@@ -101,9 +112,10 @@ describe('backend codegen — custom-field-value repository template (hasCustomF
     expect(rendered).to.contain("'valueOptionIds'");
   });
 
-  it('deletes a single value row by (parentId, definitionId)', () => {
+  it('deletes a single value row by (itemId, definitionId)', () => {
     const rendered = render(REPOSITORY_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
     expect(rendered).to.match(/async deleteByDefinitionId\(/);
+    expect(rendered).to.contain('customFieldsSampleId: { eq: itemId }');
     expect(rendered).to.contain('this.executeDelete(');
   });
 

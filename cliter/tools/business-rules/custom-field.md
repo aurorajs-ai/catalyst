@@ -91,12 +91,12 @@ La asociación grupo↔entidad se resuelve por array-contains sobre `custom_fiel
 
 ### Implementa
 
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:83` — `resolveDefinition`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 90.
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:126` — `listRequiredDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 129.
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.ts:210` — `assertAssociated`, que usan `resolveDefinition` y `resolveDefinitionByKey`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 226.
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.ts:193` — `listAssociatedGroupIds`, que usan `listRequiredDefinitions` y `listDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 203.
 
 ### Tests
 
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.spec.ts:143` — `'checks the association by groupId + entityTypes array-contains via ToolsFindCustomFieldGroupService — plain `contains`, no `IS NULL OR` branch (fail-closed, design.md D2)'` (asevera además que no hay clave `isNull`/`or` hermana en el `where`).
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.spec.ts:167` — `'checks the association by groupId + entityTypes array-contains via ToolsFindCustomFieldGroupService — plain `contains`, no `IS NULL OR` branch (fail-closed, design.md D2)'` (asevera además que no hay clave `isNull`/`or` hermana en el `where`).
 
 ### Reglas relacionadas
 
@@ -154,8 +154,9 @@ Al guardar una entidad que declara `hasCustomFields`, el handler generado compru
 valores enviados; en una edición es la unión de los valores persistidos y los enviados. Un valor
 enviado como `null` (o como array vacío en MULTISELECT) borra su fila, de modo que sale del estado
 resultante. Si falta algún obligatorio, la operación completa se rechaza con `BadRequestException`
-(400, `tools.error.customFieldValueRequired`) ANTES de abrir la transacción: no se escribe la fila
-padre, ni su fila de traducción compañera, ni ningún valor.
+(400, `tools.error.customFieldValueRequired`) dentro de la misma transacción que escribe la fila
+padre, y la transacción se revierte entera: no queda escrita la fila padre, ni su fila de
+traducción compañera, ni ningún valor.
 
 Consecuencia aceptada: si alguien marca como obligatoria una definición después de que existan
 registros, esos registros antiguos no se pueden actualizar hasta que alguien rellene ese campo.
@@ -174,17 +175,17 @@ registros, esos registros antiguos no se pueden actualizar hasta que alguien rel
 
 ### Implementa
 
-- `backend/src/@app/fixture/custom-field-parent/application/custom-field-value/fixture-custom-field-parent-custom-field-value.service.ts:104` — los valores persistidos solo se leen en modo `update`.
-- `.../fixture-custom-field-parent-custom-field-value.service.ts:105,124,129` — el conjunto `resultingDefinitionIds`: parte de lo persistido, quita lo borrado con `null` y añade lo enviado.
-- `.../fixture-custom-field-parent-custom-field-value.service.ts:137-150` — `listRequiredDefinitions` por el puerto `IToolsCustomFieldDefinitionReader` y el rechazo 400 con las claves que faltan.
-- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/custom-field-value/__bounded_context_name__-__module_name__-custom-field-value.service.ts.eta` — la plantilla que emite ese servicio en cada módulo con `hasCustomFields`.
-- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/{create,update}/…handler.ts.eta` — llaman a `buildWritePlan` antes de `db.transaction`, con el modo `create` o `update`.
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-value-store.adapter.ts:144` — los valores persistidos solo se leen en modo `update`, dentro de la transacción.
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:74,98,103` — el conjunto `resultingDefinitionIds`: parte de lo persistido, quita lo borrado con `null` y añade lo enviado.
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:110-122` — `listRequiredDefinitions` y el rechazo 400 con las claves que faltan.
+- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/custom-field-value/__bounded_context_name__-__module_name__-custom-field-value.service.ts.eta` — la plantilla del servicio de cada módulo con `hasCustomFields`, que delega en `IToolsCustomFieldValueStore.saveByDefinitionId`.
+- `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/{create,update}/…handler.ts.eta` — guardan los valores dentro de `db.transaction`, después de la fila padre, con el modo `create` o `update`.
 
 ### Tests
 
-- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:939` — `create: missing required value is rejected (400), nothing persisted`.
-- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:951` — `create: a required definition explicitly sent as value: null is rejected (400), nothing persisted`.
-- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:963` — `create: a required definition explicitly sent as value: [] is rejected (400), nothing persisted`.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:990` — `create: missing required value is rejected (400), nothing persisted`.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1002` — `create: a required definition explicitly sent as value: null is rejected (400), nothing persisted`.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1014` — `create: a required definition explicitly sent as value: [] is rejected (400), nothing persisted`.
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:803,818` — un update que solo toca un campo estático, sin `customFieldValues`, procede cuando el obligatorio ya está persistido (padre e hija).
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:915` — añadir una traducción a un padre que ya tiene su obligatorio, sin reenviarlo, procede.
 - `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:711,778` — el upsert, el borrado con `null` y lo no enviado que queda intacto.
@@ -228,7 +229,7 @@ conserva, y desde el formulario no se puede borrar.
 ### Implementa
 
 - `packages/cli/src/generator/domain/custom-field-value.ts:199` — la columna `valueEncrypted` de tipo `encrypted` en la tabla satélite de todo módulo con `hasCustomFields`.
-- `backend/src/@app/fixture/custom-field-parent/application/custom-field-value/fixture-custom-field-parent-custom-field-value.service.ts:286-299` — el caso `ENCRYPTED` de `routeValue`: exige una cadena y la cifra una vez.
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.ts:219-225` — el caso `ENCRYPTED` de `routeValue`: exige una cadena y la cifra una vez.
 - `backend/src/@app/fixture/custom-field-parent/domain/fixture-custom-field-parent.field-schema.ts:120-122` — el `FieldSchema` que enmascara la columna en lectura y la registra en el guard.
 - `frontend/src/@aurora/components/custom-field-capture-form/lib/build-custom-field-submission.ts:46-54` — un valor ENCRYPTED solo se envía si es una cadena no vacía.
 - `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-entry-schema.ts:45` — el obligatorio ENCRYPTED se cumple con la fila guardada.

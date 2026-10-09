@@ -44,12 +44,6 @@ export class FixtureUpdateCustomFieldChildByIdHandler {
       throw new NotFoundException(`FixtureCustomFieldChild with id: ${payload.id}, not found`);
     }
 
-    const writePlan = await this.customFieldValueService.buildWritePlan(
-      customFieldValues,
-      'update',
-      payload.id,
-    );
-
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
@@ -71,7 +65,9 @@ export class FixtureUpdateCustomFieldChildByIdHandler {
         constraint,
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', {
+        transaction: tx,
+      });
     });
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);

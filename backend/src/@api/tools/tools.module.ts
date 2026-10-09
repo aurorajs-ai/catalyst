@@ -2,6 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
+import {
+  ToolsCustomFieldDefinitionResolverService,
+  ToolsCustomFieldValueValidatorService,
+} from '@app/tools/custom-field-definition/shared/services/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import {
@@ -16,7 +21,10 @@ import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
-import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/index.js';
+import {
+  ToolsCustomFieldDefinitionReaderAdapter,
+  ToolsCustomFieldValueStoreAdapter,
+} from '@bridges/tools/custom-field/adapters/index.js';
 import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
@@ -77,11 +85,9 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
-    // IToolsCustomFieldDefinitionReader port (design.md D1). Zero-leak: registered here so it can inject
-    // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupService /
-    // ToolsGetCustomFieldGroupsService intra-module (already provided via ...ToolsServices
-    // above) without exporting them. Only the adapter is exported; BridgesModule wires the
-    // port token via useExisting.
+    // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
+    // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port
+    // token via useExisting.
     ToolsCustomFieldDefinitionReaderAdapter,
     // ToolsCustomFieldEntityRegistrarAdapter implements the cross-BC
     // IToolsCustomFieldEntityRegistrar port (design.md D5 amendment,
@@ -92,6 +98,12 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // above) without exporting them. Only the adapter is exported;
     // BridgesModule wires the port token via useExisting.
     ToolsCustomFieldEntityRegistrarAdapter,
+    // Custom-field definition resolution, the single value validator and the per-entity value
+    // repository registry, behind the custom-field adapters. Only the adapters are exported.
+    ToolsCustomFieldDefinitionResolverService,
+    ToolsCustomFieldValueValidatorService,
+    ToolsCustomFieldValueRepositoryRegistryService,
+    ToolsCustomFieldValueStoreAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -104,6 +116,7 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ToolsKeyValueSeederAdapter,
     ToolsCustomFieldDefinitionReaderAdapter,
     ToolsCustomFieldEntityRegistrarAdapter,
+    ToolsCustomFieldValueStoreAdapter,
   ],
 })
 export class ToolsModule {}

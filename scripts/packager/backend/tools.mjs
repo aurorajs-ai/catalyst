@@ -4,7 +4,7 @@
  * Standalone ESM script — run with: node scripts/packager/backend/tools.mjs
  *
  * Straight copy (no neutralization): `tools` imports neither `iam` nor `o-auth`, so the package
- * installs on an application without identity. The four `tools-*.bridge.ts` files are the
+ * installs on an application without identity. The five `tools-*.bridge.ts` files are the
  * composition-root bindings its installer wires into `bridges.module.ts`.
  */
 import fse from 'fs-extra';
@@ -24,6 +24,7 @@ async function copyTools() {
     fse.copy('backend/src/@bridges/providers/tools-key-value-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-key-value-seeder.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-entity-registrar.bridge.ts`),
+    fse.copy('backend/src/@bridges/providers/tools-custom-field-value-store.bridge.ts', `${PUBLISH}/src/@bridges/providers/tools-custom-field-value-store.bridge.ts`),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/tools', `${PUBLISH}/test/acceptance/tools`),
     copyIfExists('backend/postman/tools', `${PUBLISH}/postman/tools`),

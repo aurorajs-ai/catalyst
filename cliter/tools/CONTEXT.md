@@ -28,12 +28,19 @@ seeder.
 
 - **Write path.** The generated `create` and `updateById` take `customFieldValues:
   [{ definitionId, value }]` in the same payload as the parent entity, and persist the parent plus
-  every value in ONE database transaction. Each value is validated, fail-closed, through
-  `IToolsCustomFieldDefinitionReader` before any write: an unknown or unassociated `definitionId`
-  is rejected, and each value is type-checked against its definition (NUMBER rounded to `scale`;
-  SELECT/MULTISELECT option ids checked against `listActiveOptionIds`; ENCRYPTED — a string —
-  encrypted exactly once into `value_encrypted`, never returned by any read, recoverable only
-  server-side through the value repository plus `Crypt.decryptWithAuroraPrivateKey`).
+  every value in ONE database transaction. Inside it, after the parent row, the values go through
+  `tools`' value store (`IToolsCustomFieldValueStore`), whose single validator checks each value
+  fail-closed: an unknown or unassociated `definitionId` is rejected, and each value is
+  type-checked against its definition (NUMBER rounded to `scale`; SELECT/MULTISELECT option ids
+  checked against the definition's active options; ENCRYPTED — a string — encrypted exactly once
+  into `value_encrypted`, never returned by any API read, recoverable only server-side through
+  the ciphertext plus `Crypt.decryptWithAuroraPrivateKey`). Any rejection rolls the parent back.
+- **Programmatic writes and reads.** Another bounded context (e.g. a handler filling invoice
+  fields after OCR) writes and reads an item's values through the same port, token
+  `TOOLS_CUSTOM_FIELD_VALUE_STORE`, identifying each field by its immutable definition `key`:
+  `saveByKey` (update semantics, same validation as the form, unknown key = 404) and `readByKey`
+  (key → typed value). Both accept the caller's transaction in `RepositoryOptions`; without one the
+  store opens its own.
 - **Required semantics.** `create` rejects a missing required definition. `updateById` evaluates
   the RESULTING state — persisted values merged with submitted ones, where a submitted `null`
   deletes and an unsubmitted definition is left untouched — even when the update sends no
@@ -48,7 +55,8 @@ seeder.
   `count`. No custom-field-specific backend filter code exists.
 - **Registration.** Each opted-in module's boot provider registers its `aggregateName` in
   `custom-field-entity` through `IToolsCustomFieldEntityRegistrar`, so it appears in the group
-  form's `entityTypes` selector with no manual seeding.
+  form's `entityTypes` selector with no manual seeding, and hands `tools` its generated value
+  repository — the only way the value store reaches that entity's satellite table.
 - **Frontend.** The generated form, its form-embed variant (a child edited inside its parent's
   grid) and the generated list reach the catalog through the abstract `CustomFieldCatalogService`
   port (`@aurora/components/custom-field-capture-form/`), never by importing the `tools` domain.

@@ -4,10 +4,11 @@
  * group 1, task 1.6; design.md D1).
  *
  * `customFieldValues` is taken off the payload before the parent service
- * runs, validation (the value service's `buildWritePlan`) happens BEFORE any
- * transaction opens, and `tx` travels via `repositoryOptions.transaction` to
- * both the parent service and the value writes. This holds across all three
- * i18n branches (none, embedded, table).
+ * runs, and the values are validated and written by ONE call to the value
+ * service's `save`, INSIDE the transaction, after the parent row: the persisted
+ * rows the required check reads and every value write share the parent's `tx`,
+ * and any rejection rolls the parent back. This holds across all three i18n
+ * branches (none, embedded, table).
  */
 
 import { expect } from 'chai';
@@ -89,6 +90,13 @@ const NOT_OPTED_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'tags',
 };
 
+/** The source of the `this.db.transaction(...)` callback, up to its closing `});`. */
+function transactionBlock(rendered: string): string {
+  const start = rendered.indexOf('this.db.transaction(');
+  expect(start, 'expected a this.db.transaction call').to.be.greaterThan(-1);
+  return rendered.slice(start, start + rendered.slice(start).indexOf('\n    });') + 8);
+}
+
 describe('backend codegen — create/update-by-id handler write path (hasCustomFields: true)', () => {
   for (const [label, schema] of [
     ['no i18n', NO_I18N_SCHEMA],
@@ -102,43 +110,49 @@ describe('backend codegen — create/update-by-id handler write path (hasCustomF
         expect(rendered).to.match(/const \{ customFieldValues, \.\.\.basePayload \} = payload;/);
       });
 
-      it('builds the write plan BEFORE the transaction opens', () => {
-        const planIndex = rendered.indexOf('buildWritePlan(');
-        const txIndex = rendered.indexOf('this.db.transaction(');
-        expect(planIndex).to.be.greaterThan(-1);
-        expect(txIndex).to.be.greaterThan(-1);
-        expect(planIndex).to.be.lessThan(txIndex);
-        expect(rendered).to.contain("buildWritePlan(customFieldValues, 'create')");
+      it('saves the values INSIDE the transaction, after the parent row, on the same tx', () => {
+        const txBlock = transactionBlock(rendered);
+        const parentIndex = txBlock.indexOf('this.createService.main(');
+        const saveIndex = txBlock.indexOf('this.customFieldValueService.save(');
+        expect(parentIndex).to.be.greaterThan(-1);
+        expect(saveIndex).to.be.greaterThan(parentIndex);
+        expect(txBlock).to.match(
+          /this\.customFieldValueService\.save\(\s*payload\.id,\s*customFieldValues,\s*[^,]+,\s*\{ transaction: tx \},?\s*\)/,
+        );
       });
 
-      it('threads tx through repositoryOptions.transaction to both the parent service and the value writes', () => {
+      it('threads tx through repositoryOptions.transaction to the parent service', () => {
         expect(rendered).to.contain('repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx }');
-        expect(rendered).to.contain('applyWritePlan(');
-        const txBlock = rendered.slice(
-          rendered.indexOf('this.db.transaction('),
-          rendered.indexOf('this.db.transaction(') + rendered.slice(rendered.indexOf('this.db.transaction(')).indexOf('});') + 3,
-        );
-        expect(txBlock).to.contain('applyWritePlan(');
+      });
+
+      it('validates nowhere outside the value service — no write plan built before the transaction', () => {
+        expect(rendered).to.not.contain('buildWritePlan');
+        expect(rendered).to.not.contain('applyWritePlan');
+        expect(rendered.match(/this\.customFieldValueService\./g) ?? []).to.have.lengthOf(1);
       });
 
       if (label === 'table i18n') {
-        // The create handler is ALSO the add-translation entry point for the
-        // table i18n strategy (the create SERVICE reuses the existing base
-        // row when payload.id already exists). buildWritePlan must validate
-        // with the RESULTING-state semantics ('update' + parentId) in that
-        // case — 'create' mode ignores persisted values and would reject a
-        // translation that sends no customFieldValues even though every
-        // required value is already on the row.
-        it("checks for an existing base row and builds the write plan in 'update' mode (parentId) when it exists, 'create' mode when it does not — BEFORE the transaction opens", () => {
-          expect(rendered).to.contain('this.findByIdService.main(');
-          expect(rendered).to.contain("buildWritePlan(customFieldValues, 'update', payload.id)");
-          expect(rendered).to.contain("buildWritePlan(customFieldValues, 'create')");
-
-          const findIndex = rendered.indexOf('this.findByIdService.main(');
-          const planIndex = rendered.lastIndexOf('buildWritePlan(');
-          const txIndex = rendered.indexOf('this.db.transaction(');
-          expect(findIndex).to.be.lessThan(planIndex);
-          expect(planIndex).to.be.lessThan(txIndex);
+        // The create handler is ALSO the add-translation entry point for the table i18n strategy
+        // (the create SERVICE reuses the existing base row when payload.id already exists). The
+        // values must then be checked against the RESULTING state ('update' mode) — 'create' mode
+        // ignores what is already persisted and would reject a translation that sends no
+        // customFieldValues even though every required value is already on the row.
+        it("picks 'update' mode when the base row already exists and 'create' otherwise, probing BEFORE the transaction", () => {
+          expect(rendered).to.match(
+            /const customFieldValueMode = \w+ExistingBase \? 'update' : 'create';/,
+          );
+          expect(rendered.indexOf('this.findByIdService.main(')).to.be.lessThan(
+            rendered.indexOf('this.db.transaction('),
+          );
+          expect(transactionBlock(rendered)).to.match(
+            /save\(\s*payload\.id,\s*customFieldValues,\s*customFieldValueMode,/,
+          );
+        });
+      } else {
+        it("saves in 'create' mode", () => {
+          expect(transactionBlock(rendered)).to.match(
+            /save\(\s*payload\.id,\s*customFieldValues,\s*'create',/,
+          );
         });
       }
     });
@@ -150,31 +164,36 @@ describe('backend codegen — create/update-by-id handler write path (hasCustomF
         expect(rendered).to.match(/const \{ customFieldValues, \.\.\.basePayload \} = payload;/);
       });
 
-      it("builds the write plan in 'update' mode, scoped to the parent id, BEFORE the transaction opens", () => {
-        const planIndex = rendered.indexOf('buildWritePlan(');
-        const txIndex = rendered.indexOf('this.db.transaction(');
-        expect(planIndex).to.be.greaterThan(-1);
-        expect(txIndex).to.be.greaterThan(-1);
-        expect(planIndex).to.be.lessThan(txIndex);
-        expect(rendered).to.contain("buildWritePlan(customFieldValues, 'update', payload.id)");
+      it("saves the values in 'update' mode INSIDE the transaction, after the parent row, on the same tx", () => {
+        const txBlock = transactionBlock(rendered);
+        const parentIndex = txBlock.indexOf('this.updateByIdService.main(');
+        const saveIndex = txBlock.indexOf('this.customFieldValueService.save(');
+        expect(parentIndex).to.be.greaterThan(-1);
+        expect(saveIndex).to.be.greaterThan(parentIndex);
+        expect(txBlock).to.match(
+          /this\.customFieldValueService\.save\(\s*payload\.id,\s*customFieldValues,\s*'update',\s*\{ transaction: tx \},?\s*\)/,
+        );
       });
 
-      it('threads tx through repositoryOptions.transaction to both the parent service and the value writes', () => {
+      it('threads tx through repositoryOptions.transaction to the parent service', () => {
         expect(rendered).to.contain('repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx }');
-        expect(rendered).to.contain('applyWritePlan(');
       });
 
-      // A missing/out-of-scope id must 404 — not surface as a 400 from
-      // buildWritePlan's required-value check, which runs regardless of
-      // whether the row exists.
-      it('checks existence (findByIdService.main + NotFoundException) BEFORE buildWritePlan, exactly once', () => {
+      it('validates nowhere outside the value service', () => {
+        expect(rendered).to.not.contain('buildWritePlan');
+        expect(rendered).to.not.contain('applyWritePlan');
+      });
+
+      // A missing/out-of-scope id must 404 — not surface as a 400 from the value store's
+      // required-value check, which runs regardless of whether the row exists.
+      it('checks existence (findByIdService.main + NotFoundException) BEFORE the transaction, exactly once', () => {
         const findIndex = rendered.indexOf('this.findByIdService.main(');
         const notFoundIndex = rendered.indexOf('throw new NotFoundException(');
-        const planIndex = rendered.indexOf('buildWritePlan(');
+        const txIndex = rendered.indexOf('this.db.transaction(');
         expect(findIndex, 'expected a findByIdService.main call').to.be.greaterThan(-1);
         expect(notFoundIndex, 'expected a NotFoundException throw').to.be.greaterThan(-1);
-        expect(findIndex).to.be.lessThan(planIndex);
-        expect(notFoundIndex).to.be.lessThan(planIndex);
+        expect(findIndex).to.be.lessThan(txIndex);
+        expect(notFoundIndex).to.be.lessThan(txIndex);
 
         const notFoundCalls = rendered.match(/throw new NotFoundException\(/g) ?? [];
         expect(notFoundCalls, 'existence check must not be duplicated').to.have.lengthOf(1);
@@ -186,14 +205,14 @@ describe('backend codegen — create/update-by-id handler write path (hasCustomF
     it('does not touch the create handler body', () => {
       const rendered = render(CREATE_HANDLER, buildTemplateData(NOT_OPTED_SCHEMA));
       expect(rendered).to.not.contain('customFieldValues');
-      expect(rendered).to.not.contain('buildWritePlan');
+      expect(rendered).to.not.contain('customFieldValueService');
       expect(rendered).to.not.contain('this.db.transaction(');
     });
 
     it('does not touch the update-by-id handler body', () => {
       const rendered = render(UPDATE_HANDLER, buildTemplateData(NOT_OPTED_SCHEMA));
       expect(rendered).to.not.contain('customFieldValues');
-      expect(rendered).to.not.contain('buildWritePlan');
+      expect(rendered).to.not.contain('customFieldValueService');
       expect(rendered).to.not.contain('this.db.transaction(');
     });
   });

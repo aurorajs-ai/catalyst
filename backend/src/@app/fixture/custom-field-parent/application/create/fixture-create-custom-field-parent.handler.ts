@@ -44,9 +44,7 @@ export class FixtureCreateCustomFieldParentHandler {
       {},
       handlerMeta,
     );
-    const writePlan = customFieldParentExistingBase
-      ? await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id)
-      : await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+    const customFieldValueMode = customFieldParentExistingBase ? 'update' : 'create';
 
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(
@@ -64,7 +62,9 @@ export class FixtureCreateCustomFieldParentHandler {
         repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
       };
       await this.createService.main(basePayload, lang, txHandlerMeta);
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, customFieldValueMode, {
+        transaction: tx,
+      });
     });
 
     // re-add the i18n join so the just-written companion row comes back on the response
