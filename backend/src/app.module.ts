@@ -9,7 +9,6 @@ import { HubModule } from '@api/hub/hub.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
 import { LacremModule } from '@api/lacrem/lacrem.module.js';
 import { OAuthModule } from '@api/o-auth/o-auth.module.js';
-import { PartnerModule } from '@api/partner/partner.module.js';
 import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module.js';
 import { ReportingModule } from '@api/reporting/reporting.module.js';
@@ -62,7 +61,6 @@ import { AppService } from './app.service.js';
     LacremModule,
     DashboardModule,
     SapIntegrationModule,
-    PartnerModule,
     ToolsModule,
     ReportingModule,
     BusinessPartnerPortalModule,
