@@ -138,11 +138,11 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
   - the dispatcher's routing.
 
   Fix every confirmed finding and re-run the scoped tests.
-- [ ] 10.3 `judgment-day` with two blind judges, plus `/code-review high`, because the diff touches `packages/` through the regenerated mirror (the same reading T-150 applied). Verify every severe finding against the code, fix it, and run one scoped re-judge.
+- [x] 10.3 `judgment-day` with two blind judges, plus `/code-review high`, because the diff touches `packages/` through the regenerated mirror (the same reading T-150 applied). Verify every severe finding against the code, fix it, and run one scoped re-judge.
 
 ## 11. Close
 
-- [ ] 11.1 Tick T-253's acceptance criteria with evidence:
+- [x] 11.1 Tick T-253's acceptance criteria with evidence:
   - #1: the four port methods with their spec cases (4.1);
   - #2: credentials only through `MailboxConnection`, and no `@app` import in `imap/` (6.1, `imap-connection.ts`);
   - #3: the isolation guard and its observed failure (6.1);
