@@ -97,7 +97,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 6. Isolation guard (D4)
 
-- [ ] 6.1 Rewrite `mailbox-isolation.spec.ts` per D4:
+- [x] 6.1 Rewrite `mailbox-isolation.spec.ts` per D4:
   - five barrel exports;
   - no port source imports `./microsoft-365`, `./imap` or `imapflow`, or mentions `graph` or `odata`;
   - each sub-barrel exports only its adapter;

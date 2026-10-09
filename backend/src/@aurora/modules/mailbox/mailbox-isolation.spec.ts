@@ -1,12 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Isolation invariant (design D9, HR-BARRELS-004): no provider type leaves the adapter submodule.
-// Unlike the PDF guard there is no library to mock, so the property is proven over what the port
-// exports and over the text of its own source files.
+// Isolation invariant (HR-BARRELS-004): the port names its providers, but no adapter and no
+// library type leaves an adapter submodule. The property is proven over what the port exports,
+// over the text of its own source files, and by making the IMAP library throw on load.
 const PORT_DIRECTORY = import.meta.dirname;
 
 describe('@aurora/modules/mailbox isolation', () => {
+  afterEach(() => {
+    vi.doUnmock('imapflow');
+    vi.resetModules();
+  });
+
   // Dynamic import, not require(): the `@aurora` path alias only resolves through a real `import()`.
   it('exports exactly the five public symbols of the port barrel', async () => {
     const barrel = await import('@aurora/modules/mailbox/index.js');
@@ -20,7 +25,7 @@ describe('@aurora/modules/mailbox isolation', () => {
     ]);
   });
 
-  it('keeps provider names and the adapter import out of every port source file', () => {
+  it('keeps adapter imports, the IMAP library and Graph types out of every port source file', () => {
     const portSources = readdirSync(PORT_DIRECTORY, { withFileTypes: true }).filter(
       (entry) => entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.spec.ts'),
     );
@@ -29,14 +34,32 @@ describe('@aurora/modules/mailbox isolation', () => {
     for (const source of portSources) {
       const text = readFileSync(join(PORT_DIRECTORY, source.name), 'utf8');
 
-      expect(text, `${source.name} imports the adapter`).not.toMatch(/\.\/microsoft-365/);
-      expect(text, `${source.name} names a provider`).not.toMatch(/graph|odata/i);
+      expect(text, `${source.name} imports an adapter`).not.toMatch(
+        /(?:from|import)\s*\(?\s*['"]\.\/(?:microsoft-365|imap)\b/,
+      );
+      expect(text, `${source.name} imports the IMAP library`).not.toMatch(/['"]imapflow['"]/);
+      expect(text, `${source.name} names a Graph type`).not.toMatch(/graph|odata/i);
     }
   });
 
-  it('exports only the adapter service from the adapter sub-barrel', async () => {
+  it('exports only the adapter service from the Microsoft 365 sub-barrel', async () => {
     const subBarrel = await import('@aurora/modules/mailbox/microsoft-365/index.js');
 
     expect(Object.keys(subBarrel)).toEqual(['Microsoft365MailboxReaderService']);
+  });
+
+  it('exports only the adapter service from the IMAP sub-barrel', async () => {
+    const subBarrel = await import('@aurora/modules/mailbox/imap/index.js');
+
+    expect(Object.keys(subBarrel)).toEqual(['ImapMailboxReaderService']);
+  });
+
+  it('resolves the port barrel even when the IMAP library throws on load', async () => {
+    vi.resetModules();
+    vi.doMock('imapflow', () => {
+      throw new Error('imapflow must not be reachable through the port barrel');
+    });
+
+    await expect(import('@aurora/modules/mailbox/index.js')).resolves.toBeDefined();
   });
 });
