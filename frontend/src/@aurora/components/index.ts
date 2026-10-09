@@ -18,6 +18,7 @@ export * from './hlm-password-strength';
 export * from './image-cropper';
 export * from './multiple-search-select';
 export * from './password-input';
+export * from './pdf-viewer';
 export * from './progress-uploader';
 export * from './search-select';
 export * from './status-badge';
