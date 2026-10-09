@@ -11,7 +11,9 @@ description: >
   GCP) risks leaking into a BC's public barrels and being pulled into the boot graph even when
   unused; deciding where a provider-specific adapter submodule should live; wiring a new
   `@config/<bc>/` composition point; adopting an available-but-unwired provider
-  submodule. Established by `extract-storage-account-azure-adapter` (2026-07); hand-wiring adopted
+  submodule; a deployment that must serve SEVERAL adapters of one port at once, chosen per call by
+  data the caller declares (the `@config/mailbox` dispatcher). Established by
+  `extract-storage-account-azure-adapter` (2026-07); hand-wiring adopted
   by `hand-wire-storage-provider` (2026-07). NOT for cross-BC ports (→
   `catalyst-cross-bounded-context-ports`) — this pattern is INTRA-BC: the provider implements the
   BC's OWN port, it does not bridge two bounded contexts. NOT for uploading, storing or signing
@@ -32,6 +34,8 @@ metadata:
 A bounded context exposes an abstract port (e.g. `StorageAccountFileManagerService`, an abstract
 class used as a DI token) with several concrete implementations — one per provider (Local, Azure,
 AWS…). Exactly ONE of them is wired per project; the others stay compiled and tested but unused.
+(The exception, when each record declares its own provider, is the dispatcher in
+"Several adapters at once" below.)
 Provider choice is a **per-project code decision**, not a deployment-time flag — a project either
 ships with Local or ships with Azure, chosen by editing one file, not by an env var read at boot.
 
@@ -144,6 +148,60 @@ If you find yourself reintroducing `process.env` + a ternary/switch here, that i
 decided trade-off (this change: `hand-wire-storage-provider`, 2026-07) — don't, without a new design
 discussion. Lazy dynamic import (`await import()`) was also considered and rejected for the earlier
 env-switched version; it is even less relevant now that only one provider is imported at all.
+
+## Several adapters at once: the per-mailbox dispatcher
+
+Everything above binds ONE implementation per project. That fits a provider that is a property of
+the deployment (where files are stored). It does not fit a provider that is a property of each
+record: one deployment reads a Microsoft 365 mailbox and an IMAP mailbox side by side, because each
+legal entity declares its own. The worked example is `@config/mailbox/`.
+
+```ts
+// @aurora/modules/mailbox/mailbox-reader.types.ts — the PORT names its providers, never a library
+export const MAILBOX_PROVIDER = { MICROSOFT_365: 'MICROSOFT_365', IMAP: 'IMAP' } as const;
+export type MailboxProvider = (typeof MAILBOX_PROVIDER)[keyof typeof MAILBOX_PROVIDER];
+// MailboxConnection carries `provider: MailboxProvider`, so every call declares its own.
+
+// @config/mailbox/mailbox-reader-dispatcher.service.ts — the ONLY class that names the adapters
+this.adapters = {
+  [MAILBOX_PROVIDER.MICROSOFT_365]: microsoft365,
+  [MAILBOX_PROVIDER.IMAP]: imap,
+}; // Record<MailboxProvider, MailboxReaderService>
+
+listMessages(connection, folder) {
+  return this.adapters[connection.provider].listMessages(connection, folder);
+}
+
+// @config/mailbox/mailbox-reader.module.ts — fixed binding, no env read, no ternary
+export const mailboxReaderProviderBindings: Provider[] = [
+  Microsoft365MailboxReaderService,
+  ImapMailboxReaderService,
+  { provide: MailboxReaderService, useClass: MailboxReaderDispatcherService },
+];
+```
+
+Rules of the pattern:
+
+- **The port declares the provider set** as a const map (same shape as its error codes). It names
+  providers, never a library or protocol type, so the isolation guard may allow the names while it
+  still forbids adapter imports and library types on the port's surface.
+- **The `Record<Provider, Port>` is the completeness check.** Adding a provider without registering
+  its adapter fails `tsc` in the dispatcher, so the build is the proof. Do not add a
+  `// @ts-expect-error` proof to a spec: Vitest does not type-check specs, so it proves nothing.
+- **Selection is data the caller declares** (`connection.provider`), never an environment variable
+  and never a runtime switch. The consumer still injects only the port.
+- **The dispatcher forwards unchanged**: no try/catch, no wrapping, and no fallback for an unknown
+  provider. The provider type is closed, and a silent fallback would hide a type error.
+- **Inject adapters with `@Inject(<AdapterClass>)` typed as the port.** The dispatcher then accepts
+  plain fakes in its spec, with no cast.
+
+Barrel isolation changes shape here. The one-adapter rule keeps unwired adapters out of `@config`;
+with a dispatcher every adapter IS wired, so `@config/<bc>` imports each adapter sub-barrel (and
+loads each adapter's SDK at boot). The invariant moves to the PORT: its barrel and source files
+import no adapter and no library, and each adapter sub-barrel exports only its adapter. Guard it by
+making each SDK throw on load and importing the port barrel (`vi.doMock` + `vi.resetModules()` when
+the same spec also imports the sub-barrel). `@config/<bc>` is the composition seam and stays out of
+that guard.
 
 ## Available capability ≠ dead code
 
