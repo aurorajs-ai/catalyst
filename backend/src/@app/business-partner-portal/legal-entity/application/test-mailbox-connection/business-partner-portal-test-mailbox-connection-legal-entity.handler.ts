@@ -8,6 +8,8 @@ import {
   BusinessPartnerPortalUpdateLegalEntityByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
+import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/functions/business-partner-portal-compute-legal-entity-configuration-complete.function.js';
 import {
   BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_MAILBOX_CONNECTION_STATUS,
   BUSINESS_PARTNER_PORTAL_MAILBOX_PROCESSED_FOLDER,
@@ -33,12 +35,22 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
   // #region customizations
   constructor(
     private readonly findByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
+    private readonly updateByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
     private readonly mailboxReader: MailboxReaderService,
   ) {}
   // #endregion
 
   // No @ApplySchema on purpose: only `payload.id` is read, so there is nothing to sanitize, and the
   // decorator would only reject a payload for carrying a readOnly key this handler ignores anyway.
+
+  /**
+   * @rule BR-BPP-LEGAL-ENTITY-003
+   *
+   * A successful test is the way back from `isConfigurationComplete = false`: the flag is
+   * recomputed by presence over the persisted record and written, through the update service
+   * (the field is readOnly, so a handler with @ApplySchema would reject it), only when it changes.
+   * A failed test writes nothing.
+   */
   async main(
     payload:
       | BusinessPartnerPortalUpdateLegalEntityByIdInput
@@ -84,6 +96,17 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler {
         return { success: false, errorCode: error.code };
       }
       throw error;
+    }
+
+    const isConfigurationComplete =
+      businessPartnerPortalComputeLegalEntityConfigurationComplete(legalEntity);
+
+    if (isConfigurationComplete !== legalEntity.isConfigurationComplete) {
+      await this.updateByIdService.main(
+        { id: legalEntity.id, isConfigurationComplete },
+        constraint,
+        handlerMeta,
+      );
     }
 
     return { success: true };

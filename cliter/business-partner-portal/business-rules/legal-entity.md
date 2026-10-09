@@ -176,7 +176,7 @@ escribe una clave ausente del payload.
 | Estado     | `active`                                        |
 | Severidad  | `blocking`                                      |
 | Origen     | Backlog T-151 (ingesta de facturas desde el buzón de cada sociedad; sustituye a BR-BPP-LEGAL-ENTITY-001) |
-| Trigger en | business-partner-portal/legal-entity (create, update-by-id) y job de ingesta de buzones |
+| Trigger en | business-partner-portal/legal-entity (create, update-by-id, test-mailbox-connection) y job de ingesta de buzones |
 | Efecto en  | business-partner-portal/legal-entity — columna `isConfigurationComplete` (propio agregado) |
 
 ### Enunciado
@@ -188,15 +188,19 @@ que `@ApplySchema` rechaza con `400` cualquier payload que lo incluya. En la act
 recalcula sobre la MEZCLA del registro persistido y el payload: una clave ausente conserva el valor
 persistido; una clave puesta a `null` lo limpia.
 
-El job de ingesta de buzones es el unico otro escritor, y solo escribe `false`: cuando el proveedor de
+El job de ingesta de buzones y la prueba de conexion del buzon son los unicos otros escritores. El job
+solo escribe `false`: cuando el proveedor de
 correo rechaza las credenciales guardadas (`INVALID_CREDENTIALS`), o cuando una sociedad marcada como
 completa no tiene en realidad proveedor, direccion o credenciales, o sus credenciales no se pueden
 descifrar, persiste `isConfigurationComplete = false`, avisa a los contactos suscritos a
 `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` y omite esa sociedad sin detener a las demas (cada sociedad es
 un job propio). El aviso salta solo en esa transicion `true` a `false`: una sociedad con el indicador a
-`false` no se encola y por tanto no vuelve a avisar. El indicador solo vuelve a `true` cuando alguien
-guarda la sociedad y el handler de actualizacion lo recalcula. Un fallo transitorio (red, caida del
-proveedor, carpeta inexistente) no toca el indicador: solo falla el job de esa sociedad.
+`false` no se encola y por tanto no vuelve a avisar. El indicador vuelve a `true` cuando alguien
+guarda la sociedad y el handler de actualizacion lo recalcula, o cuando una prueba de conexion
+EXITOSA lo recalcula por presencia sobre el registro persistido (misma funcion pura) y lo escribe
+por el service de actualizacion si difiere del persistido, sin enviar aviso; una prueba fallida no
+escribe nada. Un fallo transitorio (red, caida del proveedor, carpeta inexistente) no toca el
+indicador: solo falla el job de esa sociedad.
 
 ### Casos exhaustivos
 
@@ -213,6 +217,8 @@ proveedor, carpeta inexistente) no toca el indicador: solo falla el job de esa s
 | 9 | El job falla por un error transitorio (`MAILBOX_UNREACHABLE`, `PROVIDER_UNAVAILABLE`, `FOLDER_NOT_FOUND`) | El indicador no cambia, no hay aviso, falla solo el job de esa sociedad |
 | 10 | La sociedad inactiva, inexistente o con el indicador a `false` llega al job             | Se omite sin leer el buzon, sin escribir el indicador y sin avisar   |
 | 11 | Una sociedad con el indicador a `false` por el job se guarda con la configuracion corregida | El handler recalcula `true` y el siguiente tick vuelve a encolarla (caso 3) |
+| 12 | La prueba de conexion del buzon tiene exito sobre una sociedad cuyo indicador persistido difiere del calculado por presencia (p. ej. `false` tras el job y configuracion completa) | Se persiste el valor calculado por el service de actualizacion, sin aviso; el siguiente tick la encola si pasa a `true` |
+| 13 | La prueba de conexion falla, o el indicador persistido ya coincide con el calculado | No se escribe nada                                                   |
 
 ### Implementa
 
@@ -220,9 +226,10 @@ proveedor, carpeta inexistente) no toca el indicador: solo falla el job de esa s
 - `backend/src/@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.handler.ts:34-35` — calcula el indicador sobre el payload (ya saneado por `@ApplySchema`) y lo añade al objeto que recibe el service (casos 1, 2, 6).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:48-58` — recalcula sobre la mezcla persistido+payload por clave, ahora también `mailboxProvider` (casos 3, 4, 5, 6, 11).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:69-71` — `Obj.diffAtomic<...>({ ...payload, isConfigurationComplete }, legalEntity)`: solo escribe el indicador si cambió (caso 5).
-- `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.ts:242` — `reportConfigurationIncomplete`: persiste `isConfigurationComplete = false` ANTES de emitir el aviso, y solo se alcanza desde una sociedad marcada como completa (casos 7, 8).
+- `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.ts:272` — `reportConfigurationIncomplete`: persiste `isConfigurationComplete = false` ANTES de emitir el aviso, y solo se alcanza desde una sociedad marcada como completa (casos 7, 8).
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.ts:79` — `ingest`: omite la sociedad no elegible (caso 10), distingue `INVALID_CREDENTIALS` de un fallo transitorio (casos 7, 9) y no detiene a las demás sociedades porque cada una es un job.
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.scheduler.ts:89` — el tick solo encola sociedades activas con `isConfigurationComplete = true` (casos 10, 11).
+- `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.ts:101-110` — tras una prueba exitosa recalcula el indicador y lo escribe por el service de actualizacion solo si cambia (casos 12, 13).
 - `cliter/business-partner-portal/legal-entity.aurora.yaml` — `isConfigurationComplete: type boolean, nullable: false, defaultValue: false, readOnly: true` (la guardia `readOnly` cierra el caso 6) y `mailboxProvider: type enum, nullable: true`.
 
 ### Tests
@@ -242,6 +249,10 @@ proveedor, carpeta inexistente) no toca el indicador: solo falla el job de esa s
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.spec.ts:'reports the configuration incomplete, without touching the mailbox, when the record has credentials this server cannot decrypt'` (caso 8).
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.spec.ts:'fails the job but leaves the flag and the notices alone on a MAILBOX_UNREACHABLE error: a transient failure is not a credential failure'` (caso 9).
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.spec.ts:'skips a legal entity that is already flagged incomplete without reading, flagging or notifying'` (caso 10).
+- `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.spec.ts:'persists true, through the update service, when the test succeeds on a record flagged false that is in fact complete'` (caso 12).
+- `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.spec.ts:'persists false when the test succeeds on a record flagged true that lacks a piece the connection does not read (externalId)'` (caso 12).
+- `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.spec.ts:'writes nothing when the computed flag already equals the persisted one'` (caso 13).
+- `backend/src/@app/business-partner-portal/legal-entity/application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.spec.ts:'writes nothing when the test fails'` (caso 13).
 - `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.scheduler.spec.ts:'enqueues ONE job per active, configuration-complete legal entity, each in its own job'` (casos 10, 11).
 
 ### Reglas relacionadas

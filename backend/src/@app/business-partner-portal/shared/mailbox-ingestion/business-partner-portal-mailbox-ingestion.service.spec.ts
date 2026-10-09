@@ -242,6 +242,59 @@ describe('BusinessPartnerPortalMailboxIngestionService', () => {
       ]);
     });
 
+    it('creates a document for an inline PDF and for an octet-stream attachment named .pdf', async () => {
+      contents = {
+        inlinePdf: Buffer.from('%PDF inline'),
+        binaryPdf: Buffer.from('%PDF binary'),
+      };
+      mailboxReader.listMessages.mockResolvedValue([
+        message({
+          attachments: [
+            attachment({
+              attachmentRef: 'inlinePdf',
+              name: 'a.pdf',
+              contentType: 'application/pdf',
+              isInline: true,
+            }),
+            attachment({
+              attachmentRef: 'binaryPdf',
+              name: 'b.PDF',
+              contentType: 'application/octet-stream',
+            }),
+          ],
+        }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      expect(receptionService.main.mock.calls.map(([payload]) => payload.fileHash)).toEqual([
+        sha256(contents.inlinePdf),
+        sha256(contents.binaryPdf),
+      ]);
+    });
+
+    it('logs each attachment that is not accepted with its mail reference and name, never its content', async () => {
+      mailboxReader.listMessages.mockResolvedValue([
+        message({
+          attachments: [
+            attachment({ attachmentRef: 'zip', name: 'd.zip', contentType: 'application/zip' }),
+            attachment({
+              attachmentRef: 'logo',
+              name: 'logo.png',
+              contentType: 'image/png',
+              isInline: true,
+            }),
+          ],
+        }),
+      ]);
+
+      await service.ingest(LEGAL_ENTITY_ID);
+
+      const warnings = vi.mocked(Logger.prototype.warn).mock.calls.map((call) => call.join(' '));
+      expect(warnings.filter((w) => w.includes('msg-1') && w.includes('d.zip'))).toHaveLength(1);
+      expect(warnings.filter((w) => w.includes('msg-1') && w.includes('logo.png'))).toHaveLength(1);
+    });
+
     it('creates the document received by EMAIL, UPLOADED, for the legal entity, with the SHA-256 of the file', async () => {
       await service.ingest(LEGAL_ENTITY_ID);
 

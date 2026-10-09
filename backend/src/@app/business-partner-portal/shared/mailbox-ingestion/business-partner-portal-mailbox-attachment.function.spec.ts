@@ -29,22 +29,78 @@ describe('businessPartnerPortalMailboxAttachmentMimetype', () => {
     ).toBe('application/pdf');
   });
 
-  it.each([
-    'application/zip',
-    'text/html',
-    'image/gif',
-    'image/webp',
-    'application/octet-stream',
-    'constructor',
-    '',
-  ])('ignores %s', (contentType) => {
-    expect(businessPartnerPortalMailboxAttachmentMimetype(attachment({ contentType }))).toBeNull();
-  });
+  it.each(['application/zip', 'text/html', 'image/gif', 'image/webp', 'constructor', ''])(
+    'ignores %s',
+    (contentType) => {
+      expect(
+        businessPartnerPortalMailboxAttachmentMimetype(attachment({ contentType })),
+      ).toBeNull();
+    },
+  );
 
-  it('ignores an inline attachment even when its type is accepted (a signature logo)', () => {
+  it.each(['image/png', 'image/jpeg'])(
+    'ignores an inline %s attachment (a signature logo)',
+    (contentType) => {
+      expect(
+        businessPartnerPortalMailboxAttachmentMimetype(attachment({ contentType, isInline: true })),
+      ).toBeNull();
+    },
+  );
+
+  it('accepts an inline PDF: Apple Mail declares a real invoice as inline', () => {
     expect(
       businessPartnerPortalMailboxAttachmentMimetype(
-        attachment({ contentType: 'image/png', isInline: true }),
+        attachment({ contentType: 'application/pdf', isInline: true }),
+      ),
+    ).toBe('application/pdf');
+  });
+
+  it.each([
+    ['invoice.pdf', 'application/pdf'],
+    ['INVOICE.PDF', 'application/pdf'],
+    ['scan.jpg', 'image/jpeg'],
+    ['scan.JPEG', 'image/jpeg'],
+    ['scan.png', 'image/png'],
+  ])('derives the type of an octet-stream attachment named %s', (name, expected) => {
+    expect(
+      businessPartnerPortalMailboxAttachmentMimetype(
+        attachment({ name, contentType: ' Application/Octet-Stream; x=y ' }),
+      ),
+    ).toBe(expected);
+  });
+
+  it.each(['data.zip', 'noextension', 'doc.pdf.exe', ''])(
+    'ignores an octet-stream attachment named "%s"',
+    (name) => {
+      expect(
+        businessPartnerPortalMailboxAttachmentMimetype(
+          attachment({ name, contentType: 'application/octet-stream' }),
+        ),
+      ).toBeNull();
+    },
+  );
+
+  it('applies the inline-image rule to the derived type too', () => {
+    expect(
+      businessPartnerPortalMailboxAttachmentMimetype(
+        attachment({ name: 'logo.png', contentType: 'application/octet-stream', isInline: true }),
+      ),
+    ).toBeNull();
+    expect(
+      businessPartnerPortalMailboxAttachmentMimetype(
+        attachment({
+          name: 'invoice.pdf',
+          contentType: 'application/octet-stream',
+          isInline: true,
+        }),
+      ),
+    ).toBe('application/pdf');
+  });
+
+  it('does not derive the type from the name when the declared type is a real, rejected one', () => {
+    expect(
+      businessPartnerPortalMailboxAttachmentMimetype(
+        attachment({ name: 'invoice.pdf', contentType: 'application/zip' }),
       ),
     ).toBeNull();
   });

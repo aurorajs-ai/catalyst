@@ -423,6 +423,10 @@ export default class LegalEntityDetailComponent {
             'business-partner-portal.legal-entity.TestMailboxConnectionSuccess',
           ),
         );
+        // BR-BPP-LEGAL-ENTITY-003: a successful test recomputes isConfigurationComplete in the
+        // backend; reload the record so the "configuration incomplete" alert follows it. The
+        // button is disabled while the form is dirty, so no unsaved edit is overwritten.
+        await this.shell.fetchForEdit(id);
       } else if (result) {
         toast.error(
           this.transloco.translate(

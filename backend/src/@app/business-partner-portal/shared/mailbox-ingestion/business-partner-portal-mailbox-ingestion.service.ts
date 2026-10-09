@@ -147,7 +147,13 @@ export class BusinessPartnerPortalMailboxIngestionService {
   ): Promise<void> {
     for (const attachment of message.attachments) {
       const mimetype = businessPartnerPortalMailboxAttachmentMimetype(attachment);
-      if (mimetype === null) continue;
+      if (mimetype === null) {
+        // The mail is still moved, so this line is the only trace of an attachment left out.
+        this.logger.warn(
+          `Attachment "${attachment.name}" of mail ${message.messageRef} is not an accepted invoice file; skipped.`,
+        );
+        continue;
+      }
 
       await this.ingestAttachment(connection, message, attachment, mimetype, legalEntityId);
     }

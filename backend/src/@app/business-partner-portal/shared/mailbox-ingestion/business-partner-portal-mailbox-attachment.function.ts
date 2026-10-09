@@ -10,19 +10,39 @@ const ACCEPTED_ATTACHMENT_EXTENSIONS: Readonly<Record<string, string>> = {
 
 const FALLBACK_BASE_NAME = 'attachment';
 
+// Senders (scanners, ERPs) and the M365 adapter's null-contentType fallback declare a real invoice
+// as a generic binary: for that one declared type the file name's extension is the only evidence.
+const GENERIC_BINARY_MIMETYPE = 'application/octet-stream';
+const MIMETYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
+  '.pdf': 'application/pdf',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+};
+
 /**
  * The normalized mimetype of an attachment that creates a document, or `null` when it is ignored:
- * anything other than PDF, JPG or PNG, and any inline attachment (a signature logo is not an
- * invoice).
+ * anything other than PDF, JPG or PNG, and an inline IMAGE (a signature logo is not an invoice).
+ * An inline PDF is accepted: Apple Mail declares real invoices as inline. A generic
+ * `application/octet-stream` takes its type from the name's extension.
  */
 export function businessPartnerPortalMailboxAttachmentMimetype(
   attachment: MailboxAttachment,
 ): string | null {
-  if (attachment.isInline) return null;
+  const declared = attachment.contentType.split(';')[0].trim().toLowerCase();
+  const mimetype =
+    declared === GENERIC_BINARY_MIMETYPE ? mimetypeFromName(attachment.name) : declared;
 
-  const mimetype = attachment.contentType.split(';')[0].trim().toLowerCase();
+  if (mimetype === null || !Object.hasOwn(ACCEPTED_ATTACHMENT_EXTENSIONS, mimetype)) return null;
+  if (attachment.isInline && mimetype.startsWith('image/')) return null;
 
-  return Object.hasOwn(ACCEPTED_ATTACHMENT_EXTENSIONS, mimetype) ? mimetype : null;
+  return mimetype;
+}
+
+function mimetypeFromName(name: string): string | null {
+  const extension = /\.[^.]*$/.exec(name)?.[0].toLowerCase() ?? '';
+
+  return Object.hasOwn(MIMETYPE_BY_EXTENSION, extension) ? MIMETYPE_BY_EXTENSION[extension] : null;
 }
 
 /**
