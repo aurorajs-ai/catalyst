@@ -2,7 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
-import { ToolsCustomFieldValueValidatorService } from '@app/tools/custom-field-definition/shared/services/index.js';
+import {
+  ToolsCustomFieldDefinitionResolverService,
+  ToolsCustomFieldValueValidatorService,
+} from '@app/tools/custom-field-definition/shared/services/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import {
@@ -81,11 +85,9 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
     // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
-    // IToolsCustomFieldDefinitionReader port (design.md D1). Zero-leak: registered here so it can inject
-    // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupService /
-    // ToolsGetCustomFieldGroupsService intra-module (already provided via ...ToolsServices
-    // above) without exporting them. Only the adapter is exported; BridgesModule wires the
-    // port token via useExisting.
+    // IToolsCustomFieldDefinitionReader port, delegating to ToolsCustomFieldDefinitionResolverService
+    // (registered below). Zero-leak: only the adapter is exported; BridgesModule wires the port
+    // token via useExisting.
     ToolsCustomFieldDefinitionReaderAdapter,
     // ToolsCustomFieldEntityRegistrarAdapter implements the cross-BC
     // IToolsCustomFieldEntityRegistrar port (design.md D5 amendment,
@@ -96,9 +98,11 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // above) without exporting them. Only the adapter is exported;
     // BridgesModule wires the port token via useExisting.
     ToolsCustomFieldEntityRegistrarAdapter,
-    // The single custom-field value validator and the IToolsCustomFieldValueStore adapter that
-    // runs every value write through it. Only the adapter is exported.
+    // Custom-field definition resolution, the single value validator and the per-entity value
+    // repository registry, behind the custom-field adapters. Only the adapters are exported.
+    ToolsCustomFieldDefinitionResolverService,
     ToolsCustomFieldValueValidatorService,
+    ToolsCustomFieldValueRepositoryRegistryService,
     ToolsCustomFieldValueStoreAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,

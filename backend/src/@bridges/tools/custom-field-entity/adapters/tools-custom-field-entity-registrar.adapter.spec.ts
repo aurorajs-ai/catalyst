@@ -3,6 +3,7 @@ import {
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
@@ -27,11 +28,13 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
   let findService: { main: Mock };
   let createHandler: { main: Mock };
   let updateHandler: { main: Mock };
+  let registry: { register: Mock };
 
   beforeEach(async () => {
     findService = { main: vi.fn() };
     createHandler = { main: vi.fn() };
     updateHandler = { main: vi.fn() };
+    registry = { register: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -39,6 +42,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
         { provide: ToolsFindCustomFieldEntityService, useValue: findService },
         { provide: ToolsCreateCustomFieldEntityHandler, useValue: createHandler },
         { provide: ToolsUpdateCustomFieldEntityByIdHandler, useValue: updateHandler },
+        { provide: ToolsCustomFieldValueRepositoryRegistryService, useValue: registry },
       ],
     }).compile();
 
@@ -158,17 +162,13 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
 
   // ─── T-164 — the value repository travels with the registration ─────────────
 
-  describe('valueRepositoryFor', () => {
-    it('returns the value repository registered for the entityType', async () => {
+  describe('value repository', () => {
+    it('hands the entity value repository to the registry', async () => {
       findService.main.mockResolvedValue(null);
 
       await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
-      expect(adapter.valueRepositoryFor(ENTITY_TYPE)).toBe(valueRepository);
-    });
-
-    it('rejects an entityType that never registered a value repository — no silent no-op', () => {
-      expect(() => adapter.valueRepositoryFor('NeverRegistered')).toThrow(/NeverRegistered/);
+      expect(registry.register).toHaveBeenCalledWith(ENTITY_TYPE, valueRepository);
     });
   });
 });

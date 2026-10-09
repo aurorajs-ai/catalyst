@@ -16,11 +16,15 @@
  * new bridge provider, zero edit to the hand-written `bridges.module.ts`
  * composition root.
  *
+ * Every method takes an optional trailing `RepositoryOptions`: a caller validating inside an
+ * open transaction passes it so the lookup runs on that transaction's connection.
+ *
  * Fail-closed semantics apply to every method: a definition or group that
  * does not exist, is soft-deleted, or is not associated with the requesting
  * `entityType` is REJECTED explicitly — never defaulted silently.
  */
 import type { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 
 /** Minimal, consumer-agnostic snapshot of a `custom_field_definition`'s metadata. */
 export interface ToolsCustomFieldDefinitionSnapshot {
@@ -50,6 +54,7 @@ export interface IToolsCustomFieldDefinitionReader {
   resolveDefinition(
     definitionId: string,
     entityType: string,
+    repositoryOptions?: RepositoryOptions,
   ): Promise<ToolsCustomFieldDefinitionSnapshot>;
 
   /**
@@ -63,7 +68,10 @@ export interface IToolsCustomFieldDefinitionReader {
    * soft-deleted definitions and disassociated/soft-deleted groups are
    * excluded.
    */
-  listRequiredDefinitions(entityType: string): Promise<ToolsCustomFieldDefinitionSnapshot[]>;
+  listRequiredDefinitions(
+    entityType: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldDefinitionSnapshot[]>;
 
   /**
    * Resolves the ACTIVE (non-soft-deleted) `custom_field_option.id`s that
@@ -72,5 +80,8 @@ export interface IToolsCustomFieldDefinitionReader {
    * reject (fail closed, BEFORE any upsert) an option id that belongs to a
    * DIFFERENT definition or has been soft-deleted.
    */
-  listActiveOptionIds(definitionId: string): Promise<string[]>;
+  listActiveOptionIds(
+    definitionId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<string[]>;
 }

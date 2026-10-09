@@ -314,11 +314,13 @@ readByKey(entityType, itemId, repositoryOptions?): Promise<Record<key, ToolsCust
   (`tools.error.customFieldDefinitionKeyNotFound` / `customFieldDefinitionNotAssociated`); a
   wrong-typed value is the same 400 the form gets.
 - **Merge semantics.** `saveByKey` runs in `update` mode: a `null` (or `[]`) deletes that value,
-  a key left out keeps its stored value, and the required check runs over the resulting state.
+  a key left out (or set to `undefined`) keeps its stored value, and the required check runs over
+  the resulting state. A DATE value must be a date string — a JS `Date` is a 400.
 - **Transaction contract.** Pass your own transaction as `{ transaction: tx }` to write your rows
-  and the values atomically: the persisted-rows read and every value write run on it, and you own
-  commit and rollback. Without it, the store opens its own transaction for the call. Definitions
-  and options are read outside your transaction.
+  and the values atomically: every read of the call (value rows, definitions, options) and every
+  value write run on it, and you own commit and rollback. Without it, the store opens its own
+  transaction for the call and runs everything on it — one pooled connection per call, never a
+  second one while a transaction is held.
 - **Read.** `readByKey` returns `key` → typed value (NUMBER as a number, DATE as the stored string,
   MULTISELECT as option ids, ENCRYPTED as the stored ciphertext). A stored value whose definition
   is soft-deleted or no longer associated with the entity is left out.

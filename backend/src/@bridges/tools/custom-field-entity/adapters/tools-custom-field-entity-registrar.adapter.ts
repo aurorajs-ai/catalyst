@@ -18,16 +18,15 @@
  * the generated HANDLERS (not the services) so `@ApplySchema`/`@EmitEvent`
  * fire, mirroring `IamBoundedContextWriterAdapter`.
  *
- * It also keeps, in memory, the value repository each entity registers, so
- * `ToolsCustomFieldValueStoreAdapter` can reach a consumer's satellite table
- * by `entityType` (`valueRepositoryFor`). Boot providers run before the app
- * serves any request, so the map is complete by the first write.
+ * The entity's value repository goes to `ToolsCustomFieldValueRepositoryRegistryService`, through
+ * which the value store reaches the consumer's satellite table.
  */
 import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
 import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/ports/index.js';
 import { Injectable } from '@nestjs/common';
@@ -35,12 +34,11 @@ import type { IToolsCustomFieldEntityRegistrar } from '../ports/index.js';
 
 @Injectable()
 export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomFieldEntityRegistrar {
-  private readonly valueRepositories = new Map<string, IToolsCustomFieldValueRepository>();
-
   constructor(
     private readonly findService: ToolsFindCustomFieldEntityService,
     private readonly createHandler: ToolsCreateCustomFieldEntityHandler,
     private readonly updateHandler: ToolsUpdateCustomFieldEntityByIdHandler,
+    private readonly valueRepositoryRegistry: ToolsCustomFieldValueRepositoryRegistryService,
   ) {}
 
   async register(
@@ -48,7 +46,7 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
     label: string | null,
     valueRepository: IToolsCustomFieldValueRepository,
   ): Promise<void> {
-    this.valueRepositories.set(entityType, valueRepository);
+    this.valueRepositoryRegistry.register(entityType, valueRepository);
 
     const existing = await this.findService.main({
       where: { entityType: { eq: entityType } },
@@ -71,16 +69,5 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
 
     // isActive is intentionally NEVER written here — operator-owned, must
     // survive every reboot of the registering BC (design.md D5 amendment).
-  }
-
-  /** The value repository `entityType` registered at boot; throws when it never registered one. */
-  valueRepositoryFor(entityType: string): IToolsCustomFieldValueRepository {
-    const valueRepository = this.valueRepositories.get(entityType);
-    if (!valueRepository) {
-      throw new Error(
-        `No custom-field value repository registered for entityType "${entityType}" — only a module generated with hasCustomFields registers one at boot`,
-      );
-    }
-    return valueRepository;
   }
 }
