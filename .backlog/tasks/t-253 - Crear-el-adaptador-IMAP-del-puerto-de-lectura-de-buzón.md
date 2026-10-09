@@ -1,10 +1,10 @@
 ---
 id: T-253
 title: Crear el adaptador IMAP del puerto de lectura de buzón
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 14:51'
-updated_date: '2026-10-08 14:51'
+updated_date: '2026-10-09 08:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
