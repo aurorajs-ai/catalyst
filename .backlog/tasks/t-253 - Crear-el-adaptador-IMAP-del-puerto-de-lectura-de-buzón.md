@@ -1,10 +1,10 @@
 ---
 id: T-253
 title: Crear el adaptador IMAP del puerto de lectura de buzón
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 14:51'
-updated_date: '2026-10-09 12:11'
+updated_date: '2026-10-09 12:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -60,6 +60,17 @@ Versión de imapflow resuelta: 2.2.11 (publicada 2026-10-08T08:26:55Z; la 2.3.0 
 Guarda de aislamiento observada fallando (tarea 6.1): con `export * from './imap/index.js'` en el barrel del puerto fallan 3 de 5 tests de mailbox-isolation.spec.ts (cinco exports exactos, ninguna importación de adaptador en el puerto, el barrel resuelve con imapflow lanzando). Al revertir, 5/5 en verde.
 
 Fuera de alcance, preexistente en main: `pnpm back:lint` falla por no-unused-vars en partner-address/*-tenant.handler.ts y `pnpm hr:lint-barrels` por HR-BARRELS-004 fuera de mailbox; tsc marca microsoft-365-token-cache.spec.ts:56. Ningún fichero del diff.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #429
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -74,5 +85,15 @@ Evidencia de los criterios (rama task/T-253):
 - #4: /security-review en contexto fresco, sin hallazgos de confianza alta. El secreto solo aporta servidor, puerto, secure, usuario y contraseña; rejectUnauthorized, STARTTLS obligatorio y logger:false son constantes.
 Puertas: judgment-day con dos jueces, APPROVED tras el re-juicio. /code-review high: 10 hallazgos comprobados; 3 corregidos (test del cableado DI, servername duplicado, regla obsoleta de la skill) y 7 descartados sin incidente. Revisión fresca de esas correcciones: sin hallazgos.
 DoD: tests acotados 414/414 en src/@aurora/modules/mailbox y src/@config/mailbox; build en verde; Prettier en verde; hr:lint-barrels sin violaciones en los ficheros del diff; test:packager 304/304; cli:test 3614 pasando.
+---
+
+created: 2026-10-09 12:22
+---
+PR mergeado: tarea completada.
+---
+
+created: 2026-10-09 12:22
+---
+rama task/T-253 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
 ---
 <!-- COMMENTS:END -->
