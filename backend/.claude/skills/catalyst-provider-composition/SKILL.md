@@ -186,8 +186,8 @@ Rules of the pattern:
   providers, never a library or protocol type, so the isolation guard may allow the names while it
   still forbids adapter imports and library types on the port's surface.
 - **The `Record<Provider, Port>` is the completeness check.** Adding a provider without registering
-  its adapter fails `tsc` in the dispatcher. Prove it with a `// @ts-expect-error` on an incomplete
-  literal in the dispatcher spec: `tsc` reports the directive as unused if the check ever rots.
+  its adapter fails `tsc` in the dispatcher, so the build is the proof. Do not add a
+  `// @ts-expect-error` proof to a spec: Vitest does not type-check specs, so it proves nothing.
 - **Selection is data the caller declares** (`connection.provider`), never an environment variable
   and never a runtime switch. The consumer still injects only the port.
 - **The dispatcher forwards unchanged**: no try/catch, no wrapping, and no fallback for an unknown
