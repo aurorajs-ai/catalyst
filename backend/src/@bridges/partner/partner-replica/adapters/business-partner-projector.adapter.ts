@@ -10,7 +10,7 @@ import {
 } from '@app/partner/partner-replica/index.js';
 import { Handler } from '@aurora/modules/handler-registry/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
-import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/index.js';
+import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/sap-event/index.js';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 
 // ─── SAP BusinessPartner event type constants ─────────────────────────────────

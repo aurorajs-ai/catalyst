@@ -7,7 +7,6 @@ export {
   parseSapDate,
   parseSapTime,
   readPassPosition,
-  sapPullPendingEvent,
   subtractOverlap,
   type SapPullFields,
   type SapPullPass,

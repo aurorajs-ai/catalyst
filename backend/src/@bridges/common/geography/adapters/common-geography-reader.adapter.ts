@@ -1,5 +1,6 @@
 /**
- * Supplier-side adapter for the IFiscalGeographyReader port.
+ * Supplier-side adapter for the IFiscalGeographyReader and IBusinessPartnerPortalCountryReader
+ * ports (the country lookup is the same for both consumers).
  *
  * Resolves a CommonCountry by its ISO 3166-1 alpha-2 code and a
  * CommonAdministrativeAreaLevel1 by its ISO 3166-2 code, translating "not found" into `null`
@@ -12,6 +13,7 @@
 import { CommonFindAdministrativeAreaLevel1Handler } from '@app/common/administrative-area-level-1/index.js';
 import { CommonFindCountryHandler } from '@app/common/country/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
+import type { IBusinessPartnerPortalCountryReader } from '@bridges/business-partner-portal/country/index.js';
 import type {
   FiscalAdministrativeAreaLevel1Lookup,
   FiscalCountryLookup,
@@ -20,7 +22,9 @@ import type {
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
-export class CommonGeographyReaderAdapter implements IFiscalGeographyReader {
+export class CommonGeographyReaderAdapter
+  implements IFiscalGeographyReader, IBusinessPartnerPortalCountryReader
+{
   constructor(
     private readonly findCountryHandler: CommonFindCountryHandler,
     private readonly findAdministrativeAreaLevel1Handler: CommonFindAdministrativeAreaLevel1Handler,

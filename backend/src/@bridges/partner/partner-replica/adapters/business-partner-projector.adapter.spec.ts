@@ -5,7 +5,7 @@ import {
   PartnerUpdatePartnerReplicasService,
 } from '@app/partner/partner-replica/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
-import { SapEvent } from '@bridges/sap-integration/index.js';
+import { SapEvent } from '@bridges/sap-integration/sap-event/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter.js';
