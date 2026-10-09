@@ -1,8 +1,9 @@
 /**
- * BusinessPartnerPortalQueueModule — registers BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE
- * against the global BullMQ connection, the same way SapQueueModule does for SAP.
+ * BusinessPartnerPortalQueueModule — registers BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE against the global BullMQ connection, the same
+ * way SapQueueModule does for SAP.
  *
- * The queue name and its retention are also declared in
+ * The queue names and their retention are also declared in
  * @app/queue-manager/queue-registry.providers so Bull Board lists the queue.
  */
 import { BullModule, RegisterQueueOptions } from '@nestjs/bullmq';
@@ -12,6 +13,9 @@ import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
 } from './business-partner-portal-queue.constants.js';
 
 export function businessPartnerPortalDocumentExtractionQueueOptions(
@@ -30,6 +34,18 @@ export function businessPartnerPortalDocumentExtractionQueueOptions(
   };
 }
 
+export function businessPartnerPortalMailboxIngestionQueueOptions(): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+    defaultJobOptions: {
+      // The next scheduled tick is the retry of a failed job, so BullMQ does not add its own.
+      attempts: 1,
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
+    },
+  };
+}
+
 @Module({
   imports: [
     BullModule.registerQueueAsync({
@@ -38,6 +54,7 @@ export function businessPartnerPortalDocumentExtractionQueueOptions(
       inject: [ConfigService],
       useFactory: businessPartnerPortalDocumentExtractionQueueOptions,
     }),
+    BullModule.registerQueue(businessPartnerPortalMailboxIngestionQueueOptions()),
   ],
   exports: [BullModule],
 })

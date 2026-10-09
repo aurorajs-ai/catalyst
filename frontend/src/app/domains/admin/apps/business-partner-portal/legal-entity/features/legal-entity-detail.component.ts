@@ -2,7 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  runInInjectionContext,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   getRelationsNode,
@@ -18,7 +25,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLandmark, lucideTriangleAlert } from '@ng-icons/lucide';
+import { lucideLandmark, lucideMailCheck, lucideTriangleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -33,7 +40,7 @@ import {
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
-import { of } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 import {
   BUSINESS_PARTNER_LIST_CONFIG,
   getBusinessPartnerStandaloneColumns,
@@ -43,6 +50,7 @@ import {
   getQuery as businessPartnerLegalEntityGetQuery,
   insertMutation as businessPartnerLegalEntityInsertMutation,
 } from '../../business-partner-legal-entity/data-access/business-partner-legal-entity.graphql';
+import { mutateTestMailboxConnectionLegalEntity } from '../data-access/legal-entity-actions.fetcher';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { LegalEntityFormComponent } from './legal-entity-form.component';
@@ -64,6 +72,7 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
     provideIcons({
       lucideLandmark,
       /* #region customizations */
+      lucideMailCheck,
       lucideTriangleAlert,
       /* #endregion customizations */
     }),
@@ -86,6 +95,30 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
 
         <!-- Toolbar -->
         <div class="flex items-center justify-end gap-2">
+          <!-- #region customizations -->
+          <!-- The test reads the PERSISTED configuration (the backend decrypts the saved
+               credentials), so unsaved changes would be ignored: save first. -->
+          @if (mode() === 'edit') {
+            <button
+              type="button"
+              [disabled]="form.signalForm().dirty() || testingMailboxConnection()"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              (click)="onTestMailboxConnection()"
+            >
+              @if (testingMailboxConnection()) {
+                <hlm-spinner class="text-sm" />
+              } @else {
+                <ng-icon
+                  name="lucideMailCheck"
+                  class="text-[1em]"
+                />
+              }
+              {{ t('business-partner-portal.legal-entity.TestMailboxConnection') }}
+            </button>
+          }
+          <!-- #endregion customizations -->
           <button
             hlmBtn
             variant="outline"
@@ -111,7 +144,7 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
         </div>
 
         <!-- #region customizations -->
-        <!-- BR-BPP-LEGAL-ENTITY-001: visible flag when the company is missing
+        <!-- BR-BPP-LEGAL-ENTITY-003: visible flag when the company is missing
              what the automatic invoice ingestion flow needs. Edit mode only —
              a brand-new record is always incomplete and would just be noise. -->
         @if (showIncompleteConfigurationAlert()) {
@@ -199,6 +232,9 @@ export default class LegalEntityDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  /* #region customizations */
+  private readonly injector = inject(Injector);
+  /* #endregion customizations */
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
@@ -315,11 +351,12 @@ export default class LegalEntityDetailComponent {
   readonly administrativeAreaLevel3Options = signal<CommonAdministrativeAreaLevel3[]>([]);
 
   /* #region customizations */
-  // BR-BPP-LEGAL-ENTITY-001: readOnly excludes isConfigurationComplete from
+  // BR-BPP-LEGAL-ENTITY-003: readOnly excludes isConfigurationComplete from
   // the generated form entirely, so the indicator is hand-written here.
   readonly showIncompleteConfigurationAlert = computed(
     () => this.mode() === 'edit' && this.shell.initial()?.isConfigurationComplete === false,
   );
+  protected readonly testingMailboxConnection = signal(false);
   /* #endregion customizations */
 
   // breadcrumb
@@ -365,4 +402,44 @@ export default class LegalEntityDetailComponent {
   onCancel(): void {
     this.router.navigate(['/business-partner-portal/legal-entity']);
   }
+
+  /* #region customizations */
+  // Tests the saved mailbox configuration of this legal entity. The fetcher calls `inject(Apollo)`,
+  // so it re-enters the component's injection context (the call runs from a click, not from the
+  // constructor).
+  protected async onTestMailboxConnection(): Promise<void> {
+    const id = this.parentId();
+    if (!id) return;
+
+    this.testingMailboxConnection.set(true);
+    try {
+      const result = await lastValueFrom(
+        runInInjectionContext(this.injector, () => mutateTestMailboxConnectionLegalEntity(id)),
+      );
+
+      if (result?.success) {
+        toast.success(
+          this.transloco.translate(
+            'business-partner-portal.legal-entity.TestMailboxConnectionSuccess',
+          ),
+        );
+      } else if (result) {
+        toast.error(
+          this.transloco.translate(
+            'business-partner-portal.legal-entity.TestMailboxConnectionFailed',
+            {
+              reason: this.transloco.translate(
+                `business-partner-portal.legal-entity.MailboxConnectionError.${result.errorCode}`,
+              ),
+            },
+          ),
+        );
+      }
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.testingMailboxConnection.set(false);
+    }
+  }
+  /* #endregion customizations */
 }

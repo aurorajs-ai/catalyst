@@ -23,7 +23,9 @@ export interface BusinessPartnerPortalNoticeInvoice {
 export interface BusinessPartnerPortalNoticeNotification {
   legalEntityId: string;
   noticeType: BusinessPartnerPortalLegalEntityContactNotificationType;
-  invoice: BusinessPartnerPortalNoticeInvoice;
+  // Absent for a notice that is not about one invoice (a mailbox that cannot be read): the email
+  // then uses the `...WithoutInvoice` catalog keys and shows no invoice table.
+  invoice?: BusinessPartnerPortalNoticeInvoice;
 }
 
 /**
@@ -62,6 +64,13 @@ export class BusinessPartnerPortalNoticeNotificationService {
     const langs = await this.getLangsService.get<{ id: string; iso6392: string }>();
     const fallbackLang = await this.getFallbackLangService.get<{ iso6392: string }>();
 
+    const subjectKey = invoice
+      ? `businessPartnerPortal.notice.subject.${noticeType}`
+      : `businessPartnerPortal.notice.subjectWithoutInvoice.${noticeType}`;
+    const bodyKey = invoice
+      ? `businessPartnerPortal.notice.body.${noticeType}`
+      : `businessPartnerPortal.notice.bodyWithoutInvoice.${noticeType}`;
+
     for (const contact of contacts) {
       const lang =
         langs.find((candidate) => candidate.id === contact.langId)?.iso6392 ?? fallbackLang.iso6392;
@@ -69,22 +78,22 @@ export class BusinessPartnerPortalNoticeNotificationService {
       try {
         await this.mailerService.sendMail({
           to: contact.email,
-          subject: this.i18nService.t(`businessPartnerPortal.notice.subject.${noticeType}`, {
+          subject: this.i18nService.t(subjectKey, {
             lang,
-            args: { invoiceNumber: invoice.invoiceNumber },
+            args: invoice ? { invoiceNumber: invoice.invoiceNumber } : {},
           }),
           // The Handlebars adapter defaults a bare name to `.hbs`; the extension must be explicit.
           template: 'business-partner-portal-notice.mjml',
           context: {
             lang,
             contactName: contact.name,
-            bodyKey: `businessPartnerPortal.notice.body.${noticeType}`,
-            invoice,
+            bodyKey,
+            invoice: invoice ?? null,
           },
         });
       } catch (error) {
         this.logger.error(
-          `Notice ${noticeType} for invoice ${invoice.invoiceNumber} was not delivered to contact ${contact.id}`,
+          `Notice ${noticeType} for ${invoice ? `invoice ${invoice.invoiceNumber}` : `legal entity ${legalEntityId}`} was not delivered to contact ${contact.id}`,
           error instanceof Error ? error.stack : String(error),
         );
       }

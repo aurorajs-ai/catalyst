@@ -28,7 +28,7 @@ export class BusinessPartnerPortalCreateLegalEntityHandler {
     payload: BusinessPartnerPortalCreateLegalEntityInput,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalLegalEntity> {
-    // @rule BR-BPP-LEGAL-ENTITY-001 — computed here, AFTER @ApplySchema ran,
+    // @rule BR-BPP-LEGAL-ENTITY-003 — computed here, AFTER @ApplySchema ran,
     // because isConfigurationComplete is readOnly: the decorator rejects it
     // outright if a client ever supplied it.
     const isConfigurationComplete =

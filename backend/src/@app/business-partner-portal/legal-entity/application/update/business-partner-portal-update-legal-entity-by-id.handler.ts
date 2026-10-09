@@ -37,14 +37,18 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
       );
     }
 
-    // @rule BR-BPP-LEGAL-ENTITY-001 — recomputed here, AFTER @ApplySchema ran,
+    // @rule BR-BPP-LEGAL-ENTITY-003 — recomputed here, AFTER @ApplySchema ran,
     // from the MERGE of the persisted record and the payload: an omitted key
     // keeps the persisted value, a key explicitly set to null clears it. The
     // persisted `legalEntity` comes from the SERVICE (not the @Format-decorated
     // handler), so mailboxCredentials arrives here as raw ciphertext, not the
     // masked `undefined` a client read would see — presence is all this needs.
+    // Saving is also the ONLY way back to `true` after the ingestion job set it
+    // to `false` for rejected credentials.
     const isConfigurationComplete = businessPartnerPortalComputeLegalEntityConfigurationComplete({
       externalId: 'externalId' in payload ? payload.externalId : legalEntity.externalId,
+      mailboxProvider:
+        'mailboxProvider' in payload ? payload.mailboxProvider : legalEntity.mailboxProvider,
       mailboxAddress:
         'mailboxAddress' in payload ? payload.mailboxAddress : legalEntity.mailboxAddress,
       mailboxCredentials:

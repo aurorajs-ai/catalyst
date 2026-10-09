@@ -1,0 +1,1 @@
+ALTER TABLE "business_partner_portal_legal_entity" ADD COLUMN "mailbox_provider" varchar;
