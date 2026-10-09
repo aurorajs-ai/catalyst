@@ -18,6 +18,9 @@ export * from './hlm-password-strength';
 export * from './image-cropper';
 export * from './multiple-search-select';
 export * from './password-input';
+// pdf-viewer is NOT re-exported here either: the scaffold's initial bundle reaches this barrel and
+// would carry the viewer past the 2 MB budget. Import via its sub-barrel:
+//   import { PdfViewer } from '@aurora/components/pdf-viewer';
 export * from './progress-uploader';
 export * from './search-select';
 export * from './status-badge';
