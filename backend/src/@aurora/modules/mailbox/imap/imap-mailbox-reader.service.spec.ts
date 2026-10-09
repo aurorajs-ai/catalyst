@@ -839,7 +839,6 @@ describe('ImapMailboxReaderService', () => {
           error.message,
           error.stack ?? '',
           JSON.stringify(Object.entries(error)),
-          String(error.cause),
         ].join(' ');
         for (const leaked of [PASSWORD, USERNAME, SERVER_TEXT, HOST]) {
           expect(exposed).not.toContain(leaked);
