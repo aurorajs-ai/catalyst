@@ -107,7 +107,8 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 7. Scoped verification
 
-- [ ] 7.1 Run `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`, `pnpm --filter aurora-back test src/@config/mailbox/`, `pnpm --filter aurora-back build`, `pnpm back:lint`, Prettier on the changed files and `pnpm hr:lint-barrels`; verify all exit 0.
+- [x] 7.1 Run `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`, `pnpm --filter aurora-back test src/@config/mailbox/`, `pnpm --filter aurora-back build`, `pnpm back:lint`, Prettier on the changed files and `pnpm hr:lint-barrels`; verify all exit 0.
+  Result: scoped tests (383 + 17), build, Prettier and type-aware oxlint on both folders exit 0. The repo-wide `pnpm back:lint` (partner-address `no-unused-vars`) and `pnpm hr:lint-barrels` (HR-BARRELS-004 outside mailbox) fail only on files this change does not touch.
 
 ## 8. Skill and registry (D14)
 

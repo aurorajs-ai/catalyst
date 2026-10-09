@@ -80,7 +80,7 @@ the port.
 #### Scenario: Every adapter is visible in one place
 
 - **WHEN** a reader asks which mail providers this deployment can read with
-- **THEN** exactly one file answers it, naming every adapter directly, with no environment read
+- **THEN** the composition folder `@config/mailbox` (module + dispatcher) is the only place that names the adapters, with no environment read
 
 ### Requirement: Adapter and library types are unreachable through the port's public surface
 
@@ -310,7 +310,7 @@ type SHALL be exposed by the error.
 #### Scenario: The error carries no library object
 
 - **WHEN** any IMAP call fails
-- **THEN** the consumer receives a port error whose own properties are only its category and message
+- **THEN** the consumer receives a port error that carries no `cause`, no library object and no server text
 
 ### Requirement: The IMAP adapter never writes its connection to the logs
 

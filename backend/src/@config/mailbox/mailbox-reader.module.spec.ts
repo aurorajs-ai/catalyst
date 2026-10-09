@@ -55,10 +55,13 @@ describe('mailboxReaderProviderBindings', () => {
   // (backend-mailbox-reading spec): the binding is a fixed useClass a reviewer reads in a diff,
   // never a runtime switch. Source-scanned because "no environment read, no ternary" is a property
   // of the FILE TEXT, not of any runtime value it could produce.
-  it('reads no environment variable and branches on nothing to pick the implementation', () => {
-    const source = readFileSync(join(import.meta.dirname, 'mailbox-reader.module.ts'), 'utf8');
+  it.each(['mailbox-reader.module.ts', 'mailbox-reader-dispatcher.service.ts'])(
+    'reads no environment variable and branches on nothing to pick the implementation in %s',
+    (fileName) => {
+      const source = readFileSync(join(import.meta.dirname, fileName), 'utf8');
 
-    expect(source).not.toMatch(/process\.env/);
-    expect(source).not.toMatch(/\?\s*[A-Za-z]/); // no ternary selecting a class
-  });
+      expect(source).not.toMatch(/process\.env/);
+      expect(source).not.toMatch(/\?\s*[A-Za-z]/); // no ternary selecting a class
+    },
+  );
 });
