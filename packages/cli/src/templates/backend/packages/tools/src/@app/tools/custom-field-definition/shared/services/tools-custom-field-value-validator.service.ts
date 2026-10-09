@@ -11,16 +11,14 @@
  *  5. check required definitions over the RESULTING state (persisted ⊕ submitted).
  */
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
-import { Crypt } from '@aurorajs.dev/core-back';
-// File specifier, not the adapters barrel: the barrel also re-exports the value-store adapter,
-// which imports this service — going through it would close an import cycle.
-import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.js';
+import { Crypt, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import type {
   ToolsCustomFieldDefinitionSnapshot,
   ToolsCustomFieldTypedValue,
   ToolsCustomFieldValueColumns,
 } from '@bridges/tools/custom-field/index.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ToolsCustomFieldDefinitionResolverService } from './tools-custom-field-definition-resolver.service.js';
 
 export interface ToolsCustomFieldValueValidationInput {
   entityType: string;
@@ -29,6 +27,8 @@ export interface ToolsCustomFieldValueValidationInput {
   submissions: readonly { identifier: string; value?: unknown }[];
   /** Definition ids already stored for the item — empty for a create. */
   persistedDefinitionIds: readonly string[];
+  /** The write's options; every definition lookup runs on its transaction. */
+  repositoryOptions: RepositoryOptions;
 }
 
 export interface ToolsCustomFieldValueWritePlan {
@@ -49,7 +49,7 @@ const EMPTY_COLUMNS: ToolsCustomFieldValueColumns = {
 
 @Injectable()
 export class ToolsCustomFieldValueValidatorService {
-  constructor(private readonly definitionReader: ToolsCustomFieldDefinitionReaderAdapter) {}
+  constructor(private readonly definitionReader: ToolsCustomFieldDefinitionResolverService) {}
 
   /**
    * @rule BR-TOOLS-CUSTOM-FIELD-006 — required check over the resulting state.
@@ -81,8 +81,13 @@ export class ToolsCustomFieldValueValidatorService {
           ? await this.definitionReader.resolveDefinitionByKey(
               submission.identifier,
               input.entityType,
+              input.repositoryOptions,
             )
-          : await this.definitionReader.resolveDefinition(submission.identifier, input.entityType);
+          : await this.definitionReader.resolveDefinition(
+              submission.identifier,
+              input.entityType,
+              input.repositoryOptions,
+            );
 
       const isEmpty =
         submission.value === null ||
@@ -98,12 +103,13 @@ export class ToolsCustomFieldValueValidatorService {
       resultingDefinitionIds.add(definition.id);
       upserts.push({
         definitionId: definition.id,
-        ...(await this.routeValue(definition, submission.value)),
+        ...(await this.routeValue(definition, submission.value, input.repositoryOptions)),
       });
     }
 
     const requiredDefinitions = await this.definitionReader.listRequiredDefinitions(
       input.entityType,
+      input.repositoryOptions,
     );
     const missingKeys = requiredDefinitions
       .filter((definition) => !resultingDefinitionIds.has(definition.id))
@@ -149,6 +155,7 @@ export class ToolsCustomFieldValueValidatorService {
   private async routeValue(
     definition: ToolsCustomFieldDefinitionSnapshot,
     value: unknown,
+    repositoryOptions: RepositoryOptions,
   ): Promise<ToolsCustomFieldValueColumns> {
     switch (definition.type) {
       case ToolsCustomFieldDefinitionTypeEnum.TEXT: {
@@ -170,14 +177,14 @@ export class ToolsCustomFieldValueValidatorService {
       }
 
       case ToolsCustomFieldDefinitionTypeEnum.DATE: {
-        const dateString = String(value);
-        if (Number.isNaN(Date.parse(dateString))) {
+        // Strings only: String() of a JS Date is a locale-formatted text Date.parse accepts.
+        if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
           throw this.invalidType(
             definition,
-            `expects a parseable date value, received: ${dateString}`,
+            `expects a parseable date string, received: ${typeof value === 'string' ? value : typeof value}`,
           );
         }
-        return { ...EMPTY_COLUMNS, valueDate: dateString };
+        return { ...EMPTY_COLUMNS, valueDate: value };
       }
 
       case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN: {
@@ -194,7 +201,7 @@ export class ToolsCustomFieldValueValidatorService {
             `expects a single option id (string), received: ${typeof value}`,
           );
         }
-        await this.assertKnownOptionIds(definition, [value]);
+        await this.assertKnownOptionIds(definition, [value], repositoryOptions);
         return { ...EMPTY_COLUMNS, valueOptionId: value };
       }
 
@@ -205,7 +212,7 @@ export class ToolsCustomFieldValueValidatorService {
             `expects an array of option ids (strings), received: ${typeof value}`,
           );
         }
-        await this.assertKnownOptionIds(definition, value as string[]);
+        await this.assertKnownOptionIds(definition, value as string[], repositoryOptions);
         return { ...EMPTY_COLUMNS, valueOptionIds: value as string[] };
       }
 
@@ -226,8 +233,11 @@ export class ToolsCustomFieldValueValidatorService {
   private async assertKnownOptionIds(
     definition: ToolsCustomFieldDefinitionSnapshot,
     optionIds: readonly string[],
+    repositoryOptions: RepositoryOptions,
   ): Promise<void> {
-    const activeOptionIds = new Set(await this.definitionReader.listActiveOptionIds(definition.id));
+    const activeOptionIds = new Set(
+      await this.definitionReader.listActiveOptionIds(definition.id, repositoryOptions),
+    );
     const unknownOptionIds = optionIds.filter((optionId) => !activeOptionIds.has(optionId));
     if (unknownOptionIds.length === 0) return;
 

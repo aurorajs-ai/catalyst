@@ -1,15 +1,16 @@
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { Crypt } from '@aurorajs.dev/core-back';
-import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.js';
 import type { ToolsCustomFieldDefinitionSnapshot } from '@bridges/tools/custom-field/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ToolsCustomFieldDefinitionResolverService } from './tools-custom-field-definition-resolver.service.js';
 import {
   ToolsCustomFieldValueValidatorService,
   type ToolsCustomFieldValueValidationInput,
 } from './tools-custom-field-value-validator.service.js';
 
 const ENTITY_TYPE = 'FixtureCustomFieldChild';
+const REPOSITORY_OPTIONS = { transaction: { name: 'caller-tx' } };
 
 function definition(
   id: string,
@@ -86,6 +87,7 @@ describe('ToolsCustomFieldValueValidatorService', () => {
       identifiedBy: 'definitionId',
       submissions,
       persistedDefinitionIds,
+      repositoryOptions: REPOSITORY_OPTIONS,
     };
   }
 
@@ -107,7 +109,7 @@ describe('ToolsCustomFieldValueValidatorService', () => {
     const module = await Test.createTestingModule({
       providers: [
         ToolsCustomFieldValueValidatorService,
-        { provide: ToolsCustomFieldDefinitionReaderAdapter, useValue: reader },
+        { provide: ToolsCustomFieldDefinitionResolverService, useValue: reader },
       ],
     }).compile();
     validator = module.get(ToolsCustomFieldValueValidatorService);
@@ -117,7 +119,11 @@ describe('ToolsCustomFieldValueValidatorService', () => {
     it('resolves by definitionId, scoped to the entityType', async () => {
       await validator.buildWritePlan(input([{ identifier: 'text', value: 'a' }]));
 
-      expect(reader.resolveDefinition).toHaveBeenCalledWith('text', ENTITY_TYPE);
+      expect(reader.resolveDefinition).toHaveBeenCalledWith(
+        'text',
+        ENTITY_TYPE,
+        REPOSITORY_OPTIONS,
+      );
       expect(reader.resolveDefinitionByKey).not.toHaveBeenCalled();
     });
 
@@ -127,7 +133,11 @@ describe('ToolsCustomFieldValueValidatorService', () => {
         identifiedBy: 'key',
       });
 
-      expect(reader.resolveDefinitionByKey).toHaveBeenCalledWith('text_key', ENTITY_TYPE);
+      expect(reader.resolveDefinitionByKey).toHaveBeenCalledWith(
+        'text_key',
+        ENTITY_TYPE,
+        REPOSITORY_OPTIONS,
+      );
       expect(plan.upserts).toEqual([{ ...EMPTY_COLUMNS, definitionId: 'text', valueText: 'a' }]);
     });
 
@@ -197,6 +207,8 @@ describe('ToolsCustomFieldValueValidatorService', () => {
       ['TEXT given an array', 'text', ['a']],
       ['NUMBER given a non-numeric string', 'number', 'abc'],
       ['DATE given an unparseable string', 'date', 'not a date'],
+      ['DATE given a Date object', 'date', new Date('2026-10-08T00:00:00Z')],
+      ['DATE given a number', 'date', 20261008],
       ['BOOLEAN given a string', 'boolean', 'true'],
       ['SELECT given a number', 'select', 1],
       ['MULTISELECT given a string', 'multiselect', 'opt-x'],
@@ -224,7 +236,7 @@ describe('ToolsCustomFieldValueValidatorService', () => {
         validator.buildWritePlan(input([{ identifier: 'select', value: 'opt-x' }])),
       );
 
-      expect(reader.listActiveOptionIds).toHaveBeenCalledWith('select');
+      expect(reader.listActiveOptionIds).toHaveBeenCalledWith('select', REPOSITORY_OPTIONS);
       expect(response).toMatchObject({
         translation: 'tools.error.customFieldValueInvalidOption',
         placeholders: { key: 'select_key', optionIds: 'opt-x' },
@@ -260,7 +272,7 @@ describe('ToolsCustomFieldValueValidatorService', () => {
     it('rejects a required definition that is neither persisted nor submitted', async () => {
       const response = await rejection(validator.buildWritePlan(input([])));
 
-      expect(reader.listRequiredDefinitions).toHaveBeenCalledWith(ENTITY_TYPE);
+      expect(reader.listRequiredDefinitions).toHaveBeenCalledWith(ENTITY_TYPE, REPOSITORY_OPTIONS);
       expect(response).toMatchObject({
         statusCode: 400,
         translation: 'tools.error.customFieldValueRequired',

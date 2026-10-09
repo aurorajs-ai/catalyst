@@ -1,7 +1,10 @@
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
-import { ToolsCustomFieldValueValidatorService } from '@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.js';
+import {
+  ToolsCustomFieldDefinitionResolverService,
+  ToolsCustomFieldValueValidatorService,
+} from '@app/tools/custom-field-definition/shared/services/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/tools-custom-field-entity-registrar.adapter.js';
 import type {
   IToolsCustomFieldValueRepository,
   ToolsCustomFieldDefinitionSnapshot,
@@ -10,7 +13,6 @@ import type {
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Mock } from 'vitest';
-import { ToolsCustomFieldDefinitionReaderAdapter } from './tools-custom-field-definition-reader.adapter.js';
 import { ToolsCustomFieldValueStoreAdapter } from './tools-custom-field-value-store.adapter.js';
 
 const ENTITY_TYPE = 'FixtureCustomFieldChild';
@@ -63,7 +65,7 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
     upsert: Mock;
     deleteByDefinitionId: Mock;
   };
-  let registrar: { valueRepositoryFor: Mock };
+  let registry: { valueRepositoryFor: Mock };
   let db: { transaction: Mock };
   const ownTx = { name: 'own-tx' };
   const callerTx = { name: 'caller-tx' };
@@ -82,7 +84,7 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       upsert: vi.fn().mockResolvedValue(undefined),
       deleteByDefinitionId: vi.fn().mockResolvedValue(undefined),
     };
-    registrar = {
+    registry = {
       valueRepositoryFor: vi.fn((entityType: string) => {
         if (entityType !== ENTITY_TYPE) throw new Error(`unregistered ${entityType}`);
         return valueRepository satisfies IToolsCustomFieldValueRepository;
@@ -108,8 +110,8 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       providers: [
         ToolsCustomFieldValueStoreAdapter,
         ToolsCustomFieldValueValidatorService,
-        { provide: ToolsCustomFieldDefinitionReaderAdapter, useValue: reader },
-        { provide: ToolsCustomFieldEntityRegistrarAdapter, useValue: registrar },
+        { provide: ToolsCustomFieldDefinitionResolverService, useValue: reader },
+        { provide: ToolsCustomFieldValueRepositoryRegistryService, useValue: registry },
         { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
@@ -197,6 +199,19 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       );
     });
 
+    it('saveByKey treats an undefined value as a key left out — the stored value is kept', async () => {
+      await adapter.saveByKey(ENTITY_TYPE, ITEM_ID, { locator_key: undefined, amount_key: 3 });
+
+      expect(reader.resolveDefinitionByKey).not.toHaveBeenCalledWith(
+        'locator_key',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(valueRepository.deleteByDefinitionId).not.toHaveBeenCalled();
+      expect(valueRepository.upsert).toHaveBeenCalledTimes(1);
+      expect(valueRepository.upsert.mock.calls[0][1]).toMatchObject({ definitionId: 'amount' });
+    });
+
     it('saveByKey merges over the persisted values (update mode) — a persisted required value satisfies the check', async () => {
       const required = definition('required', ToolsCustomFieldDefinitionTypeEnum.TEXT, {
         required: true,
@@ -254,6 +269,42 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       });
     });
 
+    it('runs every definition lookup of a save on the same transaction — none borrows a second pooled connection', async () => {
+      reader.listActiveOptionIds.mockResolvedValue([]);
+      const assertEveryLookupOn = (tx: unknown) => {
+        for (const lookup of [
+          reader.resolveDefinition,
+          reader.resolveDefinitionByKey,
+          reader.listRequiredDefinitions,
+        ]) {
+          for (const call of lookup.mock.calls) {
+            expect(call.at(-1)).toMatchObject({ transaction: tx });
+          }
+        }
+      };
+
+      await adapter.saveByKey(
+        ENTITY_TYPE,
+        ITEM_ID,
+        { locator_key: 'L-1' },
+        { transaction: callerTx },
+      );
+      expect(reader.resolveDefinitionByKey).toHaveBeenCalled();
+      expect(reader.listRequiredDefinitions).toHaveBeenCalled();
+      assertEveryLookupOn(callerTx);
+
+      vi.clearAllMocks();
+      await adapter.saveByDefinitionId(
+        ENTITY_TYPE,
+        ITEM_ID,
+        [{ definitionId: 'locator', value: 'L-1' }],
+        'update',
+      );
+      expect(reader.resolveDefinition).toHaveBeenCalled();
+      expect(reader.listRequiredDefinitions).toHaveBeenCalled();
+      assertEveryLookupOn(ownTx);
+    });
+
     it('keeps the other caller options alongside the transaction', async () => {
       await adapter.saveByKey(
         ENTITY_TYPE,
@@ -279,7 +330,7 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       const values = await adapter.readByKey(ENTITY_TYPE, ITEM_ID, { transaction: callerTx });
 
       expect(values).toEqual({ locator_key: 'L-1', amount_key: 12.5 });
-      expect(reader.listDefinitions).toHaveBeenCalledWith(ENTITY_TYPE);
+      expect(reader.listDefinitions).toHaveBeenCalledWith(ENTITY_TYPE, { transaction: callerTx });
       expect(valueRepository.findByItemId).toHaveBeenCalledWith(ITEM_ID, {
         transaction: callerTx,
       });

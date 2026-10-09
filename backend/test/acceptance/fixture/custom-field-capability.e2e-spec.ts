@@ -49,8 +49,18 @@ import {
   type DrizzleDatabaseLike,
   type RepositoryOptions,
 } from '@aurorajs.dev/core-back';
-import type { ToolsCustomFieldValueRow } from '@bridges/tools/custom-field/index.js';
-import { INestApplication, Inject, Injectable } from '@nestjs/common';
+import {
+  TOOLS_CUSTOM_FIELD_VALUE_STORE,
+  type IToolsCustomFieldValueStore,
+  type ToolsCustomFieldValueRow,
+} from '@bridges/tools/custom-field/index.js';
+import {
+  BadRequestException,
+  INestApplication,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -104,6 +114,7 @@ const UNASSOCIATED_DEF_ID = randomUUID();
 // is created inside that same block, so no earlier test in this file is affected.
 const ENC_REQ_DEF_ID = randomUUID(); // ENCRYPTED, required: true
 const ENC_OPT_DEF_ID = randomUUID(); // ENCRYPTED, required: false
+const DATE_DEF_ID = randomUUID(); // DATE, required: false — created by the key-path block
 
 // ── FixtureCustomFieldParent rows ────────────────────────────────────────────────────────────
 const PARENT_RW_ID = randomUUID();
@@ -157,25 +168,27 @@ const CHILD_DELETE_ID = randomUUID(); // deleted by id — value rows must casca
 const CHILD_ENCRYPTED_ID = randomUUID(); // encrypted write/read/decrypt round trip
 const CHILD_ORDER_ALPHA_ID = randomUUID(); // hosted by PARENT_ORDER_ALPHA_ID
 const CHILD_ORDER_ZULU_ID = randomUUID(); // hosted by PARENT_ORDER_ZULU_ID
+const CHILD_KEY_PATH_ID = randomUUID(); // values written and read through TOOLS_CUSTOM_FIELD_VALUE_STORE
+const CHILD_KEY_PATH_ROLLBACK_ID = randomUUID(); // key-path write rolled back by its caller's transaction
 
 const ACCOUNT_ID = randomUUID();
 
 // ── T-163 fix 5: repository overrides that fail INSIDE the transaction ─────────────────────────
 //
-// The generated write path (design.md D1/D2) validates everything BEFORE `db.transaction` opens
-// — `buildWritePlan` runs steps 1-5 (duplicate check, definition resolution, type routing, option
-// membership, required check) with NO side effects, and only `applyWritePlan` writes, already
-// inside `tx`. Every value-row column is either unconstrained at the DB level (`text`, unbounded
-// `numeric`, `boolean`) or a SOFT reference (`definitionId` carries no FK) — by design, there is
-// no realistic client-supplied payload that passes `buildWritePlan`'s validation and then still
-// violates a DB constraint on the value INSERT. That makes a genuine "DB constraint violation
-// after the parent row is written" unreachable from the outside, so this suite takes the
-// documented fallback: override the value repository's `upsert` with a subclass that throws for
-// ONE sentinel parent/child id, delegating to the real implementation (`super.upsert(...)`) for
-// every other id — including every other test in this file, which is why sharing the ONE `app`
-// booted in `beforeAll` below is safe. The thrown error surfaces exactly like a real mid-write DB
-// failure would: uncaught, inside the open transaction, after the parent (and — for the
-// table-i18n parent — its companion) row was already inserted by the SAME transaction.
+// The generated create/update writes the parent row and then saves the values through the tools
+// value store, all inside ONE `db.transaction`; the store validates (duplicate check, definition
+// resolution, type routing, option membership, required check) before its first value write.
+// Every value-row column is either unconstrained at the DB level (`text`, unbounded `numeric`,
+// `boolean`) or a SOFT reference (`definitionId` carries no FK) — by design, there is no
+// realistic client-supplied payload that passes that validation and then still violates a DB
+// constraint on the value INSERT. That makes a genuine "DB constraint violation after the parent
+// row is written" unreachable from the outside, so this suite takes the documented fallback:
+// override the value repository's `upsert` with a subclass that throws for ONE sentinel
+// parent/child id, delegating to the real implementation (`super.upsert(...)`) for every other id
+// — including every other test in this file, which is why sharing the ONE `app` booted in
+// `beforeAll` below is safe. The thrown error surfaces exactly like a real mid-write DB failure
+// would: uncaught, inside the open transaction, after the parent (and — for the table-i18n
+// parent — its companion) row was already inserted by the SAME transaction.
 @Injectable()
 class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldParentCustomFieldValueRepository {
   constructor(
@@ -501,6 +514,8 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_ENCRYPTED_ID,
       CHILD_ORDER_ALPHA_ID,
       CHILD_ORDER_ZULU_ID,
+      CHILD_KEY_PATH_ID,
+      CHILD_KEY_PATH_ROLLBACK_ID,
     ];
 
     if (db) {
@@ -511,7 +526,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         sql`DELETE FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id IN (${sqlIdList(allParentIds)})`,
         sql`DELETE FROM fixture_custom_field_parent WHERE id IN (${sqlIdList(allParentIds)})`,
         sql`DELETE FROM tools_custom_field_option WHERE id IN (${OPTION_A_ID}, ${OPTION_B_ID}, ${MULTI_OPTION_A_ID}, ${MULTI_OPTION_B_ID})`,
-        sql`DELETE FROM tools_custom_field_definition WHERE id IN (${REQ_TEXT_DEF_ID}, ${NUMBER_DEF_ID}, ${SELECT_DEF_ID}, ${MULTI_DEF_ID}, ${LATE_REQUIRED_DEF_ID}, ${UNASSOCIATED_DEF_ID}, ${ENC_REQ_DEF_ID}, ${ENC_OPT_DEF_ID})`,
+        sql`DELETE FROM tools_custom_field_definition WHERE id IN (${REQ_TEXT_DEF_ID}, ${NUMBER_DEF_ID}, ${SELECT_DEF_ID}, ${MULTI_DEF_ID}, ${LATE_REQUIRED_DEF_ID}, ${UNASSOCIATED_DEF_ID}, ${ENC_REQ_DEF_ID}, ${ENC_OPT_DEF_ID}, ${DATE_DEF_ID})`,
         sql`DELETE FROM tools_custom_field_group WHERE id IN (${GROUP_ID}, ${UNASSOCIATED_GROUP_ID})`,
         sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`,
       ];
@@ -954,9 +969,9 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const beforeValues = beforeRes.body.data.fixtureFindCustomFieldParentById.customFieldValues;
       expect(beforeValues.length).toBeGreaterThan(0);
 
-      // Before the fix: the create handler always ran buildWritePlan(..., 'create'), which
-      // ignores persisted values and rejects (400) because no customFieldValues were submitted
-      // to satisfy the required definition — even though it is already on the row.
+      // Adding a translation re-enters the create handler; the values must be checked in
+      // 'update' mode (merged with what is stored), or the required definition already on the
+      // row would be reported missing because no customFieldValues were submitted.
       const translationRes = await createParentTranslation(PARENT_RW_ID, 'es', 'RW Parent (es)');
       expectNoGraphqlErrors(translationRes.body);
       expect(translationRes.body.data.fixtureCreateCustomFieldParent.id).toBe(PARENT_RW_ID);
@@ -997,7 +1012,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       });
 
       it('create: a required definition explicitly sent as value: [] is rejected (400), nothing persisted (T-163 fix 6a)', async () => {
-        // `isEmpty` in buildWritePlan treats a non-null EMPTY ARRAY as missing regardless of the
+        // The value validator treats a non-null EMPTY ARRAY as missing regardless of the
         // definition's own type — exercised here against the catalog's only required definition
         // (TEXT), the same generic check a required MULTISELECT would hit.
         const res = await createParent(
@@ -1038,10 +1053,8 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       });
 
       it('update: a non-existent id, with customFieldValues satisfying a required definition, is rejected 404 — not 400 (T-163 fix 4)', async () => {
-        // Before the fix: buildWritePlan ran BEFORE the existence check, so a missing id
-        // surfaced whatever buildWritePlan decided (400 if the payload happened to fail
-        // validation, or worse — a write plan built and applied against a row that isn't there).
-        // The existence check must win regardless of whether the payload itself is valid.
+        // The existence check runs before the values are validated, so a missing id is a 404
+        // whether or not the payload itself is valid — never the value store's 400.
         const res = await updateParentById({
           id: randomUUID(),
           customFieldValues: [
@@ -1463,14 +1476,12 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       expect(valueRows).toHaveLength(0);
     });
 
-    // T-163 fix 5: the two cases above fail inside `buildWritePlan`, BEFORE `db.transaction` ever
-    // opens — they prove nothing is written when validation rejects up front, not that the
-    // transaction itself rolls back a failure that happens INSIDE it. These two cases use the
+    // T-163 fix 5: the two cases above are rejected by the value store's validation, inside the
+    // transaction but before any value write. These two cases use the
     // `FailingParentCustomFieldValueRepository`/`FailingChildCustomFieldValueRepository`
-    // overrides (see the class comments near the top of this file) to fail during
-    // `applyWritePlan`'s value INSERT — after `buildWritePlan` already validated everything, and
-    // after the SAME transaction already wrote the parent base row (and, for the table-i18n
-    // parent, its companion translation row).
+    // overrides (see the class comments near the top of this file) to fail during the value
+    // INSERT itself — after validation passed, and after the SAME transaction already wrote the
+    // parent base row (and, for the table-i18n parent, its companion translation row).
     it('FixtureCustomFieldParent (i18nStrategy: table): a failure DURING the value write (inside the open transaction) leaves neither the base row nor the i18n companion row', async () => {
       const res = await createParent(
         PARENT_TX_ROLLBACK_INSIDE_TX_ID,
@@ -2464,6 +2475,131 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           PARENT_SELF_ORDER_ALPHA_ID,
         ]);
       });
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // T-164 — the programmatic key path: another bounded context resolves
+  // TOOLS_CUSTOM_FIELD_VALUE_STORE and writes/reads a real item's values by definition key.
+  // Runs after the encrypted block, so LATE_REQUIRED_DEF_ID and ENC_REQ_DEF_ID are both required.
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('programmatic key path — TOOLS_CUSTOM_FIELD_VALUE_STORE', () => {
+    const ENTITY_TYPE = 'FixtureCustomFieldChild';
+    let valueStore: IToolsCustomFieldValueStore;
+
+    beforeAll(async () => {
+      valueStore = app.get<IToolsCustomFieldValueStore>(TOOLS_CUSTOM_FIELD_VALUE_STORE, {
+        strict: false,
+      });
+
+      await toolsRequest(
+        `mutation ($payload: ToolsCreateCustomFieldDefinitionInput!) {
+          toolsCreateCustomFieldDefinition(payload: $payload) { id }
+        }`,
+        {
+          payload: {
+            id: DATE_DEF_ID,
+            key: `e2eDate${RUN_KEY}`,
+            groupId: GROUP_ID,
+            type: 'DATE',
+            required: false,
+            labelI18n: { en: `e2eDate${RUN_KEY}` },
+            searchable: false,
+            filterable: false,
+          },
+        },
+      ).expect((res) => expectNoGraphqlErrors(res.body));
+
+      for (const childId of [CHILD_KEY_PATH_ID, CHILD_KEY_PATH_ROLLBACK_ID]) {
+        await createChild(childId, CHILD_HOST_PARENT_ID, `key-path-${childId}`, 'Key path', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'stored-by-form' },
+          { definitionId: LATE_REQUIRED_DEF_ID, value: 'ok' },
+          { definitionId: ENC_REQ_DEF_ID, value: 'required-secret' },
+        ]).expect((res) => expectNoGraphqlErrors(res.body));
+      }
+    });
+
+    function valueRowsOf(childId: string) {
+      return selectRows(
+        db,
+        sql`SELECT definition_id, value_text, value_number, value_date, value_option_ids, value_encrypted
+            FROM fixture_custom_field_child_custom_field_value
+            WHERE custom_field_child_id = ${childId}
+            ORDER BY definition_id`,
+      );
+    }
+
+    it('saveByKey then readByKey round-trips NUMBER, DATE and MULTISELECT, keeps unsent keys, and returns ENCRYPTED as ciphertext', async () => {
+      await valueStore.saveByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID, {
+        [`e2eNumber${RUN_KEY}`]: 12.345,
+        [`e2eDate${RUN_KEY}`]: '2026-10-08',
+        [`e2eMulti${RUN_KEY}`]: [MULTI_OPTION_A_ID, MULTI_OPTION_B_ID],
+        [`e2eEncOpt${RUN_KEY}`]: 'locator-secret',
+      });
+
+      const values = await valueStore.readByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID);
+
+      expect(values[`e2eNumber${RUN_KEY}`]).toBe(12.35);
+      expect(values[`e2eDate${RUN_KEY}`]).toBe('2026-10-08');
+      expect(values[`e2eMulti${RUN_KEY}`]).toEqual([MULTI_OPTION_A_ID, MULTI_OPTION_B_ID]);
+      expect(values[`e2eReqText${RUN_KEY}`]).toBe('stored-by-form');
+      const ciphertext = values[`e2eEncOpt${RUN_KEY}`] as string;
+      expect(ciphertext).not.toBe('locator-secret');
+      expect(Crypt.decryptWithAuroraPrivateKey(ciphertext)).toBe('locator-secret');
+    });
+
+    it('rejects an unknown key with a 404 and writes nothing', async () => {
+      const before = await valueRowsOf(CHILD_KEY_PATH_ID);
+
+      const error = await valueStore
+        .saveByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID, {
+          [`e2eNumber${RUN_KEY}`]: 1,
+          [`e2eNoSuchKey${RUN_KEY}`]: 'x',
+        })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(NotFoundException);
+      expect((error as NotFoundException).getResponse()).toMatchObject({
+        statusCode: 404,
+        translation: 'tools.error.customFieldDefinitionKeyNotFound',
+      });
+      expect(await valueRowsOf(CHILD_KEY_PATH_ID)).toEqual(before);
+    });
+
+    it('rejects a wrong-typed value with a 400 and writes nothing', async () => {
+      const before = await valueRowsOf(CHILD_KEY_PATH_ID);
+
+      const error = await valueStore
+        .saveByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID, {
+          [`e2eMulti${RUN_KEY}`]: [MULTI_OPTION_A_ID],
+          [`e2eNumber${RUN_KEY}`]: 'not a number',
+        })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect((error as BadRequestException).getResponse()).toMatchObject({
+        statusCode: 400,
+        translation: 'tools.error.customFieldValueInvalidType',
+      });
+      expect(await valueRowsOf(CHILD_KEY_PATH_ID)).toEqual(before);
+    });
+
+    it('a caller transaction that fails after saveByKey rolls the values back', async () => {
+      const before = await valueRowsOf(CHILD_KEY_PATH_ROLLBACK_ID);
+
+      await expect(
+        db.transaction(async (tx) => {
+          await valueStore.saveByKey(
+            ENTITY_TYPE,
+            CHILD_KEY_PATH_ROLLBACK_ID,
+            { [`e2eNumber${RUN_KEY}`]: 99 },
+            { transaction: tx },
+          );
+          throw new Error('the caller fails after the save');
+        }),
+      ).rejects.toThrow('the caller fails after the save');
+
+      expect(await valueRowsOf(CHILD_KEY_PATH_ROLLBACK_ID)).toEqual(before);
     });
   });
 });

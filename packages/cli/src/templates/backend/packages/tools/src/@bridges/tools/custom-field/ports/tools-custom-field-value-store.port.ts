@@ -10,10 +10,11 @@
  * must have been registered at boot through `IToolsCustomFieldEntityRegistrar.register`, or every
  * call rejects. `itemId` is the id of the item's own row.
  *
- * Transaction contract: when `repositoryOptions.transaction` is present, every read and write of
- * the item's value rows runs on it — the caller owns commit and rollback, so it can write its own
- * rows and the values atomically. Without it, a save opens its own transaction, so a multi-value
- * write is still all-or-nothing. Definitions and options are read outside that transaction.
+ * Transaction contract: when `repositoryOptions.transaction` is present, every read of a save
+ * or read call — the item's value rows, the definitions and the options — and every write runs on
+ * it; the caller owns commit and rollback, so it can write its own rows and the values
+ * atomically. Without it, a save opens its own transaction and runs everything on it, so a
+ * multi-value write is all-or-nothing and holds a single pooled connection.
  *
  * Not for: bulk writes (one item per call), reading plaintext of an ENCRYPTED value (the read
  * returns the stored ciphertext; decrypt with `Crypt.decryptWithAuroraPrivateKey` at the point of
@@ -43,7 +44,8 @@ export type ToolsCustomFieldValueSaveMode = 'create' | 'update';
 export interface IToolsCustomFieldValueStore {
   /**
    * Programmatic write of an EXISTING item: `values` maps definition `key` → value. A `null`
-   * value (or `[]` for MULTISELECT) deletes that value; a key left out keeps its persisted value.
+   * value (or `[]` for MULTISELECT) deletes that value; a key left out, or set to `undefined`,
+   * keeps its persisted value. A DATE value must be a date string.
    * Runs in `update` mode. Rejects (nothing written) an unknown, soft-deleted or unassociated key
    * (404), a value of the wrong type or an unknown option (400), and a required definition missing
    * from the resulting state (400).

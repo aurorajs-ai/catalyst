@@ -5,23 +5,24 @@
  * programmatic key path run the same validation.
  *
  * The item's rows live in the CONSUMER's satellite table; this adapter reaches it through the
- * value repository the consumer registered at boot (`ToolsCustomFieldEntityRegistrarAdapter`),
+ * value repository the consumer registered at boot (`ToolsCustomFieldValueRepositoryRegistryService`),
  * dispatching by `entityType`.
  *
  * Zero-leak variant: registered and exported in `ToolsModule`; `BridgesModule` maps
  * `TOOLS_CUSTOM_FIELD_VALUE_STORE` to it with `useExisting`.
  */
-// File specifier, not the shared barrel, to keep the import graph acyclic (the validator imports
-// the reader adapter from this folder).
-import type { ToolsCustomFieldValueValidationInput } from '@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.js';
-import { ToolsCustomFieldValueValidatorService } from '@app/tools/custom-field-definition/shared/services/tools-custom-field-value-validator.service.js';
+import {
+  ToolsCustomFieldDefinitionResolverService,
+  ToolsCustomFieldValueValidatorService,
+  type ToolsCustomFieldValueValidationInput,
+} from '@app/tools/custom-field-definition/shared/services/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import {
   DRIZZLE_CONNECTION,
+  Uuid,
   type DrizzleDatabaseLike,
   type RepositoryOptions,
-  Uuid,
 } from '@aurorajs.dev/core-back';
-import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/tools-custom-field-entity-registrar.adapter.js';
 import type {
   IToolsCustomFieldValueRepository,
   IToolsCustomFieldValueStore,
@@ -30,14 +31,13 @@ import type {
   ToolsCustomFieldValueSubmission,
 } from '@bridges/tools/custom-field/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
-import { ToolsCustomFieldDefinitionReaderAdapter } from './tools-custom-field-definition-reader.adapter.js';
 
 @Injectable()
 export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValueStore {
   constructor(
     private readonly validator: ToolsCustomFieldValueValidatorService,
-    private readonly definitionReader: ToolsCustomFieldDefinitionReaderAdapter,
-    private readonly entityRegistrar: ToolsCustomFieldEntityRegistrarAdapter,
+    private readonly definitionResolver: ToolsCustomFieldDefinitionResolverService,
+    private readonly valueRepositoryRegistry: ToolsCustomFieldValueRepositoryRegistryService,
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: DrizzleDatabaseLike,
   ) {}
@@ -52,7 +52,10 @@ export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValue
       entityType,
       itemId,
       'key',
-      Object.entries(values).map(([key, value]) => ({ identifier: key, value })),
+      // `undefined` is a key left out (kept), not a delete — only null/[] delete.
+      Object.entries(values)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => ({ identifier: key, value })),
       'update',
       repositoryOptions,
     );
@@ -80,10 +83,10 @@ export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValue
     itemId: string,
     repositoryOptions?: RepositoryOptions,
   ): Promise<Record<string, ToolsCustomFieldTypedValue>> {
-    const valueRepository = this.entityRegistrar.valueRepositoryFor(entityType);
+    const valueRepository = this.valueRepositoryRegistry.valueRepositoryFor(entityType);
     const [rows, definitions] = await Promise.all([
       valueRepository.findByItemId(itemId, repositoryOptions),
-      this.definitionReader.listDefinitions(entityType),
+      this.definitionResolver.listDefinitions(entityType, repositoryOptions),
     ]);
     const definitionsById = new Map(definitions.map((definition) => [definition.id, definition]));
 
@@ -107,33 +110,25 @@ export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValue
     mode: ToolsCustomFieldValueSaveMode,
     repositoryOptions: RepositoryOptions | undefined,
   ): Promise<void> {
-    const valueRepository = this.entityRegistrar.valueRepositoryFor(entityType);
-
-    if (repositoryOptions?.transaction) {
-      await this.validateAndWrite(
+    const valueRepository = this.valueRepositoryRegistry.valueRepositoryFor(entityType);
+    const run = (options: RepositoryOptions) =>
+      this.validateAndWrite(
         valueRepository,
         entityType,
         itemId,
         identifiedBy,
         submissions,
         mode,
-        repositoryOptions,
+        options,
       );
+
+    if (repositoryOptions?.transaction) {
+      await run(repositoryOptions);
       return;
     }
 
-    // Without a caller transaction, the persisted-rows read and every write still share one.
-    await this.db.transaction(async (tx) => {
-      await this.validateAndWrite(
-        valueRepository,
-        entityType,
-        itemId,
-        identifiedBy,
-        submissions,
-        mode,
-        { ...repositoryOptions, transaction: tx },
-      );
-    });
+    // Without a caller transaction, the reads and every write still share one.
+    await this.db.transaction((tx) => run({ ...repositoryOptions, transaction: tx }));
   }
 
   private async validateAndWrite(
@@ -153,6 +148,7 @@ export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValue
       identifiedBy,
       submissions,
       persistedDefinitionIds: persistedRows.map((row) => row.definitionId),
+      repositoryOptions,
     });
 
     // createdAt/updatedAt are bigint epoch-millis columns on the satellite table.
