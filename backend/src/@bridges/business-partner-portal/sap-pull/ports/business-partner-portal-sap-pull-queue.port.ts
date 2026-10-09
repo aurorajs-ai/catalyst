@@ -5,6 +5,9 @@
  */
 export interface BusinessPartnerPortalSapPullRecord {
   id: string;
+  /** Extraction order of the row within the queue; a higher value is a newer extraction. */
+  rowId: number;
+  businessObjectCode: string;
   /** Value of the source key field, e.g. the BusinessPartner number. */
   sapKey: string;
   /** Raw OData record exactly as SAP returned it. */

@@ -12,6 +12,7 @@ import { SapIntegrationSapPullRecordStatusEnum } from '@api/graphql.js';
 import {
   SapIntegrationGetSapPullRecordsService,
   SapIntegrationUpdateSapPullRecordByIdService,
+  SapIntegrationUpdateSapPullRecordsService,
 } from '@app/sap-integration/sap-pull-record/index.js';
 import { SapIntegrationFindSapPullSourceService } from '@app/sap-integration/sap-pull-source/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
@@ -28,6 +29,7 @@ export class SapIntegrationPullQueueAdapter implements IBusinessPartnerPortalSap
   constructor(
     private readonly getRecordsService: SapIntegrationGetSapPullRecordsService,
     private readonly updateRecordService: SapIntegrationUpdateSapPullRecordByIdService,
+    private readonly updateRecordsService: SapIntegrationUpdateSapPullRecordsService,
     private readonly findSourceService: SapIntegrationFindSapPullSourceService,
   ) {}
 
@@ -52,16 +54,47 @@ export class SapIntegrationPullQueueAdapter implements IBusinessPartnerPortalSap
       order: [{ field: 'rowId', dir: 'asc' }],
     } satisfies QueryStatement);
 
-    return records.map(({ id, sapKey, payload, attempts }) => ({ id, sapKey, payload, attempts }));
+    return records.map(({ id, rowId, businessObjectCode, sapKey, payload, attempts }) => ({
+      id,
+      rowId,
+      businessObjectCode,
+      sapKey,
+      payload,
+      attempts,
+    }));
   }
 
+  /**
+   * A processed row also retires the older FAILED rows of the same key: they carry a staler
+   * version of the object and a later retry would overwrite the newer data.
+   */
   async markProcessed(record: BusinessPartnerPortalSapPullRecord): Promise<void> {
+    const processedAt = new Date().toISOString();
+
     await this.updateRecordService.main({
       id: record.id,
       status: PROCESSED,
       errorMessage: null,
-      processedAt: new Date().toISOString(),
+      processedAt,
     });
+
+    await this.updateRecordsService.main(
+      {
+        status: PROCESSED,
+        errorMessage: `superseded by row ${record.rowId}`,
+        processedAt,
+      },
+      {
+        where: {
+          and: [
+            { businessObjectCode: { eq: record.businessObjectCode } },
+            { sapKey: { eq: record.sapKey } },
+            { status: { eq: FAILED } },
+            { rowId: { lt: record.rowId } },
+          ],
+        },
+      } satisfies QueryStatement,
+    );
   }
 
   async markFailed(

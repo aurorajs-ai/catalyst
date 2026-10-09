@@ -12,6 +12,8 @@ import { BusinessPartnerPortalSapSupplierPullListener } from './business-partner
 
 const row = (id: string, attempts = 0): BusinessPartnerPortalSapPullRecord => ({
   id,
+  rowId: Number(id),
+  businessObjectCode: 'BusinessPartner',
   sapKey: `bp-${id}`,
   payload: { BusinessPartner: `bp-${id}` },
   attempts,

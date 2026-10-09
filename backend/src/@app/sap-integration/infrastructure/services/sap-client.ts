@@ -193,6 +193,25 @@ function parseCollectionResponse(data: unknown): unknown[] {
   throw new Error('SAP collection response has neither d.results nor value array');
 }
 
+/**
+ * Extracts the entity from a single-entity OData response.
+ *   - V2: data.d (the `$format=json` envelope)
+ *   - V4: the body is the entity itself, returned as is
+ */
+function parseEntityResponse(data: unknown, odataVersion: 'v2' | 'v4'): unknown {
+  if (odataVersion !== 'v2') {
+    return data;
+  }
+
+  const obj = (data !== null && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  const d = obj['d'];
+  if (d !== null && d !== undefined && typeof d === 'object') {
+    return d;
+  }
+
+  return data;
+}
+
 class Semaphore {
   private current = 0;
   private readonly queue: Array<() => void> = [];
@@ -307,7 +326,7 @@ export class SapClient {
 
     try {
       const { data } = await firstValueFrom(this.httpService.get(url, requestConfig));
-      return data;
+      return parseEntityResponse(data, spec.odataVersion ?? 'v2');
     } catch (error) {
       const status = (error as { response?: { status?: number } }).response?.status;
 
