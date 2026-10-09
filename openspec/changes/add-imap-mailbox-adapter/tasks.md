@@ -14,7 +14,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 3. IMAP adapter: pure helpers (D6, D7, D10, D11)
 
-- [ ] 3.1 Write `imap/imap-connection.spec.ts`:
+- [x] 3.1 Write `imap/imap-connection.spec.ts`:
   - non-JSON secret, non-object, and each missing field among `host`, `port`, `secure`, `username` and `password` → `INVALID_CREDENTIALS`;
   - each invalid value (`port: 0`, `port: 70000`, `port: 1.5`, `secure: "yes"`, a host with a space, an empty username or password) → `INVALID_CREDENTIALS`, with a message that names the field and contains neither the bad value nor any other secret value;
   - a malformed address → `MAILBOX_UNREACHABLE`;
@@ -22,15 +22,15 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
   - extra keys are ignored and absent from the result.
 
   See it fail.
-- [ ] 3.2 Implement `imap/imap-connection.ts` (`parseImapConnection`); verify 3.1 passes.
-- [ ] 3.3 Write `imap/imap-message-ref.spec.ts`:
+- [x] 3.2 Implement `imap/imap-connection.ts` (`parseImapConnection`); verify 3.1 passes.
+- [x] 3.3 Write `imap/imap-message-ref.spec.ts`:
   - encode → decode round trip, including a folder path with `:` and non-ASCII characters and a UIDVALIDITY above 2^53;
   - each of these decodes to `MESSAGE_NOT_FOUND`: a missing `imap1.` prefix, bad base64url, non-JSON, an empty `p`, a non-decimal `v`, a `u` that is zero, negative or fractional;
   - `attachmentRef` validation: `2` and `1.2` accepted; `1.`, `a` and an empty string → `MESSAGE_NOT_FOUND`.
 
   See it fail.
-- [ ] 3.4 Implement `imap/imap-message-ref.ts`; verify 3.3 passes.
-- [ ] 3.5 Write `imap/imap-folder-path.spec.ts` over plain `{ path, delimiter }` lists:
+- [x] 3.4 Implement `imap/imap-message-ref.ts`; verify 3.3 passes.
+- [x] 3.5 Write `imap/imap-folder-path.spec.ts` over plain `{ path, delimiter }` lists:
   - `Inbox`, `inbox` and `INBOX` → `INBOX`;
   - `Inbox/Processed` with `.` → `INBOX.Processed`, and with `/` → `INBOX/Processed`;
   - a top-level `Archive` resolves only when it is listed as `Archive` (no namespace prefix is tried);
@@ -39,14 +39,14 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
   - a flat namespace (`null` delimiter) resolves only a single segment.
 
   See it fail.
-- [ ] 3.6 Implement `imap/imap-folder-path.ts`; verify 3.5 passes.
-- [ ] 3.7 Write `imap/imap-error.spec.ts` covering every row of the D10 table. Assert:
+- [x] 3.6 Implement `imap/imap-folder-path.ts`; verify 3.5 passes.
+- [x] 3.7 Write `imap/imap-error.spec.ts` covering every row of the D10 table. Assert:
   - an existing `MailboxReaderError` passes through unchanged;
   - the result has no `cause`;
   - for an input error whose message embeds a username and the server text, the output `message` and `JSON.stringify` of the output contain neither.
 
   See it fail.
-- [ ] 3.8 Implement `imap/imap-error.ts` (`toMailboxReaderError(unknown)`, narrowing by type guards, no casts); verify 3.7 passes.
+- [x] 3.8 Implement `imap/imap-error.ts` (`toMailboxReaderError(unknown)`, narrowing by type guards, no casts); verify 3.7 passes.
 
 ## 4. IMAP adapter: service and sub-barrel (D5, D8)
 
