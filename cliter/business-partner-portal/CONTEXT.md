@@ -277,7 +277,9 @@ canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-
   ejecucion no se vuelve a encolar. El fallo de una sociedad no detiene a las demas.
 - **Carpetas**: se lee `Inbox` y un correo tratado se mueve a `Inbox/Processed`, que debe existir en
   el buzon (la prueba de conexion lo comprueba). No hay columnas de carpeta por sociedad.
-- **Adjuntos**: solo PDF, JPG y PNG que no sean *inline* crean un documento; el resto se ignora. El
+- **Adjuntos**: solo PDF, JPG y PNG crean un documento. Una imagen *inline* (un logo de firma) se
+  ignora; un PDF *inline* no. Un adjunto declarado `application/octet-stream` toma el tipo de la
+  extension de su nombre. Cada adjunto ignorado deja una linea en el log. El
   documento nace `UPLOADED` por el servicio de recepcion (que encola su extraccion), con el SHA-256 del
   fichero en `fileHash`. Un fichero cuyo `fileHash` ya existe en CUALQUIER sociedad no crea documento.
 - **Correo tratado**: se mueve solo cuando todos sus adjuntos estan guardados. Un correo que falla
@@ -287,7 +289,8 @@ canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-
   `{host, port, secure, username, password}`. Si el buzon las rechaza (o la sociedad "completa" no las
   tiene o no se pueden descifrar), el job persiste `isConfigurationComplete = false`, avisa a los
   contactos suscritos a `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` y omite la sociedad hasta que alguien
-  la guarde de nuevo (BR-BPP-LEGAL-ENTITY-003). Un fallo transitorio solo hace fallar ese job.
+  la guarde de nuevo o una prueba de conexion con exito recalcule el indicador
+  (BR-BPP-LEGAL-ENTITY-003). Un fallo transitorio solo hace fallar ese job.
 
 ### Supplier Document Workflow (SAP VIM en el diseño original)
 
