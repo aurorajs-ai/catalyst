@@ -4,7 +4,7 @@ title: Crear el visor de PDF con miniaturas y paginación
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 08:26'
+updated_date: '2026-10-09 10:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -34,17 +34,17 @@ Test command: pnpm --filter aurora-front test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El visor muestra PDF de varias páginas con miniaturas, paginación y zoom; solo muestra PDF
-- [ ] #2 Cuando la URL cambia y el PDF es el mismo, el visor conserva la página actual y el zoom
-- [ ] #3 El visor no conoce el concepto de factura
-- [ ] #4 Revisión visual hecha por una persona
+- [x] #1 El visor muestra PDF de varias páginas con miniaturas, paginación y zoom; solo muestra PDF
+- [x] #2 Cuando la URL cambia y el PDF es el mismo, el visor conserva la página actual y el zoom
+- [x] #3 El visor no conoce el concepto de factura
+- [x] #4 Revisión visual hecha por una persona
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -58,4 +58,16 @@ Decisiones del propietario (2026-10-09, sesión supervisada):
 - Solo PDF. `pdfjs-dist` rechaza un JPG o PNG suelto (`InvalidPDFException`). La pantalla de factura (T-154) elige: PDF → `pdf-viewer`; JPG o PNG → `<img>`. Se descartó convertir imágenes a PDF.
 
 URL firmada (2026-10-09): el visor recibe solo `src`. Descarga el PDF entero una vez (`disableRange: true`, `disableStream: true`), así la caducidad de 10 minutos no interrumpe la lectura. Cuando `src` cambia, compara `fingerprints` del PDF nuevo con el anterior: mismo PDF → conserva página y zoom; otro PDF → página 1. Sin temporizadores ni función de renovación.
+
+Build `legacy/` de pdfjs-dist (2026-10-09, juicio ronda 1): la build moderna usa `Map.prototype.getOrInsertComputed` sin polyfill; la `legacy/` lo incluye. Imports en `pdfjs-dist/legacy/build/pdf.mjs` y `pdfjs-dist/legacy/web/pdf_viewer.mjs`; assets de `angular.json` desde `node_modules/pdfjs-dist/legacy/{web,build}` a `/pdfjs/`.
+
+Evidencia de los criterios:
+- #1: `pdf-viewer.component.ts` (miniaturas en `ng-scrollbar` vertical con `role="region"`, paginación y zoom en la barra); `pdf-viewer.component.spec.ts`. Solo PDF: `pdfjs-dist` rechaza imágenes; la elección PDF/`<img>` queda en T-154.
+- #2: `pdf-viewer.component.ts` compara `fingerprint`; `pdf-viewer.engine.spec.ts` prueba la restauración en `pagesinit` y que el reajuste de ancho no pisa un zoom del usuario. Prueba de mutación: quitar la restauración rompe 3 tests.
+- #3: ninguna referencia a factura en `frontend/src/@aurora/components/pdf-viewer/`; entrada única `src`.
+- #4: revisión visual del propietario el 2026-10-09 en una ruta de demo temporal (no commiteada): mismo PDF con URL nueva, otro PDF, URL rota, tema claro y oscuro. Resultado: se quitó el scroll horizontal de las miniaturas (`orientation="vertical"`).
+
+Verificación: judgment-day (1 juez + re-juicio) APROBADO; `/code-review medium` sin cambios necesarios (1 refutado, resto INFO). 34/34 tests acotados (`ng test --include='src/@aurora/components/pdf-viewer/**/*.spec.ts'`), `tsc` limpio, `ng build` OK, Prettier y `hr:lint-barrels` limpios en el diff (`angular.json` ya fallaba Prettier en main).
+
+Ajeno a la tarea: la suite completa (`pnpm --filter aurora-front test`) no compila en main desde `ae69c4b84` (2026-10-08): `isDuplicateForced` pasó a obligatorio en `aurora.types.ts` y rompe `purchase-invoice-header-supplier-document.view.spec.ts:42`.
 <!-- SECTION:NOTES:END -->
