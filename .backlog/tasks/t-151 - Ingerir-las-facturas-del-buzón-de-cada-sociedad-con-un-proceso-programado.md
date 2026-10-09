@@ -1,10 +1,10 @@
 ---
 id: T-151
 title: Ingerir las facturas del buzón de cada sociedad con un proceso programado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-09 09:28'
+updated_date: '2026-10-09 20:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
