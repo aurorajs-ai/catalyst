@@ -56,4 +56,4 @@ Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/` (or `src/@
 ## 11. Close
 
 - [x] 11.1 Tick T-150's acceptance criteria with evidence: #1 port methods + adapter spec cases (5.1), #2 `MailboxConnection` per call and no `@app` import (`mailbox-reader.service.ts`, 6.1), #3 isolation guard (6.1) and its observed failure, #4 security review result (10.2); tick the Definition of Done items (scoped tests, Prettier and barrels lint, AC evidence, PR).
-- [ ] 11.2 Commit with conventional commits on `task/T-150` and open the PR to `main` (Spanish title and body, per project convention); verify the CLI template drift check and backend tests are green on the PR.
+- [x] 11.2 Commit with conventional commits on `task/T-150` and open the PR to `main` (Spanish title and body, per project convention); verify the CLI template drift check and backend tests are green on the PR.
