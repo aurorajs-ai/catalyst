@@ -177,7 +177,7 @@ export class BusinessPartnerPortalLegalEntityDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxProvider, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. It is also set to false by the mailbox ingestion job when the mail provider rejects the stored credentials; it returns to true only when the legal entity is saved again and the handler recomputes it. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.',
+      'True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxProvider, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. It is also set to false by the mailbox ingestion job when the mail provider rejects the stored credentials; it returns to true when the legal entity is saved again (the handler recomputes it) or when a mailbox connection test succeeds. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.',
   })
   isConfigurationComplete: boolean;
 

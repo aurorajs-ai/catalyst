@@ -185,8 +185,9 @@ escribe una clave ausente del payload.
 `mailboxCredentials` estan los cuatro presentes; en cualquier otro caso es `false`. Lo calculan el
 handler de creacion y el de actualizacion, nunca el cliente: el campo es `readOnly` en el esquema, asi
 que `@ApplySchema` rechaza con `400` cualquier payload que lo incluya. En la actualizacion, el valor se
-recalcula sobre la MEZCLA del registro persistido y el payload: una clave ausente conserva el valor
-persistido; una clave puesta a `null` lo limpia.
+recalcula en CADA guardado sobre la MEZCLA del registro persistido y el payload: una clave ausente
+conserva su valor persistido; una clave puesta a `null` lo limpia. El valor persistido del propio
+indicador no cuenta: solo la presencia de las cuatro piezas.
 
 El job de ingesta de buzones y la prueba de conexion del buzon son los unicos otros escritores. El job
 solo escribe `false`: cuando el proveedor de
@@ -210,7 +211,7 @@ indicador: solo falla el job de esa sociedad.
 | 2 | Crear sin uno cualquiera de los cuatro (incluido `mailboxProvider`)                     | `isConfigurationComplete = false` persistido                        |
 | 3 | Actualizar añadiendo la pieza que faltaba (los otros tres ya estaban)                   | `isConfigurationComplete` pasa a `true`                             |
 | 4 | Actualizar poniendo a `null` una pieza antes presente (incluido `mailboxProvider`)      | `isConfigurationComplete` pasa a `false`                            |
-| 5 | Actualizar omitiendo las cuatro claves de completitud                                   | Se conserva el veredicto persistido, sin re-escritura               |
+| 5 | Actualizar omitiendo las cuatro claves de completitud                                   | El indicador se recalcula igualmente por presencia sobre el registro persistido: con las cuatro piezas presentes queda `true` (aunque el job lo hubiera puesto a `false`); si falta alguna, `false` |
 | 6 | El payload de creacion o actualizacion incluye `isConfigurationComplete`                | Rechazado con `400` (guardia `readOnly`); no llega al service       |
 | 7 | El job lee el buzon y el proveedor rechaza las credenciales (al listar o al leer un adjunto) | Persiste `false`, emite el aviso, omite la sociedad; las demas siguen |
 | 8 | El job encuentra una sociedad marcada como completa a la que falta proveedor, direccion o credenciales, o con credenciales que no se pueden descifrar | Igual que el caso 7, sin llamar al buzon |
