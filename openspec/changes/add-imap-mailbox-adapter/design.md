@@ -186,7 +186,7 @@ Client options:
 ```ts
 { host, port, secure, auth: { user: username, pass: password },
   doSTARTTLS: secure ? undefined : true,          // STARTTLS mandatory when not implicit TLS
-  tls: { rejectUnauthorized: true, servername: host }, // explicit; never overridable from the secret
+  tls: { rejectUnauthorized: true },               // explicit; never overridable from the secret
   logger: false,                                  // no command, response or credential reaches a log
   disableAutoIdle: true,
   connectionTimeout, greetingTimeout, socketTimeout } // fixed adapter constants, not read from the secret
@@ -194,8 +194,8 @@ Client options:
 
 - `rejectUnauthorized: true` is written out even though it is Node's default. The spec makes it a contract, and a
   reviewer should see it in the diff.
-- `servername` is set only for host names, never for IP literals: Node's SNI rejects IP addresses. Certificate
-  validation still checks the IP against the certificate.
+- `servername` is not set: imapflow derives it from `host` and leaves it out for an IP literal, which Node's SNI
+  rejects. Certificate validation still checks the IP against the certificate.
 - The secret cannot change any TLS option: the parser builds the options and never spreads the parsed JSON.
 
 ### D6. `messageRef` encoding
