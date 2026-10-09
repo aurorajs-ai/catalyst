@@ -85,14 +85,26 @@ describe('BusinessPartnerPortalMailboxIngestionScheduler', () => {
       process.env[ENABLED] = 'true';
     });
 
+    it('reads the legal entities on the same transaction that holds the lock (no second pooled connection)', async () => {
+      await scheduler.run();
+
+      expect(getLegalEntitiesService.main).toHaveBeenCalledWith(expect.anything(), undefined, {
+        repositoryOptions: { transaction: tx },
+      });
+    });
+
     it('enqueues ONE job per active, configuration-complete legal entity, each in its own job', async () => {
       await scheduler.run();
 
-      expect(getLegalEntitiesService.main).toHaveBeenCalledWith({
-        where: {
-          and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+      expect(getLegalEntitiesService.main).toHaveBeenCalledWith(
+        {
+          where: {
+            and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+          },
         },
-      });
+        undefined,
+        { repositoryOptions: { transaction: tx } },
+      );
       expect(queue.add).toHaveBeenCalledTimes(2);
       expect(queue.add.mock.calls.map(([name, data]) => [name, data])).toEqual([
         ['ingest', { legalEntityId: 'le-1' }],

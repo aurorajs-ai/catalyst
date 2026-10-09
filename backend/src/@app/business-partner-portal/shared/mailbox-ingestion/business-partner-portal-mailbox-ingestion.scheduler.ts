@@ -43,11 +43,11 @@ export interface BusinessPartnerPortalRawSqlConnection {
  *   - BPP_MAILBOX_INGESTION_ENABLED: must be "true" for the tick to do anything (default off).
  *   - BPP_MAILBOX_INGESTION_CRON: cron expression of the interval (default every 15 minutes, UTC).
  *
- * Only one replica enqueues per tick: the work runs inside a transaction holding a
- * `pg_try_advisory_xact_lock`, released by Postgres on commit, rollback or a dead connection. An
- * entity whose previous job is still waiting or running is skipped, so a slow mailbox is never
- * read twice at once; the job id carries the tick so a finished or failed job never blocks the
- * next tick.
+ * Replicas are coordinated by a `pg_try_advisory_xact_lock`, but it is released on commit, so a
+ * replica whose cron fires slightly later can still take it within the same tick. Duplicates are
+ * prevented by the per-entity, per-minute job id (BullMQ rejects a repeated id) plus the in-flight
+ * check: an entity whose previous job is still waiting or running is skipped, so a slow mailbox is
+ * never read twice at once, and a finished or failed job never blocks the next tick.
  */
 @Injectable()
 export class BusinessPartnerPortalMailboxIngestionScheduler {
@@ -79,16 +79,22 @@ export class BusinessPartnerPortalMailboxIngestionScheduler {
         return;
       }
 
-      await this.enqueueLegalEntities();
+      await this.enqueueLegalEntities(tx);
     });
   }
 
-  private async enqueueLegalEntities(): Promise<void> {
-    const legalEntities = await this.getLegalEntitiesService.main({
-      where: {
-        and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+  private async enqueueLegalEntities(tx: BusinessPartnerPortalRawSqlConnection): Promise<void> {
+    // The read runs on the lock's transaction: on the base connection it would take a second pooled
+    // connection while this transaction holds the first, and an exhausted pool deadlocks.
+    const legalEntities = await this.getLegalEntitiesService.main(
+      {
+        where: {
+          and: [{ isActive: { eq: true } }, { isConfigurationComplete: { eq: true } }],
+        },
       },
-    });
+      undefined,
+      { repositoryOptions: { transaction: tx } },
+    );
     const running = new Set(
       (await this.queue.getJobs([...JOB_STATES_STILL_RUNNING])).map(
         (job) => (job.data as BusinessPartnerPortalMailboxIngestionJobPayload).legalEntityId,

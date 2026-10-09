@@ -265,9 +265,9 @@ export class BusinessPartnerPortalMailboxIngestionService {
   }
 
   /**
-   * Persists the verdict BEFORE the notice: if the write fails the job fails with no notice sent,
-   * and the next tick repeats both; once it is persisted the entity is no longer enqueued, so the
-   * notice cannot repeat. Only an entity that was flagged complete reaches this point.
+   * Persists the verdict BEFORE the notice, so the notice never repeats (no spam): once the flag is
+   * false the entity is no longer enqueued. The trade-off: if `notify()` throws, the notice is
+   * lost, because nothing enqueues the entity again. Only an entity flagged complete reaches this.
    */
   private async reportConfigurationIncomplete(
     legalEntityId: string,
