@@ -4,7 +4,7 @@ title: Ingerir las facturas del buzón de cada sociedad con un proceso programad
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-09 22:10'
+updated_date: '2026-10-09 22:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,7 +62,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -84,4 +84,6 @@ Verificación: suite completa del backend verde (5074 tests en la primera ronda)
 Riesgo aceptado (seguridad, bajo): con el permiso `legalEntity.update` se puede apuntar el host IMAP a una red interna y sondear puertos con la prueba de conexión.
 
 Requisito de despliegue: la carpeta `Inbox/Processed` debe existir en cada buzón.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/432
 <!-- SECTION:NOTES:END -->
