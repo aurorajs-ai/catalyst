@@ -84,13 +84,13 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 5. Dispatcher and composition point (D3)
 
-- [ ] 5.1 Write `backend/src/@config/mailbox/mailbox-reader-dispatcher.service.spec.ts` with two fake adapters extending `MailboxReaderService`. Assert:
+- [x] 5.1 Write `backend/src/@config/mailbox/mailbox-reader-dispatcher.service.spec.ts` with two fake adapters extending `MailboxReaderService`. Assert:
   - each of the four methods routes `MICROSOFT_365` and `IMAP` to the matching fake, with the arguments unchanged and the other fake not called;
   - a rejected `MailboxReaderError` reaches the caller as the same instance;
   - a `// @ts-expect-error` on a `Record<MailboxProvider, MailboxReaderService>` literal missing `IMAP` proves the completeness check.
 
   Update `mailbox-reader.module.spec.ts` to expect `useClass: MailboxReaderDispatcherService`, keep the `instanceof` and "no `process.env`, no ternary" checks, and assert both adapter classes are in the bindings. See both fail.
-- [ ] 5.2 Implement `@config/mailbox/mailbox-reader-dispatcher.service.ts` and update `mailbox-reader.module.ts` (both adapter classes plus the dispatcher binding; `exports: [MailboxReaderService]` unchanged). Verify:
+- [x] 5.2 Implement `@config/mailbox/mailbox-reader-dispatcher.service.ts` and update `mailbox-reader.module.ts` (both adapter classes plus the dispatcher binding; `exports: [MailboxReaderService]` unchanged). Verify:
   - 5.1 passes;
   - `pnpm --filter aurora-back build` exits 0;
   - the `@ts-expect-error` line is not reported as unused by `tsc`.
