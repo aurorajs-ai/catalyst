@@ -26,6 +26,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{pdf_viewer.css,images/**}",
+                "input": "node_modules/pdfjs-dist/legacy/web",
+                "output": "pdfjs"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/legacy/build",
+                "output": "pdfjs"
               }
             ],
             "styles": [
