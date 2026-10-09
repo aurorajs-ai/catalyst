@@ -10,6 +10,9 @@ import {
 } from '@aurora/modules/mailbox/index.js';
 import { Microsoft365MailboxReaderService } from '@aurora/modules/mailbox/microsoft-365/index.js';
 
+// Total over the provider set: a declared provider without an adapter fails type checking.
+export type MailboxReaderAdapters = Record<MailboxProvider, MailboxReaderService>;
+
 /**
  * The mailbox port's binding: forwards each call, unchanged, to the adapter registered for the
  * provider its connection names, and returns or rejects with whatever that adapter does. It wraps
@@ -18,7 +21,7 @@ import { Microsoft365MailboxReaderService } from '@aurora/modules/mailbox/micros
  */
 @Injectable()
 export class MailboxReaderDispatcherService extends MailboxReaderService {
-  private readonly adapters: Record<MailboxProvider, MailboxReaderService>;
+  private readonly adapters: MailboxReaderAdapters;
 
   constructor(
     @Inject(Microsoft365MailboxReaderService) microsoft365: MailboxReaderService,
