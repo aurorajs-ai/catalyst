@@ -2,6 +2,7 @@ import { SapIntegrationSapPullRecordStatusEnum } from '@api/graphql.js';
 import {
   SapIntegrationGetSapPullRecordsService,
   SapIntegrationUpdateSapPullRecordByIdService,
+  SapIntegrationUpdateSapPullRecordsService,
 } from '@app/sap-integration/sap-pull-record/index.js';
 import { SapIntegrationFindSapPullSourceService } from '@app/sap-integration/sap-pull-source/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -14,11 +15,13 @@ describe('SapIntegrationPullQueueAdapter', () => {
   let adapter: SapIntegrationPullQueueAdapter;
   let getRecords: { main: Mock };
   let updateRecord: { main: Mock };
+  let updateRecords: { main: Mock };
   let findSource: { main: Mock };
 
   beforeEach(async () => {
     getRecords = { main: vi.fn().mockResolvedValue([]) };
     updateRecord = { main: vi.fn().mockResolvedValue(undefined) };
+    updateRecords = { main: vi.fn().mockResolvedValue(undefined) };
     findSource = { main: vi.fn().mockResolvedValue({ businessObjectCode: CODE, maxAttempts: 3 }) };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -26,6 +29,7 @@ describe('SapIntegrationPullQueueAdapter', () => {
         SapIntegrationPullQueueAdapter,
         { provide: SapIntegrationGetSapPullRecordsService, useValue: getRecords },
         { provide: SapIntegrationUpdateSapPullRecordByIdService, useValue: updateRecord },
+        { provide: SapIntegrationUpdateSapPullRecordsService, useValue: updateRecords },
         { provide: SapIntegrationFindSapPullSourceService, useValue: findSource },
       ],
     }).compile();
@@ -88,24 +92,77 @@ describe('SapIntegrationPullQueueAdapter', () => {
       ]);
 
       expect(await adapter.findProcessable(CODE)).toEqual([
-        { id: 'r1', sapKey: '1000667', payload: { BusinessPartner: '1000667' }, attempts: 1 },
+        {
+          id: 'r1',
+          rowId: 7,
+          businessObjectCode: CODE,
+          sapKey: '1000667',
+          payload: { BusinessPartner: '1000667' },
+          attempts: 1,
+        },
       ]);
     });
   });
 
-  it('marks a row processed with the instant and clears the previous error', async () => {
-    await adapter.markProcessed({ id: 'r1', sapKey: 'k', payload: {}, attempts: 2 });
+  describe('markProcessed', () => {
+    const record = {
+      id: 'r2',
+      rowId: 9,
+      businessObjectCode: CODE,
+      sapKey: 'k',
+      payload: {},
+      attempts: 2,
+    };
 
-    expect(updateRecord.main).toHaveBeenCalledWith({
-      id: 'r1',
-      status: SapIntegrationSapPullRecordStatusEnum.PROCESSED,
-      errorMessage: null,
-      processedAt: expect.any(String),
+    it('marks a row processed with the instant and clears the previous error', async () => {
+      await adapter.markProcessed(record);
+
+      expect(updateRecord.main).toHaveBeenCalledWith({
+        id: 'r2',
+        status: SapIntegrationSapPullRecordStatusEnum.PROCESSED,
+        errorMessage: null,
+        processedAt: expect.any(String),
+      });
+    });
+
+    it('supersedes the older failed rows of the same key so they are never retried', async () => {
+      await adapter.markProcessed(record);
+
+      expect(updateRecords.main).toHaveBeenCalledWith(
+        {
+          status: SapIntegrationSapPullRecordStatusEnum.PROCESSED,
+          errorMessage: 'superseded by row 9',
+          processedAt: expect.any(String),
+        },
+        {
+          where: {
+            and: [
+              { businessObjectCode: { eq: CODE } },
+              { sapKey: { eq: 'k' } },
+              { status: { eq: SapIntegrationSapPullRecordStatusEnum.FAILED } },
+              { rowId: { lt: 9 } },
+            ],
+          },
+        },
+      );
+    });
+
+    it('supersedes only after the row itself is marked processed', async () => {
+      const order: string[] = [];
+      updateRecord.main.mockImplementation(async () => void order.push('self'));
+      updateRecords.main.mockImplementation(async () => void order.push('superseded'));
+
+      await adapter.markProcessed(record);
+
+      expect(order).toEqual(['self', 'superseded']);
     });
   });
 
   it('marks a row failed, counts the attempt and keeps the message', async () => {
-    await adapter.markFailed({ id: 'r1', sapKey: 'k', payload: {}, attempts: 2 }, 'boom');
+    await adapter.markFailed(
+      { id: 'r1', rowId: 1, businessObjectCode: CODE, sapKey: 'k', payload: {}, attempts: 2 },
+      'boom',
+    );
 
     expect(updateRecord.main).toHaveBeenCalledWith({
       id: 'r1',
