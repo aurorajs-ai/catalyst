@@ -1,10 +1,10 @@
 ---
 id: T-157
 title: Proyectar los proveedores de SAP y su asignación a sociedades en el portal
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 12:15'
+updated_date: '2026-10-09 18:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -101,6 +101,17 @@ En INFO, sin incidente: el update de un proveedor sin cambios emite `updated` ig
 Puertas: 89 ficheros y 1.133 tests (business-partner-portal + sap-integration); Prettier limpio en el diff (graphql.ts ya venía sin formato de main); barrels sin avisos en la rama; espejo sincronizado; test:packager 304/304; cli:test 3.614 en verde.
 
 PR #430 abierto contra main (https://github.com/avvale/aurora-catalyst/pull/430). Tras el rebase sobre main, la retirada de partner es el commit e924e7fea (antes caa8d4c6c).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; escribe en IAM (provisión de tenants) y retira un bounded context con migraciones
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido
+- **Fallos de entorno:** ninguno de los tipos medidos; la primera sesión se perdió por un reinicio del equipo y se retomó desde el worktree
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #430
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -109,5 +120,10 @@ PR #430 abierto contra main (https://github.com/avvale/aurora-catalyst/pull/430)
 created: 2026-09-28 22:22
 ---
 T-210 añade a business-partner la columna purchasesFiscalPositionId (posición fiscal de compras por defecto), propia del portal. La proyección de proveedores desde SAP no debe escribirla ni borrarla: si actualiza la fila entera, conserva ese campo, y el test de la proyección lo comprueba.
+---
+
+created: 2026-10-09 18:27
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

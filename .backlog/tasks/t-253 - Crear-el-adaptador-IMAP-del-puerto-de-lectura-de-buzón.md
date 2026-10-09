@@ -63,12 +63,12 @@ Fuera de alcance, preexistente en main: `pnpm back:lint` falla por no-unused-var
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — añade una dependencia a backend/package.json, que ningún carril puede tocar
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Intervenciones humanas:** 1 — tipo: otra (reanudar la sesión tras el reinicio y aprobar el triaje de hallazgos de code-review)
+- **Fallos de entorno:** reinicio del equipo a mitad de la puerta de code-review
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #429
 <!-- SECTION:NOTES:END -->
