@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-09 08:29'
+updated_date: '2026-10-09 08:59'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -58,6 +58,7 @@ EN ESPERA
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-155
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
+  T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools  espera a: T-253
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
