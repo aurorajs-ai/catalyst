@@ -9,8 +9,8 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 2. Port surface (D2, D9)
 
-- [ ] 2.1 Extend `mailbox-isolation.spec.ts` only where task 2.2 needs it: the barrel exports exactly five symbols, including `MAILBOX_PROVIDER`, and the `microsoft` token is dropped from the provider-name check. Write `mailbox-address.spec.ts` covering `isMailboxAddress`: a single address passes; `o'neill@x.com` and `a&b@x.com` pass; `/ ? # % \`, whitespace, a line break, two `@` or no `@` fail. See both fail.
-- [ ] 2.2 Add `MAILBOX_PROVIDER` + `MailboxProvider` (const-map pattern) and the required `MailboxConnection.provider` to `mailbox-reader.types.ts`. Create `mailbox-address.ts` (`isMailboxAddress`, not re-exported by `index.ts`). Switch `microsoft-365-connection.ts` to it and remove its private `ADDRESS_PATTERN`. Add `provider: MAILBOX_PROVIDER.MICROSOFT_365` to the Microsoft 365 spec fixtures. Verify 2.1 passes and every existing Microsoft 365 spec stays green, with no assertion changed except the fixtures.
+- [x] 2.1 Extend `mailbox-isolation.spec.ts` only where task 2.2 needs it: the barrel exports exactly five symbols, including `MAILBOX_PROVIDER`, and the `microsoft` token is dropped from the provider-name check. Write `mailbox-address.spec.ts` covering `isMailboxAddress`: a single address passes; `o'neill@x.com` and `a&b@x.com` pass; `/ ? # % \`, whitespace, a line break, two `@` or no `@` fail. See both fail.
+- [x] 2.2 Add `MAILBOX_PROVIDER` + `MailboxProvider` (const-map pattern) and the required `MailboxConnection.provider` to `mailbox-reader.types.ts`. Create `mailbox-address.ts` (`isMailboxAddress`, not re-exported by `index.ts`). Switch `microsoft-365-connection.ts` to it and remove its private `ADDRESS_PATTERN`. Add `provider: MAILBOX_PROVIDER.MICROSOFT_365` to the Microsoft 365 spec fixtures. Verify 2.1 passes and every existing Microsoft 365 spec stays green, with no assertion changed except the fixtures.
 
 ## 3. IMAP adapter: pure helpers (D6, D7, D10, D11)
 

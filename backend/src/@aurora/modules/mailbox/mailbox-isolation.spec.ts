@@ -8,11 +8,12 @@ const PORT_DIRECTORY = import.meta.dirname;
 
 describe('@aurora/modules/mailbox isolation', () => {
   // Dynamic import, not require(): the `@aurora` path alias only resolves through a real `import()`.
-  it('exports exactly the four public symbols of the port barrel', async () => {
+  it('exports exactly the five public symbols of the port barrel', async () => {
     const barrel = await import('@aurora/modules/mailbox/index.js');
 
     expect(Object.keys(barrel).sort()).toEqual([
       'MAILBOX_INBOX_FOLDER',
+      'MAILBOX_PROVIDER',
       'MAILBOX_READER_ERROR_CODE',
       'MailboxReaderError',
       'MailboxReaderService',
@@ -29,7 +30,7 @@ describe('@aurora/modules/mailbox isolation', () => {
       const text = readFileSync(join(PORT_DIRECTORY, source.name), 'utf8');
 
       expect(text, `${source.name} imports the adapter`).not.toMatch(/\.\/microsoft-365/);
-      expect(text, `${source.name} names a provider`).not.toMatch(/microsoft|graph|odata/i);
+      expect(text, `${source.name} names a provider`).not.toMatch(/graph|odata/i);
     }
   });
 

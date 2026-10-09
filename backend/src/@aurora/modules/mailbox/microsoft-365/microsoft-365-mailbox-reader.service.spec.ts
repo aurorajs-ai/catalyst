@@ -1,6 +1,6 @@
 import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '../mailbox-reader.error.js';
 import { MailboxReaderService } from '../mailbox-reader.service.js';
-import { MailboxConnection } from '../mailbox-reader.types.js';
+import { MAILBOX_PROVIDER, MailboxConnection } from '../mailbox-reader.types.js';
 import { Microsoft365MailboxReaderService } from './microsoft-365-mailbox-reader.service.js';
 
 const TENANT = 'contoso.onmicrosoft.com';
@@ -12,6 +12,7 @@ const TOKEN = 'graph-access-token-SENTINEL';
 function connectionWith(clientSecret = CLIENT_SECRET, address = ADDRESS): MailboxConnection {
   return {
     address,
+    provider: MAILBOX_PROVIDER.MICROSOFT_365,
     secret: JSON.stringify({ tenantId: TENANT, clientId: CLIENT_ID, clientSecret }),
   };
 }
@@ -121,7 +122,10 @@ describe('Microsoft365MailboxReaderService', () => {
   describe('input validation', () => {
     it('rejects a malformed secret before any request', async () => {
       const error = await failureOf(
-        service.listMessages({ address: ADDRESS, secret: 'not json' }, 'Inbox'),
+        service.listMessages(
+          { address: ADDRESS, provider: MAILBOX_PROVIDER.MICROSOFT_365, secret: 'not json' },
+          'Inbox',
+        ),
       );
 
       expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
@@ -886,6 +890,7 @@ describe('Microsoft365MailboxReaderService', () => {
           return service.testConnection(
             {
               address: ADDRESS,
+              provider: MAILBOX_PROVIDER.MICROSOFT_365,
               secret: JSON.stringify({
                 tenantId: 'bad tenant',
                 clientId: CLIENT_ID,
@@ -901,7 +906,11 @@ describe('Microsoft365MailboxReaderService', () => {
         run: () => {
           script(tokenRoute());
           return service.testConnection(
-            { address: ADDRESS, secret: `{"clientSecret":"${CLIENT_SECRET}` },
+            {
+              address: ADDRESS,
+              provider: MAILBOX_PROVIDER.MICROSOFT_365,
+              secret: `{"clientSecret":"${CLIENT_SECRET}`,
+            },
             [],
           );
         },
