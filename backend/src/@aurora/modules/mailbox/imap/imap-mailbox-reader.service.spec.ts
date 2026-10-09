@@ -850,17 +850,30 @@ describe('ImapMailboxReaderService', () => {
     );
 
     it.each([
-      ['not JSON', { address: ADDRESS, provider: MAILBOX_PROVIDER.IMAP, secret: 'not json' }],
-      ['a missing field', connectionWith({ password: undefined })],
-      ['a bad port', connectionWith({ port: 70000 })],
-      ['a bad address', { ...connection, address: 'not an address' }],
-    ])('a secret %s fails before any client is created', async (_label, badConnection) => {
+      [
+        'not JSON',
+        { address: ADDRESS, provider: MAILBOX_PROVIDER.IMAP, secret: 'not json' },
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+      ],
+      [
+        'a missing field',
+        connectionWith({ password: undefined }),
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+      ],
+      [
+        'a bad port',
+        connectionWith({ port: 70000 }),
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+      ],
+      [
+        'a bad address',
+        { ...connection, address: 'not an address' },
+        MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
+      ],
+    ])('a secret %s fails before any client is created', async (_label, badConnection, code) => {
       const error = await failureOf(service.testConnection(badConnection, []));
 
-      expect([
-        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
-        MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
-      ]).toContain(error.code);
+      expect(error.code).toBe(code);
       expect(state.instances).toHaveLength(0);
       expect(error.message).not.toContain(PASSWORD);
     });

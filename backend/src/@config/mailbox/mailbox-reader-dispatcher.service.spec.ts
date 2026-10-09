@@ -7,7 +7,10 @@ import {
   MailboxReaderService,
 } from '@aurora/modules/mailbox/index.js';
 
-import { MailboxReaderDispatcherService } from './mailbox-reader-dispatcher.service.js';
+import {
+  MailboxReaderAdapters,
+  MailboxReaderDispatcherService,
+} from './mailbox-reader-dispatcher.service.js';
 
 class FakeAdapter extends MailboxReaderService {
   readonly listMessages = vi.fn<MailboxReaderService['listMessages']>();
@@ -122,10 +125,10 @@ describe('MailboxReaderDispatcherService', () => {
   });
 
   it('fails type checking when the registration of a provider is missing', () => {
-    // `tsc` is the check: if this directive were unused (the literal type checked), the build
-    // would report it, so the completeness guarantee cannot rot silently.
+    // The alias is the type of the dispatcher's own field. `tsc` is the check: if the alias were
+    // loosened, this directive would be unused and the type check would report it.
     // @ts-expect-error The IMAP provider has no adapter registered in this literal.
-    const incomplete: Record<MailboxProvider, MailboxReaderService> = {
+    const incomplete: MailboxReaderAdapters = {
       [MAILBOX_PROVIDER.MICROSOFT_365]: microsoft365,
     };
 
