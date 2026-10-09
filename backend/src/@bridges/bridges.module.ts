@@ -3,7 +3,7 @@ import { CommonModule } from '@api/common/common.module.js';
 import { FiscalModule } from '@api/fiscal/fiscal.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
 import { OAuthModule } from '@api/o-auth/o-auth.module.js';
-import { PartnerModule } from '@api/partner/partner.module.js';
+import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { ToolsModule } from '@api/tools/tools.module.js';
 import {
@@ -22,7 +22,9 @@ import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
+import { BUSINESS_PARTNER_PORTAL_COUNTRY_READER } from '@bridges/business-partner-portal/country/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
+import { BUSINESS_PARTNER_PORTAL_SAP_PULL_QUEUE } from '@bridges/business-partner-portal/sap-pull/index.js';
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
@@ -42,8 +44,9 @@ import {
   automationStateMachineReaderBridge,
   automationStateMachineRegistrarBridge,
   automationStateMachineTransitionerBridge,
+  businessPartnerPortalCountryReaderBridge,
   businessPartnerPortalPurchaseTaxReaderBridge,
-  businessPartnerProjectorBridge,
+  businessPartnerPortalSapPullQueueBridge,
   credentialVerifierBridge,
   fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
@@ -63,7 +66,6 @@ import {
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers/index.js';
-import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration/index.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
@@ -99,7 +101,7 @@ import { Global, Module } from '@nestjs/common';
     OAuthModule,
     IamModule,
     AuthenticationModule,
-    PartnerModule,
+    SapIntegrationModule,
     ToolsModule,
     AutomationModule,
     CommonModule,
@@ -111,6 +113,8 @@ import { Global, Module } from '@nestjs/common';
     credentialVerifierBridge,
     fiscalGeographyReaderBridge,
     businessPartnerPortalPurchaseTaxReaderBridge,
+    businessPartnerPortalCountryReaderBridge,
+    businessPartnerPortalSapPullQueueBridge,
     accountLoaderBridge,
     accessTokenStateReaderBridge,
     iamBoundedContextWriterBridge,
@@ -121,7 +125,6 @@ import { Global, Module } from '@nestjs/common';
     oAuthApplicationProvisionerBridge,
     oAuthSecondFactorBridge,
     accountCacheInvalidatorBridge,
-    businessPartnerProjectorBridge,
     productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
@@ -140,6 +143,8 @@ import { Global, Module } from '@nestjs/common';
     IAM_CLIENT_READER,
     FISCAL_GEOGRAPHY_READER,
     BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
+    BUSINESS_PARTNER_PORTAL_COUNTRY_READER,
+    BUSINESS_PARTNER_PORTAL_SAP_PULL_QUEUE,
     TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
@@ -152,7 +157,6 @@ import { Global, Module } from '@nestjs/common';
     OAUTH_APPLICATION_PROVISIONER,
     OAUTH_SECOND_FACTOR,
     ACCOUNT_CACHE_INVALIDATOR,
-    SAP_EVENT_PROJECTOR_TOKEN,
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
     TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,

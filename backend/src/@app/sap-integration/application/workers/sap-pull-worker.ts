@@ -4,13 +4,14 @@ import {
 } from '@api/graphql.js';
 import { SapIntegrationFindSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Job } from 'bullmq';
-import { SapPullStageError, sapPullPendingEvent } from '../services/sap-pull-delta.js';
+import { SapPullStageError } from '../services/sap-pull-delta.js';
 import { SapPullExtractorService } from '../services/sap-pull-extractor.service.js';
 import { SapSyncErrorService } from '../services/sap-sync-error.service.js';
 import { SyncStateService } from '../services/sync-state.service.js';

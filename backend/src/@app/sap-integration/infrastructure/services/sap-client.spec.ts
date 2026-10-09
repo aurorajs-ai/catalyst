@@ -86,6 +86,38 @@ describe('SapClient', () => {
       expect(calledUrl).toContain('$format=json');
     });
 
+    it('(a-env) unwraps the OData V2 entity envelope and returns the inner entity', async () => {
+      const entity = {
+        __metadata: { uri: "https://sap/A_BusinessPartner('1000000')", type: 'BusinessPartner' },
+        BusinessPartner: '1000000',
+        BusinessPartnerFullName: 'Acme Corp',
+      };
+      httpService.get.mockReturnValue(of({ data: { d: entity } }));
+
+      const result = await client.fetch({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+        key: { BusinessPartner: '1000000' },
+        odataVersion: 'v2',
+      });
+
+      expect(result).toEqual(entity);
+    });
+
+    it('(a-env) returns an OData V4 entity as is: it has no envelope', async () => {
+      const entity = { BusinessPartner: '1000000', d: { nested: true } };
+      httpService.get.mockReturnValue(of({ data: entity }));
+
+      const result = await client.fetch({
+        service: 'API_BUSINESS_PARTNER',
+        entitySet: 'A_BusinessPartner',
+        key: { BusinessPartner: '1000000' },
+        odataVersion: 'v4',
+      });
+
+      expect(result).toEqual(entity);
+    });
+
     it('(a) includes $expand and $select when provided', async () => {
       httpService.get.mockReturnValue(of({ data: { d: {} } }));
 
@@ -229,7 +261,7 @@ describe('SapClient', () => {
       // Second GET must carry the fresh Authorization header directly from the port
       const secondCallHeaders = httpService.get.mock.calls[1][1].headers;
       expect(secondCallHeaders.Authorization).toBe(freshHeader);
-      expect(result).toEqual(successData);
+      expect(result).toEqual(successData.d);
     });
 
     it('(F7) on a second 401 after the retry: does NOT call invalidate() again — error propagates', async () => {
@@ -286,7 +318,7 @@ describe('SapClient', () => {
       const result = await resultPromise;
 
       expect(httpService.get).toHaveBeenCalledTimes(2);
-      expect(result).toEqual(successData);
+      expect(result).toEqual(successData.d);
     });
 
     it('(e) throws a SapThrottleError after all retries are exhausted with 429', async () => {

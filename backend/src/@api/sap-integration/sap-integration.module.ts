@@ -45,6 +45,7 @@ import { SapClient } from '@app/sap-integration/infrastructure/services/index.js
 import { boundedContexts, permissions } from '@app/sap-integration/sap-integration.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import { SapIntegrationPullQueueAdapter } from '@bridges/sap-integration/sap-pull-record/adapters/index.js';
 import { SapQueueModule } from '@config/bullmq/index.js';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
@@ -125,8 +126,11 @@ import {
     SapPullScheduler,
     SapPullWorker,
     SapPullExtractorService,
+    // Manually maintained — supplier-side adapter of the business-partner-portal pull queue port
+    SapIntegrationPullQueueAdapter,
     ...SapIntegrationSapPullSourceApiResolvers,
     ...SapIntegrationSapPullRecordApiResolvers,
   ],
+  exports: [SapIntegrationPullQueueAdapter],
 })
 export class SapIntegrationModule {}

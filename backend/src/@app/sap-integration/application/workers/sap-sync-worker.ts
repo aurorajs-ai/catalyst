@@ -4,7 +4,7 @@ import {
 } from '@api/graphql.js';
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
 import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
-import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/index.js';
+import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/sap-event/index.js';
 import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';

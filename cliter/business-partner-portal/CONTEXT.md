@@ -377,6 +377,60 @@ Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema
 - Portal funciona standalone sin integracion ERP
 - Integracion es opcional y aditiva
 
+### SAP Supplier Projection
+
+SAP S/4 owns the supplier master. Every `A_BusinessPartner` whose `Supplier` field is a non-empty
+string is projected into `business-partner` by `BusinessPartnerPortalSapSupplierProjectionService`
+(`@app/business-partner-portal/shared/sap-supplier-projection/`). Two paths reach the same service:
+
+- **Event path**: `BusinessPartnerPortalBusinessPartnerProjectorAdapter` (`@Handler` on the
+  BusinessPartner Created/Changed/Deleted events). Its fetch spec expands
+  `to_BusinessPartnerTax`, `to_BusinessPartnerAddress/to_AddressUsage` and
+  `to_Supplier/to_SupplierCompany`. A `Deleted` event sets the tenant inactive.
+- **Delta pull path**: the pull worker of `sap-integration` rings the doorbell
+  (`sapPullPendingEvent('BusinessPartner')`); `BusinessPartnerPortalSapSupplierPullListener` reads
+  the pending and retryable rows through the `BUSINESS_PARTNER_PORTAL_SAP_PULL_QUEUE` port, projects
+  each payload and marks the row `PROCESSED` or `FAILED`.
+
+Required `sap-pull-source` row (operator configuration, created from the panel, never seeded):
+
+| Field | Value |
+| --- | --- |
+| `businessObjectCode` | `BusinessPartner` |
+| `service` / `entitySet` | `API_BUSINESS_PARTNER` / `A_BusinessPartner` |
+| `keyField` | `BusinessPartner` |
+| `creationDateField` / `creationTimeField` | `CreationDate` / `CreationTime` |
+| `changeDateField` / `changeTimeField` | `LastChangeDate` / `LastChangeTime` |
+| `expand` | `to_BusinessPartnerTax,to_BusinessPartnerAddress/to_AddressUsage,to_Supplier/to_SupplierCompany` |
+
+A payload that arrives without one of these navigations expanded fails its row with a message that
+names the missing expand and the `sap-pull-source` `expand` field to fix; there is no fallback.
+
+What the projection writes, always through the handlers of the master (so the
+`businessPartnerPortal.businessPartner.created/updated` events reach the invoice release listener):
+
+- **Identity**: found by `externalId` = SAP number. Found: the update handler, no new tenant. Not
+  found: the create handler with a fresh `IamTenant` (`name` = trimmed `BusinessPartnerFullName`).
+- **`type`** always includes `SUPPLIER`; on update the other types already present are kept.
+- **`tin`**: `to_BusinessPartnerTax` by priority `ES1`, `ES0`, first type ending in `0`, first of
+  any type; `null` when there is none.
+- **Legal entities**: each `to_SupplierCompany.CompanyCode` matches `legal-entity.externalId`
+  (every match is assigned, SAP owns the set). A code without legal entity is ignored and logged.
+  `business-partner.legalEntityIds` requires at least one, so a supplier with no matching legal
+  entity fails its row. The pull queue retries a failed row only while `attempts < maxAttempts`;
+  after that the supplier is projected again only when SAP changes that business partner.
+- **Deactivation**: `BusinessPartnerIsBlocked` or `IsMarkedForArchiving` sets `IamTenant.isActive`
+  to false; nothing is ever deleted.
+- **Address**: only the address with `AddressUsage = XXDEFAULT`, as the primary active `BILLING`
+  address matched by `externalId` = `AddressID`. A SAP address that is no longer the default is set
+  inactive and not primary. An address with empty `externalId` (created by hand) is never touched.
+  An XXDEFAULT address without street, city or a resolvable country is not projected: it is logged
+  and the stored addresses are left as they are.
+
+Portal-owned fields (for instance `purchasesFiscalPositionId`, email, phones) are never written nor
+cleared. No synchronized field is locked: a later SAP change overwrites the local edit. The
+projection never touches the supplier data already copied into invoices.
+
 ## Dependencies
 
 ### Uses (imports from)

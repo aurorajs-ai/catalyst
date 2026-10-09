@@ -1,10 +1,10 @@
 ---
 id: T-164
 title: Abrir la escritura programática de campos personalizados por un puerto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-10-09 07:57'
+updated_date: '2026-10-09 08:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,4 +63,24 @@ Evidencia de los criterios (rama task/T-164):
 - Fuera de alcance, ya roto en main: `src/@config/drizzle/aurora-field-schemas.spec.ts` (97 frente a 96).
 - Diseño A aprobado por el propietario: validador único en tools y almacén por entidad registrado con el registrador; incluye cambios en las plantillas del CLI.
 - BR-TOOLS-CUSTOM-FIELD-006: enunciado corregido con aprobación del propietario (rechazo dentro de la transacción, que se revierte entera). Citas de BR-004, BR-006 y BR-007 actualizadas.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #427
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-09 08:16
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

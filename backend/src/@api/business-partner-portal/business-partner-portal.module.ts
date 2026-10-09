@@ -63,6 +63,12 @@ import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/
 // Tax validation: the identification step that matches the read taxes with the fiscal catalog and
 // checks the arithmetic of the invoice. Leaf import, for the same cycle reason as above.
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
+// SAP supplier projection (T-157). Leaf-folder import, like the identification services above.
+import {
+  BusinessPartnerPortalSapSupplierProjectionService,
+  BusinessPartnerPortalSapSupplierPullListener,
+} from '@app/business-partner-portal/shared/sap-supplier-projection/index.js';
+import { BusinessPartnerPortalBusinessPartnerProjectorAdapter } from '@bridges/business-partner-portal/business-partner/adapters/index.js';
 /* #endregion customizations */
 import {
   boundedContexts,
@@ -178,6 +184,10 @@ import {
     BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
+    // SAP supplier projection: one service, reached by the event projector and the delta pull.
+    BusinessPartnerPortalSapSupplierProjectionService,
+    BusinessPartnerPortalSapSupplierPullListener,
+    BusinessPartnerPortalBusinessPartnerProjectorAdapter,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
