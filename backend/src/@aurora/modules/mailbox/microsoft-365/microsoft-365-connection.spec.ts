@@ -1,4 +1,5 @@
 import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '../mailbox-reader.error.js';
+import { MAILBOX_PROVIDER } from '../mailbox-reader.types.js';
 import { parseMicrosoft365Connection } from './microsoft-365-connection.js';
 
 const GUID = '11111111-2222-3333-4444-555555555555';
@@ -28,7 +29,13 @@ function codeOf(action: () => unknown): string {
 
 describe('parseMicrosoft365Connection', () => {
   it('accepts a GUID tenant', () => {
-    expect(parseMicrosoft365Connection({ address: ADDRESS, secret: secretOf() })).toEqual({
+    expect(
+      parseMicrosoft365Connection({
+        address: ADDRESS,
+        provider: MAILBOX_PROVIDER.MICROSOFT_365,
+        secret: secretOf(),
+      }),
+    ).toEqual({
       address: ADDRESS,
       tenantId: GUID,
       clientId: OTHER_GUID,
@@ -39,6 +46,7 @@ describe('parseMicrosoft365Connection', () => {
   it('accepts a domain-name tenant', () => {
     const parsed = parseMicrosoft365Connection({
       address: ADDRESS,
+      provider: MAILBOX_PROVIDER.MICROSOFT_365,
       secret: secretOf({ tenantId: 'contoso.onmicrosoft.com' }),
     });
 
@@ -47,14 +55,26 @@ describe('parseMicrosoft365Connection', () => {
 
   it('rejects a secret that is not JSON as INVALID_CREDENTIALS', () => {
     expect(
-      codeOf(() => parseMicrosoft365Connection({ address: ADDRESS, secret: 'not json' })),
+      codeOf(() =>
+        parseMicrosoft365Connection({
+          address: ADDRESS,
+          provider: MAILBOX_PROVIDER.MICROSOFT_365,
+          secret: 'not json',
+        }),
+      ),
     ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
   });
 
   it('rejects a secret whose JSON is not an object as INVALID_CREDENTIALS', () => {
-    expect(codeOf(() => parseMicrosoft365Connection({ address: ADDRESS, secret: 'null' }))).toBe(
-      MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
-    );
+    expect(
+      codeOf(() =>
+        parseMicrosoft365Connection({
+          address: ADDRESS,
+          provider: MAILBOX_PROVIDER.MICROSOFT_365,
+          secret: 'null',
+        }),
+      ),
+    ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
   });
 
   it.each(['tenantId', 'clientId', 'clientSecret'])(
@@ -64,6 +84,7 @@ describe('parseMicrosoft365Connection', () => {
         codeOf(() =>
           parseMicrosoft365Connection({
             address: ADDRESS,
+            provider: MAILBOX_PROVIDER.MICROSOFT_365,
             secret: secretOf({ [field]: undefined }),
           }),
         ),
@@ -76,12 +97,20 @@ describe('parseMicrosoft365Connection', () => {
     (field) => {
       expect(
         codeOf(() =>
-          parseMicrosoft365Connection({ address: ADDRESS, secret: secretOf({ [field]: '' }) }),
+          parseMicrosoft365Connection({
+            address: ADDRESS,
+            provider: MAILBOX_PROVIDER.MICROSOFT_365,
+            secret: secretOf({ [field]: '' }),
+          }),
         ),
       ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
       expect(
         codeOf(() =>
-          parseMicrosoft365Connection({ address: ADDRESS, secret: secretOf({ [field]: 42 }) }),
+          parseMicrosoft365Connection({
+            address: ADDRESS,
+            provider: MAILBOX_PROVIDER.MICROSOFT_365,
+            secret: secretOf({ [field]: 42 }),
+          }),
         ),
       ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
     },
@@ -92,7 +121,11 @@ describe('parseMicrosoft365Connection', () => {
     (tenantId) => {
       expect(
         codeOf(() =>
-          parseMicrosoft365Connection({ address: ADDRESS, secret: secretOf({ tenantId }) }),
+          parseMicrosoft365Connection({
+            address: ADDRESS,
+            provider: MAILBOX_PROVIDER.MICROSOFT_365,
+            secret: secretOf({ tenantId }),
+          }),
         ),
       ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
     },
@@ -101,7 +134,11 @@ describe('parseMicrosoft365Connection', () => {
   it('rejects a client id that is not a GUID', () => {
     expect(
       codeOf(() =>
-        parseMicrosoft365Connection({ address: ADDRESS, secret: secretOf({ clientId: 'my-app' }) }),
+        parseMicrosoft365Connection({
+          address: ADDRESS,
+          provider: MAILBOX_PROVIDER.MICROSOFT_365,
+          secret: secretOf({ clientId: 'my-app' }),
+        }),
       ),
     ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
   });
@@ -120,15 +157,27 @@ describe('parseMicrosoft365Connection', () => {
     'a@',
     '',
   ])('rejects the address %j as MAILBOX_UNREACHABLE', (address) => {
-    expect(codeOf(() => parseMicrosoft365Connection({ address, secret: secretOf() }))).toBe(
-      MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
-    );
+    expect(
+      codeOf(() =>
+        parseMicrosoft365Connection({
+          address,
+          provider: MAILBOX_PROVIDER.MICROSOFT_365,
+          secret: secretOf(),
+        }),
+      ),
+    ).toBe(MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE);
   });
 
   it.each(["o'neill@contoso.com", 'a&b=c@contoso.com'])(
     'accepts the address %j, whose characters are encoded when interpolated',
     (address) => {
-      expect(parseMicrosoft365Connection({ address, secret: secretOf() }).address).toBe(address);
+      expect(
+        parseMicrosoft365Connection({
+          address,
+          provider: MAILBOX_PROVIDER.MICROSOFT_365,
+          secret: secretOf(),
+        }).address,
+      ).toBe(address);
     },
   );
 
@@ -136,6 +185,7 @@ describe('parseMicrosoft365Connection', () => {
     try {
       parseMicrosoft365Connection({
         address: ADDRESS,
+        provider: MAILBOX_PROVIDER.MICROSOFT_365,
         secret: secretOf({ tenantId: 'bad tenant', clientSecret: 'super-secret-xyz' }),
       });
     } catch (error) {

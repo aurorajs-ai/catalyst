@@ -2,7 +2,7 @@ import { MailboxConnection, MailboxMessage } from './mailbox-reader.types.js';
 
 /**
  * The platform's single mailbox reading port (HR-PORTS-001). An abstract class doubles as the DI
- * token `@config/mailbox` binds to one concrete implementation, the same shape as
+ * token `@config/mailbox` binds to a dispatcher that routes by connection provider, the same shape as
  * `PdfRendererService`. The connection arrives on every call, so the port never learns which
  * business entity owns the mailbox.
  *
