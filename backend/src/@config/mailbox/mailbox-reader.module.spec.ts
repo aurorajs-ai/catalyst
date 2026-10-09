@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ImapMailboxReaderService } from '@aurora/modules/mailbox/imap/index.js';
-import { MailboxReaderService } from '@aurora/modules/mailbox/index.js';
+import {
+  MAILBOX_PROVIDER,
+  MailboxConnection,
+  MailboxReaderService,
+} from '@aurora/modules/mailbox/index.js';
 import { Microsoft365MailboxReaderService } from '@aurora/modules/mailbox/microsoft-365/index.js';
 
 import { MailboxReaderDispatcherService } from './mailbox-reader-dispatcher.service.js';
@@ -50,6 +54,30 @@ describe('mailboxReaderProviderBindings', () => {
     expect(typeof port.moveMessage).toBe('function');
     expect(typeof port.testConnection).toBe('function');
   });
+
+  // The dispatcher spec passes fakes by position, so only the container proves which real adapter
+  // each `@Inject` receives.
+  it.each([
+    [MAILBOX_PROVIDER.MICROSOFT_365, Microsoft365MailboxReaderService, ImapMailboxReaderService],
+    [MAILBOX_PROVIDER.IMAP, ImapMailboxReaderService, Microsoft365MailboxReaderService],
+  ] as const)(
+    'routes %s connections to their real adapter',
+    async (provider, expectedAdapter, otherAdapter) => {
+      const moduleRef = await Test.createTestingModule({
+        providers: [...mailboxReaderProviderBindings],
+      }).compile();
+      const expected = vi
+        .spyOn(moduleRef.get(expectedAdapter), 'testConnection')
+        .mockResolvedValue(undefined);
+      const other = vi.spyOn(moduleRef.get(otherAdapter), 'testConnection');
+      const connection: MailboxConnection = { address: 'box@example.com', provider, secret: '{}' };
+
+      await moduleRef.get(MailboxReaderService).testConnection(connection, ['Inbox']);
+
+      expect(expected).toHaveBeenCalledWith(connection, ['Inbox']);
+      expect(other).not.toHaveBeenCalled();
+    },
+  );
 
   // Requirement "The port is bound to a per-mailbox dispatcher, and binding it is a code decision"
   // (backend-mailbox-reading spec): the binding is a fixed useClass a reviewer reads in a diff,
