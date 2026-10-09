@@ -13,7 +13,7 @@
       "path": "backend/src/@app/fixture/custom-field-child/application/count/fixture-count-custom-field-child.service.ts"
     },
     {
-      "integrity": "sha1:8c0875bc2a8b83f06ba801f86260585d9082eaa8",
+      "integrity": "sha1:159f0c7199db540692f3eaf651b79eebb6444cb9",
       "path": "backend/src/@app/fixture/custom-field-child/application/create/fixture-create-custom-field-child.handler.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "backend/src/@app/fixture/custom-field-child/application/create/fixture-create-custom-field-children.service.ts"
     },
     {
-      "integrity": "sha1:2ceca692e94819a46a01a041ff178bb000f2acda",
+      "integrity": "sha1:d4de24b99ce6c6ecf10cdbb7bb26bcf5eb3194f1",
       "path": "backend/src/@app/fixture/custom-field-child/application/custom-field-entity-registration/fixture-custom-field-child-custom-field-entity-registration.provider.ts"
     },
     {
-      "integrity": "sha1:c86c19728ec288d814b039a7ffbbf1e5628b51ca",
+      "integrity": "sha1:a6a0b34fa9b81a05ca9b22bc9cc237178ad7aa1d",
       "path": "backend/src/@app/fixture/custom-field-child/application/custom-field-value/fixture-custom-field-child-custom-field-value.service.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@app/fixture/custom-field-child/application/sum/fixture-sum-custom-field-child.service.ts"
     },
     {
-      "integrity": "sha1:da04a7156f00371712fd0d1004827ecd3a74dc08",
+      "integrity": "sha1:33bb3a536e30173db79a9d6d71ef7a5dc5027387",
       "path": "backend/src/@app/fixture/custom-field-child/application/update/fixture-update-custom-field-child-by-id.handler.ts"
     },
     {
@@ -149,7 +149,7 @@
       "path": "backend/src/@app/fixture/custom-field-child/index.ts"
     },
     {
-      "integrity": "sha1:6817b82076a64aae81eb98ad683ca12e641d2ddc",
+      "integrity": "sha1:2af3435914e4377cd61f9772bf85a7fa44cf2e60",
       "path": "backend/src/@app/fixture/custom-field-child/infrastructure/drizzle/fixture-drizzle-custom-field-child-custom-field-value.repository.ts"
     },
     {
@@ -171,10 +171,6 @@
     {
       "integrity": "sha1:d1882f3107a4594998bf829255c3b51c31711f65",
       "path": "backend/src/@api/fixture/fixture.module.ts"
-    },
-    {
-      "integrity": "sha1:377b2360f08834cc97b35e129c9afdcdb821ccc7",
-      "path": "backend/src/@api/fixture/fixture.seeder.ts"
     },
     {
       "integrity": "sha1:0182d068e972eb16c7817414205cf21800760ca7",

@@ -3,14 +3,10 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 *
-* complete-custom-fields-capability, group 1, task 1.4 (design.md D2 point
-* "A value repository"). Thin wrapper over `DrizzleRepositoryBase`'s
-* protected primitives — no aggregate-shaped CRUD surface (this is a
-* satellite table, not a first-class module):
-*  - `upsert` on the UNIQUE(<%= it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema) %>, definitionId) conflict target;
-*  - `deleteByDefinitionId` removes exactly one (parent, definition) row;
-*  - `findByParentId` reads every persisted row for a parent, for the value
-*    service's required-check on update (D3, resulting state = persisted ⊕ submitted).
+* The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
+* protected primitives (a satellite table, not a first-class module). It implements `tools`'
+* neutral `IToolsCustomFieldValueRepository`, mapping the item id to this table's
+* `<%= it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema) %>` column; the registration provider hands it to `tools` at boot.
 */
 <%_
   const valueTableSymbol = it.customFieldValue.getCustomFieldValueTableSymbol(it.schema);
@@ -28,9 +24,13 @@
         'DrizzleCriteria',
         'DrizzleRepositoryBase',
         'type DrizzleDatabaseLike',
-        'type LiteralObject',
+        'type RepositoryOptions',
       ],
       path: it.config.AURORA_CORE_BACK,
+    },
+    {
+      items: ['IToolsCustomFieldValueRepository', 'type ToolsCustomFieldValueRow'],
+      path: '@bridges/tools/custom-field/index.js',
     },
     {
       items: [valueTableSymbol],
@@ -40,7 +40,7 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= repositorySymbol %> extends DrizzleRepositoryBase
+export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IToolsCustomFieldValueRepository
 {
   constructor(
     @Inject(DRIZZLE_CONNECTION)
@@ -55,19 +55,22 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase
     this.aggregateName = '<%= aggregateName %>';
   }
 
-  /** Every persisted value row for `parentId` — the "persisted" half of D3's resulting-state check. */
-  async findByParentId(parentId: string, repositoryOptions?: LiteralObject): Promise<LiteralObject[]>
+  async findByItemId(itemId: string, repositoryOptions?: RepositoryOptions): Promise<ToolsCustomFieldValueRow[]>
   {
-    return this.executeFindMany(
-      { where: { <%= fkName %>: { eq: parentId } } },
+    return (await this.executeFindMany(
+      { where: { <%= fkName %>: { eq: itemId } } },
       { repositoryOptions },
-    );
+    )) as ToolsCustomFieldValueRow[];
   }
 
-  /** Insert-or-update a single value row, keyed by the (<%= fkName %>, definitionId) UNIQUE pair. */
-  async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void>
+  /** Insert-or-update keyed by the (<%= fkName %>, definitionId) UNIQUE pair. */
+  async upsert(
+    itemId: string,
+    row: ToolsCustomFieldValueRow,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void>
   {
-    await this.executeUpsert(data, {
+    await this.executeUpsert({ ...row, <%= fkName %>: itemId }, {
       ...repositoryOptions,
       conflictTarget: [<%= valueTableSymbol %>.<%= fkName %>, <%= valueTableSymbol %>.definitionId],
       conflictUpdateFields: [
@@ -78,16 +81,15 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase
     });
   }
 
-  /** Removes exactly one value row for the (parentId, definitionId) pair — a submitted `value: null` (D3). */
   async deleteByDefinitionId(
-    parentId: string,
+    itemId: string,
     definitionId: string,
-    repositoryOptions?: LiteralObject,
+    repositoryOptions?: RepositoryOptions,
   ): Promise<void>
   {
     const translation = this.translateStatement({
       where: {
-        <%= fkName %>: { eq: parentId },
+        <%= fkName %>: { eq: itemId },
         definitionId: { eq: definitionId },
       },
     });

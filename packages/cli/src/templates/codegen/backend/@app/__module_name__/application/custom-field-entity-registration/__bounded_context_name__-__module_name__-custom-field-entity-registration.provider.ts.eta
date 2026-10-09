@@ -3,17 +3,16 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 *
-* complete-custom-fields-capability, group 1, task 1.8 (design.md D6, spec
-* `custom-fields` — "Every hasCustomFields module registers its entity type
-* at boot"). Registers this module's `aggregateName` in `tools`' custom-field
-* entity registry so it appears in the group's `entity_types` selector, with
-* NO hand-written seeder. `register` is idempotent and NEVER overwrites
-* `isActive` (the registrar's own contract — an operator's deactivation
-* survives every reboot).
+* Registers this module's `aggregateName` in `tools`' custom-field entity registry at boot, so it
+* appears in the group's `entity_types` selector with no hand-written seeder, and hands `tools` the
+* module's value repository, through which the custom-field value store reads and writes this
+* entity's values. `register` is idempotent and NEVER overwrites `isActive` (an operator's
+* deactivation survives every reboot).
 */
 <%_
   const aggregateName = it.schema.aggregateName;
   const registrationProviderSymbol = it.customFieldValue.getCustomFieldValueRegistrationProviderSymbol(it.schema);
+  const repositorySymbol = it.customFieldValue.getCustomFieldValueRepositorySymbol(it.schema);
   const label = it.customFieldValue.getCustomFieldValueRegistrationLabel(it.schema);
   const importsArray = [
     { items: ['Inject', 'Injectable', 'type OnApplicationBootstrap'], path: '@nestjs/common' },
@@ -24,6 +23,10 @@
       ],
       path: '@bridges/tools/custom-field-entity/index.js',
     },
+    {
+      items: [repositorySymbol],
+      path: `../../infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-custom-field-value.repository.js`,
+    },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -33,11 +36,16 @@ export class <%= registrationProviderSymbol %> implements OnApplicationBootstrap
   constructor(
     @Inject(TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR)
     private readonly entityRegistrar: IToolsCustomFieldEntityRegistrar,
+    private readonly valueRepository: <%= repositorySymbol %>,
   ) {}
 
   async onApplicationBootstrap(): Promise<void>
   {
-    await this.entityRegistrar.register('<%= aggregateName %>', '<%= label %>');
+    await this.entityRegistrar.register(
+      '<%= aggregateName %>',
+      '<%= label %>',
+      this.valueRepository,
+    );
   }
 }
 <% } -%>

@@ -15,7 +15,9 @@ description: >
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
-  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` or `CustomFieldCatalogService`. Does NOT cover the webhook
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, `TOOLS_CUSTOM_FIELD_VALUE_STORE` or
+  `CustomFieldCatalogService`, or when a backend handler must WRITE OR READ custom-field values of
+  another bounded context's entity (e.g. filling fields after OCR). Does NOT cover the webhook
   module (not yet implemented), the state machine and rules engine of the `automation` BC
   (`catalyst-automation`), nor replace `catalyst-cross-bounded-context-ports` for the wiring
   mechanics — it points there.
@@ -282,14 +284,52 @@ emitted for a module without the flag.
 The generated `create` and `updateById` accept `customFieldValues: [{ definitionId, value }]` in
 the SAME payload as the parent, and persist the parent row plus every value row in ONE database
 transaction - any rejection (validation, a missing required value, a database error) leaves
-neither the parent nor any value written. Before that transaction opens, every value is validated,
-fail-closed, through `IToolsCustomFieldDefinitionReader` (`@bridges/tools/custom-field/ports`,
-token `TOOLS_CUSTOM_FIELD_DEFINITION_READER`), scoped to the module's `aggregateName` as
-`entityType`: an unknown, soft-deleted or unassociated `definitionId` is rejected, and each value
-is routed to its typed column (NUMBER rounded to `scale`; SELECT/MULTISELECT checked against
-`listActiveOptionIds`; ENCRYPTED — a string — stored as ciphertext under the framework's RSA key
-pair, encrypted exactly once with `Crypt.encryptWithAuroraPublicKey`). Errors are 400s under the
-`tools.error.customFieldValue*` i18n keys (`backend/src/i18n/{en,es}/tools.json`).
+neither the parent nor any value written. Inside that transaction, after the parent row, the
+module's generated value service hands the values to `tools`' value store
+(`IToolsCustomFieldValueStore.saveByDefinitionId`, see below), scoped to the module's
+`aggregateName` as `entityType`. The store validates every value, fail-closed: an unknown,
+soft-deleted or unassociated `definitionId` is rejected, and each value is routed to its typed
+column (NUMBER rounded to `scale`; SELECT/MULTISELECT checked against the definition's own active
+options; ENCRYPTED — a string — stored as ciphertext under the framework's RSA key pair, encrypted
+exactly once with `Crypt.encryptWithAuroraPublicKey`). Errors are 400s under the
+`tools.error.customFieldValue*` i18n keys (`backend/src/i18n/{en,es}/tools.json`). The generated
+value service holds no validation of its own: the one validator is
+`ToolsCustomFieldValueValidatorService` (`@app/tools/custom-field-definition/shared/services/`).
+
+### Writing and reading values from another bounded context — `TOOLS_CUSTOM_FIELD_VALUE_STORE`
+
+When a backend handler of ANOTHER bounded context must fill or read the custom fields of an item
+(an invoice's "locator" after OCR), inject `IToolsCustomFieldValueStore`
+(`@bridges/tools/custom-field/index.js`, token `TOOLS_CUSTOM_FIELD_VALUE_STORE`). It is the same
+store the generated form path writes through, so both paths share the validator above.
+
+```ts
+saveByKey(entityType, itemId, values: Record<key, unknown>, repositoryOptions?): Promise<void>;
+saveByDefinitionId(entityType, itemId, submissions, mode: 'create' | 'update', repositoryOptions?): Promise<void>;
+readByKey(entityType, itemId, repositoryOptions?): Promise<Record<key, ToolsCustomFieldTypedValue>>;
+```
+
+- **Identify by `key`.** A definition's `key` is immutable and globally unique, so integration
+  code names fields by key, never by id. An unknown, soft-deleted or unassociated key is a 404
+  (`tools.error.customFieldDefinitionKeyNotFound` / `customFieldDefinitionNotAssociated`); a
+  wrong-typed value is the same 400 the form gets.
+- **Merge semantics.** `saveByKey` runs in `update` mode: a `null` (or `[]`) deletes that value,
+  a key left out keeps its stored value, and the required check runs over the resulting state.
+- **Transaction contract.** Pass your own transaction as `{ transaction: tx }` to write your rows
+  and the values atomically: the persisted-rows read and every value write run on it, and you own
+  commit and rollback. Without it, the store opens its own transaction for the call. Definitions
+  and options are read outside your transaction.
+- **Read.** `readByKey` returns `key` → typed value (NUMBER as a number, DATE as the stored string,
+  MULTISELECT as option ids, ENCRYPTED as the stored ciphertext). A stored value whose definition
+  is soft-deleted or no longer associated with the entity is left out.
+- **`entityType` must be registered.** The store reaches the entity's satellite table only through
+  the value repository its module registered at boot (see Registration); an unregistered
+  `entityType` throws instead of writing nothing.
+
+What does NOT belong in it: bulk writes (one item per call), decrypting an ENCRYPTED value
+(decrypt the ciphertext with `Crypt.decryptWithAuroraPrivateKey` at the point of use), managing
+definitions or options (the `tools` admin API), and any second validator — never write a
+consumer's `<bc>_<module>_custom_field_value` table directly or re-implement the type routing.
 
 ### ENCRYPTED — write-only, masked on every read
 
@@ -298,8 +338,9 @@ An `ENCRYPTED` definition's value is stored in its own `value_encrypted` column,
 the FieldSchema's `encrypted` type handler masks it on every `@Format` pass (including
 `customFieldValues` loaded as a relation), and the masked-property query guard rejects any
 `where`/`order`/`aggregation` dot-path that names `valueEncrypted`. Server-side code recovers the
-plaintext explicitly, at the point of use: read the row through the module's value repository (no
-`@Format` there) and call `Crypt.decryptWithAuroraPrivateKey` on the stored column — the same call
+plaintext explicitly, at the point of use: read the ciphertext with
+`IToolsCustomFieldValueStore.readByKey` (or the module's value repository - no `@Format` on
+either) and call `Crypt.decryptWithAuroraPrivateKey` on it — the same call
 `ToolsKeyValueConfigService` makes for a SECRET. There is no decrypting read API, port, or GraphQL
 field; a consumer that needs the plaintext writes that call itself.
 
@@ -346,9 +387,13 @@ code exists anywhere in the generator or the Drizzle criteria builder.
 ### Registration - a per-module boot provider, not a seeder
 
 Each opted-in module's generated boot provider calls
-`IToolsCustomFieldEntityRegistrar.register(<aggregateName>, <label>)`
+`IToolsCustomFieldEntityRegistrar.register(<aggregateName>, <label>, <valueRepository>)`
 (`@bridges/tools/custom-field-entity/ports`, token `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`),
-idempotently, without ever overwriting an operator's `isActive=false`. It lives outside the BC's
+idempotently, without ever overwriting an operator's `isActive=false`. The third argument is the
+module's generated value repository, which implements the neutral
+`IToolsCustomFieldValueRepository` (find by item id, upsert, delete by definition id - each taking
+`RepositoryOptions`) by mapping the item id to its own FK column; `tools` keeps it in memory and
+the value store dispatches to it by `entityType`. The provider lives outside the BC's
 `<bc>.seeder.ts`/`<bc>.seed.ts` on purpose: those files are rewritten from one module's partial
 view on every regen, with no `.origin` protection, while the per-module registration file is
 lock-protected like the rest of the generated write path.
@@ -435,6 +480,7 @@ consumer; it is the reference implementation the generator produces.
 | A Postgres function / procedure / trigger                | **procedures** | `database/procedures/<name>/<N>.sql`        | Boot seed → activate → `run-scripts`   |
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
 | Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
+| Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands

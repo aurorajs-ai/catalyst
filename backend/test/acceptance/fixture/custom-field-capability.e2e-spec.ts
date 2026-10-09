@@ -47,8 +47,9 @@ import {
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
   type DrizzleDatabaseLike,
-  type LiteralObject,
+  type RepositoryOptions,
 } from '@aurorajs.dev/core-back';
+import type { ToolsCustomFieldValueRow } from '@bridges/tools/custom-field/index.js';
 import { INestApplication, Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
@@ -185,16 +186,17 @@ class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldP
     super(db, criteria, auditingRunner);
   }
 
-  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
-    if (
-      (data as { customFieldParentId?: string }).customFieldParentId ===
-      PARENT_TX_ROLLBACK_INSIDE_TX_ID
-    ) {
+  override async upsert(
+    itemId: string,
+    row: ToolsCustomFieldValueRow,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void> {
+    if (itemId === PARENT_TX_ROLLBACK_INSIDE_TX_ID) {
       throw new Error(
         'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
       );
     }
-    return super.upsert(data, repositoryOptions);
+    return super.upsert(itemId, row, repositoryOptions);
   }
 }
 
@@ -208,16 +210,17 @@ class FailingChildCustomFieldValueRepository extends FixtureDrizzleCustomFieldCh
     super(db, criteria, auditingRunner);
   }
 
-  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
-    if (
-      (data as { customFieldChildId?: string }).customFieldChildId ===
-      CHILD_TX_ROLLBACK_INSIDE_TX_ID
-    ) {
+  override async upsert(
+    itemId: string,
+    row: ToolsCustomFieldValueRow,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void> {
+    if (itemId === CHILD_TX_ROLLBACK_INSIDE_TX_ID) {
       throw new Error(
         'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
       );
     }
-    return super.upsert(data, repositoryOptions);
+    return super.upsert(itemId, row, repositoryOptions);
   }
 }
 
@@ -1781,7 +1784,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       );
       expectNoGraphqlErrors(createRes.body);
 
-      const rows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+      const rows = (await parentValueRepository.findByItemId(PARENT_ENCRYPTED_ID)) as {
         definitionId: string;
         valueEncrypted: string | null;
       }[];
@@ -2040,7 +2043,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
     });
 
     it('parent: an update by id with no customFieldValues keeps the required encrypted value byte-identical (BR-TOOLS-CUSTOM-FIELD-006 case 4)', async () => {
-      const beforeRows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+      const beforeRows = (await parentValueRepository.findByItemId(PARENT_ENCRYPTED_ID)) as {
         definitionId: string;
         valueEncrypted: string | null;
       }[];
@@ -2052,7 +2055,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       });
       expectNoGraphqlErrors(updateRes.body);
 
-      const afterRows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+      const afterRows = (await parentValueRepository.findByItemId(PARENT_ENCRYPTED_ID)) as {
         definitionId: string;
         valueEncrypted: string | null;
       }[];
@@ -2067,7 +2070,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       });
       expectNoGraphqlErrors(updateRes.body);
 
-      const rows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+      const rows = (await parentValueRepository.findByItemId(PARENT_ENCRYPTED_ID)) as {
         definitionId: string;
         valueEncrypted: string | null;
       }[];
@@ -2102,7 +2105,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       );
       expectNoGraphqlErrors(createRes.body);
 
-      const rows = (await childValueRepository.findByParentId(CHILD_ENCRYPTED_ID)) as {
+      const rows = (await childValueRepository.findByItemId(CHILD_ENCRYPTED_ID)) as {
         definitionId: string;
         valueEncrypted: string | null;
       }[];

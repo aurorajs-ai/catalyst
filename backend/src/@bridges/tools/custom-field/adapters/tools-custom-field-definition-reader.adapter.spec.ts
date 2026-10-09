@@ -18,6 +18,7 @@
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import {
   ToolsFindCustomFieldDefinitionByIdService,
+  ToolsFindCustomFieldDefinitionService,
   ToolsGetCustomFieldDefinitionsService,
 } from '@app/tools/custom-field-definition/index.js';
 import {
@@ -84,6 +85,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
 
   const findByIdService = { main: vi.fn() };
+  const findService = { main: vi.fn() };
   const findGroupService = { main: vi.fn() };
   const getGroupsService = { main: vi.fn() };
   const getDefinitionsService = { main: vi.fn() };
@@ -96,6 +98,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       providers: [
         ToolsCustomFieldDefinitionReaderAdapter,
         { provide: ToolsFindCustomFieldDefinitionByIdService, useValue: findByIdService },
+        { provide: ToolsFindCustomFieldDefinitionService, useValue: findService },
         { provide: ToolsFindCustomFieldGroupService, useValue: findGroupService },
         { provide: ToolsGetCustomFieldGroupsService, useValue: getGroupsService },
         { provide: ToolsGetCustomFieldDefinitionsService, useValue: getDefinitionsService },
@@ -370,6 +373,85 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       const result = await adapter.listActiveOptionIds(DEFINITION_ID);
 
       expect(result).toEqual([]);
+    });
+  });
+
+  // ─── T-164 — key-based resolution (programmatic write path) ────────────────
+
+  describe('resolveDefinitionByKey', () => {
+    it('looks the definition up by its immutable key and maps it to the same snapshot resolveDefinition returns', async () => {
+      findService.main.mockResolvedValue(rawDefinition);
+      findGroupService.main.mockResolvedValue(associatedGroup);
+
+      const result = await adapter.resolveDefinitionByKey('preferred_contact_method', ENTITY_TYPE);
+
+      expect(findService.main).toHaveBeenCalledWith({
+        where: { key: { eq: 'preferred_contact_method' } },
+      });
+      expect(result).toEqual(await adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE));
+    });
+
+    it('rejects an unknown key with statusCode: 404 and the key-specific translation', async () => {
+      findService.main.mockResolvedValue(null);
+
+      await expectNotFoundWithStatusCode(adapter.resolveDefinitionByKey('missing', ENTITY_TYPE));
+      await expect(adapter.resolveDefinitionByKey('missing', ENTITY_TYPE)).rejects.toMatchObject({
+        response: {
+          translation: 'tools.error.customFieldDefinitionKeyNotFound',
+          placeholders: { key: 'missing' },
+        },
+      });
+      expect(findGroupService.main).not.toHaveBeenCalled();
+    });
+
+    it('rejects a soft-deleted definition found by key', async () => {
+      findService.main.mockResolvedValue({
+        ...rawDefinition,
+        deletedAt: '2026-07-05T00:00:00.000Z',
+      });
+
+      await expectNotFoundWithStatusCode(
+        adapter.resolveDefinitionByKey('preferred_contact_method', ENTITY_TYPE),
+      );
+    });
+
+    it('rejects a key whose group is not associated with entityType — same fail-closed check as resolveDefinition', async () => {
+      findService.main.mockResolvedValue(rawDefinition);
+      findGroupService.main.mockResolvedValue(null);
+
+      await expectNotFoundWithStatusCode(
+        adapter.resolveDefinitionByKey('preferred_contact_method', 'OtherEntity'),
+      );
+      expect(findGroupService.main).toHaveBeenCalledWith({
+        where: { id: { eq: GROUP_ID }, entityTypes: { contains: 'OtherEntity' } },
+      });
+    });
+  });
+
+  describe('listDefinitions', () => {
+    it('returns every live definition of the groups associated with entityType, required or not', async () => {
+      getGroupsService.main.mockResolvedValue([{ ...associatedGroup, id: GROUP_ID }]);
+      getDefinitionsService.main.mockResolvedValue([
+        { ...rawDefinition, id: 'def-1', key: 'one', required: true },
+        { ...rawDefinition, id: 'def-2', key: 'two', required: false },
+        { ...rawDefinition, id: 'def-3', key: 'gone', deletedAt: '2026-07-05T00:00:00.000Z' },
+      ]);
+
+      const result = await adapter.listDefinitions(ENTITY_TYPE);
+
+      expect(getDefinitionsService.main).toHaveBeenCalledWith({
+        where: { groupId: { in: [GROUP_ID] } },
+      });
+      expect(result.map((definition) => definition.key)).toEqual(['one', 'two']);
+    });
+
+    it('returns an empty array when no live group is associated (fail-closed)', async () => {
+      getGroupsService.main.mockResolvedValue([
+        { ...associatedGroup, deletedAt: '2026-07-05T00:00:00.000Z' },
+      ]);
+
+      expect(await adapter.listDefinitions(ENTITY_TYPE)).toEqual([]);
+      expect(getDefinitionsService.main).not.toHaveBeenCalled();
     });
   });
 

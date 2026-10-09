@@ -104,19 +104,17 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
 <% if (hasCustomFields) { -%>
-<%_ /* complete-custom-fields-capability, group 1, task 1.6 (design.md D1):
-      taken off BEFORE the parent service runs (it maps the payload straight
-      to the aggregate and must not see this field), and validated (steps
-      1-5, design.md D2) BEFORE any transaction opens. */ _%>
+<%_ /* Taken off BEFORE the parent service runs: it maps the payload straight to the aggregate and
+      must not see this field. The values are validated and written inside the transaction below,
+      after the parent row they reference. */ _%>
     const { customFieldValues, ...basePayload } = payload;
 <% if (isI18nTable) { -%>
 <%_ /* The create handler is ALSO the add-translation entry point for the
       table i18n strategy (the create SERVICE below reuses the existing base
-      row when payload.id already exists). buildWritePlan must validate
-      against the RESULTING state (mode 'update', design.md D3) in that case
-      — 'create' mode ignores what is already persisted and would reject a
-      translation that sends no customFieldValues even though every required
-      value is already on the row. */ _%>
+      row when payload.id already exists). The values must then be checked
+      against the RESULTING state ('update' mode) — 'create' mode ignores what
+      is already persisted and would reject a translation that sends no
+      customFieldValues even though every required value is already on the row. */ _%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
@@ -128,11 +126,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       <% } -%>
       handlerMeta,
     );
-    const writePlan = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase
-      ? await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id)
-      : await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
-<% } else { -%>
-    const writePlan = await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+    const customFieldValueMode = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase ? 'update' : 'create';
 <% } -%>
 
 <% } -%>
@@ -147,7 +141,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         { ...basePayload, ...i18nRecompute },
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'create', { transaction: tx });
     });
 <% } else { -%>
     await this.createService.main(
@@ -180,7 +174,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         lang,
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, customFieldValueMode, { transaction: tx });
     });
 <% } else { -%>
     await this.createService.main(
@@ -219,7 +213,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         basePayload,
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'create', { transaction: tx });
     });
 <% } else { -%>
     await this.createService.main(

@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
+import { ToolsCustomFieldValueValidatorService } from '@app/tools/custom-field-definition/shared/services/index.js';
 import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import {
@@ -16,7 +17,10 @@ import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
-import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/index.js';
+import {
+  ToolsCustomFieldDefinitionReaderAdapter,
+  ToolsCustomFieldValueStoreAdapter,
+} from '@bridges/tools/custom-field/adapters/index.js';
 import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
@@ -92,6 +96,10 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     // above) without exporting them. Only the adapter is exported;
     // BridgesModule wires the port token via useExisting.
     ToolsCustomFieldEntityRegistrarAdapter,
+    // The single custom-field value validator and the IToolsCustomFieldValueStore adapter that
+    // runs every value write through it. Only the adapter is exported.
+    ToolsCustomFieldValueValidatorService,
+    ToolsCustomFieldValueStoreAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -104,6 +112,7 @@ import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './proc
     ToolsKeyValueSeederAdapter,
     ToolsCustomFieldDefinitionReaderAdapter,
     ToolsCustomFieldEntityRegistrarAdapter,
+    ToolsCustomFieldValueStoreAdapter,
   ],
 })
 export class ToolsModule {}

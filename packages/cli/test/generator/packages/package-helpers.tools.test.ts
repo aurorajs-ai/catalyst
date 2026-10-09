@@ -52,6 +52,7 @@ const TOOLS_BRIDGE_CONSTS = [
   'toolsKeyValueSeederBridge',
   'toolsCustomFieldDefinitionReaderBridge',
   'toolsCustomFieldEntityRegistrarBridge',
+  'toolsCustomFieldValueStoreBridge',
 ];
 
 const TOOLS_TOKENS = [
@@ -59,6 +60,7 @@ const TOOLS_TOKENS = [
   'TOOLS_KEY_VALUE_SEEDER',
   'TOOLS_CUSTOM_FIELD_DEFINITION_READER',
   'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
+  'TOOLS_CUSTOM_FIELD_VALUE_STORE',
 ];
 
 const TOOLS_AGGREGATES = [
@@ -158,13 +160,13 @@ describe('package-helpers — wireToolsBackend', () => {
       );
     });
 
-    it('lists exactly the four tools bridges in @Module.providers', async () => {
+    it('lists exactly the five tools bridges in @Module.providers', async () => {
       await wireToolsBackend(buildContext());
 
       expect(arrayTexts('providers')).to.have.members(TOOLS_BRIDGE_CONSTS);
     });
 
-    it('lists exactly the four TOOLS_* tokens in @Module.exports', async () => {
+    it('lists exactly the five TOOLS_* tokens in @Module.exports', async () => {
       await wireToolsBackend(buildContext());
 
       expect(arrayTexts('exports')).to.have.members(TOOLS_TOKENS);
@@ -184,12 +186,15 @@ describe('package-helpers — wireToolsBackend', () => {
         /import \{[^}]*TOOLS_CUSTOM_FIELD_DEFINITION_READER[^}]*\} from '@bridges\/tools\/custom-field\/index\.js'/,
       );
       expect(text).to.match(
+        /import \{[^}]*TOOLS_CUSTOM_FIELD_VALUE_STORE[^}]*\} from '@bridges\/tools\/custom-field\/index\.js'/,
+      );
+      expect(text).to.match(
         /import \{[^}]*TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR[^}]*\} from '@bridges\/tools\/custom-field-entity\/index\.js'/,
       );
       expect(text).to.not.include('/ports/');
     });
 
-    it('imports the four bridge consts from the providers barrel', async () => {
+    it('imports the five bridge consts from the providers barrel', async () => {
       await wireToolsBackend(buildContext());
 
       const text = read('@bridges', 'bridges.module.ts');
@@ -208,7 +213,7 @@ describe('package-helpers — wireToolsBackend', () => {
   });
 
   describe('providers barrel', () => {
-    it('adds the four tools lines and keeps the identity lines', async () => {
+    it('adds the five tools lines and keeps the identity lines', async () => {
       await wireToolsBackend(buildContext());
 
       const lines = read('@bridges', 'providers', 'index.ts')
@@ -220,6 +225,7 @@ describe('package-helpers — wireToolsBackend', () => {
         "export * from './iam-client-reader.bridge.js';",
         "export * from './tools-custom-field-definition-reader.bridge.js';",
         "export * from './tools-custom-field-entity-registrar.bridge.js';",
+        "export * from './tools-custom-field-value-store.bridge.js';",
         "export * from './tools-key-value-config.bridge.js';",
         "export * from './tools-key-value-seeder.bridge.js';",
       ]);

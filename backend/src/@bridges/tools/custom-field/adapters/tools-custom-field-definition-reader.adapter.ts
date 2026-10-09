@@ -26,8 +26,10 @@
  * See: openspec/changes/add-custom-fields/design.md — D1.
  * See: openspec/changes/remodel-custom-field-group-association/design.md — D2/D6.
  */
+import { ToolsCustomFieldDefinition } from '@api/graphql.js';
 import {
   ToolsFindCustomFieldDefinitionByIdService,
+  ToolsFindCustomFieldDefinitionService,
   ToolsGetCustomFieldDefinitionsService,
 } from '@app/tools/custom-field-definition/index.js';
 import {
@@ -46,6 +48,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFieldDefinitionReader {
   constructor(
     private readonly findByIdService: ToolsFindCustomFieldDefinitionByIdService,
+    private readonly findService: ToolsFindCustomFieldDefinitionService,
     private readonly findGroupService: ToolsFindCustomFieldGroupService,
     private readonly getGroupsService: ToolsGetCustomFieldGroupsService,
     private readonly getDefinitionsService: ToolsGetCustomFieldDefinitionsService,
@@ -72,41 +75,33 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
       });
     }
 
-    // Task 4.6/4.7 (superseded by remodel-custom-field-group-association D2) —
-    // a definition that exists is still rejected when its group's
-    // `entity_types` does NOT contain the requesting entityType. Checked
-    // AFTER the existence check so a missing definition surfaces its own,
-    // more specific error. Plain `contains`, deliberately no `IS NULL OR`
-    // branch: a NULL/empty entity_types row never matches (fail-closed).
-    const group = await this.findGroupService.main({
-      where: {
-        id: { eq: definition.groupId },
-        entityTypes: { contains: entityType },
-      },
+    return this.assertAssociated(definition, entityType);
+  }
+
+  /**
+   * Key-based twin of `resolveDefinition`, for a caller that identifies a definition by its
+   * immutable, globally unique `key` (programmatic writers, e.g. a backend handler after OCR).
+   * Same fail-closed lifecycle and association checks; only the not-found error differs, so it
+   * names the key the caller sent.
+   */
+  async resolveDefinitionByKey(
+    key: string,
+    entityType: string,
+  ): Promise<ToolsCustomFieldDefinitionSnapshot> {
+    const definition = await this.findService.main({
+      where: { key: { eq: key } },
     } satisfies QueryStatement);
 
-    // Same gotcha as the definition check above — a disassociated
-    // (soft-deleted) custom_field_group row is still returned by the base
-    // repository unless deletedAt is checked explicitly.
-    if (!group || group.deletedAt) {
+    if (!definition || definition.deletedAt) {
       throw new NotFoundException({
         statusCode: 404,
-        message: `ToolsCustomFieldDefinition with id: ${definitionId}, not associated with entityType: ${entityType}`,
-        translation: 'tools.error.customFieldDefinitionNotAssociated',
-        placeholders: { id: definitionId, entityType },
+        message: `ToolsCustomFieldDefinition with key: ${key}, not found`,
+        translation: 'tools.error.customFieldDefinitionKeyNotFound',
+        placeholders: { key },
       });
     }
 
-    return {
-      id: definition.id,
-      key: definition.key,
-      type: definition.type,
-      scale: definition.scale ?? null,
-      required: definition.required,
-      searchable: definition.searchable,
-      filterable: definition.filterable,
-      labelI18n: definition.labelI18n ?? null,
-    };
+    return this.assertAssociated(definition, entityType);
   }
 
   /**
@@ -148,16 +143,32 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
     // non-required or soft-deleted one into the "required" set).
     return definitions
       .filter((definition) => definition.required && !definition.deletedAt)
-      .map((definition) => ({
-        id: definition.id,
-        key: definition.key,
-        type: definition.type,
-        scale: definition.scale ?? null,
-        required: definition.required,
-        searchable: definition.searchable,
-        filterable: definition.filterable,
-        labelI18n: definition.labelI18n ?? null,
-      }));
+      .map((definition) => this.toSnapshot(definition));
+  }
+
+  /**
+   * Every live definition (required or not) of the live groups associated with `entityType` —
+   * what a reader needs to translate persisted value rows back to their keys. Same fail-closed
+   * rules as `listRequiredDefinitions`.
+   */
+  async listDefinitions(entityType: string): Promise<ToolsCustomFieldDefinitionSnapshot[]> {
+    const groups = await this.getGroupsService.main({
+      where: { entityTypes: { contains: entityType } },
+    } satisfies QueryStatement);
+
+    const associatedGroupIds = groups.filter((group) => !group.deletedAt).map((group) => group.id);
+
+    if (associatedGroupIds.length === 0) {
+      return [];
+    }
+
+    const definitions = await this.getDefinitionsService.main({
+      where: { groupId: { in: associatedGroupIds } },
+    } satisfies QueryStatement);
+
+    return definitions
+      .filter((definition) => !definition.deletedAt)
+      .map((definition) => this.toSnapshot(definition));
   }
 
   /**
@@ -175,5 +186,44 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
     } satisfies QueryStatement);
 
     return options.filter((option) => !option.deletedAt).map((option) => option.id);
+  }
+  // Checked AFTER the existence check so a missing definition surfaces its own, more specific
+  // error. Plain `contains`, deliberately no `IS NULL OR` branch: a NULL/empty entity_types row
+  // never matches (fail-closed). A soft-deleted group is still returned by the base repository,
+  // so `deletedAt` is checked explicitly.
+  private async assertAssociated(
+    definition: ToolsCustomFieldDefinition,
+    entityType: string,
+  ): Promise<ToolsCustomFieldDefinitionSnapshot> {
+    const group = await this.findGroupService.main({
+      where: {
+        id: { eq: definition.groupId },
+        entityTypes: { contains: entityType },
+      },
+    } satisfies QueryStatement);
+
+    if (!group || group.deletedAt) {
+      throw new NotFoundException({
+        statusCode: 404,
+        message: `ToolsCustomFieldDefinition with id: ${definition.id}, not associated with entityType: ${entityType}`,
+        translation: 'tools.error.customFieldDefinitionNotAssociated',
+        placeholders: { id: definition.id, entityType },
+      });
+    }
+
+    return this.toSnapshot(definition);
+  }
+
+  private toSnapshot(definition: ToolsCustomFieldDefinition): ToolsCustomFieldDefinitionSnapshot {
+    return {
+      id: definition.id,
+      key: definition.key,
+      type: definition.type,
+      scale: definition.scale ?? null,
+      required: definition.required,
+      searchable: definition.searchable,
+      filterable: definition.filterable,
+      labelI18n: definition.labelI18n ?? null,
+    };
   }
 }

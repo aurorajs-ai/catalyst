@@ -35,10 +35,6 @@ export class FixtureCreateCustomFieldChildHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<FixtureCustomFieldChild> {
     const { customFieldValues, ...basePayload } = payload;
-    const writePlan = await this.customFieldValueService.buildWritePlan(
-      customFieldValues,
-      'create',
-    );
 
     await this.db.transaction(async (tx) => {
       const txHandlerMeta: HandlerMeta = {
@@ -46,7 +42,9 @@ export class FixtureCreateCustomFieldChildHandler {
         repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
       };
       await this.createService.main(basePayload, txHandlerMeta);
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'create', {
+        transaction: tx,
+      });
     });
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
