@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-09 12:24'
+updated_date: '2026-10-09 18:30'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,7 +32,6 @@ LISTAS — sin dependencias abiertas
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
-  T-157 [In Progress] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura
@@ -59,6 +58,6 @@ EN ESPERA
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-149, T-151, T-153, T-154, T-159, T-165, T-168, T-169
   T-160 [To Do] - Desplegar el portal en la VM de Azure de IAG7 con Coolify  espera a: T-170
 <!-- SECTION:DESCRIPTION:END -->
