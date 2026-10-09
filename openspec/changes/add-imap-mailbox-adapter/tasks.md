@@ -50,7 +50,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 4. IMAP adapter: service and sub-barrel (D5, D8)
 
-- [ ] 4.1 Write `imap/imap-mailbox-reader.service.spec.ts` with `vi.mock('imapflow', …)`: a fake `ImapFlow` that records its constructor options and scripts `connect`, `list`, `getMailboxLock`, `fetch`, `download`, `messageMove`, `logout` and `close`. Assert:
+- [x] 4.1 Write `imap/imap-mailbox-reader.service.spec.ts` with `vi.mock('imapflow', …)`: a fake `ImapFlow` that records its constructor options and scripts `connect`, `list`, `getMailboxLock`, `fetch`, `download`, `messageMove`, `logout` and `close`. Assert:
   - **Constructor options:** `logger: false`, `doSTARTTLS: true` when `secure: false`, `tls.rejectUnauthorized === true`, and `auth.user` equal to `username`, never the address.
   - **`listMessages`:**
     - opens the folder with `{ readOnly: true }`;
@@ -80,7 +80,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
   - **Secret hygiene:** on every failure path the error contains neither the password nor the username.
 
   See it fail.
-- [ ] 4.2 Implement `imap/imap-mailbox-reader.service.ts` (`ImapMailboxReaderService extends MailboxReaderService`, `@Injectable()`, no constructor arguments) and `imap/index.ts` exporting only the service; verify 4.1 passes.
+- [x] 4.2 Implement `imap/imap-mailbox-reader.service.ts` (`ImapMailboxReaderService extends MailboxReaderService`, `@Injectable()`, no constructor arguments) and `imap/index.ts` exporting only the service; verify 4.1 passes.
 
 ## 5. Dispatcher and composition point (D3)
 
