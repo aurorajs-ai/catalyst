@@ -1,13 +1,19 @@
+import { ImapMailboxReaderService } from '@aurora/modules/mailbox/imap/index.js';
 import { MailboxReaderService } from '@aurora/modules/mailbox/index.js';
 import { Microsoft365MailboxReaderService } from '@aurora/modules/mailbox/microsoft-365/index.js';
 import { Module, Provider } from '@nestjs/common';
 
-// Composition point (D10): the ONLY file that wires the abstract MailboxReaderService port to a
-// concrete implementation. Provider selection is a PROJECT decision made HERE, in code, not by an
-// env var — this repo wires Microsoft 365. A consuming bounded context keeps NO concrete-adapter
-// knowledge; it only imports `MailboxReaderModule` below. No module consumes it yet.
+import { MailboxReaderDispatcherService } from './mailbox-reader-dispatcher.service.js';
+
+// Composition point (D10): the ONLY place that wires the abstract MailboxReaderService port to
+// concrete implementations. Every adapter this deployment can read with is named here, and the
+// dispatcher routes each call by the provider the connection declares — a data choice made by the
+// caller, never an env var. A consuming bounded context keeps NO concrete-adapter knowledge; it
+// only imports `MailboxReaderModule` below. No module consumes it yet.
 export const mailboxReaderProviderBindings: Provider[] = [
-  { provide: MailboxReaderService, useClass: Microsoft365MailboxReaderService },
+  Microsoft365MailboxReaderService,
+  ImapMailboxReaderService,
+  { provide: MailboxReaderService, useClass: MailboxReaderDispatcherService },
 ];
 
 @Module({

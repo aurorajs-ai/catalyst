@@ -122,7 +122,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 9. CLI scaffold mirror (D14, HR-ARTIFACTS-001)
 
-- [ ] 9.1 Regenerate the mirror with `node scripts/packager/publish.mjs`. Verify `git status` under `packages/cli/src/templates/backend/application/` shows only these changes: `src/@aurora/modules/mailbox/**` (the `imap/` folder, `mailbox-address.ts` and the edited port and Microsoft 365 files), `src/@config/mailbox/**`, and the `imapflow` line in `package.json`.
+- [x] 9.1 Regenerate the mirror with `node scripts/packager/publish.mjs`. Verify `git status` under `packages/cli/src/templates/backend/application/` shows only these changes: `src/@aurora/modules/mailbox/**` (the `imap/` folder, `mailbox-address.ts` and the edited port and Microsoft 365 files), `src/@config/mailbox/**`, and the `imapflow` line in `package.json`.
 - [ ] 9.2 Run `pnpm test:packager` and `pnpm cli:test` (after `pnpm --dir packages/cli install` in the worktree); verify both exit 0.
 
 ## 10. Verification gates (fresh context, not the implementer)
