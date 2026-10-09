@@ -5,7 +5,7 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 1. Dependency (D12)
 
-- [ ] 1.1 Re-check `npm view imapflow time` and choose the newest 2.x version older than 24 hours (pnpm 12 default `minimumReleaseAge`, non-strict; `pnpm-workspace.yaml` sets only the exclude list). Add `"imapflow": "^<that version>"` to `backend/package.json` `dependencies` and run `pnpm install`. Verify the install exits 0, `pnpm-lock.yaml` resolves `imapflow` to a version that is at least 24 hours old, and the resolved version is recorded in T-253's notes.
+- [x] 1.1 Re-check `npm view imapflow time` and choose the newest 2.x version older than 24 hours (pnpm 12 default `minimumReleaseAge`, non-strict; `pnpm-workspace.yaml` sets only the exclude list). Add `"imapflow": "^<that version>"` to `backend/package.json` `dependencies` and run `pnpm install`. Verify the install exits 0, `pnpm-lock.yaml` resolves `imapflow` to a version that is at least 24 hours old, and the resolved version is recorded in T-253's notes.
 
 ## 2. Port surface (D2, D9)
 
