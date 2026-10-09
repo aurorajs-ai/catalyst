@@ -4,7 +4,7 @@ title: Crear el visor de PDF con miniaturas y paginación
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 08:22'
+updated_date: '2026-10-09 08:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -34,10 +34,10 @@ Test command: pnpm --filter aurora-front test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El visor renueva la URL firmada cuando caduca, sin perder la página actual
-- [ ] #2 El visor no conoce el concepto de factura
-- [ ] #3 Revisión visual hecha por una persona
-- [ ] #4 El visor muestra PDF de varias páginas con miniaturas, paginación y zoom; solo muestra PDF
+- [ ] #1 El visor muestra PDF de varias páginas con miniaturas, paginación y zoom; solo muestra PDF
+- [ ] #2 Cuando la URL cambia y el PDF es el mismo, el visor conserva la página actual y el zoom
+- [ ] #3 El visor no conoce el concepto de factura
+- [ ] #4 Revisión visual hecha por una persona
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,4 +56,6 @@ Decisiones del propietario (2026-10-09, sesión supervisada):
 - Librería: `pdfjs-dist` (capa `pdfjs-dist/web/pdf_viewer.mjs` para páginas, zoom y página actual). Las miniaturas no vienen en el paquete (`PDFThumbnailViewer` no se exporta); se pintan con la misma API. Barra de herramientas con Spartan.
 - Alcance: solo miniaturas, paginación y zoom. Búsqueda, rotación y demás se añaden a la barra cuando haya necesidad.
 - Solo PDF. `pdfjs-dist` rechaza un JPG o PNG suelto (`InvalidPDFException`). La pantalla de factura (T-154) elige: PDF → `pdf-viewer`; JPG o PNG → `<img>`. Se descartó convertir imágenes a PDF.
+
+URL firmada (2026-10-09): el visor recibe solo `src`. Descarga el PDF entero una vez (`disableRange: true`, `disableStream: true`), así la caducidad de 10 minutos no interrumpe la lectura. Cuando `src` cambia, compara `fingerprints` del PDF nuevo con el anterior: mismo PDF → conserva página y zoom; otro PDF → página 1. Sin temporizadores ni función de renovación.
 <!-- SECTION:NOTES:END -->

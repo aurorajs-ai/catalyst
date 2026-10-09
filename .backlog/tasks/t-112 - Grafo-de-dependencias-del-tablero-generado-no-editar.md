@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-09 08:19'
+updated_date: '2026-10-09 08:29'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,7 +32,7 @@ LISTAS — sin dependencias abiertas
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
-  T-155 [In Progress] - Crear el visor de PDF e imagen con miniaturas y paginación
+  T-155 [In Progress] - Crear el visor de PDF con miniaturas y paginación
   T-157 [In Progress] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
@@ -50,7 +50,7 @@ LISTAS — sin dependencias abiertas
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-253 [To Do] - Crear el adaptador IMAP del puerto de lectura de buzón
+  T-253 [In Progress] - Crear el adaptador IMAP del puerto de lectura de buzón
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
