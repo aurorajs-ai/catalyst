@@ -55,6 +55,16 @@
   "Of": "de",
   "OpenMenu": "Abrir menú",
   "Page": "Página",
+  "PdfViewer": {
+    "GoToPage": "Ir a la página {{page}}",
+    "Loading": "Cargando documento",
+    "LoadError": "No se pudo cargar el documento.",
+    "NextPage": "Página siguiente",
+    "PreviousPage": "Página anterior",
+    "Thumbnails": "Miniaturas de páginas",
+    "ZoomIn": "Acercar",
+    "ZoomOut": "Alejar"
+  },
   "ResetToDefault": "Restablecer",
   "Rows": "fila(s)",
   "RowsPerPage": "Filas por página:",
