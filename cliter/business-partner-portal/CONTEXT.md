@@ -417,13 +417,15 @@ What the projection writes, always through the handlers of the master (so the
 - **Legal entities**: each `to_SupplierCompany.CompanyCode` matches `legal-entity.externalId`
   (every match is assigned, SAP owns the set). A code without legal entity is ignored and logged.
   `business-partner.legalEntityIds` requires at least one, so a supplier with no matching legal
-  entity fails its row until the entity exists.
+  entity fails its row. The pull queue retries a failed row only while `attempts < maxAttempts`;
+  after that the supplier is projected again only when SAP changes that business partner.
 - **Deactivation**: `BusinessPartnerIsBlocked` or `IsMarkedForArchiving` sets `IamTenant.isActive`
   to false; nothing is ever deleted.
 - **Address**: only the address with `AddressUsage = XXDEFAULT`, as the primary active `BILLING`
   address matched by `externalId` = `AddressID`. A SAP address that is no longer the default is set
   inactive and not primary. An address with empty `externalId` (created by hand) is never touched.
-  An address without street, city or a resolvable country is skipped with a warning.
+  An XXDEFAULT address without street, city or a resolvable country is not projected: it is logged
+  and the stored addresses are left as they are.
 
 Portal-owned fields (for instance `purchasesFiscalPositionId`, email, phones) are never written nor
 cleared. No synchronized field is locked: a later SAP change overwrites the local edit. The

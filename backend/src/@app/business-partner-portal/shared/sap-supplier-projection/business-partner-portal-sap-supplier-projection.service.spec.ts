@@ -612,6 +612,32 @@ describe('BusinessPartnerPortalSapSupplierProjectionService', () => {
       expect(updatePartnerService.main).toHaveBeenCalledTimes(1);
     });
 
+    it.each([
+      ['a missing street', true, { StreetName: '' }],
+      ['an unknown country', false, { Country: 'ZZ' }],
+    ])(
+      'leaves the stored SAP addresses as they are when the new default address has %s',
+      async (_label, countryResolves, unprojectable) => {
+        if (!countryResolves) {
+          countryReader.findCountryByIso3166Alpha2.mockResolvedValue(null);
+        }
+        getAddresses.main.mockResolvedValue([
+          storedAddress({ id: OLD_SAP_ADDRESS_ID, externalId: '11111', isPrimary: true }),
+        ]);
+
+        await service.project(
+          raw({
+            to_BusinessPartnerAddress: {
+              results: [sapAddress({ AddressID: '22222', ...unprojectable })],
+            },
+          }),
+        );
+
+        expect(createAddressService.main).not.toHaveBeenCalled();
+        expect(updateAddressService.main).not.toHaveBeenCalled();
+      },
+    );
+
     it('leaves every address alone when SAP sends no default address', async () => {
       getAddresses.main.mockResolvedValue([storedAddress({ externalId: '11111' })]);
 

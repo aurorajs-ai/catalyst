@@ -213,14 +213,15 @@ export class BusinessPartnerPortalSapSupplierProjectionService {
       })) as StoredPartnerAddress[]
     ).filter(({ externalId }) => (externalId ?? '') !== '');
 
+    // An address that cannot be projected behaves like a missing one: the stored ones stay as they are.
     const fields = await this.addressFields(supplier.businessPartner, sapAddress);
-    if (fields !== null) {
-      await this.writeAddress(
-        businessPartner,
-        fields,
-        fromSap.find(({ externalId }) => externalId === sapAddress.addressId),
-      );
-    }
+    if (fields === null) return;
+
+    await this.writeAddress(
+      businessPartner,
+      fields,
+      fromSap.find(({ externalId }) => externalId === sapAddress.addressId),
+    );
 
     for (const previous of fromSap) {
       if (previous.externalId === sapAddress.addressId) continue;
