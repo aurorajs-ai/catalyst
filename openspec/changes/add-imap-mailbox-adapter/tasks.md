@@ -111,14 +111,14 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
 
 ## 8. Skill and registry (D14)
 
-- [ ] 8.1 Update `backend/.claude/skills/catalyst-provider-composition/SKILL.md` with the per-mailbox dispatcher case:
+- [x] 8.1 Update `backend/.claude/skills/catalyst-provider-composition/SKILL.md` with the per-mailbox dispatcher case:
   - a dispatcher bound in `@config/<bc>`, keyed by a port-declared const map;
   - a `Record<…>` as the compile-time completeness check;
   - selection by caller-declared data, never by an environment variable;
   - barrel-isolation guidance for a composition point that imports every adapter.
 
   Verify the skill cites `@config/mailbox` as its example and contradicts nothing else in it.
-- [ ] 8.2 Regenerate `.claude/skills/REGISTRY.md` with the `catalyst-update-skill-registry` skill; verify the diff only reflects the edited skill.
+- [x] 8.2 Regenerate `.claude/skills/REGISTRY.md` with the `catalyst-update-skill-registry` skill; verify the diff only reflects the edited skill.
 
 ## 9. CLI scaffold mirror (D14, HR-ARTIFACTS-001)
 
