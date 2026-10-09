@@ -1,8 +1,17 @@
 // First segment of a folder path that denotes the mailbox's inbox whatever its localized display name.
 export const MAILBOX_INBOX_FOLDER = 'Inbox';
 
+// Names of the mail providers a connection can be routed to; never a library or protocol type.
+export const MAILBOX_PROVIDER = {
+  MICROSOFT_365: 'MICROSOFT_365',
+  IMAP: 'IMAP',
+} as const;
+
+export type MailboxProvider = (typeof MAILBOX_PROVIDER)[keyof typeof MAILBOX_PROVIDER];
+
 export interface MailboxConnection {
   address: string;
+  provider: MailboxProvider;
   // Opaque to the port: its format belongs to the bound adapter. Never persisted, logged or returned.
   secret: string;
 }
