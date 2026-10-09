@@ -1,10 +1,10 @@
 ---
 id: T-253
 title: Crear el adaptador IMAP del puerto de lectura de buzón
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 14:51'
-updated_date: '2026-10-08 14:51'
+updated_date: '2026-10-09 10:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,3 +51,13 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Versión de imapflow resuelta: 2.2.11 (publicada 2026-10-08T08:26:55Z; la 2.3.0 no cumplía las 24 h de minimumReleaseAge de pnpm 12 al instalar, 2026-10-09 10:02 UTC). Lockfile: imapflow@2.2.11.
+
+Guarda de aislamiento observada fallando (tarea 6.1): con `export * from './imap/index.js'` en el barrel del puerto fallan 3 de 5 tests de mailbox-isolation.spec.ts (cinco exports exactos, ninguna importación de adaptador en el puerto, el barrel resuelve con imapflow lanzando). Al revertir, 5/5 en verde.
+
+Fuera de alcance, preexistente en main: `pnpm back:lint` falla por no-unused-vars en partner-address/*-tenant.handler.ts y `pnpm hr:lint-barrels` por HR-BARRELS-004 fuera de mailbox; tsc marca microsoft-365-token-cache.spec.ts:56. Ningún fichero del diff.
+<!-- SECTION:NOTES:END -->

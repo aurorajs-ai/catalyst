@@ -2606,36 +2606,6 @@ export interface OAuthUpdateSessionsInput {
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface PartnerCreatePartnerReplicaInput {
-    id: string;
-    businessPartner: GraphQLString;
-    name?: Nullable<GraphQLString>;
-    active: GraphQLBoolean;
-    addressCity?: Nullable<GraphQLString>;
-    addressCountry?: Nullable<GraphQLString>;
-    syncedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface PartnerUpdatePartnerReplicaByIdInput {
-    id: string;
-    businessPartner?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    active?: Nullable<GraphQLBoolean>;
-    addressCity?: Nullable<GraphQLString>;
-    addressCountry?: Nullable<GraphQLString>;
-    syncedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface PartnerUpdatePartnerReplicasInput {
-    id?: Nullable<string>;
-    businessPartner?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    active?: Nullable<GraphQLBoolean>;
-    addressCity?: Nullable<GraphQLString>;
-    addressCountry?: Nullable<GraphQLString>;
-    syncedAt?: Nullable<GraphQLISODateTime>;
-}
-
 export interface ProductionPlanningCreateAccountProductionOrderPositionInput {
     accountId: string;
     productionOrderPositionId: string;
@@ -3770,10 +3740,6 @@ export interface IQuery {
     oAuthFindScopeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthGetScopes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope>[] | Promise<Nullable<OAuthScope>[]>;
     oAuthPaginateScopes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    partnerFindPartnerReplica(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerFindPartnerReplicaById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerGetPartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
-    partnerPaginatePartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     productionPlanningFindAccountProductionOrderPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
     productionPlanningFindAccountProductionOrderPositionById(accountId?: Nullable<string>, productionOrderPositionId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
     productionPlanningGetAccountsProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition>[] | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>[]>;
@@ -4132,12 +4098,6 @@ export interface IMutation {
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthDeleteScopeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    partnerCreatePartnerReplica(payload: PartnerCreatePartnerReplicaInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerUpdatePartnerReplicaById(payload: PartnerUpdatePartnerReplicaByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerUpdatePartnerReplicas(payload: PartnerUpdatePartnerReplicasInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
-    partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerDeletePartnerReplicaById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
-    partnerDeletePartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
     productionPlanningCreateAccountProductionOrderPosition(payload: ProductionPlanningCreateAccountProductionOrderPositionInput): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
     productionPlanningCreateAccountsProductionOrderPositions(payload: Nullable<ProductionPlanningCreateAccountProductionOrderPositionInput>[]): boolean | Promise<boolean>;
     productionPlanningUpdateAccountProductionOrderPositionById(payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
@@ -5472,20 +5432,6 @@ export interface OAuthSession {
     expiresAt: GraphQLISODateTime;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface PartnerPartnerReplica {
-    id: string;
-    rowId: GraphQLInt;
-    businessPartner: GraphQLString;
-    name?: Nullable<GraphQLString>;
-    active: GraphQLBoolean;
-    addressCity?: Nullable<GraphQLString>;
-    addressCountry?: Nullable<GraphQLString>;
-    syncedAt?: Nullable<GraphQLISODateTime>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface ProductionPlanningAccountProductionOrderPosition {

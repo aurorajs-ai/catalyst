@@ -40,7 +40,6 @@ import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
-import { partnerRelations, partnerSchema } from '@app/partner/partner.relations.js';
 import {
   productionPlanningRelations,
   productionPlanningSchema,
@@ -63,7 +62,6 @@ export const auroraDrizzleSchema = {
   ...reportingSchema,
   ...lacremSchema,
   ...sapIntegrationSchema,
-  ...partnerSchema,
   ...businessPartnerPortalSchema,
   ...productionPlanningSchema,
   ...fixtureSchema,
@@ -360,7 +358,6 @@ export const auroraDrizzleRelations = {
   ...reportingRelations,
   ...lacremRelations,
   ...sapIntegrationRelations,
-  ...partnerRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
   ...fixtureRelations,

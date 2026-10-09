@@ -9,10 +9,10 @@ El bounded context `sap-integration` SHALL exponer un puerto `SapEventProjector`
 en `@bridges/sap-integration/` con cuatro métodos obligatorios: `handles` (array
 de tipos de evento que el projector atiende), `fetchSpec(event)` (devuelve el
 fetch-spec OData `{ service, entitySet, key, expand?, select? }` que el worker
-usará para obtener el objeto), `project(raw, event)` (aplica la ACL y hace upsert
-en la tabla réplica del consumidor), y `remove(key, event)` (política de borrado
-del consumidor) (per HR-BRIDGES-001). El token de inyección MUST vivir en
-`@bridges/sap-integration/` junto al puerto.
+usará para obtener el objeto), `project(raw, event)` (aplica la ACL y proyecta el
+objeto en el modelo del consumidor), y `remove(key, event)` (política de borrado
+del consumidor) (per HR-BRIDGES-001). El worker MUST descubrir los projectors a
+través del registro de handlers (`@Handler`), sin token de inyección.
 
 #### Scenario: Projector declara los tipos que atiende
 
@@ -59,7 +59,7 @@ content-blocked).
 #### Scenario: ACL mapea campo OData a campo canónico del modelo Aurora
 
 - **WHEN** `project(raw, event)` recibe el objeto OData con `BusinessPartnerFullName`
-- **THEN** lo mapea al campo canónico `name` de la réplica Aurora mediante una assignment tipada, sin coerción `as unknown as`
+- **THEN** lo mapea al campo canónico `name` del modelo Aurora mediante una assignment tipada, sin coerción `as unknown as`
 
 #### Scenario: Campo OData ausente o de tipo inesperado dispara validación runtime
 
@@ -84,22 +84,25 @@ consumidor, no del `sap-integration` BC.
 - **WHEN** el projector de `BusinessPartner` recibe `remove('1000667', event)`
 - **THEN** aplica la política elegida por el BC consumidor (p.ej. marcar como inactivo) y no realiza ninguna llamada a la API de SAP
 
-### Requirement: Projector piloto BusinessPartner proyecta la réplica de Partner
+### Requirement: Projector piloto BusinessPartner proyecta los proveedores del portal
 
-El BC que consume `sap-integration` SHALL incluir un adapter `BusinessPartnerProjector`
-que implementa `SapEventProjector` en `@bridges/partner/`, con `fetchSpec` que
-apunta a `API_BUSINESS_PARTNER`, ACL que mapea los campos OData al modelo Partner
-de Aurora, y upsert idempotente en la tabla réplica columnar de `@app/partner/`.
-El adapter MUST vivir en `@bridges/partner/`, cableado por `BridgesModule`
+El BC que consume `sap-integration` SHALL incluir un adapter
+`BusinessPartnerPortalBusinessPartnerProjectorAdapter` que implementa `SapEventProjector`
+en `@bridges/business-partner-portal/business-partner/adapters/`, con `fetchSpec` que
+apunta a `API_BUSINESS_PARTNER` (`A_BusinessPartner`), ACL que mapea los campos OData
+al modelo del portal y proyección idempotente de cada proveedor SAP en `IamTenant`,
+`business-partner`, sus sociedades y `partner-address`, delegada en los handlers de `business-partner-portal`.
+El adapter MUST vivir en `@bridges/business-partner-portal/`, registrado como provider del
+módulo `business-partner-portal` y descubierto por el registro de handlers mediante `@Handler`
 (per HR-BRIDGES-001).
 
-#### Scenario: BusinessPartnerProjector procesa evento Created y upserta la réplica
+#### Scenario: BusinessPartnerProjector procesa evento Created y proyecta el proveedor
 
 - **WHEN** el worker invoca `businessPartnerProjector.project(raw, event)` para un evento `BusinessPartner.Created`
-- **THEN** el projector mapea los campos OData al modelo Partner Aurora y ejecuta un upsert idempotente en la tabla réplica; si el registro ya existe (reintento), el upsert sobreescribe sin error
+- **THEN** el projector mapea los campos OData al modelo del portal y proyecta el proveedor (tenant, `business-partner` y dirección) de forma idempotente; si el registro ya existe (reintento), la proyección lo sobreescribe sin error
 
-#### Scenario: BusinessPartnerProjector procesa evento Changed y actualiza la réplica
+#### Scenario: BusinessPartnerProjector procesa evento Changed y actualiza el proveedor
 
 - **WHEN** el worker invoca `businessPartnerProjector.project(raw, event)` para un evento `BusinessPartner.Changed`
-- **THEN** el projector actualiza los campos cambiados en la réplica Partner con el estado actual traído de SAP
+- **THEN** el projector actualiza los campos cambiados del proveedor del portal con el estado actual traído de SAP
 

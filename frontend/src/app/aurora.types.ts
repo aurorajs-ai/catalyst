@@ -4498,12 +4498,6 @@ export type Mutation = {
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
-  partnerCreatePartnerReplica?: Maybe<PartnerPartnerReplica>;
-  partnerDeletePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
-  partnerDeletePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
-  partnerUpdatePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
-  partnerUpdatePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
-  partnerUpsertPartnerReplica?: Maybe<PartnerPartnerReplica>;
   productionPlanningCloseProductionOrderPosition: Scalars['Boolean']['output'];
   productionPlanningCreateAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
   productionPlanningCreateAccountsProductionOrderPositions: Scalars['Boolean']['output'];
@@ -5748,35 +5742,6 @@ export type MutationOAuthUpdateScopeByIdArgs = {
   payload: OAuthUpdateScopeByIdInput;
 };
 
-export type MutationPartnerCreatePartnerReplicaArgs = {
-  payload: PartnerCreatePartnerReplicaInput;
-};
-
-export type MutationPartnerDeletePartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationPartnerDeletePartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationPartnerUpdatePartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: PartnerUpdatePartnerReplicaByIdInput;
-};
-
-export type MutationPartnerUpdatePartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: PartnerUpdatePartnerReplicasInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationPartnerUpsertPartnerReplicaArgs = {
-  payload: PartnerUpdatePartnerReplicaByIdInput;
-};
-
 export type MutationProductionPlanningCloseProductionOrderPositionArgs = {
   id: Scalars['ID']['input'];
 };
@@ -6989,62 +6954,6 @@ export type Pagination = {
   total: Scalars['GraphQLInt']['output'];
 };
 
-export type PartnerCreatePartnerReplicaInput = {
-  active: Scalars['GraphQLBoolean']['input'];
-  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
-  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
-  businessPartner: Scalars['GraphQLString']['input'];
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-};
-
-export type PartnerPartnerReplica = {
-  __typename?: 'PartnerPartnerReplica';
-  /** Indica si el BusinessPartner está activo en SAP. Se deriva de los flagsSAP: active = !BusinessPartnerIsBlocked && !IsMarkedForArchiving (D9).Los partners bloqueados o marcados para archivo en SAP se proyectan comoinactive=false. También se establece a false cuando el projector recibeun evento Deleted (política marcar-inactivo en lugar de borrar). */
-  active: Scalars['GraphQLBoolean']['output'];
-  /** Ciudad principal del BusinessPartner. Mapeado desde el expandto_BusinessPartnerAddress (campo CityName del tipoA_BusinessPartnerAddressType). Nullable porque la dirección puede no estarregistrada en SAP o el expand puede devolver una colección vacía. */
-  addressCity?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Código de país ISO 3166-1 alpha-2 o alpha-3 del BusinessPartner. Mapeadodesde to_BusinessPartnerAddress (campo Country). Máximo 3 caracteres(SAP usa alpha-3 internamente). Nullable por las mismas razones queaddressCity. */
-  addressCountry?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Clave primaria del BusinessPartner en SAP S/4HANA (campo BusinessPartnerdel entitySet A_BusinessPartner, API_BUSINESS_PARTNER). Máximo 10caracteres (longitud estándar del número de BP en SAP). Declarado UNIQUEpara garantizar que cada BusinessPartner SAP tiene exactamente una fila enla réplica, habilitando el upsert idempotente en cada proyecciónCreated/Changed. */
-  businessPartner: Scalars['GraphQLString']['output'];
-  /** Timestamp de creación del registro de réplica. Corresponde al primerevento Created o Changed procesado para este BusinessPartner. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp de borrado lógico. En la réplica de BusinessPartner, el borradofísico no se usa: los partners inactivos se marcan con active=false.Este campo se reserva para retención controlada de datos. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Identificador interno UUID de la réplica. Generado automáticamente en elupsert inicial. Clave primaria Aurora; no es la clave SAP (esa es el campobusinessPartner). */
-  id: Scalars['ID']['output'];
-  /** Nombre completo del BusinessPartner. Mapeado desde BusinessPartnerFullNameen la respuesta OData de A_BusinessPartner. Nullable porque SAP puededevolver el campo vacío en registros incompletos. Usado para mostrar elpartner en listas y búsquedas dentro de Aurora. */
-  name?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Identificador secuencial autoincremental. Uso interno para ordenación yreferencias legibles. No expuesto en APIs externas. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp de la última proyección exitosa desde SAP para esta réplica.Actualizado por BusinessPartnerProjector.project() en cada upsert. NULLindica que el registro fue creado manualmente o la sincronización nuncacompletó. Usado para detectar réplicas desactualizadas y calcular el lagde sincronización por registro. */
-  syncedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp de la última modificación del registro. Actualizado en cadaproyección de evento Changed. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type PartnerUpdatePartnerReplicaByIdInput = {
-  active?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
-  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
-  businessPartner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-};
-
-export type PartnerUpdatePartnerReplicasInput = {
-  active?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  addressCity?: InputMaybe<Scalars['GraphQLString']['input']>;
-  addressCountry?: InputMaybe<Scalars['GraphQLString']['input']>;
-  businessPartner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-};
-
 export type ProductionPlanningAccountProductionOrderPosition = {
   __typename?: 'ProductionPlanningAccountProductionOrderPosition';
   account?: Maybe<IamAccount>;
@@ -7966,10 +7875,6 @@ export type Query = {
   oAuthPaginateCredentials: Pagination;
   oAuthPaginateRefreshTokens: Pagination;
   oAuthPaginateScopes: Pagination;
-  partnerFindPartnerReplica?: Maybe<PartnerPartnerReplica>;
-  partnerFindPartnerReplicaById?: Maybe<PartnerPartnerReplica>;
-  partnerGetPartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
-  partnerPaginatePartnerReplicas: Pagination;
   productionPlanningFindAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
   productionPlanningFindAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
   productionPlanningFindEquipment?: Maybe<ProductionPlanningEquipment>;
@@ -9488,26 +9393,6 @@ export type QueryOAuthPaginateRefreshTokensArgs = {
 };
 
 export type QueryOAuthPaginateScopesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryPartnerFindPartnerReplicaArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryPartnerFindPartnerReplicaByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryPartnerGetPartnerReplicasArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryPartnerPaginatePartnerReplicasArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };

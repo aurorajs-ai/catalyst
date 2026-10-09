@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-09 07:54'
+updated_date: '2026-10-09 09:34'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,15 +29,15 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
-  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
-  T-155 [In Progress] - Crear el visor de PDF e imagen con miniaturas y paginación
+  T-155 [In Progress] - Crear el visor de PDF con miniaturas y paginación
   T-157 [In Progress] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-164 [In Progress] - Abrir la escritura programática de campos personalizados por un puerto
+  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
+  T-167 [To Do] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
@@ -49,16 +49,16 @@ LISTAS — sin dependencias abiertas
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-253 [To Do] - Crear el adaptador IMAP del puerto de lectura de buzón
+  T-253 [In Progress] - Crear el adaptador IMAP del puerto de lectura de buzón
 EN ESPERA
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-135
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-135
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas  espera a: T-135
+  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-253
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado  espera a: T-135, T-155
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
-  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
-  T-167 [To Do] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto  espera a: T-164
+  T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools  espera a: T-253
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-135, T-137, T-138, T-165, T-167
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169

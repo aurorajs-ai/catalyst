@@ -6,7 +6,6 @@ import {
   parseSapDate,
   parseSapTime,
   readPassPosition,
-  sapPullPendingEvent,
   subtractOverlap,
   type SapPullFields,
 } from './sap-pull-delta.js';
@@ -244,13 +243,5 @@ describe('deltaOrderBy()', () => {
 
   it('(aa) pass B orders by creation date, creation time and key', () => {
     expect(deltaOrderBy(FIELDS, 'B')).toEqual(['CreatedOn', 'CreatedAt', 'Key']);
-  });
-});
-
-describe('sapPullPendingEvent()', () => {
-  it('(ag) names the doorbell after the business object code', () => {
-    expect(sapPullPendingEvent('BusinessPartner')).toBe(
-      'sapIntegration.sapPullRecord.pending.BusinessPartner',
-    );
   });
 });

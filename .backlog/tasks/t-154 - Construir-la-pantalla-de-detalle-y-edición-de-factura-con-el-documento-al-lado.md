@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-06 10:18'
+updated_date: '2026-10-09 08:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -65,4 +65,6 @@ Sugerencia del propietario (2026-09-18), a valorar durante el desarrollo, NO es 
 Corrección (2026-09-18): la factura es un documento inmutable y guarda copia desnormalizada de los datos del proveedor y de la sociedad. Anula cualquier lectura anterior de esta tarea que diga que la factura solo referencia al maestro. La sugerencia del dialog con el formulario del maestro sigue en pie: tras guardarlo, reasigna el proveedor.
 
 Nota de T-142 (2026-10-06): el detalle muestra como aviso las líneas de trazabilidad de CIF de proveedor divergente (SUPPLIER_TIN_MISMATCH) y de CIF de cliente sin sociedad.
+
+Nota de T-155 (2026-10-09): el visor compartido `@aurora/components/pdf-viewer` solo muestra PDF. Esta pantalla elige por tipo de fichero: PDF → `pdf-viewer`; JPG o PNG → `<img>`. La URL firmada caduca a los 10 minutos (BR-BPP-SUPPLIER-DOCUMENT-004): la rama `<img>` también la tiene que renovar.
 <!-- SECTION:NOTES:END -->
