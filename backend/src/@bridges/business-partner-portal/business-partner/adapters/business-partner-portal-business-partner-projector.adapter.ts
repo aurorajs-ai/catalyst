@@ -1,6 +1,10 @@
 import { BusinessPartnerPortalSapSupplierProjectionService } from '@app/business-partner-portal/shared/sap-supplier-projection/index.js';
 import { Handler } from '@aurora/modules/handler-registry/index.js';
-import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/sap-event/index.js';
+import {
+  SapEvent,
+  SapEventProjector,
+  SapFetchSpec,
+} from '@bridges/sap-integration/sap-event/index.js';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 
 const BP_CREATED = 'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1';
