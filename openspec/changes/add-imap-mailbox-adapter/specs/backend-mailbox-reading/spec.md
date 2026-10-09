@@ -75,7 +75,7 @@ the port.
 #### Scenario: A provider without an adapter does not compile
 
 - **WHEN** a provider name is added to the port's provider set and no adapter is registered for it at the composition point
-- **THEN** type checking fails at the composition point
+- **THEN** the build fails type checking the dispatcher's `Record<MailboxProvider, …>` of adapters
 
 #### Scenario: Every adapter is visible in one place
 

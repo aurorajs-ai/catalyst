@@ -109,7 +109,11 @@ describe('toMailboxReaderError', () => {
       MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
     ],
     ['host unreachable', { code: 'EHOSTUNREACH' }, MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
-    ['network unreachable', { code: 'ENETUNREACH' }, MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
+    [
+      'network unreachable',
+      { code: 'ENETUNREACH' },
+      MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+    ],
     ['server throttling', { code: 'ETHROTTLE' }, MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
     [
       'a NO the table does not name',

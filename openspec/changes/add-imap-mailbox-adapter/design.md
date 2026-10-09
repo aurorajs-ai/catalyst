@@ -142,7 +142,7 @@ The dispatcher spec builds the dispatcher with two hand-made fakes extending `Ma
 
 - routing per provider for each of the four methods, with the other adapter's spy not called;
 - the same error instance is rethrown;
-- a `// @ts-expect-error` on a `Record` missing one provider, which proves the completeness check fails.
+- no completeness test: the build type-checks the dispatcher's own `Record<MailboxProvider, MailboxReaderService>`, so a provider without an adapter fails `tsc` there.
 
 *Alternatives rejected:*
 
