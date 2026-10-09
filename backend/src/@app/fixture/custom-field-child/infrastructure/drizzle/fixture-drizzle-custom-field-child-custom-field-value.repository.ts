@@ -2,14 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/fixture/custom-field-child.aurora.yaml
  *
- * complete-custom-fields-capability, group 1, task 1.4 (design.md D2 point
- * "A value repository"). Thin wrapper over `DrizzleRepositoryBase`'s
- * protected primitives — no aggregate-shaped CRUD surface (this is a
- * satellite table, not a first-class module):
- *  - `upsert` on the UNIQUE(customFieldChildId, definitionId) conflict target;
- *  - `deleteByDefinitionId` removes exactly one (parent, definition) row;
- *  - `findByParentId` reads every persisted row for a parent, for the value
- *    service's required-check on update (D3, resulting state = persisted ⊕ submitted).
+ * The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
+ * protected primitives (a satellite table, not a first-class module). It implements `tools`'
+ * neutral `IToolsCustomFieldValueRepository`, mapping the item id to this table's
+ * `customFieldChildId` column; the registration provider hands it to `tools` at boot.
  */
 import {
   AuditingRunner,
@@ -17,13 +13,20 @@ import {
   DrizzleCriteria,
   DrizzleRepositoryBase,
   type DrizzleDatabaseLike,
-  type LiteralObject,
+  type RepositoryOptions,
 } from '@aurorajs.dev/core-back';
+import {
+  IToolsCustomFieldValueRepository,
+  type ToolsCustomFieldValueRow,
+} from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { fixtureCustomFieldChildCustomFieldValueTable } from './fixture-drizzle-custom-field-child-custom-field-value.schema.js';
 
 @Injectable()
-export class FixtureDrizzleCustomFieldChildCustomFieldValueRepository extends DrizzleRepositoryBase {
+export class FixtureDrizzleCustomFieldChildCustomFieldValueRepository
+  extends DrizzleRepositoryBase
+  implements IToolsCustomFieldValueRepository
+{
   constructor(
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
@@ -36,47 +39,52 @@ export class FixtureDrizzleCustomFieldChildCustomFieldValueRepository extends Dr
     this.aggregateName = 'FixtureCustomFieldChildCustomFieldValue';
   }
 
-  /** Every persisted value row for `parentId` — the "persisted" half of D3's resulting-state check. */
-  async findByParentId(
-    parentId: string,
-    repositoryOptions?: LiteralObject,
-  ): Promise<LiteralObject[]> {
-    return this.executeFindMany(
-      { where: { customFieldChildId: { eq: parentId } } },
+  async findByItemId(
+    itemId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldValueRow[]> {
+    return (await this.executeFindMany(
+      { where: { customFieldChildId: { eq: itemId } } },
       { repositoryOptions },
+    )) as ToolsCustomFieldValueRow[];
+  }
+
+  /** Insert-or-update keyed by the (customFieldChildId, definitionId) UNIQUE pair. */
+  async upsert(
+    itemId: string,
+    row: ToolsCustomFieldValueRow,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void> {
+    await this.executeUpsert(
+      { ...row, customFieldChildId: itemId },
+      {
+        ...repositoryOptions,
+        conflictTarget: [
+          fixtureCustomFieldChildCustomFieldValueTable.customFieldChildId,
+          fixtureCustomFieldChildCustomFieldValueTable.definitionId,
+        ],
+        conflictUpdateFields: [
+          'valueText',
+          'valueNumber',
+          'valueDate',
+          'valueBoolean',
+          'valueOptionId',
+          'valueOptionIds',
+          'valueEncrypted',
+          'updatedAt',
+        ],
+      },
     );
   }
 
-  /** Insert-or-update a single value row, keyed by the (customFieldChildId, definitionId) UNIQUE pair. */
-  async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
-    await this.executeUpsert(data, {
-      ...repositoryOptions,
-      conflictTarget: [
-        fixtureCustomFieldChildCustomFieldValueTable.customFieldChildId,
-        fixtureCustomFieldChildCustomFieldValueTable.definitionId,
-      ],
-      conflictUpdateFields: [
-        'valueText',
-        'valueNumber',
-        'valueDate',
-        'valueBoolean',
-        'valueOptionId',
-        'valueOptionIds',
-        'valueEncrypted',
-        'updatedAt',
-      ],
-    });
-  }
-
-  /** Removes exactly one value row for the (parentId, definitionId) pair — a submitted `value: null` (D3). */
   async deleteByDefinitionId(
-    parentId: string,
+    itemId: string,
     definitionId: string,
-    repositoryOptions?: LiteralObject,
+    repositoryOptions?: RepositoryOptions,
   ): Promise<void> {
     const translation = this.translateStatement({
       where: {
-        customFieldChildId: { eq: parentId },
+        customFieldChildId: { eq: itemId },
         definitionId: { eq: definitionId },
       },
     });

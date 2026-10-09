@@ -3,6 +3,8 @@ import {
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
+import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { ToolsCustomFieldEntityRegistrarAdapter } from './tools-custom-field-entity-registrar.adapter.js';
@@ -13,6 +15,12 @@ const ENTITY_TYPE = 'IamTag';
 const LABEL = 'Tags';
 const EXISTING_ID = 'a1e6a5f0-3f2a-4b8f-9c2e-1f1a2b3c4d5e';
 
+const valueRepository: IToolsCustomFieldValueRepository = {
+  findByItemId: vi.fn(),
+  upsert: vi.fn(),
+  deleteByDefinitionId: vi.fn(),
+};
+
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
 describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
@@ -20,11 +28,13 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
   let findService: { main: Mock };
   let createHandler: { main: Mock };
   let updateHandler: { main: Mock };
+  let registry: { register: Mock };
 
   beforeEach(async () => {
     findService = { main: vi.fn() };
     createHandler = { main: vi.fn() };
     updateHandler = { main: vi.fn() };
+    registry = { register: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -32,6 +42,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
         { provide: ToolsFindCustomFieldEntityService, useValue: findService },
         { provide: ToolsCreateCustomFieldEntityHandler, useValue: createHandler },
         { provide: ToolsUpdateCustomFieldEntityByIdHandler, useValue: updateHandler },
+        { provide: ToolsCustomFieldValueRepositoryRegistryService, useValue: registry },
       ],
     }).compile();
 
@@ -43,7 +54,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
       findService.main.mockResolvedValue(null);
       createHandler.main.mockResolvedValue(undefined);
 
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       expect(findService.main).toHaveBeenCalledWith(
         expect.objectContaining({ where: { entityType: { eq: ENTITY_TYPE } } }),
@@ -60,7 +71,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
       findService.main.mockResolvedValue(null);
       createHandler.main.mockResolvedValue(undefined);
 
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       const payload = createHandler.main.mock.calls[0][0] as { id: string };
       expect(typeof payload.id).toBe('string');
@@ -78,7 +89,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
       });
       updateHandler.main.mockResolvedValue(undefined);
 
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       expect(updateHandler.main).toHaveBeenCalledTimes(1);
       const payload = updateHandler.main.mock.calls[0][0] as Record<string, unknown>;
@@ -95,7 +106,7 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
         isActive: false,
       });
 
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       // Label unchanged AND isActive never touched → no write at all.
       expect(updateHandler.main).not.toHaveBeenCalled();
@@ -112,8 +123,8 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
         isActive: true,
       });
 
-      await adapter.register(ENTITY_TYPE, LABEL);
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       expect(createHandler.main).not.toHaveBeenCalled();
       expect(updateHandler.main).not.toHaveBeenCalled();
@@ -131,8 +142,8 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
         isActive: true,
       });
 
-      await adapter.register(ENTITY_TYPE, LABEL);
-      await adapter.register(ENTITY_TYPE, LABEL);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
 
       expect(createHandler.main).toHaveBeenCalledTimes(1);
       expect(createHandler.main).toHaveBeenCalledWith(
@@ -146,6 +157,18 @@ describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
   describe('type conformance', () => {
     it('adapter implements IToolsCustomFieldEntityRegistrar contract (register present)', () => {
       expect(typeof adapter.register).toBe('function');
+    });
+  });
+
+  // ─── T-164 — the value repository travels with the registration ─────────────
+
+  describe('value repository', () => {
+    it('hands the entity value repository to the registry', async () => {
+      findService.main.mockResolvedValue(null);
+
+      await adapter.register(ENTITY_TYPE, LABEL, valueRepository);
+
+      expect(registry.register).toHaveBeenCalledWith(ENTITY_TYPE, valueRepository);
     });
   });
 });

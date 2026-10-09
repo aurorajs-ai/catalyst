@@ -95,21 +95,17 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
 <% if (hasCustomFields) { -%>
-<%_ /* complete-custom-fields-capability, group 1, task 1.6 (design.md D1):
-      taken off BEFORE the parent service runs, validated (steps 1-5, D2)
-      BEFORE any transaction opens. Update mode reads the persisted rows
-      (D3, resulting state = persisted ⊕ submitted) — this omits nothing:
-      even an update that sends no customFieldValues still runs the
-      required check (D3 "Update without values"). */ _%>
+<%_ /* Taken off BEFORE the parent service runs. The values are validated and written inside the
+      transaction below in 'update' mode (resulting state = persisted ⊕ submitted), so even an
+      update that sends no customFieldValues still runs the required check. */ _%>
     const { customFieldValues, ...basePayload } = payload;
 
-<%_ /* Existence + constraint check runs BEFORE buildWritePlan: the value
-      service's own persisted-row read (repository.findByParentId) does NOT
-      apply `constraint`, so without this upfront check a missing or
-      out-of-scope id would surface as a 400 (buildWritePlan's required-value
-      rejection) instead of a 404, and the write plan would be built against
-      a row outside the caller's scope. Reused below (non-i18n branch) instead
-      of fetching the row twice. */ _%>
+<%_ /* Existence + constraint check runs BEFORE the transaction: the value
+      store's persisted-row read does NOT apply `constraint`, so without this
+      upfront check a missing or out-of-scope id would surface as a 400 (the
+      required-value rejection) instead of a 404, and the values would be
+      validated against a row outside the caller's scope. Reused below
+      (non-i18n branch) instead of fetching the row twice. */ _%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
@@ -123,8 +119,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
         `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> with <%= it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).map(prop => `${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}: \${payload.${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}}`).join(', ') %>, not found`,
       );
     }
-
-    const writePlan = await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id);
 
 <% } -%>
 <% if (isI18nTable) { -%>
@@ -145,7 +139,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
         constraint,
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', { transaction: tx });
     });
 <% } else { -%>
     await this.updateByIdService.main(
@@ -183,8 +177,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       );
     }
 <% } /* !hasCustomFields — the hasCustomFields prelude above already fetched
-      and null-checked this same row (existence check runs before
-      buildWritePlan), so reuse it here instead of fetching twice. */ -%>
+      and null-checked this same row, so reuse it here instead of fetching twice. */ -%>
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
@@ -228,7 +221,7 @@ _%>
         constraint,
         txHandlerMeta,
       );
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', { transaction: tx });
     });
 <% } else { -%>
     await this.updateByIdService.main(

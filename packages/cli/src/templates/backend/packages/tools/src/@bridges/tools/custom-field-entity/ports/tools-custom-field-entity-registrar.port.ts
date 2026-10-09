@@ -32,6 +32,18 @@
  *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
  */
+import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/ports/index.js';
+
 export interface IToolsCustomFieldEntityRegistrar {
-  register(entityType: string, label: string | null): Promise<void>;
+  /**
+   * `valueRepository` is the module's generated value repository: `tools` keeps it in memory and
+   * reads/writes the entity's values through it (`IToolsCustomFieldValueStore`). It is the only
+   * way `tools` reaches a consumer's satellite table, so an entityType registered without one
+   * cannot store values.
+   */
+  register(
+    entityType: string,
+    label: string | null,
+    valueRepository: IToolsCustomFieldValueRepository,
+  ): Promise<void>;
 }

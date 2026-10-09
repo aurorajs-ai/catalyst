@@ -17,13 +17,18 @@
  * reboot of the registering BC. Both the create and update paths go through
  * the generated HANDLERS (not the services) so `@ApplySchema`/`@EmitEvent`
  * fire, mirroring `IamBoundedContextWriterAdapter`.
+ *
+ * The entity's value repository goes to `ToolsCustomFieldValueRepositoryRegistryService`, through
+ * which the value store reaches the consumer's satellite table.
  */
 import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
+import { ToolsCustomFieldValueRepositoryRegistryService } from '@app/tools/custom-field-entity/shared/services/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
+import type { IToolsCustomFieldValueRepository } from '@bridges/tools/custom-field/ports/index.js';
 import { Injectable } from '@nestjs/common';
 import type { IToolsCustomFieldEntityRegistrar } from '../ports/index.js';
 
@@ -33,9 +38,16 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
     private readonly findService: ToolsFindCustomFieldEntityService,
     private readonly createHandler: ToolsCreateCustomFieldEntityHandler,
     private readonly updateHandler: ToolsUpdateCustomFieldEntityByIdHandler,
+    private readonly valueRepositoryRegistry: ToolsCustomFieldValueRepositoryRegistryService,
   ) {}
 
-  async register(entityType: string, label: string | null): Promise<void> {
+  async register(
+    entityType: string,
+    label: string | null,
+    valueRepository: IToolsCustomFieldValueRepository,
+  ): Promise<void> {
+    this.valueRepositoryRegistry.register(entityType, valueRepository);
+
     const existing = await this.findService.main({
       where: { entityType: { eq: entityType } },
     } satisfies QueryStatement);

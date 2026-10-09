@@ -10,6 +10,7 @@
     "customFieldValueRequired": "Missing required custom field value(s): {keys}",
     "customFieldValueInvalidType": "Custom field \"{key}\" has an invalid value type",
     "customFieldValueInvalidOption": "Custom field \"{key}\" received option id(s) not in its active option catalog: {optionIds}",
-    "customFieldValueBulkNotAllowed": "Bulk create does not accept custom field values — use the generated create instead"
+    "customFieldValueBulkNotAllowed": "Bulk create does not accept custom field values — use the generated create instead",
+    "customFieldDefinitionKeyNotFound": "No custom field definition with key \"{key}\""
   }
 }

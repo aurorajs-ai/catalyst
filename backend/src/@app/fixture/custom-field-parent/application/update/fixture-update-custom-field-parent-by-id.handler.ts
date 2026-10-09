@@ -47,12 +47,6 @@ export class FixtureUpdateCustomFieldParentByIdHandler {
       throw new NotFoundException(`FixtureCustomFieldParent with id: ${payload.id}, not found`);
     }
 
-    const writePlan = await this.customFieldValueService.buildWritePlan(
-      customFieldValues,
-      'update',
-      payload.id,
-    );
-
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(
       handlerMeta?.meta?.contentLanguage as string,
@@ -69,7 +63,9 @@ export class FixtureUpdateCustomFieldParentByIdHandler {
         repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
       };
       await this.updateByIdService.main(basePayload, lang, constraint, txHandlerMeta);
-      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', {
+        transaction: tx,
+      });
     });
 
     // re-add the i18n join so the just-written companion row comes back on the response

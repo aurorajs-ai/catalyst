@@ -458,10 +458,11 @@ export function removeLocalAuthenticationDefaults(sourceFile: SourceFile): void 
   sourceFile.saveSync();
 }
 
-/** The four bridge provider files `tools` ships under `@bridges/providers/`, without extension. */
+/** The five bridge provider files `tools` ships under `@bridges/providers/`, without extension. */
 const TOOLS_BRIDGE_FILES = [
   'tools-custom-field-definition-reader.bridge',
   'tools-custom-field-entity-registrar.bridge',
+  'tools-custom-field-value-store.bridge',
   'tools-key-value-config.bridge',
   'tools-key-value-seeder.bridge',
 ] as const;
@@ -505,6 +506,7 @@ export async function wireToolsBackend(
   ]);
   ImportDriver.createImportItems(sourceFile, '@bridges/tools/custom-field/index.js', [
     'TOOLS_CUSTOM_FIELD_DEFINITION_READER',
+    'TOOLS_CUSTOM_FIELD_VALUE_STORE',
   ]);
   ImportDriver.createImportItems(
     sourceFile,
@@ -514,6 +516,7 @@ export async function wireToolsBackend(
   ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
     'toolsCustomFieldDefinitionReaderBridge',
     'toolsCustomFieldEntityRegistrarBridge',
+    'toolsCustomFieldValueStoreBridge',
     'toolsKeyValueConfigBridge',
     'toolsKeyValueSeederBridge',
   ]);
@@ -533,6 +536,7 @@ export async function wireToolsBackend(
     'toolsKeyValueSeederBridge',
     'toolsCustomFieldDefinitionReaderBridge',
     'toolsCustomFieldEntityRegistrarBridge',
+    'toolsCustomFieldValueStoreBridge',
   ]) {
     addToModule('providers', bridge);
   }
@@ -542,6 +546,7 @@ export async function wireToolsBackend(
     'TOOLS_KEY_VALUE_SEEDER',
     'TOOLS_CUSTOM_FIELD_DEFINITION_READER',
     'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
+    'TOOLS_CUSTOM_FIELD_VALUE_STORE',
   ]) {
     addToModule('exports', token);
   }

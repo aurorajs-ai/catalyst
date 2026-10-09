@@ -10,6 +10,7 @@
     "customFieldValueRequired": "Faltan valores de campos personalizados obligatorios: {keys}",
     "customFieldValueInvalidType": "El campo personalizado \"{key}\" tiene un tipo de valor inválido",
     "customFieldValueInvalidOption": "El campo personalizado \"{key}\" recibió id(s) de opción que no están en su catálogo de opciones activas: {optionIds}",
-    "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada"
+    "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada",
+    "customFieldDefinitionKeyNotFound": "No existe ninguna definición de campo personalizado con la clave \"{key}\""
   }
 }
