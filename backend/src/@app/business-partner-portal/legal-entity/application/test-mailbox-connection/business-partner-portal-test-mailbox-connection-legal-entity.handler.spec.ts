@@ -48,6 +48,7 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
   });
 
   const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
   const mailboxReader = { testConnection: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
   let ciphertext: string;
@@ -55,6 +56,8 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
 
   const persisted = (overrides: Record<string, unknown> = {}) => ({
     id: LEGAL_ENTITY_ID,
+    externalId: '1000',
+    isConfigurationComplete: true,
     mailboxProvider: 'MICROSOFT_365',
     mailboxAddress: 'invoices@acme.example',
     mailboxCredentials: ciphertext,
@@ -69,6 +72,7 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
 
     handler = new BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler(
       findByIdService as never,
+      updateByIdService as never,
       mailboxReader as never,
     );
   });
@@ -83,6 +87,56 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
       { provider: 'MICROSOFT_365', address: 'invoices@acme.example', secret: SECRET },
       ['Inbox', 'Inbox/Processed'],
     );
+  });
+
+  describe('isConfigurationComplete recomputation (BR-BPP-LEGAL-ENTITY-003)', () => {
+    it('persists true, through the update service, when the test succeeds on a record flagged false that is in fact complete', async () => {
+      findByIdService.main.mockImplementation(async () =>
+        persisted({ isConfigurationComplete: false }),
+      );
+
+      await expect(handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta)).resolves.toEqual({
+        success: true,
+      });
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        { id: LEGAL_ENTITY_ID, isConfigurationComplete: true },
+        undefined,
+        handlerMeta,
+      );
+    });
+
+    it('persists false when the test succeeds on a record flagged true that lacks a piece the connection does not read (externalId)', async () => {
+      findByIdService.main.mockImplementation(async () => persisted({ externalId: null }));
+
+      await handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta);
+
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        { id: LEGAL_ENTITY_ID, isConfigurationComplete: false },
+        undefined,
+        handlerMeta,
+      );
+    });
+
+    it('writes nothing when the computed flag already equals the persisted one', async () => {
+      await handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing when the test fails', async () => {
+      findByIdService.main.mockImplementation(async () =>
+        persisted({ isConfigurationComplete: false }),
+      );
+      mailboxReader.testConnection.mockRejectedValue(
+        new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'rejected'),
+      );
+
+      await handler.main({ id: LEGAL_ENTITY_ID }, undefined, handlerMeta);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
   });
 
   it('never returns the secret nor its ciphertext', async () => {

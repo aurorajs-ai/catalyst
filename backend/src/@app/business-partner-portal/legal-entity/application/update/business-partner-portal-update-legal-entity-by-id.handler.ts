@@ -43,8 +43,8 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     // persisted `legalEntity` comes from the SERVICE (not the @Format-decorated
     // handler), so mailboxCredentials arrives here as raw ciphertext, not the
     // masked `undefined` a client read would see — presence is all this needs.
-    // Saving is also the ONLY way back to `true` after the ingestion job set it
-    // to `false` for rejected credentials.
+    // Saving is one way back to `true` after the ingestion job set it to `false`
+    // for rejected credentials; a successful mailbox connection test is the other.
     const isConfigurationComplete = businessPartnerPortalComputeLegalEntityConfigurationComplete({
       externalId: 'externalId' in payload ? payload.externalId : legalEntity.externalId,
       mailboxProvider:
