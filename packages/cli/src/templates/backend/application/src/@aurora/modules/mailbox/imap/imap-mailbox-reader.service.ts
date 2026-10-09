@@ -7,7 +7,7 @@ import { MAILBOX_READER_ERROR_CODE, MailboxReaderError } from '../mailbox-reader
 import { MailboxReaderService } from '../mailbox-reader.service.js';
 import { MailboxAttachment, MailboxConnection, MailboxMessage } from '../mailbox-reader.types.js';
 import { ImapConnection, parseImapConnection } from './imap-connection.js';
-import { toMailboxReaderError } from './imap-error.js';
+import { providerUnavailableError, toMailboxReaderError } from './imap-error.js';
 import { ImapFolderListEntry, resolveImapFolderPath } from './imap-folder-path.js';
 import {
   decodeMessageRef,
@@ -88,6 +88,11 @@ function toReceivedAt(internalDate: FetchMessageObject['internalDate']): Date {
   return receivedAt;
 }
 
+function decodedSize(node: MessageStructureObject): number {
+  const size = node.size ?? 0;
+  return node.encoding === 'base64' ? Math.floor((size * 3) / 4) : size;
+}
+
 // A file attachment is a leaf part that carries a file name. An attached mail item is skipped
 // without descending into it: its own attachments belong to that inner message.
 function collectAttachments(node: MessageStructureObject, attachments: MailboxAttachment[]): void {
@@ -110,7 +115,8 @@ function collectAttachments(node: MessageStructureObject, attachments: MailboxAt
     attachmentRef: node.part ?? '1',
     name,
     contentType: node.type,
-    size: node.size ?? 0,
+    // The structure reports the transfer-encoded octets; base64 carries 3 bytes per 4 characters.
+    size: decodedSize(node),
     isInline: node.disposition === 'inline',
   });
 }
@@ -203,8 +209,6 @@ export class ImapMailboxReaderService extends MailboxReaderService {
           throw messageNotFound();
         }
 
-        // Every chunk is collected on purpose: the consumer refuses oversize attachments from the
-        // listed size before asking for the content.
         const chunks: Buffer[] = [];
         for await (const chunk of content) {
           chunks.push(Buffer.from(chunk));
@@ -238,6 +242,10 @@ export class ImapMailboxReaderService extends MailboxReaderService {
           uid: true,
         });
         if (!moved) {
+          // The library swallows a dropped connection and answers false.
+          if (!client.usable) {
+            throw providerUnavailableError();
+          }
           throw unexpectedResponse('The server did not complete the move');
         }
       });

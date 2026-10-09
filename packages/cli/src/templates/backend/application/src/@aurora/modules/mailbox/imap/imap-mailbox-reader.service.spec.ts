@@ -40,6 +40,7 @@ const harness = vi.hoisted(() => {
     failures: {} as Record<string, unknown>,
     moveResult: {} as unknown,
     logoutFails: false,
+    usableAfterMove: true,
   };
 
   class FakeImapFlow {
@@ -51,6 +52,7 @@ const harness = vi.hoisted(() => {
     downloads: unknown[][] = [];
     moves: unknown[][] = [];
     mailbox: any = false;
+    usable = true;
 
     constructor(options: Record<string, any>) {
       this.options = options;
@@ -134,6 +136,7 @@ const harness = vi.hoisted(() => {
       this.calls.push('messageMove');
       this.moves.push([range, destination, options]);
       this.fail('messageMove');
+      this.usable = state.usableAfterMove;
       return state.moveResult;
     }
 
@@ -273,6 +276,7 @@ describe('ImapMailboxReaderService', () => {
     state.failures = {};
     state.moveResult = { path: 'INBOX', destination: 'INBOX.Processed' };
     state.logoutFails = false;
+    state.usableAfterMove = true;
     service = new ImapMailboxReaderService();
   });
 
@@ -453,6 +457,28 @@ describe('ImapMailboxReaderService', () => {
       ]);
     });
 
+    it.each([
+      ['base64', 1000, 750],
+      ['7bit', 1000, 1000],
+    ])('lists a %s part of transfer size %i with size %i', async (encoding, size, expected) => {
+      state.messages = [
+        messageOf(1, {
+          bodyStructure: {
+            part: '1',
+            type: 'application/pdf',
+            disposition: 'attachment',
+            dispositionParameters: { filename: 'a.pdf' },
+            encoding,
+            size,
+          },
+        }),
+      ];
+
+      const [message] = await service.listMessages(connection, 'Inbox');
+
+      expect(message.attachments[0].size).toBe(expected);
+    });
+
     it('treats a single-part message that carries a file name as one attachment', async () => {
       // A root without children has no `part` property: its part number is 1.
       state.messages = [
@@ -571,9 +597,8 @@ describe('ImapMailboxReaderService', () => {
       expect(client().calls).not.toContain('list');
     });
 
-    it('hands back an inline text part with a file name exactly as the library delivers it', async () => {
-      // The library converts the charset of inline or undisposed text parts to UTF-8; this adapter
-      // adds nothing on top. A change in that behaviour shows up here.
+    it('hands back the bytes the library delivers untouched, downloading by UID', async () => {
+      // The library is mocked: this only proves the adapter adds no transformation of its own.
       state.downloadBytes.set('5:1', Buffer.from('línea de texto'));
 
       const content = await service.getAttachmentContent(connection, referenceOf(5), '1');
@@ -646,6 +671,18 @@ describe('ImapMailboxReaderService', () => {
       expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.FOLDER_NOT_FOUND);
       expect(client().calls).not.toContain('messageMove');
       expect(client().calls).not.toContain('getMailboxLock');
+    });
+
+    it('rejects a false move result on a dropped connection as PROVIDER_UNAVAILABLE', async () => {
+      // The library swallows the failure of the move command and answers false.
+      state.moveResult = false;
+      state.usableAfterMove = false;
+
+      const error = await failureOf(
+        service.moveMessage(connection, referenceOf(5), 'Inbox/Processed'),
+      );
+
+      expect(error.code).toBe(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE);
     });
 
     it('rejects a false result of the library move as UNEXPECTED_RESPONSE', async () => {

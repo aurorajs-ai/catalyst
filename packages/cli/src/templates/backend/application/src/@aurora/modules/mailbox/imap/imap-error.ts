@@ -21,6 +21,11 @@ const UNAVAILABLE_ERROR_CODES = new Set([
   'UPGRADE_TIMEOUT',
   'ETIMEOUT',
   'EConnectionClosed',
+  'ClosedAfterConnectTLS',
+  'ClosedAfterConnectText',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ETHROTTLE',
 ]);
 
 const MESSAGES: Record<MailboxReaderErrorCode, string> = {
@@ -68,5 +73,10 @@ export function toMailboxReaderError(error: unknown): MailboxReaderError {
     return error;
   }
   const code = categoryOf(error);
+  return new MailboxReaderError(code, MESSAGES[code]);
+}
+
+export function providerUnavailableError(): MailboxReaderError {
+  const code = MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE;
   return new MailboxReaderError(code, MESSAGES[code]);
 }
