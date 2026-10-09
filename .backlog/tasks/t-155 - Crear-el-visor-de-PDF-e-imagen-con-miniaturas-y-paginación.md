@@ -4,7 +4,7 @@ title: Crear el visor de PDF con miniaturas y paginación
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 10:39'
+updated_date: '2026-10-09 10:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,7 +45,7 @@ Test command: pnpm --filter aurora-front test
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -70,4 +70,6 @@ Evidencia de los criterios:
 Verificación: judgment-day (1 juez + re-juicio) APROBADO; `/code-review medium` sin cambios necesarios (1 refutado, resto INFO). 34/34 tests acotados (`ng test --include='src/@aurora/components/pdf-viewer/**/*.spec.ts'`), `tsc` limpio, `ng build` OK, Prettier y `hr:lint-barrels` limpios en el diff (`angular.json` ya fallaba Prettier en main).
 
 Ajeno a la tarea: la suite completa (`pnpm --filter aurora-front test`) no compila en main desde `ae69c4b84` (2026-10-08): `isDuplicateForced` pasó a obligatorio en `aurora.types.ts` y rompe `purchase-invoice-header-supplier-document.view.spec.ts:42`.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/428 (commits `963965b2f` visor + espejo del packager).
 <!-- SECTION:NOTES:END -->
