@@ -55,6 +55,16 @@
   "Of": "of",
   "OpenMenu": "Open menu",
   "Page": "Page",
+  "PdfViewer": {
+    "GoToPage": "Go to page {{page}}",
+    "Loading": "Loading document",
+    "LoadError": "The document could not be loaded.",
+    "NextPage": "Next page",
+    "PreviousPage": "Previous page",
+    "Thumbnails": "Page thumbnails",
+    "ZoomIn": "Zoom in",
+    "ZoomOut": "Zoom out"
+  },
   "ResetToDefault": "Reset to default",
   "Rows": "row(s)",
   "RowsPerPage": "Rows per page:",
