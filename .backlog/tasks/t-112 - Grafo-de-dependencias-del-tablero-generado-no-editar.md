@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-10 14:20'
+updated_date: '2026-10-10 20:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -32,7 +32,7 @@ LISTAS — sin dependencias abiertas
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
-  T-153 [To Do] - Convertir el listado de facturas en la cola de revisión
+  T-153 [In Progress] - Convertir el listado de facturas en la cola de revisión
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
