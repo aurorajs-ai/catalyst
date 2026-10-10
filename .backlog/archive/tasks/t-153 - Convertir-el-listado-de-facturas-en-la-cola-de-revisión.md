@@ -1,10 +1,10 @@
 ---
 id: T-153
 title: Convertir el listado de facturas en la cola de revisión
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-10 20:26'
+updated_date: '2026-10-10 20:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,3 +52,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-10 20:59
+---
+Cancelada por decisión del usuario (2026-10-10): el filtro por columnas no se adapta al tipo de dato. El filtrado pasa a T-255 (framework: filtro por tipo de dato y parámetros de URL) y el acceso a la cola de revisión a T-256 (widget del dashboard, depende de T-255). T-170 depende ahora de T-256.
+---
+<!-- COMMENTS:END -->

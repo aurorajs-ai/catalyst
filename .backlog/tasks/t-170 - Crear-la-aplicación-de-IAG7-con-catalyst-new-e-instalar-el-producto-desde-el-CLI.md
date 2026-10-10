@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-09-30 21:51'
+updated_date: '2026-10-10 20:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,6 @@ dependencies:
   - T-143
   - T-149
   - T-151
-  - T-153
   - T-154
   - T-157
   - T-159
@@ -26,6 +25,7 @@ dependencies:
   - T-168
   - T-169
   - T-225
+  - T-256
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
