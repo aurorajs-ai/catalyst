@@ -3,12 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
 } from './business-partner-portal-queue.constants.js';
 import {
   businessPartnerPortalDocumentExtractionQueueOptions,
+  businessPartnerPortalInvoiceHoldReleaseQueueOptions,
   businessPartnerPortalMailboxIngestionQueueOptions,
 } from './business-partner-portal-queue.module.js';
 
@@ -74,5 +78,46 @@ describe('businessPartnerPortalMailboxIngestionQueueOptions', () => {
     );
     // The next scheduled tick is the retry: a failed job is not retried by BullMQ on top of it.
     expect(defaultJobOptions?.attempts).toBe(1);
+  });
+});
+
+describe('businessPartnerPortalInvoiceHoldReleaseQueueOptions', () => {
+  it('registers the hold release queue under its own name', () => {
+    expect(businessPartnerPortalInvoiceHoldReleaseQueueOptions(configWith({})).name).toBe(
+      BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+    );
+    expect(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE).toBe(
+      'business-partner-portal-invoice-hold-release',
+    );
+  });
+
+  it('reads attempts and the exponential backoff delay from the environment, with defaults', () => {
+    const configured = businessPartnerPortalInvoiceHoldReleaseQueueOptions(
+      configWith({
+        BPP_INVOICE_HOLD_RELEASE_MAX_ATTEMPTS: 7,
+        BPP_INVOICE_HOLD_RELEASE_BACKOFF_MS: 1234,
+      }),
+    ).defaultJobOptions;
+    const defaults = businessPartnerPortalInvoiceHoldReleaseQueueOptions(
+      configWith({}),
+    ).defaultJobOptions;
+
+    expect(configured?.attempts).toBe(7);
+    expect(configured?.backoff).toEqual({ type: 'exponential', delay: 1234 });
+    expect(defaults?.attempts).toBe(5);
+    expect(defaults?.backoff).toEqual({ type: 'exponential', delay: 2000 });
+  });
+
+  it('applies the retention declared for the queue registry', () => {
+    const { defaultJobOptions } = businessPartnerPortalInvoiceHoldReleaseQueueOptions(
+      configWith({}),
+    );
+
+    expect(defaultJobOptions?.removeOnComplete).toEqual(
+      BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+    );
+    expect(defaultJobOptions?.removeOnFail).toEqual(
+      BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+    );
   });
 });

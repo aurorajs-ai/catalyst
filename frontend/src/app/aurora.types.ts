@@ -1773,6 +1773,11 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
   TOTAL_AMOUNT_MISMATCH = 'TOTAL_AMOUNT_MISMATCH',
 }
 
+/** Payload of the release-hold operation: the held invoice to release before its hold days pass. */
+export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput = {
+  id: Scalars['ID']['input'];
+};
+
 export type BusinessPartnerPortalSupplierDocument = {
   __typename?: 'BusinessPartnerPortalSupplierDocument';
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
@@ -4330,6 +4335,7 @@ export type Mutation = {
   businessPartnerPortalForceDuplicatePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalRecoverSupplierDocument: Scalars['Boolean']['output'];
   businessPartnerPortalRejectSupplierDocument: Scalars['Boolean']['output'];
+  businessPartnerPortalReleaseHoldPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalTestMailboxConnectionLegalEntity: BusinessPartnerPortalTestMailboxConnectionResult;
   businessPartnerPortalTransitionPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalUpdateBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
@@ -4923,6 +4929,10 @@ export type MutationBusinessPartnerPortalRecoverSupplierDocumentArgs = {
 export type MutationBusinessPartnerPortalRejectSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+export type MutationBusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput;
 };
 
 export type MutationBusinessPartnerPortalTestMailboxConnectionLegalEntityArgs = {

@@ -1215,6 +1215,10 @@ export interface BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
     id: string;
 }
 
+export interface BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
+    id: string;
+}
+
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     id?: Nullable<string>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -3936,6 +3940,7 @@ export interface IMutation {
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;

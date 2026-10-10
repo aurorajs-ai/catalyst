@@ -72,6 +72,22 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
           translation: 'business-partner-portal.error.purchaseInvoiceDuplicateNeedsForce',
         });
       }
+
+      // Leaving HELD manually is only allowed through release-hold: it has its own permission and
+      // sends the HOLD_RELEASED notice, which this generic move would skip.
+      const held = await this.stateReader.findStateByCode(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.HELD,
+      );
+
+      if (invoice && invoice.stateId === held?.id) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message: `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${payload.id} is in the ${BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.HELD} state and can only leave it through the release-hold operation`,
+          translation: 'business-partner-portal.error.purchaseInvoiceHeldNeedsRelease',
+        });
+      }
     }
 
     const { invoice, state } = await this.stateMoverService.main({

@@ -209,13 +209,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
     });
 
-    it('declares exactly DELETE, APPROVE and ASSOCIATE_TO_SUPPLIER and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
+    it('declares exactly DELETE, APPROVE, ASSOCIATE_TO_SUPPLIER and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
       const declaration = await declared();
 
       expect(declaration.actions.map((a) => a.code).sort()).toEqual([
         'APPROVE',
         'ASSOCIATE_TO_SUPPLIER',
         'DELETE',
+        'HOLD',
       ]);
       expect(declaration.stateMachine).toBeDefined();
     });
@@ -368,6 +369,76 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         undefined,
         { repositoryOptions: options },
       );
+    });
+  });
+
+  describe('HOLD', () => {
+    const held = { id: 'state-held', code: 'HELD' };
+
+    beforeEach(() => {
+      stateReader.findStateByCode.mockResolvedValue(held);
+      transitioner.transition.mockResolvedValue(held);
+    });
+
+    it('declares one required NUMBER parameter, days', async () => {
+      expect((await action('HOLD')).parameters).toEqual([
+        expect.objectContaining({ code: 'days', type: 'NUMBER', required: true }),
+      ]);
+    });
+
+    it('moves the PERSISTED state to HELD as an automatic transition, writes the stateId and reports the days', async () => {
+      stored.stateId = 'state-persisted';
+
+      const output = await (await action('HOLD')).execute(context({ days: 3 }));
+
+      expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'HELD',
+      );
+      expect(transitioner.transition).toHaveBeenCalledWith(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        INVOICE_ID,
+        'state-persisted',
+        'state-held',
+        true,
+        null,
+        options,
+      );
+      expect(updateInvoiceService.main).toHaveBeenCalledWith(
+        { id: INVOICE_ID, stateId: 'state-held' },
+        undefined,
+        { repositoryOptions: options },
+      );
+      expect(output).toEqual({
+        fromStateId: 'state-persisted',
+        toStateId: 'state-held',
+        toStateCode: 'HELD',
+        days: 3,
+      });
+    });
+
+    it.each([[0], [-1], [1.5], ['abc'], [undefined], [null]])(
+      'rejects days = %s and moves nothing',
+      async (days) => {
+        await expect((await action('HOLD')).execute(context({ days }))).rejects.toThrow(/days/);
+        expect(transitioner.transition).not.toHaveBeenCalled();
+        expect(updateInvoiceService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it('on an invoice already HELD changes nothing', async () => {
+      stored.stateId = 'state-held';
+
+      const output = await (await action('HOLD')).execute(context({ days: 3 }));
+
+      expect(transitioner.transition).not.toHaveBeenCalled();
+      expect(output).toEqual({ isUnchanged: true });
+    });
+
+    it('fails when HELD is not configured', async () => {
+      stateReader.findStateByCode.mockResolvedValue(null);
+
+      await expect((await action('HOLD')).execute(context({ days: 3 }))).rejects.toThrow(/HELD/);
     });
   });
 

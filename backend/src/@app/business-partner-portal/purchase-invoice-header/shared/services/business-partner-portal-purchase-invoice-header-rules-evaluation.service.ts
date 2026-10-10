@@ -13,9 +13,13 @@ import {
   type IAutomationRulesEngineEvaluator,
 } from '@bridges/automation/rules-engine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+} from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 
 const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
 
@@ -31,7 +35,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
  * One rules-engine execution on an invoice: the evaluation and the trace of what it did commit in
  * ONE transaction (the recorder writes through the same repository options), and only after that
  * commit does the state the invoice ended in announce itself, so a notice never describes a move
- * that rolled back. Both the identification pipeline and the manual correction run it.
+ * that rolled back. The same goes for the deferred release of a `HOLD`: its job is enqueued only
+ * once the invoice is committed as HELD. Both the identification pipeline and the manual
+ * correction run it.
  *
  * Reached by leaf path, like the other invoice services the identification pipeline uses: a barrel
  * import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
@@ -47,6 +53,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     private readonly evaluator: IAutomationRulesEngineEvaluator,
     private readonly recorder: BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     private readonly stateEnteredService: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+    private readonly holdReleaseProducer: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
   ) {}
 
   async main({
@@ -86,6 +93,16 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
         ),
       );
     const isDeleted = succeeded(ACTION.DELETE);
+    // Only the HOLD that moved the invoice reports its days: a later HOLD that found it already
+    // HELD succeeds with `isUnchanged` and no days.
+    const heldDays = result.rules
+      .flatMap((rule) => rule.actions)
+      .findLast(
+        (action) =>
+          action.actionTypeCode === ACTION.HOLD &&
+          action.status === 'succeeded' &&
+          typeof action.output?.days === 'number',
+      )?.output?.days;
 
     if (!isDeleted) {
       const after = await this.findInvoiceService.main(invoiceId, stateRelations, handlerMeta);
@@ -94,6 +111,20 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
         await this.stateEnteredService.main(after, {
           code: after.state.code,
           categoryCode: after.state.category?.code ?? '',
+        });
+      }
+
+      // The hold counts only if the invoice ENDED held: a later action may have moved it on, and an
+      // invoice that was already held has its job from the earlier hold.
+      if (
+        typeof heldDays === 'number' &&
+        before.stateId !== after.stateId &&
+        after.state?.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.HELD
+      ) {
+        await this.holdReleaseProducer.schedule({
+          invoiceId,
+          days: heldDays,
+          heldAt: new Date(),
         });
       }
     }
