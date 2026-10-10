@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-10 21:06'
+updated_date: '2026-10-10 21:11'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,6 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-138 [In Progress] - Añadir la acción de reenvío del PDF por correo
-  T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado

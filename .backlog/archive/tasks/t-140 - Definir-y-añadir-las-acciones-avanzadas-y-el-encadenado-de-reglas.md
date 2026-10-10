@@ -4,7 +4,7 @@ title: Definir y añadir las acciones avanzadas y el encadenado de reglas
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-10 21:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,3 +44,9 @@ Test command: pnpm --filter aurora-back test business-partner-portal/shared
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archivada sin trabajo: F8+ del PRD ACME es solo una partida de presupuesto (16 h, sección 5.3) sin acciones definidas. Todas las acciones de F8 ya tienen tarea: borrar, aprobar, pasar a estado y asociar a proveedor en T-135; retener N días en T-137; reenviar el PDF a buzones en T-138. El orden de ejecución y la re-evaluación están en T-135, y el panel de administración (F16) va aparte.
+<!-- SECTION:NOTES:END -->
