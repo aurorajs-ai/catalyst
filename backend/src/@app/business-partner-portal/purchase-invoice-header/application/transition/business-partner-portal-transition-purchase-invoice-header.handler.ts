@@ -36,6 +36,10 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
 
   // Not decorated with @ApplySchema: the payload is not aggregate-shaped (`toStateId` is no field of
   // the aggregate) and `stateId` is readOnly, which the pipeline would reject.
+  /**
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+   */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.transitioned')
   async main(
     payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput,
@@ -87,10 +91,14 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
       return invoice;
     }
 
-    await this.identificationService.main(
+    const { isDeleted } = await this.identificationService.main(
       payload.id,
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
+      handlerMeta?.currentAccount,
     );
+
+    // A rule deleted the invoice: there is nothing to re-read, the moved invoice is what remains.
+    if (isDeleted) return invoice;
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

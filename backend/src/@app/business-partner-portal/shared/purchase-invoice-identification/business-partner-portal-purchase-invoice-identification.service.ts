@@ -1,3 +1,5 @@
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from './business-partner-portal-purchase-invoice-duplicate.service.js';
@@ -6,16 +8,22 @@ import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from './business-partner-portal-purchase-invoice-identification.types.js';
 
 /**
- * The identification pipeline: resolve, verdict, the duplicate check, then the tax validation. The outcome of the first is the whole input of
- * the second; the CIF-equivalence rules (T-135) go between them. It reads data already stored, so
- * running it again never calls the OCR provider nor an AI. The last two come after the verdict
- * because they only apply to an invoice still in `EXTRACTED`: each one checks it, so an invoice an
- * earlier step moved is left alone.
+ * The identification pipeline: resolve, the rules-engine evaluation, verdict, the duplicate check,
+ * then the tax validation. The outcome of the first is the whole input of the verdict. The rules go
+ * between them so an `ASSOCIATE_TO_SUPPLIER` action (CIF equivalence) is seen by the verdict: it
+ * neither blocks the invoice for lack of a supplier nor warns of a CIF mismatch the rule explained.
+ * A `DELETE` action ends the pipeline: the invoice is gone. It reads data already stored, so
+ * running it again never calls the OCR provider nor an AI. The last three only apply to an invoice
+ * still in `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is
+ * left alone.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
   constructor(
     private readonly resolveService: BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
+    private readonly rulesEvaluationService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
     private readonly verdictService: BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
     private readonly duplicateService: BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     private readonly taxValidationService: BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
@@ -24,11 +32,26 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
   async main(
     invoiceId: string,
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
-  ): Promise<void> {
+    /** The user who triggered the run, recorded in the rules trace; a system run passes none. */
+    account?: AuthenticatedAccount | null,
+  ): Promise<{ isDeleted: boolean }> {
     const outcome = await this.resolveService.main({ invoiceId, origin });
+    // Only the account travels: the pipeline steps run without a caller transaction.
+    const { isDeleted, isSupplierAssociated } = await this.rulesEvaluationService.main({
+      invoiceId,
+      ...(account ? { handlerMeta: { currentAccount: account } } : {}),
+    });
 
-    await this.verdictService.main(outcome);
+    if (isDeleted) return { isDeleted };
+
+    await this.verdictService.main(
+      isSupplierAssociated
+        ? { ...outcome, supplier: { status: 'ASSIGNED_BY_RULE', tinMismatch: null } }
+        : outcome,
+    );
     await this.duplicateService.main(invoiceId);
     await this.taxValidationService.main(invoiceId);
+
+    return { isDeleted };
   }
 }
