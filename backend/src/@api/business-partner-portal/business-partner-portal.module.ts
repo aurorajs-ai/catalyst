@@ -17,6 +17,7 @@ import {
   BusinessPartnerPortalIamProvisioningService,
   BusinessPartnerPortalNoticeNotificationService,
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
+  BusinessPartnerPortalSupplierLegalEntityConditionService,
 } from '@app/business-partner-portal/shared/index.js';
 // Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
 // (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
@@ -30,14 +31,19 @@ import {
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
 // its create + update handlers. The state machine registration declares the invoice lifecycle at
 // boot; the state-entered service decides what entering a state implies (the review notice) and is
-// consumed by the transition handler.
+// consumed by the transition handler. The rules engine registration declares the invoice's fields
+// and actions at boot; the rules evaluation service runs one execution on an invoice (evaluation +
+// trace in one transaction, state effects after the commit) for the identification pipeline and the
+// update handler.
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
-// Records the actions of one rules-engine execution in the invoice trace; the rules engine caller
-// (T-135) injects it right after `evaluate()`.
+// Records the actions of one rules-engine execution in the invoice trace; the evaluation service
+// calls it in the same transaction as `evaluate()`.
 import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
@@ -208,6 +214,9 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
+    BusinessPartnerPortalSupplierLegalEntityConditionService,
     BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */

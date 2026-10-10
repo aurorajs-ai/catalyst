@@ -20,7 +20,8 @@ export interface BusinessPartnerPortalSupplierLegalEntityConditionItem {
  * The engine compares a FACT with an operator, and an operator never sees the item, so the
  * condition is a boolean field: a rule reads it with `EQUALS` `true` (assigned) or `EQUALS` `false`.
  * It is `false` when the invoice names no supplier or no legal entity, never an error. The entity
- * declaration that lists this field is owned by the invoice registration (T-135).
+ * declaration that lists this field is the invoice rules-engine registration, which feeds `resolve`
+ * the persisted ids so the field sees what an earlier action of the same evaluation wrote.
  */
 @Injectable()
 export class BusinessPartnerPortalSupplierLegalEntityConditionService {

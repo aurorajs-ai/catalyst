@@ -1,6 +1,9 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+} from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
@@ -10,6 +13,10 @@ import {
   uuid,
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
+import {
+  AUTOMATION_STATE_MACHINE_READER,
+  type IAutomationStateMachineReader,
+} from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome } from './business-partner-portal-purchase-invoice-identification.types.js';
 
@@ -23,6 +30,14 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
  * The trace lines record what the evaluation saw, so they are written first and stay true even when
  * the move then fails. Notices go out only after the move has committed, and only when the invoice
  * has a legal entity. `INVOICE_IN_REVIEW` is not sent here: entering `IN_REVIEW` sends it.
+ *
+ * The moves and the `BLOCKED_WITHOUT_SUPPLIER` notice apply only to an invoice still in `EXTRACTED`:
+ * a rules-engine action that already moved it (hold, approve) owns its state, and the verdict must
+ * neither fight it nor announce a block that did not happen. The traces describe what was read, so
+ * they are written whatever the state.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-014
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-008
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService {
@@ -32,6 +47,8 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService {
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly noticeService: BusinessPartnerPortalNoticeNotificationService,
+    @Inject(AUTOMATION_STATE_MACHINE_READER)
+    private readonly stateReader: IAutomationStateMachineReader,
   ) {}
 
   async main({
@@ -77,9 +94,18 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService {
       });
     }
 
-    if (supplier.status === 'NOT_FOUND') {
+    const extracted = await this.stateReader.findStateByCode(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+      STATE.EXTRACTED,
+    );
+    const isExtracted = invoice.stateId === extracted?.id;
+
+    if (isExtracted && supplier.status === 'NOT_FOUND') {
       await this.stateMover.moveTo(invoiceId, STATE.BLOCKED_WITHOUT_SUPPLIER);
-    } else if (supplier.status === 'SEVERAL' || legalEntity.status === 'WITHOUT_LEGAL_ENTITY') {
+    } else if (
+      isExtracted &&
+      (supplier.status === 'SEVERAL' || legalEntity.status === 'WITHOUT_LEGAL_ENTITY')
+    ) {
       await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW);
     }
 
@@ -101,7 +127,7 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService {
         invoice: noticeInvoice,
       });
     }
-    if (supplier.status === 'NOT_FOUND') {
+    if (isExtracted && supplier.status === 'NOT_FOUND') {
       await this.noticeService.notify({
         legalEntityId,
         noticeType: 'BLOCKED_WITHOUT_SUPPLIER',
