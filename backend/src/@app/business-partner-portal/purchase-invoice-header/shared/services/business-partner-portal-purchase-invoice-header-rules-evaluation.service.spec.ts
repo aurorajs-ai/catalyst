@@ -250,6 +250,20 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       });
     });
 
+    it('schedules with the days of the HOLD that moved the invoice when a later HOLD found it already HELD', async () => {
+      evaluatesTo(holdAction(5), {
+        ...action('HOLD', 'succeeded'),
+        parameters: { days: 10 },
+        output: { isUnchanged: true },
+      });
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(holdReleaseProducer.schedule).toHaveBeenCalledWith(
+        expect.objectContaining({ invoiceId: INVOICE_ID, days: 5 }),
+      );
+    });
+
     it('schedules nothing when the HOLD action failed', async () => {
       evaluatesTo(holdAction(3, 'failed'));
 
