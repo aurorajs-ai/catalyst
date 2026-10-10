@@ -1,4 +1,4 @@
-// Unit tests for BusinessPartnerPortalUpdateLegalEntityByIdHandler — BR-BPP-LEGAL-ENTITY-001
+// Unit tests for BusinessPartnerPortalUpdateLegalEntityByIdHandler — BR-BPP-LEGAL-ENTITY-003
 // (isConfigurationComplete recomputed from the MERGE of the persisted record and the
 // payload) and BR-BPP-LEGAL-ENTITY-002 (mailboxCredentials stays encrypted, and an
 // unchanged value is never re-encrypted just because the payload omits it).
@@ -34,6 +34,7 @@ const buildPersisted = (overrides: Record<string, unknown> = {}) => ({
   countryId: '7be2de38-b26b-5549-ba9e-8d04d32b1e03',
   isActive: true,
   externalId: null,
+  mailboxProvider: null,
   mailboxAddress: null,
   mailboxCredentials: null,
   isConfigurationComplete: false,
@@ -97,7 +98,11 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
 
   it('flips isConfigurationComplete to true when the payload adds the last missing piece', async () => {
     findByIdService.main.mockResolvedValue(
-      buildPersisted({ externalId: '1000', mailboxAddress: 'invoices@acme.example' }),
+      buildPersisted({
+        externalId: '1000',
+        mailboxProvider: 'IMAP',
+        mailboxAddress: 'invoices@acme.example',
+      }),
     );
 
     await handler.main(
@@ -117,6 +122,7 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     findByIdService.main.mockResolvedValue(
       buildPersisted({
         externalId: '1000',
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: 'wrapped:iv:tag:cipher',
         isConfigurationComplete: true,
@@ -132,10 +138,57 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     );
   });
 
-  it('keeps the persisted verdict when the payload omits all three completeness fields', async () => {
+  it('flips isConfigurationComplete to true when the payload adds the missing mailboxProvider', async () => {
     findByIdService.main.mockResolvedValue(
       buildPersisted({
         externalId: '1000',
+        mailboxAddress: 'invoices@acme.example',
+        mailboxCredentials: 'wrapped:iv:tag:cipher',
+      }),
+    );
+
+    await handler.main(
+      { id: LEGAL_ENTITY_ID, mailboxProvider: 'MICROSOFT_365' } as any,
+      undefined,
+      handlerMeta as any,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: true }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  it('flips isConfigurationComplete to false when the payload nulls mailboxProvider', async () => {
+    findByIdService.main.mockResolvedValue(
+      buildPersisted({
+        externalId: '1000',
+        mailboxProvider: 'IMAP',
+        mailboxAddress: 'invoices@acme.example',
+        mailboxCredentials: 'wrapped:iv:tag:cipher',
+        isConfigurationComplete: true,
+      }),
+    );
+
+    await handler.main(
+      { id: LEGAL_ENTITY_ID, mailboxProvider: null } as any,
+      undefined,
+      handlerMeta as any,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: LEGAL_ENTITY_ID, isConfigurationComplete: false }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  it('keeps the persisted verdict when the payload omits all four completeness fields', async () => {
+    findByIdService.main.mockResolvedValue(
+      buildPersisted({
+        externalId: '1000',
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: 'wrapped:iv:tag:cipher',
         isConfigurationComplete: true,
@@ -158,6 +211,7 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     findByIdService.main.mockResolvedValue(
       buildPersisted({
         externalId: '1000',
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: 'wrapped:iv:tag:cipher',
         isConfigurationComplete: true,

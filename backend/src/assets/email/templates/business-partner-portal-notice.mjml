@@ -14,11 +14,13 @@
           {{t "businessPartnerPortal.notice.greeting" name=contactName}}
         </mj-text>
         <mj-text>
-          {{t bodyKey invoiceNumber=invoice.invoiceNumber}}
+          {{#if invoice}}{{t bodyKey invoiceNumber=invoice.invoiceNumber}}{{else}}{{t bodyKey}}{{/if}}
         </mj-text>
       </mj-column>
     </mj-section>
 
+    {{! a notice that is not about one invoice (e.g. a mailbox that cannot be read) passes invoice=null and shows no table }}
+    {{#if invoice}}
     <mj-section background-color="#ffffff" padding="0 24px 32px 24px">
       <mj-column>
         <mj-table>
@@ -45,6 +47,13 @@
         </mj-table>
       </mj-column>
     </mj-section>
+    {{else}}
+    <mj-section background-color="#ffffff" padding="0 0 32px 0">
+      <mj-column>
+        <mj-spacer height="1px" />
+      </mj-column>
+    </mj-section>
+    {{/if}}
 
   </mj-body>
 </mjml>

@@ -17,6 +17,8 @@ import {
   type BusinessPartnerPortalLegalEntityFieldsFragment,
   type BusinessPartnerPortalPaginateLegalEntitiesQuery,
   type BusinessPartnerPortalPaginateLegalEntitiesQueryVariables,
+  type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation,
+  type BusinessPartnerPortalTestMailboxConnectionLegalEntityMutationVariables,
   type BusinessPartnerPortalUpdateLegalEntityByIdMutation,
   type BusinessPartnerPortalUpdateLegalEntityByIdMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -99,6 +101,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       zoom
       mapType
     }
+    mailboxProvider
     mailboxAddress
     isConfigurationComplete
     sendWithUnmatchedTaxes
@@ -225,4 +228,25 @@ export const deleteByIdMutation: TypedDocumentNode<
     }
   }
   ${businessPartnerPortalLegalEntityFields}
+`;
+
+// Mutation additionalApis
+// Selection refined by hand: the backend returns a result object ({ success, errorCode }), not the
+// bare Boolean the scaffold assumes. Only `payload.id` is read by the handler.
+export const testMailboxConnectionLegalEntityMutation: TypedDocumentNode<
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityMutation,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalTestMailboxConnectionLegalEntity(
+    $payload: BusinessPartnerPortalUpdateLegalEntityByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    businessPartnerPortalTestMailboxConnectionLegalEntity(
+      payload: $payload
+      constraint: $constraint
+    ) {
+      success
+      errorCode
+    }
+  }
 `;

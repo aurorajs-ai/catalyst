@@ -1,10 +1,10 @@
 ---
 id: T-135
 title: Inscribir en el motor de reglas los campos y acciones de la factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-06 10:18'
+updated_date: '2026-10-09 20:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

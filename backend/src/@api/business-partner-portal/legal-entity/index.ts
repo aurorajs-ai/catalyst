@@ -16,6 +16,7 @@ export {
   BusinessPartnerPortalFindLegalEntityController,
   BusinessPartnerPortalGetLegalEntitiesController,
   BusinessPartnerPortalPaginateLegalEntitiesController,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityController,
   BusinessPartnerPortalUpdateLegalEntityByIdController,
 };
 
@@ -27,6 +28,7 @@ export {
   BusinessPartnerPortalFindLegalEntityResolver,
   BusinessPartnerPortalGetLegalEntitiesResolver,
   BusinessPartnerPortalPaginateLegalEntitiesResolver,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver,
   BusinessPartnerPortalUpdateLegalEntityByIdResolver,
 };
 
@@ -37,6 +39,7 @@ import { BusinessPartnerPortalFindLegalEntityByIdController } from './controller
 import { BusinessPartnerPortalFindLegalEntityController } from './controllers/business-partner-portal-find-legal-entity.controller.js';
 import { BusinessPartnerPortalGetLegalEntitiesController } from './controllers/business-partner-portal-get-legal-entities.controller.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesController } from './controllers/business-partner-portal-paginate-legal-entities.controller.js';
+import { BusinessPartnerPortalTestMailboxConnectionLegalEntityController } from './controllers/business-partner-portal-test-mailbox-connection-legal-entity.controller.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdController } from './controllers/business-partner-portal-update-legal-entity-by-id.controller.js';
 
 // 5 - import resolvers
@@ -46,6 +49,7 @@ import { BusinessPartnerPortalFindLegalEntityByIdResolver } from './resolvers/bu
 import { BusinessPartnerPortalFindLegalEntityResolver } from './resolvers/business-partner-portal-find-legal-entity.resolver.js';
 import { BusinessPartnerPortalGetLegalEntitiesResolver } from './resolvers/business-partner-portal-get-legal-entities.resolver.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesResolver } from './resolvers/business-partner-portal-paginate-legal-entities.resolver.js';
+import { BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver } from './resolvers/business-partner-portal-test-mailbox-connection-legal-entity.resolver.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdResolver } from './resolvers/business-partner-portal-update-legal-entity-by-id.resolver.js';
 
 export const BusinessPartnerPortalLegalEntityApiControllers = [
@@ -56,6 +60,7 @@ export const BusinessPartnerPortalLegalEntityApiControllers = [
   BusinessPartnerPortalFindLegalEntityController,
   BusinessPartnerPortalUpdateLegalEntityByIdController,
   BusinessPartnerPortalDeleteLegalEntityByIdController,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityController,
 ];
 
 export const BusinessPartnerPortalLegalEntityApiResolvers = [
@@ -66,4 +71,5 @@ export const BusinessPartnerPortalLegalEntityApiResolvers = [
   BusinessPartnerPortalFindLegalEntityResolver,
   BusinessPartnerPortalUpdateLegalEntityByIdResolver,
   BusinessPartnerPortalDeleteLegalEntityByIdResolver,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityResolver,
 ];

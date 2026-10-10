@@ -1,4 +1,5 @@
 export * from './invoice-ocr/index.js';
+export * from './mailbox-ingestion/index.js';
 export * from './purchase-invoice-extraction/index.js';
 export * from './purchase-invoice-identification/index.js';
 export * from './services/business-partner-portal-iam-provisioning.service.js';

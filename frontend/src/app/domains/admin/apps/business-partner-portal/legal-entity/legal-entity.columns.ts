@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalLegalEntity } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -210,6 +210,21 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'mailboxProvider',
+      id: 'mailboxProvider',
+      size: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.MailboxProvider') ??
+        'MailboxProvider',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'business-partner-portal.legal-entity.MailboxProvider' },
+        }),
     },
     {
       accessorKey: 'mailboxAddress',

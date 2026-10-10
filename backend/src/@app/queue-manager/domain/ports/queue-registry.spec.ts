@@ -106,6 +106,19 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
+  it('includes the business-partner-portal mailbox ingestion queue in the registry', () => {
+    expect(receiver.getNames()).toContain('business-partner-portal-mailbox-ingestion');
+  });
+
+  it('provides QUEUE_RETENTION_TOKEN with completed and failed retention for the mailbox ingestion queue', () => {
+    const retention =
+      moduleRef.get(QueueRetentionReceiver).retentionByQueue[
+        'business-partner-portal-mailbox-ingestion'
+      ];
+    expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
+    expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
+  });
+
   it('includes the SAP delta pull queue ("sap-pull") in the registry', () => {
     expect(receiver.getNames()).toContain('sap-pull');
   });
