@@ -1,10 +1,10 @@
 ---
 id: T-138
 title: Añadir la acción de reenvío del PDF por correo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-02 11:33'
+updated_date: '2026-10-10 21:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
