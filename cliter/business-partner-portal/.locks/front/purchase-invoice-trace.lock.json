@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-detail.component.ts"
     },
     {
-      "integrity": "sha1:64fbafe14f9ccfe42c573cd8dc08e2869416ccb2",
+      "integrity": "sha1:84177446c1cf6c93d5ae76e65c670b8da5588764",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/features/purchase-invoice-trace-form.component.ts"
     },
     {

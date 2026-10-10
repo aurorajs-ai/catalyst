@@ -431,7 +431,8 @@
     "EventType.TAX_UNMATCHED": "Impuesto sin casar con el catálogo",
     "EventType.TAX_AMBIGUOUS": "Impuesto ambiguo",
     "EventType.TAX_AMOUNT_MISMATCH": "Cuota de impuesto no cuadra",
-    "EventType.TOTAL_AMOUNT_MISMATCH": "Importes de la factura no cuadran"
+    "EventType.TOTAL_AMOUNT_MISMATCH": "Importes de la factura no cuadran",
+    "EventType.PDF_FORWARD_FAILED": "Reenvío del PDF fallido"
   },
   "partner-address": {
     "RowId": "ID de fila",

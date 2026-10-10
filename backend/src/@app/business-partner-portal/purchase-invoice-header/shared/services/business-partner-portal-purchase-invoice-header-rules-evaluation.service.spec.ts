@@ -4,6 +4,7 @@ import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { AUTOMATION_RULES_ENGINE_EVALUATOR } from '@bridges/automation/rules-engine/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from './business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
@@ -21,6 +22,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   const recorder = { main: vi.fn() };
   const stateEnteredService = { main: vi.fn() };
   const holdReleaseProducer = { schedule: vi.fn() };
+  const pdfForwarder = { main: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService;
 
   const action = (
@@ -68,6 +70,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     holdReleaseProducer.schedule.mockImplementation(async () => {
       sequence.push('scheduleRelease');
     });
+    pdfForwarder.main.mockImplementation(async () => {
+      sequence.push('forwardPdf');
+    });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -89,6 +94,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
           useValue: holdReleaseProducer,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
+          useValue: pdfForwarder,
         },
       ],
     }).compile();
@@ -205,6 +214,90 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     expect(stateEnteredService.main).not.toHaveBeenCalled();
   });
 
+  describe('FORWARD_PDF', () => {
+    const forwardAction = (recipients: string[], status: 'succeeded' | 'failed' = 'succeeded') => ({
+      ...action('FORWARD_PDF', status),
+      parameters: { recipients },
+      output: { recipients },
+    });
+    const evaluatesTo = (...actions: Record<string, unknown>[]) =>
+      evaluator.evaluate.mockImplementation(async () => {
+        sequence.push('evaluate');
+        return resultOf(...actions);
+      });
+
+    it('forwards the PDF AFTER the commit, to the recipients the action reported', async () => {
+      evaluatesTo(forwardAction(['a@x.test', 'b@x.test']));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit', 'forwardPdf']);
+      expect(pdfForwarder.main).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        recipients: ['a@x.test', 'b@x.test'],
+        accountId: null,
+      });
+    });
+
+    it('passes the account of the handler meta to the forwarder, null when the system acted', async () => {
+      evaluatesTo(forwardAction(['a@x.test']));
+
+      await service.main({
+        invoiceId: INVOICE_ID,
+        handlerMeta: { currentAccount: { id: 'account-1' } } as any,
+      });
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(pdfForwarder.main.mock.calls[0][0].accountId).toBe('account-1');
+      expect(pdfForwarder.main.mock.calls[1][0].accountId).toBeNull();
+    });
+
+    it('forwards once per succeeded action, each to its own mailboxes', async () => {
+      evaluatesTo(forwardAction(['a@x.test']), forwardAction(['b@x.test']));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(pdfForwarder.main.mock.calls.map(([input]) => input.recipients)).toEqual([
+        ['a@x.test'],
+        ['b@x.test'],
+      ]);
+    });
+
+    it('forwards again on every evaluation of the same invoice', async () => {
+      evaluatesTo(forwardAction(['a@x.test']));
+
+      await service.main({ invoiceId: INVOICE_ID });
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(pdfForwarder.main).toHaveBeenCalledTimes(2);
+    });
+
+    it('forwards nothing when the action failed', async () => {
+      evaluatesTo(forwardAction(['a@x.test'], 'failed'));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+    });
+
+    it('forwards nothing when the evaluation transaction rolled back', async () => {
+      evaluatesTo(forwardAction(['a@x.test']));
+      recorder.main.mockRejectedValue(new Error('trace failed'));
+
+      await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('trace failed');
+
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+    });
+
+    it('forwards nothing when a DELETE removed the invoice in the same evaluation', async () => {
+      evaluatesTo(forwardAction(['a@x.test']), action('DELETE'));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('HOLD', () => {
     const heldState = { code: 'HELD', category: { code: 'WAITING' } };
     const holdAction = (days: unknown, status: 'succeeded' | 'failed' = 'succeeded') => ({
@@ -248,6 +341,26 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
         days: 3,
         heldAt: expect.any(Date),
       });
+    });
+
+    it('forwards the PDF only after the state notice and the release scheduling, so a failing mail cannot skip them', async () => {
+      evaluatesTo(holdAction(3), {
+        ...action('FORWARD_PDF', 'succeeded'),
+        parameters: { recipients: ['a@x.test'] },
+        output: { recipients: ['a@x.test'] },
+      });
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(sequence).toEqual([
+        'begin',
+        'evaluate',
+        'record',
+        'commit',
+        'stateEntered',
+        'scheduleRelease',
+        'forwardPdf',
+      ]);
     });
 
     it('schedules with the days of the HOLD that moved the invoice when a later HOLD found it already HELD', async () => {

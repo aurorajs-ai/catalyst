@@ -209,13 +209,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
     });
 
-    it('declares exactly DELETE, APPROVE, ASSOCIATE_TO_SUPPLIER and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
+    it('declares exactly DELETE, APPROVE, ASSOCIATE_TO_SUPPLIER, FORWARD_PDF and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
       const declaration = await declared();
 
       expect(declaration.actions.map((a) => a.code).sort()).toEqual([
         'APPROVE',
         'ASSOCIATE_TO_SUPPLIER',
         'DELETE',
+        'FORWARD_PDF',
         'HOLD',
       ]);
       expect(declaration.stateMachine).toBeDefined();
@@ -439,6 +440,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       stateReader.findStateByCode.mockResolvedValue(null);
 
       await expect((await action('HOLD')).execute(context({ days: 3 }))).rejects.toThrow(/HELD/);
+    });
+  });
+
+  describe('FORWARD_PDF', () => {
+    it('declares one required EMAIL_LIST parameter, recipients', async () => {
+      expect((await action('FORWARD_PDF')).parameters).toEqual([
+        expect.objectContaining({ code: 'recipients', type: 'EMAIL_LIST', required: true }),
+      ]);
+    });
+
+    it('reports the destination mailboxes as its output and writes nothing: the mail leaves after the commit', async () => {
+      const recipients = ['a@contoso.com', 'b@contoso.com'];
+
+      const output = await (await action('FORWARD_PDF')).execute(context({ recipients }));
+
+      expect(output).toEqual({ recipients });
+      expect(updateInvoiceService.main).not.toHaveBeenCalled();
+      expect(createTraceService.main).not.toHaveBeenCalled();
     });
   });
 

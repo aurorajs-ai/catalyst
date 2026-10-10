@@ -8,14 +8,14 @@
  *   item, so a rule placed after an `ASSOCIATE_TO_SUPPLIER` sees the supplier it set only this way.
  *   That is also what makes the order the PRD asks for ("associate before the rules that depend on
  *   the supplier") a matter of rule priority alone.
- * - Actions: `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER` and `HOLD`; `stateMachine` opts in to the
- *   built-in `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same
- *   state binding; `HOLD` is the move to `HELD`, its `days` parameter configured per rule. The
- *   forward-PDF action is added to this declaration by its own task.
+ * - Actions: `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER`, `HOLD` and `FORWARD_PDF`; `stateMachine`
+ *   opts in to the built-in `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND`
+ *   through the same state binding; `HOLD` is the move to `HELD`, its `days` parameter configured
+ *   per rule; `FORWARD_PDF` only reports the mailboxes of its `recipients` parameter.
  *
  * Every action writes through the `options` of its savepoint and sends nothing, and enqueues
- * nothing: the notice a state entry implies and the deferred release of a hold are the evaluation
- * service's job, after the transaction commits.
+ * nothing: the notice a state entry implies, the deferred release of a hold and the forwarded PDF
+ * are the evaluation service's job, after the transaction commits.
  */
 import type {
   BusinessPartnerPortalBusinessPartner,
@@ -59,6 +59,7 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION = {
   APPROVE: 'APPROVE',
   ASSOCIATE_TO_SUPPLIER: 'ASSOCIATE_TO_SUPPLIER',
   HOLD: 'HOLD',
+  FORWARD_PDF: 'FORWARD_PDF',
 } as const;
 
 const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
@@ -294,6 +295,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
             await stateMachine.writeStateId(item.id, target.id, options);
 
             return { fromStateId, toStateId: target.id, toStateCode: target.code, days };
+          },
+        },
+        {
+          code: ACTION.FORWARD_PDF,
+          label: 'Forward PDF',
+          parameters: [
+            { code: 'recipients', label: 'Recipients', type: 'EMAIL_LIST', required: true },
+          ],
+          execute: async ({ parameters }) => {
+            const recipients = parameters.recipients as string[];
+
+            return { recipients };
           },
         },
         {
