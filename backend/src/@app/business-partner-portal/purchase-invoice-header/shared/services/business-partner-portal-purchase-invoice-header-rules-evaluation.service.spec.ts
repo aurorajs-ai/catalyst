@@ -3,6 +3,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } f
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { AUTOMATION_RULES_ENGINE_EVALUATOR } from '@bridges/automation/rules-engine/index.js';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
@@ -19,6 +20,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   const evaluator = { evaluate: vi.fn() };
   const recorder = { main: vi.fn() };
   const stateEnteredService = { main: vi.fn() };
+  const holdReleaseProducer = { schedule: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService;
 
   const action = (
@@ -63,6 +65,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     stateEnteredService.main.mockImplementation(async () => {
       sequence.push('stateEntered');
     });
+    holdReleaseProducer.schedule.mockImplementation(async () => {
+      sequence.push('scheduleRelease');
+    });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -80,6 +85,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
           useValue: stateEnteredService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
+          useValue: holdReleaseProducer,
         },
       ],
     }).compile();
@@ -194,5 +203,91 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('trace failed');
 
     expect(stateEnteredService.main).not.toHaveBeenCalled();
+  });
+
+  describe('HOLD', () => {
+    const heldState = { code: 'HELD', category: { code: 'WAITING' } };
+    const holdAction = (days: unknown, status: 'succeeded' | 'failed' = 'succeeded') => ({
+      ...action('HOLD', status),
+      parameters: { days },
+      output: { days },
+    });
+    const invoiceNow = (stateId: string, state: unknown) => ({
+      id: INVOICE_ID,
+      stateId,
+      invoiceNumber: 'PINV-1',
+      state,
+    });
+    const evaluatesTo = (...actions: Record<string, unknown>[]) =>
+      evaluator.evaluate.mockImplementation(async () => {
+        sequence.push('evaluate');
+        return resultOf(...actions);
+      });
+
+    beforeEach(() => {
+      findInvoiceService.main
+        .mockResolvedValueOnce(invoiceNow('state-extracted', extracted))
+        .mockResolvedValueOnce(invoiceNow('state-held', heldState));
+    });
+
+    it('schedules the release AFTER the commit, with the days of the HOLD action', async () => {
+      evaluatesTo(holdAction(3));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(sequence).toEqual([
+        'begin',
+        'evaluate',
+        'record',
+        'commit',
+        'stateEntered',
+        'scheduleRelease',
+      ]);
+      expect(holdReleaseProducer.schedule).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        days: 3,
+        heldAt: expect.any(Date),
+      });
+    });
+
+    it('schedules nothing when the HOLD action failed', async () => {
+      evaluatesTo(holdAction(3, 'failed'));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+    });
+
+    it('schedules nothing when a later action moved the invoice out of HELD', async () => {
+      findInvoiceService.main.mockReset();
+      findInvoiceService.main
+        .mockResolvedValueOnce(invoiceNow('state-extracted', extracted))
+        .mockResolvedValueOnce(invoiceNow('state-ready', { code: 'READY_TO_SEND', category: {} }));
+      evaluatesTo(holdAction(3));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+    });
+
+    it('schedules nothing when the invoice was already HELD before the evaluation', async () => {
+      findInvoiceService.main.mockReset();
+      findInvoiceService.main
+        .mockResolvedValueOnce(invoiceNow('state-held', heldState))
+        .mockResolvedValueOnce(invoiceNow('state-held', heldState));
+      evaluatesTo(holdAction(3));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+    });
+
+    it('schedules nothing when the evaluation rolled back', async () => {
+      evaluator.evaluate.mockRejectedValue(new Error('engine failed'));
+
+      await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('engine failed');
+
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+    });
   });
 });

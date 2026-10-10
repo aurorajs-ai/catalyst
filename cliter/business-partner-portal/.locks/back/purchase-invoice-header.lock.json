@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/index.ts"
     },
     {
-      "integrity": "sha1:7783b9d1a1e733957db2e1d193773da31cd8463b",
+      "integrity": "sha1:2b671fde6fbb447fa3be3dfcf1a12df7961eeb6b",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -129,11 +129,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/index.ts"
     },
     {
-      "integrity": "sha1:d0332b55123db4c7673ac5a75c0c521f9f2cc51d",
+      "integrity": "sha1:eba406bbfbe659e8f1b950430082b0007edc6d27",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {
-      "integrity": "sha1:d87be4c0025632fbb0346ec4b24a89d91f4bb0c9",
+      "integrity": "sha1:5ba3da4999a48afbf387fdb2c60810881d047db0",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -191,6 +191,18 @@
     {
       "integrity": "sha1:9da11369c6f6a6a7bcd4a0b23d8df4ac5575d30f",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:fcac576a1a0a4842c02ac3dc2338c3b3ce5dd456",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-release-hold-purchase-invoice-header.controller.ts"
+    },
+    {
+      "integrity": "sha1:e3b5117085a6f4df32b57e038c9832d0c2090979",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/resolvers/business-partner-portal-release-hold-purchase-invoice-header.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7934fb42f73a7215acc49d6a2cf819c12ee3d307",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.ts"
     }
   ],
   "version": "0.2.0"

@@ -31,6 +31,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler } from './applica
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler } from './application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './application/get/business-partner-portal-get-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
+import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler } from './application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from './application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.js';
 
@@ -54,6 +55,7 @@ export {
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
+  BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
 };
@@ -68,6 +70,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [
