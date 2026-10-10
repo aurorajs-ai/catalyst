@@ -274,6 +274,13 @@ input BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput {
   id: ID!
 }
 
+"""
+Payload of the release-hold operation: the held invoice to release before its hold days pass.
+"""
+input BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput {
+  id: ID!
+}
+
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
   id: ID
   supplierInvoiceNumber: GraphQLString
@@ -353,5 +360,9 @@ type Mutation {
 
   businessPartnerPortalForceDuplicatePurchaseInvoiceHeader(
     payload: BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderInput!
+  ): BusinessPartnerPortalPurchaseInvoiceHeader
+
+  businessPartnerPortalReleaseHoldPurchaseInvoiceHeader(
+    payload: BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderInput!
   ): BusinessPartnerPortalPurchaseInvoiceHeader
 }

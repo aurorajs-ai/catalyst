@@ -18,6 +18,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
   const STORED_STATE_ID = '22222222-2222-4222-8222-222222222222';
   const DUPLICATE_STATE_ID = '55555555-5555-4555-8555-555555555555';
+  const HELD_STATE_ID = '66666666-6666-4666-8666-666666666666';
   const TARGET_STATE_ID = '33333333-3333-4333-8333-333333333333';
   const tx = { marker: 'HANDLER_TX' };
   const account = { id: 'account-1', roles: [{ id: 'role-1' }] };
@@ -65,7 +66,9 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     identificationService.main.mockResolvedValue({ isDeleted: false });
     transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
     noticeService.notify.mockResolvedValue(undefined);
-    stateReader.findStateByCode.mockResolvedValue({ id: DUPLICATE_STATE_ID, code: 'DUPLICATE' });
+    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) =>
+      code === 'HELD' ? { id: HELD_STATE_ID, code } : { id: DUPLICATE_STATE_ID, code },
+    );
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -244,6 +247,31 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     });
 
     it('leaves an automatic move to the state machine, which has no edge out of DUPLICATE for it', async () => {
+      await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
+
+      expect(transitioner.transition).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('an invoice in HELD', () => {
+    beforeEach(() => {
+      findByIdService.main.mockResolvedValue({ ...storedInvoice, stateId: HELD_STATE_ID });
+    });
+
+    it('rejects a manual move with a 409 that points to release-hold: nothing is moved, no notice goes out', async () => {
+      const rejection = await move().catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        statusCode: 409,
+        translation: 'business-partner-portal.error.purchaseInvoiceHeldNeedsRelease',
+      });
+      expect(transitioner.transition).not.toHaveBeenCalled();
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+      expect(noticeService.notify).not.toHaveBeenCalled();
+    });
+
+    it('leaves an automatic move to the state machine', async () => {
       await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
 
       expect(transitioner.transition).toHaveBeenCalledTimes(1);

@@ -381,6 +381,9 @@ additionalApis:
   - path: business-partner-portal/purchase-invoice-header/force-duplicate
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/release-hold
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - count
   - createBatch

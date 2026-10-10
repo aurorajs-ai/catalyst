@@ -60,6 +60,11 @@ import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from 
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
 // State mover: the transaction body of the transition operation, shared with the identification
 // pipeline; imported by its leaf file (it is not part of the `shared` barrel, see D2 of the change).
+// Hold action (T-137): the release job and its producer, and the releaser that the job and the
+// manual `releaseHold` operation share. Leaf imports, like the state mover below.
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 // Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
 // the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
@@ -213,6 +218,9 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
