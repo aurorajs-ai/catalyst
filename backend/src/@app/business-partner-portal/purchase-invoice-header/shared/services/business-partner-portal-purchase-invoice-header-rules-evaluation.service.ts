@@ -93,10 +93,16 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
         ),
       );
     const isDeleted = succeeded(ACTION.DELETE);
+    // Only the HOLD that moved the invoice reports its days: a later HOLD that found it already
+    // HELD succeeds with `isUnchanged` and no days.
     const heldDays = result.rules
       .flatMap((rule) => rule.actions)
-      .findLast((action) => action.actionTypeCode === ACTION.HOLD && action.status === 'succeeded')
-      ?.output?.days;
+      .findLast(
+        (action) =>
+          action.actionTypeCode === ACTION.HOLD &&
+          action.status === 'succeeded' &&
+          typeof action.output?.days === 'number',
+      )?.output?.days;
 
     if (!isDeleted) {
       const after = await this.findInvoiceService.main(invoiceId, stateRelations, handlerMeta);
