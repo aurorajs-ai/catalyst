@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-10 14:11'
+updated_date: '2026-10-10 14:20'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual
+  T-137 [In Progress] - Añadir la acción de retención temporal con liberación automática y manual
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
