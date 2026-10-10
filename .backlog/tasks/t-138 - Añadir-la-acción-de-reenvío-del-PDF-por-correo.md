@@ -4,7 +4,7 @@ title: Añadir la acción de reenvío del PDF por correo
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-10 21:01'
+updated_date: '2026-10-10 21:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,12 +39,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El adjunto es el fichero original del documento recibido, leído del Storage sin exponer una URL pública
-- [ ] #2 El resultado de la acción lista los buzones de destino para la trazabilidad
-- [ ] #3 Re-evaluar la factura reenvía de nuevo el correo, como exige el PRD
+- [x] #1 El adjunto es el fichero original del documento recibido, leído del Storage sin exponer una URL pública
+- [x] #2 El resultado de la acción lista los buzones de destino para la trazabilidad
+- [x] #3 Re-evaluar la factura reenvía de nuevo el correo, como exige el PRD
 - [ ] #4 Los destinos se resuelven de dos formas: buzones fijos de la regla, o los buzones asociados en la tabla de códigos al valor de un campo de la factura (regla de reparto por código)
 - [ ] #5 El PDF se reenvía sin transformación y un código sin buzones asociados no produce envío y queda en la traza
-- [ ] #6 La acción está inscrita en la declaración de entidad de la factura que crea T-135
+- [x] #6 La acción está inscrita en la declaración de entidad de la factura que crea T-135
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,6 +54,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (PR #435):
+- #1: pdf-forwarder.service.ts lee los bytes con STORAGE_ACCOUNT_FILE_MANAGER.readFile a partir del descriptor guardado y los adjunta como content; el spec comprueba que la URL del fichero no aparece en el correo.
+- #2: FORWARD_PDF.execute devuelve { recipients } y el recorder lo guarda en la fila RULE_ACTION; si el envío falla, se escribe además PDF_FORWARD_FAILED con los buzones y la causa.
+- #3: la evaluación no guarda estado de reenvíos anteriores; el spec comprueba que dos evaluaciones envían dos correos.
+- #4 y #5 pendientes: el reparto por código no está implementado (PR en borrador).
+
+- #6: FORWARD_PDF está inscrita en la declaración registerEntity de la factura (business-partner-portal-purchase-invoice-header-rules-engine.registration.ts).
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
