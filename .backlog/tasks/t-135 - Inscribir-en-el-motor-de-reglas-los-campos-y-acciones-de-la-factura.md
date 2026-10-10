@@ -1,10 +1,10 @@
 ---
 id: T-135
 title: Inscribir en el motor de reglas los campos y acciones de la factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-10 08:07'
+updated_date: '2026-10-10 14:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -97,5 +97,10 @@ Decisiones del propietario (2026-10-09/10): aprobar = mover a `READY_TO_SEND`; a
 created: 2026-10-02 11:33
 ---
 T-136 dejó la condición declarada sin inscribir, con un comentario que asigna su inscripción a esta tarea. T-137 y T-138 añaden después sus acciones a esta misma declaración.
+---
+
+created: 2026-10-10 14:08
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
