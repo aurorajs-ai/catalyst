@@ -60,6 +60,7 @@ export const businessPartnerPortalBusinessPartnerLegalEntityFields: TypedDocumen
       addressLine2
       city
       postalCode
+      mailboxProvider
       mailboxAddress
       isConfigurationComplete
       sendWithUnmatchedTaxes

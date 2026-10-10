@@ -28,7 +28,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. |
 | `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
-| `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD ACME: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
+| `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD ACME: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), proveedor de correo del buzon (`mailboxProvider`: `MICROSOFT_365` o `IMAP`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxProvider`, `mailboxAddress` y `mailboxCredentials` estan completos, y el job de ingesta lo pone a `false` si el buzon rechaza las credenciales (ver *Ingesta de buzones*); el job omite las sociedades incompletas. La pantalla de detalle prueba la conexion del buzon con la configuracion guardada (`test-mailbox-connection`). Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
 > (`purchase-invoice-header.aurora.yaml`, `purchase-invoice-position.aurora.yaml`), no
@@ -273,6 +273,35 @@ cliente sin sociedad escribe `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` con el CIF leid
   label, percentage and amount as printed on the invoice; the line itself has no tax fields.
 - A pass-through expense (suplido) is a line tax whose catalog entry (`fiscal/tax`) has category
   `PASS_THROUGH`: its amount is outside the taxable base and adds to the total.
+
+### Ingesta de buzones (PRD F1)
+
+Un job programado lee el buzon de cada sociedad y recibe sus facturas como `supplier-document` de
+canal `EMAIL`. Esta en `backend/src/@app/business-partner-portal/shared/mailbox-ingestion/`.
+
+- **Intervalo**: variable de entorno `BPP_MAILBOX_INGESTION_CRON` (expresion cron, UTC; por defecto
+  `*/15 * * * *`). `BPP_MAILBOX_INGESTION_ENABLED` debe valer `true` para que el tick haga algo (por
+  defecto apagado). Ambas se leen al arrancar la aplicacion, como el resto de los `@Cron`.
+- **Un job por sociedad**: en cada tick, una sola replica (candado consultivo de Postgres) encola un
+  job por sociedad activa con `isConfigurationComplete = true`, en la cola
+  `business-partner-portal-mailbox-ingestion`. Una sociedad cuyo job anterior sigue esperando o en
+  ejecucion no se vuelve a encolar. El fallo de una sociedad no detiene a las demas.
+- **Carpetas**: se lee `Inbox` y un correo tratado se mueve a `Inbox/Processed`, que debe existir en
+  el buzon (la prueba de conexion lo comprueba). No hay columnas de carpeta por sociedad.
+- **Adjuntos**: solo PDF, JPG y PNG crean un documento. Una imagen *inline* (un logo de firma) se
+  ignora; un PDF *inline* no. Un adjunto declarado `application/octet-stream` toma el tipo de la
+  extension de su nombre. Cada adjunto ignorado deja una linea en el log. El
+  documento nace `UPLOADED` por el servicio de recepcion (que encola su extraccion), con el SHA-256 del
+  fichero en `fileHash`. Un fichero cuyo `fileHash` ya existe en CUALQUIER sociedad no crea documento.
+- **Correo tratado**: se mueve solo cuando todos sus adjuntos estan guardados. Un correo que falla
+  queda donde esta y se reintenta en el siguiente tick (los adjuntos ya guardados salen como duplicados).
+- **Credenciales**: `mailboxCredentials` se descifra solo en el servidor. Formato segun el proveedor:
+  `MICROSOFT_365` es un JSON `{tenantId, clientId, clientSecret}` e `IMAP` un JSON
+  `{host, port, secure, username, password}`. Si el buzon las rechaza (o la sociedad "completa" no las
+  tiene o no se pueden descifrar), el job persiste `isConfigurationComplete = false`, avisa a los
+  contactos suscritos a `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` y omite la sociedad hasta que alguien
+  la guarde de nuevo o una prueba de conexion con exito recalcule el indicador
+  (BR-BPP-LEGAL-ENTITY-003). Un fallo transitorio solo hace fallar ese job.
 
 ### Supplier Document Workflow (SAP VIM en el diseño original)
 

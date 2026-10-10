@@ -9,7 +9,7 @@ import { MailboxReaderDispatcherService } from './mailbox-reader-dispatcher.serv
 // concrete implementations. Every adapter this deployment can read with is named here, and the
 // dispatcher routes each call by the provider the connection declares — a data choice made by the
 // caller, never an env var. A consuming bounded context keeps NO concrete-adapter knowledge; it
-// only imports `MailboxReaderModule` below. No module consumes it yet.
+// only imports `MailboxReaderModule` below. Consumed by the business-partner-portal BC.
 export const mailboxReaderProviderBindings: Provider[] = [
   Microsoft365MailboxReaderService,
   ImapMailboxReaderService,

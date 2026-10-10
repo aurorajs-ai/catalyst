@@ -1,4 +1,4 @@
-// Unit tests for BusinessPartnerPortalCreateLegalEntityHandler — BR-BPP-LEGAL-ENTITY-001
+// Unit tests for BusinessPartnerPortalCreateLegalEntityHandler — BR-BPP-LEGAL-ENTITY-003
 // (isConfigurationComplete is computed server-side) and BR-BPP-LEGAL-ENTITY-002
 // (mailboxCredentials is encrypted at rest, never accepted from the client).
 //
@@ -92,10 +92,11 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
     handler = moduleRef.get(BusinessPartnerPortalCreateLegalEntityHandler);
   });
 
-  it('persists isConfigurationComplete=true when externalId, mailboxAddress and mailboxCredentials are all present', async () => {
+  it('persists isConfigurationComplete=true when externalId, mailboxProvider, mailboxAddress and mailboxCredentials are all present', async () => {
     await handler.main(
       buildPayload({
         externalId: '1000',
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: 'mailbox-secret',
       }),
@@ -108,9 +109,26 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
     );
   });
 
+  it('persists isConfigurationComplete=false when mailboxProvider is missing', async () => {
+    await handler.main(
+      buildPayload({
+        externalId: '1000',
+        mailboxAddress: 'invoices@acme.example',
+        mailboxCredentials: 'mailbox-secret',
+      }),
+      handlerMeta as any,
+    );
+
+    expect(createService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ isConfigurationComplete: false }),
+      handlerMeta,
+    );
+  });
+
   it('persists isConfigurationComplete=false when externalId is missing', async () => {
     await handler.main(
       buildPayload({
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: 'mailbox-secret',
       }),
@@ -138,6 +156,7 @@ describe('BusinessPartnerPortalCreateLegalEntityHandler', () => {
     await handler.main(
       buildPayload({
         externalId: '1000',
+        mailboxProvider: 'IMAP',
         mailboxAddress: 'invoices@acme.example',
         mailboxCredentials: plaintext,
       }),

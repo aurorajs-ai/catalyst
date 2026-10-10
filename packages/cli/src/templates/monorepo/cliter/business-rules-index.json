@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 33,
-  "totalRules": 198,
+  "totalRules": 199,
   "activeRules": 168,
-  "derogatedRules": 30,
+  "derogatedRules": 31,
   "proposedRules": 0,
   "byId": {
     "BR-AUTOMATION-RULES-ENGINE-001": {
@@ -1086,6 +1086,7 @@
         "backend/src/@app/business-partner-portal/legal-entity/**",
         "backend/src/@api/business-partner-portal/legal-entity/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**",
         "cliter/business-partner-portal/legal-entity.aurora.yaml"
       ],
       "keywords": [
@@ -1100,11 +1101,17 @@
         "encrypted",
         "cifrado",
         "invoice ingestion",
-        "ingesta de facturas"
+        "ingesta de facturas",
+        "mailbox provider",
+        "proveedor de correo",
+        "mailbox ingestion job",
+        "job de ingesta de buzones",
+        "credenciales rechazadas",
+        "rejected credentials"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-21"
+      "last_updated": "2026-10-09"
     },
     "BR-BPP-LEGAL-ENTITY-002": {
       "id": "BR-BPP-LEGAL-ENTITY-002",
@@ -1120,6 +1127,7 @@
         "backend/src/@app/business-partner-portal/legal-entity/**",
         "backend/src/@api/business-partner-portal/legal-entity/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**",
         "cliter/business-partner-portal/legal-entity.aurora.yaml"
       ],
       "keywords": [
@@ -1134,11 +1142,58 @@
         "encrypted",
         "cifrado",
         "invoice ingestion",
-        "ingesta de facturas"
+        "ingesta de facturas",
+        "mailbox provider",
+        "proveedor de correo",
+        "mailbox ingestion job",
+        "job de ingesta de buzones",
+        "credenciales rechazadas",
+        "rejected credentials"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-21"
+      "last_updated": "2026-10-09"
+    },
+    "BR-BPP-LEGAL-ENTITY-003": {
+      "id": "BR-BPP-LEGAL-ENTITY-003",
+      "title": "isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales",
+      "filePath": "cliter/business-partner-portal/business-rules/legal-entity.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/legal-entity"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/legal-entity/**",
+        "backend/src/@api/business-partner-portal/legal-entity/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**",
+        "cliter/business-partner-portal/legal-entity.aurora.yaml"
+      ],
+      "keywords": [
+        "legal entity",
+        "sociedad",
+        "configuration complete",
+        "configuracion completa",
+        "SAP company code",
+        "codigo de sociedad SAP",
+        "mailbox credentials",
+        "credenciales del buzon",
+        "encrypted",
+        "cifrado",
+        "invoice ingestion",
+        "ingesta de facturas",
+        "mailbox provider",
+        "proveedor de correo",
+        "mailbox ingestion job",
+        "job de ingesta de buzones",
+        "credenciales rechazadas",
+        "rejected credentials"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-09"
     },
     "BR-BPP-003": {
       "id": "BR-BPP-003",
@@ -12450,6 +12505,7 @@
       "BR-BPP-002",
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003",
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
@@ -12947,7 +13003,8 @@
     ],
     "business-partner-portal/legal-entity": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "business-partner-portal/partner-contact": [
       "BR-BPP-003",
@@ -13836,6 +13893,7 @@
     "legal entity": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -13853,6 +13911,7 @@
     "sociedad": [
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -13869,43 +13928,83 @@
     ],
     "configuration complete": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "configuracion completa": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "sap company code": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "codigo de sociedad sap": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "mailbox credentials": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "credenciales del buzon": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "encrypted": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "cifrado": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "invoice ingestion": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "ingesta de facturas": [
       "BR-BPP-LEGAL-ENTITY-001",
-      "BR-BPP-LEGAL-ENTITY-002"
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "mailbox provider": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "proveedor de correo": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "mailbox ingestion job": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "job de ingesta de buzones": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "credenciales rechazadas": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
+    ],
+    "rejected credentials": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-LEGAL-ENTITY-003"
     ],
     "partner contact": [
       "BR-BPP-003",
@@ -20781,28 +20880,40 @@
       "pattern": "backend/src/@app/business-partner-portal/legal-entity/**",
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
-        "BR-BPP-LEGAL-ENTITY-002"
+        "BR-BPP-LEGAL-ENTITY-002",
+        "BR-BPP-LEGAL-ENTITY-003"
       ]
     },
     {
       "pattern": "backend/src/@api/business-partner-portal/legal-entity/**",
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
-        "BR-BPP-LEGAL-ENTITY-002"
+        "BR-BPP-LEGAL-ENTITY-002",
+        "BR-BPP-LEGAL-ENTITY-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
-        "BR-BPP-LEGAL-ENTITY-002"
+        "BR-BPP-LEGAL-ENTITY-002",
+        "BR-BPP-LEGAL-ENTITY-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/shared/mailbox-ingestion/**",
+      "ruleIds": [
+        "BR-BPP-LEGAL-ENTITY-001",
+        "BR-BPP-LEGAL-ENTITY-002",
+        "BR-BPP-LEGAL-ENTITY-003"
       ]
     },
     {
       "pattern": "cliter/business-partner-portal/legal-entity.aurora.yaml",
       "ruleIds": [
         "BR-BPP-LEGAL-ENTITY-001",
-        "BR-BPP-LEGAL-ENTITY-002"
+        "BR-BPP-LEGAL-ENTITY-002",
+        "BR-BPP-LEGAL-ENTITY-003"
       ]
     },
     {

@@ -30,6 +30,7 @@ import { BusinessPartnerPortalFindLegalEntityByIdHandler } from './application/f
 import { BusinessPartnerPortalFindLegalEntityHandler } from './application/find/business-partner-portal-find-legal-entity.handler.js';
 import { BusinessPartnerPortalGetLegalEntitiesHandler } from './application/get/business-partner-portal-get-legal-entities.handler.js';
 import { BusinessPartnerPortalPaginateLegalEntitiesHandler } from './application/paginate/business-partner-portal-paginate-legal-entities.handler.js';
+import { BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler } from './application/test-mailbox-connection/business-partner-portal-test-mailbox-connection-legal-entity.handler.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdHandler } from './application/update/business-partner-portal-update-legal-entity-by-id.handler.js';
 
 // 5 - export services
@@ -51,6 +52,7 @@ export {
   BusinessPartnerPortalFindLegalEntityHandler,
   BusinessPartnerPortalGetLegalEntitiesHandler,
   BusinessPartnerPortalPaginateLegalEntitiesHandler,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler,
   BusinessPartnerPortalUpdateLegalEntityByIdHandler,
 };
 
@@ -62,6 +64,7 @@ export const BusinessPartnerPortalLegalEntityHandlers = [
   BusinessPartnerPortalFindLegalEntityHandler,
   BusinessPartnerPortalUpdateLegalEntityByIdHandler,
   BusinessPartnerPortalDeleteLegalEntityByIdHandler,
+  BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler,
 ];
 
 export const BusinessPartnerPortalLegalEntityServices = [

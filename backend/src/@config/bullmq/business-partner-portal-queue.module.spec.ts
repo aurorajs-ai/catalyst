@@ -3,8 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
 } from './business-partner-portal-queue.constants.js';
-import { businessPartnerPortalDocumentExtractionQueueOptions } from './business-partner-portal-queue.module.js';
+import {
+  businessPartnerPortalDocumentExtractionQueueOptions,
+  businessPartnerPortalMailboxIngestionQueueOptions,
+} from './business-partner-portal-queue.module.js';
 
 const configWith = (env: Record<string, number>): ConfigService =>
   ({
@@ -44,5 +50,29 @@ describe('businessPartnerPortalDocumentExtractionQueueOptions', () => {
     expect(defaultJobOptions?.removeOnFail).toEqual(
       BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
     );
+  });
+});
+
+describe('businessPartnerPortalMailboxIngestionQueueOptions', () => {
+  it('registers the mailbox ingestion queue under its own name', () => {
+    expect(businessPartnerPortalMailboxIngestionQueueOptions().name).toBe(
+      BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
+    );
+    expect(BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE).toBe(
+      'business-partner-portal-mailbox-ingestion',
+    );
+  });
+
+  it('applies the retention declared for the queue registry and never retries within a tick', () => {
+    const { defaultJobOptions } = businessPartnerPortalMailboxIngestionQueueOptions();
+
+    expect(defaultJobOptions?.removeOnComplete).toEqual(
+      BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
+    );
+    expect(defaultJobOptions?.removeOnFail).toEqual(
+      BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
+    );
+    // The next scheduled tick is the retry: a failed job is not retried by BullMQ on top of it.
+    expect(defaultJobOptions?.attempts).toBe(1);
   });
 });

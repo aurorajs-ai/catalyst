@@ -39,6 +39,11 @@ export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
     SUPPLIER_TIN_MISMATCH = "SUPPLIER_TIN_MISMATCH"
 }
 
+export enum BusinessPartnerPortalLegalEntityMailboxProviderEnum {
+    MICROSOFT_365 = "MICROSOFT_365",
+    IMAP = "IMAP"
+}
+
 export enum BusinessPartnerPortalPartnerAddressTypeEnum {
     BILLING = "BILLING",
     SHIPPING = "SHIPPING",
@@ -825,6 +830,7 @@ export interface BusinessPartnerPortalCreateLegalEntityInput {
     administrativeAreaLevel1Id?: Nullable<string>;
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxProvider?: Nullable<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
     sendWithUnmatchedTaxes: GraphQLBoolean;
@@ -851,6 +857,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
     administrativeAreaLevel1Id?: Nullable<string>;
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxProvider?: Nullable<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
@@ -877,6 +884,7 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     administrativeAreaLevel1Id?: Nullable<string>;
     administrativeAreaLevel2Id?: Nullable<string>;
     administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxProvider?: Nullable<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
     sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
@@ -3906,6 +3914,7 @@ export interface IMutation {
     businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalTestMailboxConnectionLegalEntity(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): BusinessPartnerPortalTestMailboxConnectionResult | Promise<BusinessPartnerPortalTestMailboxConnectionResult>;
     businessPartnerPortalCreatePartnerAddress(payload: BusinessPartnerPortalCreatePartnerAddressInput): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalUpdatePartnerAddressById(payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
     businessPartnerPortalDeletePartnerAddressById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerAddress> | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
@@ -4526,6 +4535,11 @@ export interface BusinessPartnerPortalLegalEntityContact {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface BusinessPartnerPortalTestMailboxConnectionResult {
+    success: GraphQLBoolean;
+    errorCode?: Nullable<GraphQLString>;
+}
+
 export interface BusinessPartnerPortalLegalEntity {
     id: string;
     rowId: GraphQLInt;
@@ -4547,6 +4561,7 @@ export interface BusinessPartnerPortalLegalEntity {
     administrativeAreaLevel2?: Nullable<CommonAdministrativeAreaLevel2>;
     administrativeAreaLevel3Id?: Nullable<string>;
     administrativeAreaLevel3?: Nullable<CommonAdministrativeAreaLevel3>;
+    mailboxProvider?: Nullable<BusinessPartnerPortalLegalEntityMailboxProviderEnum>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
     isConfigurationComplete: GraphQLBoolean;
