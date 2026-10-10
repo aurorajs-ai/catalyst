@@ -1,0 +1,198 @@
+import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { AUTOMATION_RULES_ENGINE_EVALUATOR } from '@bridges/automation/rules-engine/index.js';
+import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+
+describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () => {
+  const INVOICE_ID = 'invoice-1';
+  const tx = { marker: 'EVALUATION_TX' };
+  const extracted = { code: 'EXTRACTED', category: { code: 'ENTRY' } };
+  const inReview = { code: 'IN_REVIEW', category: { code: 'REVIEW' } };
+
+  let sequence: string[];
+  const db = { transaction: vi.fn() };
+  const findInvoiceService = { main: vi.fn() };
+  const evaluator = { evaluate: vi.fn() };
+  const recorder = { main: vi.fn() };
+  const stateEnteredService = { main: vi.fn() };
+  let service: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService;
+
+  const action = (
+    actionTypeCode: string,
+    status: 'succeeded' | 'failed' = 'succeeded',
+  ): Record<string, unknown> => ({
+    actionId: `a-${actionTypeCode}`,
+    actionTypeCode,
+    sort: 1,
+    parameters: {},
+    status,
+  });
+  const resultOf = (...actions: Record<string, unknown>[]) => ({
+    entityType: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+    itemId: INVOICE_ID,
+    rules: [
+      { ruleId: 'r-1', ruleName: 'rule', priority: 10, isMatched: true, conditions: [], actions },
+    ],
+  });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    sequence = [];
+    findInvoiceService.main.mockResolvedValue({
+      id: INVOICE_ID,
+      stateId: 'state-extracted',
+      state: extracted,
+    });
+    db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+      sequence.push('begin');
+      const result = await callback(tx);
+      sequence.push('commit');
+      return result;
+    });
+    evaluator.evaluate.mockImplementation(async () => {
+      sequence.push('evaluate');
+      return resultOf();
+    });
+    recorder.main.mockImplementation(async () => {
+      sequence.push('record');
+    });
+    stateEnteredService.main.mockImplementation(async () => {
+      sequence.push('stateEntered');
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
+        { provide: DRIZZLE_CONNECTION, useValue: db },
+        {
+          provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+          useValue: findInvoiceService,
+        },
+        { provide: AUTOMATION_RULES_ENGINE_EVALUATOR, useValue: evaluator },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
+          useValue: recorder,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+          useValue: stateEnteredService,
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService);
+  });
+
+  it('evaluates and records the trace inside ONE transaction, with the same transaction options (criterion 7)', async () => {
+    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+    await service.main({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
+
+    expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+    expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
+    const [entityType, item, options] = evaluator.evaluate.mock.calls[0];
+    expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
+    expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
+    expect(options).toEqual({ auditing: null, transaction: tx });
+
+    const recorderMeta = recorder.main.mock.calls[0][2];
+    expect(recorderMeta.repositoryOptions).toEqual({ auditing: null, transaction: tx });
+  });
+
+  it('hands the evaluation result itself to the recorder', async () => {
+    const result = resultOf(action('APPROVE'));
+    evaluator.evaluate.mockResolvedValue(result);
+
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(recorder.main.mock.calls[0][0]).toBe(result);
+  });
+
+  it('records the account of the handler meta, and null when the system acted', async () => {
+    await service.main({
+      invoiceId: INVOICE_ID,
+      handlerMeta: { currentAccount: { id: 'account-1' } } as any,
+    });
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(recorder.main.mock.calls[0][1]).toBe('account-1');
+    expect(recorder.main.mock.calls[1][1]).toBeNull();
+  });
+
+  it('reports a succeeded DELETE and a succeeded ASSOCIATE_TO_SUPPLIER, and ignores failed ones', async () => {
+    evaluator.evaluate.mockResolvedValue(
+      resultOf(action('DELETE'), action('ASSOCIATE_TO_SUPPLIER')),
+    );
+    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({
+      isDeleted: true,
+      isSupplierAssociated: true,
+    });
+
+    evaluator.evaluate.mockResolvedValue(
+      resultOf(action('DELETE', 'failed'), action('ASSOCIATE_TO_SUPPLIER', 'failed')),
+    );
+    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({
+      isDeleted: false,
+      isSupplierAssociated: false,
+    });
+  });
+
+  it('after the commit, runs the state-entered effect for the state the invoice ended in when it changed (criterion 2 side effect, D5)', async () => {
+    findInvoiceService.main
+      .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-extracted', state: extracted })
+      .mockResolvedValueOnce({
+        id: INVOICE_ID,
+        stateId: 'state-review',
+        invoiceNumber: 'PINV-1',
+        state: inReview,
+      });
+    evaluator.evaluate.mockImplementation(async () => {
+      sequence.push('evaluate');
+      return resultOf(action('MOVE_TO_STATE'));
+    });
+
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit', 'stateEntered']);
+    expect(stateEnteredService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: INVOICE_ID, invoiceNumber: 'PINV-1' }),
+      { code: 'IN_REVIEW', categoryCode: 'REVIEW' },
+    );
+  });
+
+  it('runs no state-entered effect when the state did not change', async () => {
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(stateEnteredService.main).not.toHaveBeenCalled();
+  });
+
+  it('runs no state-entered effect and does not re-read the invoice when a DELETE succeeded', async () => {
+    evaluator.evaluate.mockResolvedValue(resultOf(action('DELETE')));
+
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(findInvoiceService.main).toHaveBeenCalledTimes(1);
+    expect(stateEnteredService.main).not.toHaveBeenCalled();
+  });
+
+  it('runs no state-entered effect when the evaluation fails: nothing committed', async () => {
+    evaluator.evaluate.mockRejectedValue(new Error('engine failed'));
+
+    await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('engine failed');
+
+    expect(recorder.main).not.toHaveBeenCalled();
+    expect(stateEnteredService.main).not.toHaveBeenCalled();
+  });
+
+  it('runs no state-entered effect when recording the trace fails: the transaction rolled back', async () => {
+    recorder.main.mockRejectedValue(new Error('trace failed'));
+
+    await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('trace failed');
+
+    expect(stateEnteredService.main).not.toHaveBeenCalled();
+  });
+});

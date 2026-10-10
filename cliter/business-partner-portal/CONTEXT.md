@@ -191,18 +191,29 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 
 La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
 factura, copia los datos fiscales de los maestros y decide si la factura sigue, se bloquea o va a
-revision. Se compone de dos pasos que se llaman uno tras otro y deciden siempre desde los datos
+revision. Se compone de pasos que se llaman uno tras otro y deciden siempre desde los datos
 actuales, sin marcas de evaluaciones previas:
 
 - **Resolver**: asigna ids y copia datos del maestro en una sola transaccion con sus lineas de traza.
   Nunca mueve la factura ni envia avisos; devuelve un resultado (`outcome`) que es la unica entrada del
-  veredicto. Entre ambos pasos queda la costura donde las reglas de equivalencia de CIF (T-135) se
-  insertaran; no hay codigo de motor de reglas en esta capacidad.
+  veredicto.
+- **Reglas**: entre el resolver y el veredicto se evalua la factura en el motor de reglas
+  (`BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration` declara sus campos y acciones:
+  `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER` y el `MOVE_TO_STATE` del motor). Evaluacion y traza se
+  confirman en una sola transaccion; el efecto de entrar en el estado final (el aviso de revision) va
+  despues de confirmar. Si una `ASSOCIATE_TO_SUPPLIER` asigno proveedor, el veredicto lo ve como
+  `ASSIGNED_BY_RULE` y sin discrepancia de CIF; si un `DELETE` borro la factura, la identificacion
+  termina. Una accion de estado (`APPROVE`, `MOVE_TO_STATE`) que saca la factura de `EXTRACTED` hace
+  que el veredicto (movimientos y aviso de bloqueo), el control de duplicados y la validacion fiscal no
+  actuen sobre ella: solo actuan sobre una factura en `EXTRACTED`. Es intencionado; quien configura las
+  reglas responde de sus efectos. Tras guardar una correccion manual la factura vuelve al motor (solo esta evaluacion), salvo
+  al liberar una factura `BLOCKED_WITHOUT_SUPPLIER`, donde la identificacion completa ya la incluye.
 - **Veredicto**: sin proveedor la factura pasa a `BLOCKED_WITHOUT_SUPPLIER` y se envia el aviso del mismo
   nombre a la sociedad de la factura (gana sobre cualquier otro resultado); varios proveedores o un CIF
-  de cliente sin sociedad la mandan a `IN_REVIEW`; en otro caso se queda en `EXTRACTED`. Las trazas se
-  escriben antes del movimiento y los avisos despues de confirmarlo; sin sociedad no hay avisos.
-  Los movimientos usan la transicion automatica.
+  de cliente sin sociedad la mandan a `IN_REVIEW`; en otro caso se queda en `EXTRACTED`. Solo mueve y
+  avisa del bloqueo una factura que sigue en `EXTRACTED` (una accion de las reglas puede haberla movido
+  ya). Las trazas se escriben antes del movimiento y los avisos despues de confirmarlo; sin sociedad no
+  hay avisos. Los movimientos usan la transicion automatica.
 
 **CIF**: se compara con dos claves por valor (mayusculas sin ningun caracter fuera de A-Z y 0-9, y el
 mismo valor sin los dos primeros caracteres cuando ambos son letras); dos CIF coinciden si comparten

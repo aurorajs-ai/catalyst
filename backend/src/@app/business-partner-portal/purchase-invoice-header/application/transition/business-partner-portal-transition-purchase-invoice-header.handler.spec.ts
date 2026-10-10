@@ -62,6 +62,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     findByIdService.main.mockResolvedValue(storedInvoice);
+    identificationService.main.mockResolvedValue({ isDeleted: false });
     transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
     noticeService.notify.mockResolvedValue(undefined);
     stateReader.findStateByCode.mockResolvedValue({ id: DUPLICATE_STATE_ID, code: 'DUPLICATE' });
@@ -162,6 +163,7 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
       let identified = false;
       identificationService.main.mockImplementation(async () => {
         identified = true;
+        return { isDeleted: false };
       });
       findByIdService.main.mockImplementation(async () => ({
         ...storedInvoice,
@@ -170,11 +172,30 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
 
       const result = await move();
 
-      expect(identificationService.main).toHaveBeenCalledWith(INVOICE_ID, 'RE_IDENTIFICATION');
+      // The account of the reviewer travels, so the rules trace names who triggered the evaluation.
+      expect(identificationService.main).toHaveBeenCalledWith(
+        INVOICE_ID,
+        'RE_IDENTIFICATION',
+        account,
+      );
       expect(updateByIdService.main.mock.invocationCallOrder[0]).toBeLessThan(
         identificationService.main.mock.invocationCallOrder[0],
       );
       expect(result.stateId).toBe(VERDICT_STATE_ID);
+    });
+
+    it('returns the invoice as moved, without re-reading it, when a rule deleted it during the identification', async () => {
+      let identified = false;
+      identificationService.main.mockImplementation(async () => {
+        identified = true;
+        return { isDeleted: true };
+      });
+      findByIdService.main.mockImplementation(async () => {
+        if (identified) throw new NotFoundException('deleted by a rule');
+        return storedInvoice;
+      });
+
+      await expect(move()).resolves.toEqual(storedInvoice);
     });
 
     it('does not run for an automatic transition into EXTRACTED', async () => {
