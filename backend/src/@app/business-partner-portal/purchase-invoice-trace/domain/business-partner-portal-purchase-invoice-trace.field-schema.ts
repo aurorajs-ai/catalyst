@@ -44,6 +44,7 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'TAX_AMBIGUOUS',
       'TAX_AMOUNT_MISMATCH',
       'TOTAL_AMOUNT_MISMATCH',
+      'PDF_FORWARD_FAILED',
     ],
   },
   {

@@ -45,7 +45,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/application/paginate/business-partner-portal-paginate-purchase-invoice-traces.service.ts"
     },
     {
-      "integrity": "sha1:f46dc075cf688cbf0a8168b478ca9b78a984052f",
+      "integrity": "sha1:978e49057dea2c1ceca9d16ea11e2f599addd445",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/domain/business-partner-portal-purchase-invoice-trace.field-schema.ts"
     },
     {
@@ -89,11 +89,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/controllers/business-partner-portal-paginate-purchase-invoice-traces.controller.ts"
     },
     {
-      "integrity": "sha1:9f98a77f36022ae3933f5399bce5fa294b08f7d4",
+      "integrity": "sha1:36fbc524f9afad7a0d042243034c6aecd8a3454e",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/business-partner-portal-purchase-invoice-trace.dto.ts"
     },
     {
-      "integrity": "sha1:dea7b0b9857004d79da541519bec9e20b3c959a7",
+      "integrity": "sha1:11f703e64e83ac9dd081e330c28c68289ae391a5",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/business-partner-portal-update-purchase-invoice-traces.dto.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/dto/index.ts"
     },
     {
-      "integrity": "sha1:98d4d12158e68406d6da1de21be20eedcc735562",
+      "integrity": "sha1:69fae3e1eb5955e2a6c252b2738d66a8c9e0748e",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-trace/graphql/business-partner-portal-purchase-invoice-trace.graphql"
     },
     {

@@ -65,6 +65,7 @@ import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from 
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 // Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
 // the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
@@ -220,6 +221,7 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,

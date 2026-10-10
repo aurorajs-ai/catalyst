@@ -14,6 +14,7 @@ import {
 } from '@bridges/automation/rules-engine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from './business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from './business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import {
@@ -36,7 +37,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
  * ONE transaction (the recorder writes through the same repository options), and only after that
  * commit does the state the invoice ended in announce itself, so a notice never describes a move
  * that rolled back. The same goes for the deferred release of a `HOLD`: its job is enqueued only
- * once the invoice is committed as HELD. Both the identification pipeline and the manual
+ * once the invoice is committed as HELD, and a `FORWARD_PDF` mail leaves only after the commit too,
+ * on every evaluation (the PRD wants a re-evaluation to forward again). Both the identification pipeline and the manual
  * correction run it.
  *
  * Reached by leaf path, like the other invoice services the identification pipeline uses: a barrel
@@ -54,6 +56,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     private readonly recorder: BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     private readonly stateEnteredService: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     private readonly holdReleaseProducer: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
+    private readonly pdfForwarder: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
   ) {}
 
   async main({
@@ -127,8 +130,24 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
           heldAt: new Date(),
         });
       }
+
+      // Last on purpose: a hanging or crashing mail must not skip the notice or the hold release.
+      for (const recipients of this.forwardedRecipients(result)) {
+        await this.pdfForwarder.main({ invoiceId, recipients, accountId });
+      }
     }
 
     return { result, isDeleted, isSupplierAssociated: succeeded(ACTION.ASSOCIATE_TO_SUPPLIER) };
+  }
+
+  /** The mailboxes of every `FORWARD_PDF` that succeeded, one list per action, in execution order. */
+  private forwardedRecipients(result: AutomationRulesEngineEvaluationResult): string[][] {
+    return result.rules
+      .flatMap((rule) => rule.actions)
+      .filter(
+        (action) => action.actionTypeCode === ACTION.FORWARD_PDF && action.status === 'succeeded',
+      )
+      .map((action) => action.output?.recipients)
+      .filter((recipients): recipients is string[] => Array.isArray(recipients));
   }
 }
