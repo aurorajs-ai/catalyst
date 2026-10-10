@@ -24,6 +24,12 @@
       "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Invoice {invoiceNumber} could not be processed because the legal entity configuration is incomplete.",
       "SUPPLIER_TIN_MISMATCH": "The supplier tax ID read from invoice {invoiceNumber} differs from the tax ID of the supplier registered in the portal."
     },
+    "subjectWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete legal entity configuration: the invoice mailbox cannot be read"
+    },
+    "bodyWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "The invoice mailbox of the legal entity cannot be read because its configuration is incomplete or the mail provider rejected its credentials. Automatic invoice ingestion is paused until it is fixed and the legal entity is saved or a mailbox connection test succeeds."
+    },
     "greeting": "Hello {name},",
     "invoiceNumber": "Invoice number",
     "supplier": "Supplier",

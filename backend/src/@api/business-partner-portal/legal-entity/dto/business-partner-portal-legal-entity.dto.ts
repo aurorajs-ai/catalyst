@@ -8,6 +8,7 @@ import { CommonAdministrativeAreaLevel1Dto } from '@api/common/administrative-ar
 import { CommonAdministrativeAreaLevel2Dto } from '@api/common/administrative-area-level-2/index.js';
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
 import { CommonCountryDto } from '@api/common/country/index.js';
+import { BusinessPartnerPortalLegalEntityMailboxProviderEnum } from '@api/graphql.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -153,6 +154,13 @@ export class BusinessPartnerPortalLegalEntityDto {
   administrativeAreaLevel3?: WrapperType<CommonAdministrativeAreaLevel3Dto>;
 
   @ApiProperty({
+    enum: BusinessPartnerPortalLegalEntityMailboxProviderEnum,
+    description:
+      'Mail provider that hosts mailboxAddress, chosen by the administrator for THIS legal entity. It tells the mailbox port which adapter reads the mailbox and therefore which format mailboxCredentials must follow: MICROSOFT_365 (Microsoft Graph application credentials) or IMAP (host, port and login of an IMAP server). NULL means no provider is configured yet, so the legal entity cannot be read and its configuration is incomplete.',
+  })
+  mailboxProvider?: BusinessPartnerPortalLegalEntityMailboxProviderEnum;
+
+  @ApiProperty({
     type: String,
     description:
       'E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.',
@@ -162,14 +170,14 @@ export class BusinessPartnerPortalLegalEntityDto {
   @ApiProperty({
     type: String,
     description:
-      'Secret the platform presents to the mail provider to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side.',
+      'Secret the platform presents to the mail provider (mailboxProvider) to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side by the ingestion process and by the mailbox connection test.',
   })
   mailboxCredentials?: string;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.',
+      'True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxProvider, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. It is also set to false by the mailbox ingestion job when the mail provider rejects the stored credentials; it returns to true when the legal entity is saved again (the handler recomputes it) or when a mailbox connection test succeeds. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.',
   })
   isConfigurationComplete: boolean;
 

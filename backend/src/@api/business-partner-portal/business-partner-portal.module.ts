@@ -42,8 +42,12 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } f
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
-// Queue of the document extraction job (the worker below consumes it, the reception service fills it).
+// Queue of the document extraction job (the worker below consumes it, the reception service fills it)
+// and queue of the mailbox ingestion job (the scheduler below fills it, its worker consumes it).
 import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
+// Mailbox reading port (PRD F1): the composition point binds its adapters; this BC only injects
+// the abstract MailboxReaderService and never names an adapter.
+import { MailboxReaderModule } from '@config/mailbox/index.js';
 // Invoice creation and post-commit flow of an extracted document. Imported by their leaf files, not
 // through the `shared` barrel: see purchase-invoice-extraction/index.ts for the cycle it avoids.
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
@@ -63,6 +67,11 @@ import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/
 // Tax validation: the identification step that matches the read taxes with the fiscal catalog and
 // checks the arithmetic of the invoice. Leaf import, for the same cycle reason as above.
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
+// Mailbox ingestion (PRD F1): scheduler, worker and the service the worker runs. Leaf imports, for
+// the same cycle reason as above (the folder barrel exports only its pure pieces).
+import { BusinessPartnerPortalMailboxIngestionScheduler } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.scheduler.js';
+import { BusinessPartnerPortalMailboxIngestionService } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.js';
+import { BusinessPartnerPortalMailboxIngestionWorker } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.worker.js';
 // SAP supplier projection (T-157). Leaf-folder import, like the identification services above.
 import {
   BusinessPartnerPortalSapSupplierProjectionService,
@@ -140,6 +149,7 @@ import {
     SharedModule,
     /* #region customizations */
     BusinessPartnerPortalQueueModule,
+    MailboxReaderModule,
     /* #endregion customizations */
   ],
   controllers: [
@@ -175,6 +185,12 @@ import {
     // Single reception service (persists + enqueues) and the worker of the extraction queue.
     BusinessPartnerPortalSupplierDocumentReceptionService,
     BusinessPartnerPortalSupplierDocumentExtractionWorker,
+    // Mailbox ingestion: the tick enqueues one job per legal entity, the worker ingests it. The
+    // `@Cron` of the scheduler is found by the global ScheduleModule.forRoot() of OAuthModule: this
+    // module must not call forRoot() again.
+    BusinessPartnerPortalMailboxIngestionScheduler,
+    BusinessPartnerPortalMailboxIngestionService,
+    BusinessPartnerPortalMailboxIngestionWorker,
     BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
     BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
     BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
