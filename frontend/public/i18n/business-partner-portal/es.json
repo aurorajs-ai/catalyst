@@ -376,7 +376,8 @@
     "purchaseInvoiceNotEditable": "Esta factura de compra ya se ha enviado o archivado y no se puede editar.",
     "purchaseInvoiceNotDuplicate": "Esta factura de compra no está en estado duplicada, por lo que no se puede forzar.",
     "purchaseInvoiceNotHeld": "Esta factura de compra no está retenida, por lo que no se puede liberar.",
-    "purchaseInvoiceDuplicateNeedsForce": "Esta factura de compra es duplicada: solo puede salir de ese estado con la operación de forzar duplicada."
+    "purchaseInvoiceDuplicateNeedsForce": "Esta factura de compra es duplicada: solo puede salir de ese estado con la operación de forzar duplicada.",
+    "purchaseInvoiceHeldNeedsRelease": "Esta factura de compra está retenida: solo puede salir de ese estado con la operación de liberar la retención."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Importe",
