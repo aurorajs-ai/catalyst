@@ -1,5 +1,6 @@
 export {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
 } from './business-partner-portal-queue.constants.js';
 export { BusinessPartnerPortalQueueModule } from './business-partner-portal-queue.module.js';

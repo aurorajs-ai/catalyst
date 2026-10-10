@@ -8,12 +8,14 @@
  *   item, so a rule placed after an `ASSOCIATE_TO_SUPPLIER` sees the supplier it set only this way.
  *   That is also what makes the order the PRD asks for ("associate before the rules that depend on
  *   the supplier") a matter of rule priority alone.
- * - Actions: `DELETE`, `APPROVE` and `ASSOCIATE_TO_SUPPLIER`; `stateMachine` opts in to the built-in
- *   `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same state
- *   binding. Hold and forward-PDF actions are added to this declaration by their own tasks.
+ * - Actions: `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER` and `HOLD`; `stateMachine` opts in to the
+ *   built-in `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same
+ *   state binding; `HOLD` is the move to `HELD`, its `days` parameter configured per rule. The
+ *   forward-PDF action is added to this declaration by its own task.
  *
- * Every action writes through the `options` of its savepoint and sends nothing: the notice a state
- * entry implies is the evaluation service's job, after the transaction commits.
+ * Every action writes through the `options` of its savepoint and sends nothing, and enqueues
+ * nothing: the notice a state entry implies and the deferred release of a hold are the evaluation
+ * service's job, after the transaction commits.
  */
 import type {
   BusinessPartnerPortalBusinessPartner,
@@ -56,6 +58,7 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION = {
   DELETE: 'DELETE',
   APPROVE: 'APPROVE',
   ASSOCIATE_TO_SUPPLIER: 'ASSOCIATE_TO_SUPPLIER',
+  HOLD: 'HOLD',
 } as const;
 
 const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
@@ -250,6 +253,47 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
             await stateMachine.writeStateId(item.id, target.id, options);
 
             return { fromStateId, toStateId: target.id, toStateCode: target.code };
+          },
+        },
+        {
+          code: ACTION.HOLD,
+          label: 'Hold',
+          parameters: [{ code: 'days', label: 'Days on hold', type: 'NUMBER', required: true }],
+          execute: async ({ item, parameters, options }) => {
+            // A rule's NUMBER parameter may reach the action as numeric text.
+            const days =
+              typeof parameters.days === 'string' && parameters.days.trim() !== ''
+                ? Number(parameters.days)
+                : parameters.days;
+
+            if (typeof days !== 'number' || !Number.isInteger(days) || days <= 0) {
+              throw new Error('HOLD requires the parameter "days" as an integer greater than 0');
+            }
+
+            const target = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.HELD);
+
+            if (!target) {
+              throw new Error(
+                `State "${STATE.HELD}" is not configured for purchase invoices: invoice ${item.id} cannot be held`,
+              );
+            }
+
+            const { stateId: fromStateId } = await this.persisted(item.id, options);
+
+            if (fromStateId === target.id) return { isUnchanged: true };
+
+            await this.transitioner.transition(
+              ENTITY_TYPE,
+              item.id,
+              fromStateId,
+              target.id,
+              true,
+              null,
+              options,
+            );
+            await stateMachine.writeStateId(item.id, target.id, options);
+
+            return { fromStateId, toStateId: target.id, toStateCode: target.code, days };
           },
         },
         {

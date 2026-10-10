@@ -1,6 +1,7 @@
 /**
  * BusinessPartnerPortalQueueModule — registers BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE and
- * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE against the global BullMQ connection, the same
+ * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE against the global BullMQ connection, the same
  * way SapQueueModule does for SAP.
  *
  * The queue names and their retention are also declared in
@@ -13,6 +14,9 @@ import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
@@ -46,6 +50,25 @@ export function businessPartnerPortalMailboxIngestionQueueOptions(): RegisterQue
   };
 }
 
+export function businessPartnerPortalInvoiceHoldReleaseQueueOptions(
+  configService: ConfigService,
+): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+    defaultJobOptions: {
+      // A release that fails (database down) is retried with backoff; the guard in the releaser
+      // makes a retry after a partial success harmless.
+      attempts: configService.get<number>('BPP_INVOICE_HOLD_RELEASE_MAX_ATTEMPTS', 5),
+      backoff: {
+        type: 'exponential',
+        delay: configService.get<number>('BPP_INVOICE_HOLD_RELEASE_BACKOFF_MS', 2000),
+      },
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+    },
+  };
+}
+
 @Module({
   imports: [
     BullModule.registerQueueAsync({
@@ -55,6 +78,12 @@ export function businessPartnerPortalMailboxIngestionQueueOptions(): RegisterQue
       useFactory: businessPartnerPortalDocumentExtractionQueueOptions,
     }),
     BullModule.registerQueue(businessPartnerPortalMailboxIngestionQueueOptions()),
+    BullModule.registerQueueAsync({
+      name: BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: businessPartnerPortalInvoiceHoldReleaseQueueOptions,
+    }),
   ],
   exports: [BullModule],
 })

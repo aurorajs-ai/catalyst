@@ -20,3 +20,15 @@ export const BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_FAILED_RETENTION = {
   count: 5000,
   age: 2592000,
 } as const;
+
+// One delayed job per hold: it fires when the hold days pass and releases the invoice if it is still held.
+export const BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE =
+  'business-partner-portal-invoice-hold-release';
+export const BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION = {
+  count: 1000,
+  age: 604800,
+} as const;
+export const BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION = {
+  count: 5000,
+  age: 2592000,
+} as const;

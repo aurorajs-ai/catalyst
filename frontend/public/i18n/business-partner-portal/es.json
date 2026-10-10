@@ -375,6 +375,7 @@
     "purchaseInvoicePaymentMethodMustBeOutgoing": "Una factura de compra solo puede usar una forma de pago de salida (la que se usa para pagar a proveedores).",
     "purchaseInvoiceNotEditable": "Esta factura de compra ya se ha enviado o archivado y no se puede editar.",
     "purchaseInvoiceNotDuplicate": "Esta factura de compra no está en estado duplicada, por lo que no se puede forzar.",
+    "purchaseInvoiceNotHeld": "Esta factura de compra no está retenida, por lo que no se puede liberar.",
     "purchaseInvoiceDuplicateNeedsForce": "Esta factura de compra es duplicada: solo puede salir de ese estado con la operación de forzar duplicada."
   },
   "purchase-invoice-position-tax": {
