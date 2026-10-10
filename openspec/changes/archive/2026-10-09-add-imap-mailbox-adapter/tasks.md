@@ -149,4 +149,4 @@ implement. Runner: `pnpm --filter aurora-back test src/@aurora/modules/mailbox/`
   - #4: the security review result (10.2).
 
   Tick the Definition of Done items (scoped tests, Prettier and barrels lint, AC evidence, PR).
-- [ ] 11.2 Commit with conventional commits on `task/T-253` and open the PR to `main` with a Spanish title and body. Verify the CLI template drift check and the backend tests are green on the PR.
+- [x] 11.2 Commit with conventional commits on `task/T-253` and open the PR to `main` with a Spanish title and body. Verify the CLI template drift check and the backend tests are green on the PR.
