@@ -20,6 +20,8 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     isDuplicateForced: true,
   };
 
+  const movedInvoice = { id: INVOICE_ID, stateId: EXTRACTED_STATE_ID, isDuplicateForced: true };
+
   const findByIdService = { main: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
   const stateMover = { main: vi.fn() };
@@ -44,9 +46,11 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     }));
     stateMover.main.mockImplementation(async () => {
       sequence.push('move');
+      return { invoice: movedInvoice };
     });
     identificationService.main.mockImplementation(async () => {
       sequence.push('identify');
+      return { isDeleted: false };
     });
 
     const moduleRef = await Test.createTestingModule({
@@ -99,9 +103,24 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
   it('runs the identification with the RE_IDENTIFICATION origin after the move, and returns the re-read invoice', async () => {
     const result = await force();
 
-    expect(identificationService.main).toHaveBeenCalledWith(INVOICE_ID, 'RE_IDENTIFICATION');
+    // The account of the reviewer travels, so the rules trace names who triggered the evaluation.
+    expect(identificationService.main).toHaveBeenCalledWith(
+      INVOICE_ID,
+      'RE_IDENTIFICATION',
+      account,
+    );
     expect(sequence).toEqual(['move', 'identify']);
     expect(result).toBe(reidentifiedInvoice);
+  });
+
+  it('returns the invoice as moved, without re-reading it, when a rule deleted it during the identification', async () => {
+    identificationService.main.mockResolvedValue({ isDeleted: true });
+    findByIdService.main.mockReset();
+    findByIdService.main
+      .mockResolvedValueOnce(duplicateInvoice)
+      .mockRejectedValue(new NotFoundException('deleted by a rule'));
+
+    await expect(force()).resolves.toBe(movedInvoice);
   });
 
   it.each(['IN_REVIEW', 'EXTRACTED', 'BLOCKED_WITHOUT_SUPPLIER'])(

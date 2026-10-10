@@ -6,21 +6,24 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN = {
   MANUAL_ASSIGNMENT: 'MANUAL_ASSIGNMENT',
   /** Every later run of the steps (manual entry into `EXTRACTED`, master release). */
   RE_IDENTIFICATION: 'RE_IDENTIFICATION',
+  /** The rules-engine action `ASSOCIATE_TO_SUPPLIER` assigned the supplier. */
+  RULES_ENGINE: 'RULES_ENGINE',
 } as const;
 
 export type BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin =
   (typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN)[keyof typeof BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN];
 
 export type BusinessPartnerPortalPurchaseInvoiceIdentificationSupplierStatus =
-  'KEPT' | 'ASSIGNED_BY_CHANNEL' | 'ASSIGNED_BY_TIN' | 'SEVERAL' | 'NOT_FOUND';
+  'KEPT' | 'ASSIGNED_BY_CHANNEL' | 'ASSIGNED_BY_TIN' | 'ASSIGNED_BY_RULE' | 'SEVERAL' | 'NOT_FOUND';
 
 export type BusinessPartnerPortalPurchaseInvoiceIdentificationLegalEntityStatus =
   'KEPT' | 'ASSIGNED_BY_TIN' | 'WITHOUT_LEGAL_ENTITY';
 
 /**
  * What the resolve step reports and the verdict step consumes: the only input the verdict needs.
- * It is the seam where the CIF-equivalence rules (T-135) are inserted between both steps; such a
- * rule may set `supplier.tinMismatch` to null when it explains the divergence.
+ * It is the seam where the rules-engine evaluation sits between both steps: when an
+ * `ASSOCIATE_TO_SUPPLIER` action assigned the supplier, the pipeline sets `supplier.status` to
+ * `ASSIGNED_BY_RULE` and `supplier.tinMismatch` to null, so the verdict neither blocks nor warns.
  */
 export interface BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome {
   invoiceId: string;

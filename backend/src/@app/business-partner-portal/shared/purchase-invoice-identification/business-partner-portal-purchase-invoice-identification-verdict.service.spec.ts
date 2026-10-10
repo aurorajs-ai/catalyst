@@ -4,6 +4,7 @@ import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/bus
 import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { AUTOMATION_STATE_MACHINE_READER } from '@bridges/automation/state-machine/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from './business-partner-portal-purchase-invoice-identification-verdict.service.js';
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome } from './business-partner-portal-purchase-invoice-identification.types.js';
@@ -13,6 +14,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
   const tx = { marker: 'VERDICT_TX' };
   const invoice = {
     id: INVOICE_ID,
+    stateId: 'state-extracted',
     invoiceNumber: 'PINV-2026-0001',
     supplierLegalName: 'Acme SL',
     supplierTin: 'B70000013',
@@ -32,6 +34,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
   const findInvoiceService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
+  const stateReader = { findStateByCode: vi.fn() };
   const noticeService = { notify: vi.fn() };
   const db = { transaction: vi.fn() };
 
@@ -59,6 +62,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
     sequence = [];
     committedTraces = [];
     findInvoiceService.main.mockResolvedValue(invoice);
+    stateReader.findStateByCode.mockResolvedValue({ id: 'state-extracted', code: 'EXTRACTED' });
     stateMover.moveTo.mockImplementation(async (_id: string, code: string) => {
       sequence.push(`move:${code}`);
     });
@@ -92,6 +96,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
           useValue: stateMover,
         },
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
+        { provide: AUTOMATION_STATE_MACHINE_READER, useValue: stateReader },
         { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
@@ -107,6 +112,48 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService', () 
 
     expect(dependencies.length).toBeGreaterThan(0);
     expect(dependencies).not.toContain(BusinessPartnerPortalInvoiceOcrService);
+  });
+
+  describe('an invoice a rules-engine action already moved out of EXTRACTED', () => {
+    beforeEach(() => {
+      findInvoiceService.main.mockResolvedValue({ ...invoice, stateId: 'state-held' });
+    });
+
+    it('is not blocked and no BLOCKED_WITHOUT_SUPPLIER notice goes out, even without supplier', async () => {
+      await service.main(outcome({ supplier: { status: 'NOT_FOUND' } }));
+
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
+      expect(noticeService.notify).not.toHaveBeenCalled();
+    });
+
+    it('is not sent to review for several suppliers or a customer CIF without legal entity', async () => {
+      await service.main(
+        outcome({
+          supplier: { status: 'SEVERAL' },
+          legalEntity: { status: 'WITHOUT_LEGAL_ENTITY', readTin: 'Q00000000' },
+        }),
+      );
+
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
+    });
+
+    it('still records the customer CIF trace: it describes what was read, not the state', async () => {
+      await service.main(
+        outcome({ legalEntity: { status: 'WITHOUT_LEGAL_ENTITY', readTin: 'Q00000000' } }),
+      );
+
+      expect(committedTraces.map((trace) => trace.eventType)).toEqual([
+        'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+      ]);
+    });
+  });
+
+  it('does not block nor send to review a supplier assigned by a rule', async () => {
+    await service.main(outcome({ supplier: { status: 'ASSIGNED_BY_RULE', tinMismatch: null } }));
+
+    expect(stateMover.moveTo).not.toHaveBeenCalled();
+    expect(noticeService.notify).not.toHaveBeenCalled();
+    expect(committedTraces).toEqual([]);
   });
 
   it('blocks an invoice without supplier and notifies its legal entity after the move resolves', async () => {

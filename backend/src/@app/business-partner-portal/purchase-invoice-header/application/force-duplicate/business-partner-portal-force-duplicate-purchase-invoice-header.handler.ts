@@ -35,6 +35,7 @@ const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE;
  * machine checks on the manual `DUPLICATE -> EXTRACTED` transition.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-009
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
  */
 @Injectable()
 export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
@@ -86,7 +87,7 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
 
     // Manual mode with the current account, so the transition roles are checked; never read from
     // the payload. The flag commits with the new state.
-    await this.stateMoverService.main({
+    const { invoice: movedInvoice } = await this.stateMoverService.main({
       invoiceId: payload.id,
       toStateId: extracted.id,
       isAutomatic: false,
@@ -95,10 +96,14 @@ export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {
       invoiceChanges: { isDuplicateForced: true },
     });
 
-    await this.identificationService.main(
+    const { isDeleted } = await this.identificationService.main(
       payload.id,
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RE_IDENTIFICATION,
+      handlerMeta?.currentAccount,
     );
+
+    // A rule deleted the invoice: there is nothing to re-read, the moved invoice is what remains.
+    if (isDeleted) return movedInvoice;
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }
