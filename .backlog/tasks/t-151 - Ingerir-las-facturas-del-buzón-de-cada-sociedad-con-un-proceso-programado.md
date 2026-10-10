@@ -1,10 +1,10 @@
 ---
 id: T-151
 title: Ingerir las facturas del buzón de cada sociedad con un proceso programado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-09 22:15'
+updated_date: '2026-10-10 07:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,4 +86,24 @@ Riesgo aceptado (seguridad, bajo): con el permiso `legalEntity.update` se puede 
 Requisito de despliegue: la carpeta `Inbox/Processed` debe existir en cada buzón.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/432
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva lanzada con /task por el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #432
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-10 07:43
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
