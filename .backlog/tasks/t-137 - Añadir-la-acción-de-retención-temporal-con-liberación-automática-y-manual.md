@@ -1,10 +1,10 @@
 ---
 id: T-137
 title: Añadir la acción de retención temporal con liberación automática y manual
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-10 20:55'
+updated_date: '2026-10-10 21:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -85,5 +85,10 @@ Evidencia de los criterios (PR #434):
 created: 2026-10-02 11:33
 ---
 Vuelve a To Do sin trabajo hecho. Depende ahora de T-135: la acción se declara dentro de registerEntity de la factura, que crea T-135, y el motor no admite registrar la misma entidad dos veces en un proceso.
+---
+
+created: 2026-10-10 21:03
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
