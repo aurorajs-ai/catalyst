@@ -376,7 +376,8 @@
     "purchaseInvoiceNotEditable": "This purchase invoice has already been sent or archived and can no longer be edited.",
     "purchaseInvoiceNotDuplicate": "This purchase invoice is not in the duplicate state, so it cannot be forced.",
     "purchaseInvoiceNotHeld": "This purchase invoice is not on hold, so it cannot be released.",
-    "purchaseInvoiceDuplicateNeedsForce": "This purchase invoice is a duplicate: it can only leave that state through the force duplicate operation."
+    "purchaseInvoiceDuplicateNeedsForce": "This purchase invoice is a duplicate: it can only leave that state through the force duplicate operation.",
+    "purchaseInvoiceHeldNeedsRelease": "This purchase invoice is on hold: it can only leave that state through the release hold operation."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Amount",
