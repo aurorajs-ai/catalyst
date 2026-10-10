@@ -1,10 +1,10 @@
 ---
 id: T-153
 title: Convertir el listado de facturas en la cola de revisión
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 20:56'
+updated_date: '2026-10-10 20:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
