@@ -133,6 +133,12 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     target: () => CommonAdministrativeAreaLevel3FieldSchema,
   },
   {
+    name: 'mailboxProvider',
+    type: 'enum',
+    nullable: true,
+    enumOptions: ['MICROSOFT_365', 'IMAP'],
+  },
+  {
     name: 'mailboxAddress',
     type: 'varchar',
     nullable: true,

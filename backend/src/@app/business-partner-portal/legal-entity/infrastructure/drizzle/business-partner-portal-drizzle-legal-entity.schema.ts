@@ -35,6 +35,7 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
     administrativeAreaLevel1Id: uuid('administrative_area_level_1_id'),
     administrativeAreaLevel2Id: uuid('administrative_area_level_2_id'),
     administrativeAreaLevel3Id: uuid('administrative_area_level_3_id'),
+    mailboxProvider: varchar('mailbox_provider'),
     mailboxAddress: varchar('mailbox_address', { length: 128 }),
     mailboxCredentials: text('mailbox_credentials'),
     isConfigurationComplete: boolean('is_configuration_complete').notNull().default(false),

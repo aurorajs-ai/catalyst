@@ -251,6 +251,60 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
       });
     });
   });
+
+  describe('notice without an invoice', () => {
+    it('uses the invoice-less subject and body keys and sends no invoice data', async () => {
+      contacts = [
+        contact({
+          id: 'eligible',
+          name: 'Ana',
+          notificationTypes: ['INCOMPLETE_LEGAL_ENTITY_CONFIGURATION'],
+        }),
+      ];
+
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+      });
+
+      expect(mailer.sendMail).toHaveBeenCalledWith({
+        to: 'eligible@example.com',
+        subject:
+          'es|businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+        template: 'business-partner-portal-notice.mjml',
+        context: {
+          lang: 'es',
+          contactName: 'Ana',
+          bodyKey:
+            'businessPartnerPortal.notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+          invoice: null,
+        },
+      });
+      expect(i18n.t).toHaveBeenCalledWith(
+        'businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+        { lang: 'es', args: {} },
+      );
+    });
+
+    it('still filters recipients by legal entity, active flag and notice type', async () => {
+      contacts = [
+        contact({ id: 'eligible', notificationTypes: ['INCOMPLETE_LEGAL_ENTITY_CONFIGURATION'] }),
+        contact({ id: 'other-type', notificationTypes: ['DUPLICATE_INVOICE'] }),
+        contact({
+          id: 'other-entity',
+          legalEntityId: OTHER_LEGAL_ENTITY_ID,
+          notificationTypes: ['INCOMPLETE_LEGAL_ENTITY_CONFIGURATION'],
+        }),
+      ];
+
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+      });
+
+      expect(recipients()).toEqual(['eligible@example.com']);
+    });
+  });
 });
 
 // AC4, second half: the keys the service and the template resolve really exist, in both
@@ -268,6 +322,8 @@ describe('notice i18n catalog and template (AC4)', () => {
   const keysUsed = [
     ...NOTICE_TYPES.map((type) => `notice.subject.${type}`),
     ...NOTICE_TYPES.map((type) => `notice.body.${type}`),
+    'notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+    'notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
     'notice.greeting',
     'notice.invoiceNumber',
     'notice.supplier',
@@ -339,6 +395,55 @@ describe('notice i18n catalog and template (AC4)', () => {
       );
       expect(mail.data.html).toContain(invoice.invoiceNumber);
       expect(mail.data.html).toContain(invoice.supplierLegalName);
+    },
+  );
+
+  it.each(['es', 'en'] as const)(
+    'renders the real template in %s without an invoice: the body and no invoice table',
+    async (lang) => {
+      const translate = (key: string, context: any): string => {
+        const text = lookup(catalogs[lang], key.replace(/^businessPartnerPortal\./, ''));
+        if (typeof text !== 'string') throw new Error(`Missing i18n key ${key}`);
+        const args = context?.hash ?? {};
+        return text.replace(/\{(\w+)\}/g, (_, name) => String(args[name]));
+      };
+      const adapter = new MjmlAdapter(
+        'handlebars',
+        { inlineCssEnabled: false },
+        { handlebar: { helper: { t: translate } } },
+      );
+      const mailerOptions = {
+        template: { dir: join(srcDir, 'assets', 'email', 'templates'), options: { strict: true } },
+      };
+      const mail: any = {
+        data: {
+          template: 'business-partner-portal-notice.mjml',
+          context: {
+            lang,
+            contactName: 'Ana',
+            bodyKey:
+              'businessPartnerPortal.notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+            invoice: null,
+          },
+        },
+      };
+
+      await new Promise<void>((resolve, reject) =>
+        adapter.compile(mail, (error) => (error ? reject(error) : resolve()), mailerOptions as any),
+      );
+
+      expect(mail.data.html).toContain(
+        lookup(
+          catalogs[lang],
+          'notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+        ) as string,
+      );
+      expect(mail.data.html).toContain(
+        (lookup(catalogs[lang], 'notice.greeting') as string).replace('{name}', 'Ana'),
+      );
+      expect(mail.data.html).not.toContain(
+        lookup(catalogs[lang], 'notice.invoiceNumber') as string,
+      );
     },
   );
 });

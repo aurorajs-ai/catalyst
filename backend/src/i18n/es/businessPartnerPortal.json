@@ -24,6 +24,12 @@
       "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "No se ha podido procesar la factura {invoiceNumber} porque la configuración de la sociedad está incompleta.",
       "SUPPLIER_TIN_MISMATCH": "El CIF del proveedor leído en la factura {invoiceNumber} difiere del CIF del proveedor registrado en el portal."
     },
+    "subjectWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Configuración de sociedad incompleta: el buzón de facturas no se puede leer"
+    },
+    "bodyWithoutInvoice": {
+      "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "No se puede leer el buzón de facturas de la sociedad porque su configuración está incompleta o el proveedor de correo ha rechazado sus credenciales. La ingesta automática de facturas queda en pausa hasta que se corrija y se guarde la sociedad o una prueba de conexión del buzón tenga éxito."
+    },
     "greeting": "Hola {name},",
     "invoiceNumber": "Número de factura",
     "supplier": "Proveedor",
