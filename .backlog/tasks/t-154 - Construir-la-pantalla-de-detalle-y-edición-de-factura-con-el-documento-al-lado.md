@@ -1,10 +1,10 @@
 ---
 id: T-154
 title: Construir la pantalla de detalle y edición de factura con el documento al lado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-09 08:22'
+updated_date: '2026-10-11 17:07'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
