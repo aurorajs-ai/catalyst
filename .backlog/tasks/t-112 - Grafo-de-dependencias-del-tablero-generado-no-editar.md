@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-11 17:06'
+updated_date: '2026-10-11 17:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado
+  T-154 [In Progress] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
