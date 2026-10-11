@@ -18830,6 +18830,21 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     meta?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+      tenant?: { __typename?: 'IamTenant'; id: string; name: string } | null;
+    } | null;
     stateHistories?: Array<{
       __typename?: 'AutomationStateMachineHistory';
       id: string;
@@ -18910,20 +18925,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       base?: number | null;
       amount?: number | null;
     } | null> | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
     legalEntity?: {
       __typename?: 'BusinessPartnerPortalLegalEntity';
       id: string;

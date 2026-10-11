@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -375,19 +375,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'hasManualTaxAmounts',
-      id: 'hasManualTaxAmounts',
-      size: 100,
-      label: () =>
-        translator?.translate(
-          'business-partner-portal.purchase-invoice-header.HasManualTaxAmounts',
-        ) ?? 'HasManualTaxAmounts',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
-    },
-    {
       accessorKey: 'discountAmount',
       id: 'discountAmount',
       size: 100,
@@ -517,19 +504,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'SupplierDocument',
       sortable: true,
       searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'extractedData',
-      id: 'extractedData',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-header.ExtractedData') ??
-        'ExtractedData',
-      sortable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,

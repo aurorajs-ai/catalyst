@@ -1,0 +1,499 @@
+import { CdkDrag, CdkDragHandle, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { FormField, type FieldTree } from '@angular/forms/signals';
+import {
+  CustomFieldCaptureForm,
+  MultipleSearchSelect,
+  ValidationMessagePipe,
+  type CustomFieldCaptureGroup,
+} from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideEllipsisVertical,
+  lucideGripVertical,
+  lucidePlus,
+  lucideTrash2,
+  lucideX,
+} from '@ng-icons/lucide';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import {
+  formatAmount,
+  type PurchaseInvoiceReviewView,
+  type ReviewPositionModel,
+  type ReviewSelectOption,
+  type ReviewTaxModel,
+  type ReviewViewTax,
+} from '../data-access/purchase-invoice-review.derive';
+
+export interface LineMove {
+  previousIndex: number;
+  currentIndex: number;
+}
+
+export interface LineTaxesChange {
+  positionId: string;
+  taxIds: string[];
+}
+
+export interface UnmatchedTaxRemoval {
+  positionId: string;
+  taxRowId: string;
+}
+
+/**
+ * The lines of the invoice as a table: description, taxes and amount per row, a menu per row and
+ * an expandable panel with the line's custom fields. It binds the form fields it is handed and
+ * reports what the reviewer asked for (add, delete, move, taxes picked); applying it to the model
+ * belongs to the container. The amounts under a tax come from the preview, never from here.
+ */
+@Component({
+  selector: 'au-purchase-invoice-lines-grid',
+  imports: [
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    FormField,
+    TranslocoDirective,
+    NgIcon,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmDropdownMenuImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmTableImports,
+    MultipleSearchSelect,
+    CustomFieldCaptureForm,
+    ValidationMessagePipe,
+  ],
+  providers: [
+    provideTranslocoScope('business-partner-portal'),
+    provideIcons({
+      lucideEllipsisVertical,
+      lucideGripVertical,
+      lucidePlus,
+      lucideTrash2,
+      lucideX,
+    }),
+  ],
+  host: { class: 'block' },
+  template: `
+    <ng-container *transloco="let t; scope: 'business-partner-portal'">
+      <div hlmTableContainer>
+        <table
+          [cdkDropListDisabled]="!isEditing()"
+          hlmTable
+          cdkDropList
+          (cdkDropListDropped)="onDrop($event)"
+        >
+          <thead hlmTHead>
+            <tr hlmTr>
+              @if (isEditing()) {
+                <th
+                  class="w-8"
+                  hlmTh
+                >
+                  <span class="sr-only">
+                    {{ t('business-partner-portal.purchase-invoice-header.ReorderColumn') }}
+                  </span>
+                </th>
+              }
+              <th hlmTh>
+                {{ t('business-partner-portal.purchase-invoice-header.ColumnDescription') }}
+              </th>
+              <th
+                class="w-72"
+                hlmTh
+              >
+                {{ t('business-partner-portal.purchase-invoice-header.ColumnTaxes') }}
+              </th>
+              <th
+                class="w-36 text-right"
+                hlmTh
+              >
+                {{ t('business-partner-portal.purchase-invoice-header.ColumnAmount') }}
+              </th>
+              <th
+                class="w-10"
+                hlmTh
+              >
+                <span class="sr-only">
+                  {{ t('business-partner-portal.purchase-invoice-header.ColumnActions') }}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          @if (positions(); as rows) {
+            <!-- Tracked by the field itself: the repeater asks the key of the rows it already renders,
+                 and reading a row that was just removed throws (NG01904). -->
+            @for (row of rows; track row; let index = $index) {
+              @let position = row().value();
+              <tbody
+                [cdkDragDisabled]="!isEditing()"
+                hlmTBody
+                cdkDrag
+              >
+                <tr
+                  data-testid="line-row"
+                  hlmTr
+                >
+                  @if (isEditing()) {
+                    <td hlmTd>
+                      <button
+                        data-testid="line-handle"
+                        type="button"
+                        class="cursor-grab"
+                        [attr.aria-label]="
+                          t('business-partner-portal.purchase-invoice-header.ReorderLine', {
+                            position: index + 1,
+                          })
+                        "
+                        variant="ghost"
+                        size="icon-xs"
+                        cdkDragHandle
+                        hlmBtn
+                        (keydown.arrowup)="shift($event, index, -1, rows.length)"
+                        (keydown.arrowdown)="shift($event, index, 1, rows.length)"
+                      >
+                        <ng-icon name="lucideGripVertical" />
+                      </button>
+                    </td>
+                  }
+                  <td
+                    class="align-top"
+                    hlmTd
+                  >
+                    @if (isEditing()) {
+                      <hlm-field>
+                        <input
+                          data-testid="line-description"
+                          [attr.aria-label]="
+                            t('business-partner-portal.purchase-invoice-header.ColumnDescription')
+                          "
+                          [formField]="row.description"
+                          hlmInput
+                        />
+                        @for (error of row.description().errors(); track error.kind) {
+                          <hlm-field-error [validator]="error.kind">
+                            {{ error | validationMessage }}
+                          </hlm-field-error>
+                        }
+                      </hlm-field>
+                    } @else {
+                      <p>{{ position.description }}</p>
+                    }
+                    <p class="text-muted-foreground mt-1 text-xs">
+                      {{ position.quantity }} × {{ amountText(position.unitPrice) }}
+                      @if (position.productCode) {
+                        · {{ position.productCode }}
+                      }
+                    </p>
+                  </td>
+                  <td
+                    class="align-top"
+                    hlmTd
+                  >
+                    @if (isEditing()) {
+                      <au-multiple-search-select
+                        [emptyMessage]="t('NoResults')"
+                        [options]="taxOptions()"
+                        [placeholder]="
+                          t('business-partner-portal.purchase-invoice-header.SelectTaxes')
+                        "
+                        [value]="catalogTaxIds(position)"
+                        (valueChange)="
+                          taxesChange.emit({ positionId: position.id, taxIds: $event })
+                        "
+                      />
+                    }
+                    <ul class="mt-1 flex flex-col gap-1">
+                      @for (tax of taxesOf(position); track tax.id) {
+                        @if (isEditing() && tax.taxId !== null) {
+                          <li class="flex items-center gap-2 text-xs">
+                            <span class="text-muted-foreground">
+                              {{ tax.label }} {{ tax.percentage }}%
+                            </span>
+                            <span
+                              data-testid="line-tax-amount"
+                              class="ml-auto tabular-nums"
+                            >
+                              {{ amountText(tax.amount) }}
+                            </span>
+                          </li>
+                        } @else if (tax.taxId !== null) {
+                          <li class="flex items-center gap-2 text-xs">
+                            <span
+                              variant="outline"
+                              hlmBadge
+                            >
+                              {{ tax.label }} {{ tax.percentage }}%
+                            </span>
+                            <span
+                              data-testid="line-tax-amount"
+                              class="ml-auto tabular-nums"
+                            >
+                              {{ amountText(tax.amount) }}
+                            </span>
+                          </li>
+                        } @else {
+                          <li class="flex flex-wrap items-center gap-2 text-xs">
+                            <span
+                              data-testid="unmatched-tax"
+                              variant="secondary"
+                              hlmBadge
+                            >
+                              {{ tax.label }} {{ tax.percentage }}%
+                              @if (isEditing()) {
+                                <button
+                                  data-testid="unmatched-tax-remove"
+                                  type="button"
+                                  [attr.aria-label]="
+                                    t(
+                                      'business-partner-portal.purchase-invoice-header.RemoveUnmatchedTax',
+                                      { tax: tax.label }
+                                    )
+                                  "
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  hlmBtn
+                                  (click)="
+                                    unmatchedTaxRemove.emit({
+                                      positionId: position.id,
+                                      taxRowId: tax.id,
+                                    })
+                                  "
+                                >
+                                  <ng-icon name="lucideX" />
+                                </button>
+                              }
+                            </span>
+                            <span
+                              data-testid="line-tax-amount"
+                              class="ml-auto tabular-nums"
+                            >
+                              {{ amountText(tax.amount) }}
+                            </span>
+                          </li>
+                        }
+                        @for (warning of warningsOf(tax.id); track $index) {
+                          <li>
+                            <span
+                              data-testid="line-tax-warning"
+                              class="text-destructive text-xs"
+                              role="alert"
+                            >
+                              {{ t('business-partner-portal.purchase-invoice-header.TaxUnmatched') }}
+                            </span>
+                          </li>
+                        }
+                      }
+                    </ul>
+                  </td>
+                  <td
+                    class="text-right align-top"
+                    hlmTd
+                  >
+                    @if (isEditing()) {
+                      <hlm-field>
+                        <input
+                          data-testid="line-amount"
+                          type="number"
+                          class="text-right"
+                          [attr.aria-label]="
+                            t('business-partner-portal.purchase-invoice-header.ColumnAmount')
+                          "
+                          [formField]="row.positionTotal"
+                          step="0.01"
+                          hlmInput
+                        />
+                        @for (error of row.positionTotal().errors(); track error.kind) {
+                          <hlm-field-error [validator]="error.kind">
+                            {{ error | validationMessage }}
+                          </hlm-field-error>
+                        }
+                      </hlm-field>
+                    } @else {
+                      <span class="tabular-nums">{{ amountText(position.positionTotal) }}</span>
+                    }
+                  </td>
+                  <td
+                    class="align-top"
+                    hlmTd
+                  >
+                    @if (isEditing() || hasCustomFields()) {
+                      <button
+                        data-testid="line-menu"
+                        type="button"
+                        [attr.aria-label]="
+                          t('business-partner-portal.purchase-invoice-header.LineMenu')
+                        "
+                        [hlmDropdownMenuTrigger]="menu"
+                        align="end"
+                        variant="ghost"
+                        size="icon-sm"
+                        hlmBtn
+                      >
+                        <ng-icon name="lucideEllipsisVertical" />
+                      </button>
+                      <ng-template #menu>
+                        <hlm-dropdown-menu class="w-56">
+                          @if (hasCustomFields()) {
+                            <button
+                              data-testid="line-menu-custom-fields"
+                              type="button"
+                              hlmDropdownMenuItem
+                              (click)="toggleCustomFields(position.id)"
+                            >
+                              {{
+                                expanded().has(position.id)
+                                  ? t('business-partner-portal.purchase-invoice-header.HideCustomFields')
+                                  : t('business-partner-portal.purchase-invoice-header.ShowCustomFields')
+                              }}
+                            </button>
+                          }
+                          @if (isEditing()) {
+                            <button
+                              data-testid="line-menu-delete"
+                              type="button"
+                              class="text-destructive"
+                              hlmDropdownMenuItem
+                              (click)="lineRemove.emit(position.id)"
+                            >
+                              <ng-icon
+                                name="lucideTrash2"
+                                class="mr-2"
+                              />
+                              {{ t('business-partner-portal.purchase-invoice-header.DeleteLine') }}
+                            </button>
+                          }
+                        </hlm-dropdown-menu>
+                      </ng-template>
+                    }
+                  </td>
+                </tr>
+                @if (expanded().has(position.id)) {
+                  <tr
+                    data-testid="line-custom-fields"
+                    hlmTr
+                  >
+                    <td
+                      [attr.colspan]="isEditing() ? 5 : 4"
+                      hlmTd
+                    >
+                      <au-custom-field-capture-form
+                        [fields]="row.customFieldValues"
+                        [groups]="lineGroups()"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            } @empty {
+              <tbody hlmTBody>
+                <tr hlmTr>
+                  <td
+                    data-testid="no-lines"
+                    class="text-muted-foreground"
+                    [attr.colspan]="isEditing() ? 5 : 4"
+                    hlmTd
+                  >
+                    {{ t('business-partner-portal.purchase-invoice-header.NoLines') }}
+                  </td>
+                </tr>
+              </tbody>
+            }
+          }
+        </table>
+      </div>
+      @if (isEditing()) {
+        <div class="mt-2 flex justify-start">
+          <button
+            data-testid="add-line"
+            type="button"
+            variant="outline"
+            size="sm"
+            hlmBtn
+            (click)="lineAdd.emit()"
+          >
+            <ng-icon name="lucidePlus" />
+            {{ t('business-partner-portal.purchase-invoice-header.AddLine') }}
+          </button>
+        </div>
+      }
+    </ng-container>
+  `,
+})
+export class PurchaseInvoiceLinesGrid {
+  // inputs
+  /** The `positions` field of the invoice form. */
+  readonly positions = input<FieldTree<ReviewPositionModel[]> | null>(null);
+  readonly mode = input<'view' | 'edit'>('view');
+  /** What the last preview derived: the taxes of each line and the warnings. */
+  readonly view = input<PurchaseInvoiceReviewView | null>(null);
+  readonly taxOptions = input<ReviewSelectOption[]>([]);
+  readonly lineGroups = input<ReadonlyArray<CustomFieldCaptureGroup>>([]);
+
+  // outputs
+  readonly lineAdd = output<void>();
+  readonly lineRemove = output<string>();
+  readonly lineMove = output<LineMove>();
+  readonly taxesChange = output<LineTaxesChange>();
+  readonly unmatchedTaxRemove = output<UnmatchedTaxRemoval>();
+
+  // signals
+  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+  protected readonly isEditing = computed(() => this.mode() === 'edit');
+  protected readonly hasCustomFields = computed(() =>
+    this.lineGroups().some((group) => group.definitions.length > 0),
+  );
+
+  protected readonly amountText = formatAmount;
+
+  protected catalogTaxIds(position: ReviewPositionModel): string[] {
+    return position.taxes.flatMap(({ taxId }) => (taxId === null ? [] : [taxId]));
+  }
+
+  /** The taxes as the last preview derived them; the loaded ones until a preview answers. */
+  protected taxesOf(position: ReviewPositionModel): (ReviewTaxModel | ReviewViewTax)[] {
+    const derived = this.view()?.positions.find(({ id }) => id === position.id);
+
+    return (derived?.taxes ?? position.taxes).map((tax) => ({
+      ...tax,
+      taxId: tax.taxId ?? null,
+    }));
+  }
+
+  protected warningsOf(taxRowId: string) {
+    return this.view()?.warnings.positionTaxes[taxRowId] ?? [];
+  }
+
+  protected toggleCustomFields(positionId: string): void {
+    this.expanded.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(positionId)) next.add(positionId);
+
+      return next;
+    });
+  }
+
+  protected onDrop(event: CdkDragDrop<unknown>): void {
+    if (event.previousIndex !== event.currentIndex) {
+      this.lineMove.emit({ previousIndex: event.previousIndex, currentIndex: event.currentIndex });
+    }
+  }
+
+  protected shift(event: Event, index: number, step: -1 | 1, length: number): void {
+    // The arrows must not scroll the page while they move the row.
+    event.preventDefault();
+
+    const target = index + step;
+    if (target >= 0 && target < length) {
+      this.lineMove.emit({ previousIndex: index, currentIndex: target });
+    }
+  }
+}

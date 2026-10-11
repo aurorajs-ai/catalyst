@@ -7,18 +7,26 @@
  * `runInInjectionContext`) — each function calls `inject(Apollo)` internally.
  */
 import { inject } from '@angular/core';
-import { resolveStorageFileUrl } from '@aurora';
+import { queryGet, resolveStorageFileUrl, type QueryStatement } from '@aurora';
 import {
+  type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
   type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
+  type FiscalTax,
 } from '@src/src/app/aurora.types';
+import { type TypedDocumentNode } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
+import gql from 'graphql-tag';
 import { map, type Observable } from 'rxjs';
-import { findByIdQuery as findSupplierDocumentByIdQuery } from '../../supplier-document/data-access';
+import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import {
+  findByIdQuery,
   previewPurchaseInvoiceHeaderQuery,
   savePurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
+import { purchaseInvoiceHeaderReviewRelations } from './purchase-invoice-header.resolvers';
 import {
   type PurchaseInvoiceReviewPreview,
   type ReviewSavePayload,
@@ -70,6 +78,23 @@ export function savePurchaseInvoiceReview(
 }
 
 /**
+ * Only the file descriptor is read. The query is declared here, not imported from the
+ * supplier-document module, because that module's data-access barrel reaches back to this one
+ * (its resolvers import the invoice barrel) and would close an import cycle.
+ */
+const supplierDocumentFileQuery: TypedDocumentNode<
+  { object?: { id: string; file?: unknown } | null },
+  { id: string }
+> = gql`
+  query BusinessPartnerPortalReadSupplierDocumentFile($id: ID) {
+    object: businessPartnerPortalFindSupplierDocumentById(id: $id) {
+      id
+      file
+    }
+  }
+`;
+
+/**
  * Reads the supplier document to get its file URL. The backend signs the URL per read with a
  * 10-minute expiration (BR-BPP-SUPPLIER-DOCUMENT-004), so the read bypasses the cache: a cached
  * answer would hand back an expired signature. The URL is never stored.
@@ -79,7 +104,7 @@ export function readSupplierDocumentFileUrl(supplierDocumentId: string): Observa
 
   return apollo
     .query({
-      query: findSupplierDocumentByIdQuery,
+      query: supplierDocumentFileQuery,
       variables: { id: supplierDocumentId },
       fetchPolicy: 'network-only',
     })
@@ -89,5 +114,71 @@ export function readSupplierDocumentFileUrl(supplierDocumentId: string): Observa
 
         return resolveStorageFileUrl(file?.url);
       }),
+    );
+}
+
+const SUPPLIER_PAGE_SIZE = 30;
+
+/**
+ * The suppliers assigned to a legal entity (pivot business-partner-legal-entity), optionally
+ * narrowed by what the reviewer typed. The name of a business partner lives in its tenant, so the
+ * tenant is loaded with it and the search looks at the tenant name and the tax id.
+ */
+export function readSuppliersOfLegalEntity(
+  legalEntityId: string,
+  search: string,
+): Observable<BusinessPartnerPortalBusinessPartner[]> {
+  const assigned = { legalEntities: { id: { eq: legalEntityId } } };
+  const typed = search.trim();
+  const where: QueryStatement['where'] = typed
+    ? {
+        and: [
+          assigned,
+          { or: [{ tenant: { name: { iLike: `%${typed}%` } } }, { tin: { iLike: `%${typed}%` } }] },
+        ],
+      }
+    : assigned;
+
+  return queryGet(BUSINESS_PARTNER_LIST_CONFIG.queryGet, BUSINESS_PARTNER_LIST_CONFIG.getKey, {
+    query: { where, order: [{ field: 'tenant.name', dir: 'asc' }], limit: SUPPLIER_PAGE_SIZE },
+    constraint: { relations: { tenant: true } },
+  }) as Observable<BusinessPartnerPortalBusinessPartner[]>;
+}
+
+/** The active purchase-side taxes of a country: what a line of the invoice can carry. */
+export function readPurchaseTaxCatalog(countryId: string): Observable<FiscalTax[]> {
+  return queryGet(TAX_LIST_CONFIG.queryGet, TAX_LIST_CONFIG.getKey, {
+    query: {
+      where: {
+        countryId: { eq: countryId },
+        scope: { eq: 'PURCHASES' },
+        isActive: { eq: true },
+      },
+      order: [{ field: 'name', dir: 'asc' }],
+    },
+  }) as Observable<FiscalTax[]>;
+}
+
+/**
+ * Reads the invoice again with the very relations the detail resolver asks for (lines, taxes,
+ * breakdown, state history, trace), bypassing the cache: after a save the screen shows what is
+ * stored now, including what the rules evaluation changed.
+ */
+export function readPurchaseInvoiceForReview(
+  id: string,
+): Observable<BusinessPartnerPortalPurchaseInvoiceHeader | null> {
+  const apollo = inject(Apollo);
+
+  return apollo
+    .query({
+      query: findByIdQuery,
+      variables: { id, constraint: { relations: purchaseInvoiceHeaderReviewRelations() } },
+      fetchPolicy: 'network-only',
+    })
+    .pipe(
+      map(
+        (result) =>
+          (result.data?.object ?? null) as BusinessPartnerPortalPurchaseInvoiceHeader | null,
+      ),
     );
 }
