@@ -1,0 +1,405 @@
+/**
+ * Pure mapping between the loaded purchase invoice, the edit model of the review screen and the
+ * payloads of the preview and save operations.
+ *
+ * The frontend never derives an amount: the line taxes, the breakdown rows, the subtotal, the tax
+ * amount and the expected total all come back from the backend preview, which computes them with
+ * the same function the save uses. What leaves from here is what the reviewer decided (texts,
+ * dates, ids, line totals, the taxes a line carries, typed breakdown amounts in manual mode) and
+ * nothing computed.
+ */
+import {
+  buildCustomFieldCaptureModel,
+  buildCustomFieldSubmission,
+  type CustomFieldCaptureDefinition,
+  type CustomFieldCaptureValue,
+  type CustomFieldValueRow,
+} from '@aurora';
+import {
+  type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
+  type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type BusinessPartnerPortalSavePurchaseInvoiceHeaderInput,
+} from '@src/src/app/aurora.types';
+
+/** The derived result of the preview operation, as the screen receives it. */
+export type PurchaseInvoiceReviewPreview = NonNullable<
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery['businessPartnerPortalPreviewPurchaseInvoiceHeader']
+>;
+export type PurchaseInvoiceReviewWarning = PurchaseInvoiceReviewPreview['warnings'][number];
+
+/** The custom-field definitions of the header and of a line, as the capture form uses them. */
+export interface PurchaseInvoiceReviewDefinitions {
+  readonly header: ReadonlyArray<CustomFieldCaptureDefinition>;
+  readonly line: ReadonlyArray<CustomFieldCaptureDefinition>;
+}
+
+const NO_DEFINITIONS: PurchaseInvoiceReviewDefinitions = { header: [], line: [] };
+
+type CustomFieldRecord = Record<string, CustomFieldCaptureValue>;
+
+export interface ReviewTaxModel {
+  /** Id of the stored line tax, or a client UUID for a new one. */
+  id: string;
+  /** Catalog tax; null for an unmatched read, which keeps its stored percentage and label. */
+  taxId: string | null;
+  label: string | null;
+  percentage: number | null;
+  /** Display only: the last stored or previewed amount. Never sent. */
+  amount: number | null;
+}
+
+export interface ReviewPositionModel {
+  /** Client-generated UUID; it identifies the stored row when it exists. */
+  id: string;
+  /** Order of the line; the payload lists the lines sorted by it. */
+  positionNumber: number;
+  description: string;
+  /** Read-only on this screen: neither quantity, unit price nor product code is sent. */
+  productCode: string | null;
+  quantity: number | null;
+  unitPrice: number | null;
+  positionTotal: number;
+  taxes: ReviewTaxModel[];
+  customFieldValues: CustomFieldRecord;
+  /** The values the line was loaded with: only what differs from it is submitted. */
+  customFieldSeed: CustomFieldRecord;
+}
+
+export interface ReviewBreakdownModel {
+  /** The catalog taxId, or `UNMATCHED:<percentage>` for a row without one. */
+  key: string;
+  taxId: string | null;
+  label: string | null;
+  percentage: number | null;
+  base: number | null;
+  /** Typed by the reviewer in manual mode; otherwise display only. */
+  amount: number | null;
+}
+
+export interface PurchaseInvoiceReviewModel {
+  id: string;
+  legalEntityId: string | null;
+  businessPartnerId: string | null;
+  supplierInvoiceNumber: string;
+  invoiceDate: string | null;
+  registrationDate: string | null;
+  dueDate: string | null;
+  paymentMethodId: string | null;
+  fiscalPositionId: string | null;
+  notes: string;
+  hasManualTaxAmounts: boolean;
+  /** True only after the supplier selector emitted a selection during this edit. */
+  isSupplierSelected: boolean;
+  /** True only after the legal-entity selector emitted a selection during this edit. */
+  isLegalEntitySelected: boolean;
+  customFieldValues: CustomFieldRecord;
+  customFieldSeed: CustomFieldRecord;
+  positions: ReviewPositionModel[];
+  taxBreakdowns: ReviewBreakdownModel[];
+  /** Stored amounts, shown until the first preview. Never sent. */
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+}
+
+export type ReviewSavePayload = Omit<
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderInput,
+  'customFieldValues' | 'positions'
+> & {
+  customFieldValues: { definitionId: string; value: CustomFieldCaptureValue }[];
+  positions: {
+    id: string;
+    description: string;
+    positionTotal: number;
+    taxes: { id: string; taxId: string | null }[];
+    customFieldValues: { definitionId: string; value: CustomFieldCaptureValue }[];
+  }[];
+};
+
+export type ReviewPreviewPayload = BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput;
+
+export interface ReviewWarningGroups {
+  /** By id of the line tax the warning points at. */
+  positionTaxes: Record<string, PurchaseInvoiceReviewWarning[]>;
+  /** By breakdown row key. */
+  breakdowns: Record<string, PurchaseInvoiceReviewWarning[]>;
+  /** The warnings of the whole invoice (totals, tax id verdicts). */
+  invoice: PurchaseInvoiceReviewWarning[];
+}
+
+/** A line tax as shown: from the model before a preview, as the backend derived it after. */
+export interface ReviewViewTax {
+  id: string;
+  taxId?: string | null;
+  label?: string | null;
+  percentage?: number | null;
+  amount?: number | null;
+}
+
+export interface PurchaseInvoiceReviewView {
+  positions: { id: string; taxes: ReviewViewTax[] }[];
+  taxBreakdowns: {
+    key: string;
+    taxId?: string | null;
+    label?: string | null;
+    percentage?: number | null;
+    base?: number | null;
+    amount?: number | null;
+  }[];
+  subtotal: number;
+  taxAmount: number;
+  expectedTotalAmount: number;
+  totalAmount: number;
+  warnings: ReviewWarningGroups;
+  /** Null until a preview answered. */
+  supplierTin: PurchaseInvoiceReviewPreview['supplierTin'] | null;
+  legalEntityTin: PurchaseInvoiceReviewPreview['legalEntityTin'] | null;
+}
+
+const isPresent = <T>(value: T | null | undefined): value is T => value != null;
+
+const breakdownKey = (taxId: string | null, percentage: number | null): string =>
+  taxId ?? `UNMATCHED:${percentage}`;
+
+const byPositionNumber = (a: ReviewPositionModel, b: ReviewPositionModel): number =>
+  a.positionNumber - b.positionNumber;
+
+/** An emptied text input holds '' (Signal Forms); the backend must receive null, not ''. */
+const blankToNull = (value: string): string | null => (value.trim() === '' ? null : value);
+
+/** Seeds the edit model from the loaded invoice (positions, taxes, breakdown and custom fields). */
+export function buildReviewModel(
+  invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
+  definitions: PurchaseInvoiceReviewDefinitions = NO_DEFINITIONS,
+): PurchaseInvoiceReviewModel {
+  const headerSeed = buildCustomFieldCaptureModel(
+    definitions.header,
+    (invoice.customFieldValues ?? []).filter(isPresent) as CustomFieldValueRow[],
+  );
+
+  const positions: ReviewPositionModel[] = (invoice.positions ?? [])
+    .filter(isPresent)
+    .map((position) => {
+      const lineSeed = buildCustomFieldCaptureModel(
+        definitions.line,
+        (position.customFieldValues ?? []).filter(isPresent) as CustomFieldValueRow[],
+      );
+
+      return {
+        id: position.id,
+        positionNumber: position.positionNumber,
+        description: position.description,
+        productCode: position.productCode ?? null,
+        quantity: position.quantity ?? null,
+        unitPrice: position.unitPrice ?? null,
+        positionTotal: position.positionTotal,
+        taxes: (position.taxes ?? []).filter(isPresent).map((tax) => ({
+          id: tax.id,
+          taxId: tax.taxId ?? null,
+          label: tax.label ?? null,
+          percentage: tax.percentage ?? null,
+          amount: tax.amount ?? null,
+        })),
+        customFieldValues: { ...lineSeed },
+        customFieldSeed: lineSeed,
+      };
+    })
+    .sort(byPositionNumber);
+
+  return {
+    id: invoice.id,
+    legalEntityId: invoice.legalEntityId ?? null,
+    businessPartnerId: invoice.businessPartnerId ?? null,
+    supplierInvoiceNumber: invoice.supplierInvoiceNumber ?? '',
+    invoiceDate: invoice.invoiceDate ?? null,
+    registrationDate: invoice.registrationDate ?? null,
+    dueDate: invoice.dueDate ?? null,
+    paymentMethodId: invoice.paymentMethodId ?? null,
+    fiscalPositionId: invoice.fiscalPositionId ?? null,
+    notes: invoice.notes ?? '',
+    hasManualTaxAmounts: invoice.hasManualTaxAmounts,
+    isSupplierSelected: false,
+    isLegalEntitySelected: false,
+    customFieldValues: { ...headerSeed },
+    customFieldSeed: headerSeed,
+    positions,
+    taxBreakdowns: (invoice.taxBreakdowns ?? []).filter(isPresent).map((row) => ({
+      key: breakdownKey(row.taxId ?? null, row.percentage ?? null),
+      taxId: row.taxId ?? null,
+      label: row.label ?? null,
+      percentage: row.percentage ?? null,
+      base: row.base ?? null,
+      amount: row.amount ?? null,
+    })),
+    subtotal: invoice.subtotal,
+    taxAmount: invoice.taxAmount,
+    totalAmount: invoice.totalAmount,
+  };
+}
+
+/** The supplier selector emitted a selection: even the same supplier repeats the master copy. */
+export function selectSupplier(
+  model: PurchaseInvoiceReviewModel,
+  businessPartnerId: string | null,
+): PurchaseInvoiceReviewModel {
+  return { ...model, businessPartnerId, isSupplierSelected: true };
+}
+
+/** The legal-entity selector emitted a selection: even the same one repeats the master copy. */
+export function selectLegalEntity(
+  model: PurchaseInvoiceReviewModel,
+  legalEntityId: string | null,
+): PurchaseInvoiceReviewModel {
+  return { ...model, legalEntityId, isLegalEntitySelected: true };
+}
+
+/** Typed amounts leave only in manual mode, and only for the rows that have one. */
+function manualBreakdownAmounts(
+  model: PurchaseInvoiceReviewModel,
+): { key: string; amount: number }[] {
+  if (!model.hasManualTaxAmounts) return [];
+
+  return model.taxBreakdowns
+    .filter((row): row is ReviewBreakdownModel & { amount: number } => row.amount !== null)
+    .map(({ key, amount }) => ({ key, amount }));
+}
+
+/**
+ * The payload of the save operation. The lines go sorted by `positionNumber` (the backend stores
+ * the array order), the ids are the client ones, and nothing computed is included: no tax amount,
+ * percentage, subtotal or total.
+ */
+export function toSavePayload(
+  model: PurchaseInvoiceReviewModel,
+  definitions: PurchaseInvoiceReviewDefinitions = NO_DEFINITIONS,
+): ReviewSavePayload {
+  return {
+    id: model.id,
+    legalEntityId: model.legalEntityId,
+    businessPartnerId: model.businessPartnerId,
+    supplierInvoiceNumber: blankToNull(model.supplierInvoiceNumber),
+    invoiceDate: model.invoiceDate,
+    registrationDate: model.registrationDate,
+    dueDate: model.dueDate,
+    paymentMethodId: model.paymentMethodId,
+    fiscalPositionId: model.fiscalPositionId,
+    notes: blankToNull(model.notes),
+    hasManualTaxAmounts: model.hasManualTaxAmounts,
+    isSupplierSelected: model.isSupplierSelected,
+    isLegalEntitySelected: model.isLegalEntitySelected,
+    customFieldValues: [
+      ...buildCustomFieldSubmission(
+        definitions.header,
+        model.customFieldValues,
+        model.customFieldSeed,
+      ),
+    ],
+    positions: [...model.positions].sort(byPositionNumber).map((position) => ({
+      id: position.id,
+      description: position.description,
+      positionTotal: position.positionTotal,
+      taxes: position.taxes.map(({ id, taxId }) => ({ id, taxId })),
+      customFieldValues: [
+        ...buildCustomFieldSubmission(
+          definitions.line,
+          position.customFieldValues,
+          position.customFieldSeed,
+        ),
+      ],
+    })),
+    taxBreakdownAmounts: manualBreakdownAmounts(model),
+  };
+}
+
+/** The payload of the preview operation: what the derivation needs and nothing else. */
+export function toPreviewPayload(model: PurchaseInvoiceReviewModel): ReviewPreviewPayload {
+  return {
+    id: model.id,
+    legalEntityId: model.legalEntityId,
+    businessPartnerId: model.businessPartnerId,
+    fiscalPositionId: model.fiscalPositionId,
+    hasManualTaxAmounts: model.hasManualTaxAmounts,
+    positions: [...model.positions].sort(byPositionNumber).map((position) => ({
+      id: position.id,
+      positionTotal: position.positionTotal,
+      taxes: position.taxes.map(({ id, taxId }) => ({ id, taxId })),
+    })),
+    taxBreakdownAmounts: manualBreakdownAmounts(model),
+  };
+}
+
+const emptyWarnings = (): ReviewWarningGroups => ({
+  positionTaxes: {},
+  breakdowns: {},
+  invoice: [],
+});
+
+/** Groups the warnings by what they point at: a line tax, a breakdown row, or the invoice. */
+export function groupReviewWarnings(
+  warnings: ReadonlyArray<PurchaseInvoiceReviewWarning>,
+): ReviewWarningGroups {
+  const groups = emptyWarnings();
+
+  for (const warning of warnings) {
+    if (warning.rowKind === 'POSITION_TAX' && warning.rowId) {
+      (groups.positionTaxes[warning.rowId] ??= []).push(warning);
+    } else if (warning.rowKind === 'TAX_BREAKDOWN' && warning.rowId) {
+      (groups.breakdowns[warning.rowId] ??= []).push(warning);
+    } else {
+      groups.invoice.push(warning);
+    }
+  }
+
+  return groups;
+}
+
+/** What the screen shows before any preview: the stored amounts and no warning. */
+export function viewFromModel(model: PurchaseInvoiceReviewModel): PurchaseInvoiceReviewView {
+  return {
+    positions: [...model.positions]
+      .sort(byPositionNumber)
+      .map(({ id, taxes }) => ({ id, taxes: [...taxes] })),
+    taxBreakdowns: model.taxBreakdowns.map(({ key, taxId, label, percentage, base, amount }) => ({
+      key,
+      taxId,
+      label,
+      percentage,
+      base,
+      amount,
+    })),
+    subtotal: model.subtotal,
+    taxAmount: model.taxAmount,
+    expectedTotalAmount: model.totalAmount,
+    totalAmount: model.totalAmount,
+    warnings: emptyWarnings(),
+    supplierTin: null,
+    legalEntityTin: null,
+  };
+}
+
+/**
+ * Merges the preview into the view: the taxes of a line come from the preview (the stored ones stay
+ * for a line it omits, e.g. a line added after the request left), and breakdown, totals, verdicts
+ * and warnings are taken as the backend derived them.
+ */
+export function mergePreviewIntoView(
+  model: PurchaseInvoiceReviewModel,
+  preview: PurchaseInvoiceReviewPreview,
+): PurchaseInvoiceReviewView {
+  const derivedTaxesByLine = new Map(preview.positions.map(({ id, taxes }) => [id, taxes]));
+
+  return {
+    positions: [...model.positions]
+      .sort(byPositionNumber)
+      .map(({ id, taxes }) => ({ id, taxes: derivedTaxesByLine.get(id) ?? [...taxes] })),
+    taxBreakdowns: preview.taxBreakdowns,
+    subtotal: preview.subtotal,
+    taxAmount: preview.taxAmount,
+    expectedTotalAmount: preview.expectedTotalAmount,
+    totalAmount: preview.totalAmount,
+    warnings: groupReviewWarnings(preview.warnings),
+    supplierTin: preview.supplierTin,
+    legalEntityTin: preview.legalEntityTin,
+  };
+}

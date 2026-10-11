@@ -14,7 +14,11 @@ import {
   type BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables,
   type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery,
   type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables,
+  type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery,
+  type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQueryVariables,
   type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment,
+  type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation,
   type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation,
@@ -278,6 +282,43 @@ export const findByIdQuery: TypedDocumentNode<
         detail
         createdAt
       }
+      # The review screen edits the lines and the breakdown: both are one-to-many navigations the
+      # generator does not emit. The resolver asks for them in constraint.relations.
+      positions {
+        id
+        rowId
+        positionNumber
+        description
+        productCode
+        quantity
+        unitPrice
+        positionTotal
+        taxes {
+          id
+          taxId
+          label
+          percentage
+          amount
+        }
+        customFieldValues {
+          id
+          definitionId
+          valueText
+          valueNumber
+          valueDate
+          valueBoolean
+          valueOptionId
+          valueOptionIds
+        }
+      }
+      taxBreakdowns {
+        id
+        taxId
+        label
+        percentage
+        base
+        amount
+      }
       # #endregion customizations
     }
   }
@@ -346,6 +387,114 @@ export const transitionPurchaseInvoiceHeaderMutation: TypedDocumentNode<
   ) {
     businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: $payload) {
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
+// Query additionalApis
+// MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the paginate arguments and returns
+// a list, while the operation takes BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput and
+// returns every amount, warning and tax id verdict the review screen shows (it writes nothing).
+export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQueryVariables
+> = gql`
+  query BusinessPartnerPortalPreviewPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalPreviewPurchaseInvoiceHeader(payload: $payload) {
+      positions {
+        id
+        taxes {
+          id
+          taxId
+          label
+          percentage
+          amount
+        }
+      }
+      taxBreakdowns {
+        key
+        taxId
+        label
+        percentage
+        base
+        amount
+      }
+      subtotal
+      taxAmount
+      expectedTotalAmount
+      totalAmount
+      warnings {
+        code
+        rowKind
+        rowId
+        detail
+      }
+      supplierTin {
+        verdict
+        readTin
+        masterTin
+      }
+      legalEntityTin {
+        verdict
+        readTin
+      }
+    }
+  }
+`;
+
+// MANUALLY MAINTAINED — re-apply after regen: the scaffold reuses the update input and returns a
+// boolean, while the operation takes BusinessPartnerPortalSavePurchaseInvoiceHeaderInput (the whole
+// edited invoice) and returns the saved invoice.
+export const savePurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalSavePurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalSavePurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalSavePurchaseInvoiceHeader(payload: $payload) {
+      id
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+      # #region customizations
+      positions {
+        id
+        rowId
+        positionNumber
+        description
+        productCode
+        quantity
+        unitPrice
+        positionTotal
+        taxes {
+          id
+          taxId
+          label
+          percentage
+          amount
+        }
+        customFieldValues {
+          id
+          definitionId
+          valueText
+          valueNumber
+          valueDate
+          valueBoolean
+          valueOptionId
+          valueOptionIds
+        }
+      }
+      taxBreakdowns {
+        id
+        taxId
+        label
+        percentage
+        base
+        amount
+      }
+      # #endregion customizations
     }
   }
   ${businessPartnerPortalPurchaseInvoiceHeaderFields}

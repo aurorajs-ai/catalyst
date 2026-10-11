@@ -83,6 +83,24 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
     });
   });
 
+  it('sends constraint.relations for the lines (with taxes and custom-field values) and the breakdown', async () => {
+    await runResolver('inv-1');
+
+    const findByIdCall = query.mock.calls.find(
+      ([options]) => (options?.variables as { id?: string } | undefined)?.id === 'inv-1',
+    );
+    const relations = (
+      findByIdCall?.[0]?.variables as { constraint?: { relations?: Record<string, unknown> } }
+    )?.constraint?.relations;
+
+    // The review screen edits the lines: only these relations make the backend load them.
+    expect(relations?.['positions']).toEqual({
+      relations: { taxes: true, customFieldValues: true },
+    });
+    expect(relations?.['taxBreakdowns']).toBe(true);
+    expect(relations?.['customFieldValues']).toBe(true);
+  });
+
   it('does not query at all when the route carries no id', async () => {
     const result = await runResolver(null);
 

@@ -46,6 +46,8 @@ function makeInvoice(
     businessPartnerId: 'bp-1',
     currencyCode: 'USD',
     discountAmount: 0,
+    hasManualTaxAmounts: false,
+    isDuplicateForced: false,
     invoiceDate: '2024-01-01T00:00:00.000Z',
     invoiceNumber: 'PINV-2024-001',
     paidAmount: 0,
