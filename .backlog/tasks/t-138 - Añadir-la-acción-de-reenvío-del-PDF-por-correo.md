@@ -1,10 +1,10 @@
 ---
 id: T-138
 title: Añadir la acción de reenvío del PDF por correo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-11 08:13'
+updated_date: '2026-10-11 08:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,5 +82,10 @@ Los criterios de reparto por código se separaron a T-257 por decisión del resp
 created: 2026-10-02 11:33
 ---
 Depende de T-135 por el mismo motivo que T-137: la acción se declara dentro de registerEntity de la factura.
+---
+
+created: 2026-10-11 08:18
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
