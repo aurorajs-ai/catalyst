@@ -107,6 +107,11 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="PDF_FORWARD_FAILED">
+                {{
+                  t('business-partner-portal.purchase-invoice-trace.EventType.PDF_FORWARD_FAILED')
+                }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.eventType().errors(); track error.kind) {
