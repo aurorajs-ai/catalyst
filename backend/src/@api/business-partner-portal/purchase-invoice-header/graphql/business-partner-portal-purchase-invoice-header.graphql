@@ -439,7 +439,8 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown {
 
 """
 A non-blocking finding of the derivation. code reuses the trace event types of the tax validation
-(TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH). rowKind
+(TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH, SUPPLIER_TIN_MISMATCH,
+CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY). rowKind
 (POSITION_TAX or TAX_BREAKDOWN) and rowId point at the row, when the finding belongs to one; detail
 carries the figures (expected, read, tolerance).
 """
@@ -460,6 +461,24 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict {
 }
 
 """
+WITHOUT_LEGAL_ENTITY while the invoice has no legal entity (it is not editable on the screen);
+NO_VERDICT otherwise: there is no customer tax id mismatch rule.
+"""
+enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
+  WITHOUT_LEGAL_ENTITY
+  NO_VERDICT
+}
+
+"""
+The customer tax id verdict: the tax id read from the document and whether the invoice lacks a
+legal entity.
+"""
+type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict {
+  verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum!
+  readTin: GraphQLString
+}
+
+"""
 Result of the preview operation: every amount the screen shows, derived on the server. subtotal is
 the sum of the lines without a pass-through tax, expectedTotalAmount is subtotal plus the signed
 breakdown rows, and totalAmount is the total read from the document, never changed.
@@ -473,6 +492,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
   totalAmount: GraphQLFloat!
   warnings: [BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning!]!
   supplierTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict!
+  legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict!
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {

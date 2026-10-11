@@ -66,7 +66,11 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } 
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
+// Review screen (T-154): the edition shared by update-by-id and the review save, and the reads
+// behind the derivation shared by the preview and the save. Leaf imports, for the same cycle reason.
+import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
 // Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
 // the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
 // the same cycle reason as above.
@@ -217,6 +221,8 @@ import {
     BusinessPartnerPortalSapSupplierPullListener,
     BusinessPartnerPortalBusinessPartnerProjectorAdapter,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
+    BusinessPartnerPortalPurchaseInvoiceReviewContextService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,

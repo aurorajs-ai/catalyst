@@ -75,6 +75,11 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum {
     NO_VERDICT = "NO_VERDICT"
 }
 
+export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
+    WITHOUT_LEGAL_ENTITY = "WITHOUT_LEGAL_ENTITY",
+    NO_VERDICT = "NO_VERDICT"
+}
+
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
     RULE_ACTION = "RULE_ACTION",
     EXTRACTION_HANDLER_ERROR = "EXTRACTION_HANDLER_ERROR",
@@ -4860,6 +4865,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict {
     masterTin?: Nullable<GraphQLString>;
 }
 
+export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict {
+    verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
+    readTin?: Nullable<GraphQLString>;
+}
+
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
     positions: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition[];
     taxBreakdowns: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown[];
@@ -4869,6 +4879,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
     totalAmount: GraphQLFloat;
     warnings: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning[];
     supplierTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict;
+    legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict;
 }
 
 export interface BusinessPartnerPortalPurchaseInvoicePositionTax {
