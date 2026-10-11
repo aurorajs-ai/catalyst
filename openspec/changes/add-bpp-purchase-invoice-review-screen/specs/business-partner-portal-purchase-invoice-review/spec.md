@@ -94,15 +94,18 @@ without evaluating rules (BR-BPP-PURCHASE-INVOICE-HEADER-016 case 9).
 - **WHEN** a client calls the save operation for an invoice in `SENT_TO_SAP` or `ARCHIVED`
 - **THEN** the operation answers 409 `purchaseInvoiceNotEditable`, no row changes and no rule runs
 
-### Requirement: The header edits supplier, numbers, dates, payment method, fiscal position and notes
+### Requirement: The header edits legal entity, supplier, numbers, dates, payment method, fiscal position and notes
 
-In edit mode the header SHALL allow editing the supplier (`businessPartnerId`), the supplier invoice
+In edit mode the header SHALL allow editing the legal entity (`legalEntityId`, through a legal-entity
+selector, so an invoice that reached review without one can be assigned), the supplier (`businessPartnerId`), the supplier invoice
 number, the invoice date, the registration date, the due date, the payment method, the fiscal
 position (`fiscalPositionId`, the PRD's operation type) and the notes. The supplier selector SHALL
 offer only the business partners assigned to the invoice's legal entity and SHALL still display the
 current supplier when it is not among them. The payment method selector SHALL offer only OUTGOING
-methods, and the save SHALL reject any other with HTTP 400. The read total, the currency and the
-legal entity SHALL NOT be editable on this screen.
+methods, and the save SHALL reject any other with HTTP 400. Once the invoice has a legal entity,
+the supplier filter, the purchase tax catalog and the tolerances come from it, and the preview takes
+the legal entity of the payload; the `WITHOUT_LEGAL_ENTITY` verdict disappears once one is selected.
+The read total and the currency SHALL NOT be editable on this screen.
 
 #### Scenario: Supplier options are filtered by the legal entity
 
@@ -113,6 +116,11 @@ legal entity SHALL NOT be editable on this screen.
 
 - **WHEN** the stored supplier is not assigned to the invoice's legal entity
 - **THEN** the selector still shows it as the current value
+
+#### Scenario: Assigning a legal entity to an invoice without one
+
+- **WHEN** the reviewer selects legal entity L on an `IN_REVIEW` invoice without a legal entity and saves
+- **THEN** the supplier options, the tax catalog and the tolerances come from L, the save stores `legalEntityId` L with its copied `legalEntityLegalName` and `legalEntityTin`, and the `WITHOUT_LEGAL_ENTITY` verdict is gone
 
 #### Scenario: Incoming payment method is rejected
 
@@ -128,8 +136,12 @@ The save SHALL repeat the copy from the master, with a `SUPPLIER_DATA_COPIED` tr
 `MANUAL_ASSIGNMENT` and the user's account (BR-BPP-PURCHASE-INVOICE-HEADER-006), when the supplier id
 changes OR when the reviewer selected a supplier in the selector during this edit, even the same
 one, which the screen signals with `isSupplierSelected: true` in the save input. When the reviewer
-does not touch the selector, no copy SHALL run. A later change of the master SHALL never reach the
-invoice on its own.
+does not touch the selector, no copy SHALL run. The legal entity follows the same rule: the save SHALL
+repeat the legal-entity copy (`legalEntityLegalName`, `legalEntityTin`), with a `LEGAL_ENTITY_DATA_COPIED` trace line of
+origin `MANUAL_ASSIGNMENT`, when `legalEntityId` changes OR when the reviewer selected a legal entity
+in the selector during this edit, even the same one (`isLegalEntitySelected: true` in the save
+input); an untouched legal-entity selector copies nothing. A later change of a master SHALL never
+reach the invoice on its own.
 
 #### Scenario: Fiscal data are the stored copy
 
@@ -149,7 +161,12 @@ invoice on its own.
 #### Scenario: Untouched selector does not copy
 
 - **WHEN** the reviewer edits only a line and saves
-- **THEN** no supplier copy runs and no copy trace line is written
+- **THEN** no supplier copy and no legal-entity copy run and no copy trace line is written
+
+#### Scenario: Re-selecting the same legal entity repeats the copy
+
+- **WHEN** the reviewer re-selects the already assigned legal entity in its selector and saves
+- **THEN** the save sends `isLegalEntitySelected: true`, the invoice stores the current master `legalEntityLegalName` and `legalEntityTin` and a `LEGAL_ENTITY_DATA_COPIED` trace line of origin `MANUAL_ASSIGNMENT`
 
 ### Requirement: The lines grid adds, edits, deletes and reorders lines
 
@@ -253,7 +270,7 @@ warning with the expected and read totals, and the save SHALL be allowed.
 
 The backend SHALL expose a query `businessPartnerPortalPreviewPurchaseInvoiceHeader` (and its REST
 twin) behind `businessPartnerPortal.purchaseInvoiceHeader.get` that receives the edited invoice (id,
-supplier, fiscal position, manual-amount flag, lines with their amounts and taxes, and the manual
+legal entity, supplier, fiscal position, manual-amount flag, lines with their amounts and taxes, and the manual
 breakdown amounts) and returns the derived line-tax amounts, breakdown rows, subtotal, tax amount,
 the expected and read totals, the warnings and the TIN verdict. It SHALL use the same derivation as
 the save and the existing tax rules of BR-BPP-PURCHASE-INVOICE-HEADER-011 and -012, SHALL write

@@ -13,7 +13,7 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
   the tabular invoice; a **Modificar** button switches the WHOLE invoice (header, lines, taxes,
   custom fields) to edit; save or cancel return to read-only. Unavailable once the invoice is in
   a locked category (sent to SAP, archived).
-- Header edit: supplier (selector filtered to the suppliers assigned to the invoice's legal
+- Header edit: legal entity (selector, so an invoice without one can be assigned; owner extension of AC8, 2026-10-11), supplier (selector filtered to the suppliers assigned to the invoice's legal
   entity, current value always shown), supplier invoice number, invoice/registration/due dates,
   payment method (OUTGOING only), fiscal position (the PRD's "tipo de operación") and notes. The
   supplier and legal-entity fiscal data are shown from the copy stored on the invoice, never edited
@@ -54,7 +54,8 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
 
 - `business-partner-portal-purchase-invoice-identification`: the manual assignment and its copy
   of the master's fiscal data also run from the new save operation, and the save also copies when
-  the reviewer explicitly selects a supplier in the selector, even the same one (`isSupplierSelected`).
+  the reviewer explicitly selects a supplier in the selector, even the same one (`isSupplierSelected`),
+  and likewise the legal entity (`isLegalEntitySelected`, `LEGAL_ENTITY_DATA_COPIED`).
 
 ## Business rules affected
 
@@ -63,8 +64,9 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — `mantiene`, with a NEW case added to its table (owner
   decision, not a derogation: a master change still never reaches the invoice on its own): en la
   revisión, si el revisor selecciona un proveedor en el selector —aunque sea el mismo—, el guardado
-  repite la copia del maestro con su traza `SUPPLIER_DATA_COPIED` de origen `MANUAL_ASSIGNMENT`; si no
-  toca el selector, no hay copia.
+  repite la copia del maestro con su traza `SUPPLIER_DATA_COPIED` de origen `MANUAL_ASSIGNMENT`; lo
+  mismo con la sociedad (copia de `legalEntityLegalName` y `legalEntityTin`, traza
+  `LEGAL_ENTITY_DATA_COPIED`); si no toca el selector, no hay copia.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — `mantiene` (a save that assigns a supplier to a
   `BLOCKED_WITHOUT_SUPPLIER` invoice releases it as the update-by-id does).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-008** — `mantiene` (its traces stay as history; the live verdict

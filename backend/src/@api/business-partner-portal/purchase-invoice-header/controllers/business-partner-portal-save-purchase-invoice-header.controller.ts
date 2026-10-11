@@ -1,11 +1,22 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - body is BusinessPartnerPortalSavePurchaseInvoiceHeaderDto (the whole edited invoice) and the
+ *    operation returns the saved invoice, not a boolean.
+ *  - the scaffold's `constraint` body key is gone: the save reads one invoice by id.
+ *  - @CurrentAccount() forwarded to handlerMeta.currentAccount: the reviewer is the user of the
+ *    manual master-data copy recorded in its trace line and of the rules evaluation.
  */
-import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderDto,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderDto,
+} from '@api/business-partner-portal/purchase-invoice-header/index.js';
 import { BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -18,16 +29,17 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderController {
   @Post()
   @ApiOperation({ summary: 'save purchase-invoice-header' })
   @ApiCreatedResponse({
-    description: 'The operation has been successfully executed.',
-    type: Boolean,
+    description: 'The invoice has been saved: header, lines, taxes and breakdown.',
+    type: BusinessPartnerPortalPurchaseInvoiceHeaderDto,
   })
   async main(
-    @Body() payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body() payload: BusinessPartnerPortalSavePurchaseInvoiceHeaderDto,
+    @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, constraint, {
+    return await this.handler.main(payload, {
+      currentAccount,
       timezone,
       repositoryOptions: { auditing },
     });

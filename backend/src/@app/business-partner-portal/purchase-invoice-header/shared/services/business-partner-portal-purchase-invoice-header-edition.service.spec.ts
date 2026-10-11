@@ -269,6 +269,103 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
     });
   });
 
+  describe('prepare: legal-entity selection', () => {
+    const LEGAL_ENTITY_ID = 'le-1';
+    const withLegalEntity = {
+      ...stored,
+      legalEntityId: LEGAL_ENTITY_ID,
+      legalEntityLegalName: 'ENTITY read',
+      legalEntityTin: 'A111',
+    };
+
+    beforeEach(() => {
+      findLegalEntityService.main.mockResolvedValue({
+        id: LEGAL_ENTITY_ID,
+        name: 'ACME Sur',
+        legalName: 'ACME Sur SA',
+        tin: 'A22222222',
+      });
+    });
+
+    it('repeats the legal-entity copy, with its MANUAL_ASSIGNMENT trace, when the same legal entity is selected again', async () => {
+      const prepared = await service.prepare({
+        invoice: withLegalEntity as any,
+        payload: { id, legalEntityId: LEGAL_ENTITY_ID },
+        isLegalEntitySelected: true,
+        handlerMeta: accountMeta as any,
+      });
+
+      expect(findLegalEntityService.main).toHaveBeenCalledTimes(1);
+      expect(prepared.delta).toEqual({
+        id,
+        legalEntityLegalName: 'ACME Sur SA',
+        legalEntityTin: 'A22222222',
+      });
+      expect(prepared.traces).toHaveLength(1);
+      expect(prepared.traces[0]).toMatchObject({
+        eventType: 'LEGAL_ENTITY_DATA_COPIED',
+        accountId: 'account-1',
+        detail: { origin: 'MANUAL_ASSIGNMENT', legalEntityId: LEGAL_ENTITY_ID },
+      });
+      expect(findPartnerService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not copy an unchanged legal entity when no selection is reported', async () => {
+      const prepared = await service.prepare({
+        invoice: withLegalEntity as any,
+        payload: { id, legalEntityId: LEGAL_ENTITY_ID, notes: 'edited' },
+        handlerMeta: accountMeta as any,
+      });
+
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+      expect(prepared.traces).toEqual([]);
+      expect(prepared.delta).toEqual({ id, notes: 'edited' });
+    });
+
+    it('does not copy a legal-entity selection that carries no id (a null id is not an assignment)', async () => {
+      const prepared = await service.prepare({
+        invoice: withLegalEntity as any,
+        payload: { id, legalEntityId: null },
+        isLegalEntitySelected: true,
+      });
+
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+      expect(prepared.traces).toEqual([]);
+    });
+
+    it('assigns a legal entity to an invoice without one, and a supplier selection does not copy it', async () => {
+      const prepared = await service.prepare({
+        invoice: stored as any,
+        payload: { id, legalEntityId: LEGAL_ENTITY_ID },
+        isLegalEntitySelected: true,
+        isSupplierSelected: false,
+        handlerMeta: accountMeta as any,
+      });
+
+      expect(prepared.delta).toEqual({
+        id,
+        legalEntityId: LEGAL_ENTITY_ID,
+        legalEntityLegalName: 'ACME Sur SA',
+        legalEntityTin: 'A22222222',
+      });
+      expect(prepared.traces.map(({ eventType }) => eventType)).toEqual([
+        'LEGAL_ENTITY_DATA_COPIED',
+      ]);
+    });
+
+    it('does not copy the legal entity when only the supplier is selected', async () => {
+      const prepared = await service.prepare({
+        invoice: { ...withLegalEntity, businessPartnerId: PARTNER_ID } as any,
+        payload: { id, businessPartnerId: PARTNER_ID, legalEntityId: LEGAL_ENTITY_ID },
+        isSupplierSelected: true,
+        handlerMeta: accountMeta as any,
+      });
+
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+      expect(prepared.traces.map(({ eventType }) => eventType)).toEqual(['SUPPLIER_DATA_COPIED']);
+    });
+  });
+
   describe('persist', () => {
     it('writes the row, the copy traces and the custom-field values with the given transaction', async () => {
       const prepared = await service.prepare({

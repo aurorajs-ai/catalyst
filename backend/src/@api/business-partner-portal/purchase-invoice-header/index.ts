@@ -5,8 +5,13 @@
 // 1 - export DTOs
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-create-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-force-duplicate-purchase-invoice-header.dto.js';
+export {
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderDto,
+  BusinessPartnerPortalPurchaseInvoiceHeaderPreviewDto,
+} from './dto/business-partner-portal-preview-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-release-hold-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalSavePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-save-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-transition-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from './dto/business-partner-portal-update-purchase-invoice-header-by-id.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto } from './dto/business-partner-portal-update-purchase-invoice-headers.dto.js';

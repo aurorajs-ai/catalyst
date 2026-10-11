@@ -44,13 +44,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * purchase-tax port), the stored lines, line taxes and breakdown, and the tax ids of the supplier
  * verdict. It writes nothing.
  *
- * The master tin is the one of the supplier SELECTED in the edit (`businessPartnerId`), not of the
- * stored one. The tin read from the document comes from `extractedData.header`; only an invoice
+ * The master tin is the one of the supplier SELECTED in the edit (`businessPartnerId`, the stored
+ * one when the edit omits it), not always the stored one. The tin read from the document comes from `extractedData.header`; only an invoice
  * without that snapshot falls back to the `readTin` of its latest `SUPPLIER_TIN_MISMATCH` trace
  * and then to its own `supplierTin` while no supplier is assigned; otherwise there is no verdict.
  *
- * An invoice without a legal entity (the identification sent it to review for that) has no country
- * to look the catalog up in and no tolerances: it gets an empty catalog and zero tolerances.
+ * The legal entity is the one of the payload (`legalEntityId`, the stored one when it carries none),
+ * so an invoice that reached review without one gets its catalog, tolerances and verdict as soon as
+ * the reviewer selects one. While there is none there is no country to look the catalog up in and
+ * no tolerances: an empty catalog and zero tolerances.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  */
@@ -70,7 +72,10 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
 
   async load(
     invoiceId: string,
-    { businessPartnerId }: { businessPartnerId: string | null },
+    {
+      businessPartnerId,
+      legalEntityId,
+    }: { businessPartnerId?: string | null; legalEntityId?: string | null },
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceReviewContext> {
     const invoice = await this.findInvoiceService.main(
@@ -79,17 +84,23 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       handlerMeta,
     );
 
+    // An omitted supplier keeps the stored one (the edit delta ignores an absent key); null clears it.
+    const effectiveBusinessPartnerId =
+      businessPartnerId === undefined ? invoice.businessPartnerId : businessPartnerId;
+    // The legal entity of the edit decides: the reviewer may assign one to an invoice without it.
+    const effectiveLegalEntityId = legalEntityId ?? invoice.legalEntityId;
+
     const [{ legalEntity, catalog }, stored, masterTin, readTin, customerReadTin] =
       await Promise.all([
-        this.loadLegalEntity(invoice.legalEntityId, handlerMeta),
+        this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
         this.loadStoredRows(invoiceId, handlerMeta),
-        businessPartnerId
+        effectiveBusinessPartnerId
           ? this.findBusinessPartnerService
-              .main(businessPartnerId, undefined, handlerMeta)
+              .main(effectiveBusinessPartnerId, undefined, handlerMeta)
               .then((partner) => partner.tin ?? null)
           : null,
         this.readSupplierTin(invoice, handlerMeta),
-        invoice.legalEntityId ? null : this.readCustomerTin(invoice, handlerMeta),
+        effectiveLegalEntityId ? null : this.readCustomerTin(invoice, handlerMeta),
       ]);
 
     return {
@@ -99,7 +110,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       catalog,
       stored,
       supplierTin: { read: readTin, master: masterTin },
-      customerTin: { hasLegalEntity: !!invoice.legalEntityId, read: customerReadTin },
+      customerTin: { hasLegalEntity: !!effectiveLegalEntityId, read: customerReadTin },
     };
   }
 

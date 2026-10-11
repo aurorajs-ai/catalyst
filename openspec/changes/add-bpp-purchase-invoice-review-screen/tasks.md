@@ -31,7 +31,7 @@
 
 ## 6. Shared edition service extracted from update-by-id (D4)
 
-- [x] 6.1 Write failing specs for `BusinessPartnerPortalPurchaseInvoiceHeaderEditionService` (`loadEditable` rejects SENT/ARCHIVED with 409; `prepare` checks OUTGOING only when `paymentMethodId` is present, copies on a changed non-null id OR when `isSupplierSelected` is passed (same supplier re-selected → copy + `MANUAL_ASSIGNMENT` trace; untouched → no copy) and lets the copy win; `persist` writes row, traces and custom-field values with the given tx; `afterCommit` runs the BLOCKED release + identification or the rules evaluation alone and reports `isDeleted`); verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/shared/services/`
+- [x] 6.1 Write failing specs for `BusinessPartnerPortalPurchaseInvoiceHeaderEditionService` (`loadEditable` rejects SENT/ARCHIVED with 409; `prepare` checks OUTGOING only when `paymentMethodId` is present, copies on a changed non-null id OR when `isSupplierSelected` is passed (same supplier re-selected → copy + `MANUAL_ASSIGNMENT` trace; same for `isLegalEntitySelected` and the legal entity; untouched → no copy) and lets the copy win; `persist` writes row, traces and custom-field values with the given tx; `afterCommit` runs the BLOCKED release + identification or the rules evaluation alone and reports `isDeleted`); verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/shared/services/`
 - [x] 6.2 Implement the service (leaf imports, `Obj.diffAtomic` per HR-PERSISTENCE-001, cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-006`, `-007`, `-016`) and refactor the update-by-id handler to call it without changing its behavior; verify 6.1 passes and `business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts` passes UNCHANGED
 
 ## 7. Review context loader (D2)
@@ -41,13 +41,13 @@
 
 ## 8. Preview operation
 
-- [ ] 8.1 Write failing specs for the scaffolded preview handler (returns the D1 result for the payload; writes nothing: no create/update/delete service and no transaction is called) and for its resolver and controller (parse only, `@Auth('businessPartnerPortal.purchaseInvoiceHeader.get')`); verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/application/preview/ src/@api/business-partner-portal/purchase-invoice-header/`
-- [ ] 8.2 Refine the scaffold (payload types → auth → return → services → logic, `catalyst-handler-composer`); verify 8.1 passes
+- [x] 8.1 Write failing specs for the scaffolded preview handler (returns the D1 result for the payload; writes nothing: no create/update/delete service and no transaction is called) and for its resolver and controller (parse only, `@Auth('businessPartnerPortal.purchaseInvoiceHeader.get')`); verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/application/preview/ src/@api/business-partner-portal/purchase-invoice-header/`
+- [x] 8.2 Refine the scaffold (payload types → auth → return → services → logic, `catalyst-handler-composer`); verify 8.1 passes
 
 ## 9. Save operation
 
-- [ ] 9.1 Write failing specs for the save handler: lock rejects before any write and without evaluation; FieldSchema violations reject with 400 before the first write; one transaction for header delta (derived subtotal/taxAmount, flag), child plan, header and line custom-field values and copy traces; a failing child write rolls everything back; derived values equal the preview's; after commit only the rules evaluation runs (no move to EXTRACTED, no tax validation) except the BLOCKED release; returns the saved invoice when a rule deleted it; verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/application/save/`
-- [ ] 9.2 Refine the scaffolded handler, resolver and controller (`@Auth('businessPartnerPortal.purchaseInvoiceHeader.update')`, `@CurrentAccount()`), cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-006`, `-007`, `-016` and the new derivation rule; verify 9.1 passes and the `AppModule` compile probe (`backend/test/app.e2e-spec.ts`) passes
+- [x] 9.1 Write failing specs for the save handler: lock rejects before any write and without evaluation; FieldSchema violations reject with 400 before the first write; legal-entity assignment on an invoice without one (preview and save take the payload `legalEntityId`; copy when `isLegalEntitySelected` or the id changed); one transaction for header delta (derived subtotal/taxAmount, flag), child plan, header and line custom-field values and copy traces; a failing child write rolls everything back; derived values equal the preview's; after commit only the rules evaluation runs (no move to EXTRACTED, no tax validation) except the BLOCKED release; returns the saved invoice when a rule deleted it; verify they fail with `npx vitest run src/@app/business-partner-portal/purchase-invoice-header/application/save/`
+- [x] 9.2 Refine the scaffolded handler, resolver and controller (`@Auth('businessPartnerPortal.purchaseInvoiceHeader.update')`, `@CurrentAccount()`), cite `@rule BR-BPP-PURCHASE-INVOICE-HEADER-006`, `-007`, `-016` and the new derivation rule; verify 9.1 passes and the `AppModule` compile probe (`backend/test/app.e2e-spec.ts`) passes (unit part verified; the probe runs in the main session)
 
 ## 10. Backend acceptance
 
@@ -55,14 +55,14 @@
 
 ## 11. Frontend data access
 
-- [ ] 11.1 Write failing specs for `data-access/purchase-invoice-review.derive.ts` (model from loaded invoice, payload from model with client ids, `positionNumber` order and `isSupplierSelected` true only after a selector selection, no amount in the payload, preview response merged into the view, warnings grouped by target); verify they fail with `npx ng test --include='src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts' --watch=false` from `frontend/`
+- [ ] 11.1 Write failing specs for `data-access/purchase-invoice-review.derive.ts` (model from loaded invoice, payload from model with client ids, `positionNumber` order and `isSupplierSelected` and `isLegalEntitySelected` true only after a selector selection, no amount in the payload, preview response merged into the view, warnings grouped by target); verify they fail with `npx ng test --include='src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts' --watch=false` from `frontend/`
 - [ ] 11.2 Implement the derive file and `data-access/purchase-invoice-review.fetcher.ts` (preview, save, supplier-document signed-URL read); extend the detail resolver to load positions with taxes, breakdown and line custom-field values; verify 11.1 passes and the resolver spec passes
 
 ## 12. Frontend review screen
 
 - [ ] 12.1 Write failing component specs for the `ui/` pieces: document panel (PDF → viewer, image → `<img>`, URL re-read on image error and after 9 minutes), lines grid (add, delete, reorder, read-only quantity/unit price/product code), line tax selector with unmatched chips, per-line custom-field panel, breakdown switch and editable manual amounts, totals and warnings, TIN verdict showing both tins; verify they fail with the scoped `npx ng test --include=...` of 11.1
 - [ ] 12.2 Implement the `ui/` components with Spartan Helm primitives only; verify 12.1 passes
-- [ ] 12.3 Write failing specs for the header form as the single invoice Signal Form (supplier selector filtered by legal entity, showing an out-of-filter current value, re-selecting the same supplier sets `isSupplierSelected`, OUTGOING-only payment methods, fiscal copy read-only, `applyEach` over positions and custom fields, debounced preview, submit payload) and for the detail container (opens read-only, Modificar hidden for SENT/ARCHIVED, Modificar → edit, Cancelar restores, Guardar → read-only with the saved invoice); verify they fail with the scoped `npx ng test --include=...`
+- [ ] 12.3 Write failing specs for the header form as the single invoice Signal Form (supplier selector filtered by legal entity, showing an out-of-filter current value, legal-entity selector (assigns one to an invoice without it; re-selecting sets `isLegalEntitySelected`), re-selecting the same supplier sets `isSupplierSelected`, OUTGOING-only payment methods, fiscal copy read-only, `applyEach` over positions and custom fields, debounced preview, submit payload) and for the detail container (opens read-only, Modificar hidden for SENT/ARCHIVED, Modificar → edit, Cancelar restores, Guardar → read-only with the saved invoice); verify they fail with the scoped `npx ng test --include=...`
 - [ ] 12.4 Rewrite `features/purchase-invoice-header-form.component.ts` and `features/purchase-invoice-header-detail.component.ts` in place (split layout with `HlmResizableImports`, timeline and source-document customizations kept); verify 12.3 passes and `npx ng build` succeeds
 
 ## 13. Routes and list
@@ -86,4 +86,4 @@
 
 ## 17. After archive
 
-- [ ] 17.1 After `/opsx:archive`, run `/business-rules:promote` to create the two new `purchase-invoice-header` rules (the derivation rule includes the pass-through case), add the review-selection case to BR-BPP-PURCHASE-INVOICE-HEADER-006 in Spanish (no derogation), fill their Spanish body and cases, set them `active`, and verify `pnpm br:generate && pnpm br:validate` exit 0
+- [ ] 17.1 After `/opsx:archive`, run `/business-rules:promote` to create the two new `purchase-invoice-header` rules (the derivation rule includes the pass-through case), add the review-selection case (supplier and legal entity) to BR-BPP-PURCHASE-INVOICE-HEADER-006 in Spanish (no derogation), fill their Spanish body and cases, set them `active`, and verify `pnpm br:generate && pnpm br:validate` exit 0

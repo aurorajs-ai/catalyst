@@ -48,7 +48,7 @@ shapes the approach, measured on this branch:
 **Non-Goals:**
 
 - Creating an invoice without a document (future need; nothing is built for it).
-- Editing quantity, unit price, product code, currency, legal entity or the read total.
+- Editing quantity, unit price, product code, currency or the read total.
 - Editing `meta` keys (only if T-166 activates the fallback plan).
 - The owner's optional suggestion of a dialog with the supplier master form; the screen offers a
   link that opens the supplier record in a new tab.
@@ -96,8 +96,10 @@ imports) reads, for one invoice: the invoice with `state.category`, its legal en
 region, country, tin), the active purchase catalog of the country through
 `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER` (HR-BARRELS-002: port barrel), the stored position
 taxes and breakdown rows, the selected supplier's master tin, `extractedData`, and — only when the
-snapshot is absent — the latest `SUPPLIER_TIN_MISMATCH` trace (`readTin`). It returns the input of
-D1. The read-tin fallback order is: `extractedData.header` → trace `readTin` → the invoice
+snapshot is absent — the latest `SUPPLIER_TIN_MISMATCH` trace (`readTin`). It takes the payload's
+`legalEntityId` (the invoice's own when the payload has none) to resolve the legal entity, so an
+invoice without one gets catalog, tolerances and supplier filter as soon as one is selected, and the
+`WITHOUT_LEGAL_ENTITY` verdict follows the payload. It returns the input of D1. The read-tin fallback order is: `extractedData.header` → trace `readTin` → the invoice
 `supplierTin` while `businessPartnerId` is null → no verdict.
 
 ### D3 — Two `additionalApis` on the header (HR-FLOWS-001, HR-MODULES-001)
@@ -119,12 +121,12 @@ inputs are hand-written in the module GraphQL file (as the rules-engine save):
 
 - `BusinessPartnerPortalSavePurchaseInvoiceHeaderInput`: `id`, `businessPartnerId`,
   `supplierInvoiceNumber`, `invoiceDate`, `registrationDate`, `dueDate`, `paymentMethodId`,
-  `fiscalPositionId`, `notes`, `hasManualTaxAmounts`, `isSupplierSelected` (true when the selector
-  emitted a selection during this edit), `customFieldValues`, `positions[]`
+  `fiscalPositionId`, `notes`, `hasManualTaxAmounts`, `legalEntityId`, `isSupplierSelected` (true when the selector
+  emitted a selection during this edit), `isLegalEntitySelected` (same for the legal-entity selector), `customFieldValues`, `positions[]`
   (`id`, `description`, `positionTotal`, `taxes[] { id, taxId }`, `customFieldValues`) and
   `taxBreakdownAmounts[] { key, amount }`. No amount, percentage, supplier/legal-entity copy field,
   `extractedData` or total is accepted.
-- Preview input: the same minus custom fields and the non-amount header texts. Output type
+- Preview input (carries `legalEntityId`; no selection flags): the same minus custom fields and the non-amount header texts. Output type
   `BusinessPartnerPortalPurchaseInvoiceHeaderPreview` with the D1 result (derived line taxes,
   breakdown rows with `key`, subtotal, taxAmount, expected and read totals, warnings, TIN verdict).
 
@@ -139,7 +141,8 @@ length checks); violations reject before the first write (400).
   `prepare` (OUTGOING check, `Obj.diffAtomic` — HR-PERSISTENCE-001 —, master copy via
   `BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService` when the id changed to a non-null
   value OR the caller passes `isSupplierSelected` (only the save does; owner decision recorded as a
-  new case of BR-006, not a derogation)), `persist(tx)` (row, copy traces,
+  new case of BR-006, not a derogation); the same holds for the legal-entity copy with
+  `isLegalEntitySelected` (owner decision 2026-10-11)), `persist(tx)` (row, copy traces,
   header custom-field values) and `afterCommit` (BLOCKED release + identification, or rules
   evaluation alone; `isDeleted`). The update-by-id handler becomes a thin caller; its existing specs
   are the regression net and must stay green unchanged.
@@ -196,7 +199,8 @@ service needs no change beyond types. `meta` stays untouched (T-166 contingency)
   for the supplier (query with `where` on the `legalEntities` relation = invoice legal entity; the
   current supplier passed as the selected option so it displays when outside the filter; any
   selection event, even of the same supplier, sets `isSupplierSelected` in the model), search
-  select for fiscal position, OUTGOING-only payment method, date pickers, notes; fiscal copy shown
+  select for fiscal position, a legal-entity selector (any selection event, even of the same one,
+  sets `isLegalEntitySelected`), OUTGOING-only payment method, date pickers, notes; fiscal copy shown
   as read-only text with a link to the supplier record.
 - Presentational components in `purchase-invoice-header/ui/` (all layout through Spartan Helm
   primitives): document panel, lines grid (`hlmTable`, precedent
