@@ -23,6 +23,7 @@ import {
 const LEGAL_ENTITY_ID = 'legal-entity-1';
 const legalEntities = [
   { id: LEGAL_ENTITY_ID, name: 'Acme SL' },
+  { id: 'legal-entity-2', name: 'Globex SA' },
 ] as BusinessPartnerPortalLegalEntity[];
 
 // jsdom has no ResizeObserver; the Spartan dialog primitives observe their content with it.
@@ -35,7 +36,10 @@ globalThis.ResizeObserver ??= class {
 const file = (name: string, type: string) => new File(['x'], name, { type });
 const pdf = (name: string) => file(name, 'application/pdf');
 
-function setup(mutate: (options: { variables: { payload: Record<string, unknown> } }) => unknown) {
+function setup(
+  mutate: (options: { variables: { payload: Record<string, unknown> } }) => unknown,
+  options: BusinessPartnerPortalLegalEntity[] = legalEntities,
+) {
   const apollo = { mutate: vi.fn(mutate) };
   TestBed.configureTestingModule({
     imports: [
@@ -49,7 +53,7 @@ function setup(mutate: (options: { variables: { payload: Record<string, unknown>
   });
   const fixture = TestBed.createComponent(SupplierDocumentUploadDialogComponent);
   fixture.componentRef.setInput('open', true);
-  fixture.componentRef.setInput('legalEntityOptions', legalEntities);
+  fixture.componentRef.setInput('legalEntityOptions', options);
   const results: SupplierDocumentUploadResult[] = [];
   fixture.componentInstance.uploaded.subscribe((result) => results.push(result));
   const started: void[] = [];
@@ -130,6 +134,21 @@ describe('SupplierDocumentUploadDialogComponent', () => {
 
     await selectLegalEntity(fixture);
     expect(uploadButton().disabled).toBe(false);
+  });
+
+  it('preselects the legal entity when it is the only one, also for the next batch', async () => {
+    const { fixture, apollo } = setup(() => of({ data: {} }), [legalEntities[0]]);
+    await settle(fixture);
+    await dropFiles(fixture, [pdf('a.pdf')]);
+
+    expect(uploadButton().disabled).toBe(false);
+
+    uploadButton().click();
+    await settle(fixture);
+    await dropFiles(fixture, [pdf('b.pdf')]);
+
+    expect(uploadButton().disabled).toBe(false);
+    expect(apollo.mutate.mock.calls[0][0].variables.payload['legalEntityId']).toBe(LEGAL_ENTITY_ID);
   });
 
   it('sends the chosen legal entity with every file and no supplier or tenant', async () => {

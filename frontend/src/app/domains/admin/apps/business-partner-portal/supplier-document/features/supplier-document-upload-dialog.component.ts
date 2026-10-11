@@ -17,9 +17,11 @@
  */
 import {
   Component,
+  computed,
   inject,
   Injector,
   input,
+  linkedSignal,
   output,
   runInInjectionContext,
   signal,
@@ -220,7 +222,12 @@ export class SupplierDocumentUploadDialogComponent {
   protected readonly accept = SUPPLIER_DOCUMENT_UPLOAD_ACCEPT;
 
   // internal form state
-  protected readonly legalEntityId = signal<string | null>(null);
+  // The only legal entity is preselected, so the common single-company setup needs no pick.
+  private readonly defaultLegalEntityId = computed(() => {
+    const options = this.legalEntityOptions();
+    return options.length === 1 ? options[0].id : null;
+  });
+  protected readonly legalEntityId = linkedSignal<string | null>(() => this.defaultLegalEntityId());
   protected readonly files = signal<File[]>([]);
   protected readonly rejectedNames = signal<string[]>([]);
   protected readonly dragOver = signal(false);
@@ -302,7 +309,7 @@ export class SupplierDocumentUploadDialogComponent {
   private resetState(): void {
     this.files.set([]);
     this.rejectedNames.set([]);
-    this.legalEntityId.set(null);
+    this.legalEntityId.set(this.defaultLegalEntityId());
   }
 
   protected onCancel(): void {
