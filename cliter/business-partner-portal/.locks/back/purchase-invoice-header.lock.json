@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:75adf100b998123a10ea3228251e0614e8073ebe",
+      "integrity": "sha1:83892e40232ec3559c9762df8943994253714863",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/paginate/business-partner-portal-paginate-purchase-invoice-headers.service.ts"
     },
     {
-      "integrity": "sha1:7cb2f081dc1ba1c855cba90538ea08870fe3dd76",
+      "integrity": "sha1:3438915500dbe1bca8f21ed17b4e0934b1faaa6b",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.ts"
     },
     {
-      "integrity": "sha1:08819c0db9c3d85787b7b7b30b2d4992b8d60b43",
+      "integrity": "sha1:96f14e85aa8a534757699ceeafead4f1a93f824f",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/business-partner-portal-purchase-invoice-header.field-schema.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/domain/index.ts"
     },
     {
-      "integrity": "sha1:2b671fde6fbb447fa3be3dfcf1a12df7961eeb6b",
+      "integrity": "sha1:e9171699786ce7024ac8f7b90ccca8eba7197a94",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/index.ts"
     },
     {
@@ -113,11 +113,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-purchase-invoice-header.dto.ts"
     },
     {
-      "integrity": "sha1:7ce8a2c8559e9c3d2900f0eb13a25ecb5c45131c",
+      "integrity": "sha1:134f68cd9eb653132b83ab3f816d9b4269345a19",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-create-purchase-invoice-header.dto.ts"
     },
     {
-      "integrity": "sha1:17220a94d234ebb240f1282b42dc3495aef1242d",
+      "integrity": "sha1:8339e259f0abcf4f293ed8b6c48fbf701494fc6b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-update-purchase-invoice-header-by-id.dto.ts"
     },
     {
@@ -125,11 +125,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-update-purchase-invoice-headers.dto.ts"
     },
     {
-      "integrity": "sha1:e1dab57d6b892b9396aacebf62099c18f327375f",
+      "integrity": "sha1:c9589b0adad43488add8672c0feff79d4816c21b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/index.ts"
     },
     {
-      "integrity": "sha1:eba406bbfbe659e8f1b950430082b0007edc6d27",
+      "integrity": "sha1:9e16210e97bb38b2a489773b6f9ece7c316e489c",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {
@@ -203,6 +203,26 @@
     {
       "integrity": "sha1:7934fb42f73a7215acc49d6a2cf819c12ee3d307",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.ts"
+    },
+    {
+      "integrity": "sha1:4698c43f597590df695e122bd24494daa1eea5c2",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/custom-field-entity-registration/business-partner-portal-purchase-invoice-header-custom-field-entity-registration.provider.ts"
+    },
+    {
+      "integrity": "sha1:1b38ab35937d3077e514819895a36a18fad5960d",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/application/custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.ts"
+    },
+    {
+      "integrity": "sha1:d2cab40e8ad37a34e8265e5cc4aef0c2aa4158cb",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.repository.ts"
+    },
+    {
+      "integrity": "sha1:9e94f67749bcc298bedea42f246d67c5ebf2bb68",
+      "path": "backend/src/@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.schema.ts"
+    },
+    {
+      "integrity": "sha1:6c5bc5e9ea3e95e367e4770e8ab8f98f2269fcf0",
+      "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-purchase-invoice-header-custom-field-value.dto.ts"
     }
   ],
   "version": "0.2.0"

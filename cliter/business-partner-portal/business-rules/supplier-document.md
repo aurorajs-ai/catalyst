@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-10-06
+last_updated: 2026-10-11
 keywords:
   - supplier document
   - documento de proveedor
@@ -477,9 +477,9 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 
 | Campo      | Valor                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                       |
+| Estado     | `derogated`                                                                                       |
 | Severidad  | `blocking`                                                                                     |
-| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido)                          |
+| Origen     | Backlog T-146 (extracción y clasificación de cada documento recibido); derogada por BR-BPP-SUPPLIER-DOCUMENT-014                          |
 | Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
 | Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `status`)              |
 
@@ -520,6 +520,11 @@ El job lee en cada ejecución tres claves de key-value: `businessPartnerPortal.d
 ### Reglas relacionadas
 
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo irrecuperable queda registrado en el documento.
+
+### Derogación
+
+Derogada el 2026-10-11 por **BR-BPP-SUPPLIER-DOCUMENT-014** (Backlog T-165).
+Razón: los campos adicionales que se piden al OCR ya no salen de la clave key-value `businessPartnerPortal.documentExtraction.extraFieldNames` (retirada) sino de las definiciones activas de campos personalizados de la cabecera y la línea; el Enunciado original («tres claves de key-value») ya no describe la configuración.
 
 ---
 
@@ -722,7 +727,7 @@ Derogada el 2026-10-06 a partir del cambio archivado `openspec/changes/archive/2
 
 ### Enunciado
 
-La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frente a los umbrales `discardThreshold` y `doubtThreshold` de key-value, leídos en CADA job): `isInvoice = false` o `confidence < discardThreshold` da `NOT_INVOICE` y `DISCARDED`; `confidence < doubtThreshold` da `DOUBTFUL`; en otro caso `INVOICE`; los dos últimos con estado `PROCESSED`. Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta original completa, `ocrConfidenceScore` por 100 con 2 decimales, `classification`, `status`, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el OCR leyó y nada más: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, los importes (0 cuando faltan) y la dirección del proveedor (`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, cada una recortada a la longitud de su columna y `NULL` cuando el OCR no la leyó, y `supplierCountryCode` solo cuando el país leído son exactamente dos letras, en mayúsculas; cualquier otro valor lo deja a `NULL` para no inventar nunca un código); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después, BR-BPP-PURCHASE-INVOICE-HEADER-004) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-002.
+La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frente a los umbrales `discardThreshold` y `doubtThreshold` de key-value, leídos en CADA job): `isInvoice = false` o `confidence < discardThreshold` da `NOT_INVOICE` y `DISCARDED`; `confidence < doubtThreshold` da `DOUBTFUL`; en otro caso `INVOICE`; los dos últimos con estado `PROCESSED`. Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta original completa, `ocrConfidenceScore` por 100 con 2 decimales, `classification`, `status`, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el OCR leyó y nada más: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, los importes (0 cuando faltan) y la dirección del proveedor (`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, cada una recortada a la longitud de su columna y `NULL` cuando el OCR no la leyó, y `supplierCountryCode` solo cuando el país leído son exactamente dos letras, en mayúsculas; cualquier otro valor lo deja a `NULL` para no inventar nunca un código); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después, BR-BPP-PURCHASE-INVOICE-HEADER-004) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-015.
 
 ### Casos exhaustivos
 
@@ -730,7 +735,7 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 | - | ------------- | -------------------------- |
 | 1 | `NOT_INVOICE` | Resultado del documento en una escritura; sin factura |
 | 2 | `INVOICE`     | Documento + factura + líneas + impuestos + vínculo, confirmados juntos |
-| 3 | `DOUBTFUL`    | Igual que `INVOICE`; la factura acabará en `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-002) |
+| 3 | `DOUBTFUL`    | Igual que `INVOICE`; la factura acabará en `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-015) |
 | 4 | `INVOICE` o `DOUBTFUL`, y falla la escritura de una línea o del documento | No queda nada escrito; el documento sigue en `PROCESSING` y el reintento repite el OCR |
 | 5 | `INVOICE` o `DOUBTFUL`, y el OCR no leyó fecha, moneda o importes | La factura nace con `invoiceDate` o `currencyCode` a `null` y los importes a 0; un revisor los completa |
 | 6 | `INVOICE` o `DOUBTFUL`, y el OCR leyó la dirección con país de dos letras (`ES` o `es`) | `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` con lo leído y `supplierCountryCode` = `ES` |
@@ -746,7 +751,7 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:100` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:190` — llamada al flujo de BR-BPP-PURCHASE-INVOICE-HEADER-002 tras la transacción
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:190` — llamada al flujo de BR-BPP-PURCHASE-INVOICE-HEADER-015 tras la transacción
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:259` — `classify()`: regla de descarte y de duda
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:57` — `main()`: la transacción única
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:44` — `toCountryCode`: solo un código de dos letras, en mayúsculas
@@ -776,8 +781,66 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - **BR-BPP-SUPPLIER-DOCUMENT-006** — clasificación, conservada desde 012.
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única, dentro de la transacción de la factura.
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — fija cómo el fallo del job queda registrado en el documento.
-- **BR-BPP-SUPPLIER-DOCUMENT-008** — una clave de configuración ausente hace fallar el job antes de llamar al OCR.
+- **BR-BPP-SUPPLIER-DOCUMENT-014** — una clave de configuración ausente hace fallar el job antes de llamar al OCR.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-002** — flujo que sigue a la confirmación de la transacción.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-015** — flujo que sigue a la confirmación de la transacción.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — la identificación que resuelve `businessPartnerId` y copia datos fiscales sin tocar esta dirección.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia del maestro nunca toca los campos de dirección que esta regla escribe.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-014 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-008: una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto; los campos adicionales salen de las definiciones activas de campos personalizados
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-165 (campos personalizados en la cabecera y la línea de factura); sustituye a BR-BPP-SUPPLIER-DOCUMENT-008 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `status`)              |
+
+### Enunciado
+
+El job lee en cada ejecución dos claves de key-value: `businessPartnerPortal.documentExtraction.discardThreshold` (número de 0 a 1) y `businessPartnerPortal.documentExtraction.doubtThreshold` (número de 0 a 1). El código no define ningún valor por defecto. Si una clave no tiene valor (ausente, inactiva o `null`) el job falla con `CONFIG_MISSING`; si el valor no tiene la forma esperada, o si leer la clave lanza un error (por ejemplo un valor con JSON malformado), falla con `CONFIG_INVALID` nombrando la clave. Los campos adicionales que se piden al OCR NO son una clave de configuración: son las `key` de las definiciones ACTIVAS de campos personalizados del `entityType` de la cabecera de factura y del de la línea, sin duplicados, leídas en cada ejecución; el núcleo no nombra ningún campo de cliente ni crea definiciones. Sin definiciones la lista es vacía, y es válida (una instalación nueva no tiene ninguna). También es `CONFIG_INVALID` la petición que el adaptador de OCR rechaza como inválida por un límite del proveedor (por ejemplo, más campos extra de los que admite): el núcleo no conoce el límite, solo el error agnóstico `BusinessPartnerPortalInvoiceOcrInvalidRequestError`. En los fallos de clave el `errorMessage` nombra la clave; en el rechazo del adaptador nombra que los campos adicionales salen de las definiciones de campos personalizados de la cabecera y la línea. El fallo es irrecuperable (BullMQ no gasta reintentos) y el documento pasa a `ERROR` (ver BR-007). Cuando falla la lectura de una clave, no se lee el fichero ni se llama al OCR; cuando es el adaptador quien rechaza la petición, el job ya ha leído el fichero y ha intentado la llamada. Si no se pueden LEER las definiciones (por ejemplo, la base de datos no responde), el error se propaga como un fallo ordinario y reintentable, antes de leer el fichero. Un documento sin fichero (`FILE_MISSING`) o que ya no existe (`DOCUMENT_NOT_FOUND`) falla igual de forma irrecuperable.
+
+### Casos exhaustivos
+
+| # | Situación                                                      | `errorCode`       | ¿Llama al OCR? | ¿Se reintenta? |
+| - | -------------------------------------------------------------- | ----------------- | -------------- | -------------- |
+| 1 | umbral sin valor (`null`, ausente o inactiva)                  | `CONFIG_MISSING`  | no             | no             |
+| 2 | umbral fuera de 0..1, no numérico o `NaN`                      | `CONFIG_INVALID`  | no             | no             |
+| 3 | sin definiciones activas de cabecera ni de línea               | — (válido, lista vacía) | sí       | —              |
+| 4 | definiciones activas de cabecera y de línea                    | — (válido)        | sí, con sus `key` sin duplicados | — |
+| 5 | umbral válido entre 0 y 1, ambos incluidos                     | — (válido)        | sí             | —              |
+| 6 | la lectura de una clave lanza un error (p. ej. JSON malformado) | `CONFIG_INVALID` | no             | no             |
+| 7 | el adaptador de OCR rechaza la petición como inválida (p. ej. demasiados campos extra) | `CONFIG_INVALID` | se intenta | no |
+| 8 | no se pueden leer las definiciones                             | — (error ordinario) | no           | sí             |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:348` — `readKey()`: `CONFIG_MISSING` / `CONFIG_INVALID` (también si la lectura lanza) con `UnrecoverableError`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:318` — `readConfig()`: los dos umbrales y la lista de campos adicionales, leídos en cada job
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts:340` — `readExtraFieldNames()`: las `key` de las definiciones activas de cabecera y línea, sin duplicados
+- `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `listActiveDefinitions()`: las definiciones activas de un `entityType`, ordenadas por `sort` y `key`
+- `backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts` — `BusinessPartnerKeysEnum` con las claves de configuración
+- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
+- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts:38` — el adaptador de Azure lo lanza con más de 20 campos extra
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'a key without value (%s) fails with an unrecoverable CONFIG_MISSING naming the key, before any OCR call or write'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'an invalid value for %s (%j) fails with an unrecoverable CONFIG_INVALID'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'asks the OCR for the keys of the active header and position definitions, header first, without duplicates'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'asks for no extra fields, without failing, when no definition exists (a fresh install)'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'never reads the extra field names from key-value'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'lets a failed definition read propagate as a retryable error, before any OCR call or write'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'turns an error thrown while reading a key into an unrecoverable CONFIG_INVALID naming the key'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'maps an invalid-request error of the OCR port to an unrecoverable CONFIG_INVALID'`
+- `backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.spec.ts:'throws the provider-agnostic invalid-request error for 21 extra fields'`
+- `backend/src/@app/tools/custom-field-definition/shared/services/tools-custom-field-definition-resolver.service.spec.ts:'orders by definition sort ascending with NULLs last, then by key'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-008** — derogada por esta regla.
+- **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo irrecuperable queda registrado en el documento.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-015** — qué hace el flujo con los campos adicionales que el OCR encontró.

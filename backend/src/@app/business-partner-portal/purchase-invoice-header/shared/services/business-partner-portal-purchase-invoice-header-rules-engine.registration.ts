@@ -3,7 +3,8 @@
  * declaration is the vocabulary the client composes rules with:
  *
  * - Fields: the invoice's own columns, the supplier master's columns, whether the invoice has a
- *   supplier, and the T-136 condition "the supplier belongs to the legal entity of the invoice".
+ *   supplier, the T-136 condition "the supplier belongs to the legal entity of the invoice", and one
+ *   field per active header custom field definition (see `customField`).
  *   Every one is read from PERSISTED state through the run's options: the engine never refreshes the
  *   item, so a rule placed after an `ASSOCIATE_TO_SUPPLIER` sees the supplier it set only this way.
  *   That is also what makes the order the PRD asks for ("associate before the rules that depend on
@@ -17,9 +18,10 @@
  * nothing: the notice a state entry implies, the deferred release of a hold and the forwarded PDF
  * are the evaluation service's job, after the transaction commits.
  */
-import type {
-  BusinessPartnerPortalBusinessPartner,
+import {
   BusinessPartnerPortalPurchaseInvoiceHeader,
+  ToolsCustomFieldDefinitionTypeEnum,
+  type BusinessPartnerPortalBusinessPartner,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
@@ -27,6 +29,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN,
   BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
   BusinessPartnerPortalSupplierLegalEntityConditionService,
@@ -48,6 +51,13 @@ import {
   type IAutomationStateMachineReader,
   type IAutomationStateMachineTransitioner,
 } from '@bridges/automation/state-machine/index.js';
+import {
+  IToolsCustomFieldDefinitionReader,
+  IToolsCustomFieldValueStore,
+  TOOLS_CUSTOM_FIELD_DEFINITION_READER,
+  TOOLS_CUSTOM_FIELD_VALUE_STORE,
+  type ToolsCustomFieldDefinitionSnapshot,
+} from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
@@ -180,10 +190,25 @@ const asNumber = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 
 /**
+ * A rule's code for the field of a custom field definition; the prefix keeps it clear of the static
+ * codes. The definition id is unique and immutable, unlike a key, whose normalisation would merge
+ * `Locator` with `locator`, and a 64-character key would overflow the 64-character code column.
+ */
+const customFieldCode = (definitionId: string): string => `CF_${definitionId}`;
+
+/** The text a person reads: English first (the static labels are English), else any, else the fallback. */
+const translatedText = (labelI18n: Record<string, string> | null, fallback: string): string =>
+  labelI18n?.en ?? Object.values(labelI18n ?? {})[0] ?? fallback;
+
+/**
  * `ASSOCIATE_TO_SUPPLIER` repeats the copy of the supplier's fiscal data into the header, as any
  * other assignment of a supplier does.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+ * The custom fields are the comparable vocabulary the client adds without a deploy: the portal
+ * names none. Their definitions are listed once at boot, because the registrar is static per
+ * process, so a definition created after boot appears in the rules only after a restart.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration implements OnApplicationBootstrap {
@@ -201,19 +226,30 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     private readonly transitioner: IAutomationStateMachineTransitioner,
     @Inject(AUTOMATION_STATE_MACHINE_READER)
     private readonly stateReader: IAutomationStateMachineReader,
+    @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
+    private readonly customFieldDefinitions: IToolsCustomFieldDefinitionReader,
+    @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
+    private readonly customFieldValues: IToolsCustomFieldValueStore,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    await this.registrar.registerEntity(this.declaration());
+    // Read once, here: the registration cannot be repeated in the process.
+    const definitions = await this.customFieldDefinitions.listActiveDefinitions(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER,
+    );
+
+    await this.registrar.registerEntity(this.declaration(definitions));
   }
 
-  private declaration(): AutomationRulesEngineEntityDeclaration<Item> {
+  private declaration(
+    definitions: ToolsCustomFieldDefinitionSnapshot[],
+  ): AutomationRulesEngineEntityDeclaration<Item> {
     const stateMachine = this.stateBinding();
 
     return {
       entityType: ENTITY_TYPE,
       label: 'Purchase invoices',
-      fields: this.fields(),
+      fields: this.fields(definitions),
       actions: [
         {
           code: ACTION.DELETE,
@@ -377,7 +413,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     };
   }
 
-  private fields(): AutomationRulesEngineFieldDeclaration<Item>[] {
+  private fields(
+    definitions: ToolsCustomFieldDefinitionSnapshot[],
+  ): AutomationRulesEngineFieldDeclaration<Item>[] {
     return [
       ...INVOICE_FIELDS.map(({ code, label, valueType, read }) => ({
         code,
@@ -417,7 +455,88 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
         },
       })),
       this.supplierAssignedToLegalEntity(),
+      ...definitions.flatMap((definition) => this.customField(definition)),
     ];
+  }
+
+  /**
+   * The field of one definition, read from PERSISTED state through the run's options like the
+   * others. TEXT and NUMBER keep their type, SELECT is OPTIONS over the definition's active options;
+   * DATE and BOOLEAN have no engine type of their own and compare as TEXT. MULTISELECT and ENCRYPTED
+   * have no comparable form and are not registered.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+   */
+  private customField(
+    definition: ToolsCustomFieldDefinitionSnapshot,
+  ): AutomationRulesEngineFieldDeclaration<Item>[] {
+    const { key, type } = definition;
+    const base = {
+      code: customFieldCode(definition.id),
+      label: translatedText(definition.labelI18n, key),
+    };
+    const entityType = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER;
+    const read = async (item: Item, options: RepositoryOptions) =>
+      (await this.customFieldValues.readByKey(entityType, item.id, options))[key] ?? null;
+
+    switch (type) {
+      case ToolsCustomFieldDefinitionTypeEnum.TEXT:
+      case ToolsCustomFieldDefinitionTypeEnum.DATE:
+      case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN:
+        return [{ ...base, valueType: 'TEXT', resolve: read }];
+      case ToolsCustomFieldDefinitionTypeEnum.NUMBER:
+        return [
+          {
+            ...base,
+            valueType: 'NUMBER',
+            resolve: async (item, options) => asNumber(await read(item, options)),
+          },
+        ];
+      case ToolsCustomFieldDefinitionTypeEnum.SELECT:
+        return [
+          {
+            ...base,
+            valueType: 'OPTIONS',
+            options: this.customFieldOptions(definition),
+            resolve: async (item, options) => {
+              const optionId = await read(item, options);
+
+              if (optionId === null) return null;
+
+              const active = await this.customFieldDefinitions.listActiveOptions(
+                definition.id,
+                options,
+              );
+
+              return active.find((option) => option.id === optionId)?.code ?? null;
+            },
+          },
+        ];
+      default:
+        return [];
+    }
+  }
+
+  private customFieldOptions(
+    definition: ToolsCustomFieldDefinitionSnapshot,
+  ): AutomationRulesEngineOptionsResolver {
+    return async ({ codes, search, limit }) => {
+      const needle = search?.toLowerCase();
+
+      return (await this.customFieldDefinitions.listActiveOptions(definition.id))
+        .map(({ code, labelI18n }) => ({
+          code,
+          label: translatedText(labelI18n, code),
+        }))
+        .filter((option) => !codes || codes.includes(option.code))
+        .filter(
+          (option) =>
+            !needle ||
+            option.code.toLowerCase().includes(needle) ||
+            option.label.toLowerCase().includes(needle),
+        )
+        .slice(0, limit);
+    };
   }
 
   /** The T-136 condition, fed with the persisted ids so it too sees what an earlier action wrote. */

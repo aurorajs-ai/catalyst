@@ -1,0 +1,93 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ *
+ * The module's custom-field value repository: a thin wrapper over `DrizzleRepositoryBase`'s
+ * protected primitives (a satellite table, not a first-class module). It implements `tools`'
+ * neutral `IToolsCustomFieldValueRepository`, mapping the item id to this table's
+ * `purchaseInvoicePositionId` column; the registration provider hands it to `tools` at boot.
+ */
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCriteria,
+  DrizzleRepositoryBase,
+  type DrizzleDatabaseLike,
+  type RepositoryOptions,
+} from '@aurorajs.dev/core-back';
+import {
+  IToolsCustomFieldValueRepository,
+  type ToolsCustomFieldValueRow,
+} from '@bridges/tools/custom-field/index.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable } from './business-partner-portal-drizzle-purchase-invoice-position-custom-field-value.schema.js';
+
+@Injectable()
+export class BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValueRepository
+  extends DrizzleRepositoryBase
+  implements IToolsCustomFieldValueRepository
+{
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable;
+    this.queryKey = 'businessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+    this.aggregateName = 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+  }
+
+  async findByItemId(
+    itemId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldValueRow[]> {
+    return (await this.executeFindMany(
+      { where: { purchaseInvoicePositionId: { eq: itemId } } },
+      { repositoryOptions },
+    )) as ToolsCustomFieldValueRow[];
+  }
+
+  /** Insert-or-update keyed by the (purchaseInvoicePositionId, definitionId) UNIQUE pair. */
+  async upsert(
+    itemId: string,
+    row: ToolsCustomFieldValueRow,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void> {
+    await this.executeUpsert(
+      { ...row, purchaseInvoicePositionId: itemId },
+      {
+        ...repositoryOptions,
+        conflictTarget: [
+          businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable.purchaseInvoicePositionId,
+          businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable.definitionId,
+        ],
+        conflictUpdateFields: [
+          'valueText',
+          'valueNumber',
+          'valueDate',
+          'valueBoolean',
+          'valueOptionId',
+          'valueOptionIds',
+          'valueEncrypted',
+          'updatedAt',
+        ],
+      },
+    );
+  }
+
+  async deleteByDefinitionId(
+    itemId: string,
+    definitionId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<void> {
+    const translation = this.translateStatement({
+      where: {
+        purchaseInvoicePositionId: { eq: itemId },
+        definitionId: { eq: definitionId },
+      },
+    });
+    await this.executeDelete(this.compileWhereSql(translation), repositoryOptions);
+  }
+}

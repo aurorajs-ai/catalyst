@@ -27,6 +27,7 @@ import {
 } from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 
 @Injectable()
 export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
@@ -35,6 +36,7 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
     private readonly createService: BusinessPartnerPortalCreatePurchaseInvoiceHeaderService,
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     // #region customizations
+    private readonly customFieldValueService: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
     private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: DrizzleDatabaseLike,
@@ -52,6 +54,8 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
     payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
     handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount },
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    const { customFieldValues, ...basePayload } = payload;
+
     // #region customizations
     // A purchase invoice is paid to the supplier: only an OUTGOING payment method is valid.
     await this.paymentMethodService.assertPaymentMethodIsOutgoing(
@@ -74,7 +78,10 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
         txHandlerMeta.repositoryOptions!,
       );
 
-      await this.createService.main({ ...payload, stateId: initialState.id }, txHandlerMeta);
+      await this.createService.main({ ...basePayload, stateId: initialState.id }, txHandlerMeta);
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'create', {
+        transaction: tx,
+      });
     });
     // #endregion
 

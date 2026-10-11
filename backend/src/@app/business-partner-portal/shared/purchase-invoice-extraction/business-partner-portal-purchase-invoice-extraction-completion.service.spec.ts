@@ -24,6 +24,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
   const stateMover = { moveTo: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const identificationService = { main: vi.fn() };
+  const definitionReader = { listActiveDefinitions: vi.fn() };
+  const valueStore = { saveByKey: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService;
 
   const complete = (
@@ -57,12 +59,18 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
     identificationService.main.mockImplementation(async () => {
       sequence.push('identify');
     });
+    definitionReader.listActiveDefinitions.mockResolvedValue([]);
+    valueStore.saveByKey.mockImplementation(async () => {
+      sequence.push('save');
+    });
 
     service = new BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService(
       eventEmitter as never,
       stateMover as never,
       createTraceService as never,
       identificationService as never,
+      definitionReader as never,
+      valueStore as never,
     );
   });
 
@@ -96,6 +104,110 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       await complete({ configuredExtraFieldNames: ['A', 'B'] });
 
       expect(received[0]).toMatchObject({ extraFields: [], missingExtraFieldNames: ['A', 'B'] });
+    });
+  });
+
+  describe('custom field values of the header', () => {
+    const HEADER = 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    const definitions = (...keys: string[]) => keys.map((key) => ({ id: `id-${key}`, key }));
+
+    it('saves the extracted values whose name is the key of an active header definition, by key, on the header entity type', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue(definitions('PO Number', 'Locator'));
+
+      await complete({
+        extraFields: [field('PO Number', 'PO-9'), field('Unrelated', 'x'), field('Locator', 'L-1')],
+      });
+
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledWith(HEADER);
+      expect(valueStore.saveByKey).toHaveBeenCalledTimes(1);
+      expect(valueStore.saveByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, {
+        'PO Number': 'PO-9',
+        Locator: 'L-1',
+      });
+    });
+
+    it('writes nothing when no extracted name is a header definition key (a position-only key is left to the extension)', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue(definitions('PO Number'));
+
+      await complete({ extraFields: [field('Line Locator', 'L-1')] });
+
+      expect(valueStore.saveByKey).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing when the client has no header definition', async () => {
+      await complete({ extraFields: [field('PO Number', 'PO-9')] });
+
+      expect(valueStore.saveByKey).not.toHaveBeenCalled();
+    });
+
+    it('skips a blank value: a NUMBER definition would otherwise store 0 for an empty text', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue(definitions('A', 'B'));
+
+      await complete({ extraFields: [field('A', '  '), field('B', 'b')] });
+
+      expect(valueStore.saveByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, { B: 'b' });
+    });
+
+    it('keeps the first value when the OCR returns the same name twice', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue(definitions('A'));
+
+      await complete({ extraFields: [field('A', 'first'), field('A', 'second')] });
+
+      expect(valueStore.saveByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, { A: 'first' });
+    });
+
+    it('saves before the listeners run and before the identification (and its rules evaluation)', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue(definitions('A'));
+      eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+        sequence.push('listener');
+      });
+
+      await complete({ extraFields: [field('A', 'a')] });
+
+      expect(sequence).toEqual(['save', 'listener', 'move:EXTRACTED', 'identify']);
+    });
+
+    describe('when the store rejects a value', () => {
+      beforeEach(() => {
+        definitionReader.listActiveDefinitions.mockResolvedValue(definitions('A'));
+        valueStore.saveByKey.mockRejectedValue(new Error('Custom field "A" expects a number'));
+      });
+
+      it('does not make the flow throw, still runs the listeners and sends the invoice to review without identification', async () => {
+        eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
+          sequence.push('listener');
+        });
+
+        await expect(complete({ extraFields: [field('A', 'abc')] })).resolves.toBeUndefined();
+
+        expect(sequence).toEqual(['listener', 'trace', 'move:EXTRACTED', 'move:IN_REVIEW']);
+        expect(identificationService.main).not.toHaveBeenCalled();
+      });
+
+      it('writes the rejection to the invoice trace as an extraction handler error naming the step', async () => {
+        await complete({ extraFields: [field('A', 'abc')] });
+
+        expect(createTraceService.main).toHaveBeenCalledTimes(1);
+        expect(createTraceService.main.mock.calls[0][0]).toMatchObject({
+          purchaseInvoiceHeaderId: INVOICE_ID,
+          eventType:
+            BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.EXTRACTION_HANDLER_ERROR,
+          accountId: null,
+          detail: {
+            step: 'CUSTOM_FIELD_VALUES',
+            error: { name: 'Error', message: 'Custom field "A" expects a number' },
+          },
+        });
+      });
+    });
+
+    it('also sends the invoice to review when the definitions cannot be read', async () => {
+      definitionReader.listActiveDefinitions.mockRejectedValue(new Error('db down'));
+
+      await complete({ extraFields: [field('A', 'a')] });
+
+      expect(movedTo()).toEqual(['EXTRACTED', 'IN_REVIEW']);
+      expect(identificationService.main).not.toHaveBeenCalled();
     });
   });
 
@@ -269,6 +381,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
         stateMover as never,
         createTraceService as never,
         identificationService as never,
+        definitionReader as never,
+        valueStore as never,
       );
 
       await complete();
