@@ -4,6 +4,7 @@
  */
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './business-partner-portal-create-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderDto } from './business-partner-portal-force-duplicate-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-header-custom-field-value.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderDto } from './business-partner-portal-release-hold-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './business-partner-portal-transition-purchase-invoice-header.dto.js';

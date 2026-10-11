@@ -39,6 +39,7 @@ import {
   BusinessPartnerPortalPaymentMethodServices,
 } from './payment-method/index.js';
 import {
+  BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
   BusinessPartnerPortalPurchaseInvoiceHeaderHandlers,
   BusinessPartnerPortalPurchaseInvoiceHeaderServices,
@@ -49,6 +50,7 @@ import {
   BusinessPartnerPortalPurchaseInvoicePositionTaxServices,
 } from './purchase-invoice-position-tax/index.js';
 import {
+  BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValueRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository,
   BusinessPartnerPortalPurchaseInvoicePositionHandlers,
   BusinessPartnerPortalPurchaseInvoicePositionServices,
@@ -120,4 +122,6 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePurchaseInvoiceTaxBreakdownRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceTraceRepository,
   BusinessPartnerPortalDrizzlePartnerAddressRepository,
+  BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository,
+  BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValueRepository,
 ];

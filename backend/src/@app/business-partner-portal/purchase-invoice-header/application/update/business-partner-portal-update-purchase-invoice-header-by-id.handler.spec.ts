@@ -18,6 +18,7 @@ import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from './business-partner-portal-update-purchase-invoice-header-by-id.handler.js';
 
@@ -34,11 +35,17 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const stateMover = { moveTo: vi.fn() };
   const identificationService = { main: vi.fn() };
   const rulesEvaluationService = { main: vi.fn() };
+  const customFieldValueService = { save: vi.fn() };
   const tx = { marker: 'UPDATE_TX' };
   const db = { transaction: vi.fn() };
   let sequence: string[];
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  // What the update service receives: the save always runs in one transaction.
+  const txMeta = {
+    ...handlerMeta,
+    repositoryOptions: { ...handlerMeta.repositoryOptions, transaction: tx },
+  };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const paymentMethodId = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
   const persisted = { id, invoiceNumber: 'PINV-2026-0001', paymentMethodId: null, notes: null };
@@ -66,6 +73,9 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       sequence.push('identify');
       return { isDeleted: false };
     });
+    customFieldValueService.save.mockImplementation(async () => {
+      sequence.push('save');
+    });
     rulesEvaluationService.main.mockImplementation(async () => {
       sequence.push('rules');
       return { isDeleted: false, isSupplierAssociated: false, result: { rules: [] } };
@@ -78,6 +88,10 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         // The real copy: the values asserted below are what it computes from the masters.
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
         { provide: DRIZZLE_CONNECTION, useValue: db },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
+          useValue: customFieldValueService,
+        },
         {
           provide: BusinessPartnerPortalFindBusinessPartnerByIdService,
           useValue: findPartnerService,
@@ -132,7 +146,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({ id, paymentMethodId }),
       undefined,
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -171,7 +185,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({ id, notes: 'checked' }),
       undefined,
-      handlerMeta,
+      txMeta,
     );
   });
 
@@ -209,7 +223,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         expect(updateByIdService.main).toHaveBeenCalledWith(
           expect.objectContaining({ id, notes: 'checked' }),
           undefined,
-          handlerMeta,
+          txMeta,
         );
       },
     );
@@ -220,11 +234,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
 
       await handler.main({ id, notes: 'checked' } as any, constraint as any, handlerMeta as any);
 
-      expect(updateByIdService.main).toHaveBeenCalledWith(
-        expect.anything(),
-        constraint,
-        handlerMeta,
-      );
+      expect(updateByIdService.main).toHaveBeenCalledWith(expect.anything(), constraint, txMeta);
       expect(findByIdService.main).toHaveBeenLastCalledWith(id, constraint, handlerMeta);
     });
   });
@@ -277,7 +287,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
 
       expect(db.transaction).toHaveBeenCalledTimes(1);
       // The rules evaluation that follows every save runs after the assignment committed.
-      expect(sequence).toEqual(['begin', 'update', 'trace', 'commit', 'rules']);
+      expect(sequence).toEqual(['begin', 'update', 'trace', 'save', 'commit', 'rules']);
 
       const [delta, constraint, meta] = updateByIdService.main.mock.calls[0];
       expect(delta).toEqual({
@@ -347,12 +357,11 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       );
 
       expect(findPartnerService.main).not.toHaveBeenCalled();
-      expect(db.transaction).not.toHaveBeenCalled();
       expect(createTraceService.main).not.toHaveBeenCalled();
       expect(updateByIdService.main).toHaveBeenCalledWith(
         { id, supplierLegalName: 'Corrected name' },
         undefined,
-        assignMeta,
+        { ...assignMeta, repositoryOptions: { ...assignMeta.repositoryOptions, transaction: tx } },
       );
     });
 
@@ -400,6 +409,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
           'begin',
           'update',
           'trace',
+          'save',
           'commit',
           'move:EXTRACTED',
           'identify',
@@ -495,7 +505,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
 
       await handler.main({ id, notes: 'fixed' } as any, undefined, correctionMeta as any);
 
-      expect(sequence).toEqual(['update', 'rules']);
+      expect(sequence).toEqual(['begin', 'update', 'save', 'commit', 'rules']);
       expect(rulesEvaluationService.main).toHaveBeenCalledWith({
         invoiceId: id,
         handlerMeta: correctionMeta,
@@ -598,6 +608,52 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
           correctionMeta as any,
         ),
       ).resolves.toEqual(saved);
+    });
+  });
+
+  describe('custom field values', () => {
+    const customFieldValues = [
+      { definitionId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4a0', value: 'L-1' },
+    ];
+
+    it('saves them in the same transaction as the row, after it, and before the rules re-evaluation', async () => {
+      await handler.main(
+        { id, notes: 'x', customFieldValues } as any,
+        undefined,
+        handlerMeta as any,
+      );
+
+      expect(customFieldValueService.save).toHaveBeenCalledWith(id, customFieldValues, 'update', {
+        transaction: tx,
+      });
+      expect(sequence).toEqual(['begin', 'update', 'save', 'commit', 'rules']);
+    });
+
+    it('keeps them out of the row delta', async () => {
+      await handler.main(
+        { id, notes: 'x', customFieldValues } as any,
+        undefined,
+        handlerMeta as any,
+      );
+
+      expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('customFieldValues');
+    });
+
+    it('runs the store on every update, also one that sends no values (required check over the resulting state)', async () => {
+      await handler.main({ id, notes: 'x' } as any, undefined, handlerMeta as any);
+
+      expect(customFieldValueService.save).toHaveBeenCalledWith(id, undefined, 'update', {
+        transaction: tx,
+      });
+    });
+
+    it('does not re-evaluate the rules when a value is rejected', async () => {
+      customFieldValueService.save.mockRejectedValue(new BadRequestException('bad value'));
+
+      await expect(
+        handler.main({ id, notes: 'x', customFieldValues } as any, undefined, handlerMeta as any),
+      ).rejects.toThrow('bad value');
+      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
   });
 });

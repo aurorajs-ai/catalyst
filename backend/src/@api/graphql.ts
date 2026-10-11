@@ -1135,6 +1135,11 @@ export interface BusinessPartnerPortalUpdatePaymentMethodsInput {
     meta?: Nullable<JSON>;
 }
 
+export interface BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
 export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     id: string;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
@@ -1169,6 +1174,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalCreateSupplierDocumentInput>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -1205,6 +1211,7 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput {
@@ -1283,6 +1290,11 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxesInput {
     amount?: Nullable<GraphQLFloat>;
 }
 
+export interface BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
 export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
     id: string;
     purchaseInvoiceHeaderId: string;
@@ -1298,6 +1310,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
@@ -1315,6 +1328,7 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
+    customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput[]>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput {
@@ -4738,6 +4752,23 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue>[]>;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    purchaseInvoiceHeaderId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface BusinessPartnerPortalPurchaseInvoicePositionTax {
@@ -4775,6 +4806,23 @@ export interface BusinessPartnerPortalPurchaseInvoicePosition {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue>[]>;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    purchaseInvoicePositionId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface BusinessPartnerPortalPurchaseInvoiceTaxBreakdown {
