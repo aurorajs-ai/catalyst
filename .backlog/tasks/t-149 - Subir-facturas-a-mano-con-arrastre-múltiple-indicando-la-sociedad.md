@@ -1,10 +1,10 @@
 ---
 id: T-149
 title: Subir facturas a mano con arrastre múltiple indicando la sociedad
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-10-11 10:13'
+updated_date: '2026-10-11 10:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,4 +64,24 @@ Evidencia de los criterios de aceptación (rama task/T-149):
 Verificación: frontend 4 ficheros / 26 tests en verde; backend supplier-document 18 ficheros / 226 tests en verde; Prettier y hr:lint-barrels sin violaciones.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/436
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #436
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-11 10:33
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
