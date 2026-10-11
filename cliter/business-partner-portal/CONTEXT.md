@@ -173,13 +173,16 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   datos `supplier*` que el OCR no devuelve quedan a `NULL`; ningun impuesto se casa con el catalogo.
 - `invoiceNumber` (numero interno, `readOnly`) lo genera un trigger `BEFORE INSERT` sobre una
   secuencia, con formato `YYYY/NNNNNN` y reinicio anual (BR-BPP-PURCHASE-INVOICE-HEADER-001).
-- La factura nace en `RECEIVED`. Tras confirmar la transaccion se emite y se espera el evento
+- La factura nace en `RECEIVED`. Tras confirmar la transaccion se guardan, por `key`, los valores extraidos
+  que casan con una definicion activa de campo personalizado de la cabecera (las de linea las completa un
+  oyente de cliente; los nombres que se piden al OCR son las `key` de las definiciones activas de cabecera
+  y linea, el nucleo no nombra ninguno), y despues se emite y se espera el evento
   `businessPartnerPortal.purchaseInvoiceHeader.extracted` (se invoca a todos los oyentes y se espera con
   `Promise.allSettled`); las extensiones de cliente lo escuchan con el decorador
   `BusinessPartnerPortalOnPurchaseInvoiceExtracted` (`suppressErrors: false`) para completar
   campos no estandar. Despues la factura pasa a `EXTRACTED` y, si el documento era `DOUBTFUL` o un
   oyente fallo, a `IN_REVIEW`; el fallo de un oyente se escribe en la traza
-  (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-002). Una factura que llega a
+  (`EXTRACTION_HANDLER_ERROR`) (BR-BPP-PURCHASE-INVOICE-HEADER-015). Una factura que llega a
   `EXTRACTED` sin duda ni fallo de oyente pasa por la identificacion (ver abajo).
 - La direccion del proveedor leida por el OCR (`VendorAddress` de Azure) se escribe en
   `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` y
