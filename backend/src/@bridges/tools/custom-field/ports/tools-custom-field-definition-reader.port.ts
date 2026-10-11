@@ -38,6 +38,13 @@ export interface ToolsCustomFieldDefinitionSnapshot {
   labelI18n: Record<string, string> | null;
 }
 
+/** An ACTIVE option of a SELECT/MULTISELECT definition: the stored id, its machine code and label. */
+export interface ToolsCustomFieldOptionSnapshot {
+  id: string;
+  code: string;
+  labelI18n: Record<string, string> | null;
+}
+
 export interface IToolsCustomFieldDefinitionReader {
   /**
    * Resolves a `custom_field_definition`'s snapshot, scoped to `entityType`
@@ -84,4 +91,25 @@ export interface IToolsCustomFieldDefinitionReader {
     definitionId: string,
     repositoryOptions?: RepositoryOptions,
   ): Promise<string[]>;
+
+  /**
+   * Resolves every ACTIVE definition (required or not) of the `custom_field_group`s whose
+   * `entityTypes` currently contains `entityType` — the fields the entity carries right now.
+   * Same fail-closed semantics as `listRequiredDefinitions`: a soft-deleted definition, and a
+   * soft-deleted or disassociated group, are left out. Deterministic order: definition `sort`
+   * ascending (NULLs last), then `key`. An entity with no definition yields `[]`.
+   */
+  listActiveDefinitions(
+    entityType: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldDefinitionSnapshot[]>;
+
+  /**
+   * The ACTIVE options of `definitionId` (id, code, labelI18n), ordered by code. Lets a consumer
+   * offer the choices of a SELECT definition; `listActiveOptionIds` only answers membership.
+   */
+  listActiveOptions(
+    definitionId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldOptionSnapshot[]>;
 }

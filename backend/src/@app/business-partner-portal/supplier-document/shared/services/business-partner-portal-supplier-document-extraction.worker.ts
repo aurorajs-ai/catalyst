@@ -10,12 +10,17 @@ import {
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
 } from '@bridges/storage-account/file-manager/index.js';
+import {
+  IToolsCustomFieldDefinitionReader,
+  TOOLS_CUSTOM_FIELD_DEFINITION_READER,
+} from '@bridges/tools/custom-field/index.js';
 import {
   IToolsKeyValueConfig,
   TOOLS_KEY_VALUE_CONFIG,
@@ -54,9 +59,6 @@ interface ExtractionConfig {
 const isUnitInterval = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
 
-const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string');
-
 /**
  * Extraction job of a received supplier-document: reads the stored file, runs the OCR port,
  * classifies the document against the key-value thresholds and persists the outcome.
@@ -64,15 +66,18 @@ const isStringArray = (value: unknown): value is string[] =>
  * transaction as its outcome; the "purchase invoice extracted" flow runs after that commit.
  * A NOT_INVOICE document only gets its outcome written.
  *
- * The three configuration keys are read on every job (key-value caches them and invalidates
- * on update), so an operator's change applies to the next job without a restart.
+ * The two thresholds are read from key-value on every job (it caches them and invalidates on
+ * update), so an operator's change applies to the next job without a restart. The extra fields the
+ * OCR is asked for are the `key`s of the ACTIVE custom field definitions of the invoice header and
+ * position, read on every job too: the portal names no field, the client's definitions decide.
+ * With no definition the list is empty, which is valid.
  *
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-005
  * @rule BR-BPP-SUPPLIER-DOCUMENT-007
- * @rule BR-BPP-SUPPLIER-DOCUMENT-008
  * @rule BR-BPP-SUPPLIER-DOCUMENT-012
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-014
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE)
@@ -87,6 +92,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
     private readonly invoiceCreator: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
     private readonly invoiceCompletion: BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
+    @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
+    private readonly customFieldDefinitions: IToolsCustomFieldDefinitionReader,
   ) {
     super();
   }
@@ -143,7 +150,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       if (error instanceof BusinessPartnerPortalInvoiceOcrInvalidRequestError) {
         throw new BusinessPartnerPortalSupplierDocumentExtractionError(
           'CONFIG_INVALID',
-          `${BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES}: ${error.message}`,
+          `Extra fields (custom field definitions of the invoice header and position): ${error.message}`,
         );
       }
       throw error;
@@ -320,12 +327,22 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
         isUnitInterval,
         'a number between 0 and 1',
       ),
-      extraFieldNames: await this.readKey(
-        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES,
-        isStringArray,
-        'an array of strings',
-      ),
+      extraFieldNames: await this.readExtraFieldNames(),
     };
+  }
+
+  /**
+   * Header definitions first, then position ones, deduplicated: a key defined on both asks the OCR
+   * once. A definition created after a job started applies to the next job, not to this one.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-014
+   */
+  private async readExtraFieldNames(): Promise<string[]> {
+    const { HEADER, POSITION } = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
+    const header = await this.customFieldDefinitions.listActiveDefinitions(HEADER);
+    const position = await this.customFieldDefinitions.listActiveDefinitions(POSITION);
+
+    return [...new Set([...header, ...position].map((definition) => definition.key))];
   }
 
   private async readKey<T>(

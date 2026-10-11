@@ -15,8 +15,8 @@ const DISCARD_KEY =
   BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD;
 const DOUBT_KEY =
   BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD;
-const EXTRA_KEY =
-  BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES;
+const HEADER_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
+const POSITION_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoicePosition';
 
 const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const INVOICE_ID = '33333333-3333-4333-8333-333333333333';
@@ -48,6 +48,9 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   const fileManager = { readFile: vi.fn() };
   const ocr = { analyze: vi.fn() };
   const keyValueConfig = { getKeyValue: vi.fn() };
+  const customFieldDefinitions = { listActiveDefinitions: vi.fn() };
+  // Active definition keys by entity type: what the operator configured as custom fields.
+  let definitionKeys: Record<string, string[]>;
   const invoiceCreator = { main: vi.fn() };
   const completion = { main: vi.fn() };
   let config: Record<string, unknown>;
@@ -71,7 +74,11 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    config = { [DISCARD_KEY]: 0.3, [DOUBT_KEY]: 0.7, [EXTRA_KEY]: ['PO Number'] };
+    config = { [DISCARD_KEY]: 0.3, [DOUBT_KEY]: 0.7 };
+    definitionKeys = { [HEADER_ENTITY_TYPE]: ['PO Number'], [POSITION_ENTITY_TYPE]: [] };
+    customFieldDefinitions.listActiveDefinitions.mockImplementation(async (entityType: string) =>
+      (definitionKeys[entityType] ?? []).map((key) => ({ id: `id-${key}`, key })),
+    );
     keyValueConfig.getKeyValue.mockImplementation(async (key: string) => config[key] ?? null);
     stored = storedDocument();
     findByIdService.main.mockImplementation(async () => stored);
@@ -90,6 +97,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       keyValueConfig as never,
       invoiceCreator as never,
       completion as never,
+      customFieldDefinitions as never,
     );
   });
 
@@ -216,7 +224,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       completion.main.mockImplementation(async () => {
         order.push('completed');
       });
-      config[EXTRA_KEY] = ['PO Number', 'Delivery Note'];
+      definitionKeys[HEADER_ENTITY_TYPE] = ['PO Number', 'Delivery Note'];
       ocr.analyze.mockResolvedValue(result(0.95));
 
       await worker.extract(DOCUMENT_ID);
@@ -243,23 +251,65 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   });
 
   describe('configuration', () => {
-    it('passes the configured extra field names to the OCR port together with the file bytes', async () => {
-      config[EXTRA_KEY] = ['PO Number', 'Delivery Note'];
+    it('asks the OCR for the keys of the active header and position definitions, header first, without duplicates', async () => {
+      definitionKeys[HEADER_ENTITY_TYPE] = ['PO Number', 'Delivery Note'];
+      definitionKeys[POSITION_ENTITY_TYPE] = ['Locator', 'PO Number'];
 
       await worker.extract(DOCUMENT_ID);
 
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
-        extraFieldNames: ['PO Number', 'Delivery Note'],
+        extraFieldNames: ['PO Number', 'Delivery Note', 'Locator'],
       });
     });
 
-    it('accepts an empty list of extra fields', async () => {
-      config[EXTRA_KEY] = [];
+    it('reads the definitions of the two invoice entity types only', async () => {
+      await worker.extract(DOCUMENT_ID);
+
+      expect(customFieldDefinitions.listActiveDefinitions.mock.calls.map(([type]) => type)).toEqual(
+        [HEADER_ENTITY_TYPE, POSITION_ENTITY_TYPE],
+      );
+    });
+
+    it('asks for no extra fields, without failing, when no definition exists (a fresh install)', async () => {
+      definitionKeys = {};
 
       await worker.extract(DOCUMENT_ID);
 
       expect(ocr.analyze).toHaveBeenCalledWith({ content: FILE_BYTES, extraFieldNames: [] });
+      expect(invoiceCreator.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the definitions on every job, so a definition created meanwhile is asked for on the next one', async () => {
+      await worker.extract(DOCUMENT_ID);
+      definitionKeys[HEADER_ENTITY_TYPE] = ['PO Number', 'Locator'];
+      stored = storedDocument();
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(ocr.analyze).toHaveBeenLastCalledWith({
+        content: FILE_BYTES,
+        extraFieldNames: ['PO Number', 'Locator'],
+      });
+    });
+
+    it('never reads the extra field names from key-value', async () => {
+      await worker.extract(DOCUMENT_ID);
+
+      const keys = keyValueConfig.getKeyValue.mock.calls.map(([key]) => key);
+      expect(keys).toHaveLength(2);
+      expect(keys).toEqual(expect.arrayContaining([DISCARD_KEY, DOUBT_KEY]));
+    });
+
+    it('lets a failed definition read propagate as a retryable error, before any OCR call or write', async () => {
+      customFieldDefinitions.listActiveDefinitions.mockRejectedValue(new Error('db down'));
+
+      const error = await worker.extract(DOCUMENT_ID).catch((e: unknown) => e);
+
+      expect(error).toMatchObject({ message: 'db down' });
+      expect(error).not.toBeInstanceOf(UnrecoverableError);
+      expect(ocr.analyze).not.toHaveBeenCalled();
+      expect(updateByIdService.main).not.toHaveBeenCalled();
     });
 
     it('reads the configuration on every job, so a changed threshold applies to the next one', async () => {
@@ -275,7 +325,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(documentOutcome()).toMatchObject({ classification: 'INVOICE' });
     });
 
-    it.each([DISCARD_KEY, DOUBT_KEY, EXTRA_KEY])(
+    it.each([DISCARD_KEY, DOUBT_KEY])(
       'a key without value (%s) fails with an unrecoverable CONFIG_MISSING naming the key, before any OCR call or write',
       async (key) => {
         delete config[key];
@@ -297,8 +347,6 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       [DISCARD_KEY, -0.1],
       [DOUBT_KEY, 'high'],
       [DOUBT_KEY, Number.NaN],
-      [EXTRA_KEY, 'PO Number'],
-      [EXTRA_KEY, ['PO Number', 7]],
     ])(
       'an invalid value for %s (%j) fails with an unrecoverable CONFIG_INVALID',
       async (key, value) => {
@@ -317,7 +365,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   describe('configuration read failures', () => {
     it('turns an error thrown while reading a key into an unrecoverable CONFIG_INVALID naming the key', async () => {
       keyValueConfig.getKeyValue.mockImplementation(async (key: string) => {
-        if (key === EXTRA_KEY) throw new SyntaxError('Unexpected token } in JSON');
+        if (key === DOUBT_KEY) throw new SyntaxError('Unexpected token } in JSON');
         return config[key] ?? null;
       });
 
@@ -325,7 +373,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
       expect(error).toBeInstanceOf(UnrecoverableError);
       expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
-      expect((error as Error).message).toContain(EXTRA_KEY);
+      expect((error as Error).message).toContain(DOUBT_KEY);
       expect(ocr.analyze).not.toHaveBeenCalled();
       expect(updateByIdService.main).not.toHaveBeenCalled();
     });
@@ -340,9 +388,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(error).toBeInstanceOf(UnrecoverableError);
       expect(error).toMatchObject({ code: 'CONFIG_INVALID' });
       expect((error as Error).message).toContain('too many extra fields');
-      expect((error as Error).message).toContain(
-        'businessPartnerPortal.documentExtraction.extraFieldNames',
-      );
+      expect((error as Error).message).toContain('custom field definitions');
     });
   });
 

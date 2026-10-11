@@ -183,6 +183,27 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
   """
   deletedAt: GraphQLISODateTime
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue]
+}
+
+type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue {
+  id: ID!
+  rowId: GraphQLInt!
+  purchaseInvoiceHeaderId: ID!
+  definitionId: ID!
+  valueText: GraphQLString
+  valueNumber: GraphQLFloat
+  valueDate: GraphQLISODateTime
+  valueBoolean: GraphQLBoolean
+  valueOptionId: ID
+  valueOptionIds: [ID!]
+  valueEncrypted: GraphQLString
+  createdAt: GraphQLTimestamp
+  updatedAt: GraphQLTimestamp
+}
+input BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput {
+  definitionId: ID!
+  value: JSON
 }
 
 input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
@@ -219,6 +240,7 @@ input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
   approvalNotes: GraphQLString
   supplierDocument: BusinessPartnerPortalCreateSupplierDocumentInput
   meta: JSON
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput!]
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -255,6 +277,7 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
   approvalNotes: GraphQLString
   supplierDocument: BusinessPartnerPortalUpdateSupplierDocumentByIdInput
   meta: JSON
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput!]
 }
 
 """

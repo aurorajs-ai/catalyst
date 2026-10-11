@@ -3,11 +3,18 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/busi
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { uuid } from '@aurorajs.dev/core-back';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  IToolsCustomFieldDefinitionReader,
+  IToolsCustomFieldValueStore,
+  TOOLS_CUSTOM_FIELD_DEFINITION_READER,
+  TOOLS_CUSTOM_FIELD_VALUE_STORE,
+} from '@bridges/tools/custom-field/index.js';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { BusinessPartnerPortalInvoiceOcrExtraField } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.types.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
   type BusinessPartnerPortalPurchaseInvoiceExtractedPayload,
@@ -21,13 +28,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
   isDoubtful: boolean;
   /** `extraFields` of the OCR result. */
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
-  /** The extra field names the key-value configuration asked the OCR to look for. */
+  /** The extra field names the OCR was asked to look for: the keys of the active custom field definitions. */
   configuredExtraFieldNames: string[];
 }
 
 /**
- * What happens to an invoice AFTER its creation transaction has committed: the "purchase invoice
- * extracted" event is emitted and awaited (client extensions complete their fields in its
+ * What happens to an invoice AFTER its creation transaction has committed: the extracted values
+ * that are the key of an active HEADER custom field definition are saved first (the store opens its
+ * own transaction), so the listeners and the rules evaluation of the identification find them; then
+ * the "purchase invoice extracted" event is emitted and awaited (client extensions complete their fields in its
  * listeners), then the invoice moves `RECEIVED -> EXTRACTED`, the hand-over point to the
  * identification step, which runs right after. A doubtful document, or a listener that failed,
  * moves it on to `IN_REVIEW` instead and skips identification.
@@ -38,8 +47,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * and does not wait). A failing listener never fails this flow: the invoice is already committed,
  * so each error goes to its trace and the invoice to review instead. Extensions register with
  * `BusinessPartnerPortalOnPurchaseInvoiceExtracted`, which disables Nest's error suppression.
+ * A value the store rejects (a text that is not a number, an option id the OCR cannot know) is
+ * handled like a failing listener: traced, and the invoice goes to review. The values of the
+ * POSITION definitions are not saved here: a line value is the extension's job (PRD F5).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-002
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-015
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
@@ -52,6 +64,10 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
     private readonly stateMover: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
     private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
     private readonly identificationService: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+    @Inject(TOOLS_CUSTOM_FIELD_DEFINITION_READER)
+    private readonly customFieldDefinitions: IToolsCustomFieldDefinitionReader,
+    @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
+    private readonly customFieldValues: IToolsCustomFieldValueStore,
   ) {}
 
   async main({
@@ -67,6 +83,8 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
       missingExtraFieldNames: configuredExtraFieldNames.filter((name) => !foundNames.has(name)),
     };
 
+    const persistFailure = await this.persistHeaderValues(invoiceId, extraFields);
+
     const listeners = this.eventEmitter.listeners(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
     );
@@ -74,6 +92,13 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
     const failures = outcomes.filter(
       (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
     );
+
+    if (persistFailure) {
+      this.logger.error(
+        `Saving the custom field values of invoice ${invoiceId} failed: ${persistFailure.message}`,
+      );
+      await this.recordHandlerError(invoiceId, persistFailure.error, 'CUSTOM_FIELD_VALUES');
+    }
 
     for (const { reason } of failures) {
       this.logger.error(
@@ -85,19 +110,56 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
     // The system moves the invoice: the mover runs the automatic mode, so no role is checked.
     await this.stateMover.moveTo(invoiceId, STATE.EXTRACTED);
 
-    if (isDoubtful || failures.length > 0) {
+    if (isDoubtful || persistFailure || failures.length > 0) {
       await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW);
       return;
     }
 
-    // Hand-over to identification: only a clean EXTRACTED reaches it (@rule BR-BPP-PURCHASE-INVOICE-HEADER-002).
+    // Hand-over to identification: only a clean EXTRACTED reaches it (@rule BR-BPP-PURCHASE-INVOICE-HEADER-015).
     await this.identificationService.main(
       invoiceId,
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.IDENTIFICATION,
     );
   }
 
-  private async recordHandlerError(invoiceId: string, error: unknown): Promise<void> {
+  /**
+   * Saves, by key, the extracted values that belong to an ACTIVE header definition. Returns the
+   * failure instead of throwing: the invoice is already committed, so the flow goes on and sends it
+   * to review, as it does for a failing listener.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-015
+   */
+  private async persistHeaderValues(
+    invoiceId: string,
+    extraFields: BusinessPartnerPortalInvoiceOcrExtraField[],
+  ): Promise<{ error: unknown; message: string } | null> {
+    const entityType = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER;
+
+    try {
+      const definitions = await this.customFieldDefinitions.listActiveDefinitions(entityType);
+      const keys = new Set(definitions.map((definition) => definition.key));
+      const values: Record<string, string> = {};
+
+      for (const { name, value } of extraFields) {
+        // A blank text is "not found": a NUMBER definition would store 0 for it.
+        if (keys.has(name) && !(name in values) && value.trim() !== '') values[name] = value;
+      }
+
+      if (Object.keys(values).length > 0) {
+        await this.customFieldValues.saveByKey(entityType, invoiceId, values);
+      }
+
+      return null;
+    } catch (error) {
+      return { error, message: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  private async recordHandlerError(
+    invoiceId: string,
+    error: unknown,
+    step?: string,
+  ): Promise<void> {
     await this.createTraceService.main({
       id: uuid(),
       purchaseInvoiceHeaderId: invoiceId,
@@ -105,6 +167,8 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
       accountId: null,
       detail: {
         eventName: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT,
+        // Set when the failing part is not a listener of the event.
+        ...(step ? { step } : {}),
         error:
           error instanceof Error
             ? { name: error.name, message: error.message }

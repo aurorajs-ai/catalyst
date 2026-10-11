@@ -13,6 +13,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   IToolsCustomFieldDefinitionReader,
   ToolsCustomFieldDefinitionSnapshot,
+  ToolsCustomFieldOptionSnapshot,
 } from '../ports/index.js';
 
 @Injectable()
@@ -39,5 +40,19 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
     repositoryOptions?: RepositoryOptions,
   ): Promise<string[]> {
     return this.resolver.listActiveOptionIds(definitionId, repositoryOptions);
+  }
+
+  listActiveDefinitions(
+    entityType: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldDefinitionSnapshot[]> {
+    return this.resolver.listActiveDefinitions(entityType, repositoryOptions);
+  }
+
+  listActiveOptions(
+    definitionId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldOptionSnapshot[]> {
+    return this.resolver.listActiveOptions(definitionId, repositoryOptions);
   }
 }

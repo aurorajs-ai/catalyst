@@ -11,11 +11,15 @@ export type {
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload,
 } from './application/business-partner-portal-purchase-invoice-header.payload-types.js';
+export { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.repository.js';
+export { businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.schema.js';
 export { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.js';
 export { businessPartnerPortalPurchaseInvoiceHeaderTable } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.schema.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldEntityRegistrationProvider } from './application/custom-field-entity-registration/business-partner-portal-purchase-invoice-header-custom-field-entity-registration.provider.js';
 
 // 3 - import services
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from './application/create/business-partner-portal-create-purchase-invoice-header.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from './application/custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from './application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from './application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderService } from './application/find/business-partner-portal-find-purchase-invoice-header.service.js';
@@ -43,6 +47,8 @@ export {
   BusinessPartnerPortalFindPurchaseInvoiceHeaderService,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersService,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldEntityRegistrationProvider,
+  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
 };
 
@@ -81,4 +87,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [
   BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldEntityRegistrationProvider,
 ];

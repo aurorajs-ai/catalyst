@@ -44,7 +44,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
  * Reached by leaf path, like the other invoice services the identification pipeline uses: a barrel
  * import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {

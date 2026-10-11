@@ -45,6 +45,7 @@ export const purchaseInvoiceHeaderListResolver: ResolveFn<{
         order: buildSortOrder([]),
         relations,
       },
+      constraint: { relations: { customFieldValues: true } },
     },
   );
   return forkJoin({ pagination: pagination$ });
@@ -101,6 +102,7 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   const author = { account: { relations: { user: true } } } as const;
   const relations = {
     ...getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns()),
+    customFieldValues: true,
     stateHistories: { relations: { fromState: true, toState: true, ...author } },
     traces: { relations: author },
   } as const;

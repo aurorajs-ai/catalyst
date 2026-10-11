@@ -662,14 +662,4 @@ export const keyValues = [
     description:
       'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
   },
-  {
-    id: '3dc8d00a-51c2-4094-b2bc-823d8ab510f7',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_EXTRA_FIELD_NAMES,
-    type: ToolsKeyValueTypeEnum.ARRAY,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description:
-      'JSON array of extra field names (at most 20) the OCR must capture on every received document',
-  },
 ];

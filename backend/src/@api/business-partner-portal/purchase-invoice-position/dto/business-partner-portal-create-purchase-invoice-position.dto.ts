@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
+import { BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-position-custom-field-value.dto.js';
 
 export class BusinessPartnerPortalCreatePurchaseInvoicePositionDto {
   @ApiProperty({
@@ -103,4 +104,12 @@ export class BusinessPartnerPortalCreatePurchaseInvoicePositionDto {
       'Fallback store for non-standard, client-specific attributes of the position that have no dedicated column. The core never reads or writes it. NULL by default.',
   })
   meta?: any;
+
+  @ApiProperty({
+    type: [BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInputDto],
+    description:
+      'Custom field values to persist together with the parent, one item per definitionId',
+    required: false,
+  })
+  customFieldValues?: BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInputDto[];
 }

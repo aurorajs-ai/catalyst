@@ -31,6 +31,7 @@ export const purchaseInvoicePositionListResolver: ResolveFn<
         order: buildSortOrder([]),
         relations,
       },
+      constraint: { relations: { customFieldValues: true } },
     },
   );
 };
@@ -45,7 +46,7 @@ export const purchaseInvoicePositionDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = PURCHASE_INVOICE_POSITION_DETAIL_CONFIG;
-  return queryFindById(queryObject, objectKey, id).pipe(
-    map((item) => (item ?? null) as BusinessPartnerPortalPurchaseInvoicePosition | null),
-  );
+  return queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { customFieldValues: true } },
+  }).pipe(map((item) => (item ?? null) as BusinessPartnerPortalPurchaseInvoicePosition | null));
 };

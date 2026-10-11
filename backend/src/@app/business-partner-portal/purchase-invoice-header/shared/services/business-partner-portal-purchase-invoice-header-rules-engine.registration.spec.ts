@@ -18,6 +18,10 @@ import {
   AUTOMATION_STATE_MACHINE_READER,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
+import {
+  TOOLS_CUSTOM_FIELD_DEFINITION_READER,
+  TOOLS_CUSTOM_FIELD_VALUE_STORE,
+} from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
@@ -45,6 +49,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   const getAssignmentsService = { main: vi.fn() };
   const transitioner = { transition: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
+  const definitionReader = { listActiveDefinitions: vi.fn(), listActiveOptions: vi.fn() };
+  const valueStore = { readByKey: vi.fn() };
   let registration: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration;
 
   // The persisted invoice: what an action writes is what a later fact reads.
@@ -90,6 +96,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   beforeEach(async () => {
     vi.clearAllMocks();
     registrar.registerEntity.mockResolvedValue(undefined);
+    definitionReader.listActiveDefinitions.mockResolvedValue([]);
+    definitionReader.listActiveOptions.mockResolvedValue([]);
+    valueStore.readByKey.mockResolvedValue({});
     stored = {
       id: INVOICE_ID,
       stateId: 'state-extracted',
@@ -147,6 +156,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
         { provide: AUTOMATION_STATE_MACHINE_READER, useValue: stateReader },
+        { provide: TOOLS_CUSTOM_FIELD_DEFINITION_READER, useValue: definitionReader },
+        { provide: TOOLS_CUSTOM_FIELD_VALUE_STORE, useValue: valueStore },
       ],
     }).compile();
 
@@ -220,6 +231,177 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         'HOLD',
       ]);
       expect(declaration.stateMachine).toBeDefined();
+    });
+  });
+
+  describe('custom field definitions of the header', () => {
+    const HEADER = 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    const definition = (overrides: Record<string, unknown>) => ({
+      id: 'def-1',
+      key: 'locator',
+      type: 'TEXT',
+      scale: null,
+      required: false,
+      searchable: false,
+      filterable: false,
+      labelI18n: { en: 'Locator', es: 'Localizador' },
+      ...overrides,
+    });
+    const customFields = async () =>
+      (await declared()).fields.filter((f) => f.code.startsWith('CF_'));
+
+    it('reads the active definitions of the HEADER entity type once at bootstrap, and none of the position', async () => {
+      await registration.onApplicationBootstrap();
+
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledTimes(1);
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledWith(HEADER);
+    });
+
+    it('declares no extra field when the client has no definition', async () => {
+      expect(await customFields()).toEqual([]);
+    });
+
+    it('adds one comparable field per definition, after the static ones, coded CF_ + the definition id, labelled from labelI18n', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ id: 'a', key: 'locator' }),
+        definition({ id: 'b', key: 'distribution-code', labelI18n: { es: 'Código de reparto' } }),
+        definition({ id: 'c', key: 'po number', labelI18n: null }),
+      ]);
+
+      const fields = await customFields();
+
+      expect(fields.map((f) => [f.code, f.label])).toEqual([
+        ['CF_a', 'Locator'],
+        ['CF_b', 'Código de reparto'],
+        ['CF_c', 'po number'],
+      ]);
+      const all = (await declared()).fields.map((f) => f.code);
+      expect(all.slice(-3)).toEqual(['CF_a', 'CF_b', 'CF_c']);
+    });
+
+    it('codes each field CF_ + the definition id, so keys differing only by case or punctuation stay distinct', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ id: 'id-upper', key: 'Locator' }),
+        definition({ id: 'id-lower', key: 'locator' }),
+        definition({ id: 'id-dash', key: 'po-number' }),
+        definition({ id: 'id-underscore', key: 'po_number' }),
+      ]);
+
+      expect((await customFields()).map((f) => f.code)).toEqual([
+        'CF_id-upper',
+        'CF_id-lower',
+        'CF_id-dash',
+        'CF_id-underscore',
+      ]);
+    });
+
+    it('never collides with a static code, even for a key equal to one', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ id: 'a', key: 'SUBTOTAL' }),
+        definition({ id: 'b', key: 'state' }),
+        definition({ id: 'c', key: 'supplier_tin' }),
+      ]);
+
+      const codes = (await declared()).fields.map((f) => f.code);
+
+      expect(new Set(codes).size).toBe(codes.length);
+    });
+
+    it.each([
+      ['TEXT', 'TEXT'],
+      ['NUMBER', 'NUMBER'],
+      ['DATE', 'TEXT'],
+      ['BOOLEAN', 'TEXT'],
+      ['SELECT', 'OPTIONS'],
+    ])('maps a %s definition to a %s field', async (type, valueType) => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ type })]);
+
+      const [custom] = await customFields();
+
+      expect(custom.valueType).toBe(valueType);
+      expect(typeof custom.options).toBe(valueType === 'OPTIONS' ? 'function' : 'undefined');
+    });
+
+    it.each(['MULTISELECT', 'ENCRYPTED'])('does not register a %s definition', async (type) => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ type })]);
+
+      expect(await customFields()).toEqual([]);
+    });
+
+    it('resolves the value by key through the value store, on the item id and the run options', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
+      valueStore.readByKey.mockResolvedValue({ locator: 'L-77', other: 'x' });
+
+      const resolved = await (await field('CF_def-1')).resolve(staleItem(), options);
+
+      expect(resolved).toBe('L-77');
+      expect(valueStore.readByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, options);
+    });
+
+    it('resolves null when the invoice has no value for the key', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
+
+      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBeNull();
+    });
+
+    it('resolves a NUMBER as a number', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ key: 'weight', type: 'NUMBER' }),
+      ]);
+      valueStore.readByKey.mockResolvedValue({ weight: '12.50' });
+
+      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBe(12.5);
+    });
+
+    describe('SELECT', () => {
+      const optionRows = [
+        { id: 'o-1', code: 'NORTH', labelI18n: { en: 'North region' } },
+        { id: 'o-2', code: 'SOUTH', labelI18n: { en: 'South region' } },
+        { id: 'o-3', code: 'EAST', labelI18n: null },
+      ];
+
+      beforeEach(() => {
+        definitionReader.listActiveDefinitions.mockResolvedValue([
+          definition({ id: 'def-zone', key: 'zone', type: 'SELECT' }),
+        ]);
+        definitionReader.listActiveOptions.mockResolvedValue(optionRows);
+      });
+
+      it('offers the active options of the definition as code and label, filtered by codes, search and limit', async () => {
+        const resolver = (await field('CF_def-zone')).options!;
+
+        expect(await resolver({ limit: 50 })).toEqual([
+          { code: 'NORTH', label: 'North region' },
+          { code: 'SOUTH', label: 'South region' },
+          { code: 'EAST', label: 'EAST' },
+        ]);
+        expect(definitionReader.listActiveOptions).toHaveBeenCalledWith('def-zone');
+        expect(await resolver({ codes: ['SOUTH'], limit: 50 })).toEqual([
+          { code: 'SOUTH', label: 'South region' },
+        ]);
+        expect(await resolver({ search: 'north', limit: 50 })).toEqual([
+          { code: 'NORTH', label: 'North region' },
+        ]);
+        expect(await resolver({ limit: 1 })).toHaveLength(1);
+      });
+
+      it('resolves the stored option id to its code, the value a rule compares', async () => {
+        valueStore.readByKey.mockResolvedValue({ zone: 'o-2' });
+
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBe('SOUTH');
+        expect(definitionReader.listActiveOptions).toHaveBeenCalledWith('def-zone', options);
+      });
+
+      it('resolves null when the stored option is no longer active', async () => {
+        valueStore.readByKey.mockResolvedValue({ zone: 'o-gone' });
+
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
+      });
+
+      it('resolves null, without reading options, when there is no value', async () => {
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
+        expect(definitionReader.listActiveOptions).not.toHaveBeenCalledWith('def-zone', options);
+      });
     });
   });
 

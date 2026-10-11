@@ -1099,6 +1099,9 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<
+    Array<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput>
+  >;
   discountAmount: Scalars['GraphQLFloat']['input'];
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1132,6 +1135,9 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
 };
 
 export type BusinessPartnerPortalCreatePurchaseInvoicePositionInput = {
+  customFieldValues?: InputMaybe<
+    Array<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput>
+  >;
   description: Scalars['GraphQLString']['input'];
   discountAmount: Scalars['GraphQLFloat']['input'];
   discountPercent: Scalars['GraphQLFloat']['input'];
@@ -1557,6 +1563,9 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. NULL when the extraction could not read it: the invoice goes to review and the reviewer completes it. No default: it is always taken from the invoice. Must be a valid currency code. */
   currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
+  customFieldValues?: Maybe<
+    Array<Maybe<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue>>
+  >;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation. */
@@ -1643,10 +1652,35 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  purchaseInvoiceHeaderId: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
 export type BusinessPartnerPortalPurchaseInvoicePosition = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
   /** Timestamp when the purchase invoice position was created. Automatically set on record creation. Part of the audit trail for tracking position entry and processing. Used for reporting on data entry patterns, workflow analysis, and identifying processing delays. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues?: Maybe<
+    Array<Maybe<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue>>
+  >;
   /** Soft delete timestamp. NULL indicates an active position. When set, the position is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted positions are excluded from total calculations. Used for data retention policies while maintaining referential integrity. Typically deleted when parent invoice is deleted or when positions are removed during invoice correction or approval process. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Description of the product, service, or expense for this position. Should match or clarify what the supplier listed on their invoice. Required field. Used for expense tracking, accounting categorization, and reconciliation. May include product name, service description, specifications, or expense type. Max 510 characters to allow detailed descriptions while maintaining indexing efficiency. */
@@ -1684,6 +1718,28 @@ export type BusinessPartnerPortalPurchaseInvoicePosition = {
   unitPrice: Scalars['GraphQLFloat']['output'];
   /** Timestamp of the last modification to this purchase invoice position. Automatically updated on any field change. Used for tracking position evolution, cache invalidation, and audit compliance. Important for monitoring invoice changes, corrections, and identifying modifications after initial entry. Critical for approval workflow tracking. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  purchaseInvoicePositionId: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
@@ -2189,6 +2245,9 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<
+    Array<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput>
+  >;
   discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2258,6 +2317,9 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
 };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput = {
+  customFieldValues?: InputMaybe<
+    Array<BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput>
+  >;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -18366,6 +18428,17 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
     rejectionNotes?: string | null;
     isArchived: boolean;
   } | null;
+  customFieldValues?: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+    id: string;
+    definitionId: string;
+    valueText?: string | null;
+    valueNumber?: number | null;
+    valueDate?: string | null;
+    valueBoolean?: boolean | null;
+    valueOptionId?: string | null;
+    valueOptionIds?: Array<string> | null;
+  } | null> | null;
 };
 
 export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables = Exact<{
@@ -18534,6 +18607,17 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null>;
 };
 
@@ -18734,6 +18818,17 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -18893,6 +18988,17 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -19050,6 +19156,17 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -19208,6 +19325,17 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -19366,6 +19494,17 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -19523,6 +19662,17 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
       rejectionNotes?: string | null;
       isArchived: boolean;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -19925,6 +20075,17 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     approvalNotes?: string | null;
     meta?: any | null;
   } | null;
+  customFieldValues?: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+    id: string;
+    definitionId: string;
+    valueText?: string | null;
+    valueNumber?: number | null;
+    valueDate?: string | null;
+    valueBoolean?: boolean | null;
+    valueOptionId?: string | null;
+    valueOptionIds?: Array<string> | null;
+  } | null> | null;
 };
 
 export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQueryVariables = Exact<{
@@ -19997,6 +20158,17 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null>;
 };
 
@@ -20060,6 +20232,17 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -20123,6 +20306,17 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -20184,6 +20378,17 @@ export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -20246,6 +20451,17 @@ export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 
@@ -20308,6 +20524,17 @@ export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
       approvalNotes?: string | null;
       meta?: any | null;
     } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
   } | null;
 };
 

@@ -79,6 +79,27 @@ type BusinessPartnerPortalPurchaseInvoicePosition {
   Soft delete timestamp. NULL indicates an active position. When set, the position is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted positions are excluded from total calculations. Used for data retention policies while maintaining referential integrity. Typically deleted when parent invoice is deleted or when positions are removed during invoice correction or approval process.
   """
   deletedAt: GraphQLISODateTime
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue]
+}
+
+type BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue {
+  id: ID!
+  rowId: GraphQLInt!
+  purchaseInvoicePositionId: ID!
+  definitionId: ID!
+  valueText: GraphQLString
+  valueNumber: GraphQLFloat
+  valueDate: GraphQLISODateTime
+  valueBoolean: GraphQLBoolean
+  valueOptionId: ID
+  valueOptionIds: [ID!]
+  valueEncrypted: GraphQLString
+  createdAt: GraphQLTimestamp
+  updatedAt: GraphQLTimestamp
+}
+input BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput {
+  definitionId: ID!
+  value: JSON
 }
 
 input BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
@@ -96,6 +117,7 @@ input BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
   expenseCategory: GraphQLString
   notes: GraphQLString
   meta: JSON
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput!]
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
@@ -113,6 +135,7 @@ input BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
   expenseCategory: GraphQLString
   notes: GraphQLString
   meta: JSON
+  customFieldValues: [BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput!]
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput {

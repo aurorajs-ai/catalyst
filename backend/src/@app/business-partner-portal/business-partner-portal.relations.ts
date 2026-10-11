@@ -10,9 +10,15 @@ import { businessPartnerPortalPartnerAddressTable } from '@app/business-partner-
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPartnerPaymentMethodTable } from '@app/business-partner-portal/partner-payment-method/index.js';
 import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/index.js';
-import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/index.js';
+import {
+  businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable,
+  businessPartnerPortalPurchaseInvoiceHeaderTable,
+} from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { businessPartnerPortalPurchaseInvoicePositionTaxTable } from '@app/business-partner-portal/purchase-invoice-position-tax/index.js';
-import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import {
+  businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable,
+  businessPartnerPortalPurchaseInvoicePositionTable,
+} from '@app/business-partner-portal/purchase-invoice-position/index.js';
 import { businessPartnerPortalPurchaseInvoiceTaxBreakdownTable } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/index.js';
 import { businessPartnerPortalPurchaseInvoiceTraceTable } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
@@ -36,6 +42,10 @@ export const businessPartnerPortalSchema = {
     businessPartnerPortalPurchaseInvoiceTaxBreakdownTable,
   businessPartnerPortalPurchaseInvoiceTrace: businessPartnerPortalPurchaseInvoiceTraceTable,
   businessPartnerPortalPartnerAddress: businessPartnerPortalPartnerAddressTable,
+  businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue:
+    businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable,
+  businessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
+    businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -107,6 +117,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       to: r.businessPartnerPortalPurchaseInvoiceTrace.purchaseInvoiceHeaderId,
     }),
     supplierDocument: r.one.businessPartnerPortalSupplierDocument(),
+    customFieldValues: r.many.businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+      to: r.businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue.purchaseInvoiceHeaderId,
+    }),
   },
   businessPartnerPortalPurchaseInvoicePosition: {
     purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
@@ -116,6 +130,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     taxes: r.many.businessPartnerPortalPurchaseInvoicePositionTax({
       from: r.businessPartnerPortalPurchaseInvoicePosition.id,
       to: r.businessPartnerPortalPurchaseInvoicePositionTax.purchaseInvoicePositionId,
+    }),
+    customFieldValues: r.many.businessPartnerPortalPurchaseInvoicePositionCustomFieldValue({
+      from: r.businessPartnerPortalPurchaseInvoicePosition.id,
+      to: r.businessPartnerPortalPurchaseInvoicePositionCustomFieldValue.purchaseInvoicePositionId,
     }),
   },
   businessPartnerPortalLegalEntity: {
@@ -182,5 +200,11 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalPartnerAddress.businessPartnerId,
       to: r.businessPartnerPortalBusinessPartner.id,
     }),
+  },
+  businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue: {
+    purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader(),
+  },
+  businessPartnerPortalPurchaseInvoicePositionCustomFieldValue: {
+    purchaseInvoicePosition: r.one.businessPartnerPortalPurchaseInvoicePosition(),
   },
 }));

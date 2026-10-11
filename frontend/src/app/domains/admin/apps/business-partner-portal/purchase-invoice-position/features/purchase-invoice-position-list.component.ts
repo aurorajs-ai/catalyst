@@ -2,10 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
+  CustomFieldCatalogService,
   DataTable,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
@@ -15,6 +17,8 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
+  mergeCustomFieldColumns,
+  resolveCustomFieldFilter,
   RowSelection,
   TableExport,
   TableFilters,
@@ -23,6 +27,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  type CustomFieldFilterMeta,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
@@ -176,42 +181,137 @@ export default class PurchaseInvoicePositionListComponent {
   private readonly baseColumns = getPurchaseInvoicePositionStandaloneColumns({
     translator: this.transloco,
   });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relations = getRelationsNode(this.baseColumns);
-  protected readonly columns: DataTableColumnDef<BusinessPartnerPortalPurchaseInvoicePosition>[] = [
+
+  // custom fields (complete-custom-fields-capability, group 2, task 2.4):
+  // catalog fetched once, entity-scoped — every group it returns is already
+  // associated with this entity type (the port itself does the scoping), so
+  // associatedGroupIds is simply every group id the catalog returned.
+  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly customFieldCatalog = toSignal(
+    this.customFieldCatalogService.fetch('BusinessPartnerPortalPurchaseInvoicePosition'),
     {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(PurchaseInvoicePositionListActionsCell, {
-          inputs: {
-            onRequestEdit: (
-              purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
-            ) => this.onEdit(purchaseInvoicePosition),
-            onRequestDelete: (
-              purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
-            ) => this.onDelete(purchaseInvoicePosition),
+      initialValue: { groups: [] },
+    },
+  );
+  // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
+  // target, or a filter entry, because none of those consumers ever see it in the first place
+  // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
+  // own contract for any host, not only this list).
+  private readonly customFieldDefinitions = computed(() =>
+    this.customFieldCatalog().groups.flatMap((group) =>
+      group.definitions.flatMap((definition) => {
+        if (definition.type === 'encrypted') return [];
+        return [
+          {
+            definitionId: definition.definitionId,
+            groupId: group.groupId,
+            key: definition.key,
+            type: definition.type,
+            label: definition.label,
+            searchable: definition.searchable,
+            filterable: definition.filterable,
+            resolveOptionIds:
+              definition.type === 'select' || definition.type === 'multiselect'
+                ? (term: string) =>
+                    (definition.options ?? [])
+                      .filter((option) => option.label.toLowerCase().includes(term.toLowerCase()))
+                      .map((option) => option.id)
+                : undefined,
+            resolveOptionLabel:
+              definition.type === 'select' || definition.type === 'multiselect'
+                ? (optionId: string) =>
+                    (definition.options ?? []).find((option) => option.id === optionId)?.label ??
+                    optionId
+                : undefined,
           },
-        }),
-    },
-    {
-      id: 'select',
-      sticky: 'left',
-      size: 40,
-      enableHiding: false,
-      enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
-    },
-    ...this.baseColumns,
+        ];
+      }),
+    ),
+  );
+  private readonly customFieldAssociatedGroupIds = computed(() =>
+    this.customFieldCatalog().groups.map((group) => group.groupId),
+  );
+  // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
+  private readonly customFieldColumns = computed(() =>
+    mergeCustomFieldColumns(
+      this.baseColumns,
+      this.customFieldDefinitions(),
+      this.customFieldAssociatedGroupIds(),
+    ),
+  );
+  private readonly customFieldFilterMeta = computed(
+    () =>
+      new Map<string, CustomFieldFilterMeta>(
+        this.customFieldDefinitions().map((definition) => [
+          definition.definitionId,
+          { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
+        ]),
+      ),
+  );
+  private readonly customFieldSearchColumns = computed(() =>
+    this.customFieldDefinitions()
+      .filter(
+        (definition) =>
+          definition.searchable &&
+          (definition.type === 'text' ||
+            definition.type === 'select' ||
+            definition.type === 'multiselect'),
+      )
+      .map((definition) =>
+        definition.type === 'text'
+          ? {
+              kind: 'customField' as const,
+              definitionId: definition.definitionId,
+              type: 'text' as const,
+            }
+          : {
+              kind: 'customField' as const,
+              definitionId: definition.definitionId,
+              type: definition.type as 'select' | 'multiselect',
+              resolveOptionIds: definition.resolveOptionIds!,
+            },
+      ),
+  );
+  protected readonly filterableColumns = () => getFilterableColumns(this.customFieldColumns());
+  protected readonly exportableColumns = () => getExportableColumns(this.customFieldColumns());
+  protected readonly toggleableColumns = () => getToggleableColumns(this.customFieldColumns());
+  private readonly searchColumns = () => [
+    ...getSearchableColumnIds(this.baseColumns),
+    ...this.customFieldSearchColumns(),
   ];
+  private readonly relations = getRelationsNode(this.baseColumns);
+  protected readonly columns =
+    (): DataTableColumnDef<BusinessPartnerPortalPurchaseInvoicePosition>[] => [
+      {
+        id: 'actions',
+        sticky: 'left',
+        size: 50,
+        enableHiding: false,
+        enableSorting: false,
+        header: '',
+        cell: () =>
+          flexRenderComponent(PurchaseInvoicePositionListActionsCell, {
+            inputs: {
+              onRequestEdit: (
+                purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
+              ) => this.onEdit(purchaseInvoicePosition),
+              onRequestDelete: (
+                purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
+              ) => this.onDelete(purchaseInvoicePosition),
+            },
+          }),
+      },
+      {
+        id: 'select',
+        sticky: 'left',
+        size: 40,
+        enableHiding: false,
+        enableSorting: false,
+        header: () => flexRenderComponent(HeadSelection),
+        cell: () => flexRenderComponent(RowSelection),
+      },
+      ...this.customFieldColumns(),
+    ];
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([
@@ -226,13 +326,13 @@ export default class PurchaseInvoicePositionListComponent {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
-      relations: () => this.relations,
+      resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
+      relations: () => ({ ...this.relations, customFieldValues: true }),
     });
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<BusinessPartnerPortalPurchaseInvoicePosition>
-      | undefined;
+      DataTableData<BusinessPartnerPortalPurchaseInvoicePosition> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

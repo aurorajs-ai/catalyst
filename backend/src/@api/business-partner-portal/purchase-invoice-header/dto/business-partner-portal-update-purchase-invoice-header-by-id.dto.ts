@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInputDto } from './business-partner-portal-purchase-invoice-header-custom-field-value.dto.js';
 
 export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
@@ -241,4 +242,12 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
       'Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default.',
   })
   meta?: any;
+
+  @ApiProperty({
+    type: [BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInputDto],
+    description:
+      'Custom field values to upsert by definitionId — a null value deletes the persisted row, an omitted definition is left untouched',
+    required: false,
+  })
+  customFieldValues?: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInputDto[];
 }

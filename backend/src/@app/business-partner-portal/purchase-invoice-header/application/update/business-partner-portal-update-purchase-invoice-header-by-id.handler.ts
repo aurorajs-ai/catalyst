@@ -37,6 +37,7 @@ import {
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 
 @Injectable()
 export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
@@ -45,6 +46,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     private readonly updateByIdService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     // #region customizations
+    private readonly customFieldValueService: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
     private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: DrizzleDatabaseLike,
@@ -58,7 +60,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
 
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
    */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.updated')
   @ApplySchema({
@@ -73,6 +75,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount },
     // #endregion
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    const { customFieldValues, ...basePayload } = payload;
     const purchaseInvoiceHeader = await this.findByIdService.main(
       payload.id,
       // #region customizations
@@ -109,7 +112,9 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
-    const dataToUpdate = Obj.diffAtomic(payload, purchaseInvoiceHeader);
+    // basePayload (customFieldValues already stripped) — the relation is
+    // never a column the parent's own diff/update path should ever see.
+    const dataToUpdate = Obj.diffAtomic(basePayload, purchaseInvoiceHeader);
 
     // #region customizations
     // A supplier or legal entity that changes to a non-null id copies the master's fiscal data,
@@ -159,22 +164,25 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     };
 
     // #region customizations
-    if (supplierCopy || legalEntityCopy) {
-      await this.db.transaction(async (tx) => {
-        const txHandlerMeta: HandlerMeta = {
-          ...handlerMeta,
-          repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
-        };
+    // One transaction: the row, the copy trace lines and the custom field values commit together,
+    // so the rules evaluation below sees the values this save wrote.
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+      };
 
-        await this.updateByIdService.main(delta, constraint, txHandlerMeta);
+      await this.updateByIdService.main(delta, constraint, txHandlerMeta);
 
-        for (const copy of [supplierCopy, legalEntityCopy]) {
-          if (copy) await this.createTraceService.main(copy.trace, txHandlerMeta);
-        }
+      for (const copy of [supplierCopy, legalEntityCopy]) {
+        if (copy) await this.createTraceService.main(copy.trace, txHandlerMeta);
+      }
+
+      await this.customFieldValueService.save(payload.id, customFieldValues, 'update', {
+        transaction: tx,
       });
-    } else {
-      await this.updateByIdService.main(delta, constraint, handlerMeta);
-    }
+    });
+    // #endregion
 
     // The saved invoice, read before any rule can delete it: it is what a deleting rule leaves to return.
     const saved = await this.findByIdService.main(payload.id, constraint, handlerMeta);
