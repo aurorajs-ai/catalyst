@@ -179,7 +179,8 @@ type PendingConfirmAction = {
       <!-- Upload dialog -->
       <au-supplier-document-upload-dialog
         [open]="uploadDialogOpen()"
-        [businessPartnerOptions]="businessPartnerOptions()"
+        [legalEntityOptions]="legalEntityOptions()"
+        (uploadStarted)="uploadDialogOpen.set(false)"
         (uploaded)="onUploaded($event)"
         (cancel)="uploadDialogOpen.set(false)"
       />
@@ -330,9 +331,9 @@ export default class SupplierDocumentListComponent {
     this.account.hasPermission('businessPartnerPortal.supplierDocument.create'),
   );
 
-  // business-partner options for the upload dialog's picker
-  protected readonly businessPartnerOptions = signal<BusinessPartnerPortalBusinessPartner[]>(
-    this.dataResolved?.businessPartnerOptions ?? [],
+  // legal-entity options for the upload dialog's picker
+  protected readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>(
+    this.dataResolved?.legalEntityOptions ?? [],
   );
 
   // upload dialog state
@@ -363,8 +364,8 @@ export default class SupplierDocumentListComponent {
     this.uploadDialogOpen.set(true);
   }
 
+  // Runs when the batch settles (the dialog closed when it started); per-file status is in the panel.
   protected onUploaded(result: SupplierDocumentUploadResult): void {
-    this.uploadDialogOpen.set(false);
     if (result.failureCount > 0) {
       toast.warning(
         this.transloco.translate('business-partner-portal.supplier-document.UploadPartialSuccess', {
