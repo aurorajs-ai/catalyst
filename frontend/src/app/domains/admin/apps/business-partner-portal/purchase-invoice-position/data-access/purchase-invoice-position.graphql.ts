@@ -76,6 +76,16 @@ export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNo
     meta
     createdAt
     updatedAt
+    customFieldValues {
+      id
+      definitionId
+      valueText
+      valueNumber
+      valueDate
+      valueBoolean
+      valueOptionId
+      valueOptionIds
+    }
   }
 `;
 

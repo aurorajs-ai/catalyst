@@ -12,6 +12,7 @@ import { AUTOMATION_STATE_MACHINE_TRANSITIONER } from '@bridges/automation/state
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler } from './business-partner-portal-create-purchase-invoice-header.handler.js';
 
@@ -21,6 +22,7 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
   const createService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
   const findPaymentMethodByIdService = { main: vi.fn() };
+  const customFieldValueService = { save: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
   const INITIAL_STATE_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d490';
   const tx = { marker: 'HANDLER_TX' };
@@ -63,6 +65,10 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
           useValue: findByIdService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
+          useValue: customFieldValueService,
         },
         {
           provide: BusinessPartnerPortalFindPaymentMethodByIdService,
@@ -169,6 +175,39 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
         handler.main(makePayload({ paymentMethodId }) as any, handlerMeta as any),
       ).rejects.toThrow(BadRequestException);
       expect(transitioner.enter).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('custom field values', () => {
+    const customFieldValues = [
+      { definitionId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4a0', value: 'L-1' },
+    ];
+
+    it('persists them with the invoice, in the same transaction and after the row, and keeps them out of the row payload', async () => {
+      const payload = makePayload();
+      findByIdService.main.mockResolvedValue(payload);
+
+      await handler.main({ ...payload, customFieldValues } as any, handlerMeta as any);
+
+      const [persisted] = createService.main.mock.calls[0];
+      expect(persisted).not.toHaveProperty('customFieldValues');
+      expect(customFieldValueService.save).toHaveBeenCalledWith(
+        payload.id,
+        customFieldValues,
+        'create',
+        { transaction: tx },
+      );
+      expect(createService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        customFieldValueService.save.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('rejects the whole create when a value is rejected', async () => {
+      customFieldValueService.save.mockRejectedValue(new BadRequestException('bad value'));
+
+      await expect(
+        handler.main(makePayload({ customFieldValues }) as any, handlerMeta as any),
+      ).rejects.toThrow('bad value');
     });
   });
 });

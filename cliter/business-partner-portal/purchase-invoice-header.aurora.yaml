@@ -6,6 +6,7 @@ aggregateName: BusinessPartnerPortalPurchaseInvoiceHeader
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+hasCustomFields: true
 front:
   outlineIcon: lucideReceipt
   solidIcon: lucideReceipt

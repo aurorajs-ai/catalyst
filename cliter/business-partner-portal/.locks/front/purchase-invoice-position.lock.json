@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:0ffaa2b3a4ca233f452161bdc05e8cf89c9b8552",
+      "integrity": "sha1:7698707db2ad29eb8cba9d43191802ff3577fab9",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.list-config.ts"
     },
     {
-      "integrity": "sha1:4ae82007403ca88646a106db7368442e55585bdf",
+      "integrity": "sha1:650ea17dd1f5398dbdbd6a3b106ec9d92e8c865f",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:d1e3ee3ebd675c0eb4c7c516b0d03e7e638fb1dd",
+      "integrity": "sha1:57de218644aff9cb56bc20eed9263b8288209d5a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-detail.component.ts"
     },
     {
-      "integrity": "sha1:47249ab3b779dd30e9ce103b736386a7c6bb45e5",
+      "integrity": "sha1:5a78db7c17b9381a2cdeff01724731adf3996a29",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:53b9aa04433921239a1a24fcb1c1b53267bccae4",
+      "integrity": "sha1:f334b5407b7bb32dcaae4f71051d372f419743ef",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list.component.ts"
     },
     {

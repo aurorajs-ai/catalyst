@@ -6,6 +6,7 @@ aggregateName: BusinessPartnerPortalPurchaseInvoicePosition
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+hasCustomFields: true
 front:
   outlineIcon: lucideList
   solidIcon: lucideList

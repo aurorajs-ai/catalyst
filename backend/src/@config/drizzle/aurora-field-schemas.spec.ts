@@ -51,11 +51,13 @@ describe('auroraFieldSchemas', () => {
     // ActionType, Rule, Condition, Action — add-rules-engine) + BusinessPartnerPortalPurchaseInvoiceTrace (T-144, the trace of an invoice) + the 4 decision-table
     // aggregates of `automation` (AutomationRulesEngineDefinition, Column, Row, Cell —
     // add-rules-engine-decision-tables) + SapIntegrationSapPullSource and SapIntegrationSapPullRecord
-    // (T-156, the delta pull path).
+    // (T-156, the delta pull path) + the 2 T-165 `hasCustomFields` satellites of the purchase invoice
+    // (BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue and
+    // BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(96);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(98);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -108,7 +110,7 @@ describe('auroraFieldSchemas', () => {
     ]);
   });
 
-  it('exactly five aggregates declare a masked property of their own', () => {
+  it('exactly seven aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -116,6 +118,8 @@ describe('auroraFieldSchemas', () => {
 
     expect(declaring).toEqual([
       'BusinessPartnerPortalLegalEntity',
+      'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue',
+      'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue',
       // `hasCustomFields` satellites: `valueEncrypted` holds the value of an encrypted custom field.
       'FixtureCustomFieldChildCustomFieldValue',
       'FixtureCustomFieldParentCustomFieldValue',
