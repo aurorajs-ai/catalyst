@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-11 16:51'
+updated_date: '2026-10-11 17:06'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -30,7 +30,6 @@ LISTAS — sin dependencias abiertas
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-165 [In Progress] - Adoptar los campos personalizados en la cabecera y la línea de factura
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
@@ -52,7 +51,7 @@ EN ESPERA
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de ACME  espera a: T-167
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
-  T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-165, T-167, T-257
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-154, T-159, T-165, T-168, T-169, T-256
+  T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-167, T-257
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-154, T-159, T-168, T-169, T-256
   T-160 [To Do] - Desplegar el portal en la VM de Azure de ACME con Coolify  espera a: T-170
 <!-- SECTION:DESCRIPTION:END -->

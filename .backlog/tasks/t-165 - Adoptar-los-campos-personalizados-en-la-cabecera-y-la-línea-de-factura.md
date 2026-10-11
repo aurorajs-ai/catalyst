@@ -1,10 +1,10 @@
 ---
 id: T-165
 title: Adoptar los campos personalizados en la cabecera y la línea de factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-10-11 16:44'
+updated_date: '2026-10-11 17:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #437
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-11 17:03
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
