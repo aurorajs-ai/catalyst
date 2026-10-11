@@ -30,8 +30,7 @@ import { BusinessPartnerPortalUploadFilesSupplierDocumentHandler } from './busin
 
 // @ApplySchema's IdTypeHandler requires RFC 4122 shape — real UUIDs, not readable stubs.
 const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
-const TENANT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
-const BUSINESS_PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d481';
+const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
 
 const uploadedFile: StorageAccountFileManagerFile = {
   id: 'file-uuid-1111',
@@ -94,8 +93,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     const result = await handler.main(
       {
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         documentNumber: 'DOC-001',
         files: [filePayload],
       },
@@ -109,8 +107,8 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
           relativePathSegments: [
             'business-partner-portal',
             'supplier-document',
-            TENANT_ID,
-            BUSINESS_PARTNER_ID,
+            'legal-entity',
+            LEGAL_ENTITY_ID,
           ],
         }),
       ],
@@ -119,8 +117,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     expect(receptionService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         documentNumber: 'DOC-001',
         receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
@@ -130,6 +127,10 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
       }),
       expect.anything(),
     );
+    // MANUAL reception carries no supplier/tenant: they are linked later by the identification flow.
+    const [[receptionPayload]] = receptionService.main.mock.calls;
+    expect(receptionPayload).not.toHaveProperty('tenantId');
+    expect(receptionPayload).not.toHaveProperty('businessPartnerId');
     expect(findByIdService.main).toHaveBeenCalledWith(DOCUMENT_ID, {}, expect.anything());
     expect(result).toEqual(hydrated);
   });
@@ -138,8 +139,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     await expect(
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         files: [],
       }),
     ).rejects.toThrow(BadRequestException);
@@ -152,8 +152,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     await expect(
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         files: [buildResolvedFilePayload(), buildResolvedFilePayload()],
       }),
     ).rejects.toThrow(BadRequestException);
@@ -175,8 +174,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
 
     await handler.main({
       id: DOCUMENT_ID,
-      tenantId: TENANT_ID,
-      businessPartnerId: BUSINESS_PARTNER_ID,
+      legalEntityId: LEGAL_ENTITY_ID,
       files: [smuggledFilePayload],
     });
 
@@ -186,8 +184,8 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     expect(pinnedFile.relativePathSegments).toEqual([
       'business-partner-portal',
       'supplier-document',
-      TENANT_ID,
-      BUSINESS_PARTNER_ID,
+      'legal-entity',
+      LEGAL_ENTITY_ID,
     ]);
     expect(pinnedFile.containerName).toBeUndefined();
   });
@@ -196,8 +194,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     await expect(
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         files: [
           {
             ...buildResolvedFilePayload(),
@@ -232,8 +229,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
 
     await handler.main({
       id: DOCUMENT_ID,
-      tenantId: TENANT_ID,
-      businessPartnerId: BUSINESS_PARTNER_ID,
+      legalEntityId: LEGAL_ENTITY_ID,
       files: [dangerousFilePayload],
     });
 
@@ -253,8 +249,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     expect(() =>
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         currencyCode: 'EURO', // char(3) — 4 chars, rejected by CharTypeHandler
         files: [buildResolvedFilePayload()],
       }),
@@ -273,8 +268,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     await expect(
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         files: [buildResolvedFilePayload()],
       }),
     ).rejects.toThrow(createError);
@@ -297,8 +291,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     await expect(
       handler.main({
         id: DOCUMENT_ID,
-        tenantId: TENANT_ID,
-        businessPartnerId: BUSINESS_PARTNER_ID,
+        legalEntityId: LEGAL_ENTITY_ID,
         files: [buildResolvedFilePayload()],
       }),
     ).rejects.toBe(enqueueError);

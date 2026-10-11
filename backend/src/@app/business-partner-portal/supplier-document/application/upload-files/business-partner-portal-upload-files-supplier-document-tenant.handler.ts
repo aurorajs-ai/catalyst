@@ -127,10 +127,12 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     // `containerName` — pin them server-side, partitioned by the
     // SERVER-derived owner (never the client payload, which has no such
     // fields to begin with).
-    const pinnedFile = businessPartnerPortalPinSupplierDocumentUploadPath(clientFile, {
-      tenantId: partnerContact.tenantId,
-      businessPartnerId: partnerContact.businessPartnerId,
-    });
+    const pinnedFile = businessPartnerPortalPinSupplierDocumentUploadPath(clientFile, [
+      'business-partner-portal',
+      'supplier-document',
+      partnerContact.tenantId,
+      partnerContact.businessPartnerId,
+    ]);
 
     // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS
     // private — a FIXED policy, no per-file or runtime toggle. The read side

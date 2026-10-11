@@ -40,8 +40,11 @@ import { extname } from 'node:path';
  */
 export interface BusinessPartnerPortalUploadFilesSupplierDocumentPayload {
   id: string;
-  tenantId: string;
-  businessPartnerId: string;
+  /**
+   * The receiving company ("sociedad"). The back-office upload carries no supplier or tenant:
+   * the document arrives unidentified, like the EMAIL channel, and is linked later.
+   */
+  legalEntityId: string;
   documentNumber?: string | null;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
   supplierInvoiceNumber?: string | null;
@@ -127,7 +130,7 @@ function businessPartnerPortalPinSupplierDocumentUploadFilename(
 
 export function businessPartnerPortalPinSupplierDocumentUploadPath(
   file: StorageAccountFileManagerFileUploadedInput,
-  owner: { tenantId: string; businessPartnerId: string },
+  relativePathSegments: string[],
 ): StorageAccountFileManagerFileUploadedInput {
   return {
     ...file,
@@ -141,12 +144,9 @@ export function businessPartnerPortalPinSupplierDocumentUploadPath(
         file.file.mimetype,
       ),
     },
-    relativePathSegments: [
-      'business-partner-portal',
-      'supplier-document',
-      owner.tenantId,
-      owner.businessPartnerId,
-    ],
+    // Each caller states its own partition: the tenant flow uses tenant/businessPartner, the
+    // back-office flow the receiving legal entity.
+    relativePathSegments,
     containerName: undefined,
   };
 }
@@ -165,6 +165,12 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
   // persistence. `payload` is not aggregate-shaped (it carries `files`, has no
   // `receptionChannel`/`status`), but sanitizeRecord only acts on schema keys PRESENT in
   // the payload and never rejects an absent one, so this is safe.
+  /**
+   * Back-office (MANUAL) upload of ONE file for a receiving legal entity.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-004
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-009
+   */
   @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalUploadFilesSupplierDocumentPayload,
@@ -181,12 +187,14 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
     businessPartnerPortalAssertAllowedSupplierDocumentMimetype(clientFile.file.mimetype);
 
     // Never trust the client-supplied `id` / `relativePathSegments` /
-    // `containerName` — pin them server-side, partitioned by the validated
-    // payload owner (businessPartnerId/tenantId).
-    const pinnedFile = businessPartnerPortalPinSupplierDocumentUploadPath(clientFile, {
-      tenantId: payload.tenantId,
-      businessPartnerId: payload.businessPartnerId,
-    });
+    // `containerName` — pin them server-side, partitioned by the receiving
+    // legal entity (same partition as the EMAIL channel).
+    const pinnedFile = businessPartnerPortalPinSupplierDocumentUploadPath(clientFile, [
+      'business-partner-portal',
+      'supplier-document',
+      'legal-entity',
+      payload.legalEntityId,
+    ]);
 
     // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS
     // private — a FIXED policy, no per-file or runtime toggle. The read side
@@ -200,10 +208,9 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
       await this.receptionService.main(
         {
           id: payload.id,
-          tenantId: payload.tenantId,
-          businessPartnerId: payload.businessPartnerId,
+          legalEntityId: payload.legalEntityId,
           // The back-office upload is always MANUAL; the channel is never read from
-          // the payload.
+          // the payload. No tenantId/businessPartnerId: the document is identified later.
           receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
           documentNumber: payload.documentNumber,
           documentType: payload.documentType,

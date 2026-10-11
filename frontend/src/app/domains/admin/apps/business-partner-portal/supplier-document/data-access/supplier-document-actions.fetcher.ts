@@ -28,15 +28,15 @@ import {
 /**
  * Payload for `mutateUploadFilesSupplierDocument`. Matches the backend's
  * `BusinessPartnerPortalUploadFilesSupplierDocumentInput` (admin variant —
- * `tenantId`/`businessPartnerId` are explicit, unlike the `...Tenant` variant
- * which derives them from the caller's session). The handler accepts exactly
+ * the receiving `legalEntityId` is explicit and there is no supplier/tenant,
+ * unlike the `...Tenant` variant which derives them from the caller's
+ * session). The handler accepts exactly
  * ONE file per call (`file` is a single jsonb column on the aggregate), so
  * this fetcher wraps it into the backend's `files: [...]` array of one.
  */
 export interface SupplierDocumentUploadFilePayload {
   id: string;
-  tenantId: string;
-  businessPartnerId: string;
+  legalEntityId: string;
   documentNumber?: string;
   documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum;
   supplierInvoiceNumber?: string;

@@ -277,9 +277,9 @@
     "TenantId": "Tenant",
     "Title": "Documentos de proveedor",
     "Upload": "Subir",
-    "UploadAllFailed": "No se pudo subir ningún archivo. Revisa los errores e inténtalo de nuevo.",
-    "UploadDescription": "Sube un documento en nombre de un partner. Cada archivo se convierte en un nuevo documento de proveedor.",
-    "UploadPartialSuccess": "{{successCount}} de {{totalCount}} archivos se subieron correctamente. Revisa los errores.",
+    "UploadAllFailed": "No se pudo subir ningún archivo. Revisa el motivo de cada uno en el panel de subida.",
+    "UploadDescription": "Sube documentos recibidos a mano. Elige la sociedad receptora: se aplica a todos los archivos y cada archivo se convierte en un nuevo documento de proveedor.",
+    "UploadPartialSuccess": "{{successCount}} de {{totalCount}} archivos se subieron correctamente. Revisa los fallidos en el panel de subida.",
     "UploadSuccess": "Documento subido correctamente",
     "UploadTitle": "Subir documento de proveedor",
     "Uploading": "Subiendo",
@@ -297,7 +297,9 @@
     "Status.DISCARDED": "Descartado",
     "Classification.INVOICE": "Factura",
     "Classification.DOUBTFUL": "Dudosa",
-    "Classification.NOT_INVOICE": "No es factura"
+    "Classification.NOT_INVOICE": "No es factura",
+    "UploadFormatHint": "PDF, JPG o PNG",
+    "UploadRejectedFiles": "Formato no admitido (solo PDF, JPG o PNG): {{files}}"
   },
   "legal-entity": {
     "RowId": "ID de fila",

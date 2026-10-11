@@ -2416,17 +2416,16 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
 };
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentInput = {
-  businessPartnerId: Scalars['ID']['input'];
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
   files: Array<StorageAccountFileManagerFileUploadedInput>;
   id: Scalars['ID']['input'];
+  legalEntityId: Scalars['ID']['input'];
   supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  tenantId: Scalars['ID']['input'];
 };
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
