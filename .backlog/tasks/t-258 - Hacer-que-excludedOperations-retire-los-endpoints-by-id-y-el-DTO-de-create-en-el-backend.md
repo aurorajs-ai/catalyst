@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-11 19:15'
+updated_date: '2026-10-11 19:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +14,8 @@ labels:
   - 'mode:supervised'
   - 'bc:cli'
 milestone: m-12
-dependencies: []
+dependencies:
+  - T-154
 references:
   - T-154
 priority: medium
