@@ -189,12 +189,12 @@ const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 const asNumber = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 
-/** A rule's code for the field of a custom field definition; the prefix keeps it clear of the static codes. */
-const customFieldCode = (key: string): string =>
-  `CF_${key
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')}`;
+/**
+ * A rule's code for the field of a custom field definition; the prefix keeps it clear of the static
+ * codes. The definition id is unique and immutable, unlike a key, whose normalisation would merge
+ * `Locator` with `locator`, and a 64-character key would overflow the 64-character code column.
+ */
+const customFieldCode = (definitionId: string): string => `CF_${definitionId}`;
 
 /** The text a person reads: English first (the static labels are English), else any, else the fallback. */
 const translatedText = (labelI18n: Record<string, string> | null, fallback: string): string =>
@@ -471,7 +471,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     definition: ToolsCustomFieldDefinitionSnapshot,
   ): AutomationRulesEngineFieldDeclaration<Item>[] {
     const { key, type } = definition;
-    const base = { code: customFieldCode(key), label: translatedText(definition.labelI18n, key) };
+    const base = {
+      code: customFieldCode(definition.id),
+      label: translatedText(definition.labelI18n, key),
+    };
     const entityType = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER;
     const read = async (item: Item, options: RepositoryOptions) =>
       (await this.customFieldValues.readByKey(entityType, item.id, options))[key] ?? null;

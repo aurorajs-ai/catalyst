@@ -35,7 +35,7 @@ const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE;
  * machine checks on the manual `DUPLICATE -> EXTRACTED` transition.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-009
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
  */
 @Injectable()
 export class BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler {

@@ -17,7 +17,7 @@ import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from '.
  * still in `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is
  * left alone.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-013
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
