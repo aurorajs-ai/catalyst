@@ -261,7 +261,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(await customFields()).toEqual([]);
     });
 
-    it('adds one comparable field per definition, after the static ones, coded CF_ + the key in upper snake case, labelled from labelI18n', async () => {
+    it('adds one comparable field per definition, after the static ones, coded CF_ + the definition id, labelled from labelI18n', async () => {
       definitionReader.listActiveDefinitions.mockResolvedValue([
         definition({ id: 'a', key: 'locator' }),
         definition({ id: 'b', key: 'distribution-code', labelI18n: { es: 'Código de reparto' } }),
@@ -271,12 +271,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       const fields = await customFields();
 
       expect(fields.map((f) => [f.code, f.label])).toEqual([
-        ['CF_LOCATOR', 'Locator'],
-        ['CF_DISTRIBUTION_CODE', 'Código de reparto'],
-        ['CF_PO_NUMBER', 'po number'],
+        ['CF_a', 'Locator'],
+        ['CF_b', 'Código de reparto'],
+        ['CF_c', 'po number'],
       ]);
       const all = (await declared()).fields.map((f) => f.code);
-      expect(all.slice(-3)).toEqual(['CF_LOCATOR', 'CF_DISTRIBUTION_CODE', 'CF_PO_NUMBER']);
+      expect(all.slice(-3)).toEqual(['CF_a', 'CF_b', 'CF_c']);
+    });
+
+    it('codes each field CF_ + the definition id, so keys differing only by case or punctuation stay distinct', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        definition({ id: 'id-upper', key: 'Locator' }),
+        definition({ id: 'id-lower', key: 'locator' }),
+        definition({ id: 'id-dash', key: 'po-number' }),
+        definition({ id: 'id-underscore', key: 'po_number' }),
+      ]);
+
+      expect((await customFields()).map((f) => f.code)).toEqual([
+        'CF_id-upper',
+        'CF_id-lower',
+        'CF_id-dash',
+        'CF_id-underscore',
+      ]);
     });
 
     it('never collides with a static code, even for a key equal to one', async () => {
@@ -316,7 +332,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
       valueStore.readByKey.mockResolvedValue({ locator: 'L-77', other: 'x' });
 
-      const resolved = await (await field('CF_LOCATOR')).resolve(staleItem(), options);
+      const resolved = await (await field('CF_def-1')).resolve(staleItem(), options);
 
       expect(resolved).toBe('L-77');
       expect(valueStore.readByKey).toHaveBeenCalledWith(HEADER, INVOICE_ID, options);
@@ -325,7 +341,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     it('resolves null when the invoice has no value for the key', async () => {
       definitionReader.listActiveDefinitions.mockResolvedValue([definition({ key: 'locator' })]);
 
-      expect(await (await field('CF_LOCATOR')).resolve(staleItem(), options)).toBeNull();
+      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBeNull();
     });
 
     it('resolves a NUMBER as a number', async () => {
@@ -334,7 +350,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
       valueStore.readByKey.mockResolvedValue({ weight: '12.50' });
 
-      expect(await (await field('CF_WEIGHT')).resolve(staleItem(), options)).toBe(12.5);
+      expect(await (await field('CF_def-1')).resolve(staleItem(), options)).toBe(12.5);
     });
 
     describe('SELECT', () => {
@@ -352,7 +368,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       });
 
       it('offers the active options of the definition as code and label, filtered by codes, search and limit', async () => {
-        const resolver = (await field('CF_ZONE')).options!;
+        const resolver = (await field('CF_def-zone')).options!;
 
         expect(await resolver({ limit: 50 })).toEqual([
           { code: 'NORTH', label: 'North region' },
@@ -372,18 +388,18 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       it('resolves the stored option id to its code, the value a rule compares', async () => {
         valueStore.readByKey.mockResolvedValue({ zone: 'o-2' });
 
-        expect(await (await field('CF_ZONE')).resolve(staleItem(), options)).toBe('SOUTH');
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBe('SOUTH');
         expect(definitionReader.listActiveOptions).toHaveBeenCalledWith('def-zone', options);
       });
 
       it('resolves null when the stored option is no longer active', async () => {
         valueStore.readByKey.mockResolvedValue({ zone: 'o-gone' });
 
-        expect(await (await field('CF_ZONE')).resolve(staleItem(), options)).toBeNull();
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
       });
 
       it('resolves null, without reading options, when there is no value', async () => {
-        expect(await (await field('CF_ZONE')).resolve(staleItem(), options)).toBeNull();
+        expect(await (await field('CF_def-zone')).resolve(staleItem(), options)).toBeNull();
         expect(definitionReader.listActiveOptions).not.toHaveBeenCalledWith('def-zone', options);
       });
     });
