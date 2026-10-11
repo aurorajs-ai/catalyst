@@ -4,10 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type BusinessPartnerPortalCreatePurchaseInvoicePositionTaxMutation,
-  type BusinessPartnerPortalCreatePurchaseInvoicePositionTaxMutationVariables,
-  type BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdMutation,
-  type BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdMutationVariables,
   type BusinessPartnerPortalFindPurchaseInvoicePositionTaxByIdQuery,
   type BusinessPartnerPortalFindPurchaseInvoicePositionTaxByIdQueryVariables,
   type BusinessPartnerPortalFindPurchaseInvoicePositionTaxQuery,
@@ -17,8 +13,6 @@ import {
   type BusinessPartnerPortalPaginatePurchaseInvoicePositionTaxesQuery,
   type BusinessPartnerPortalPaginatePurchaseInvoicePositionTaxesQueryVariables,
   type BusinessPartnerPortalPurchaseInvoicePositionTaxFieldsFragment,
-  type BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdMutation,
-  type BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -136,53 +130,6 @@ export const findQuery: TypedDocumentNode<
       constraint: $constraint
     ) {
       id
-      ...BusinessPartnerPortalPurchaseInvoicePositionTaxFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoicePositionTaxFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreatePurchaseInvoicePositionTaxMutation,
-  BusinessPartnerPortalCreatePurchaseInvoicePositionTaxMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoicePositionTax(
-    $payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput!
-  ) {
-    businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: $payload) {
-      ...BusinessPartnerPortalPurchaseInvoicePositionTaxFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoicePositionTaxFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdMutation,
-  BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxById(
-    $payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ...BusinessPartnerPortalPurchaseInvoicePositionTaxFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoicePositionTaxFields}
-`;
-
-export const deleteByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdMutation,
-  BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoicePositionTaxById(
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: $id, constraint: $constraint) {
       ...BusinessPartnerPortalPurchaseInvoicePositionTaxFields
     }
   }

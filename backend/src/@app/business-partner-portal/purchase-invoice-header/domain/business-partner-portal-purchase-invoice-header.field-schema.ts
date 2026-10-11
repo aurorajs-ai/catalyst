@@ -193,6 +193,11 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     decimals: [12, 2],
   },
   {
+    name: 'hasManualTaxAmounts',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
     name: 'discountAmount',
     type: 'decimal',
     nullable: false,
@@ -278,6 +283,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'one',
     target: () => BusinessPartnerPortalSupplierDocumentFieldSchema,
+  },
+  {
+    name: 'extractedData',
+    type: 'jsonb',
+    nullable: true,
+    readOnly: true,
   },
   {
     name: 'meta',

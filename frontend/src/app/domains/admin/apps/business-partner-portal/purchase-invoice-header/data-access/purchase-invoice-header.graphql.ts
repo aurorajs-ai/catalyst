@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation,
-  type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery,
@@ -113,6 +111,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     }
     subtotal
     taxAmount
+    hasManualTaxAmounts
     discountAmount
     totalAmount
     paidAmount
@@ -168,6 +167,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       rejectionNotes
       isArchived
     }
+    extractedData
     meta
     createdAt
     updatedAt
@@ -294,20 +294,6 @@ export const findQuery: TypedDocumentNode<
   ) {
     object: businessPartnerPortalFindPurchaseInvoiceHeader(query: $query, constraint: $constraint) {
       id
-      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation,
-  BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoiceHeader(
-    $payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput!
-  ) {
-    businessPartnerPortalCreatePurchaseInvoiceHeader(payload: $payload) {
       ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
