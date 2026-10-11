@@ -38,7 +38,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService {
     }
 
     if (paymentMethod.direction !== BusinessPartnerPortalPaymentMethodDirectionEnum.OUTGOING) {
+      // Without `statusCode` in the body the Apollo driver drops it to a 500 and loses `translation`.
       throw new BadRequestException({
+        statusCode: 400,
+        error: 'Bad Request',
         message: `BusinessPartnerPortalPaymentMethod with id: ${paymentMethodId} is not OUTGOING; a purchase invoice can only use a payment method that pays suppliers`,
         translation: 'business-partner-portal.error.purchaseInvoicePaymentMethodMustBeOutgoing',
       });

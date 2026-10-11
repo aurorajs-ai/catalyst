@@ -103,6 +103,10 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   const relations = {
     ...getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns()),
     customFieldValues: true,
+    // The review screen edits the lines and the breakdown: each line comes with its taxes and the
+    // values of its custom fields.
+    positions: { relations: { taxes: true, customFieldValues: true } },
+    taxBreakdowns: true,
     stateHistories: { relations: { fromState: true, toState: true, ...author } },
     traces: { relations: author },
   } as const;

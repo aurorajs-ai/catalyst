@@ -51,12 +51,12 @@
 
 ## 10. Backend acceptance
 
-- [ ] 10.1 Write `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts`: preview over GraphQL and REST; atomic save (header, lines, taxes, breakdown, custom fields) with rules re-evaluation; 409 for an invoice moved to `SENT_TO_SAP` by a fixture transition; 400 for an INCOMING payment method; `extractedData` unchanged by a save; the nine child mutations answer "Cannot query field" and their REST endpoints 404; verify it passes with `npx vitest run --config ./vitest.config.e2e.ts test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts` from `backend/` (main session, shared DB)
+- [x] 10.1 Write `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts`: preview over GraphQL and REST; atomic save (header, lines, taxes, breakdown, custom fields) with rules re-evaluation; 409 for an invoice moved to `SENT_TO_SAP` by a fixture transition; 400 for an INCOMING payment method; `extractedData` unchanged by a save; the nine child mutations answer "Cannot query field" and their REST endpoints 404; verify it passes with `npx vitest run --config ./vitest.config.e2e.ts test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts` from `backend/` (main session, shared DB)
 
 ## 11. Frontend data access
 
-- [ ] 11.1 Write failing specs for `data-access/purchase-invoice-review.derive.ts` (model from loaded invoice, payload from model with client ids, `positionNumber` order and `isSupplierSelected` and `isLegalEntitySelected` true only after a selector selection, no amount in the payload, preview response merged into the view, warnings grouped by target); verify they fail with `npx ng test --include='src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts' --watch=false` from `frontend/`
-- [ ] 11.2 Implement the derive file and `data-access/purchase-invoice-review.fetcher.ts` (preview, save, supplier-document signed-URL read); extend the detail resolver to load positions with taxes, breakdown and line custom-field values; verify 11.1 passes and the resolver spec passes
+- [x] 11.1 Write failing specs for `data-access/purchase-invoice-review.derive.ts` (model from loaded invoice, payload from model with client ids, `positionNumber` order and `isSupplierSelected` and `isLegalEntitySelected` true only after a selector selection, no amount in the payload, preview response merged into the view, warnings grouped by target); verify they fail with `npx ng test --include='src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts' --watch=false` from `frontend/`
+- [x] 11.2 Implement the derive file and `data-access/purchase-invoice-review.fetcher.ts` (preview, save, supplier-document signed-URL read); extend the detail resolver to load positions with taxes, breakdown and line custom-field values; verify 11.1 passes and the resolver spec passes
 
 ## 12. Frontend review screen
 

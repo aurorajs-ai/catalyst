@@ -1555,13 +1555,15 @@ export enum BusinessPartnerPortalPaymentMethodTypeEnum {
 
 /**
  * Payload of the preview operation: what the derivation needs and nothing else. It reads and writes
- * nothing.
+ * nothing. legalEntityId is the legal entity selected in the edit (the stored one when absent): the
+ * catalog, the tolerances and the customer verdict come from it.
  */
 export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
   hasManualTaxAmounts: Scalars['GraphQLBoolean']['input'];
   id: Scalars['ID']['input'];
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   positions: Array<BusinessPartnerPortalPreviewPurchaseInvoiceHeaderPositionInput>;
   taxBreakdownAmounts: Array<BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmountInput>;
 };
@@ -1710,6 +1712,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput = {
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreview = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreview';
   expectedTotalAmount: Scalars['GraphQLFloat']['output'];
+  legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict;
   positions: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition>;
   subtotal: Scalars['GraphQLFloat']['output'];
   supplierTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict;
@@ -1718,6 +1721,22 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderPreview = {
   totalAmount: Scalars['GraphQLFloat']['output'];
   warnings: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning>;
 };
+
+/**
+ * The customer tax id verdict: the tax id read from the document and whether the invoice lacks a
+ * legal entity.
+ */
+export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict';
+  readTin?: Maybe<Scalars['GraphQLString']['output']>;
+  verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
+};
+
+/** WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; NO_VERDICT otherwise: there is no customer tax id mismatch rule. */
+export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
+  NO_VERDICT = 'NO_VERDICT',
+  WITHOUT_LEGAL_ENTITY = 'WITHOUT_LEGAL_ENTITY',
+}
 
 /** The derived taxes of one line. */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition = {
@@ -1773,7 +1792,8 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum {
 
 /**
  * A non-blocking finding of the derivation. code reuses the trace event types of the tax validation
- * (TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH). rowKind
+ * (TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH, SUPPLIER_TIN_MISMATCH,
+ * CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY). rowKind
  * (POSITION_TAX or TAX_BREAKDOWN) and rowId point at the row, when the finding belongs to one; detail
  * carries the figures (expected, read, tolerance).
  */
@@ -1972,6 +1992,8 @@ export type BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmountIn
  * or legal-entity field, extractedData or total is accepted: subtotal and taxAmount are derived by the
  * server, the total is the one read. isSupplierSelected is true when the reviewer selected a supplier
  * in the selector during this edit, even the same one: the save then repeats the master-data copy.
+ * isLegalEntitySelected says the same of the legal-entity selector, which also assigns a legal entity
+ * to an invoice that has none; a null or absent legalEntityId keeps the stored one.
  */
 export type BusinessPartnerPortalSavePurchaseInvoiceHeaderInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
@@ -1983,7 +2005,9 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderInput = {
   hasManualTaxAmounts: Scalars['GraphQLBoolean']['input'];
   id: Scalars['ID']['input'];
   invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  isLegalEntitySelected: Scalars['GraphQLBoolean']['input'];
   isSupplierSelected: Scalars['GraphQLBoolean']['input'];
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
   paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   positions: Array<BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput>;
@@ -18847,6 +18871,45 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
         user?: { __typename?: 'IamUser'; id: string; name: string } | null;
       } | null;
     } | null> | null;
+    positions?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+      id: string;
+      rowId: number;
+      positionNumber: number;
+      description: string;
+      productCode?: string | null;
+      quantity: number;
+      unitPrice: number;
+      positionTotal: number;
+      taxes?: Array<{
+        __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionTax';
+        id: string;
+        taxId?: string | null;
+        label?: string | null;
+        percentage?: number | null;
+        amount?: number | null;
+      } | null> | null;
+      customFieldValues?: Array<{
+        __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+        id: string;
+        definitionId: string;
+        valueText?: string | null;
+        valueNumber?: number | null;
+        valueDate?: string | null;
+        valueBoolean?: boolean | null;
+        valueOptionId?: string | null;
+        valueOptionIds?: Array<string> | null;
+      } | null> | null;
+    } | null> | null;
+    taxBreakdowns?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceTaxBreakdown';
+      id: string;
+      taxId?: string | null;
+      label?: string | null;
+      percentage?: number | null;
+      base?: number | null;
+      amount?: number | null;
+    } | null> | null;
     businessPartner?: {
       __typename?: 'BusinessPartnerPortalBusinessPartner';
       id: string;
@@ -19531,6 +19594,270 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     meta?: any | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      mailboxAddress?: string | null;
+      isConfigurationComplete: boolean;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQueryVariables = Exact<{
+  payload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalPreviewPurchaseInvoiceHeader: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreview';
+    subtotal: number;
+    taxAmount: number;
+    expectedTotalAmount: number;
+    totalAmount: number;
+    positions: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition';
+      id: string;
+      taxes: Array<{
+        __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTax';
+        id: string;
+        taxId?: string | null;
+        label?: string | null;
+        percentage?: number | null;
+        amount: number;
+      }>;
+    }>;
+    taxBreakdowns: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown';
+      key: string;
+      taxId?: string | null;
+      label?: string | null;
+      percentage?: number | null;
+      base: number;
+      amount: number;
+    }>;
+    warnings: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning';
+      code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+      rowKind?: string | null;
+      rowId?: string | null;
+      detail?: any | null;
+    }>;
+    supplierTin: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict';
+      verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum;
+      readTin?: string | null;
+      masterTin?: string | null;
+    };
+    legalEntityTin: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict';
+      verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
+      readTin?: string | null;
+    };
+  };
+};
+
+export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalSavePurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalSavePurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    positions?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+      id: string;
+      rowId: number;
+      positionNumber: number;
+      description: string;
+      productCode?: string | null;
+      quantity: number;
+      unitPrice: number;
+      positionTotal: number;
+      taxes?: Array<{
+        __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionTax';
+        id: string;
+        taxId?: string | null;
+        label?: string | null;
+        percentage?: number | null;
+        amount?: number | null;
+      } | null> | null;
+      customFieldValues?: Array<{
+        __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+        id: string;
+        definitionId: string;
+        valueText?: string | null;
+        valueNumber?: number | null;
+        valueDate?: string | null;
+        valueBoolean?: boolean | null;
+        valueOptionId?: string | null;
+        valueOptionIds?: Array<string> | null;
+      } | null> | null;
+    } | null> | null;
+    taxBreakdowns?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceTaxBreakdown';
+      id: string;
+      taxId?: string | null;
+      label?: string | null;
+      percentage?: number | null;
+      base?: number | null;
+      amount?: number | null;
+    } | null> | null;
     businessPartner?: {
       __typename?: 'BusinessPartnerPortalBusinessPartner';
       id: string;
