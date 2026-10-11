@@ -277,9 +277,9 @@
     "TenantId": "Tenant",
     "Title": "Supplier Documents",
     "Upload": "Upload",
-    "UploadAllFailed": "All files failed to upload. Check the errors below and try again.",
-    "UploadDescription": "Upload a document on behalf of a business partner. Each file becomes a new supplier document.",
-    "UploadPartialSuccess": "{{successCount}} of {{totalCount}} files uploaded. Check the errors below.",
+    "UploadAllFailed": "All files failed to upload. Check the upload panel for the reason of each one.",
+    "UploadDescription": "Upload documents received by hand. Choose the receiving company: it applies to every file, and each file becomes a new supplier document.",
+    "UploadPartialSuccess": "{{successCount}} of {{totalCount}} files uploaded. Check the upload panel for the failed ones.",
     "UploadSuccess": "Document uploaded successfully",
     "UploadTitle": "Upload supplier document",
     "Uploading": "Uploading",
@@ -297,7 +297,9 @@
     "Status.DISCARDED": "Discarded",
     "Classification.INVOICE": "Invoice",
     "Classification.DOUBTFUL": "Doubtful",
-    "Classification.NOT_INVOICE": "Not Invoice"
+    "Classification.NOT_INVOICE": "Not Invoice",
+    "UploadFormatHint": "PDF, JPG or PNG",
+    "UploadRejectedFiles": "Unsupported format (only PDF, JPG or PNG): {{files}}"
   },
   "legal-entity": {
     "RowId": "Row ID",

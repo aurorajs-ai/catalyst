@@ -256,8 +256,7 @@ input BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
 
 input BusinessPartnerPortalUploadFilesSupplierDocumentInput {
   id: ID!
-  tenantId: ID!
-  businessPartnerId: ID!
+  legalEntityId: ID!
   documentNumber: GraphQLString
   documentType: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum
   supplierInvoiceNumber: GraphQLString

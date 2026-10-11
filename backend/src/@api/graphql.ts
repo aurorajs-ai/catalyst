@@ -1460,8 +1460,7 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
 
 export interface BusinessPartnerPortalUploadFilesSupplierDocumentInput {
     id: string;
-    tenantId: string;
-    businessPartnerId: string;
+    legalEntityId: string;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
