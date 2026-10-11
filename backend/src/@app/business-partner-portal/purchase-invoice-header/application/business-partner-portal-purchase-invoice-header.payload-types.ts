@@ -19,6 +19,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload =
     invoiceNumber?: string;
     stateId?: string;
     isDuplicateForced?: boolean;
+    extractedData?: any;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
@@ -26,6 +27,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload =
     invoiceNumber?: string;
     stateId?: string;
     isDuplicateForced?: boolean;
+    extractedData?: any;
   };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
@@ -33,4 +35,5 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload =
     invoiceNumber?: string;
     stateId?: string;
     isDuplicateForced?: boolean;
+    extractedData?: any;
   };

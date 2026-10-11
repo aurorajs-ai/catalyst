@@ -35,7 +35,9 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler } from './applica
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler } from './application/force-duplicate/business-partner-portal-force-duplicate-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './application/get/business-partner-portal-get-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
+import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from './application/preview/business-partner-portal-preview-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler } from './application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.js';
+import { BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler } from './application/save/business-partner-portal-save-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from './application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.js';
 
@@ -61,7 +63,9 @@ export {
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
 };
@@ -77,6 +81,8 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [

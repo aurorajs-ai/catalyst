@@ -187,7 +187,9 @@
     "TimelineAutomatic": "Automatic",
     "TimelineManual": "Manual",
     "TimelineStatus.succeeded": "Succeeded",
-    "TimelineStatus.failed": "Failed"
+    "TimelineStatus.failed": "Failed",
+    "HasManualTaxAmounts": "Manual tax amounts",
+    "ExtractedData": "Extracted data"
   },
   "purchase-invoice-position": {
     "Description": "Description",

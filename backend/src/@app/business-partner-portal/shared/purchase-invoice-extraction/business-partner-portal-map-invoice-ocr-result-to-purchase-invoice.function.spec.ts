@@ -54,6 +54,8 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         discountAmount: 0,
         paidAmount: 0,
         legalEntityId: 'le-1',
+        hasManualTaxAmounts: true,
+        extractedData: expect.any(Object),
       });
     });
 
@@ -98,6 +100,8 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         discountAmount: 0,
         paidAmount: 0,
         legalEntityId: null,
+        hasManualTaxAmounts: true,
+        extractedData: expect.any(Object),
       });
     });
 
@@ -285,6 +289,66 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       );
 
       expect(positions[0].taxes).toEqual([{ percentage: 0 }]);
+    });
+  });
+
+  describe('review flags and extraction snapshot', () => {
+    const withLinesAndTaxes = () =>
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          lines: [
+            { description: 'Widget', quantity: 2, unitPrice: 10, amount: 20, taxRate: 21 },
+            { description: 'Service', quantity: 1, unitPrice: 80, amount: 80, taxRate: null },
+          ],
+          taxes: [{ rate: 21, taxableAmount: 20, taxAmount: 4.2 }],
+        }),
+        { legalEntityId: 'le-1' },
+      );
+
+    it('marks the invoice with manual tax amounts: the breakdown stores the amounts read', () => {
+      expect(withLinesAndTaxes().header.hasManualTaxAmounts).toBe(true);
+    });
+
+    it('stores the mapped header, positions with their taxes and tax breakdown as the snapshot', () => {
+      const mapped = withLinesAndTaxes();
+
+      expect(mapped.header.extractedData).toEqual({
+        header: {
+          supplierLegalName: 'ACME SL',
+          supplierTin: 'B12345678',
+          supplierAddressLine1: null,
+          supplierAddressLine2: null,
+          supplierCity: null,
+          supplierPostalCode: null,
+          supplierProvince: null,
+          supplierCountryCode: null,
+          legalEntityTin: 'A87654321',
+          supplierInvoiceNumber: 'F-2026-77',
+          invoiceDate: '2026-09-01',
+          dueDate: '2026-10-01',
+          currencyCode: 'EUR',
+          subtotal: 100,
+          taxAmount: 21,
+          totalAmount: 121,
+          discountAmount: 0,
+          paidAmount: 0,
+          legalEntityId: 'le-1',
+        },
+        positions: mapped.positions,
+        taxBreakdowns: mapped.taxBreakdowns,
+      });
+      expect(mapped.header.extractedData.positions).toHaveLength(2);
+      expect(mapped.header.extractedData.positions[0].taxes).toEqual([{ percentage: 21 }]);
+      expect(mapped.header.extractedData.taxBreakdowns).toEqual([
+        { percentage: 21, base: 20, amount: 4.2 },
+      ]);
+    });
+
+    it('does not nest the snapshot or the flag inside the snapshot header', () => {
+      const { extractedData } = withLinesAndTaxes().header;
+
+      expect(extractedData.header).not.toHaveProperty('extractedData');
+      expect(extractedData.header).not.toHaveProperty('hasManualTaxAmounts');
     });
   });
 

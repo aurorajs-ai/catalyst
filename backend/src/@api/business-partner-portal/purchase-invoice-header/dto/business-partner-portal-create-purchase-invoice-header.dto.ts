@@ -166,6 +166,13 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   taxAmount: number;
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      'True when the amounts of the tax breakdown rows are stored as entered (manual mode) instead of being derived from the taxable base and the percentage (automatic mode). The review screen switches it per invoice; the extraction pipeline sets it to true because the breakdown amounts it stores are the ones printed on the paper invoice. Defaults to false for any invoice created outside the extraction.',
+  })
+  hasManualTaxAmounts: boolean;
+
+  @ApiProperty({
     type: Number,
     description:
       'Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.',

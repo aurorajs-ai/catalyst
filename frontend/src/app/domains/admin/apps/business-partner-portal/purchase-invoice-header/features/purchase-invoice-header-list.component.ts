@@ -4,7 +4,7 @@
  */
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ColumnToggle,
   CustomFieldCatalogService,
@@ -33,7 +33,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideReceipt } from '@ng-icons/lucide';
+import { lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -51,7 +51,6 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -63,10 +62,7 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
     HlmAlertDialogImports,
     HlmButtonImports,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideReceipt }),
-    provideTranslocoScope('business-partner-portal'),
-  ],
+  providers: [provideIcons({ lucideReceipt }), provideTranslocoScope('business-partner-portal')],
   host: { class: 'block' },
   template: `
     <div
@@ -91,20 +87,6 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }}
-              {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
-            </span>
-          </a>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"

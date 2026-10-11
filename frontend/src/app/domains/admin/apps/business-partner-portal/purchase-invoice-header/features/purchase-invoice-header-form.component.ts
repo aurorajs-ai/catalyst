@@ -35,6 +35,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -53,6 +54,7 @@ import {
     HlmFieldImports,
     HlmInputImports,
     HlmTextareaImports,
+    HlmSwitchImports,
     HlmSelectImports,
     DatePicker,
     SearchSelect,
@@ -400,6 +402,28 @@ import {
               </hlm-field-error>
             }
           </hlm-field>
+          <hlm-field class="col-span-12 pt-9 md:col-span-3">
+            <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+                 reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+                 it via closest(label). A static 'for' would WIN over that binding and could
+                 then disagree with the id the switch really renders. -->
+            <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+                 when a checkable control inside it is on. Spartan means that as a card
+                 affordance; a switch row does not want it. Neutralized here instead of in
+                 the vendored directive, so a Spartan update cannot silently bring it back. -->
+            <label
+              class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+              hlmFieldLabel
+            >
+              <hlm-switch
+                class="mr-2"
+                [formField]="signalForm.hasManualTaxAmounts"
+                inputId="hasManualTaxAmounts"
+              />
+              {{ t('business-partner-portal.purchase-invoice-header.HasManualTaxAmounts') }}
+            </label>
+          </hlm-field>
+
           <hlm-field class="col-span-12 md:col-span-4">
             <label hlmFieldLabel>
               {{ t('business-partner-portal.purchase-invoice-header.DiscountAmount') }}
@@ -804,6 +828,7 @@ export class PurchaseInvoiceHeaderFormComponent {
       dueDate: string | null;
       subtotal: number | null;
       taxAmount: number | null;
+      hasManualTaxAmounts: boolean;
       discountAmount: number | null;
       totalAmount: number | null;
       paidAmount: number | null;
@@ -854,6 +879,7 @@ export class PurchaseInvoiceHeaderFormComponent {
         dueDate: init?.dueDate ?? null,
         subtotal: init?.subtotal ?? 0,
         taxAmount: init?.taxAmount ?? 0,
+        hasManualTaxAmounts: init?.hasManualTaxAmounts ?? false,
         discountAmount: init?.discountAmount ?? 0,
         totalAmount: init?.totalAmount ?? 0,
         paidAmount: init?.paidAmount ?? 0,
@@ -941,6 +967,7 @@ export class PurchaseInvoiceHeaderFormComponent {
       this.signalForm.dueDate(),
       this.signalForm.subtotal(),
       this.signalForm.taxAmount(),
+      this.signalForm.hasManualTaxAmounts(),
       this.signalForm.discountAmount(),
       this.signalForm.totalAmount(),
       this.signalForm.paidAmount(),

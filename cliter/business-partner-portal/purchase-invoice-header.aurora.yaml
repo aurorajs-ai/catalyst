@@ -221,6 +221,12 @@ aggregateProperties:
     defaultValue: 0
     description: |
       Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status.
+  - name: hasManualTaxAmounts
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      True when the amounts of the tax breakdown rows are stored as entered (manual mode) instead of being derived from the taxable base and the percentage (automatic mode). The review screen switches it per invoice; the extraction pipeline sets it to true because the breakdown amounts it stores are the ones printed on the paper invoice. Defaults to false for any invoice created outside the extraction.
   - name: discountAmount
     type: decimal
     decimals:
@@ -355,6 +361,12 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).
+  - name: extractedData
+    type: jsonb
+    nullable: true
+    readOnly: true
+    description: |
+      Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[] } in Aurora field names (each position carries its taxes). Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.
   - name: meta
     type: jsonb
     nullable: true
@@ -385,8 +397,17 @@ additionalApis:
   - path: business-partner-portal/purchase-invoice-header/release-hold
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/preview
+    resolverType: query
+    httpMethod: post
+  - path: business-partner-portal/purchase-invoice-header/save
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - ui
   - createBatch
   - delete
   - getRaw
