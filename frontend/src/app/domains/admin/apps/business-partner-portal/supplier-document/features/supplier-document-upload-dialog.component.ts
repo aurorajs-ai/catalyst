@@ -1,23 +1,20 @@
 /**
- * Upload dialog for `supplier-document`. Migrated from the legacy
- * `SupplierDocumentUploadDialogComponent` (Material dialog + `au-file-upload`
- * + REST `ProgressUploaderService.uploadFiles`) to a Spartan `hlm-dialog` +
- * native file input/drag-drop + the GraphQL-Upload variant of
- * `ProgressUploaderService` (see `@aurora/components/progress-uploader`).
+ * Back-office upload dialog for `supplier-document` (reception channel MANUAL).
  *
- * Scope: this dialog uses `businessPartnerPortalUploadFilesSupplierDocument`
- * (the ADMIN variant — explicit `businessPartnerId`/`tenantId`), because this
- * module only serves the admin-side list
- * (`business-partner-portal.routes.ts` declares no supplier self-service
- * route). The `...Tenant` variant (derives the caller's own partner from
- * `CurrentAccount`, no business-partner picker) is for a future supplier
- * portal front-end and is intentionally left unwired here.
+ * The operator drops (or browses) several PDF/JPG/PNG files and picks the receiving legal entity
+ * ("sociedad") once: it is applied to every file, and the documents arrive without a supplier or
+ * tenant (a downstream flow identifies them later). Uses
+ * `businessPartnerPortalUploadFilesSupplierDocument`, which accepts exactly ONE file per call, so
+ * N files make N calls through `ProgressUploaderService.uploadFiles`; a failing file never stops
+ * the others.
  *
- * The backend handler accepts exactly ONE file per call (`file` is a single
- * jsonb column on the aggregate — see
- * `business-partner-portal-upload-files-supplier-document.handler.ts`), so
- * dropping N files creates N separate supplier-document rows, one call per
- * file via `ProgressUploaderService.uploadFiles`.
+ * On Upload the dialog hands the batch to the uploader, resets itself and asks to close at once:
+ * the per-file status is shown by the shared `au-progress-uploader` panel. The upload keeps
+ * running after the dialog closes because this component lives in the list template, not inside
+ * the dialog's portal.
+ *
+ * The `...Tenant` variant (the supplier's own upload, derived from `CurrentAccount`) is for a
+ * future supplier portal front-end and is intentionally left unwired here.
  */
 import {
   Component,
@@ -31,14 +28,17 @@ import {
 import { ProgressUploaderService, SearchSelect, ToOptionsPipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCloudUpload, lucideX } from '@ng-icons/lucide';
+import { lucideCloudUpload, lucideFile, lucideX } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
+import { type BusinessPartnerPortalLegalEntity } from '@src/src/app/aurora.types';
 import { mutateUploadFilesSupplierDocument } from '../data-access/supplier-document-actions.fetcher';
+import {
+  partitionSupplierDocumentUploadFiles,
+  SUPPLIER_DOCUMENT_UPLOAD_ACCEPT,
+} from './supplier-document-upload.helpers';
 
 /** Outcome of a batch upload — emitted only when at least one file succeeded. */
 export interface SupplierDocumentUploadResult {
@@ -54,12 +54,11 @@ export interface SupplierDocumentUploadResult {
     HlmDialogImports,
     HlmButtonImports,
     HlmFieldImports,
-    HlmSpinnerImports,
     SearchSelect,
     ToOptionsPipe,
   ],
   providers: [
-    provideIcons({ lucideCloudUpload, lucideX }),
+    provideIcons({ lucideCloudUpload, lucideFile, lucideX }),
     provideTranslocoScope('business-partner-portal'),
   ],
   template: `
@@ -81,7 +80,7 @@ export interface SupplierDocumentUploadResult {
           <div class="space-y-4">
             <hlm-field>
               <label hlmFieldLabel>
-                {{ t('business-partner-portal.supplier-document.BusinessPartnerId') }}
+                {{ t('business-partner-portal.supplier-document.LegalEntityId') }}
                 <span
                   aria-hidden="true"
                   class="text-muted-foreground/70 align-top text-xs"
@@ -91,15 +90,16 @@ export interface SupplierDocumentUploadResult {
               </label>
               <au-search-select
                 aria-required="true"
-                [(value)]="businessPartnerId"
-                [inputId]="'uploadBusinessPartnerId'"
-                [options]="businessPartnerOptions() | toOptions: '{tin}'"
+                [(value)]="legalEntityId"
+                [inputId]="'uploadLegalEntityId'"
+                [options]="legalEntityOptions() | toOptions: '{name}'"
                 [placeholder]="t('Select')"
                 [emptyMessage]="t('NoResults')"
               />
             </hlm-field>
 
             <div
+              data-testid="upload-drop-zone"
               class="border-muted-foreground/25 hover:border-muted-foreground/50 flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-6 py-8 text-center transition-colors"
               [class.border-primary]="dragOver()"
               (dragover)="onDragOver($event)"
@@ -122,26 +122,52 @@ export interface SupplierDocumentUploadResult {
               >
                 {{ t('business-partner-portal.supplier-document.BrowseFiles') }}
               </button>
+              <p class="text-muted-foreground text-xs">
+                {{ t('business-partner-portal.supplier-document.UploadFormatHint') }}
+              </p>
               <input
                 #fileInput
                 type="file"
                 class="hidden"
+                [accept]="accept"
                 multiple
                 (change)="onFilesSelected($event)"
               />
             </div>
 
-            @if (pendingFiles().length > 0) {
+            @if (rejectedNames().length > 0) {
+              <p
+                role="alert"
+                class="text-destructive text-sm"
+              >
+                {{
+                  t('business-partner-portal.supplier-document.UploadRejectedFiles', {
+                    files: rejectedNames().join(', '),
+                  })
+                }}
+              </p>
+            }
+
+            @if (files().length > 0) {
               <ul class="space-y-1">
-                @for (file of pendingFiles(); track file.name; let i = $index) {
-                  <li class="flex items-center justify-between gap-2 text-sm">
-                    <span class="truncate">{{ file.name }}</span>
+                @for (file of files(); track file) {
+                  <li
+                    data-testid="upload-row"
+                    class="flex items-center justify-between gap-2 text-sm"
+                  >
+                    <span class="flex min-w-0 items-center gap-2">
+                      <ng-icon
+                        name="lucideFile"
+                        class="text-muted-foreground"
+                      />
+                      <span class="truncate">{{ file.name }}</span>
+                    </span>
                     <button
                       type="button"
                       class="h-6 w-6 p-0.5"
                       hlmBtn
                       variant="ghost"
-                      (click)="removeFile(i)"
+                      (click)="removeFile(file)"
                     >
                       <ng-icon name="lucideX" />
                     </button>
@@ -161,14 +187,12 @@ export interface SupplierDocumentUploadResult {
               {{ t('Cancel') }}
             </button>
             <button
+              data-testid="upload-submit"
               type="button"
-              [disabled]="!canUpload() || uploading()"
+              [disabled]="!canUpload()"
               hlmBtn
               (click)="onUpload()"
             >
-              @if (uploading()) {
-                <hlm-spinner class="mr-2 text-sm" />
-              }
               {{ t('business-partner-portal.supplier-document.Upload') }}
             </button>
           </hlm-dialog-footer>
@@ -184,22 +208,26 @@ export class SupplierDocumentUploadDialogComponent {
 
   // inputs
   readonly open = input(false);
-  readonly businessPartnerOptions = input<BusinessPartnerPortalBusinessPartner[]>([]);
+  readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
 
   // outputs
-  // Only emitted when at least one file succeeded — the caller uses
-  // `failureCount` to distinguish a full success from a partial one.
+  // Emitted when the batch settles with at least one success, so the caller can refresh its list;
+  // `failureCount` tells a full success from a partial one.
   readonly uploaded = output<SupplierDocumentUploadResult>();
+  // Emitted as soon as the batch is handed to the uploader: the caller closes the dialog.
+  readonly uploadStarted = output<void>();
   readonly cancel = output<void>();
 
+  protected readonly accept = SUPPLIER_DOCUMENT_UPLOAD_ACCEPT;
+
   // internal form state
-  protected readonly businessPartnerId = signal<string | null>(null);
-  protected readonly pendingFiles = signal<File[]>([]);
+  protected readonly legalEntityId = signal<string | null>(null);
+  protected readonly files = signal<File[]>([]);
+  protected readonly rejectedNames = signal<string[]>([]);
   protected readonly dragOver = signal(false);
-  protected readonly uploading = signal(false);
 
   protected canUpload(): boolean {
-    return this.businessPartnerId() !== null && this.pendingFiles().length > 0;
+    return this.legalEntityId() !== null && this.files().length > 0;
   }
 
   protected onDragOver(event: DragEvent): void {
@@ -210,33 +238,32 @@ export class SupplierDocumentUploadDialogComponent {
   protected onDrop(event: DragEvent): void {
     event.preventDefault();
     this.dragOver.set(false);
-    const files = Array.from(event.dataTransfer?.files ?? []);
-    if (files.length > 0) {
-      this.pendingFiles.update((current) => [...current, ...files]);
-    }
+    this.addFiles(Array.from(event.dataTransfer?.files ?? []));
   }
 
   protected onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    if (files.length > 0) {
-      this.pendingFiles.update((current) => [...current, ...files]);
-    }
+    this.addFiles(Array.from(input.files ?? []));
     input.value = '';
   }
 
-  protected removeFile(index: number): void {
-    this.pendingFiles.update((current) => current.filter((_, i) => i !== index));
+  private addFiles(files: File[]): void {
+    if (files.length === 0) return;
+    const { accepted, rejected } = partitionSupplierDocumentUploadFiles(files);
+    this.rejectedNames.set(rejected.map((file) => file.name));
+    if (accepted.length > 0) {
+      this.files.update((current) => [...current, ...accepted]);
+    }
+  }
+
+  protected removeFile(file: File): void {
+    this.files.update((current) => current.filter((candidate) => candidate !== file));
   }
 
   protected onUpload(): void {
-    const businessPartner = this.businessPartnerOptions().find(
-      (candidate) => candidate.id === this.businessPartnerId(),
-    );
-    const files = this.pendingFiles();
-    if (!businessPartner || files.length === 0) return;
-
-    this.uploading.set(true);
+    const legalEntityId = this.legalEntityId();
+    const files = this.files();
+    if (legalEntityId === null || files.length === 0) return;
 
     // `mutateUploadFilesSupplierDocument` calls `inject(Apollo)` internally;
     // it is invoked from `ProgressUploaderService.uploadFiles`'s callback,
@@ -248,40 +275,39 @@ export class SupplierDocumentUploadDialogComponent {
         .uploadFiles(files, (file) =>
           mutateUploadFilesSupplierDocument({
             id: crypto.randomUUID(),
-            tenantId: businessPartner.tenantId,
-            businessPartnerId: businessPartner.id,
+            legalEntityId,
             file,
             relativePathSegments: ['business-partner-portal', 'supplier-document', file.name],
           }),
         )
         .subscribe((results) => {
-          this.uploading.set(false);
-
           // `uploadFiles` never errors the stream — each per-file failure is
-          // caught internally and surfaces as `null` here (and as an ERROR
-          // status in the progress panel). Only report success to the caller
-          // when at least one file actually made it through; otherwise every
-          // upload silently "succeeded" even on total failure.
+          // caught internally and surfaces as `null` here.
           const successCount = results.filter((result) => result !== null).length;
-          const failureCount = results.length - successCount;
 
           if (successCount === 0) {
             toast.error(
               this.transloco.translate('business-partner-portal.supplier-document.UploadAllFailed'),
             );
-            // Keep the dialog open with the same file selection so the user
-            // can inspect the per-file errors (progress panel) and retry.
             return;
           }
 
-          this.pendingFiles.set([]);
-          this.businessPartnerId.set(null);
-          this.uploaded.emit({ successCount, failureCount });
+          this.uploaded.emit({ successCount, failureCount: results.length - successCount });
         }),
     );
+
+    this.resetState();
+    this.uploadStarted.emit();
+  }
+
+  private resetState(): void {
+    this.files.set([]);
+    this.rejectedNames.set([]);
+    this.legalEntityId.set(null);
   }
 
   protected onCancel(): void {
+    this.resetState();
     this.cancel.emit();
   }
 }
