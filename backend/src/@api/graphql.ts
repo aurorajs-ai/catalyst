@@ -79,7 +79,8 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
     TAX_UNMATCHED = "TAX_UNMATCHED",
     TAX_AMBIGUOUS = "TAX_AMBIGUOUS",
     TAX_AMOUNT_MISMATCH = "TAX_AMOUNT_MISMATCH",
-    TOTAL_AMOUNT_MISMATCH = "TOTAL_AMOUNT_MISMATCH"
+    TOTAL_AMOUNT_MISMATCH = "TOTAL_AMOUNT_MISMATCH",
+    PDF_FORWARD_FAILED = "PDF_FORWARD_FAILED"
 }
 
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
