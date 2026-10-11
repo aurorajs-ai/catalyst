@@ -1,11 +1,19 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - body is BusinessPartnerPortalPreviewPurchaseInvoiceHeaderDto (the edited invoice) and the
+ *    operation returns the derived preview, not a list of invoices.
+ *  - the scaffold's `query` and `constraint` body keys are gone: the preview reads one invoice by id.
  */
-import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
+import {
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderDto,
+  BusinessPartnerPortalPurchaseInvoiceHeaderPreviewDto,
+} from '@api/business-partner-portal/purchase-invoice-header/index.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -19,15 +27,14 @@ export class BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController {
   @HttpCode(200)
   @ApiOperation({ summary: 'preview purchase-invoice-header' })
   @ApiOkResponse({
-    description: 'The operation has been successfully executed.',
-    type: BusinessPartnerPortalPurchaseInvoiceHeaderDto,
+    description: 'The amounts, warnings and tax id verdicts derived from the edited invoice.',
+    type: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewDto,
   })
   async main(
-    @Body('query') queryStatement?: QueryStatement,
-    @Body('constraint') constraint?: QueryStatement,
+    @Body() payload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderDto,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(queryStatement, constraint, {
+    return await this.handler.main(payload, {
       timezone,
     });
   }

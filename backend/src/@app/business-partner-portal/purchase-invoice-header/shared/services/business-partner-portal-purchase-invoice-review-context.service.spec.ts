@@ -169,6 +169,69 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     });
   });
 
+  describe('the legal entity of the payload', () => {
+    const SELECTED = {
+      id: 'le-2',
+      countryId: 'country-pt',
+      administrativeAreaLevel1Id: 'region-9',
+      sendWithUnmatchedTaxes: false,
+      rowAmountTolerance: '0.05',
+      totalAmountTolerance: '0.50',
+    };
+
+    it('takes tolerances, territory and catalog from the legal entity selected in the payload, not the stored one', async () => {
+      findLegalEntityService.main.mockResolvedValue(SELECTED);
+
+      const context = await service.load(
+        invoiceId,
+        { businessPartnerId: null, legalEntityId: 'le-2' },
+        handlerMeta as any,
+      );
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith('le-2', undefined, handlerMeta);
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-pt');
+      expect(context.legalEntity).toEqual({
+        administrativeAreaLevel1Id: 'region-9',
+        sendWithUnmatchedTaxes: false,
+        rowAmountTolerance: 0.05,
+        totalAmountTolerance: 0.5,
+      });
+    });
+
+    it('an invoice without legal entity gets catalog and tolerances as soon as the payload selects one', async () => {
+      findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
+      findLegalEntityService.main.mockResolvedValue(SELECTED);
+
+      const context = await service.load(invoiceId, {
+        businessPartnerId: null,
+        legalEntityId: 'le-2',
+      });
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('country-pt');
+      expect(context.catalog).toBe(CATALOG);
+      expect(context.legalEntity.totalAmountTolerance).toBe(0.5);
+    });
+
+    it('the customer-tin verdict input follows the payload: with a selected legal entity the invoice has one and nothing is read', async () => {
+      findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
+      findLegalEntityService.main.mockResolvedValue(SELECTED);
+
+      const context = await service.load(invoiceId, {
+        businessPartnerId: null,
+        legalEntityId: 'le-2',
+      });
+
+      expect(context.customerTin).toEqual({ hasLegalEntity: true, read: null });
+      expect(getTracesService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('a payload without legal entity keeps the stored one', async () => {
+      await service.load(invoiceId, { businessPartnerId: null, legalEntityId: null });
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1', undefined, undefined);
+    });
+  });
+
   describe('stored rows', () => {
     it('returns the lines, line taxes and breakdown with numeric columns converted to numbers', async () => {
       const context = await service.load(invoiceId, { businessPartnerId: null });
@@ -238,6 +301,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
 
       expect(findPartnerService.main).toHaveBeenCalledWith(
         'partner-selected',
+        undefined,
+        undefined,
+      );
+      expect(context.supplierTin.master).toBe('ES B12345678');
+    });
+
+    it('an omitted supplier keeps the stored one: its master tin is read', async () => {
+      const context = await service.load(invoiceId, {});
+
+      expect(findPartnerService.main).toHaveBeenCalledWith(
+        'partner-stored',
         undefined,
         undefined,
       );

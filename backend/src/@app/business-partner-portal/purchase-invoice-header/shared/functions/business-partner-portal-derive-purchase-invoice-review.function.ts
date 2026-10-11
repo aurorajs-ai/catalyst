@@ -1,4 +1,8 @@
-import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum as LegalEntityTinVerdict,
+  BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum as TinVerdict,
+  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType,
+} from '@api/graphql.js';
 import {
   businessPartnerPortalTinKeys,
   businessPartnerPortalTinsMatch,
@@ -87,7 +91,7 @@ export interface BusinessPartnerPortalDerivedWarning {
   detail: Record<string, string | number | boolean | string[] | null>;
 }
 
-export type BusinessPartnerPortalDerivedTinVerdict = 'MATCH' | 'MISMATCH' | 'NO_VERDICT';
+export type BusinessPartnerPortalDerivedTinVerdict = TinVerdict;
 
 export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
   positions: { id: string; taxes: BusinessPartnerPortalDerivedPositionTax[] }[];
@@ -102,8 +106,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
     readTin: string | null;
     masterTin: string | null;
   };
-  /** `WITHOUT_LEGAL_ENTITY` while the invoice has none (it is not editable here), else `NO_VERDICT`. */
-  legalEntityTin: { verdict: 'WITHOUT_LEGAL_ENTITY' | 'NO_VERDICT'; readTin: string | null };
+  /** `WITHOUT_LEGAL_ENTITY` while neither the invoice nor the edit has one, else `NO_VERDICT`. */
+  legalEntityTin: { verdict: LegalEntityTinVerdict; readTin: string | null };
 }
 
 /** Identity of a breakdown row across edits: the catalog tax, or the read percentage without one. */
@@ -298,12 +302,12 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     businessPartnerPortalTinKeys(read).length > 0 &&
     businessPartnerPortalTinKeys(master).length > 0;
   const verdict: BusinessPartnerPortalDerivedTinVerdict = !hasVerdict
-    ? 'NO_VERDICT'
+    ? TinVerdict.NO_VERDICT
     : businessPartnerPortalTinsMatch(read, master)
-      ? 'MATCH'
-      : 'MISMATCH';
+      ? TinVerdict.MATCH
+      : TinVerdict.MISMATCH;
 
-  if (verdict === 'MISMATCH') {
+  if (verdict === TinVerdict.MISMATCH) {
     warnings.push({
       code: EventType.SUPPLIER_TIN_MISMATCH,
       rowKind: null,
@@ -333,7 +337,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     warnings,
     supplierTin: { verdict, readTin: read, masterTin: master },
     legalEntityTin: hasLegalEntity
-      ? { verdict: 'NO_VERDICT', readTin: null }
-      : { verdict: 'WITHOUT_LEGAL_ENTITY', readTin: customerReadTin },
+      ? { verdict: LegalEntityTinVerdict.NO_VERDICT, readTin: null }
+      : { verdict: LegalEntityTinVerdict.WITHOUT_LEGAL_ENTITY, readTin: customerReadTin },
   };
 }

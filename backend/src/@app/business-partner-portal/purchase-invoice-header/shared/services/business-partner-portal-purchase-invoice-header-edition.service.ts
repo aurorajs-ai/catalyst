@@ -106,19 +106,21 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
   /**
    * Checks the payment method (only when the payload carries `paymentMethodId`), computes the delta
    * and the master-data copy. A supplier or legal entity that changes to a non-null id copies the
-   * master's fiscal data; so does `isSupplierSelected` (only the review save passes it) for the
-   * supplier of the payload, even when it is the same one. The copy wins over the values of the
-   * same payload.
+   * master's fiscal data; so does `isSupplierSelected` / `isLegalEntitySelected` (only the review
+   * save passes them) for the supplier / legal entity of the payload, even when it is the same one.
+   * The copy wins over the values of the same payload.
    */
   async prepare({
     invoice,
     payload,
     isSupplierSelected = false,
+    isLegalEntitySelected = false,
     handlerMeta,
   }: {
     invoice: BusinessPartnerPortalPurchaseInvoiceHeader;
     payload: BusinessPartnerPortalPurchaseInvoiceHeaderEditionPayload;
     isSupplierSelected?: boolean;
+    isLegalEntitySelected?: boolean;
     handlerMeta?: BusinessPartnerPortalPurchaseInvoiceHeaderEditionMeta;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition> {
     if (payload.paymentMethodId !== undefined) {
@@ -139,7 +141,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
     const origin = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.MANUAL_ASSIGNMENT;
     const supplierId =
       dataToUpdate.businessPartnerId || (isSupplierSelected ? payload.businessPartnerId : null);
-    const isLegalEntityAssigned = !!dataToUpdate.legalEntityId;
+    const legalEntityId =
+      dataToUpdate.legalEntityId || (isLegalEntitySelected ? payload.legalEntityId : null);
     const supplierCopy = supplierId
       ? await this.masterDataCopyService.supplier({
           invoice: {
@@ -157,14 +160,14 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
           accountId,
         })
       : null;
-    const legalEntityCopy = isLegalEntityAssigned
+    const legalEntityCopy = legalEntityId
       ? await this.masterDataCopyService.legalEntity({
           invoice: {
             id: payload.id,
             legalEntityLegalName: invoice.legalEntityLegalName,
             legalEntityTin: invoice.legalEntityTin,
           },
-          legalEntityId: dataToUpdate.legalEntityId!,
+          legalEntityId,
           origin,
           accountId,
         })

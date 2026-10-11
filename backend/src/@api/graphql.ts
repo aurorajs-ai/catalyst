@@ -1266,6 +1266,7 @@ export interface BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmo
 
 export interface BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
     id: string;
+    legalEntityId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     invoiceDate?: Nullable<GraphQLISODateTime>;
@@ -1276,6 +1277,7 @@ export interface BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
     notes?: Nullable<GraphQLString>;
     hasManualTaxAmounts: GraphQLBoolean;
     isSupplierSelected: GraphQLBoolean;
+    isLegalEntitySelected: GraphQLBoolean;
     customFieldValues?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput[]>;
     positions: BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput[];
     taxBreakdownAmounts: BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmountInput[];
@@ -1283,6 +1285,7 @@ export interface BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
 
 export interface BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput {
     id: string;
+    legalEntityId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
     fiscalPositionId?: Nullable<string>;
     hasManualTaxAmounts: GraphQLBoolean;

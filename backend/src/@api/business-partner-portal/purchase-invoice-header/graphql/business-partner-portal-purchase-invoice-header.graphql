@@ -363,9 +363,12 @@ lines and taxes; an id missing from the payload is deleted. No amount, percentag
 or legal-entity field, extractedData or total is accepted: subtotal and taxAmount are derived by the
 server, the total is the one read. isSupplierSelected is true when the reviewer selected a supplier
 in the selector during this edit, even the same one: the save then repeats the master-data copy.
+isLegalEntitySelected says the same of the legal-entity selector, which also assigns a legal entity
+to an invoice that has none; a null or absent legalEntityId keeps the stored one.
 """
 input BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
   id: ID!
+  legalEntityId: ID
   businessPartnerId: ID
   supplierInvoiceNumber: GraphQLString
   invoiceDate: GraphQLISODateTime
@@ -376,6 +379,7 @@ input BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
   notes: GraphQLString
   hasManualTaxAmounts: GraphQLBoolean!
   isSupplierSelected: GraphQLBoolean!
+  isLegalEntitySelected: GraphQLBoolean!
   customFieldValues: [BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput!]
   positions: [BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput!]!
   taxBreakdownAmounts: [BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmountInput!]!
@@ -383,10 +387,12 @@ input BusinessPartnerPortalSavePurchaseInvoiceHeaderInput {
 
 """
 Payload of the preview operation: what the derivation needs and nothing else. It reads and writes
-nothing.
+nothing. legalEntityId is the legal entity selected in the edit (the stored one when absent): the
+catalog, the tolerances and the customer verdict come from it.
 """
 input BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput {
   id: ID!
+  legalEntityId: ID
   businessPartnerId: ID
   fiscalPositionId: ID
   hasManualTaxAmounts: GraphQLBoolean!
@@ -461,8 +467,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict {
 }
 
 """
-WITHOUT_LEGAL_ENTITY while the invoice has no legal entity (it is not editable on the screen);
-NO_VERDICT otherwise: there is no customer tax id mismatch rule.
+WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; NO_VERDICT otherwise: there is no customer tax id mismatch rule.
 """
 enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
   WITHOUT_LEGAL_ENTITY

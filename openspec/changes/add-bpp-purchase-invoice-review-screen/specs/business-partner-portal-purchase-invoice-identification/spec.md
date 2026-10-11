@@ -6,7 +6,8 @@ The update-by-id operation of the invoice and the review save operation
 (`businessPartnerPortalSavePurchaseInvoiceHeader`) SHALL run the supplier copy only when the payload's
 `businessPartnerId` is not null and differs from the stored one (or, in the review save only, when
 the payload carries `isSupplierSelected: true` with a non-null `businessPartnerId`, even unchanged), and the legal-entity copy only when
-`legalEntityId` is not null and differs from the stored one. The copied values SHALL win over any
+`legalEntityId` is not null and differs from the stored one (or, in the review save only, when the
+payload carries `isLegalEntitySelected: true` with a non-null `legalEntityId`, even unchanged). The copied values SHALL win over any
 `supplier*` or `legalEntity*` value sent in the same payload, and the copy SHALL be persisted in the
 same transaction as the rest of the update with its trace line. When the stored state is
 `BLOCKED_WITHOUT_SUPPLIER` and a supplier is assigned this way, the invoice SHALL move to `EXTRACTED`
@@ -33,6 +34,11 @@ operations SHALL share one implementation of this behavior, so they cannot diver
 
 - **WHEN** a reviewer re-selects the already assigned supplier and saves through the review save
 - **THEN** the master data are copied again with a `MANUAL_ASSIGNMENT` trace line
+
+#### Scenario: An explicitly selected legal entity copies even when unchanged
+
+- **WHEN** a reviewer re-selects the already assigned legal entity and saves through the review save
+- **THEN** `legalEntityLegalName` and `legalEntityTin` are copied again with a `LEGAL_ENTITY_DATA_COPIED` trace line of origin `MANUAL_ASSIGNMENT`
 
 #### Scenario: An assignment in review does not move the invoice
 
