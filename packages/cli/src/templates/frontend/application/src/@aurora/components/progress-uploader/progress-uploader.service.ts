@@ -44,7 +44,8 @@ export class ProgressUploaderService {
   readonly visible = this.visibleSignal.asReadonly();
 
   /**
-   * Tracks `files` as new upload items and runs `uploadFn` once per file,
+   * Tracks `files` as new upload items (resetting the list first when every previous item has
+   * settled) and runs `uploadFn` once per file,
    * updating each item's status as its own call settles. A failing file is
    * caught so it does not abort the others — the returned Observable emits
    * once every file has settled (successfully or not).
@@ -59,6 +60,11 @@ export class ProgressUploaderService {
     files: File[],
     uploadFn: (file: File, index: number) => Observable<T>,
   ): Observable<(T | null)[]> {
+    // A new batch replaces the history of settled ones; a batch still in flight is never dropped.
+    const hasInFlight = this.uploadsSignal().some(
+      (item) => item.status === UPLOAD_STATUS.PENDING || item.status === UPLOAD_STATUS.UPLOADING,
+    );
+    if (!hasInFlight) this.uploadsSignal.set([]);
     const startIndex = this.uploadsSignal().length;
     const items: UploadItem[] = files.map((file) => ({
       fileName: file.name,
