@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-11 10:36'
+updated_date: '2026-10-11 15:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -31,7 +31,7 @@ LISTAS — sin dependencias abiertas
   T-154 [To Do] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura
+  T-165 [In Progress] - Adoptar los campos personalizados en la cabecera y la línea de factura
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
