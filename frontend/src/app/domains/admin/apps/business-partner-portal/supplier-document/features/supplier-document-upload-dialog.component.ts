@@ -78,7 +78,8 @@ export interface SupplierDocumentUploadResult {
             </p>
           </hlm-dialog-header>
 
-          <div class="space-y-4">
+          <!-- min-w-0: a grid item grows to its longest file name otherwise, pushing the content out of the dialog. -->
+          <div class="min-w-0 space-y-4">
             <hlm-field>
               <label hlmFieldLabel>
                 {{ t('business-partner-portal.supplier-document.LegalEntityId') }}
@@ -150,7 +151,7 @@ export interface SupplierDocumentUploadResult {
             }
 
             @if (files().length > 0) {
-              <ul class="space-y-1">
+              <ul class="max-h-60 space-y-1 overflow-y-auto">
                 @for (file of files(); track file) {
                   <li
                     data-testid="upload-row"
