@@ -43,6 +43,11 @@ const meta: Meta<SearchSelect> = {
         'Shown inside the popover when the user query filters out every option. Should be already translated by the host (e.g. `t("Aurora.NoResults")`).',
     },
     valueChange: { action: 'valueChange' },
+    selected: {
+      action: 'selected',
+      description:
+        'Emits the picked `Option.value` (or `null`) on EVERY user pick, including the option that is already selected, where `valueChange` stays silent because the value did not change. Use it when re-selecting the same option must trigger something, such as repeating a master-data copy.',
+    },
   },
   args: {
     value: null,

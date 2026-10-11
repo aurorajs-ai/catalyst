@@ -4,10 +4,7 @@ import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/route
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  purchaseInvoiceHeaderDetailResolver,
-  purchaseInvoiceHeaderNewResolver,
-} from './purchase-invoice-header.resolvers';
+import { purchaseInvoiceHeaderDetailResolver } from './purchase-invoice-header.resolvers';
 
 /**
  * Pins the eager-load contract of the DETAIL resolver, which is what actually
@@ -98,6 +95,8 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
       relations: { taxes: true, customFieldValues: true },
     });
     expect(relations?.['taxBreakdowns']).toBe(true);
+    // The supplier name lives in the tenant of the business partner.
+    expect(relations?.['businessPartner']).toEqual({ relations: { tenant: true } });
     expect(relations?.['customFieldValues']).toBe(true);
   });
 
@@ -125,17 +124,6 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
 
     it('requests only OUTGOING methods in the detail resolver', async () => {
       await runResolver('inv-1');
-
-      expect(paymentMethodQueryVariables().query?.where).toEqual({
-        direction: { eq: 'OUTGOING' },
-      });
-    });
-
-    it('requests only OUTGOING methods in the new resolver', async () => {
-      const result = TestBed.runInInjectionContext(() =>
-        purchaseInvoiceHeaderNewResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-      );
-      if (isObservable(result)) await firstValueFrom(result);
 
       expect(paymentMethodQueryVariables().query?.where).toEqual({
         direction: { eq: 'OUTGOING' },

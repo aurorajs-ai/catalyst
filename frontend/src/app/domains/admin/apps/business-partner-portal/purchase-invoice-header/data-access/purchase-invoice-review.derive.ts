@@ -354,8 +354,22 @@ export function groupReviewWarnings(
   return groups;
 }
 
-/** What the screen shows before any preview: the stored amounts and no warning. */
-export function viewFromModel(model: PurchaseInvoiceReviewModel): PurchaseInvoiceReviewView {
+/** The tax id verdicts the screen shows before any preview answered. */
+export interface ReviewTinVerdicts {
+  supplierTin: PurchaseInvoiceReviewView['supplierTin'];
+  legalEntityTin: PurchaseInvoiceReviewView['legalEntityTin'];
+}
+
+const NO_TIN_VERDICTS: ReviewTinVerdicts = { supplierTin: null, legalEntityTin: null };
+
+/**
+ * What the screen shows before any preview: the stored amounts, the verdicts the trace recorded
+ * and no other warning.
+ */
+export function viewFromModel(
+  model: PurchaseInvoiceReviewModel,
+  tins: ReviewTinVerdicts = NO_TIN_VERDICTS,
+): PurchaseInvoiceReviewView {
   return {
     positions: [...model.positions]
       .sort(byPositionNumber)
@@ -373,8 +387,8 @@ export function viewFromModel(model: PurchaseInvoiceReviewModel): PurchaseInvoic
     expectedTotalAmount: model.totalAmount,
     totalAmount: model.totalAmount,
     warnings: emptyWarnings(),
-    supplierTin: null,
-    legalEntityTin: null,
+    supplierTin: tins.supplierTin,
+    legalEntityTin: tins.legalEntityTin,
   };
 }
 
@@ -402,4 +416,195 @@ export function mergePreviewIntoView(
     supplierTin: preview.supplierTin,
     legalEntityTin: preview.legalEntityTin,
   };
+}
+
+/** A catalog tax as the line selector needs it. */
+export interface PurchaseTaxCatalogItem {
+  id: string;
+  name: string;
+  percentage: number;
+}
+
+export interface ReviewSelectOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * A business partner has no name of its own: it lives in its tenant (the master-data copy takes
+ * `supplierLegalName` from there), so the label is the tenant name and the tax id.
+ */
+export function supplierOptionOf(supplier: {
+  id: string;
+  externalId?: string | null;
+  tin?: string | null;
+  tenant?: { name?: string | null } | null;
+}): ReviewSelectOption {
+  const label = [supplier.tenant?.name, supplier.tin].filter((part) => part).join(' · ');
+
+  return { value: supplier.id, label: label || (supplier.externalId ?? '') };
+}
+
+/** The legal-entity master copies its legal name onto the invoice, so that is what the reviewer knows it by. */
+export function legalEntityOptionOf(legalEntity: {
+  id: string;
+  name: string;
+  legalName?: string | null;
+}): ReviewSelectOption {
+  return { value: legalEntity.id, label: legalEntity.legalName ?? legalEntity.name };
+}
+
+export function taxOptionOf(tax: PurchaseTaxCatalogItem): ReviewSelectOption {
+  return { value: tax.id, label: `${tax.name} (${tax.percentage}%)` };
+}
+
+/** SENT and ARCHIVED invoices are frozen; the backend rejects the save with 409 as well. */
+const LOCKED_STATE_CATEGORIES: ReadonlySet<string> = new Set(['SENT', 'ARCHIVED']);
+
+export function isInvoiceEditable(
+  invoice: BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined,
+): boolean {
+  const category = invoice?.state?.category?.code;
+
+  return !(category && LOCKED_STATE_CATEGORIES.has(category));
+}
+
+/** Renumbers the lines 1..n in their current array order: that order is what the save stores. */
+function renumbered(positions: ReviewPositionModel[]): ReviewPositionModel[] {
+  return positions.map((position, index) => ({ ...position, positionNumber: index + 1 }));
+}
+
+const sortedPositions = (model: PurchaseInvoiceReviewModel): ReviewPositionModel[] =>
+  [...model.positions].sort(byPositionNumber);
+
+/** A line added on this screen is stored with the defaults of its read-only columns. */
+export function addPosition(
+  model: PurchaseInvoiceReviewModel,
+  id: string,
+  definitions: PurchaseInvoiceReviewDefinitions = NO_DEFINITIONS,
+): PurchaseInvoiceReviewModel {
+  const seed = buildCustomFieldCaptureModel(definitions.line, []);
+  const added: ReviewPositionModel = {
+    id,
+    positionNumber: 0,
+    description: '',
+    productCode: null,
+    quantity: 1,
+    unitPrice: 0,
+    positionTotal: 0,
+    taxes: [],
+    customFieldValues: { ...seed },
+    customFieldSeed: seed,
+  };
+
+  return { ...model, positions: renumbered([...sortedPositions(model), added]) };
+}
+
+export function removePosition(
+  model: PurchaseInvoiceReviewModel,
+  id: string,
+): PurchaseInvoiceReviewModel {
+  return {
+    ...model,
+    positions: renumbered(sortedPositions(model).filter((position) => position.id !== id)),
+  };
+}
+
+export function movePosition(
+  model: PurchaseInvoiceReviewModel,
+  previousIndex: number,
+  currentIndex: number,
+): PurchaseInvoiceReviewModel {
+  const positions = sortedPositions(model);
+  const [moved] = positions.splice(previousIndex, 1);
+  positions.splice(currentIndex, 0, moved);
+
+  return { ...model, positions: renumbered(positions) };
+}
+
+/**
+ * Applies the catalog taxes picked in the line selector. A tax that stays keeps its stored row (so
+ * the backend updates it), a new one gets a client row id, a deselected one goes; unmatched rows
+ * are not in the selector and stay until `removeUnmatchedTax`.
+ */
+export function setPositionTaxes(
+  position: ReviewPositionModel,
+  taxIds: ReadonlyArray<string>,
+  catalog: ReadonlyArray<PurchaseTaxCatalogItem>,
+  newId: () => string,
+): ReviewPositionModel {
+  const wanted = new Set(taxIds);
+  const kept = position.taxes.filter(({ taxId }) => taxId === null || wanted.has(taxId));
+  const present = new Set(kept.map(({ taxId }) => taxId));
+  const added: ReviewTaxModel[] = taxIds
+    .filter((taxId) => !present.has(taxId))
+    .map((taxId) => {
+      const tax = catalog.find(({ id }) => id === taxId);
+
+      return {
+        id: newId(),
+        taxId,
+        label: tax?.name ?? null,
+        percentage: tax?.percentage ?? null,
+        amount: null,
+      };
+    });
+
+  return { ...position, taxes: [...kept, ...added] };
+}
+
+export function removeUnmatchedTax(
+  position: ReviewPositionModel,
+  taxRowId: string,
+): ReviewPositionModel {
+  return {
+    ...position,
+    taxes: position.taxes.filter(({ id, taxId }) => !(id === taxRowId && taxId === null)),
+  };
+}
+
+/**
+ * Aligns the breakdown rows of the model with the rows the preview derived, so every row the
+ * screen shows has an amount field to bind. A new row starts with no typed amount (null), except
+ * in manual mode, where it starts from the amount shown; an amount already there is never
+ * replaced, and a row the lines no longer carry goes. When no row changes the same model comes
+ * back, so the preview it triggers cannot trigger another one.
+ */
+export function reconcileBreakdowns(
+  model: PurchaseInvoiceReviewModel,
+  preview: PurchaseInvoiceReviewPreview,
+): PurchaseInvoiceReviewModel {
+  const current = new Map(model.taxBreakdowns.map((row) => [row.key, row]));
+  const rows: ReviewBreakdownModel[] = preview.taxBreakdowns.map((derived) => ({
+    key: derived.key,
+    taxId: derived.taxId ?? null,
+    label: derived.label ?? null,
+    percentage: derived.percentage ?? null,
+    base: derived.base,
+    amount: current.has(derived.key)
+      ? current.get(derived.key)!.amount
+      : model.hasManualTaxAmounts
+        ? derived.amount
+        : null,
+  }));
+  const unchanged =
+    rows.length === model.taxBreakdowns.length &&
+    rows.every((row, index) => {
+      const previous = model.taxBreakdowns[index];
+
+      return previous.key === row.key && previous.amount === row.amount;
+    });
+
+  return unchanged ? model : { ...model, taxBreakdowns: rows };
+}
+
+const AMOUNT_FORMAT = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: true,
+});
+
+/** Display only: the figure was derived by the backend, this just writes it. */
+export function formatAmount(value: number | null | undefined): string {
+  return value == null ? '' : AMOUNT_FORMAT.format(value);
 }

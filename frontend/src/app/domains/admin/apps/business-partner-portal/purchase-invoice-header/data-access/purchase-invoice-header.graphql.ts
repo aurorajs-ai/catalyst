@@ -241,6 +241,14 @@ export const findByIdQuery: TypedDocumentNode<
       # #region customizations
       # The generator does not emit one-to-many navigations: the invoice detail reads its state
       # history (written by the automation state machine) and its trace for the timeline.
+      # The supplier name lives in the tenant of the business partner.
+      businessPartner {
+        id
+        tenant {
+          id
+          name
+        }
+      }
       stateHistories {
         id
         rowId

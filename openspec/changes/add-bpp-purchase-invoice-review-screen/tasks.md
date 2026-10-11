@@ -60,18 +60,18 @@
 
 ## 12. Frontend review screen
 
-- [ ] 12.1 Write failing component specs for the `ui/` pieces: document panel (PDF → viewer, image → `<img>`, URL re-read on image error and after 9 minutes), lines grid (add, delete, reorder, read-only quantity/unit price/product code), line tax selector with unmatched chips, per-line custom-field panel, breakdown switch and editable manual amounts, totals and warnings, TIN verdict showing both tins; verify they fail with the scoped `npx ng test --include=...` of 11.1
-- [ ] 12.2 Implement the `ui/` components with Spartan Helm primitives only; verify 12.1 passes
-- [ ] 12.3 Write failing specs for the header form as the single invoice Signal Form (supplier selector filtered by legal entity, showing an out-of-filter current value, legal-entity selector (assigns one to an invoice without it; re-selecting sets `isLegalEntitySelected`), re-selecting the same supplier sets `isSupplierSelected`, OUTGOING-only payment methods, fiscal copy read-only, `applyEach` over positions and custom fields, debounced preview, submit payload) and for the detail container (opens read-only, Modificar hidden for SENT/ARCHIVED, Modificar → edit, Cancelar restores, Guardar → read-only with the saved invoice); verify they fail with the scoped `npx ng test --include=...`
-- [ ] 12.4 Rewrite `features/purchase-invoice-header-form.component.ts` and `features/purchase-invoice-header-detail.component.ts` in place (split layout with `HlmResizableImports`, timeline and source-document customizations kept); verify 12.3 passes and `npx ng build` succeeds
+- [x] 12.1 Write failing component specs for the `ui/` pieces: document panel (PDF → viewer, image → `<img>`, URL re-read on image error and after 9 minutes), lines grid (add, delete, reorder, read-only quantity/unit price/product code), line tax selector with unmatched chips, per-line custom-field panel, breakdown switch and editable manual amounts, totals and warnings, TIN verdict showing both tins; verify they fail with the scoped `npx ng test --include=...` of 11.1
+- [x] 12.2 Implement the `ui/` components with Spartan Helm primitives only; verify 12.1 passes
+- [x] 12.3 Write failing specs for the header form as the single invoice Signal Form (supplier selector filtered by legal entity, showing an out-of-filter current value, legal-entity selector (assigns one to an invoice without it; re-selecting sets `isLegalEntitySelected`), re-selecting the same supplier sets `isSupplierSelected`, OUTGOING-only payment methods, fiscal copy read-only, `applyEach` over positions and custom fields, debounced preview, submit payload) and for the detail container (opens read-only, Modificar hidden for SENT/ARCHIVED, Modificar → edit, Cancelar restores, Guardar → read-only with the saved invoice); verify they fail with the scoped `npx ng test --include=...`
+- [x] 12.4 Rewrite `features/purchase-invoice-header-form.component.ts` and `features/purchase-invoice-header-detail.component.ts` in place (split layout with `HlmResizableImports`, timeline and source-document customizations kept); verify 12.3 passes and `npx ng build` succeeds
 
 ## 13. Routes and list
 
-- [ ] 13.1 Verify the regenerated `business-partner-portal.routes.ts` keeps `purchase-invoice-header/edit/:id` on the detail component and has no `/new`, and that the list has no "New" button; re-apply any hand-added route the regen dropped; verify with `npx ng build` and the list component spec
+- [x] 13.1 Verify the regenerated `business-partner-portal.routes.ts` keeps `purchase-invoice-header/edit/:id` on the detail component and has no `/new`, and that the list has no "New" button; re-apply any hand-added route the regen dropped; verify with `npx ng build` and the list component spec
 
 ## 14. Translations
 
-- [ ] 14.1 Add the screen keys (Modificar, Guardar, Cancelar, automatic/manual switch, warnings, TIN verdict, unmatched tax, document panel states) to `frontend/public/i18n/business-partner-portal/es.json` and `en.json`; verify every key used in the new templates exists in both files (grep over the templates) and the screen renders in both languages
+- [x] 14.1 Add the screen keys (Modificar, Guardar, Cancelar, automatic/manual switch, warnings, TIN verdict, unmatched tax, document panel states) to `frontend/public/i18n/business-partner-portal/es.json` and `en.json`; verify every key used in the new templates exists in both files (grep over the templates) and the screen renders in both languages
 
 ## 15. Documentation
 

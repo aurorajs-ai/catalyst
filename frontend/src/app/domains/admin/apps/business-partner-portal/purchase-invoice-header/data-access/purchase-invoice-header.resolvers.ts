@@ -51,34 +51,29 @@ export const purchaseInvoiceHeaderListResolver: ResolveFn<{
   return forkJoin({ pagination: pagination$ });
 };
 
-export const purchaseInvoiceHeaderNewResolver: ResolveFn<{
-  legalEntityOptions: BusinessPartnerPortalLegalEntity[];
-  fiscalPositionOptions: FiscalPosition[];
-  paymentMethodOptions: BusinessPartnerPortalPaymentMethod[];
-}> = () => {
-  const legalEntityOptions$ = queryGet(
-    LEGAL_ENTITY_LIST_CONFIG.queryGet,
-    LEGAL_ENTITY_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as BusinessPartnerPortalLegalEntity[]));
-  const fiscalPositionOptions$ = queryGet(
-    POSITION_LIST_CONFIG.queryGet,
-    POSITION_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as FiscalPosition[]));
-  const paymentMethodOptions$ = queryGet(
-    PAYMENT_METHOD_LIST_CONFIG.queryGet,
-    PAYMENT_METHOD_LIST_CONFIG.getKey,
-    // #region customizations
-    { query: { where: OUTGOING_PAYMENT_METHOD_WHERE, order: buildSortOrder([]) } },
-    // #endregion
-  ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMethod[]));
-  return forkJoin({
-    legalEntityOptions: legalEntityOptions$,
-    fiscalPositionOptions: fiscalPositionOptions$,
-    paymentMethodOptions: paymentMethodOptions$,
-  });
-};
+// #region customizations
+// Eager-load the relations (incl. supplierDocument) so the detail can render
+// the linked document. Selecting the sub-fields in the GraphQL document is
+// NOT enough: only `constraint.relations` makes the backend build the
+// Drizzle `with`, otherwise `item.supplierDocument` comes back null.
+// The state history and the trace are one-to-many navigations the columns never declare, so
+// they are added by hand; the history is read together with the states it moves between.
+// Both carry the account that acted and, through it, the user whose name the timeline shows.
+const author = { account: { relations: { user: true } } } as const;
+export const purchaseInvoiceHeaderReviewRelations = () =>
+  ({
+    ...getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns()),
+    // The supplier name lives in the tenant of the business partner.
+    businessPartner: { relations: { tenant: true } },
+    customFieldValues: true,
+    // The review screen edits the lines and the breakdown: each line comes with its taxes and the
+    // values of its custom fields.
+    positions: { relations: { taxes: true, customFieldValues: true } },
+    taxBreakdowns: true,
+    stateHistories: { relations: { fromState: true, toState: true, ...author } },
+    traces: { relations: author },
+  }) as const;
+// #endregion
 
 export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   {
@@ -92,24 +87,8 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   if (!id) return null;
   const { queryObject, objectKey } = PURCHASE_INVOICE_HEADER_DETAIL_CONFIG;
   // #region customizations
-  // Eager-load the relations (incl. supplierDocument) so the detail can render
-  // the linked document. Selecting the sub-fields in the GraphQL document is
-  // NOT enough: only `constraint.relations` makes the backend build the
-  // Drizzle `with`, otherwise `item.supplierDocument` comes back null.
-  // The state history and the trace are one-to-many navigations the columns never declare, so
-  // they are added by hand; the history is read together with the states it moves between.
-  // Both carry the account that acted and, through it, the user whose name the timeline shows.
-  const author = { account: { relations: { user: true } } } as const;
-  const relations = {
-    ...getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns()),
-    customFieldValues: true,
-    // The review screen edits the lines and the breakdown: each line comes with its taxes and the
-    // values of its custom fields.
-    positions: { relations: { taxes: true, customFieldValues: true } },
-    taxBreakdowns: true,
-    stateHistories: { relations: { fromState: true, toState: true, ...author } },
-    traces: { relations: author },
-  } as const;
+  // The relations are shared with the re-read the review screen does after a save.
+  const relations = purchaseInvoiceHeaderReviewRelations();
   const item$ = queryFindById(queryObject, objectKey, id, { constraint: { relations } }).pipe(
     map((item) => (item ?? null) as BusinessPartnerPortalPurchaseInvoiceHeader | null),
   );

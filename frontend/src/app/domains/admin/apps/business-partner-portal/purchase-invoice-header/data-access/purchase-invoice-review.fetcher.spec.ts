@@ -4,11 +4,15 @@ import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  findByIdQuery,
   previewPurchaseInvoiceHeaderQuery,
   savePurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import {
   previewPurchaseInvoiceReview,
+  readPurchaseInvoiceForReview,
+  readPurchaseTaxCatalog,
+  readSuppliersOfLegalEntity,
   readSupplierDocumentFileUrl,
   savePurchaseInvoiceReview,
 } from './purchase-invoice-review.fetcher';
@@ -109,6 +113,72 @@ describe('purchase-invoice-review.fetcher', () => {
       expect(
         await firstValueFrom(inContext(() => readSupplierDocumentFileUrl('doc-1'))),
       ).toBeNull();
+    });
+  });
+
+  describe('readSuppliersOfLegalEntity', () => {
+    it('filters the business partners by the legal entity they are assigned to', async () => {
+      const suppliers = [{ id: 'bp-1', externalId: 'S-1', tin: 'B1' }];
+      query.mockReturnValue(of({ data: { objects: suppliers } }));
+
+      const result = await firstValueFrom(
+        inContext(() => readSuppliersOfLegalEntity('le-1', '')),
+      );
+
+      expect(result).toBe(suppliers);
+      const { variables } = query.mock.calls[0][0];
+      expect(variables.query.where).toEqual({ legalEntities: { id: { eq: 'le-1' } } });
+      expect(variables.query.limit).toBeGreaterThan(0);
+      // The name lives in the tenant of the business partner: it must be loaded and sorted by.
+      expect(variables.constraint).toEqual({ relations: { tenant: true } });
+      expect(variables.query.order).toEqual([{ field: 'tenant.name', dir: 'asc' }]);
+    });
+
+    it('adds the typed text as a name or tax id search', async () => {
+      query.mockReturnValue(of({ data: { objects: [] } }));
+
+      await firstValueFrom(inContext(() => readSuppliersOfLegalEntity('le-1', 'B12')));
+
+      expect(query.mock.calls[0][0].variables.query.where).toEqual({
+        and: [
+          { legalEntities: { id: { eq: 'le-1' } } },
+          { or: [{ tenant: { name: { iLike: '%B12%' } } }, { tin: { iLike: '%B12%' } }] },
+        ],
+      });
+    });
+  });
+
+  describe('readPurchaseTaxCatalog', () => {
+    it('asks for the active purchase taxes of the country', async () => {
+      const taxes = [{ id: 'tax-21', name: 'VAT', percentage: 21 }];
+      query.mockReturnValue(of({ data: { objects: taxes } }));
+
+      const result = await firstValueFrom(inContext(() => readPurchaseTaxCatalog('country-es')));
+
+      expect(result).toBe(taxes);
+      expect(query.mock.calls[0][0].variables.query.where).toEqual({
+        countryId: { eq: 'country-es' },
+        scope: { eq: 'PURCHASES' },
+        isActive: { eq: true },
+      });
+    });
+  });
+
+  describe('readPurchaseInvoiceForReview', () => {
+    it('re-reads the invoice by id with the relations of the detail, bypassing the cache', async () => {
+      const fresh = { id: 'inv-1', supplierInvoiceNumber: 'AS-STORED' };
+      query.mockReturnValue(of({ data: { object: fresh } }));
+
+      const result = await firstValueFrom(inContext(() => readPurchaseInvoiceForReview('inv-1')));
+
+      expect(result).toBe(fresh);
+      const request = query.mock.calls[0][0];
+      expect(request.query).toBe(findByIdQuery);
+      expect(request.fetchPolicy).toBe('network-only');
+      expect(request.variables.id).toBe('inv-1');
+      expect(Object.keys(request.variables.constraint.relations)).toEqual(
+        expect.arrayContaining(['positions', 'taxBreakdowns', 'stateHistories', 'traces']),
+      );
     });
   });
 });

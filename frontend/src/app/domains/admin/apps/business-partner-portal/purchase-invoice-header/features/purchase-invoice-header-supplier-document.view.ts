@@ -10,12 +10,34 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
  */
 interface SupplierDocumentFileDescriptor {
   url?: string;
+  mimetype?: string;
+  originFilename?: string;
 }
 
+/** How the document panel shows the file: the PDF viewer, an `<img>`, or only a link. */
+export type SupplierDocumentKind = 'pdf' | 'image' | 'other';
+
 export interface SupplierDocumentView {
+  id: string;
   documentNumber: string;
   status: string;
   fileUrl: string | null;
+  kind: SupplierDocumentKind;
+}
+
+const IMAGE_EXTENSION = /\.(jpe?g|png)$/i;
+
+/** The mime type decides; the extension is the fallback for a generic `octet-stream` upload. */
+function kindOf(file: SupplierDocumentFileDescriptor | null): SupplierDocumentKind {
+  const mimetype = file?.mimetype?.toLowerCase() ?? '';
+  const name = file?.originFilename ?? '';
+
+  if (mimetype === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
+  if (mimetype === 'image/jpeg' || mimetype === 'image/png' || IMAGE_EXTENSION.test(name)) {
+    return 'image';
+  }
+
+  return 'other';
 }
 
 /**
@@ -35,10 +57,12 @@ export function resolveSupplierDocumentView(
   const file = supplierDocument.file as SupplierDocumentFileDescriptor | null;
 
   return {
+    id: supplierDocument.id,
     documentNumber: supplierDocument.documentNumber ?? '',
     status: supplierDocument.status,
     // supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-004),
     // so `url` arrives root-relative and needs the API origin to be followable.
     fileUrl: resolveStorageFileUrl(file?.url),
+    kind: kindOf(file),
   };
 }
