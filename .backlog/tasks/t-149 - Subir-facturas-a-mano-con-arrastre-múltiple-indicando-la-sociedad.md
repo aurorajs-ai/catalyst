@@ -1,10 +1,10 @@
 ---
 id: T-149
 title: Subir facturas a mano con arrastre múltiple indicando la sociedad
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-10-11 08:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
