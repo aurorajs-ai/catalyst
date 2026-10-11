@@ -17,6 +17,7 @@
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.js';
+import { shortenIdentifier } from '../utils/code-gen.js';
 import { getGraphqlTypeProperty, getPropertyDrizzleColumn } from './property-mappers.js';
 
 /** camelCase FK column name on the value table pointing back at the parent row (e.g. `drizzleShowcaseId`). */
@@ -29,9 +30,23 @@ export function getCustomFieldValueTableSymbol(schema: ModuleDefinitionSchema): 
   return `${toCamelCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}CustomFieldValueTable`;
 }
 
-/** `<bc>_<module>_custom_field_value` — the physical Postgres table name. */
+/**
+ * Longest table name whose derived identifiers still fit Postgres' 63-char limit: drizzle-kit
+ * names the identity sequence `<table>_row_id_seq` (the longest suffix, 11 chars) and Postgres the
+ * primary key `<table>_pkey`. Tables and sequences share one relation namespace, so a sequence
+ * truncated onto its table's truncated name fails CREATE TABLE with `42P07`.
+ */
+const MAX_TABLE_NAME_LENGTH = 63 - '_row_id_seq'.length;
+
+/**
+ * `<bc>_<module>_custom_field_value` — the physical Postgres table name; a name over
+ * {@link MAX_TABLE_NAME_LENGTH} is shortened with the same hash-suffix rule as the index names.
+ */
 export function getCustomFieldValueTableName(schema: ModuleDefinitionSchema): string {
-  return `${toSnakeCase(schema.boundedContextName)}_${toSnakeCase(schema.moduleName)}_custom_field_value`;
+  return shortenIdentifier(
+    `${toSnakeCase(schema.boundedContextName)}_${toSnakeCase(schema.moduleName)}_custom_field_value`,
+    MAX_TABLE_NAME_LENGTH,
+  );
 }
 
 /** `<AggregateName>CustomFieldValue` — the GraphQL type / FieldSchema-target naming root. */
