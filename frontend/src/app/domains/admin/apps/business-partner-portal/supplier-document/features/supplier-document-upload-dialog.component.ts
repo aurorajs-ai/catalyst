@@ -8,10 +8,9 @@
  * N files make N calls through `ProgressUploaderService.uploadFiles`; a failing file never stops
  * the others.
  *
- * On Upload the dialog hands the batch to the uploader, resets itself and asks to close at once:
- * the per-file status is shown by the shared `au-progress-uploader` panel. The upload keeps
- * running after the dialog closes because this component lives in the list template, not inside
- * the dialog's portal.
+ * The per-file status is shown by the shared `au-progress-uploader` panel, not by this dialog. The
+ * upload keeps running after the dialog closes because this component lives in the list template,
+ * not inside the dialog's portal.
  *
  * The `...Tenant` variant (the supplier's own upload, derived from `CurrentAccount`) is for a
  * future supplier portal front-end and is intentionally left unwired here.

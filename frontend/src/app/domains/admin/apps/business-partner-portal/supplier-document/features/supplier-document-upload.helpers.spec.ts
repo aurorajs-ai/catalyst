@@ -22,15 +22,10 @@ describe('partitionSupplierDocumentUploadFiles', () => {
     expect(rejected).toEqual([doc, gif]);
   });
 
-  it('falls back to the extension, case-insensitively, when the browser reports no mimetype', () => {
-    const upperPdf = file('SCAN.PDF');
-    const jpeg = file('photo.jpeg');
-    const txt = file('notes.txt');
+  it('rejects a file the browser reports without a mimetype, whatever its extension', () => {
+    const untypedPdf = file('scan.pdf');
 
-    const { accepted, rejected } = partitionSupplierDocumentUploadFiles([upperPdf, jpeg, txt]);
-
-    expect(accepted).toEqual([upperPdf, jpeg]);
-    expect(rejected).toEqual([txt]);
+    expect(partitionSupplierDocumentUploadFiles([untypedPdf]).rejected).toEqual([untypedPdf]);
   });
 
   it('rejects a file whose declared mimetype is not allowed even if its extension is', () => {

@@ -7,15 +7,9 @@ export const SUPPLIER_DOCUMENT_UPLOAD_ACCEPT = [...ACCEPTED_EXTENSIONS, ...ACCEP
   ',',
 );
 
-const hasAcceptedExtension = (name: string): boolean => {
-  const lowerName = name.toLowerCase();
-  return ACCEPTED_EXTENSIONS.some((extension) => lowerName.endsWith(extension));
-};
-
-// The mimetype wins when the browser reports one; the extension is only the fallback for the
-// files it reports with an empty type (some OS/browser pairs do, e.g. for drag-and-drop).
-const isAcceptedFile = (file: File): boolean =>
-  file.type ? ACCEPTED_MIMETYPES.includes(file.type) : hasAcceptedExtension(file.name);
+// Only the mimetype decides, never the extension: a file the browser reports without a type is
+// sent as `application/octet-stream`, which the backend allowlist always rejects.
+const isAcceptedFile = (file: File): boolean => ACCEPTED_MIMETYPES.includes(file.type);
 
 export function partitionSupplierDocumentUploadFiles(files: readonly File[]): {
   accepted: File[];

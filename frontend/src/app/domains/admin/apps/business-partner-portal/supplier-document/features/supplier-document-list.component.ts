@@ -50,7 +50,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
-  type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
@@ -264,7 +263,6 @@ export default class SupplierDocumentListComponent {
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
         pagination: DataTableData<BusinessPartnerPortalSupplierDocument>;
-        businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
         legalEntityOptions: BusinessPartnerPortalLegalEntity[];
         purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
       }
