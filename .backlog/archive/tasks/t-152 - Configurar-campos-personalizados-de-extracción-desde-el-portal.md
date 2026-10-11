@@ -4,7 +4,7 @@ title: Configurar campos personalizados de extracción desde el portal
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-10-11 16:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,3 +44,9 @@ Test command: pnpm --filter aurora-back test business-partner-portal/shared
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cubierta por T-165 (PR #437): los campos adicionales que se piden al OCR salen de las definiciones activas de campos personalizados, que un administrador crea desde el portal sin deploy. Se archiva sin implementación propia.
+<!-- SECTION:NOTES:END -->
