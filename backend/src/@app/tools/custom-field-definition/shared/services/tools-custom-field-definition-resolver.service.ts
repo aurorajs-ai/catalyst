@@ -26,7 +26,10 @@ import {
 } from '@app/tools/custom-field-group/index.js';
 import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option/index.js';
 import { QueryStatement, type RepositoryOptions } from '@aurorajs.dev/core-back';
-import type { ToolsCustomFieldDefinitionSnapshot } from '@bridges/tools/custom-field/index.js';
+import type {
+  ToolsCustomFieldDefinitionSnapshot,
+  ToolsCustomFieldOptionSnapshot,
+} from '@bridges/tools/custom-field/index.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
@@ -142,10 +145,11 @@ export class ToolsCustomFieldDefinitionResolverService {
 
   /**
    * Every live definition (required or not) of the live groups associated with `entityType` —
-   * what a reader needs to translate persisted value rows back to their keys. Same fail-closed
-   * rules as `listRequiredDefinitions`.
+   * what a reader needs to translate persisted value rows back to their keys, or to enumerate the
+   * fields an entity currently carries. Same fail-closed rules as `listRequiredDefinitions`.
+   * Deterministic order: definition `sort` ascending, NULLs last, then `key`.
    */
-  async listDefinitions(
+  async listActiveDefinitions(
     entityType: string,
     repositoryOptions?: RepositoryOptions,
   ): Promise<ToolsCustomFieldDefinitionSnapshot[]> {
@@ -163,6 +167,11 @@ export class ToolsCustomFieldDefinitionResolverService {
 
     return definitions
       .filter((definition) => !definition.deletedAt)
+      .sort(
+        (a, b) =>
+          (a.sort ?? Number.POSITIVE_INFINITY) - (b.sort ?? Number.POSITIVE_INFINITY) ||
+          a.key.localeCompare(b.key),
+      )
       .map((definition) => this.toSnapshot(definition));
   }
 
@@ -186,6 +195,30 @@ export class ToolsCustomFieldDefinitionResolverService {
     );
 
     return options.filter((option) => !option.deletedAt).map((option) => option.id);
+  }
+
+  /**
+   * The ACTIVE options of `definitionId` with the code and the translatable label a consumer needs
+   * to offer them (`listActiveOptionIds` only answers membership). Ordered by `code`.
+   */
+  async listActiveOptions(
+    definitionId: string,
+    repositoryOptions?: RepositoryOptions,
+  ): Promise<ToolsCustomFieldOptionSnapshot[]> {
+    const options = await this.getOptionsService.main(
+      { where: { definitionId: { eq: definitionId } } } satisfies QueryStatement,
+      undefined,
+      { repositoryOptions },
+    );
+
+    return options
+      .filter((option) => !option.deletedAt)
+      .sort((a, b) => a.code.localeCompare(b.code))
+      .map((option) => ({
+        id: option.id,
+        code: option.code,
+        labelI18n: option.labelI18n ?? null,
+      }));
   }
 
   // Soft-deleted groups are still returned by the base repository, so `deletedAt` is filtered

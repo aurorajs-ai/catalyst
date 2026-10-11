@@ -7,6 +7,8 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
     resolveDefinition: vi.fn().mockResolvedValue({ id: 'definition' }),
     listRequiredDefinitions: vi.fn().mockResolvedValue([]),
     listActiveOptionIds: vi.fn().mockResolvedValue(['option']),
+    listActiveDefinitions: vi.fn().mockResolvedValue([{ id: 'listed' }]),
+    listActiveOptions: vi.fn().mockResolvedValue([{ id: 'option', code: 'A', labelI18n: null }]),
   };
   const repositoryOptions = { transaction: { name: 'caller-tx' } };
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
@@ -27,9 +29,17 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
     });
     expect(await adapter.listActiveOptionIds('id', repositoryOptions)).toEqual(['option']);
     await adapter.listRequiredDefinitions('Entity', repositoryOptions);
+    expect(await adapter.listActiveDefinitions('Entity', repositoryOptions)).toEqual([
+      { id: 'listed' },
+    ]);
+    expect(await adapter.listActiveOptions('id', repositoryOptions)).toEqual([
+      { id: 'option', code: 'A', labelI18n: null },
+    ]);
 
     expect(resolver.resolveDefinition).toHaveBeenCalledWith('id', 'Entity', repositoryOptions);
     expect(resolver.listRequiredDefinitions).toHaveBeenCalledWith('Entity', repositoryOptions);
     expect(resolver.listActiveOptionIds).toHaveBeenCalledWith('id', repositoryOptions);
+    expect(resolver.listActiveDefinitions).toHaveBeenCalledWith('Entity', repositoryOptions);
+    expect(resolver.listActiveOptions).toHaveBeenCalledWith('id', repositoryOptions);
   });
 });

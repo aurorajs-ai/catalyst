@@ -86,7 +86,7 @@ export class ToolsCustomFieldValueStoreAdapter implements IToolsCustomFieldValue
     const valueRepository = this.valueRepositoryRegistry.valueRepositoryFor(entityType);
     const [rows, definitions] = await Promise.all([
       valueRepository.findByItemId(itemId, repositoryOptions),
-      this.definitionResolver.listDefinitions(entityType, repositoryOptions),
+      this.definitionResolver.listActiveDefinitions(entityType, repositoryOptions),
     ]);
     const definitionsById = new Map(definitions.map((definition) => [definition.id, definition]));
 
