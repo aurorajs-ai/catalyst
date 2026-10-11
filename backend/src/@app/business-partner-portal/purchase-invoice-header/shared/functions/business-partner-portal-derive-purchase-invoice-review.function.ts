@@ -1,0 +1,339 @@
+import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
+import {
+  businessPartnerPortalTinKeys,
+  businessPartnerPortalTinsMatch,
+} from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-tin-keys.function.js';
+import {
+  businessPartnerPortalPurchaseInvoiceTaxContribution,
+  businessPartnerPortalValidatePurchaseInvoiceTaxes,
+} from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.js';
+import { businessPartnerPortalRoundAmount as round } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
+
+const PASS_THROUGH_CATEGORY = 'PASS_THROUGH';
+
+/** Stored line tax: where an unmatched read (no `taxId`) keeps its percentage and label. */
+export interface BusinessPartnerPortalDeriveStoredPositionTax {
+  id: string;
+  taxId: string | null;
+  percentage: number | null;
+  label: string | null;
+}
+
+/** Stored breakdown row: the source of a manual amount that the payload does not carry. */
+export interface BusinessPartnerPortalDeriveStoredBreakdown {
+  taxId: string | null;
+  percentage: number | null;
+  label: string | null;
+  amount: number | null;
+}
+
+export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
+  header: {
+    hasManualTaxAmounts: boolean;
+    fiscalPositionId: string | null;
+    /** The total read from the document: the review never changes it. */
+    totalAmount: number;
+  };
+  /** The edited lines; the client sends which taxes a line carries, never a percentage or amount. */
+  positions: {
+    id: string;
+    positionTotal: number;
+    taxes: { id: string; taxId: string | null }[];
+  }[];
+  /** Amounts typed per breakdown row key; used only in manual mode. */
+  manualAmounts: { key: string; amount: number }[];
+  stored: {
+    positionTaxes: BusinessPartnerPortalDeriveStoredPositionTax[];
+    breakdowns: BusinessPartnerPortalDeriveStoredBreakdown[];
+  };
+  legalEntity: {
+    administrativeAreaLevel1Id: string | null;
+    sendWithUnmatchedTaxes: boolean;
+    rowAmountTolerance: number;
+    totalAmountTolerance: number;
+  };
+  /** Active purchase-side taxes of the country of the legal entity. */
+  catalog: BusinessPartnerPortalPurchaseTax[];
+  /** Tax id read from the document and tax id of the selected supplier master; null when absent. */
+  supplierTin: { read: string | null; master: string | null };
+  /** Whether the invoice has a legal entity, and the customer tax id read from the document. */
+  customerTin: { hasLegalEntity: boolean; read: string | null };
+}
+
+export interface BusinessPartnerPortalDerivedPositionTax {
+  id: string;
+  taxId: string | null;
+  label: string | null;
+  percentage: number | null;
+  amount: number;
+}
+
+export interface BusinessPartnerPortalDerivedTaxBreakdown {
+  /** The catalog `taxId`, or `UNMATCHED:<percentage>` for a row without a catalog tax. */
+  key: string;
+  taxId: string | null;
+  label: string | null;
+  percentage: number | null;
+  base: number;
+  amount: number;
+}
+
+export interface BusinessPartnerPortalDerivedWarning {
+  code: EventType;
+  /** `POSITION_TAX` or `TAX_BREAKDOWN` (whose `rowId` is the row key); null when the finding is global. */
+  rowKind: 'POSITION_TAX' | 'TAX_BREAKDOWN' | null;
+  rowId: string | null;
+  detail: Record<string, string | number | boolean | string[] | null>;
+}
+
+export type BusinessPartnerPortalDerivedTinVerdict = 'MATCH' | 'MISMATCH' | 'NO_VERDICT';
+
+export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
+  positions: { id: string; taxes: BusinessPartnerPortalDerivedPositionTax[] }[];
+  taxBreakdowns: BusinessPartnerPortalDerivedTaxBreakdown[];
+  subtotal: number;
+  taxAmount: number;
+  expectedTotalAmount: number;
+  totalAmount: number;
+  warnings: BusinessPartnerPortalDerivedWarning[];
+  supplierTin: {
+    verdict: BusinessPartnerPortalDerivedTinVerdict;
+    readTin: string | null;
+    masterTin: string | null;
+  };
+  /** `WITHOUT_LEGAL_ENTITY` while the invoice has none (it is not editable here), else `NO_VERDICT`. */
+  legalEntityTin: { verdict: 'WITHOUT_LEGAL_ENTITY' | 'NO_VERDICT'; readTin: string | null };
+}
+
+/** Identity of a breakdown row across edits: the catalog tax, or the read percentage without one. */
+export const businessPartnerPortalPurchaseInvoiceBreakdownKey = (
+  taxId: string | null,
+  percentage: number | null,
+): string => taxId ?? `UNMATCHED:${percentage}`;
+
+/**
+ * Derives every amount of the purchase invoice review from what the reviewer edited, with no I/O,
+ * so the preview and the save compute the same figures and a previewed invoice is stored as shown.
+ *
+ * A line tax with a catalog `taxId` takes the catalog percentage (the client never sends one); a
+ * tax without it keeps the stored percentage and label of its row. The line tax amount is the line
+ * amount x percentage, rounded to cents. Line taxes group into one breakdown row per key (the
+ * `taxId`, or `UNMATCHED:<percentage>`) with the sum of its lines as base. Row amount: automatic
+ * mode is base x percentage; manual mode is the amount typed for the key, else the stored amount of
+ * the same key, else base x percentage. The row of a `PASS_THROUGH` tax is the exception: its
+ * amount is its base in both modes, because a pass-through expense is added to the total as is.
+ *
+ * The subtotal (taxable base) adds the lines that carry no `PASS_THROUGH` tax; `taxAmount` adds the
+ * breakdown rows with the sign of the validation (withholdings subtract); the expected total is
+ * their sum and the read total is passed through untouched.
+ *
+ * Warnings are the findings of `businessPartnerPortalValidatePurchaseInvoiceTaxes` over the
+ * derived rows (its catalog matches are ignored: the review stores none), plus a supplier tax id
+ * mismatch. A line carrying a `PASS_THROUGH` tax is not handed to the validation, which compares
+ * the sum of the lines with the subtotal; and its breakdown row is handed without percentage so the
+ * row-amount rule (base x rate) does not apply to an amount that is not a rate.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ * The derivation itself (derived line-tax amount, breakdown base and subtotal with pass-through)
+ * has no rule id until it is promoted.
+ */
+export function businessPartnerPortalDerivePurchaseInvoiceReview(
+  input: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput,
+): BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
+  const { header, stored, legalEntity, catalog } = input;
+  const catalogById = new Map(catalog.map((tax) => [tax.id, tax]));
+  const storedTaxById = new Map(stored.positionTaxes.map((row) => [row.id, row]));
+  const storedBreakdownByKey = new Map(
+    stored.breakdowns.map((row) => [
+      businessPartnerPortalPurchaseInvoiceBreakdownKey(row.taxId, row.percentage),
+      row,
+    ]),
+  );
+  const manualAmountByKey = new Map(input.manualAmounts.map(({ key, amount }) => [key, amount]));
+
+  const positions = input.positions.map((position) => {
+    const taxes = position.taxes.map((positionTax): BusinessPartnerPortalDerivedPositionTax => {
+      const catalogTax = positionTax.taxId ? catalogById.get(positionTax.taxId) : undefined;
+      const storedTax = storedTaxById.get(positionTax.id);
+      const percentage = catalogTax ? catalogTax.percentage : (storedTax?.percentage ?? null);
+
+      return {
+        id: positionTax.id,
+        taxId: positionTax.taxId,
+        label: catalogTax ? null : (storedTax?.label ?? null),
+        percentage,
+        amount: percentage === null ? 0 : round((position.positionTotal * round(percentage)) / 100),
+      };
+    });
+
+    return {
+      id: position.id,
+      positionTotal: round(position.positionTotal),
+      taxes,
+      isPassThrough: taxes.some(
+        ({ taxId }) => taxId !== null && catalogById.get(taxId)?.category === PASS_THROUGH_CATEGORY,
+      ),
+    };
+  });
+
+  const groups = new Map<
+    string,
+    Omit<BusinessPartnerPortalDerivedTaxBreakdown, 'amount'> & { isPassThrough: boolean }
+  >();
+
+  for (const position of positions) {
+    for (const tax of position.taxes) {
+      const key = businessPartnerPortalPurchaseInvoiceBreakdownKey(tax.taxId, tax.percentage);
+      const group = groups.get(key);
+
+      if (group) {
+        group.base = round(group.base + position.positionTotal);
+        continue;
+      }
+      groups.set(key, {
+        key,
+        taxId: tax.taxId,
+        label: tax.label ?? storedBreakdownByKey.get(key)?.label ?? null,
+        percentage: tax.percentage,
+        base: position.positionTotal,
+        isPassThrough:
+          tax.taxId !== null && catalogById.get(tax.taxId)?.category === PASS_THROUGH_CATEGORY,
+      });
+    }
+  }
+
+  const taxBreakdowns = [...groups.values()].map(
+    ({ isPassThrough, ...row }): BusinessPartnerPortalDerivedTaxBreakdown => {
+      const automatic =
+        row.percentage === null ? 0 : round((row.base * round(row.percentage)) / 100);
+      const amount = isPassThrough
+        ? row.base
+        : header.hasManualTaxAmounts
+          ? round(
+              manualAmountByKey.get(row.key) ??
+                storedBreakdownByKey.get(row.key)?.amount ??
+                automatic,
+            )
+          : automatic;
+
+      return { ...row, amount };
+    },
+  );
+
+  const subtotal = round(
+    positions.reduce(
+      (sum, { isPassThrough, positionTotal }) => sum + (isPassThrough ? 0 : positionTotal),
+      0,
+    ),
+  );
+
+  const validation = businessPartnerPortalValidatePurchaseInvoiceTaxes({
+    // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
+    header: {
+      subtotal,
+      totalAmount: header.totalAmount,
+      taxAmount: 0,
+      fiscalPositionId: header.fiscalPositionId,
+    },
+    positions: positions
+      .filter(({ isPassThrough }) => !isPassThrough)
+      .map((position) => ({
+        id: position.id,
+        positionTotal: position.positionTotal,
+        taxes: position.taxes.map((tax) => ({
+          id: tax.id,
+          taxId: tax.taxId,
+          percentage: tax.percentage,
+          amount: tax.amount,
+        })),
+      })),
+    breakdowns: taxBreakdowns.map((row) => ({
+      id: row.key,
+      taxId: row.taxId,
+      percentage: groups.get(row.key)!.isPassThrough ? null : row.percentage,
+      base: row.base,
+      amount: row.amount,
+    })),
+    legalEntity,
+    catalog,
+  });
+
+  // A row without catalog tax counts as the single candidate the validation found for it, the same
+  // tax it signs the total with, so `expectedTotalAmount` and the total warning agree.
+  const matchedTaxId = new Map(
+    validation.matches
+      .filter(({ rowKind }) => rowKind === 'TAX_BREAKDOWN')
+      .map(({ rowId, taxId }) => [rowId, taxId]),
+  );
+  const taxAmount = round(
+    taxBreakdowns.reduce((sum, row) => {
+      const taxId = row.taxId ?? matchedTaxId.get(row.key) ?? null;
+
+      return (
+        sum +
+        round(
+          businessPartnerPortalPurchaseInvoiceTaxContribution(
+            row.amount,
+            taxId ? catalogById.get(taxId) : undefined,
+          ),
+        )
+      );
+    }, 0),
+  );
+
+  const warnings: BusinessPartnerPortalDerivedWarning[] = validation.traces.map(
+    ({ eventType, detail }) => ({
+      code: eventType,
+      rowKind: (detail.rowKind as BusinessPartnerPortalDerivedWarning['rowKind']) ?? null,
+      rowId: typeof detail.rowId === 'string' ? detail.rowId : null,
+      detail,
+    }),
+  );
+
+  const { read, master } = input.supplierTin;
+  const hasVerdict =
+    businessPartnerPortalTinKeys(read).length > 0 &&
+    businessPartnerPortalTinKeys(master).length > 0;
+  const verdict: BusinessPartnerPortalDerivedTinVerdict = !hasVerdict
+    ? 'NO_VERDICT'
+    : businessPartnerPortalTinsMatch(read, master)
+      ? 'MATCH'
+      : 'MISMATCH';
+
+  if (verdict === 'MISMATCH') {
+    warnings.push({
+      code: EventType.SUPPLIER_TIN_MISMATCH,
+      rowKind: null,
+      rowId: null,
+      detail: { readTin: read, supplierTin: master },
+    });
+  }
+
+  const { hasLegalEntity, read: customerReadTin } = input.customerTin;
+
+  if (!hasLegalEntity) {
+    warnings.push({
+      code: EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY,
+      rowKind: null,
+      rowId: null,
+      detail: { readTin: customerReadTin },
+    });
+  }
+
+  return {
+    positions: positions.map(({ id, taxes }) => ({ id, taxes })),
+    taxBreakdowns,
+    subtotal,
+    taxAmount,
+    expectedTotalAmount: round(subtotal + taxAmount),
+    totalAmount: header.totalAmount,
+    warnings,
+    supplierTin: { verdict, readTin: read, masterTin: master },
+    legalEntityTin: hasLegalEntity
+      ? { verdict: 'NO_VERDICT', readTin: null }
+      : { verdict: 'WITHOUT_LEGAL_ENTITY', readTin: customerReadTin },
+  };
+}
