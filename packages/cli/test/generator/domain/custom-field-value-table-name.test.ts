@@ -23,6 +23,9 @@ const schemaOf = (boundedContextName: string, moduleName: string): ModuleDefinit
   moduleNames: `${moduleName}s`,
 });
 
+const named = (moduleLength: number) =>
+  getCustomFieldValueTableName(schemaOf('a'.repeat(10), 'm'.repeat(moduleLength)));
+
 describe('getCustomFieldValueTableName — Postgres identifier limit', () => {
   it('keeps a name that fits exactly as <bc>_<module>_custom_field_value', () => {
     expect(getCustomFieldValueTableName(schemaOf('iam', 'tag'))).to.equal('iam_tag_custom_field_value');
@@ -51,8 +54,6 @@ describe('getCustomFieldValueTableName — Postgres identifier limit', () => {
 
   it('keeps a name of exactly 52 chars (63 - len("_row_id_seq")) and shortens one of 53', () => {
     const suffix = '_custom_field_value'.length;
-    const named = (moduleLength: number) =>
-      getCustomFieldValueTableName(schemaOf('a'.repeat(10), 'm'.repeat(moduleLength)));
 
     expect(named(52 - 10 - 1 - suffix)).to.equal(`${'a'.repeat(10)}_${'m'.repeat(52 - 10 - 1 - suffix)}_custom_field_value`);
     expect(named(53 - 10 - 1 - suffix).length).to.be.at.most(52);
