@@ -442,7 +442,7 @@ describe('ToolsCustomFieldDefinitionResolverService', () => {
     });
   });
 
-  describe('listDefinitions', () => {
+  describe('listActiveDefinitions', () => {
     it('returns every live definition of the groups associated with entityType, required or not', async () => {
       getGroupsService.main.mockResolvedValue([{ ...associatedGroup, id: GROUP_ID }]);
       getDefinitionsService.main.mockResolvedValue([
@@ -451,7 +451,7 @@ describe('ToolsCustomFieldDefinitionResolverService', () => {
         { ...rawDefinition, id: 'def-3', key: 'gone', deletedAt: '2026-07-05T00:00:00.000Z' },
       ]);
 
-      const result = await resolver.listDefinitions(ENTITY_TYPE);
+      const result = await resolver.listActiveDefinitions(ENTITY_TYPE);
 
       expect(getDefinitionsService.main).toHaveBeenCalledWith(
         { where: { groupId: { in: [GROUP_ID] } } },
@@ -461,13 +461,62 @@ describe('ToolsCustomFieldDefinitionResolverService', () => {
       expect(result.map((definition) => definition.key)).toEqual(['one', 'two']);
     });
 
+    it('orders by definition sort ascending with NULLs last, then by key', async () => {
+      getGroupsService.main.mockResolvedValue([associatedGroup]);
+      getDefinitionsService.main.mockResolvedValue([
+        { ...rawDefinition, id: 'd1', key: 'b_unsorted', sort: null },
+        { ...rawDefinition, id: 'd2', key: 'z_second', sort: 2 },
+        { ...rawDefinition, id: 'd3', key: 'a_unsorted', sort: null },
+        { ...rawDefinition, id: 'd4', key: 'y_second', sort: 2 },
+        { ...rawDefinition, id: 'd5', key: 'm_first', sort: 1 },
+      ]);
+
+      const result = await resolver.listActiveDefinitions(ENTITY_TYPE);
+
+      expect(result.map((definition) => definition.key)).toEqual([
+        'm_first',
+        'y_second',
+        'z_second',
+        'a_unsorted',
+        'b_unsorted',
+      ]);
+    });
+
     it('returns an empty array when no live group is associated (fail-closed)', async () => {
       getGroupsService.main.mockResolvedValue([
         { ...associatedGroup, deletedAt: '2026-07-05T00:00:00.000Z' },
       ]);
 
-      expect(await resolver.listDefinitions(ENTITY_TYPE)).toEqual([]);
+      expect(await resolver.listActiveDefinitions(ENTITY_TYPE)).toEqual([]);
       expect(getDefinitionsService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listActiveOptions', () => {
+    it('returns the live options of the definition as id, code and labelI18n, ordered by code', async () => {
+      getOptionsService.main.mockResolvedValue([
+        { id: 'o2', definitionId: DEFINITION_ID, code: 'B', labelI18n: { en: 'Bee' }, rowId: 2 },
+        { id: 'o1', definitionId: DEFINITION_ID, code: 'A', labelI18n: null, rowId: 1 },
+        {
+          id: 'o3',
+          definitionId: DEFINITION_ID,
+          code: 'GONE',
+          labelI18n: { en: 'Gone' },
+          deletedAt: '2026-07-05T00:00:00.000Z',
+        },
+      ]);
+
+      const result = await resolver.listActiveOptions(DEFINITION_ID);
+
+      expect(getOptionsService.main).toHaveBeenCalledWith(
+        { where: { definitionId: { eq: DEFINITION_ID } } },
+        undefined,
+        { repositoryOptions: undefined },
+      );
+      expect(result).toEqual([
+        { id: 'o1', code: 'A', labelI18n: null },
+        { id: 'o2', code: 'B', labelI18n: { en: 'Bee' } },
+      ]);
     });
   });
 
@@ -494,8 +543,9 @@ describe('ToolsCustomFieldDefinitionResolverService', () => {
         repositoryOptions,
       );
       await resolver.listRequiredDefinitions(ENTITY_TYPE, repositoryOptions);
-      await resolver.listDefinitions(ENTITY_TYPE, repositoryOptions);
+      await resolver.listActiveDefinitions(ENTITY_TYPE, repositoryOptions);
       await resolver.listActiveOptionIds(DEFINITION_ID, repositoryOptions);
+      await resolver.listActiveOptions(DEFINITION_ID, repositoryOptions);
 
       for (const service of [
         findByIdService,

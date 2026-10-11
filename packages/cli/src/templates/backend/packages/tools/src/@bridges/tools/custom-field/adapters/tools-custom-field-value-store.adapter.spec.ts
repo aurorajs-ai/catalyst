@@ -75,7 +75,7 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
     resolveDefinitionByKey: vi.fn(),
     listRequiredDefinitions: vi.fn(),
     listActiveOptionIds: vi.fn(),
-    listDefinitions: vi.fn(),
+    listActiveDefinitions: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -104,7 +104,7 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
     });
     reader.listRequiredDefinitions.mockResolvedValue([]);
     reader.listActiveOptionIds.mockResolvedValue([]);
-    reader.listDefinitions.mockResolvedValue(DEFINITIONS);
+    reader.listActiveDefinitions.mockResolvedValue(DEFINITIONS);
 
     const module = await Test.createTestingModule({
       providers: [
@@ -330,7 +330,9 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
       const values = await adapter.readByKey(ENTITY_TYPE, ITEM_ID, { transaction: callerTx });
 
       expect(values).toEqual({ locator_key: 'L-1', amount_key: 12.5 });
-      expect(reader.listDefinitions).toHaveBeenCalledWith(ENTITY_TYPE, { transaction: callerTx });
+      expect(reader.listActiveDefinitions).toHaveBeenCalledWith(ENTITY_TYPE, {
+        transaction: callerTx,
+      });
       expect(valueRepository.findByItemId).toHaveBeenCalledWith(ITEM_ID, {
         transaction: callerTx,
       });
