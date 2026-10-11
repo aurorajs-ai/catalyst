@@ -24,7 +24,7 @@ import { businessPartnerPortalPurchaseInvoicePositionTable } from './business-pa
  * (tenant-authored) aggregate.
  */
 export const businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable = pgTable(
-  'business_partner_portal_purchase_invoice_position_custom_field_value',
+  'business_partner_portal_purchase_invoice__0a13dcbcf2',
   {
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).notNull().generatedByDefaultAsIdentity(),
@@ -45,17 +45,17 @@ export const businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable =
     updatedAt: bigint('updated_at', { mode: 'number' }),
   },
   (table) => [
-    index('business_partner_portal_purchase_invoice_position_cu_4683c3e0a5').on(
+    index('business_partner_portal_purchase_invoice_0_a_13_dcbc_f2007479d4').on(
       table.purchaseInvoicePositionId,
     ),
-    index('business_partner_portal_purchase_invoice_position_cu_0c3b922967').on(table.definitionId),
-    index('business_partner_portal_purchase_invoice_position_cu_8c67fabf30').on(
+    index('business_partner_portal_purchase_invoice_0_a_13_dcbc_a5a1d64fe6').on(table.definitionId),
+    index('business_partner_portal_purchase_invoice_0_a_13_dcbc_2ec050fff9').on(
       table.valueOptionId,
     ),
-    index('business_partner_portal_purchase_invoice_position_cu_d19399e009').on(
+    index('business_partner_portal_purchase_invoice_0_a_13_dcbc_bdb55f1fdc').on(
       table.valueOptionIds,
     ),
-    uniqueIndex('business_partner_portal_purchase_invoice_position_cu_7fb2ca45b1').on(
+    uniqueIndex('business_partner_portal_purchase_invoice_0_a_13_dcbc_624e0d1810').on(
       table.purchaseInvoicePositionId,
       table.definitionId,
     ),
