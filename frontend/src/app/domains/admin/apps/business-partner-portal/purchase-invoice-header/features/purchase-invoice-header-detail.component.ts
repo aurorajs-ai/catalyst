@@ -9,9 +9,9 @@ import {
   effect,
   inject,
   Injector,
-  linkedSignal,
   runInInjectionContext,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -31,7 +31,10 @@ import {
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { firstValueFrom, take } from 'rxjs';
-import { isInvoiceEditable, type ReviewSavePayload } from '../data-access/purchase-invoice-review.derive';
+import {
+  isInvoiceEditable,
+  type ReviewSavePayload,
+} from '../data-access/purchase-invoice-review.derive';
 import {
   readPurchaseInvoiceForReview,
   readSupplierDocumentFileUrl,
@@ -215,8 +218,12 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     resolveSupplierDocumentView(this.invoice()),
   );
   protected readonly timelineEntries = computed(() => buildPurchaseInvoiceTimeline(this.invoice()));
-  /** The signed url of the file: it expires, so it is renewed and never stored. */
-  protected readonly documentUrl = linkedSignal(() => this.supplierDocumentView()?.fileUrl ?? null);
+  /**
+   * The signed url of the file. The header read never signs it, so it only comes from reading the
+   * document; it expires, so it is renewed and never stored.
+   */
+  protected readonly documentUrl = signal<string | null>(null);
+  private readonly documentId = computed(() => this.supplierDocumentView()?.id ?? null);
   // #endregion
 
   // breadcrumb
@@ -244,6 +251,13 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
     this.fiscalPositionOptions.set(data?.fiscalPositionOptions ?? []);
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
+
+    // The document is read as soon as there is one, and again if the invoice links another.
+    effect(() => {
+      const documentId = this.documentId();
+      this.documentUrl.set(null);
+      if (documentId) untracked(() => this.renewDocumentUrl());
+    });
 
     // Every new url (the first, or a renewed one) starts the next countdown.
     effect((onCleanup) => {

@@ -105,15 +105,18 @@ describe('resolveSupplierDocumentView', () => {
     ['application/octet-stream', 'SCAN.JPEG', 'image'],
     ['application/octet-stream', 'Invoice.PDF', 'pdf'],
     ['application/zip', 'bundle.zip', 'other'],
-  ])('tells a %s file named %s apart as %s, from its mime type or else its extension', (mimetype, name, kind) => {
-    const invoice = makeInvoice({
-      supplierDocument: makeSupplierDocument({
-        file: { url: 'https://files.test/x', mimetype, originFilename: name },
-      }),
-    });
+  ])(
+    'tells a %s file named %s apart as %s, from its mime type or else its extension',
+    (mimetype, name, kind) => {
+      const invoice = makeInvoice({
+        supplierDocument: makeSupplierDocument({
+          file: { url: 'https://files.test/x', mimetype, originFilename: name },
+        }),
+      });
 
-    expect(resolveSupplierDocumentView(invoice)?.kind).toBe(kind);
-  });
+      expect(resolveSupplierDocumentView(invoice)?.kind).toBe(kind);
+    },
+  );
 
   it('prepends the API origin to a root-relative (private) file url', () => {
     // supplier-document files are ALWAYS private (BR-BPP-SUPPLIER-DOCUMENT-004),

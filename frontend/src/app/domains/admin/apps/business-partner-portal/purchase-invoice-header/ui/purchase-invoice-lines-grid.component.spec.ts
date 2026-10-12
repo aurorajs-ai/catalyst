@@ -1,5 +1,5 @@
-import '@angular/compiler';
 import { CdkDropList } from '@angular/cdk/drag-drop';
+import '@angular/compiler';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
@@ -81,7 +81,16 @@ function setup(
     ],
   });
   const model: WritableSignal<{ positions: ReviewPositionModel[] }> = signal({
-    positions: options.positions ?? [position(), position({ id: 'pos-2', positionNumber: 2, description: 'Support', taxes: [], positionTotal: 20 })],
+    positions: options.positions ?? [
+      position(),
+      position({
+        id: 'pos-2',
+        positionNumber: 2,
+        description: 'Support',
+        taxes: [],
+        positionTotal: 20,
+      }),
+    ],
   });
   const fields = TestBed.runInInjectionContext(() => form(model));
   const fixture = TestBed.createComponent(PurchaseInvoiceLinesGrid);
@@ -147,7 +156,10 @@ describe('PurchaseInvoiceLinesGrid', () => {
       await type(fixture, description, 'Cloud hosting');
       await type(fixture, amount, '75.5');
 
-      expect(model().positions[0]).toMatchObject({ description: 'Cloud hosting', positionTotal: 75.5 });
+      expect(model().positions[0]).toMatchObject({
+        description: 'Cloud hosting',
+        positionTotal: 75.5,
+      });
       expect(model().positions[1]).toMatchObject({ description: 'Support', positionTotal: 20 });
     });
 
@@ -335,6 +347,48 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(first.textContent).toContain('Odd tax');
       expect(one(first, 'unmatched-tax-remove')).toBeNull();
     });
+  });
+
+  it('shows the quantity x unit price hint only when a unit price was read', async () => {
+    const { fixture } = setup({
+      positions: [
+        position({ id: 'pos-1', unitPrice: 0, quantity: 1, productCode: null }),
+        position({
+          id: 'pos-2',
+          positionNumber: 2,
+          unitPrice: 12.5,
+          quantity: 2,
+          productCode: null,
+        }),
+      ],
+    });
+    await settle(fixture);
+
+    const rows = all(fixture, 'line-row');
+    expect(rows[0].textContent).not.toContain('×');
+    expect(rows[1].textContent).toContain('2 × 12,50');
+  });
+
+  it('does not make the repeater re-create every row when a row changes, moves or goes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { fixture, model } = setup();
+    await settle(fixture);
+
+    await type(
+      fixture,
+      all(fixture, 'line-row')[0].querySelector(
+        '[data-testid="line-description"]',
+      ) as HTMLInputElement,
+      'Cloud hosting',
+    );
+    model.update((current) => ({ positions: [...current.positions].reverse() }));
+    await settle(fixture);
+    model.update((current) => ({ positions: current.positions.slice(1) }));
+    await settle(fixture);
+
+    expect(warn.mock.calls.filter(([message]) => String(message).includes('NG0956'))).toEqual([]);
+    expect(all(fixture, 'line-row')).toHaveLength(1);
+    warn.mockRestore();
   });
 
   it('states that there are no lines', async () => {

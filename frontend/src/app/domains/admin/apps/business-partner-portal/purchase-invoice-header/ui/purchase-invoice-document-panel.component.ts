@@ -19,10 +19,12 @@ import { type SupplierDocumentKind } from '../features/purchase-invoice-header-s
       @if (kind(); as documentKind) {
         <div class="flex items-center justify-between gap-2 border-b px-3 py-2 text-sm">
           <p class="min-w-0 truncate">
-            <span class="text-muted-foreground">
-              {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
-            </span>
-            {{ documentNumber() }}
+            @if (documentNumber()) {
+              <span class="text-muted-foreground">
+                {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
+              </span>
+              {{ documentNumber() }}
+            }
           </p>
           @if (src(); as href) {
             <a
@@ -57,7 +59,9 @@ import { type SupplierDocumentKind } from '../features/purchase-invoice-header-s
               }
               @default {
                 <p class="text-muted-foreground p-4 text-sm">
-                  {{ t('business-partner-portal.purchase-invoice-header.DocumentPreviewUnavailable') }}
+                  {{
+                    t('business-partner-portal.purchase-invoice-header.DocumentPreviewUnavailable')
+                  }}
                 </p>
               }
             }

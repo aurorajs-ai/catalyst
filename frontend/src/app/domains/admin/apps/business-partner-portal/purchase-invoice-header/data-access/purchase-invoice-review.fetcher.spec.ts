@@ -12,8 +12,8 @@ import {
   previewPurchaseInvoiceReview,
   readPurchaseInvoiceForReview,
   readPurchaseTaxCatalog,
-  readSuppliersOfLegalEntity,
   readSupplierDocumentFileUrl,
+  readSuppliersOfLegalEntity,
   savePurchaseInvoiceReview,
 } from './purchase-invoice-review.fetcher';
 
@@ -121,9 +121,7 @@ describe('purchase-invoice-review.fetcher', () => {
       const suppliers = [{ id: 'bp-1', externalId: 'S-1', tin: 'B1' }];
       query.mockReturnValue(of({ data: { objects: suppliers } }));
 
-      const result = await firstValueFrom(
-        inContext(() => readSuppliersOfLegalEntity('le-1', '')),
-      );
+      const result = await firstValueFrom(inContext(() => readSuppliersOfLegalEntity('le-1', '')));
 
       expect(result).toBe(suppliers);
       const { variables } = query.mock.calls[0][0];

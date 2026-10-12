@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { PdfViewer, PDF_VIEWER_ENGINE, type PdfViewerEngine } from '@aurora/components/pdf-viewer';
+import { PDF_VIEWER_ENGINE, PdfViewer, type PdfViewerEngine } from '@aurora/components/pdf-viewer';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import { type SupplierDocumentKind } from '../features/purchase-invoice-header-supplier-document.view';
@@ -72,6 +72,25 @@ describe('PurchaseInvoiceDocumentPanel', () => {
     expect(fixture.nativeElement.textContent).toContain('No linked document');
     expect(fixture.debugElement.query(By.directive(PdfViewer))).toBeNull();
     expect(image(fixture)).toBeNull();
+  });
+
+  it('shows the document number only when there is one', async () => {
+    const { fixture } = setup({ kind: 'pdf', src: 'https://files.test/a.pdf', documentNumber: '' });
+    await settle(fixture);
+
+    expect(fixture.nativeElement.textContent).not.toContain('Document Number');
+  });
+
+  it('shows the document number when there is one', async () => {
+    const { fixture } = setup({
+      kind: 'pdf',
+      src: 'https://files.test/a.pdf',
+      documentNumber: 'SDOC-9',
+    });
+    await settle(fixture);
+
+    expect(fixture.nativeElement.textContent).toContain('Document Number');
+    expect(fixture.nativeElement.textContent).toContain('SDOC-9');
   });
 
   it('shows a PDF in the shared viewer with the url it is given, and follows a renewed url', async () => {

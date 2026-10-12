@@ -52,6 +52,7 @@ function setup(
     mode?: 'view' | 'edit';
     manual?: boolean;
     view?: PurchaseInvoiceReviewView;
+    taxNames?: Record<string, string>;
   } = {},
 ) {
   TestBed.configureTestingModule({
@@ -73,6 +74,7 @@ function setup(
   fixture.componentRef.setInput('view', options.view ?? viewOf());
   fixture.componentRef.setInput('breakdowns', fields.taxBreakdowns);
   fixture.componentRef.setInput('hasManualTaxAmounts', fields.hasManualTaxAmounts);
+  fixture.componentRef.setInput('taxNames', options.taxNames ?? {});
 
   return { fixture, model };
 }
@@ -183,6 +185,46 @@ describe('PurchaseInvoiceBreakdown', () => {
       await settle(fixture);
 
       expect(one(fixture, 'total-warning')).toBeNull();
+    });
+  });
+
+  describe('tax column', () => {
+    const rowsView = (rows: Partial<PurchaseInvoiceReviewView['taxBreakdowns'][number]>[]) =>
+      viewOf({
+        taxBreakdowns: rows.map((row, index) => ({
+          key: `k-${index}`,
+          taxId: null,
+          label: null,
+          percentage: null,
+          base: 10,
+          amount: 1,
+          ...row,
+        })) as never,
+      });
+
+    it('names a catalog row with the name of the catalog tax, even when the row has no label', async () => {
+      const view = rowsView([{ taxId: 'tax-7', percentage: 7 }]);
+      const { fixture } = setup({ view, taxNames: { 'tax-7': 'IGIC 7%' } });
+      await settle(fixture);
+
+      expect(all(fixture, 'breakdown-row')[0].textContent).toContain('IGIC 7%');
+    });
+
+    it('keeps the label and percentage a stored row carries when the catalog does not know it', async () => {
+      const view = rowsView([{ label: 'Odd tax', percentage: 7.5 }]);
+      const { fixture } = setup({ view });
+      await settle(fixture);
+
+      expect(all(fixture, 'breakdown-row')[0].textContent).toContain('Odd tax 7.5%');
+    });
+
+    it('says the tax is unidentified when the row has neither a tax nor a percentage', async () => {
+      const { fixture } = setup({ view: rowsView([{}]) });
+      await settle(fixture);
+
+      const cell = all(fixture, 'breakdown-row')[0].textContent!;
+      expect(cell).toContain('Unidentified tax');
+      expect(cell).not.toContain('%');
     });
   });
 

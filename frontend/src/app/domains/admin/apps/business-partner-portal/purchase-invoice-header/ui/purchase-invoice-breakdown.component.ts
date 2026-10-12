@@ -69,12 +69,12 @@ interface AmountMismatchDetail {
                     hlmTr
                   >
                     <td hlmTd>
-                      {{ row.label }} {{ row.percentage }}%
+                      {{ taxText(row, t) }}
                       @for (warning of rowWarnings(row.key); track $index) {
                         <p
                           data-testid="breakdown-warning"
-                          class="text-destructive mt-1 text-xs"
                           role="alert"
+                          class="text-destructive mt-1 text-xs"
                         >
                           {{ warningText(warning, t) }}
                         </p>
@@ -199,6 +199,9 @@ export class PurchaseInvoiceBreakdown {
   /** The `hasManualTaxAmounts` field of the invoice form. */
   readonly hasManualTaxAmounts = input<FieldTree<boolean> | null>(null);
 
+  /** Names of the catalog taxes by id: a row read by the extraction carries none. */
+  readonly taxNames = input<Record<string, string>>({});
+
   // signals
   protected readonly isEditing = computed(() => this.mode() === 'edit');
   protected readonly isManual = computed(() => this.hasManualTaxAmounts()?.().value() ?? false);
@@ -215,6 +218,21 @@ export class PurchaseInvoiceBreakdown {
         ? 'business-partner-portal.purchase-invoice-header.ManualAmounts'
         : 'business-partner-portal.purchase-invoice-header.AutomaticAmounts',
     );
+  }
+
+  /** The catalog name when the row has a catalog tax, else what the row read, else a placeholder. */
+  protected taxText(
+    row: { taxId?: string | null; label?: string | null; percentage?: number | null },
+    t: (key: string) => string,
+  ): string {
+    const catalogName = row.taxId ? this.taxNames()[row.taxId] : undefined;
+    if (catalogName) return catalogName;
+
+    const read = [row.label, row.percentage == null ? null : `${row.percentage}%`]
+      .filter((part) => part)
+      .join(' ');
+
+    return read || t('business-partner-portal.purchase-invoice-header.UnidentifiedTax');
   }
 
   protected rowWarnings(key: string): PurchaseInvoiceReviewWarning[] {
