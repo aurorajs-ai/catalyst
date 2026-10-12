@@ -17,7 +17,13 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
   };
   context: Pick<
     BusinessPartnerPortalPurchaseInvoiceReviewContext,
-    'readTotalAmount' | 'legalEntity' | 'catalog' | 'stored' | 'readBreakdowns' | 'supplierTin' | 'customerTin'
+    | 'readTotalAmount'
+    | 'legalEntity'
+    | 'catalog'
+    | 'stored'
+    | 'readBreakdowns'
+    | 'supplierTin'
+    | 'customerTin'
   > & { invoice: Pick<BusinessPartnerPortalPurchaseInvoiceHeader, 'fiscalPositionId'> };
 }
 
