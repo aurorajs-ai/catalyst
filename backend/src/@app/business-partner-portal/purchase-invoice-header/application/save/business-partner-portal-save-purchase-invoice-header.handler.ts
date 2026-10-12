@@ -79,6 +79,8 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
    */
   @ApplySchema({
     schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,

@@ -88,4 +88,4 @@
 
 ## 17. After archive
 
-- [ ] 17.1 After `/opsx:archive`, run `/business-rules:promote` to create the two new `purchase-invoice-header` rules (the derivation rule includes the pass-through case), add the review-selection case (supplier and legal entity) to BR-BPP-PURCHASE-INVOICE-HEADER-006 in Spanish (no derogation), fill their Spanish body and cases, set them `active`, and verify `pnpm br:generate && pnpm br:validate` exit 0
+- [x] 17.1 After `/opsx:archive`, run `/business-rules:promote` to create the two new `purchase-invoice-header` rules (the derivation rule includes the pass-through case), add the review-selection case (supplier and legal entity) to BR-BPP-PURCHASE-INVOICE-HEADER-006 in Spanish (no derogation), fill their Spanish body and cases, set them `active`, and verify `pnpm br:generate && pnpm br:validate` exit 0
