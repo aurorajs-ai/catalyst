@@ -1,6 +1,6 @@
 /**
  * Pins the single package catalog (`PACKAGES`) that `catalyst add <package>` installs from:
- * four entries, each declaring its halves explicitly. The CLI never probes a template
+ * five entries, each declaring its halves explicitly. The CLI never probes a template
  * directory to decide whether a half exists, so a wrong table here installs the wrong halves.
  */
 
@@ -10,7 +10,7 @@ import * as config from '../../../src/generator/domain/config.js';
 import { PACKAGES } from '../../../src/generator/domain/config.js';
 
 describe('PACKAGES catalog', () => {
-  it('holds exactly the four packages of the spec, with their members and halves', () => {
+  it('holds exactly the five packages of the spec, with their members and halves', () => {
     const table = PACKAGES.map((p) => ({
       halves: p.halves,
       members: p.members,
@@ -24,6 +24,7 @@ describe('PACKAGES catalog', () => {
         members: ['iam', 'o-auth', 'tools'],
         packageFolder: 'identity',
       },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'production-planning' },
       { halves: ['back', 'front'], members: undefined, packageFolder: 'queue-manager' },
       { halves: ['back', 'front'], members: undefined, packageFolder: 'tools' },
     ]);

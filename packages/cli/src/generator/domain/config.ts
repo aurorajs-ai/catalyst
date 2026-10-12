@@ -450,7 +450,11 @@ export interface PackageDefinition {
   packageFolder: string;
 }
 
-/** Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth` reads its key-value store at runtime. */
+/**
+ * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
+ * reads its key-value store at runtime. `production-planning` requires `identity` installed first
+ * (it reads `iam` accounts and `tools` key-values); its installer banner says so.
+ */
 export const PACKAGES: PackageDefinition[] = [
   {
     halves: ['back'],
@@ -462,6 +466,11 @@ export const PACKAGES: PackageDefinition[] = [
     members: ['iam', 'o-auth', 'tools'],
     name: 'Identity (IAM + OAuth + Tools)',
     packageFolder: 'identity',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Production Planning',
+    packageFolder: 'production-planning',
   },
   {
     halves: ['back', 'front'],
