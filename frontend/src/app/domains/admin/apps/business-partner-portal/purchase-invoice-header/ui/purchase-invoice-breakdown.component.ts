@@ -112,6 +112,36 @@ interface AmountMismatchDetail {
             </table>
           </div>
 
+          @if (isEditing() && current.unassignedReadTaxBreakdowns.length > 0) {
+            <div class="flex flex-col gap-2">
+              @for (row of current.unassignedReadTaxBreakdowns; track $index) {
+                <div
+                  data-testid="unassigned-read-row"
+                  class="text-muted-foreground flex items-center justify-between gap-3 text-sm"
+                >
+                  <span>
+                    {{ t('business-partner-portal.purchase-invoice-header.UnassignedReadTax') }}
+                    @if (readRowText(row); as detail) {
+                      ({{ detail }})
+                    }
+                  </span>
+                  <span class="tabular-nums">{{ amountText(row.amount) }}</span>
+                </div>
+              }
+              <div
+                data-testid="unassigned-read-warning"
+                variant="destructive"
+                hlmAlert
+              >
+                <p hlmAlertDescription>
+                  {{
+                    t('business-partner-portal.purchase-invoice-header.UnassignedReadTaxWarning')
+                  }}
+                </p>
+              </div>
+            </div>
+          }
+
           <div class="flex flex-wrap items-center justify-between gap-3">
             @if (isEditing() && hasManualTaxAmounts(); as manualField) {
               <hlm-field class="w-auto">
@@ -233,6 +263,21 @@ export class PurchaseInvoiceBreakdown {
       .join(' ');
 
     return read || t('business-partner-portal.purchase-invoice-header.UnidentifiedTax');
+  }
+
+  /** What the document read besides the amount: label, percentage and base, when it gave them. */
+  protected readRowText(row: {
+    label?: string | null;
+    percentage?: number | null;
+    base?: number | null;
+  }): string {
+    return [
+      row.label,
+      row.percentage == null ? null : `${row.percentage}%`,
+      row.base == null ? null : formatAmount(row.base),
+    ]
+      .filter((part) => part)
+      .join(' · ');
   }
 
   protected rowWarnings(key: string): PurchaseInvoiceReviewWarning[] {

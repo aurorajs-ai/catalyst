@@ -59,6 +59,7 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     },
     catalog: [VAT_21],
     stored: { positions: [], positionTaxes: [], breakdowns: [] },
+    readBreakdowns: [],
     supplierTin: { read: 'B-READ', master: 'B-OTHER' },
     customerTin: { hasLegalEntity: true, read: null },
     ...overrides,
@@ -161,6 +162,23 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     const result = await handler.main(payload({ legalEntityId: null }), handlerMeta);
 
     expect(result.legalEntityTin).toEqual({ verdict: 'WITHOUT_LEGAL_ENTITY', readTin: 'A-READ' });
+  });
+
+  it('returns the read rows no derived row explains (NOVOTEL: lines without taxes, one row with only an amount)', async () => {
+    contextService.load.mockResolvedValue(
+      readContext({
+        readBreakdowns: [{ taxId: null, label: null, percentage: null, base: null, amount: 23.73 }],
+      }),
+    );
+
+    const result = await handler.main(
+      payload({ positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }] }),
+    );
+
+    expect(result.unassignedReadTaxBreakdowns).toEqual([
+      { label: null, percentage: null, base: null, amount: 23.73 },
+    ]);
+    expect(result.taxBreakdowns).toEqual([]);
   });
 
   it('writes nothing: no transaction and no create, update or delete service is called', async () => {

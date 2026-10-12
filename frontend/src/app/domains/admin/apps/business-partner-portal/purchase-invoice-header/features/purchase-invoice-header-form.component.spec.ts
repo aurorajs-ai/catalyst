@@ -163,6 +163,7 @@ const previewOf = (
     taxBreakdowns: [
       { key: 'tax-21', taxId: 'tax-21', label: 'VAT', percentage: 21, base: 100, amount: 21 },
     ],
+    unassignedReadTaxBreakdowns: [],
     subtotal: 999,
     taxAmount: 21,
     expectedTotalAmount: 1020,

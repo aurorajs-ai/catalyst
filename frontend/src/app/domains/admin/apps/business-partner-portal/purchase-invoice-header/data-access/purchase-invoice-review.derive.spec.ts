@@ -344,6 +344,7 @@ const PREVIEW: PurchaseInvoiceReviewPreview = {
   taxBreakdowns: [
     { key: 'tax-21', taxId: 'tax-21', label: 'VAT 21', percentage: 21, base: 100, amount: 21 },
   ],
+  unassignedReadTaxBreakdowns: [{ label: null, percentage: null, base: null, amount: 23.73 }],
   subtotal: 100,
   taxAmount: 21,
   expectedTotalAmount: 121,
@@ -410,6 +411,14 @@ describe('mergePreviewIntoView', () => {
     });
   });
 
+  it('takes the unassigned read rows from the preview, as the backend found them', () => {
+    const view = mergePreviewIntoView(model, PREVIEW);
+
+    expect(view.unassignedReadTaxBreakdowns).toEqual([
+      { label: null, percentage: null, base: null, amount: 23.73 },
+    ]);
+  });
+
   it('groups the preview warnings by target', () => {
     const view = mergePreviewIntoView(model, PREVIEW);
 
@@ -426,6 +435,12 @@ describe('viewFromModel', () => {
     expect(view.expectedTotalAmount).toBe(176);
     expect(view.warnings).toEqual({ positionTaxes: {}, breakdowns: {}, invoice: [] });
     expect(view.taxBreakdowns.map(({ key }) => key)).toEqual(['tax-21', 'UNMATCHED:7.5']);
+  });
+
+  it('lists no unassigned read row before a preview: only the backend finds them', () => {
+    const view = viewFromModel(buildReviewModel(loadedInvoice(), DEFINITIONS));
+
+    expect(view.unassignedReadTaxBreakdowns).toEqual([]);
   });
 });
 

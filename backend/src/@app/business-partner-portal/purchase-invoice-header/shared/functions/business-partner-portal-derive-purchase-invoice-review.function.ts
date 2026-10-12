@@ -1,7 +1,8 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum as LegalEntityTinVerdict,
   BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum as TinVerdict,
-  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType,
+  BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
+  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as TraceEventType,
 } from '@api/graphql.js';
 import {
   businessPartnerPortalTinKeys,
@@ -15,6 +16,8 @@ import { businessPartnerPortalRoundAmount as round } from '@app/business-partner
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 
 const PASS_THROUGH_CATEGORY = 'PASS_THROUGH';
+// Float noise of a difference of two cents-rounded amounts: 21.02 - 21 is 0.0199999..., not 0.02.
+const AMOUNT_EPSILON = 1e-9;
 
 /** Stored line tax: where an unmatched read (no `taxId`) keeps its percentage and label. */
 export interface BusinessPartnerPortalDeriveStoredPositionTax {
@@ -29,6 +32,15 @@ export interface BusinessPartnerPortalDeriveStoredBreakdown {
   taxId: string | null;
   percentage: number | null;
   label: string | null;
+  amount: number | null;
+}
+
+/** A breakdown row as the document read it: every figure is null when the document gave none. */
+export interface BusinessPartnerPortalDeriveReadBreakdown {
+  taxId: string | null;
+  label: string | null;
+  percentage: number | null;
+  base: number | null;
   amount: number | null;
 }
 
@@ -51,6 +63,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
     positionTaxes: BusinessPartnerPortalDeriveStoredPositionTax[];
     breakdowns: BusinessPartnerPortalDeriveStoredBreakdown[];
   };
+  /** The breakdown rows the document read: the extraction snapshot, else the stored rows. */
+  readBreakdowns: BusinessPartnerPortalDeriveReadBreakdown[];
   legalEntity: {
     administrativeAreaLevel1Id: string | null;
     sendWithUnmatchedTaxes: boolean;
@@ -83,8 +97,16 @@ export interface BusinessPartnerPortalDerivedTaxBreakdown {
   amount: number;
 }
 
+/** A read breakdown row that no derived row explains: guidance for the reviewer, in no total. */
+export interface BusinessPartnerPortalDerivedUnassignedReadBreakdown {
+  label: string | null;
+  percentage: number | null;
+  base: number | null;
+  amount: number | null;
+}
+
 export interface BusinessPartnerPortalDerivedWarning {
-  code: EventType;
+  code: WarningCode;
   /** `POSITION_TAX` or `TAX_BREAKDOWN` (whose `rowId` is the row key); null when the finding is global. */
   rowKind: 'POSITION_TAX' | 'TAX_BREAKDOWN' | null;
   rowId: string | null;
@@ -96,6 +118,7 @@ export type BusinessPartnerPortalDerivedTinVerdict = TinVerdict;
 export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
   positions: { id: string; taxes: BusinessPartnerPortalDerivedPositionTax[] }[];
   taxBreakdowns: BusinessPartnerPortalDerivedTaxBreakdown[];
+  unassignedReadTaxBreakdowns: BusinessPartnerPortalDerivedUnassignedReadBreakdown[];
   subtotal: number;
   taxAmount: number;
   expectedTotalAmount: number;
@@ -115,6 +138,65 @@ export const businessPartnerPortalPurchaseInvoiceBreakdownKey = (
   taxId: string | null,
   percentage: number | null,
 ): string => taxId ?? `UNMATCHED:${percentage}`;
+
+/** The findings of the tax validation, which names them with the trace event types it also records. */
+const VALIDATION_WARNING_CODES: Partial<Record<TraceEventType, WarningCode>> = {
+  [TraceEventType.TAX_UNMATCHED]: WarningCode.TAX_UNMATCHED,
+  [TraceEventType.TAX_AMBIGUOUS]: WarningCode.TAX_AMBIGUOUS,
+  [TraceEventType.TAX_AMOUNT_MISMATCH]: WarningCode.TAX_AMOUNT_MISMATCH,
+  [TraceEventType.TOTAL_AMOUNT_MISMATCH]: WarningCode.TOTAL_AMOUNT_MISMATCH,
+};
+
+function warningCodeOfTrace(eventType: TraceEventType): WarningCode {
+  const code = VALIDATION_WARNING_CODES[eventType];
+
+  if (!code) throw new Error(`The tax validation emitted ${eventType}, which is not a review warning`);
+
+  return code;
+}
+
+/**
+ * The read rows no derived row explains. A derived row explains at most one read row, and the
+ * criteria apply in order over the whole list so a stronger match is never taken by an earlier row:
+ * the same catalog `taxId`; else the same percentage rounded as the derivation rounds; else, for a
+ * read row with no percentage, a derived amount equal to the read one within `rowAmountTolerance`.
+ */
+function findUnassignedReadBreakdowns(
+  readBreakdowns: BusinessPartnerPortalDeriveReadBreakdown[],
+  derived: BusinessPartnerPortalDerivedTaxBreakdown[],
+  rowAmountTolerance: number,
+): BusinessPartnerPortalDeriveReadBreakdown[] {
+  const free = new Set(derived.map((_, index) => index));
+  const explained = new Set<number>();
+  const criteria: ((
+    read: BusinessPartnerPortalDeriveReadBreakdown,
+    row: BusinessPartnerPortalDerivedTaxBreakdown,
+  ) => boolean)[] = [
+    (read, row) => read.taxId !== null && read.taxId === row.taxId,
+    (read, row) =>
+      read.percentage !== null &&
+      row.percentage !== null &&
+      round(read.percentage) === round(row.percentage),
+    (read, row) =>
+      read.percentage === null &&
+      read.amount !== null &&
+      Math.abs(round(row.amount) - round(read.amount)) <= rowAmountTolerance + AMOUNT_EPSILON,
+  ];
+
+  for (const matches of criteria) {
+    readBreakdowns.forEach((read, readIndex) => {
+      if (explained.has(readIndex)) return;
+
+      const derivedIndex = [...free].find((index) => matches(read, derived[index]));
+
+      if (derivedIndex === undefined) return;
+      free.delete(derivedIndex);
+      explained.add(readIndex);
+    });
+  }
+
+  return readBreakdowns.filter((_, index) => !explained.has(index));
+}
 
 /**
  * Derives every amount of the purchase invoice review from what the reviewer edited, with no I/O,
@@ -137,6 +219,9 @@ export const businessPartnerPortalPurchaseInvoiceBreakdownKey = (
  * mismatch. A line carrying a `PASS_THROUGH` tax is not handed to the validation, which compares
  * the sum of the lines with the subtotal; and its breakdown row is handed without percentage so the
  * row-amount rule (base x rate) does not apply to an amount that is not a rate.
+ *
+ * The read breakdown rows that no derived row explains come back apart (`unassignedReadTaxBreakdowns`)
+ * with one invoice-level `UNASSIGNED_READ_TAX_BREAKDOWN` warning: they are guidance, in no total.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
@@ -290,12 +375,27 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
 
   const warnings: BusinessPartnerPortalDerivedWarning[] = validation.traces.map(
     ({ eventType, detail }) => ({
-      code: eventType,
+      code: warningCodeOfTrace(eventType),
       rowKind: (detail.rowKind as BusinessPartnerPortalDerivedWarning['rowKind']) ?? null,
       rowId: typeof detail.rowId === 'string' ? detail.rowId : null,
       detail,
     }),
   );
+
+  const unassigned = findUnassignedReadBreakdowns(
+    input.readBreakdowns,
+    taxBreakdowns,
+    legalEntity.rowAmountTolerance,
+  );
+
+  if (unassigned.length > 0) {
+    warnings.push({
+      code: WarningCode.UNASSIGNED_READ_TAX_BREAKDOWN,
+      rowKind: null,
+      rowId: null,
+      detail: { count: unassigned.length },
+    });
+  }
 
   const { read, master } = input.supplierTin;
   const hasVerdict =
@@ -309,7 +409,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
 
   if (verdict === TinVerdict.MISMATCH) {
     warnings.push({
-      code: EventType.SUPPLIER_TIN_MISMATCH,
+      code: WarningCode.SUPPLIER_TIN_MISMATCH,
       rowKind: null,
       rowId: null,
       detail: { readTin: read, supplierTin: master },
@@ -320,7 +420,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
 
   if (!hasLegalEntity) {
     warnings.push({
-      code: EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY,
+      code: WarningCode.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY,
       rowKind: null,
       rowId: null,
       detail: { readTin: customerReadTin },
@@ -330,6 +430,12 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   return {
     positions: positions.map(({ id, taxes }) => ({ id, taxes })),
     taxBreakdowns,
+    unassignedReadTaxBreakdowns: unassigned.map(({ label, percentage, base, amount }) => ({
+      label,
+      percentage,
+      base,
+      amount,
+    })),
     subtotal,
     taxAmount,
     expectedTotalAmount: round(subtotal + taxAmount),

@@ -1,4 +1,4 @@
-import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType } from '@api/graphql.js';
+import { BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as EventType } from '@api/graphql.js';
 import type { BusinessPartnerPortalPurchaseTax } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import {
   businessPartnerPortalDerivePurchaseInvoiceReview,
@@ -29,6 +29,7 @@ const baseInput = (
   positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
   manualAmounts: [],
   stored: { positionTaxes: [], breakdowns: [] },
+  readBreakdowns: [],
   legalEntity: {
     administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
@@ -459,6 +460,148 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
 
       expect(result.legalEntityTin).toEqual({ verdict: 'NO_VERDICT', readTin: null });
       expect(codes(result)).not.toContain(EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY);
+    });
+  });
+
+  describe('read breakdown rows without a derived row', () => {
+    const read = (
+      overrides: Partial<{
+        taxId: string | null;
+        label: string | null;
+        percentage: number | null;
+        base: number | null;
+        amount: number | null;
+      }> = {},
+    ) => ({ taxId: null, label: null, percentage: null, base: null, amount: null, ...overrides });
+
+    /** The NOVOTEL case: lines without taxes and one read row with only an amount. */
+    const noTaxLines = (readBreakdowns: ReturnType<typeof read>[], rowAmountTolerance = 0.02) =>
+      baseInput({
+        header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 100 },
+        positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
+        readBreakdowns,
+        legalEntity: {
+          administrativeAreaLevel1Id: null,
+          sendWithUnmatchedTaxes: false,
+          rowAmountTolerance,
+          totalAmountTolerance: 0.1,
+        },
+      });
+
+    it('lists a read row no derived row explains, with a non-blocking invoice-level warning', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        noTaxLines([read({ amount: 23.73 })]),
+      );
+
+      expect(result.taxBreakdowns).toEqual([]);
+      expect(result.unassignedReadTaxBreakdowns).toEqual([
+        { label: null, percentage: null, base: null, amount: 23.73 },
+      ]);
+      expect(result.warnings).toContainEqual({
+        code: EventType.UNASSIGNED_READ_TAX_BREAKDOWN,
+        rowKind: null,
+        rowId: null,
+        detail: { count: 1 },
+      });
+      // Never counted: the listed amount is in no total.
+      expect(result.taxAmount).toBe(0);
+      expect(result.expectedTotalAmount).toBe(100);
+    });
+
+    it('keeps label, percentage and base of the read row', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        noTaxLines([read({ label: 'IVA', percentage: 7, base: 339, amount: 23.73 })]),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toEqual([
+        { label: 'IVA', percentage: 7, base: 339, amount: 23.73 },
+      ]);
+    });
+
+    it('does not list a row explained by a derived row with the same catalog taxId', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ readBreakdowns: [read({ taxId: 'vat-21', percentage: 4, amount: 5 })] }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toEqual([]);
+      expect(codes(result)).not.toContain(EventType.UNASSIGNED_READ_TAX_BREAKDOWN);
+    });
+
+    it('does not list a row explained by a derived row with the same percentage, rounded as the derivation does', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ readBreakdowns: [read({ percentage: 21.004, amount: 99 })] }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toEqual([]);
+    });
+
+    it('lists a row whose percentage no derived row has', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ readBreakdowns: [read({ percentage: 10, amount: 10 })] }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toHaveLength(1);
+    });
+
+    it('explains a row with no percentage by a derived amount equal to it within the tolerance', () => {
+      const input = baseInput({ readBreakdowns: [read({ amount: 21.02 })] });
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(input);
+
+      // The derived 21 % row is 21.00: the difference is the tolerance, which is accepted.
+      expect(result.unassignedReadTaxBreakdowns).toEqual([]);
+    });
+
+    it('lists a row with no percentage whose amount is beyond the tolerance of every derived row', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ readBreakdowns: [read({ amount: 21.03 })] }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toHaveLength(1);
+    });
+
+    it('does not explain a row that has a percentage by an equal amount', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({ readBreakdowns: [read({ percentage: 10, amount: 21 })] }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toHaveLength(1);
+    });
+
+    it('lets each derived row explain at most one read row', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          readBreakdowns: [
+            read({ percentage: 21, amount: 21 }),
+            read({ percentage: 21, amount: 7 }),
+          ],
+        }),
+      );
+
+      expect(result.unassignedReadTaxBreakdowns).toEqual([
+        { label: null, percentage: 21, base: null, amount: 7 },
+      ]);
+      expect(result.warnings).toContainEqual(
+        expect.objectContaining({
+          code: EventType.UNASSIGNED_READ_TAX_BREAKDOWN,
+          detail: { count: 1 },
+        }),
+      );
+    });
+
+    it('a taxId match is not stolen by a percentage match of an earlier read row', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          readBreakdowns: [
+            read({ percentage: 21, amount: 1 }),
+            read({ taxId: 'vat-21', percentage: 4, amount: 2 }),
+          ],
+        }),
+      );
+
+      // vat-21 explains the taxId row; the percentage-only row is left over.
+      expect(result.unassignedReadTaxBreakdowns).toEqual([
+        { label: null, percentage: 21, base: null, amount: 1 },
+      ]);
     });
   });
 });

@@ -444,14 +444,41 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown {
 }
 
 """
-A non-blocking finding of the derivation. code reuses the trace event types of the tax validation
-(TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH, SUPPLIER_TIN_MISMATCH,
-CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY). rowKind
+A breakdown row read from the document (label, percentage, base and amount as read, each null when the
+document gave none) that no derived row explains: same catalog tax, same percentage, or, for a row
+without percentage, an equal amount within the row tolerance of the legal entity. Guidance for the
+reviewer only: it is in no total and is never stored by the save.
+"""
+type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown {
+  label: GraphQLString
+  percentage: GraphQLFloat
+  base: GraphQLFloat
+  amount: GraphQLFloat
+}
+
+"""
+The findings the review derivation can emit. The first six keep the name of the trace event type
+that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN is an
+invoice-level finding that exists only in the preview: some read breakdown rows are explained by no
+derived row.
+"""
+enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
+  TAX_UNMATCHED
+  TAX_AMBIGUOUS
+  TAX_AMOUNT_MISMATCH
+  TOTAL_AMOUNT_MISMATCH
+  SUPPLIER_TIN_MISMATCH
+  CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY
+  UNASSIGNED_READ_TAX_BREAKDOWN
+}
+
+"""
+A non-blocking finding of the derivation. rowKind
 (POSITION_TAX or TAX_BREAKDOWN) and rowId point at the row, when the finding belongs to one; detail
 carries the figures (expected, read, tolerance).
 """
 type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning {
-  code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum!
+  code: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum!
   rowKind: GraphQLString
   rowId: ID
   detail: JSON
@@ -495,6 +522,7 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
   taxAmount: GraphQLFloat!
   expectedTotalAmount: GraphQLFloat!
   totalAmount: GraphQLFloat!
+  unassignedReadTaxBreakdowns: [BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown!]!
   warnings: [BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning!]!
   supplierTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict!
   legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict!

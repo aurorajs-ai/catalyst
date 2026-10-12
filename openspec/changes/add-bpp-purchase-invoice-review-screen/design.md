@@ -83,6 +83,18 @@ module → module `shared/functions`, two-barrel rule, `catalyst-project-structu
    `TAX_AMBIGUOUS`) to warnings; its `matches` are ignored (the save stores no automatic match).
 6. TIN verdict (owner D10): `businessPartnerPortalTinsMatch` over the read tins and the master tins
    handed in by the caller.
+7. Unassigned read rows (owner decision, invoice NOVOTEL: lines read WITHOUT taxes and one read row
+   with only an amount, which vanished in edit mode because the breakdown is derived from the line
+   taxes). The input carries `readBreakdowns[] { taxId, label, percentage, base, amount }`; the
+   output lists apart, as `unassignedReadTaxBreakdowns[] { label, percentage, base, amount }`, every
+   read row no derived row explains. A read row is explained when a derived row has the same catalog
+   `taxId`, else the same percentage (both rounded as step 1 rounds), else — only for a read row
+   without percentage — a derived amount equal to the read one within `rowAmountTolerance`. The
+   criteria run in that order over the whole list and each derived row explains at most one read
+   row. Any unassigned row adds ONE invoice-level warning with the new code
+   `UNASSIGNED_READ_TAX_BREAKDOWN` (`detail.count`), non-blocking. These rows are in no total and the
+   save ignores them: the stored breakdown is the derived one and `extractedData` keeps the read
+   figure.
 
 Reused, not copied: the tax-rules function and the round function (imported by leaf). Alternative
 rejected: computing in the frontend `derive.ts` — it would duplicate the arithmetic and drift from
@@ -100,7 +112,9 @@ snapshot is absent — the latest `SUPPLIER_TIN_MISMATCH` trace (`readTin`). It 
 `legalEntityId` (the invoice's own when the payload has none) to resolve the legal entity, so an
 invoice without one gets catalog, tolerances and supplier filter as soon as one is selected, and the
 `WITHOUT_LEGAL_ENTITY` verdict follows the payload. It returns the input of D1. The read-tin fallback order is: `extractedData.header` → trace `readTin` → the invoice
-`supplierTin` while `businessPartnerId` is null → no verdict.
+`supplierTin` while `businessPartnerId` is null → no verdict. It also returns `readBreakdowns` for
+step 7 of D1: `extractedData.taxBreakdowns` when the invoice has a snapshot (even an empty one: the
+pipeline read nothing), else the stored breakdown rows as loaded.
 
 ### D3 — Two `additionalApis` on the header (HR-FLOWS-001, HR-MODULES-001)
 
@@ -128,7 +142,9 @@ inputs are hand-written in the module GraphQL file (as the rules-engine save):
   `extractedData` or total is accepted.
 - Preview input (carries `legalEntityId`; no selection flags): the same minus custom fields and the non-amount header texts. Output type
   `BusinessPartnerPortalPurchaseInvoiceHeaderPreview` with the D1 result (derived line taxes,
-  breakdown rows with `key`, subtotal, taxAmount, expected and read totals, warnings, TIN verdict).
+  breakdown rows with `key`, `unassignedReadTaxBreakdowns`, subtotal, taxAmount, expected and read
+  totals, warnings, TIN verdict). The warning `code` reuses the trace event type enum, extended with
+  `UNASSIGNED_READ_TAX_BREAKDOWN` (declared in the trace YAML; it is never written as a trace row).
 
 Validation: field lengths and types come from the header and position FieldSchemas (no hand-written
 length checks); violations reject before the first write (400).

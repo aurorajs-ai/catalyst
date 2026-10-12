@@ -434,6 +434,12 @@ export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
       taxAmount
       expectedTotalAmount
       totalAmount
+      unassignedReadTaxBreakdowns {
+        label
+        percentage
+        base
+        amount
+      }
       warnings {
         code
         rowKind

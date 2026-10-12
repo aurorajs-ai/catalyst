@@ -1719,6 +1719,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderPreview = {
   taxAmount: Scalars['GraphQLFloat']['output'];
   taxBreakdowns: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown>;
   totalAmount: Scalars['GraphQLFloat']['output'];
+  unassignedReadTaxBreakdowns: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown>;
   warnings: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning>;
 };
 
@@ -1791,15 +1792,27 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum {
 }
 
 /**
- * A non-blocking finding of the derivation. code reuses the trace event types of the tax validation
- * (TAX_UNMATCHED, TAX_AMBIGUOUS, TAX_AMOUNT_MISMATCH, TOTAL_AMOUNT_MISMATCH, SUPPLIER_TIN_MISMATCH,
- * CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY). rowKind
+ * A breakdown row read from the document (label, percentage, base and amount as read, each null when the
+ * document gave none) that no derived row explains: same catalog tax, same percentage, or, for a row
+ * without percentage, an equal amount within the row tolerance of the legal entity. Guidance for the
+ * reviewer only: it is in no total and is never stored by the save.
+ */
+export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown';
+  amount?: Maybe<Scalars['GraphQLFloat']['output']>;
+  base?: Maybe<Scalars['GraphQLFloat']['output']>;
+  label?: Maybe<Scalars['GraphQLString']['output']>;
+  percentage?: Maybe<Scalars['GraphQLFloat']['output']>;
+};
+
+/**
+ * A non-blocking finding of the derivation. rowKind
  * (POSITION_TAX or TAX_BREAKDOWN) and rowId point at the row, when the finding belongs to one; detail
  * carries the figures (expected, read, tolerance).
  */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning';
-  code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  code: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum;
   detail?: Maybe<Scalars['JSON']['output']>;
   rowId?: Maybe<Scalars['ID']['output']>;
   rowKind?: Maybe<Scalars['GraphQLString']['output']>;
@@ -1896,6 +1909,22 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
   /** Timestamp of the last modification to this position tax. Automatically updated on any field change. Used for tracking evolution, cache invalidation, and audit compliance, e.g., when a reviewer assigns the catalog tax. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
+
+/**
+ * The findings the review derivation can emit. The first six keep the name of the trace event type
+ * that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN is an
+ * invoice-level finding that exists only in the preview: some read breakdown rows are explained by no
+ * derived row.
+ */
+export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
+  CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+  SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
+  TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
+  TAX_AMOUNT_MISMATCH = 'TAX_AMOUNT_MISMATCH',
+  TAX_UNMATCHED = 'TAX_UNMATCHED',
+  TOTAL_AMOUNT_MISMATCH = 'TOTAL_AMOUNT_MISMATCH',
+  UNASSIGNED_READ_TAX_BREAKDOWN = 'UNASSIGNED_READ_TAX_BREAKDOWN',
+}
 
 export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceTaxBreakdown';
@@ -19752,9 +19781,16 @@ export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery = {
       base: number;
       amount: number;
     }>;
+    unassignedReadTaxBreakdowns: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown';
+      label?: string | null;
+      percentage?: number | null;
+      base?: number | null;
+      amount?: number | null;
+    }>;
     warnings: Array<{
       __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning';
-      code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+      code: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum;
       rowKind?: string | null;
       rowId?: string | null;
       detail?: any | null;

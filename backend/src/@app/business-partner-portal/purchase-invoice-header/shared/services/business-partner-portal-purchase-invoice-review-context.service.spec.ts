@@ -431,4 +431,42 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.customerTin).toEqual({ hasLegalEntity: false, read: 'A-TRACE' });
     });
   });
+
+  describe('read breakdown rows', () => {
+    it('are the rows of the extraction snapshot, as read, when the invoice has one', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({
+          extractedData: {
+            header: {},
+            positions: [],
+            taxBreakdowns: [{ percentage: null, base: null, amount: 23.73 }],
+          },
+        }),
+      );
+
+      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+
+      expect(context.readBreakdowns).toEqual([
+        { taxId: null, label: null, percentage: null, base: null, amount: 23.73 },
+      ]);
+    });
+
+    it('are the stored breakdown rows when the invoice has no snapshot', async () => {
+      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+
+      expect(context.readBreakdowns).toEqual([
+        { taxId: 'vat-21', label: null, percentage: 21, base: 100, amount: 21 },
+      ]);
+    });
+
+    it('a snapshot with no rows means nothing was read: the stored rows are not used', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: { header: {}, positions: [], taxBreakdowns: [] } }),
+      );
+
+      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+
+      expect(context.readBreakdowns).toEqual([]);
+    });
+  });
 });
