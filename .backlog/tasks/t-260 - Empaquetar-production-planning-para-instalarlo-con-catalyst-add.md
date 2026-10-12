@@ -1,10 +1,10 @@
 ---
 id: T-260
 title: Empaquetar production-planning para instalarlo con catalyst add
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-12 09:30'
-updated_date: '2026-10-12 09:30'
+updated_date: '2026-10-12 20:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
