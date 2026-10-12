@@ -160,6 +160,10 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '',
     '5. Grant productionPlanning.access and the permissions of its modules to the roles that use',
     '   them: the package does not assign permissions to roles.',
+    '',
+    '6. Set APP_CORS_ORIGIN in backend/.env to the frontend origin(s), comma-separated: the',
+    '   operator panel connects to the /production-dashboard websocket namespace, which rejects',
+    '   every cross-origin connection without it.',
   ];
   const width = Math.max(...lines.map((line) => line.length));
   const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
