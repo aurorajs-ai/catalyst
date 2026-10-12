@@ -17,15 +17,21 @@ const meta: Meta<PdfViewer> = {
       description:
         'URL of the PDF. Required. It is downloaded once, in full, and never requested again, so a short-lived signed URL is enough. When it changes the new file is loaded; if it is the same file (same fingerprint) the reader keeps their page and zoom, otherwise the viewer starts on page 1 fitted to the width.',
     },
+    hideSinglePageThumbnails: {
+      control: { type: 'boolean' },
+      description:
+        'Optional, default `false`. When `true`, a document with a single page shows no thumbnail column, so the page takes the whole width. A document with two or more pages always shows its thumbnails.',
+    },
   },
   args: {
     src: SAMPLE_PDF,
+    hideSinglePageThumbnails: false,
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Main page view, thumbnails panel (only when the document has more than one page), previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
+          'Main page view, thumbnails panel (optionally hidden for a single-page document), previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
       },
     },
   },

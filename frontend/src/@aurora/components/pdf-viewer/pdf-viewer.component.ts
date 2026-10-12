@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   computed,
   DestroyRef,
@@ -160,8 +161,7 @@ interface LoadTicket {
 
       <div class="flex min-h-0 flex-1">
         @if (document(); as currentDocument) {
-          <!-- A single page has nothing to navigate to: the thumbnail column would only take space. -->
-          @if (numPages() > 1) {
+          @if (showThumbnails()) {
             <ng-scrollbar
               *transloco="let t"
               role="region"
@@ -241,6 +241,8 @@ export class PdfViewer {
   // inputs
   /** URL of the PDF. Fetched once in full; it may expire as soon as the document is on screen. */
   readonly src = input.required<string>();
+  /** Hides the thumbnail column when the document has one page, leaving the page the whole width. */
+  readonly hideSinglePageThumbnails = input(false, { transform: booleanAttribute });
 
   // signals
   protected readonly status = signal<PdfViewerStatus>('loading');
@@ -250,6 +252,9 @@ export class PdfViewer {
 
   protected readonly page = computed(() => this.viewState()?.page ?? 1);
   protected readonly numPages = computed(() => this.document()?.numPages ?? 0);
+  protected readonly showThumbnails = computed(
+    () => !this.hideSinglePageThumbnails() || this.numPages() > 1,
+  );
   protected readonly zoomPercent = computed(() => Math.round((this.viewState()?.scale ?? 1) * 100));
   protected readonly canGoPrevious = computed(() => this.status() === 'ready' && this.page() > 1);
   protected readonly canGoNext = computed(
