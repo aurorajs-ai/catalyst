@@ -218,6 +218,8 @@
     "SupplierTinMismatch": "El NIF del proveedor leído en el documento ({{read}}) no coincide con el NIF del proveedor seleccionado ({{master}}).",
     "SupplierTinMatch": "NIF del proveedor: leído {{read}}, maestro {{master}}.",
     "CustomerTinWithoutLegalEntity": "El NIF del cliente leído en el documento ({{read}}) no coincide con ninguna sociedad. Selecciona la sociedad de la factura.",
+    "CustomerTinMismatch": "El NIF del cliente leído en el documento ({{read}}) no coincide con el NIF de la sociedad ({{master}}).",
+    "CustomerTinMatch": "NIF del cliente: leído {{read}}, sociedad {{master}}.",
     "ReviewHeaderDescription": "Revisa lo que se leyó del documento y corrígelo si hace falta.",
     "Supplier": "Proveedor",
     "OperationType": "Tipo de operación",

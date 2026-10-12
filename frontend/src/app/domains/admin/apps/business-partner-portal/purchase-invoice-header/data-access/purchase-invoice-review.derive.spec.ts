@@ -366,7 +366,7 @@ const PREVIEW: PurchaseInvoiceReviewPreview = {
     },
   ],
   supplierTin: { verdict: 'MISMATCH', readTin: 'READ-1', masterTin: 'MASTER-1' },
-  legalEntityTin: { verdict: 'NO_VERDICT', readTin: null },
+  legalEntityTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
 } as unknown as PurchaseInvoiceReviewPreview;
 
 describe('groupReviewWarnings', () => {

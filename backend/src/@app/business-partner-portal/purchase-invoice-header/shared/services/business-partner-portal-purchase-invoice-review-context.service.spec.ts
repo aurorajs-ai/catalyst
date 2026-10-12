@@ -55,6 +55,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       sendWithUnmatchedTaxes: true,
       rowAmountTolerance: '0.02',
       totalAmountTolerance: '0.10',
+      tin: 'ES A-LE-MASTER',
     });
     findPartnerService.main.mockResolvedValue({ id: 'partner-selected', tin: 'ES B12345678' });
     getPositionsService.main.mockResolvedValue([
@@ -177,6 +178,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       sendWithUnmatchedTaxes: false,
       rowAmountTolerance: '0.05',
       totalAmountTolerance: '0.50',
+      tin: 'ES A-LE-2',
     };
 
     it('takes tolerances, territory and catalog from the legal entity selected in the payload, not the stored one', async () => {
@@ -212,7 +214,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       expect(context.legalEntity.totalAmountTolerance).toBe(0.5);
     });
 
-    it('the customer-tin verdict input follows the payload: with a selected legal entity the invoice has one and nothing is read', async () => {
+    it('the customer-tin verdict input follows the payload: the selected legal entity is the one whose master tin is compared', async () => {
       findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
       findLegalEntityService.main.mockResolvedValue(SELECTED);
 
@@ -221,8 +223,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         legalEntityId: 'le-2',
       });
 
-      expect(context.customerTin).toEqual({ hasLegalEntity: true, read: null });
-      expect(getTracesService.main).toHaveBeenCalledTimes(1);
+      expect(context.customerTin).toEqual({
+        hasLegalEntity: true,
+        read: null,
+        master: 'ES A-LE-2',
+      });
     });
 
     it('a payload without legal entity keeps the stored one', async () => {
@@ -310,11 +315,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     it('an omitted supplier keeps the stored one: its master tin is read', async () => {
       const context = await service.load(invoiceId, {});
 
-      expect(findPartnerService.main).toHaveBeenCalledWith(
-        'partner-stored',
-        undefined,
-        undefined,
-      );
+      expect(findPartnerService.main).toHaveBeenCalledWith('partner-stored', undefined, undefined);
       expect(context.supplierTin.master).toBe('ES B12345678');
     });
 
@@ -389,12 +390,45 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
       findInvoiceService.main.mockResolvedValue(invoice({ legalEntityId: null }));
     });
 
-    it('with a legal entity there is nothing to read', async () => {
-      findInvoiceService.main.mockResolvedValue(invoice());
+    it('with a legal entity, reads the customer tin from extractedData.header and the master tin of the legal entity', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ extractedData: { header: { legalEntityTin: 'A-READ' } } }),
+      );
 
       const context = await service.load(invoiceId, { businessPartnerId: null });
 
-      expect(context.customerTin).toEqual({ hasLegalEntity: true, read: null });
+      expect(context.customerTin).toEqual({
+        hasLegalEntity: true,
+        read: 'A-READ',
+        master: 'ES A-LE-MASTER',
+      });
+    });
+
+    it('with a legal entity and no snapshot, the customer tin falls back to the identification trace', async () => {
+      getTracesService.main.mockImplementation(async (query: any) =>
+        query.where.eventType.eq === 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY'
+          ? [{ detail: { readTin: 'A-TRACE' } }]
+          : [],
+      );
+
+      const context = await service.load(invoiceId, { businessPartnerId: null });
+
+      expect(context.customerTin.read).toBe('A-TRACE');
+    });
+
+    it('a legal entity without master tin gives a null master', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        id: 'le-1',
+        countryId: 'country-es',
+        sendWithUnmatchedTaxes: true,
+        rowAmountTolerance: '0.02',
+        totalAmountTolerance: '0.10',
+        tin: undefined,
+      });
+
+      const context = await service.load(invoiceId, { businessPartnerId: null });
+
+      expect(context.customerTin.master).toBeNull();
     });
 
     it('reads the customer tin from extractedData.header', async () => {
@@ -404,7 +438,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
 
       const context = await service.load(invoiceId, { businessPartnerId: null });
 
-      expect(context.customerTin).toEqual({ hasLegalEntity: false, read: 'A-READ' });
+      expect(context.customerTin).toEqual({ hasLegalEntity: false, read: 'A-READ', master: null });
     });
 
     it('without snapshot, falls back to the readTin of the latest CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY trace', async () => {
@@ -428,7 +462,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         undefined,
         undefined,
       );
-      expect(context.customerTin).toEqual({ hasLegalEntity: false, read: 'A-TRACE' });
+      expect(context.customerTin).toEqual({ hasLegalEntity: false, read: 'A-TRACE', master: null });
     });
   });
 
@@ -444,7 +478,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         }),
       );
 
-      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+      const context = await service.load(
+        invoiceId,
+        { businessPartnerId: null },
+        handlerMeta as any,
+      );
 
       expect(context.readBreakdowns).toEqual([
         { taxId: null, label: null, percentage: null, base: null, amount: 23.73 },
@@ -452,7 +490,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
     });
 
     it('are the stored breakdown rows when the invoice has no snapshot', async () => {
-      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+      const context = await service.load(
+        invoiceId,
+        { businessPartnerId: null },
+        handlerMeta as any,
+      );
 
       expect(context.readBreakdowns).toEqual([
         { taxId: 'vat-21', label: null, percentage: 21, base: 100, amount: 21 },
@@ -464,7 +506,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         invoice({ extractedData: { header: {}, positions: [], taxBreakdowns: [] } }),
       );
 
-      const context = await service.load(invoiceId, { businessPartnerId: null }, handlerMeta as any);
+      const context = await service.load(
+        invoiceId,
+        { businessPartnerId: null },
+        handlerMeta as any,
+      );
 
       expect(context.readBreakdowns).toEqual([]);
     });

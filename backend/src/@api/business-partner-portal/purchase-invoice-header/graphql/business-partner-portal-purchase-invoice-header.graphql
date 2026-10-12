@@ -458,9 +458,9 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown
 
 """
 The findings the review derivation can emit. The first six keep the name of the trace event type
-that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN is an
-invoice-level finding that exists only in the preview: some read breakdown rows are explained by no
-derived row.
+that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
+LEGAL_ENTITY_TIN_MISMATCH are findings that exist only in the preview: some read breakdown rows are
+explained by no derived row, and the customer tax id read differs from the one of the legal entity.
 """
 enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   TAX_UNMATCHED
@@ -470,6 +470,7 @@ enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   SUPPLIER_TIN_MISMATCH
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY
   UNASSIGNED_READ_TAX_BREAKDOWN
+  LEGAL_ENTITY_TIN_MISMATCH
 }
 
 """
@@ -494,20 +495,23 @@ type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict {
 }
 
 """
-WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; NO_VERDICT otherwise: there is no customer tax id mismatch rule.
+WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; otherwise MATCH or MISMATCH of the customer tax id read against the one of the legal entity, and NO_VERDICT when one of the two is missing.
 """
 enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
   WITHOUT_LEGAL_ENTITY
+  MATCH
+  MISMATCH
   NO_VERDICT
 }
 
 """
-The customer tax id verdict: the tax id read from the document and whether the invoice lacks a
-legal entity.
+The customer tax id verdict: what the document read, what the legal entity master holds and the
+comparison.
 """
 type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict {
   verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum!
   readTin: GraphQLString
+  masterTin: GraphQLString
 }
 
 """

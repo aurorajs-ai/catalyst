@@ -82,11 +82,14 @@ export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
     TOTAL_AMOUNT_MISMATCH = "TOTAL_AMOUNT_MISMATCH",
     SUPPLIER_TIN_MISMATCH = "SUPPLIER_TIN_MISMATCH",
     CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = "CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY",
-    UNASSIGNED_READ_TAX_BREAKDOWN = "UNASSIGNED_READ_TAX_BREAKDOWN"
+    UNASSIGNED_READ_TAX_BREAKDOWN = "UNASSIGNED_READ_TAX_BREAKDOWN",
+    LEGAL_ENTITY_TIN_MISMATCH = "LEGAL_ENTITY_TIN_MISMATCH"
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
     WITHOUT_LEGAL_ENTITY = "WITHOUT_LEGAL_ENTITY",
+    MATCH = "MATCH",
+    MISMATCH = "MISMATCH",
     NO_VERDICT = "NO_VERDICT"
 }
 
@@ -4888,6 +4891,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict {
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict {
     verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
     readTin?: Nullable<GraphQLString>;
+    masterTin?: Nullable<GraphQLString>;
 }
 
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreview {

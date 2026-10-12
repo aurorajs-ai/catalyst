@@ -1724,17 +1724,20 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderPreview = {
 };
 
 /**
- * The customer tax id verdict: the tax id read from the document and whether the invoice lacks a
- * legal entity.
+ * The customer tax id verdict: what the document read, what the legal entity master holds and the
+ * comparison.
  */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict';
+  masterTin?: Maybe<Scalars['GraphQLString']['output']>;
   readTin?: Maybe<Scalars['GraphQLString']['output']>;
   verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
 };
 
-/** WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; NO_VERDICT otherwise: there is no customer tax id mismatch rule. */
+/** WITHOUT_LEGAL_ENTITY while neither the invoice nor the edit has a legal entity; otherwise MATCH or MISMATCH of the customer tax id read against the one of the legal entity, and NO_VERDICT when one of the two is missing. */
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
+  MATCH = 'MATCH',
+  MISMATCH = 'MISMATCH',
   NO_VERDICT = 'NO_VERDICT',
   WITHOUT_LEGAL_ENTITY = 'WITHOUT_LEGAL_ENTITY',
 }
@@ -1912,12 +1915,13 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
 
 /**
  * The findings the review derivation can emit. The first six keep the name of the trace event type
- * that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN is an
- * invoice-level finding that exists only in the preview: some read breakdown rows are explained by no
- * derived row.
+ * that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
+ * LEGAL_ENTITY_TIN_MISMATCH are findings that exist only in the preview: some read breakdown rows are
+ * explained by no derived row, and the customer tax id read differs from the one of the legal entity.
  */
 export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+  LEGAL_ENTITY_TIN_MISMATCH = 'LEGAL_ENTITY_TIN_MISMATCH',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
   TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
   TAX_AMOUNT_MISMATCH = 'TAX_AMOUNT_MISMATCH',
@@ -19805,6 +19809,7 @@ export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery = {
       __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict';
       verdict: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum;
       readTin?: string | null;
+      masterTin?: string | null;
     };
   };
 };

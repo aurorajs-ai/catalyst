@@ -50,6 +50,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
  * one when the edit omits it), not always the stored one. The tin read from the document comes from `extractedData.header`; only an invoice
  * without that snapshot falls back to the `readTin` of its latest `SUPPLIER_TIN_MISMATCH` trace
  * and then to its own `supplierTin` while no supplier is assigned; otherwise there is no verdict.
+ * The customer tin is read the same way (`extractedData.header.legalEntityTin`, else the
+ * `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace) and compared with the master tin of the legal entity.
  *
  * The legal entity is the one of the payload (`legalEntityId`, the stored one when it carries none),
  * so an invoice that reached review without one gets its catalog, tolerances and verdict as soon as
@@ -92,18 +94,23 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     // The legal entity of the edit decides: the reviewer may assign one to an invoice without it.
     const effectiveLegalEntityId = legalEntityId ?? invoice.legalEntityId;
 
-    const [{ legalEntity, catalog }, stored, masterTin, readTin, customerReadTin] =
-      await Promise.all([
-        this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
-        this.loadStoredRows(invoiceId, handlerMeta),
-        effectiveBusinessPartnerId
-          ? this.findBusinessPartnerService
-              .main(effectiveBusinessPartnerId, undefined, handlerMeta)
-              .then((partner) => partner.tin ?? null)
-          : null,
-        this.readSupplierTin(invoice, handlerMeta),
-        effectiveLegalEntityId ? null : this.readCustomerTin(invoice, handlerMeta),
-      ]);
+    const [
+      { legalEntity, catalog, masterTin: legalEntityTin },
+      stored,
+      masterTin,
+      readTin,
+      customerReadTin,
+    ] = await Promise.all([
+      this.loadLegalEntity(effectiveLegalEntityId, handlerMeta),
+      this.loadStoredRows(invoiceId, handlerMeta),
+      effectiveBusinessPartnerId
+        ? this.findBusinessPartnerService
+            .main(effectiveBusinessPartnerId, undefined, handlerMeta)
+            .then((partner) => partner.tin ?? null)
+        : null,
+      this.readSupplierTin(invoice, handlerMeta),
+      this.readCustomerTin(invoice, handlerMeta),
+    ]);
 
     return {
       invoice,
@@ -113,7 +120,11 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       stored,
       readBreakdowns: this.readBreakdowns(invoice, stored),
       supplierTin: { read: readTin, master: masterTin },
-      customerTin: { hasLegalEntity: !!effectiveLegalEntityId, read: customerReadTin },
+      customerTin: {
+        hasLegalEntity: !!effectiveLegalEntityId,
+        read: customerReadTin,
+        master: legalEntityTin,
+      },
     };
   }
 
@@ -154,6 +165,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
   ): Promise<{
     legalEntity: BusinessPartnerPortalPurchaseInvoiceReviewContext['legalEntity'];
     catalog: BusinessPartnerPortalPurchaseTax[];
+    masterTin: string | null;
   }> {
     if (!legalEntityId) {
       return {
@@ -164,6 +176,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
           totalAmountTolerance: 0,
         },
         catalog: [],
+        masterTin: null,
       };
     }
 
@@ -181,6 +194,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         totalAmountTolerance: toNumber(legalEntity.totalAmountTolerance),
       },
       catalog: await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId),
+      masterTin: legalEntity.tin ?? null,
     };
   }
 
@@ -265,7 +279,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
     return invoice.businessPartnerId ? null : (invoice.supplierTin ?? null);
   }
 
-  /** Only for an invoice without legal entity: the snapshot first, else the identification trace. */
+  /** The customer tin read from the document: the snapshot first, else the identification trace. */
   private async readCustomerTin(
     invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
     handlerMeta?: HandlerMeta,

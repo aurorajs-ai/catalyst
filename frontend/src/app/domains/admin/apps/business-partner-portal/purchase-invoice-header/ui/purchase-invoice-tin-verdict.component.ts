@@ -5,8 +5,9 @@ import { type ReviewTinVerdicts } from '../data-access/purchase-invoice-review.d
 
 /**
  * The tax id verdicts of the invoice: the supplier tax id read on the document against the one of
- * the supplier master (both shown), and the customer tax id that matches no legal entity.
- * Presentational: the verdicts come from the preview, or from the trace in read-only mode.
+ * the supplier master and the customer tax id read against the one of the legal entity (both shown
+ * in each comparison), or the customer tax id that matches no legal entity. Presentational: the
+ * verdicts are the live ones of the preview, in either mode.
  */
 @Component({
   selector: 'au-purchase-invoice-tin-verdict',
@@ -60,6 +61,33 @@ import { type ReviewTinVerdicts } from '../data-access/purchase-invoice-review.d
               }}
             </p>
           </div>
+        } @else if (customer.verdict === 'MISMATCH') {
+          <div
+            data-testid="customer-tin"
+            variant="destructive"
+            hlmAlert
+          >
+            <p hlmAlertDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.CustomerTinMismatch', {
+                  read: customer.readTin ?? '—',
+                  master: customer.masterTin ?? '—',
+                })
+              }}
+            </p>
+          </div>
+        } @else if (customer.verdict === 'MATCH') {
+          <p
+            data-testid="customer-tin"
+            class="text-muted-foreground text-sm"
+          >
+            {{
+              t('business-partner-portal.purchase-invoice-header.CustomerTinMatch', {
+                read: customer.readTin ?? '—',
+                master: customer.masterTin ?? '—',
+              })
+            }}
+          </p>
         }
       }
     </ng-container>

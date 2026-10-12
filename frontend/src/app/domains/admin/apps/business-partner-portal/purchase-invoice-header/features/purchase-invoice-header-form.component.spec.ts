@@ -170,7 +170,7 @@ const previewOf = (
     totalAmount: 176,
     warnings: [],
     supplierTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
-    legalEntityTin: { verdict: 'NO_VERDICT', readTin: null },
+    legalEntityTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
     ...overrides,
   }) as PurchaseInvoiceReviewPreview;
 

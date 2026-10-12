@@ -1,21 +1,11 @@
-// The derivation and the input builder are REAL: only the reads behind the context are faked, so the
-// assertions fail when the handler stops deriving from the payload or starts writing.
+// The derivation and the input builder are REAL: only the reads behind the context are faked. The
+// module provides ONLY the context service, so a writer (or any other dependency) added to the
+// handler makes the module fail to compile: that is what proves the preview writes nothing.
 import {
-  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as EventType,
+  BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as EventType,
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
 } from '@api/graphql.js';
-import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.js';
-import { BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/delete/business-partner-portal-delete-purchase-invoice-position-tax-by-id.service.js';
-import { BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/update/business-partner-portal-update-purchase-invoice-position-tax-by-id.service.js';
-import { BusinessPartnerPortalCreatePurchaseInvoicePositionService } from '@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.service.js';
-import { BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/delete/business-partner-portal-delete-purchase-invoice-position-by-id.service.js';
-import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService } from '@app/business-partner-portal/purchase-invoice-position/application/update/business-partner-portal-update-purchase-invoice-position-by-id.service.js';
-import { BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.service.js';
-import { BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/delete/business-partner-portal-delete-purchase-invoice-tax-breakdown-by-id.service.js';
-import { BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '../../shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '../../shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from './business-partner-portal-preview-purchase-invoice-header.handler.js';
 
@@ -33,21 +23,6 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     fiscalPositionIds: [],
   };
 
-  /** Every collaborator that could write: none of them may be touched by a preview. */
-  const writers = {
-    transaction: vi.fn(),
-    createPosition: { main: vi.fn() },
-    updatePosition: { main: vi.fn() },
-    deletePosition: { main: vi.fn() },
-    createPositionTax: { main: vi.fn() },
-    updatePositionTax: { main: vi.fn() },
-    deletePositionTax: { main: vi.fn() },
-    createBreakdown: { main: vi.fn() },
-    updateBreakdown: { main: vi.fn() },
-    deleteBreakdown: { main: vi.fn() },
-    edition: { persist: vi.fn(), prepare: vi.fn(), afterCommit: vi.fn() },
-  };
-
   const readContext = (overrides: object = {}) => ({
     invoice: { id: 'inv-1', fiscalPositionId: null },
     totalAmount: 121,
@@ -61,7 +36,7 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     stored: { positions: [], positionTaxes: [], breakdowns: [] },
     readBreakdowns: [],
     supplierTin: { read: 'B-READ', master: 'B-OTHER' },
-    customerTin: { hasLegalEntity: true, read: null },
+    customerTin: { hasLegalEntity: true, read: null, master: null },
     ...overrides,
   });
 
@@ -85,18 +60,10 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
-        { provide: BusinessPartnerPortalPurchaseInvoiceReviewContextService, useValue: contextService },
-        { provide: DRIZZLE_CONNECTION, useValue: { transaction: writers.transaction } },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoicePositionService, useValue: writers.createPosition },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService, useValue: writers.updatePosition },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService, useValue: writers.deletePosition },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService, useValue: writers.createPositionTax },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService, useValue: writers.updatePositionTax },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService, useValue: writers.deletePositionTax },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService, useValue: writers.createBreakdown },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService, useValue: writers.updateBreakdown },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService, useValue: writers.deleteBreakdown },
-        { provide: BusinessPartnerPortalPurchaseInvoiceHeaderEditionService, useValue: writers.edition },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceReviewContextService,
+          useValue: contextService,
+        },
       ],
     }).compile();
 
@@ -137,7 +104,7 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
         },
       ],
       supplierTin: { verdict: 'MISMATCH', readTin: 'B-READ', masterTin: 'B-OTHER' },
-      legalEntityTin: { verdict: 'NO_VERDICT', readTin: null },
+      legalEntityTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
     });
   });
 
@@ -156,12 +123,16 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
 
   it('an invoice with no legal entity and none selected gets the WITHOUT_LEGAL_ENTITY verdict', async () => {
     contextService.load.mockResolvedValue(
-      readContext({ customerTin: { hasLegalEntity: false, read: 'A-READ' } }),
+      readContext({ customerTin: { hasLegalEntity: false, read: 'A-READ', master: null } }),
     );
 
     const result = await handler.main(payload({ legalEntityId: null }), handlerMeta);
 
-    expect(result.legalEntityTin).toEqual({ verdict: 'WITHOUT_LEGAL_ENTITY', readTin: 'A-READ' });
+    expect(result.legalEntityTin).toEqual({
+      verdict: 'WITHOUT_LEGAL_ENTITY',
+      readTin: 'A-READ',
+      masterTin: null,
+    });
   });
 
   it('returns the read rows no derived row explains (CORVELA: lines without taxes, one row with only an amount)', async () => {
@@ -181,24 +152,29 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     expect(result.taxBreakdowns).toEqual([]);
   });
 
-  it('writes nothing: no transaction and no create, update or delete service is called', async () => {
-    await handler.main(payload(), handlerMeta);
+  it('a customer tin that differs from the legal entity master tin warns and returns both', async () => {
+    contextService.load.mockResolvedValue(
+      readContext({
+        customerTin: { hasLegalEntity: true, read: 'A11111111', master: 'B22222222' },
+      }),
+    );
 
-    expect(writers.transaction).not.toHaveBeenCalled();
-    for (const writer of [
-      writers.createPosition,
-      writers.updatePosition,
-      writers.deletePosition,
-      writers.createPositionTax,
-      writers.updatePositionTax,
-      writers.deletePositionTax,
-      writers.createBreakdown,
-      writers.updateBreakdown,
-      writers.deleteBreakdown,
-    ]) {
-      expect(writer.main).not.toHaveBeenCalled();
-    }
-    expect(writers.edition.persist).not.toHaveBeenCalled();
-    expect(writers.edition.afterCommit).not.toHaveBeenCalled();
+    const result = await handler.main(payload(), handlerMeta);
+
+    expect(result.legalEntityTin).toEqual({
+      verdict: 'MISMATCH',
+      readTin: 'A11111111',
+      masterTin: 'B22222222',
+    });
+    expect(result.warnings.map(({ code }) => code)).toContain(EventType.LEGAL_ENTITY_TIN_MISMATCH);
+  });
+
+  it('writes nothing: the context service is the only dependency of the handler', () => {
+    expect(
+      Reflect.getMetadata(
+        'design:paramtypes',
+        BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler,
+      ),
+    ).toEqual([BusinessPartnerPortalPurchaseInvoiceReviewContextService]);
   });
 });
