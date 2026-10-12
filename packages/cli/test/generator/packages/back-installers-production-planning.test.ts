@@ -314,6 +314,7 @@ describe('backend installer — production-planning', () => {
       expect(banner).to.include('/tools/migration/run-scripts');
       expect(banner).to.include('productionPlanning.operatorAccount.roleId');
       expect(banner).to.include('productionPlanning.access');
+      expect(banner).to.include('APP_CORS_ORIGIN');
     });
   });
 });
