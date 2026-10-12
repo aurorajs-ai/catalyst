@@ -472,14 +472,14 @@ Razón: el veredicto solo mueve y avisa del bloqueo mientras la factura sigue en
 | Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | openspec/changes/archive/2026-10-06-identify-invoice-supplier-and-legal-entity/specs/business-partner-portal-purchase-invoice-identification/spec.md (Backlog T-142) |
-| Trigger en | business-partner-portal/purchase-invoice-header (asignación por el paso «resolver» o por un usuario en la actualización por id) |
+| Trigger en | business-partner-portal/purchase-invoice-header (asignación por el paso «resolver» o por un usuario en la actualización por id, o por el revisor al seleccionar proveedor o sociedad en el guardado de la revisión) |
 | Efecto en  | business-partner-portal/purchase-invoice-header (`supplierLegalName`, `supplierTin`, `fiscalPositionId`, `legalEntityLegalName`, `legalEntityTin`); business-partner-portal/purchase-invoice-trace (`SUPPLIER_DATA_COPIED`, `LEGAL_ENTITY_DATA_COPIED`) |
 
 ### Enunciado
 
 Cada vez que el paso «resolver» o un usuario asigna un proveedor o una sociedad, se copian del maestro vigente en ese momento: del proveedor, `supplierLegalName` = nombre del `tenant` del socio, `supplierTin` = `tin` del socio solo si lo tiene, y `fiscalPositionId` = `purchasesFiscalPositionId` solo si la factura no tiene posición fiscal (sigue siendo editable); de la sociedad, `legalEntityLegalName` = `legalName` si existe y, si no, `name`, y `legalEntityTin` = `tin` solo si lo tiene. Un `tin` nulo en el maestro nunca borra el CIF que ya lleva la factura, y la dirección del proveedor nunca se toca (la lee el OCR). Cada copia deja UNA línea de traza con el origen (`IDENTIFICATION`, `MANUAL_ASSIGNMENT` o `RE_IDENTIFICATION`), el id asignado y el valor anterior y nuevo de cada campo escrito, en la misma transacción que la copia; la cuenta es la del usuario en una asignación manual y `NULL` cuando actuó el sistema. Asignar de nuevo repite la copia con los valores actuales; un cambio posterior en el maestro NO modifica ninguna factura asignada, porque nada escucha esos cambios salvo la liberación de BR-BPP-PURCHASE-INVOICE-HEADER-007, que solo toca facturas `BLOCKED_WITHOUT_SUPPLIER` (sin proveedor).
 
-En la asignación manual (actualización por id), la copia solo corre cuando `businessPartnerId` o `legalEntityId` del payload es no nulo y distinto del guardado; los valores copiados ganan a los `supplier*`/`legalEntity*` del mismo payload, y la copia y sus trazas se confirman en la misma transacción que el resto de la actualización.
+En la asignación manual (actualización por id), la copia solo corre cuando `businessPartnerId` o `legalEntityId` del payload es no nulo y distinto del guardado; los valores copiados ganan a los `supplier*`/`legalEntity*` del mismo payload, y la copia y sus trazas se confirman en la misma transacción que el resto de la actualización. En el guardado de la revisión, además de un id que cambia, la copia corre cuando el revisor selecciona el proveedor o la sociedad en su selector (`isSupplierSelected` / `isLegalEntitySelected`), aunque sea el mismo: es una decisión explícita del revisor de repetir la copia con los valores actuales del maestro, con origen `MANUAL_ASSIGNMENT` y la cuenta del revisor. Un selector sin tocar no copia, y un cambio posterior del maestro sigue sin modificar ninguna factura por sí solo.
 
 ### Casos exhaustivos
 
@@ -499,6 +499,9 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 | 12 | Usuario (actualización por id) | El id no cambia y se corrige, p. ej., `supplierLegalName` | No hay copia; se guarda el nombre editado | Ninguna |
 | 13 | Usuario (actualización por id) | El proveedor se borra (`businessPartnerId` nulo) | No es una asignación: no hay copia | Ninguna |
 | 14 | Usuario (actualización por id) | Se asigna un socio cuyo `type` no incluye `SUPPLIER` | Se acepta y se copia (la asignación manual no filtra por tipo) | `SUPPLIER_DATA_COPIED` |
+| 15 | Usuario (guardado de la revisión) | El revisor selecciona un proveedor en el selector (`isSupplierSelected`), aunque sea el mismo que ya tiene la factura | Copia de nuevo del maestro vigente: `supplierLegalName`, `supplierTin` y `fiscalPositionId` solo si la factura no tiene (como en los casos 1 a 5); los valores copiados ganan a los del mismo payload | `SUPPLIER_DATA_COPIED` con origen `MANUAL_ASSIGNMENT` y la cuenta del revisor |
+| 16 | Usuario (guardado de la revisión) | El revisor selecciona una sociedad en el selector (`isLegalEntitySelected`), aunque sea la misma; también asigna una a una factura que no tiene | Copia de nuevo `legalEntityLegalName` y `legalEntityTin` del maestro vigente (como en los casos 6 a 8) | `LEGAL_ENTITY_DATA_COPIED` con origen `MANUAL_ASSIGNMENT` y la cuenta del revisor |
+| 17 | Usuario (guardado de la revisión) | El selector no se toca (`isSupplierSelected` / `isLegalEntitySelected` falso) y el id no cambia | No hay copia: se conserva lo guardado, incluido un valor editado a mano o un CIF anterior | Ninguna |
 
 ### Implementa
 
@@ -509,6 +512,8 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts:121` — copia de la asignación manual, con la cuenta del usuario y la posición fiscal resultante del payload
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts:152` — los valores copiados se mezclan sobre el delta del payload (ganan)
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.ts:163` — delta y trazas en una única transacción
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.ts:142` — `prepare()`: `supplierId` / `legalEntityId` toman el id del payload cuando cambia o cuando el revisor lo selecciona (`isSupplierSelected` / `isLegalEntitySelected`), aunque sea el mismo (:144 la sociedad); la copia lleva origen `MANUAL_ASSIGNMENT` y la cuenta
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:139` — el guardado de la revisión pasa a `prepare()` las dos banderas del selector, que el payload de update-by-id no tiene
 
 ### Tests
 
@@ -532,6 +537,14 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'assignment of a supplier or a legal entity' > 'does not copy when the id is unchanged: the edited name is stored as sent'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'assignment of a supplier or a legal entity' > 'does not copy when the supplier is cleared (a null id is not an assignment)'`
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.spec.ts:'assignment of a supplier or a legal entity' > 'accepts a partner that is not of type SUPPLIER: the manual assignment has no type filter'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'prepare' > 'repeats the copy, with its MANUAL_ASSIGNMENT trace, when the same supplier is selected again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'prepare' > 'does not copy when the supplier is unchanged and no selection is reported'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'prepare: legal-entity selection' > 'repeats the legal-entity copy, with its MANUAL_ASSIGNMENT trace, when the same legal entity is selected again'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceHeaderEditionService' > 'prepare: legal-entity selection' > 'does not copy an unchanged legal entity when no selection is reported'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'legal entity and supplier selection' > 'derives from the legal entity of the payload and copies its master data when it is selected, even unchanged'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'legal entity and supplier selection' > 'an untouched selector copies nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'legal entity and supplier selection' > 're-selecting the same supplier repeats the copy with the trace of the reviewer'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'save' > 'supplier master-data copy' > 'copies once on a change, not on an untouched selector, and again on a re-selection of the same supplier'`
 
 ### Reglas relacionadas
 
@@ -540,6 +553,7 @@ En la asignación manual (actualización por id), la copia solo corre cuando `bu
 - **BR-BPP-PURCHASE-INVOICE-HEADER-007** — la liberación por maestro solo mueve facturas bloqueadas sin proveedor, por eso no rompe el congelado.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-016** — la acción `ASSOCIATE_TO_SUPPLIER` del motor de reglas también asigna proveedor y repite esta copia con origen `RULES_ENGINE`; ese caso lo cubre aquella regla (caso 1), no esta.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la dirección del proveedor que escribe la extracción es la que esta copia nunca toca.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — el guardado de la revisión es la operación que trae los selectores; la derivación de importes es independiente de esta copia.
 
 ---
 
@@ -1382,3 +1396,149 @@ guardado manual ──► evaluación del motor (sola); si libera BLOCKED_WITHOU
 - **BR-BPP-PURCHASE-INVOICE-HEADER-008** — la discrepancia de CIF que una asociación por regla anula.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-009** — el control de duplicados solo actúa con la factura en `EXTRACTED`.
 - **BR-AUTOMATION-STATE-MACHINE-007** — todo cambio de estado de una acción pasa por el puerto de transición.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-017 — `extractedData` es la instantánea estructurada de lo que extrajo el pipeline y solo la escribe el pipeline
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | openspec/changes/archive/2026-10-12-add-bpp-purchase-invoice-review-screen/proposal.md (Backlog T-154) |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-013) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData`) |
+
+### Enunciado
+
+`purchase-invoice-header.extractedData` guarda, con la forma `{ header, positions, taxBreakdowns }` y nombres de campo de Aurora (cada línea con sus impuestos), lo que el pipeline de extracción leyó del documento. Solo lo escribe el pipeline —la extracción, en la misma transacción que crea la factura, y cualquier paso intermedio futuro junto con el campo que corrige—; la revisión humana nunca lo modifica, ningún create o update genérico puede escribirlo y no duplica `supplier-document.ocrData`, que sigue siendo la copia cruda de escritura única (BR-BPP-SUPPLIER-DOCUMENT-005). Es una instantánea deliberada: no se sincroniza con las ediciones posteriores, de modo que conserva lo leído tras corregir la factura y la revisión puede compararlo con lo editado.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | La extracción crea la factura desde un documento | `extractedData` = `{ header, positions (con sus impuestos), taxBreakdowns }` de los mismos valores mapeados que se guardan en la factura; se escribe en la transacción de creación |
+| 2 | El `header` de la instantánea | No contiene `extractedData` ni `hasManualTaxAmounts` (la bandera es de la factura, no de lo leído) |
+| 3 | El revisor guarda la revisión (cabecera, líneas, impuestos, desglose) | `extractedData` queda idéntico: el guardado no lo escribe aunque corrija la factura |
+| 4 | Un guardado de revisión trae `extractedData` en el payload | Se rechaza: el input GraphQL de guardado no tiene ese campo y el error nombra `extractedData`; la factura no cambia |
+| 5 | Creación o actualización genérica con `extractedData` | `readOnly: true` en el `FieldSchema` (`@ApplySchema` en los handlers genéricos): se rechaza; solo la extracción lo escribe, llamando al servicio de creación sin pasar por el esquema de campos |
+| 6 | El pipeline y `ocrData` | `ocrData` (BR-BPP-SUPPLIER-DOCUMENT-005) sigue siendo la respuesta cruda del OCR de escritura única; `extractedData` es otra columna, ya estructurada y mapeada |
+| 7 | Factura extraída antes de existir la columna, o no creada por el pipeline | `extractedData` es `NULL` («sin instantánea»): no hay total leído ni CIF leído de la instantánea y las filas leídas del desglose son las guardadas (BR-BPP-PURCHASE-INVOICE-HEADER-018, casos 11 y 12) |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:139` — construye la instantánea con los mismos valores mapeados, sin la bandera ni la propia instantánea en su `header`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts:80` — la crea en la misma transacción que la factura (`{ ...mapped.header, id, stateId }` incluye `extractedData`)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/domain/business-partner-portal-purchase-invoice-header.field-schema.ts:288` — `extractedData` con `readOnly: true`
+- `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml:364` — declaración del campo (`readOnly: true`) y su semántica
+- `backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql:363` — el input de guardado no acepta `extractedData` (ni importes ni totales)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:128` — el delta de cabecera sale de `headerFields` y de los importes derivados: nunca incluye `extractedData`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts:133` — la revisión solo lee la instantánea (total leído; filas leídas del desglose en :145)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'review flags and extraction snapshot' > 'stores the mapped header, positions with their taxes and tax breakdown as the snapshot'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'review flags and extraction snapshot' > 'does not nest the snapshot or the flag inside the snapshot header'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'save' > 'never changes extractedData'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'save' > 'does not accept extractedData in the save input'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the invoice, its legal entity and the catalog' > 'an invoice without snapshot has no read total, although it stores one'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'read breakdown rows' > 'are the stored breakdown rows when the invoice has no snapshot'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` es la extracción cruda de escritura única; `extractedData` es otra columna, estructurada.
+- **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción copia los mismos valores a la factura y escribe esta instantánea.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión lee de la instantánea el total leído y las filas leídas del desglose, y solo para avisar.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-018 — La revisión deriva en el servidor los importes de la factura (cuota de línea, desglose, subtotal y total) y compara el total leído solo para avisar
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | openspec/changes/archive/2026-10-12-add-bpp-purchase-invoice-review-screen/proposal.md (Backlog T-154) |
+| Trigger en | business-partner-portal/purchase-invoice-header (operaciones de previsualización y de guardado de la revisión) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`subtotal`, `taxAmount`, `totalAmount`, `hasManualTaxAmounts`); business-partner-portal/purchase-invoice-position-tax (`amount`); business-partner-portal/purchase-invoice-tax-breakdown (`base`, `amount`) |
+
+### Enunciado
+
+La revisión no acepta ningún importe calculado del cliente: este envía qué impuestos lleva cada línea, el importe de cada línea y, en modo manual, la cuota tecleada por fila del desglose; el servidor deriva el resto con una función pura y la previsualización y el guardado usan la misma llamada, así que lo previsualizado se guarda tal cual. La cuota de cada impuesto de línea es el importe de la línea × el porcentaje; la base de cada fila del desglose es la suma de las líneas que llevan ese impuesto; la cuota de la fila es base × porcentaje (modo automático) o la tecleada (modo manual, `hasManualTaxAmounts`), con aviso fuera de `rowAmountTolerance` (BR-BPP-PURCHASE-INVOICE-HEADER-011). El subtotal suma las líneas salvo las que llevan un impuesto de categoría `PASS_THROUGH` (suplido), cuya fila del desglose tiene cuota = base y suma al total; el total se deriva (subtotal + cuotas del desglose, las retenciones restan, los suplidos suman) y se guarda en `totalAmount`. El total leído solo vive en `extractedData.header.totalAmount` (BR-BPP-PURCHASE-INVOICE-HEADER-017): su descuadre con el derivado fuera de `totalAmountTolerance` es un aviso `TOTAL_AMOUNT_MISMATCH` que no impide guardar (BR-BPP-PURCHASE-INVOICE-HEADER-012), y las filas del desglose leídas que ninguna fila derivada explica se devuelven aparte como orientación, fuera de todo total.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Impuesto de línea con `taxId` del catálogo | Porcentaje = el del catálogo (el cliente nunca lo envía); cuota = importe de la línea × porcentaje, redondeada a céntimos. Sin `taxId` conserva el porcentaje y la etiqueta guardados de su fila |
+| 2 | Varias líneas llevan el mismo impuesto | Una fila del desglose por clave (`taxId`, o `UNMATCHED:<porcentaje>` sin impuesto del catálogo) con `base` = suma de esas líneas |
+| 3 | `hasManualTaxAmounts` falso (modo automático) | Cuota de la fila = base × porcentaje; ignora las cuotas tecleadas y las guardadas |
+| 4 | `hasManualTaxAmounts` verdadero (modo manual) | Cuota de la fila = la tecleada para su clave, si no la guardada de la misma clave, si no base × porcentaje; fuera de `rowAmountTolerance` de base × porcentaje, aviso `TAX_AMOUNT_MISMATCH` sobre esa fila (BR-BPP-PURCHASE-INVOICE-HEADER-011) |
+| 5 | Factura recién extraída | La extracción deja `hasManualTaxAmounts = true`: el desglose guarda las cuotas que leyó el OCR (BR-BPP-SUPPLIER-DOCUMENT-013) |
+| 6 | El revisor apaga el modo manual | Las cuotas tecleadas se ignoran y la cuota de cada fila y el total se recalculan con base × porcentaje |
+| 7 | Línea con un impuesto `PASS_THROUGH` (suplido) | Queda fuera del subtotal; su fila del desglose tiene cuota = base en ambos modos (lo tecleado se ignora), no pasa por la regla de cuota × porcentaje y suma al total |
+| 8 | Fila de retención | Su cuota resta del total (el signo lo da el impuesto del catálogo, BR-BPP-PURCHASE-INVOICE-HEADER-012) |
+| 9 | Cualquier previsualización o guardado | `totalAmount` = subtotal + cuotas con signo del desglose; el guardado escribe `subtotal`, `taxAmount` y `totalAmount` derivados y nunca el leído; una factura sin impuestos espera `subtotal` como total |
+| 10 | Total leído en `extractedData.header.totalAmount` distinto del derivado en más de `totalAmountTolerance` | Aviso `TOTAL_AMOUNT_MISMATCH` con el total esperado y el leído; no impide guardar. Una diferencia igual a la tolerancia no avisa |
+| 11 | Factura sin instantánea (sin total leído) | Se deriva el total igualmente y no hay aviso de total; el total guardado nunca cuenta como leído |
+| 12 | Fila del desglose leída (instantánea; sin instantánea, las filas guardadas) que ninguna fila derivada explica | Se devuelve aparte en `unassignedReadTaxBreakdowns` (etiqueta, porcentaje, base, importe), no suma en ningún total, y un aviso `UNASSIGNED_READ_TAX_BREAKDOWN` de factura (no de fila) con su número, que no impide guardar |
+| 13 | Una fila leída queda explicada | Por una fila derivada con el mismo `taxId` del catálogo; si no, con el mismo porcentaje (redondeado como la derivación); si la fila leída no tiene porcentaje, por una cuota derivada igual dentro de `rowAmountTolerance`. Cada fila derivada explica a lo sumo una leída y un criterio más fuerte no lo roba uno más débil |
+| 14 | Previsualización y guardado del mismo payload | Mismas líneas, cuotas, filas del desglose, subtotal, `taxAmount` y avisos: ambos construyen la entrada con la misma función y llaman a la misma derivación |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:254` — cuota de cada impuesto de línea (importe × porcentaje redondeado, :265) y marca de línea con `PASS_THROUGH`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:284` — agrupa las líneas por clave y suma la base de cada fila del desglose
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:305` — cuota de la fila: `PASS_THROUGH` = base, manual (tecleada, guardada o calculada) o automática
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:323` — subtotal sin las líneas `PASS_THROUGH`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:330` — avisos de la validación de impuestos sobre las filas derivadas (la fila `PASS_THROUGH` sin porcentaje; la línea `PASS_THROUGH` fuera de la validación)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:369` — `taxAmount` con el signo de cada impuesto (las retenciones restan) y `totalAmount` en :466
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:385` — sin total leído se descarta el aviso `TOTAL_AMOUNT_MISMATCH`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.ts:172` — `findUnassignedReadBreakdowns` (criterios por orden) y su aviso de factura en :394
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-rules.function.ts:252` — compara total esperado y leído con `totalAmountTolerance`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-derive-input.function.ts:36` — única construcción de la entrada de la derivación: el cliente solo aporta impuestos por línea y cuotas manuales
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.ts:133` — total leído solo de `extractedData.header` (nunca del total guardado) y filas leídas del desglose en :145
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/preview/business-partner-portal-preview-purchase-invoice-header.handler.ts:45` — la previsualización devuelve la derivación y no escribe nada
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.ts:106` — el guardado llama a la misma derivación y escribe `subtotal`, `taxAmount` y `totalAmount` derivados en el delta (:132)
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-build-purchase-invoice-review-write-plan.function.ts:108` — convierte lo derivado en el plan de escritura de líneas, impuestos y desglose
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:138` — la extracción fija `hasManualTaxAmounts: true`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'line taxes' > 'derives the amount as line amount x percentage rounded to cents'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'line taxes' > 'takes the percentage from the catalog, never from the stored row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'breakdown' > 'groups the lines carrying the same tax into one row with the derived base'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'breakdown' > 'automatic mode ignores the manual amounts and the stored amount'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'breakdown' > 'manual mode takes the amount of the payload for the key'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'breakdown' > 'manual mode starts from the stored amount of the same key when the payload has none'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'with manual amounts off the typed amounts are ignored: calculated amounts and total'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'subtotal is the sum of the lines and the total is derived, whatever total the document read'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'leaves a pass-through line out of the subtotal and adds its amount (= base) to the total'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'a pass-through row keeps amount = base in manual mode whatever the payload says'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'subtracts a withholding from the signed tax amount'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'totals' > 'the total is derived even when the document read none, and then there is no total warning'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'warnings' > 'TAX_AMOUNT_MISMATCH on a manual amount beyond rowAmountTolerance, pointing at the row key'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'warnings' > 'TOTAL_AMOUNT_MISMATCH beyond totalAmountTolerance with expected and read totals'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'warnings' > 'accepts a total whose difference equals totalAmountTolerance'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'lists a read row no derived row explains, with a non-blocking invoice-level warning'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'does not list a row explained by a derived row with the same catalog taxId'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'does not list a row explained by a derived row with the same percentage, rounded as the derivation does'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'explains a row with no percentage by a derived amount equal to it within the tolerance'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'lets each derived row explain at most one read row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-derive-purchase-invoice-review.function.spec.ts:'businessPartnerPortalDerivePurchaseInvoiceReview' > 'read breakdown rows without a derived row' > 'a taxId match is not stolen by a percentage match of an earlier read row'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'the invoice, its legal entity and the catalog' > 'the read total comes from extractedData.header, never from the stored total a save overwrites'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.spec.ts:'BusinessPartnerPortalPurchaseInvoiceReviewContextService' > 'read breakdown rows' > 'are the rows of the extraction snapshot, as read, when the invoice has one'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'the header delta' > 'stores the derived total, not the read one: a stored total that differs from the derived is replaced'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/save/business-partner-portal-save-purchase-invoice-header.handler.spec.ts:'BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler' > 'derived values equal the preview' > 'stores exactly the line-tax amounts, breakdown rows and subtotal the preview of the same edit returned'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'review flags and extraction snapshot' > 'marks the invoice with manual tax amounts: the breakdown stores the amounts read'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'preview' > 'warns when the derived total differs from the total read in the extraction snapshot'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'preview' > 'derives amounts, breakdown and warnings over GraphQL and writes nothing'`
+- `backend/test/acceptance/business-partner-portal/purchase-invoice-review.e2e-spec.ts:'business-partner-portal — purchase invoice review: preview and save (e2e)' > 'save' > 'stores header, lines, line taxes, breakdown and custom fields, then re-evaluates the rules'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-011** — su regla de cuota × porcentaje produce el aviso `TAX_AMOUNT_MISMATCH` de una cuota manual; esta regla no repite su tabla de casos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-012** — su suma de líneas y de total produce el aviso `TOTAL_AMOUNT_MISMATCH` y fija el signo de las retenciones y el lugar del suplido; esta regla no repite su tabla de casos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea de la que sale el total leído y las filas leídas del desglose.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-010** — el guardado no vuelve a ejecutar la validación de impuestos contra el catálogo.
+- **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción deja `hasManualTaxAmounts = true` y las cuotas leídas en el desglose.
