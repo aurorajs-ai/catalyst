@@ -46,6 +46,15 @@ const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResu
   taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20 }],
 });
 
+const catalogTax = (id: string, percentage: number) => ({
+  id,
+  code: id,
+  percentage,
+  category: 'STANDARD_VAT',
+  administrativeAreaLevel1Id: null as string | null,
+  fiscalPositionIds: [],
+});
+
 const documentOutcome = {
   ocrData: { analyzeResult: {} },
   ocrConfidenceScore: 90,
@@ -96,6 +105,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
   const updateDocumentService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
+  const taxReader = { findActivePurchaseTaxesByCountry: vi.fn() };
   const transitioner = { enter: vi.fn() };
   let failPosition: () => boolean;
 
@@ -121,7 +131,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
     // The document update has the (payload, constraint, meta) shape of the generated service.
     updateDocumentService.main.mockImplementation(write('document'));
     createTraceService.main.mockImplementation(write('trace'));
-    findLegalEntityService.main.mockResolvedValue({ totalAmountTolerance: '0.01' });
+    findLegalEntityService.main.mockResolvedValue({
+      totalAmountTolerance: '0.01',
+      countryId: 'es',
+      rowAmountTolerance: '0.02',
+    });
+    taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue(
+      [21, 10, 4].map((percentage) => catalogTax(`t${percentage}`, percentage)),
+    );
     transitioner.enter.mockImplementation(
       async (_type: string, _id: string, _account: unknown, options: { transaction?: FakeTx }) => {
         if (!options.transaction) throw new Error('enter wrote outside the transaction');
@@ -140,6 +157,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       updateDocumentService as never,
       findLegalEntityService as never,
       createTraceService as never,
+      taxReader as never,
     );
   });
 
@@ -302,6 +320,147 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       expect(findLegalEntityService.main).not.toHaveBeenCalled();
       expect(positionTotals()).toEqual([110, 110]);
       expect(createTraceService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('breakdown read with only the tax amount', () => {
+    // CORVELA 2026/000001: the lines print the tax included and the breakdown has only the cuota.
+    const corvelaOcrResult = (
+      overrides: Partial<BusinessPartnerPortalInvoiceOcrResult> = {},
+    ): BusinessPartnerPortalInvoiceOcrResult => ({
+      ...ocrResult(),
+      header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
+      lines: [
+        { description: 'Room', quantity: null, unitPrice: null, amount: 200, taxRate: null },
+        { description: 'Breakfast', quantity: null, unitPrice: null, amount: 61, taxRate: null },
+      ],
+      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+      ...overrides,
+    });
+    const breakdown = () => calls.find((call) => call.name === 'taxBreakdown')!.payload;
+    const deducedTraces = () =>
+      createTraceService.main.mock.calls
+        .map(([payload]) => payload)
+        .filter(
+          ({ eventType }) =>
+            eventType === BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.TAX_RATE_DEDUCED,
+        );
+    const positionTaxes = () =>
+      calls.filter((call) => call.name === 'positionTax').map((call) => call.payload.percentage);
+
+    it('completes the breakdown and the line taxes and writes the trace in the same transaction', async () => {
+      const invoiceId = await run(corvelaOcrResult());
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith('es');
+      expect(breakdown()).toMatchObject({ percentage: 10, base: 237.27, amount: 23.73 });
+      expect(positionTaxes()).toEqual([10, 10]);
+      expect(committed).toContain('trace');
+      const traces = createTraceService.main.mock.calls.map(([payload]) => payload);
+      expect(deducedTraces()).toHaveLength(1);
+      expect(traces).toContainEqual({
+        id: expect.any(String),
+        purchaseInvoiceHeaderId: invoiceId,
+        eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.TAX_RATE_DEDUCED,
+        accountId: null,
+        detail: { subtotal: 237.27, taxAmount: 23.73, total: 261, tolerance: 0.01, percentage: 10 },
+      });
+    });
+
+    it('writes the deduced values to extractedData, not to the OCR data of the document', async () => {
+      await run(corvelaOcrResult());
+
+      const header = calls.find((call) => call.name === 'header')!.payload as {
+        extractedData: { taxBreakdowns: unknown[] };
+      };
+      expect(header.extractedData.taxBreakdowns).toEqual([
+        { percentage: 10, base: 237.27, amount: 23.73 },
+      ]);
+      const document = calls.find((call) => call.name === 'document')!.payload;
+      expect(document.ocrData).toEqual(documentOutcome.ocrData);
+    });
+
+    it('commits no invoice when the trace write fails', async () => {
+      createTraceService.main.mockImplementation(async (payload: { eventType: string }, meta) => {
+        if (
+          payload.eventType ===
+          BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.TAX_RATE_DEDUCED
+        ) {
+          throw new Error('trace failed');
+        }
+        await write('trace')(payload as never, meta);
+      });
+
+      await expect(run(corvelaOcrResult())).rejects.toThrow('trace failed');
+
+      expect(committed).toEqual([]);
+    });
+
+    it('deduces nothing and writes no trace when the percentage matches no catalog tax', async () => {
+      taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue([catalogTax('t21', 21)]);
+
+      await run(corvelaOcrResult());
+
+      expect(breakdown()).toMatchObject({ percentage: null, base: null, amount: 23.73 });
+      expect(positionTaxes()).toEqual([]);
+      expect(deducedTraces()).toEqual([]);
+    });
+
+    it('compares subtotal plus tax amount with the total using the tolerance of the legal entity', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        totalAmountTolerance: '0.05',
+        countryId: 'es',
+        rowAmountTolerance: '0.02',
+      });
+
+      await run(corvelaOcrResult({ header: { ...corvelaOcrResult().header, total: 261.04 } }));
+
+      expect(breakdown()).toMatchObject({ percentage: 10 });
+    });
+
+    it('scopes the catalog to the region of the legal entity and excludes withholdings', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        totalAmountTolerance: '0.01',
+        countryId: 'es',
+        rowAmountTolerance: '0.02',
+        administrativeAreaLevel1Id: 'canarias',
+      });
+      taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue([
+        { ...catalogTax('igic7', 7), administrativeAreaLevel1Id: 'canarias' },
+        { ...catalogTax('irpf7', 7), category: 'WITHHOLDING' },
+      ]);
+
+      await run(
+        corvelaOcrResult({
+          header: { ...corvelaOcrResult().header, subtotal: 100, totalTax: 7, total: 107 },
+          lines: [],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7 }],
+        }),
+      );
+
+      expect(breakdown()).toMatchObject({ percentage: 7, base: 100 });
+    });
+
+    it('does not read the catalog when the figures do not add up to the total', async () => {
+      await run(corvelaOcrResult({ header: { ...corvelaOcrResult().header, total: 300 } }));
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+    });
+
+    it('deduces nothing without a legal entity: there is no country catalog to match', async () => {
+      await run(corvelaOcrResult(), null);
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+      expect(breakdown()).toMatchObject({ percentage: null, base: null });
+      expect(deducedTraces()).toEqual([]);
+    });
+
+    it('does not read the tax catalog when the breakdown already carries its percentage', async () => {
+      await run(ocrResult());
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+
+      expect(deducedTraces()).toEqual([]);
+      expect(breakdown()).toMatchObject({ percentage: 21, base: 100, amount: 21 });
     });
   });
 });

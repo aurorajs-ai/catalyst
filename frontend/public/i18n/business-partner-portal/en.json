@@ -482,7 +482,8 @@
     "EventType.TAX_AMOUNT_MISMATCH": "Tax Amount Mismatch",
     "EventType.TOTAL_AMOUNT_MISMATCH": "Total Amount Mismatch",
     "EventType.PDF_FORWARD_FAILED": "PDF Forward Failed",
-    "EventType.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED": "Line Amounts Tax Inclusive Converted"
+    "EventType.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED": "Line Amounts Tax Inclusive Converted",
+    "EventType.TAX_RATE_DEDUCED": "Tax Rate Deduced"
   },
   "partner-address": {
     "RowId": "Row ID",

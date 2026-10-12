@@ -64,7 +64,10 @@ export interface BusinessPartnerPortalPurchaseInvoiceTaxRulesResult {
 }
 
 /** Categories whose rows reduce the total whatever sign the OCR read. */
-const WITHHOLDING_CATEGORIES: ReadonlySet<string> = new Set(['WITHHOLDING', 'RENTAL_WITHHOLDING']);
+export const WITHHOLDING_CATEGORIES: ReadonlySet<string> = new Set([
+  'WITHHOLDING',
+  'RENTAL_WITHHOLDING',
+]);
 
 interface TaxRow {
   rowKind: BusinessPartnerPortalPurchaseInvoiceTaxRowKind;
@@ -73,6 +76,25 @@ interface TaxRow {
   percentage: number | null;
   base: number | null;
   amount: number | null;
+}
+
+/**
+ * The territorial selection of a set of catalog taxes: the ones that are not withholdings come
+ * from the legal entity region when the set has any for it and from the national ones otherwise;
+ * the national withholdings (no region) are always added, so a regional tax does not hide them.
+ */
+export function businessPartnerPortalSelectTerritorialTaxes(
+  taxes: BusinessPartnerPortalPurchaseTax[],
+  administrativeAreaLevel1Id: string | null,
+): BusinessPartnerPortalPurchaseTax[] {
+  const regional = administrativeAreaLevel1Id
+    ? taxes.filter((tax) => tax.administrativeAreaLevel1Id === administrativeAreaLevel1Id)
+    : [];
+  const national = taxes.filter((tax) => tax.administrativeAreaLevel1Id === null);
+  const nationalWithholdings = national.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category));
+  const territorial = regional.length > 0 ? regional : national;
+
+  return [...new Set([...territorial, ...nationalWithholdings])];
 }
 
 /**
@@ -91,15 +113,10 @@ function candidatesOf(
 ): BusinessPartnerPortalPurchaseTax[] {
   const read = round(percentage);
   const sameRate = catalog.filter((tax) => round(tax.percentage) === read);
-  const regional = legalEntity.administrativeAreaLevel1Id
-    ? sameRate.filter(
-        (tax) => tax.administrativeAreaLevel1Id === legalEntity.administrativeAreaLevel1Id,
-      )
-    : [];
-  const national = sameRate.filter((tax) => tax.administrativeAreaLevel1Id === null);
-  const nationalWithholdings = national.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category));
-  const territorial = regional.length > 0 ? regional : national;
-  const combined = [...new Set([...territorial, ...nationalWithholdings])];
+  const combined = businessPartnerPortalSelectTerritorialTaxes(
+    sameRate,
+    legalEntity.administrativeAreaLevel1Id,
+  );
 
   const bySign =
     amount !== null && round(amount) < 0
