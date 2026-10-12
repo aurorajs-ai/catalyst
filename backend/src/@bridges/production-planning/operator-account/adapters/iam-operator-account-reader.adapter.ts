@@ -11,12 +11,14 @@ import { Injectable } from '@nestjs/common';
  *
  * Implements IProductionPlanningOperatorAccountReader by filtering iam accounts through the
  * `roles` many-to-many relation (EXISTS-style `where` filter — see the Aurora Query DSL
- * orthogonality rule) and eager-loading `user` to project name/surname. Registered in
- * IamModule (zero-leak variant) and exported as the concrete class; BridgesModule wires the
- * port token to this instance via `useExisting`.
+ * orthogonality rule) and eager-loading `user` to project name/surname.
+ *
+ * Lives in production-planning's territory, not in `@bridges/iam/` (HR-BRIDGES-003, E3): iam
+ * ships in the `identity` package, which installs without production-planning. IamModule exports
+ * only `IamGetAccountsService`; BridgesModule registers this class and maps the port token to it.
  *
  * See: `@bridges/production-planning/operator-account/ports/production-planning-operator-account-reader.port.ts`
- * See: `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — zero-leak variant.
+ * See: `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — exception for packages.
  */
 @Injectable()
 export class IamOperatorAccountReaderAdapter implements IProductionPlanningOperatorAccountReader {
