@@ -77,7 +77,7 @@
 
 ## 15. Documentation
 
-- [ ] 15.1 Update `cliter/business-partner-portal/CONTEXT.md`: `purchase-invoice-header` row (`hasManualTaxAmounts`, `extractedData` written only by the pipeline), the review screen and its two operations, the removed child write endpoints, and *Invoice Calculations* (derived subtotal/taxAmount, fixed read total); verify no section still says the child modules are written through their own endpoints
+- [x] 15.1 Update `cliter/business-partner-portal/CONTEXT.md`: `purchase-invoice-header` row (`hasManualTaxAmounts`, `extractedData` written only by the pipeline), the review screen and its two operations, the removed child write endpoints, and *Invoice Calculations* (derived subtotal/taxAmount, fixed read total); verify no section still says the child modules are written through their own endpoints
 
 ## 16. Verification gates
 
