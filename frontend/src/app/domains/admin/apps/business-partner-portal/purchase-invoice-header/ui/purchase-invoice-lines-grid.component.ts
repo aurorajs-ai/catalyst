@@ -129,9 +129,10 @@ export interface UnmatchedTaxRemoval {
             </tr>
           </thead>
           @if (positions(); as rows) {
-            <!-- Tracked by the field itself: the repeater asks the key of the rows it already renders,
-                 and reading a row that was just removed throws (NG01904). -->
-            @for (row of rows; track row; let index = $index) {
+            <!-- Tracked by the field state, which survives re-reading the collection (tracking the
+                 field itself re-creates every row, NG0956) and, unlike the line id, can be asked
+                 for a row that was just removed without throwing (NG01904). -->
+            @for (row of rows; track row(); let index = $index) {
               @let position = row().value();
               <tbody
                 [cdkDragDisabled]="!isEditing()"
@@ -187,12 +188,16 @@ export interface UnmatchedTaxRemoval {
                     } @else {
                       <p>{{ position.description }}</p>
                     }
-                    <p class="text-muted-foreground mt-1 text-xs">
-                      {{ position.quantity }} × {{ amountText(position.unitPrice) }}
-                      @if (position.productCode) {
-                        · {{ position.productCode }}
-                      }
-                    </p>
+                    @if (position.unitPrice || position.productCode) {
+                      <p class="text-muted-foreground mt-1 text-xs">
+                        @if (position.unitPrice) {
+                          {{ position.quantity }} × {{ amountText(position.unitPrice) }}
+                        }
+                        @if (position.productCode) {
+                          {{ position.unitPrice ? '·' : '' }} {{ position.productCode }}
+                        }
+                      </p>
+                    }
                   </td>
                   <td
                     class="align-top"
@@ -284,10 +289,12 @@ export interface UnmatchedTaxRemoval {
                           <li>
                             <span
                               data-testid="line-tax-warning"
-                              class="text-destructive text-xs"
                               role="alert"
+                              class="text-destructive text-xs"
                             >
-                              {{ t('business-partner-portal.purchase-invoice-header.TaxUnmatched') }}
+                              {{
+                                t('business-partner-portal.purchase-invoice-header.TaxUnmatched')
+                              }}
                             </span>
                           </li>
                         }
@@ -351,8 +358,12 @@ export interface UnmatchedTaxRemoval {
                             >
                               {{
                                 expanded().has(position.id)
-                                  ? t('business-partner-portal.purchase-invoice-header.HideCustomFields')
-                                  : t('business-partner-portal.purchase-invoice-header.ShowCustomFields')
+                                  ? t(
+                                      'business-partner-portal.purchase-invoice-header.HideCustomFields'
+                                    )
+                                  : t(
+                                      'business-partner-portal.purchase-invoice-header.ShowCustomFields'
+                                    )
                               }}
                             </button>
                           }

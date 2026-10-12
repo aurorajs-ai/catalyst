@@ -405,31 +405,52 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       vi.useRealTimers();
     });
 
-    it('reads the document again after nine minutes and hands the panel the new url', async () => {
+    it('reads the document on load and never hands the panel the unsigned url of the header read', async () => {
       vi.useFakeTimers();
       const { fixture, apollo } = setup();
       await tick(fixture);
       const panel = () =>
         fixture.debugElement.query(By.directive(PurchaseInvoiceDocumentPanel)).componentInstance;
-      expect(panel().src()).toBe('https://files.test/doc.pdf');
-      expect(documentReads(apollo)).toHaveLength(0);
-
-      await tick(fixture, NINE_MINUTES);
 
       expect(documentReads(apollo)).toHaveLength(1);
       expect(documentReads(apollo)[0].fetchPolicy).toBe('network-only');
       expect(panel().src()).toBe('https://files.test/doc.pdf?sig=renewed');
+      expect(panel().src()).not.toBe('https://files.test/doc.pdf');
     });
 
-    it('keeps renewing every nine minutes', async () => {
+    it('reads the document again after nine minutes', async () => {
       vi.useFakeTimers();
       const { fixture, apollo } = setup();
       await tick(fixture);
 
       await tick(fixture, NINE_MINUTES);
-      await tick(fixture, NINE_MINUTES);
 
       expect(documentReads(apollo)).toHaveLength(2);
+    });
+
+    it('keeps renewing every nine minutes, each read signing a different url', async () => {
+      vi.useFakeTimers();
+      const { fixture, apollo } = setup();
+      const others = apollo.query.getMockImplementation()!;
+      let signatures = 0;
+      apollo.query.mockImplementation((request) =>
+        request.variables?.id === 'doc-1'
+          ? of({
+              data: {
+                object: {
+                  id: 'doc-1',
+                  file: { url: `https://files.test/doc.pdf?sig=${++signatures}` },
+                },
+              },
+            })
+          : others(request),
+      );
+      await tick(fixture);
+
+      await tick(fixture, NINE_MINUTES);
+      await tick(fixture, NINE_MINUTES);
+
+      expect(documentReads(apollo)).toHaveLength(3);
     });
 
     it('reads the document again when the panel reports a failed image, and shows the new url', async () => {
@@ -444,10 +465,11 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       const { fixture, apollo } = setup(image);
       await settle(fixture);
 
+      expect(documentReads(apollo)).toHaveLength(1);
       fixture.nativeElement.querySelector('img').dispatchEvent(new Event('error'));
       await settle(fixture);
 
-      expect(documentReads(apollo)).toHaveLength(1);
+      expect(documentReads(apollo)).toHaveLength(2);
       expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(
         'https://files.test/doc.pdf?sig=renewed',
       );

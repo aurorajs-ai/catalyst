@@ -98,7 +98,12 @@ function invoice(
     invoiceNumber: 'PINV-2026-0001',
     legalEntityId: 'le-1',
     businessPartnerId: 'bp-1',
-    businessPartner: { id: 'bp-1', externalId: 'S-100', tin: 'B111', tenant: { name: 'Ionos Tenant' } },
+    businessPartner: {
+      id: 'bp-1',
+      externalId: 'S-100',
+      tin: 'B111',
+      tenant: { name: 'Ionos Tenant' },
+    },
     supplierInvoiceNumber: 'SI-1',
     supplierLegalName: 'IONOS SE',
     supplierTin: 'B-COPY-111',
@@ -182,7 +187,9 @@ function setup(options: SetupOptions = {}) {
     query: vi.fn((request: { query: unknown; variables: Record<string, unknown> }) => {
       if (request.query === previewPurchaseInvoiceHeaderQuery) {
         return of({
-          data: { businessPartnerPortalPreviewPurchaseInvoiceHeader: options.preview ?? previewOf() },
+          data: {
+            businessPartnerPortalPreviewPurchaseInvoiceHeader: options.preview ?? previewOf(),
+          },
         });
       }
       if (request.query === BUSINESS_PARTNER_LIST_CONFIG.queryGet) {
@@ -251,11 +258,7 @@ const byTestId = (fixture: ComponentFixture<unknown>, testId: string) =>
 const el = (fixture: ComponentFixture<unknown>, testId: string) =>
   fixture.nativeElement.querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
 
-const typeInto = async (
-  fixture: ComponentFixture<unknown>,
-  testId: string,
-  value: string,
-) => {
+const typeInto = async (fixture: ComponentFixture<unknown>, testId: string, value: string) => {
   const input = el(fixture, testId) as HTMLInputElement | HTMLTextAreaElement;
   input.value = value;
   input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -303,7 +306,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await settle(fixture);
 
       expect(fixture.nativeElement.querySelectorAll('[data-testid="line-row"]')).toHaveLength(2);
-      expect(fixture.nativeElement.querySelectorAll('[data-testid="breakdown-row"]')).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="breakdown-row"]')).toHaveLength(
+        1,
+      );
       expect(el(fixture, 'add-line')).toBeNull();
       expect(el(fixture, 'total')?.textContent).toContain('176,00');
     });
@@ -328,7 +333,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await settle(fixture);
       (fixture.nativeElement.querySelector('[data-testid="line-menu"]') as HTMLElement).click();
       await settle(fixture);
-      (document.body.querySelector('[data-testid="line-menu-custom-fields"]') as HTMLElement).click();
+      (
+        document.body.querySelector('[data-testid="line-menu-custom-fields"]') as HTMLElement
+      ).click();
       await settle(fixture);
 
       const header = fixture.nativeElement.querySelector('#def-header') as HTMLInputElement;
@@ -338,13 +345,28 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(line.disabled).toBe(true);
     });
 
-    it('asks the backend once for the live preview when it loads, and for no selector options', async () => {
+    it('asks the backend once for the live preview when it loads, and for no supplier options', async () => {
       vi.useFakeTimers();
       const { fixture, apollo } = setup({ mode: 'view' });
       await tick(fixture, 1000);
 
-      expect(apollo.query).toHaveBeenCalledTimes(1);
       expect(previewCalls(apollo)).toHaveLength(1);
+      expect(supplierQueries(apollo)).toHaveLength(0);
+    });
+
+    it('names the breakdown taxes with the catalog even in read-only', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: invoice({
+          taxBreakdowns: [
+            { id: 'brk-1', taxId: 'tax-21', label: null, percentage: null, base: 100, amount: 21 },
+          ],
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'breakdown-row')?.textContent).toContain('VAT');
     });
 
     it('asks again for the preview when the invoice is replaced, as after a save', async () => {
@@ -382,7 +404,11 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         mode: 'view',
         invoice: withOldTrace,
         preview: previewOf({
-          supplierTin: { verdict: 'MISMATCH', readTin: 'READ-TIN', masterTin: 'MASTER-TIN' } as never,
+          supplierTin: {
+            verdict: 'MISMATCH',
+            readTin: 'READ-TIN',
+            masterTin: 'MASTER-TIN',
+          } as never,
         }),
       });
       await tick(fixture, 1000);
@@ -447,16 +473,18 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       const { fixture } = setup({ headerGroups: [HEADER_REQUIRED_GROUP] });
       await settle(fixture);
 
-      expect((fixture.nativeElement.querySelector('#def-header') as HTMLInputElement).disabled).toBe(
-        false,
-      );
+      expect(
+        (fixture.nativeElement.querySelector('#def-header') as HTMLInputElement).disabled,
+      ).toBe(false);
     });
 
     it('never offers the supplier and legal-entity fiscal data for editing and never sends them', async () => {
       const { fixture, saved } = setup();
       await settle(fixture);
 
-      const typed = (Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[])
+      const typed = (
+        Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[]
+      )
         .map((input) => input.value)
         .join('|');
       expect(typed).not.toContain('IONOS SE');
@@ -652,7 +680,11 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         .map(([call]) => call)
         .find((call) => call.query === TAX_LIST_CONFIG.queryGet)!;
       expect(request.variables['query']).toMatchObject({
-        where: { countryId: { eq: 'country-es' }, scope: { eq: 'PURCHASES' }, isActive: { eq: true } },
+        where: {
+          countryId: { eq: 'country-es' },
+          scope: { eq: 'PURCHASES' },
+          isActive: { eq: true },
+        },
       });
       expect(grid(fixture).taxOptions()).toEqual([
         { value: 'tax-21', label: 'VAT (21%)' },
@@ -703,7 +735,10 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(calls).toHaveLength(1);
       expect(calls[0].variables['payload']).toMatchObject({
         id: 'inv-1',
-        positions: [{ id: 'pos-1', positionTotal: 120 }, { id: 'pos-2', positionTotal: 50 }],
+        positions: [
+          { id: 'pos-1', positionTotal: 120 },
+          { id: 'pos-2', positionTotal: 50 },
+        ],
       });
     });
 

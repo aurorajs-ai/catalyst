@@ -229,7 +229,8 @@
     "BreakdownDescription": "Amounts are calculated from the lines. The total is the one read on the document.",
     "CustomFieldsTitle": "Custom fields",
     "Modify": "Modify",
-    "ReviewSubtitle": "Compare the document with what was read, and correct it if needed."
+    "ReviewSubtitle": "Compare the document with what was read, and correct it if needed.",
+    "UnidentifiedTax": "Unidentified tax"
   },
   "purchase-invoice-position": {
     "Description": "Description",

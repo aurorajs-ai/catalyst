@@ -8,16 +8,16 @@ import {
   groupReviewWarnings,
   isInvoiceEditable,
   legalEntityOptionOf,
+  mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
   removePosition,
   removeUnmatchedTax,
+  selectLegalEntity,
+  selectSupplier,
   setPositionTaxes,
   supplierOptionOf,
   taxOptionOf,
-  mergePreviewIntoView,
-  selectLegalEntity,
-  selectSupplier,
   toPreviewPayload,
   toSavePayload,
   viewFromModel,
@@ -496,7 +496,9 @@ describe('setPositionTaxes', () => {
   it('keeps the stored row of a tax that stays, adds a new row for a new tax and drops a deselected one', () => {
     const next = setPositionTaxes(position(), ['tax-4'], catalog, () => 'ptx-new');
 
-    expect(next.taxes.map(({ id, taxId, label, percentage }) => [id, taxId, label, percentage])).toEqual([
+    expect(
+      next.taxes.map(({ id, taxId, label, percentage }) => [id, taxId, label, percentage]),
+    ).toEqual([
       ['ptx-u', null, 'Unmatched', 7.5],
       ['ptx-new', 'tax-4', 'VAT 4', 4],
     ]);
@@ -540,7 +542,13 @@ describe('reconcileBreakdowns', () => {
   it('adds a row for a tax the lines now carry with no typed amount, and drops the row of a tax they no longer carry', () => {
     const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
 
-    const next = reconcileBreakdowns(model, preview([['tax-21', 21], ['tax-4', 4]]));
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 21],
+        ['tax-4', 4],
+      ]),
+    );
 
     expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
       ['tax-21', 21],
@@ -551,7 +559,13 @@ describe('reconcileBreakdowns', () => {
   it('seeds a row without a typed amount from the preview in manual mode, so the input starts from what is shown', () => {
     const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
 
-    const next = reconcileBreakdowns(model, preview([['tax-21', 21], ['tax-4', 4.2]]));
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 21],
+        ['tax-4', 4.2],
+      ]),
+    );
 
     expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
       ['tax-21', 21],
@@ -570,7 +584,15 @@ describe('reconcileBreakdowns', () => {
   it('returns the very same model when no row changed, so it cannot trigger another preview', () => {
     const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
 
-    expect(reconcileBreakdowns(model, preview([['tax-21', 21], ['UNMATCHED:7.5', 7.5]]))).toBe(model);
+    expect(
+      reconcileBreakdowns(
+        model,
+        preview([
+          ['tax-21', 21],
+          ['UNMATCHED:7.5', 7.5],
+        ]),
+      ),
+    ).toBe(model);
   });
 });
 

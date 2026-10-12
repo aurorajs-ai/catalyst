@@ -229,7 +229,8 @@
     "BreakdownDescription": "Los importes se calculan a partir de las líneas. El total es el leído en el documento.",
     "CustomFieldsTitle": "Campos personalizados",
     "Modify": "Modificar",
-    "ReviewSubtitle": "Compara el documento con lo que se ha leído y corrígelo si hace falta."
+    "ReviewSubtitle": "Compara el documento con lo que se ha leído y corrígelo si hace falta.",
+    "UnidentifiedTax": "Impuesto sin identificar"
   },
   "purchase-invoice-position": {
     "Description": "Descripción",

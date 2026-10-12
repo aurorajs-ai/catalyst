@@ -60,11 +60,6 @@ import {
   timer,
 } from 'rxjs';
 import {
-  previewPurchaseInvoiceReview,
-  readPurchaseTaxCatalog,
-  readSuppliersOfLegalEntity,
-} from '../data-access/purchase-invoice-review.fetcher';
-import {
   addPosition,
   buildReviewModel,
   legalEntityOptionOf,
@@ -88,6 +83,11 @@ import {
   type ReviewSelectOption,
   type ReviewTinVerdicts,
 } from '../data-access/purchase-invoice-review.derive';
+import {
+  previewPurchaseInvoiceReview,
+  readPurchaseTaxCatalog,
+  readSuppliersOfLegalEntity,
+} from '../data-access/purchase-invoice-review.fetcher';
 import { PurchaseInvoiceBreakdown } from '../ui/purchase-invoice-breakdown.component';
 import {
   PurchaseInvoiceLinesGrid,
@@ -244,7 +244,10 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
                     @if (model().businessPartnerId; as supplierId) {
                       <a
                         class="underline"
-                        [routerLink]="['/business-partner-portal/business-partner/edit', supplierId]"
+                        [routerLink]="[
+                          '/business-partner-portal/business-partner/edit',
+                          supplierId,
+                        ]"
                       >
                         {{ labels().supplier || supplierId }}
                       </a>
@@ -448,6 +451,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               [breakdowns]="signalForm.taxBreakdowns"
               [hasManualTaxAmounts]="signalForm.hasManualTaxAmounts"
               [mode]="mode()"
+              [taxNames]="taxNames()"
               [view]="view()"
             />
           </div>
@@ -506,7 +510,9 @@ export class PurchaseInvoiceHeaderFormComponent {
     header: this.headerGroups().flatMap((group) => group.definitions),
     line: this.lineGroups().flatMap((group) => group.definitions),
   }));
-  private readonly headerDefinitionsById = computed(() => byDefinitionId(this.definitions().header));
+  private readonly headerDefinitionsById = computed(() =>
+    byDefinitionId(this.definitions().header),
+  );
   private readonly lineDefinitionsById = computed(() => byDefinitionId(this.definitions().line));
   /* An ENCRYPTED value is never re-seeded, so a required one counts as answered when a row exists. */
   private readonly headerPersistedIds = computed(
@@ -571,8 +577,10 @@ export class PurchaseInvoiceHeaderFormComponent {
     return {
       legalEntity:
         this.legalEntitySelectOptions().find(({ value }) => value === legalEntityId)?.label ?? '',
-      fiscalPosition: this.fiscalPositionOptions().find(({ id }) => id === fiscalPositionId)?.name ?? '',
-      paymentMethod: this.paymentMethodOptions().find(({ id }) => id === paymentMethodId)?.name ?? '',
+      fiscalPosition:
+        this.fiscalPositionOptions().find(({ id }) => id === fiscalPositionId)?.name ?? '',
+      paymentMethod:
+        this.paymentMethodOptions().find(({ id }) => id === paymentMethodId)?.name ?? '',
       supplier: this.selectedSupplier()?.label ?? '',
     };
   });
@@ -628,11 +636,10 @@ export class PurchaseInvoiceHeaderFormComponent {
   });
 
   // taxes: the purchase catalog of the country of the legal entity
-  private readonly countryId = computed(() =>
-    this.isEditing()
-      ? (this.legalEntityOptions().find(({ id }) => id === this.model().legalEntityId)?.countryId ??
-        null)
-      : null,
+  private readonly countryId = computed(
+    () =>
+      this.legalEntityOptions().find(({ id }) => id === this.model().legalEntityId)?.countryId ??
+      null,
   );
   private readonly taxCatalog = toSignal(
     toObservable(this.countryId).pipe(
@@ -645,6 +652,10 @@ export class PurchaseInvoiceHeaderFormComponent {
       ),
     ),
     { initialValue: [] },
+  );
+  /** The short catalog name of each tax (the code carries a long country prefix). */
+  protected readonly taxNames = computed(() =>
+    Object.fromEntries(this.taxCatalog().map(({ id, name }) => [id, name])),
   );
   protected readonly taxOptions = computed(() =>
     this.taxCatalog().map(({ id, name, percentage }) => taxOptionOf({ id, name, percentage })),
