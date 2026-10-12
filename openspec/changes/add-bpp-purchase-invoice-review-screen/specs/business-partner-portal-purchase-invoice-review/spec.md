@@ -111,7 +111,7 @@ current supplier when it is not among them. The payment method selector SHALL of
 methods, and the save SHALL reject any other with HTTP 400. Once the invoice has a legal entity,
 the supplier filter, the purchase tax catalog and the tolerances come from it, and the preview takes
 the legal entity of the payload; the `WITHOUT_LEGAL_ENTITY` verdict disappears once one is selected.
-The read total and the currency SHALL NOT be editable on this screen.
+The total (derived) and the currency SHALL NOT be editable on this screen.
 
 #### Scenario: Supplier options are filtered by the legal entity
 
@@ -255,7 +255,7 @@ the derived one and the snapshot keeps the read figure. Read-only mode SHALL sho
 #### Scenario: Pass-through line adds to the total outside the base
 
 - **WHEN** a line of 100 carries VAT 21 % and a line of 20 carries a `PASS_THROUGH` tax
-- **THEN** the subtotal is 100.00, the VAT row is base 100.00 amount 21.00, the pass-through row is base 20.00 amount 20.00, and the expected total is 141.00
+- **THEN** the subtotal is 100.00, the VAT row is base 100.00 amount 21.00, the pass-through row is base 20.00 amount 20.00, and the total is 141.00
 
 #### Scenario: Freshly extracted invoice
 
@@ -282,26 +282,44 @@ the derived one and the snapshot keeps the read figure. Read-only mode SHALL sho
 - **WHEN** the invoice has no `extractedData` and its stored breakdown rows include one no derived row explains
 - **THEN** that stored row is listed as unassigned
 
-### Requirement: Totals are recalculated live and a mismatch with the read total only warns
+### Requirement: The total is derived and stored, and a mismatch with the read total only warns
 
 The header subtotal (taxable base) SHALL be derived as the sum of the line amounts, excluding the
 lines that carry a tax of category `PASS_THROUGH` (a pass-through expense); the breakdown row of a
 `PASS_THROUGH` tax SHALL have amount = its base and SHALL add to the total (base + VAT − withholdings
-+ pass-through = total, BR-BPP-PURCHASE-INVOICE-HEADER-012, PRD F6). The total SHALL be the total
-read by the extraction and SHALL NOT change on this screen. When subtotal plus the breakdown rows
-(withholdings subtracting, BR-BPP-PURCHASE-INVOICE-HEADER-012) differs from the read total beyond the
-legal entity's `totalAmountTolerance`, the screen SHALL show a non-blocking `TOTAL_AMOUNT_MISMATCH`
-warning with the expected and read totals, and the save SHALL be allowed.
++ pass-through = total, BR-BPP-PURCHASE-INVOICE-HEADER-012, PRD F6). The total SHALL be derived as
+the subtotal plus the signed breakdown rows (withholdings subtracting), shown live as one figure,
+never editable, and stored by the save in `totalAmount` like the subtotal and the tax amount. The
+total read by the extraction SHALL stay only in `extractedData.header.totalAmount`. When the derived
+total differs from that read total beyond the legal entity's `totalAmountTolerance`, the screen SHALL
+show a non-blocking `TOTAL_AMOUNT_MISMATCH` warning naming both figures, and the save SHALL be
+allowed. An invoice without snapshot has no read total and raises no total warning; the comparison
+SHALL NEVER use the stored `totalAmount`, which a save overwrites.
 
 #### Scenario: Totals add up
 
 - **WHEN** lines sum 100, VAT 21 % amounts 21 and the read total is 121
-- **THEN** no total warning is shown
+- **THEN** the total is 121.00 and no total warning is shown
 
 #### Scenario: Totals do not add up
 
 - **WHEN** the read total is 130 for the same invoice
-- **THEN** a warning shows expected 121.00 and read 130.00, and the save is allowed and keeps 130 as the total
+- **THEN** the total shows 121.00 (one figure), a warning names expected 121.00 and read 130.00, the save is allowed and stores 121 as the total
+
+#### Scenario: A manual amount changes the total
+
+- **WHEN** the switch is manual and the reviewer types 25.00 instead of 21.00 for the VAT row
+- **THEN** the tax amount is 25.00 and the total is 125.00 live, and the save stores both
+
+#### Scenario: Switching manual off recomputes amounts and total
+
+- **WHEN** the reviewer switches the amounts back to automatic after typing a manual one
+- **THEN** every breakdown amount returns to base × percentage and the total follows
+
+#### Scenario: Invoice without snapshot
+
+- **WHEN** the invoice has no `extractedData`
+- **THEN** the total is derived and no `TOTAL_AMOUNT_MISMATCH` warning is raised
 
 ### Requirement: A preview operation derives amounts and warnings without writing
 
@@ -309,7 +327,7 @@ The backend SHALL expose a query `businessPartnerPortalPreviewPurchaseInvoiceHea
 twin) behind `businessPartnerPortal.purchaseInvoiceHeader.get` that receives the edited invoice (id,
 legal entity, supplier, fiscal position, manual-amount flag, lines with their amounts and taxes, and the manual
 breakdown amounts) and returns the derived line-tax amounts, breakdown rows, subtotal, tax amount,
-the expected and read totals, the warnings and the TIN verdict. It SHALL use the same derivation as
+the derived total, the warnings and the TIN verdict. It SHALL use the same derivation as
 the save and the existing tax rules of BR-BPP-PURCHASE-INVOICE-HEADER-011 and -012, SHALL write
 nothing, and the screen SHALL call it while editing with a debounce of about 300 ms. The frontend
 SHALL compute no amount.

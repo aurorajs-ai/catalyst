@@ -25,7 +25,7 @@ const PASS_THROUGH = tax({ id: 'suplido', percentage: 0, category: 'PASS_THROUGH
 const baseInput = (
   overrides: Partial<BusinessPartnerPortalDerivePurchaseInvoiceReviewInput> = {},
 ): BusinessPartnerPortalDerivePurchaseInvoiceReviewInput => ({
-  header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 121 },
+  header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 121 },
   positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: 'vat-21' }] }],
   manualAmounts: [],
   stored: { positionTaxes: [], breakdowns: [] },
@@ -100,7 +100,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('groups the lines carrying the same tax into one row with the derived base', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 181.5 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 181.5 },
           positions: [
             { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
             { id: 'pos-2', positionTotal: 50, taxes: [{ id: 'b', taxId: 'vat-21' }] },
@@ -155,7 +155,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('manual mode takes the amount of the payload for the key', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 121.01 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 121.01 },
           manualAmounts: [{ key: 'vat-21', amount: 21.01 }],
           stored: {
             positionTaxes: [],
@@ -170,7 +170,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('manual mode starts from the stored amount of the same key when the payload has none', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 121.01 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 121.01 },
           stored: {
             positionTaxes: [],
             breakdowns: [{ taxId: 'vat-21', percentage: 21, label: null, amount: 21.01 }],
@@ -184,7 +184,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('manual mode falls back to base x percentage for a tax with no payload and no stored row', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 121 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 121 },
           stored: {
             positionTaxes: [],
             breakdowns: [{ taxId: 'vat-10', percentage: 10, label: null, amount: 3 }],
@@ -198,7 +198,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('matches a stored unmatched breakdown row by its UNMATCHED key', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 107.5 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 107.5 },
           positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
@@ -212,10 +212,10 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
   });
 
   describe('totals', () => {
-    it('subtotal is the sum of the lines and the read total is never touched', () => {
+    it('subtotal is the sum of the lines and the total is derived, whatever total the document read', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 130 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 130 },
           positions: [
             { id: 'pos-1', positionTotal: 60, taxes: [{ id: 'a', taxId: 'vat-21' }] },
             { id: 'pos-2', positionTotal: 40, taxes: [{ id: 'b', taxId: 'vat-21' }] },
@@ -225,14 +225,52 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
 
       expect(result.subtotal).toBe(100);
       expect(result.taxAmount).toBe(21);
-      expect(result.expectedTotalAmount).toBe(121);
-      expect(result.totalAmount).toBe(130);
+      expect(result.totalAmount).toBe(121);
+    });
+
+    it('a manual breakdown amount changes the tax amount and the total', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 121 },
+          manualAmounts: [{ key: 'vat-21', amount: 25 }],
+        }),
+      );
+
+      expect(result.taxAmount).toBe(25);
+      expect(result.totalAmount).toBe(125);
+    });
+
+    it('with manual amounts off the typed amounts are ignored: calculated amounts and total', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 121 },
+          manualAmounts: [{ key: 'vat-21', amount: 25 }],
+          stored: {
+            positionTaxes: [],
+            breakdowns: [{ taxId: 'vat-21', percentage: 21, label: null, amount: 25 }],
+          },
+        }),
+      );
+
+      expect(result.taxBreakdowns[0].amount).toBe(21);
+      expect(result.totalAmount).toBe(121);
+    });
+
+    it('the total is derived even when the document read none, and then there is no total warning', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: null },
+        }),
+      );
+
+      expect(result.totalAmount).toBe(121);
+      expect(codes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
     });
 
     it('leaves a pass-through line out of the subtotal and adds its amount (= base) to the total', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 141 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 141 },
           positions: [
             { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
             { id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] },
@@ -246,14 +284,14 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         { key: 'suplido', taxId: 'suplido', label: null, percentage: 0, base: 20, amount: 20 },
       ]);
       expect(result.taxAmount).toBe(41);
-      expect(result.expectedTotalAmount).toBe(141);
+      expect(result.totalAmount).toBe(141);
       expect(result.warnings).toEqual([]);
     });
 
     it('a pass-through row keeps amount = base in manual mode whatever the payload says', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 141 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 141 },
           positions: [
             { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-21' }] },
             { id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] },
@@ -268,7 +306,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('subtracts a withholding from the signed tax amount', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 106 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 106 },
           positions: [
             {
               id: 'pos-1',
@@ -284,21 +322,21 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
 
       expect(result.taxBreakdowns.map((row) => row.amount)).toEqual([21, 15]);
       expect(result.taxAmount).toBe(6);
-      expect(result.expectedTotalAmount).toBe(106);
+      expect(result.totalAmount).toBe(106);
       expect(result.warnings).toEqual([]);
     });
 
     it('an invoice without taxes expects subtotal as total', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 100 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 100 },
           positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
         }),
       );
 
       expect(result.taxBreakdowns).toEqual([]);
       expect(result.taxAmount).toBe(0);
-      expect(result.expectedTotalAmount).toBe(100);
+      expect(result.totalAmount).toBe(100);
       expect(result.warnings).toEqual([]);
     });
   });
@@ -311,7 +349,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('TAX_AMOUNT_MISMATCH on a manual amount beyond rowAmountTolerance, pointing at the row key', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 133 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 133 },
           manualAmounts: [{ key: 'vat-21', amount: 33 }],
         }),
       );
@@ -324,7 +362,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('accepts a manual amount whose difference equals rowAmountTolerance', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 121.02 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 121.02 },
           manualAmounts: [{ key: 'vat-21', amount: 21.02 }],
         }),
       );
@@ -335,7 +373,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('does not apply the row-amount rule to a pass-through row (rate 0, amount = base)', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: true, fiscalPositionId: null, totalAmount: 20 },
+          header: { hasManualTaxAmounts: true, fiscalPositionId: null, readTotalAmount: 20 },
           positions: [{ id: 'pos-2', positionTotal: 20, taxes: [{ id: 'b', taxId: 'suplido' }] }],
         }),
       );
@@ -346,7 +384,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('TOTAL_AMOUNT_MISMATCH beyond totalAmountTolerance with expected and read totals', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 130 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 130 },
         }),
       );
 
@@ -358,7 +396,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('accepts a total whose difference equals totalAmountTolerance', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 121.1 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 121.1 },
         }),
       );
 
@@ -368,7 +406,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     it('TAX_UNMATCHED for a read tax whose percentage matches no catalog entry', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({
-          header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 107 },
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 107 },
           positions: [{ id: 'pos-1', positionTotal: 100, taxes: [{ id: 'ptx-1', taxId: null }] }],
           stored: {
             positionTaxes: [{ id: 'ptx-1', taxId: null, percentage: 7, label: null }],
@@ -382,7 +420,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
         code: EventType.TAX_UNMATCHED,
         rowId: 'ptx-1',
       });
-      expect(result.expectedTotalAmount).toBe(107);
+      expect(result.totalAmount).toBe(107);
     });
   });
 
@@ -521,7 +559,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
     /** The NOVOTEL case: lines without taxes and one read row with only an amount. */
     const noTaxLines = (readBreakdowns: ReturnType<typeof read>[], rowAmountTolerance = 0.02) =>
       baseInput({
-        header: { hasManualTaxAmounts: false, fiscalPositionId: null, totalAmount: 100 },
+        header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 100 },
         positions: [{ id: 'pos-1', positionTotal: 100, taxes: [] }],
         readBreakdowns,
         legalEntity: {
@@ -549,7 +587,7 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       });
       // Never counted: the listed amount is in no total.
       expect(result.taxAmount).toBe(0);
-      expect(result.expectedTotalAmount).toBe(100);
+      expect(result.totalAmount).toBe(100);
     });
 
     it('keeps label, percentage and base of the read row', () => {

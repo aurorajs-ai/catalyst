@@ -228,7 +228,7 @@
     "LinesTitle": "Lines",
     "LinesDescription": "Description, taxes and amount of each line, as printed on the document.",
     "BreakdownTitle": "Tax breakdown and totals",
-    "BreakdownDescription": "Amounts are calculated from the lines. The total is the one read on the document.",
+    "BreakdownDescription": "The amounts and the total are calculated from the lines and the tax amounts.",
     "CustomFieldsTitle": "Custom fields",
     "Modify": "Modify",
     "ReviewSubtitle": "Compare the document with what was read, and correct it if needed.",

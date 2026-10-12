@@ -17,7 +17,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
   };
   context: Pick<
     BusinessPartnerPortalPurchaseInvoiceReviewContext,
-    'totalAmount' | 'legalEntity' | 'catalog' | 'stored' | 'readBreakdowns' | 'supplierTin' | 'customerTin'
+    'readTotalAmount' | 'legalEntity' | 'catalog' | 'stored' | 'readBreakdowns' | 'supplierTin' | 'customerTin'
   > & { invoice: Pick<BusinessPartnerPortalPurchaseInvoiceHeader, 'fiscalPositionId'> };
 }
 
@@ -25,7 +25,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource {
  * The one place that turns an edited payload plus the read context into the input of the review
  * derivation, so the preview and the save derive from the same arguments and a previewed invoice is
  * stored as shown. The client sends which taxes a line carries and the manual breakdown amounts,
- * never a percentage or any other amount; the total is the one read.
+ * never a percentage or any other amount; the total is derived, the one read only feeds a warning.
  */
 export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
   payload,
@@ -38,7 +38,7 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
         payload.fiscalPositionId === undefined
           ? (context.invoice.fiscalPositionId ?? null)
           : payload.fiscalPositionId,
-      totalAmount: context.totalAmount,
+      readTotalAmount: context.readTotalAmount,
     },
     positions: payload.positions.map(({ id, positionTotal, taxes }) => ({
       id,

@@ -347,8 +347,7 @@ const PREVIEW: PurchaseInvoiceReviewPreview = {
   unassignedReadTaxBreakdowns: [{ label: null, percentage: null, base: null, amount: 23.73 }],
   subtotal: 100,
   taxAmount: 21,
-  expectedTotalAmount: 121,
-  totalAmount: 130,
+  totalAmount: 121,
   warnings: [
     {
       code: 'TAX_AMOUNT_MISMATCH',
@@ -405,8 +404,7 @@ describe('mergePreviewIntoView', () => {
     expect(view).toMatchObject({
       subtotal: 100,
       taxAmount: 21,
-      expectedTotalAmount: 121,
-      totalAmount: 130,
+      totalAmount: 121,
       supplierTin: { verdict: 'MISMATCH', readTin: 'READ-1', masterTin: 'MASTER-1' },
     });
   });
@@ -432,7 +430,6 @@ describe('viewFromModel', () => {
     const view = viewFromModel(buildReviewModel(loadedInvoice(), DEFINITIONS));
 
     expect(view).toMatchObject({ subtotal: 150, taxAmount: 26, totalAmount: 176 });
-    expect(view.expectedTotalAmount).toBe(176);
     expect(view.warnings).toEqual({ positionTaxes: {}, breakdowns: {}, invoice: [] });
     expect(view.taxBreakdowns.map(({ key }) => key)).toEqual(['tax-21', 'UNMATCHED:7.5']);
   });
@@ -567,7 +564,7 @@ describe('reconcileBreakdowns', () => {
 
     expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
       ['tax-21', 21],
-      ['tax-4', null],
+      ['tax-4', 4],
     ]);
   });
 
@@ -594,6 +591,19 @@ describe('reconcileBreakdowns', () => {
     const next = reconcileBreakdowns(model, preview([['tax-21', 99]]));
 
     expect(next.taxBreakdowns.find(({ key }) => key === 'tax-21')?.amount).toBe(21);
+  });
+
+  it('with manual amounts off every row follows the calculated amount, dropping what was typed', () => {
+    const model = {
+      ...buildReviewModel(loadedInvoice({ hasManualTaxAmounts: false }), DEFINITIONS),
+    };
+    model.taxBreakdowns = model.taxBreakdowns.map((row) =>
+      row.key === 'tax-21' ? { ...row, amount: 99 } : row,
+    );
+
+    const next = reconcileBreakdowns(model, preview([['tax-21', 21]]));
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([['tax-21', 21]]);
   });
 
   it('returns the very same model when no row changed, so it cannot trigger another preview', () => {

@@ -87,13 +87,12 @@ const PREVIEW = `
     businessPartnerPortalPreviewPurchaseInvoiceHeader(payload: $payload) {
       subtotal
       taxAmount
-      expectedTotalAmount
       totalAmount
       positions { id taxes { id taxId percentage amount } }
       taxBreakdowns { key taxId percentage base amount }
-      warnings { code rowKind rowId }
+      warnings { code rowKind rowId detail }
       supplierTin { verdict readTin masterTin }
-      legalEntityTin { verdict readTin }
+      legalEntityTin { verdict readTin masterTin }
     }
   }
 `;
@@ -453,8 +452,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
 
     const expectDerivedAmounts = (preview: Row) => {
-      expect(preview).toMatchObject({ subtotal: 150, taxAmount: 26, expectedTotalAmount: 176 });
-      expect(preview.totalAmount).toBe(121);
+      expect(preview).toMatchObject({ subtotal: 150, taxAmount: 26, totalAmount: 176 });
       expect(
         (preview.taxBreakdowns as Row[])
           .map(({ key, base, amount }) => ({ key, base, amount }))
@@ -465,11 +463,33 @@ describe('business-partner-portal — purchase invoice review: preview and save 
           { key: VAT10_ID, base: 50, amount: 5 },
         ].sort((a, b) => a.key.localeCompare(b.key)),
       );
-      // The read total (121) is far from subtotal + taxes (176): the derivation warns.
-      expect((preview.warnings as Row[]).map(({ code }) => code)).toContain(
+      // The invoice has no extraction snapshot, so there is no read total to compare: no warning.
+      expect((preview.warnings as Row[]).map(({ code }) => code)).not.toContain(
         'TOTAL_AMOUNT_MISMATCH',
       );
     };
+
+    it('warns when the derived total differs from the total read in the extraction snapshot', async () => {
+      const id = await createInvoice();
+      await db.execute(
+        sql.raw(
+          `UPDATE ${HEADER_TABLE} SET extracted_data = '${JSON.stringify({
+            header: { totalAmount: 121 },
+            positions: [],
+            taxBreakdowns: [],
+          })}'::jsonb WHERE id = '${id}'`,
+        ),
+      );
+
+      const res = await graphql(PREVIEW, { payload: previewPayload(id) });
+
+      expect(res.body.errors).toBeUndefined();
+      const preview = res.body.data.businessPartnerPortalPreviewPurchaseInvoiceHeader;
+      expect(preview.totalAmount).toBe(176);
+      expect(
+        (preview.warnings as Row[]).find(({ code }) => code === 'TOTAL_AMOUNT_MISMATCH')?.detail,
+      ).toMatchObject({ expectedAmount: 176, readAmount: 121 });
+    });
 
     it('derives amounts, breakdown and warnings over GraphQL and writes nothing', async () => {
       const id = await createInvoice();
@@ -562,7 +582,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         paymentMethodId: OUTGOING_METHOD_ID,
         subtotal: 150,
         taxAmount: 26,
-        totalAmount: 121, // the read total is never recalculated
+        totalAmount: 176, // derived: subtotal + taxes, stored like them
         hasManualTaxAmounts: false,
       });
 

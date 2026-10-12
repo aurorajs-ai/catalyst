@@ -274,7 +274,7 @@ linea, desglose y campos personalizados. Con la factura en una categoria bloquea
 Dos operaciones (`additionalApis` de la cabecera; el frontend no calcula ningun importe):
 
 - `preview` (solo lectura): devuelve la derivacion completa: cuota de cada impuesto de linea, desglose,
-  subtotal, total esperado y leido, avisos, veredicto de CIF de proveedor y de cliente (misma funcion de
+  subtotal, total derivado, avisos, veredicto de CIF de proveedor y de cliente (misma funcion de
   dos claves, BR-BPP-PURCHASE-INVOICE-HEADER-003) y las filas del desglose leidas que ninguna fila
   derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
 - `save`: bloqueo de edicion para `SENT`/`ARCHIVED` antes de cualquier escritura; cabecera, lineas,
@@ -297,9 +297,12 @@ Derivados en el servidor (preview y save comparten la misma funcion pura):
   La fila de un impuesto `PASS_THROUGH` tiene cuota = base en ambos modos.
 - `subtotal` = suma de las lineas salvo las que llevan un impuesto `PASS_THROUGH`; `taxAmount` = total de
   cuotas del desglose, guardado en la cabecera.
-- `totalAmount` = total leido por el OCR, fijo (no se edita ni se recalcula). Un descuadre con el total
-  esperado (base + IVA - retenciones + suplidos) o una cuota manual fuera de tolerancia son avisos que no
-  impiden guardar.
+- `totalAmount` = total derivado: `subtotal` + cuotas del desglose (las retenciones restan, los suplidos
+  suman), guardado en la cabecera; no se edita. El total leido por el OCR solo vive en
+  `extractedData.header.totalAmount`: un descuadre del total derivado con ese total (sin snapshot no hay
+  aviso, y nunca se compara con el `totalAmount` guardado) o una cuota manual fuera de tolerancia son
+  avisos que no impiden guardar. Editar una cuota manual cambia `taxAmount` y el total; desactivar las
+  cuotas manuales devuelve cada cuota a base x porcentaje y el total la sigue.
 
 ### Line Item Calculations
 

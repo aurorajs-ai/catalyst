@@ -48,8 +48,8 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
   header: {
     hasManualTaxAmounts: boolean;
     fiscalPositionId: string | null;
-    /** The total read from the document: the review never changes it. */
-    totalAmount: number;
+    /** The total the document read (null when there is no snapshot): only the warning compares it. */
+    readTotalAmount: number | null;
   };
   /** The edited lines; the client sends which taxes a line carries, never a percentage or amount. */
   positions: {
@@ -124,7 +124,7 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
   unassignedReadTaxBreakdowns: BusinessPartnerPortalDerivedUnassignedReadBreakdown[];
   subtotal: number;
   taxAmount: number;
-  expectedTotalAmount: number;
+  /** Subtotal plus the signed breakdown rows: the total of the invoice, stored by the save. */
   totalAmount: number;
   warnings: BusinessPartnerPortalDerivedWarning[];
   supplierTin: {
@@ -331,7 +331,8 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     // Without breakdown rows the validation uses `taxAmount` as the tax term, and then it is 0.
     header: {
       subtotal,
-      totalAmount: header.totalAmount,
+      // Without a read total the TOTAL check is dropped below; the value is never compared.
+      totalAmount: header.readTotalAmount ?? 0,
       taxAmount: 0,
       fiscalPositionId: header.fiscalPositionId,
     },
@@ -359,7 +360,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
   });
 
   // A row without catalog tax counts as the single candidate the validation found for it, the same
-  // tax it signs the total with, so `expectedTotalAmount` and the total warning agree.
+  // tax it signs the total with, so the derived total and the total warning agree.
   const matchedTaxId = new Map(
     validation.matches
       .filter(({ rowKind }) => rowKind === 'TAX_BREAKDOWN')
@@ -381,14 +382,14 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     }, 0),
   );
 
-  const warnings: BusinessPartnerPortalDerivedWarning[] = validation.traces.map(
-    ({ eventType, detail }) => ({
+  const warnings: BusinessPartnerPortalDerivedWarning[] = validation.traces
+    .filter(({ detail }) => header.readTotalAmount !== null || detail.check !== 'TOTAL')
+    .map(({ eventType, detail }) => ({
       code: warningCodeOfTrace(eventType),
       rowKind: (detail.rowKind as BusinessPartnerPortalDerivedWarning['rowKind']) ?? null,
       rowId: typeof detail.rowId === 'string' ? detail.rowId : null,
       detail,
-    }),
-  );
+    }));
 
   const unassigned = findUnassignedReadBreakdowns(
     input.readBreakdowns,
@@ -462,8 +463,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     })),
     subtotal,
     taxAmount,
-    expectedTotalAmount: round(subtotal + taxAmount),
-    totalAmount: header.totalAmount,
+    totalAmount: round(subtotal + taxAmount),
     warnings,
     supplierTin: { verdict, readTin: read, masterTin: master },
     legalEntityTin: {

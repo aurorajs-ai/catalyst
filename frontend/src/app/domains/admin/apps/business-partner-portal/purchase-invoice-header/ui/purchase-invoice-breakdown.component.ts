@@ -21,7 +21,7 @@ interface AmountMismatchDetail {
 /**
  * The tax breakdown (tax, taxable base, amount), the subtotal and the total of the invoice, with
  * the switch between automatic and manual amounts. Every figure is what the preview derived; the
- * total is the one read on the document and is never editable. In manual mode each amount is an
+ * total is derived and never editable. In manual mode each amount is an
  * input bound to its own row of the form.
  */
 @Component({
@@ -199,7 +199,7 @@ interface AmountMismatchDetail {
             </dl>
           </div>
 
-          @if (hasTotalWarning()) {
+          @if (totalWarning()) {
             <div
               data-testid="total-warning"
               variant="destructive"
@@ -208,8 +208,8 @@ interface AmountMismatchDetail {
               <p hlmAlertDescription>
                 {{
                   t('business-partner-portal.purchase-invoice-header.TotalMismatch', {
-                    expected: amountText(current.expectedTotalAmount),
-                    read: amountText(current.totalAmount),
+                    expected: amountText(totalWarning()?.expectedAmount),
+                    read: amountText(totalWarning()?.readAmount),
                   })
                 }}
               </p>
@@ -235,10 +235,14 @@ export class PurchaseInvoiceBreakdown {
   // signals
   protected readonly isEditing = computed(() => this.mode() === 'edit');
   protected readonly isManual = computed(() => this.hasManualTaxAmounts()?.().value() ?? false);
-  protected readonly hasTotalWarning = computed(
-    () =>
-      this.view()?.warnings.invoice.some(({ code }) => code === 'TOTAL_AMOUNT_MISMATCH') ?? false,
-  );
+  /** The non-blocking warning that the derived total differs from the one the document read. */
+  protected readonly totalWarning = computed(() => {
+    const warning = this.view()?.warnings.invoice.find(
+      ({ code }) => code === 'TOTAL_AMOUNT_MISMATCH',
+    );
+
+    return warning ? ((warning.detail ?? {}) as AmountMismatchDetail) : null;
+  });
 
   protected readonly amountText = formatAmount;
 

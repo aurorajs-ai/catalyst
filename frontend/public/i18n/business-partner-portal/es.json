@@ -228,7 +228,7 @@
     "LinesTitle": "Líneas",
     "LinesDescription": "Descripción, impuestos e importe de cada línea, tal como figuran en el documento.",
     "BreakdownTitle": "Desglose de impuestos y totales",
-    "BreakdownDescription": "Los importes se calculan a partir de las líneas. El total es el leído en el documento.",
+    "BreakdownDescription": "Los importes y el total se calculan a partir de las líneas y las cuotas.",
     "CustomFieldsTitle": "Campos personalizados",
     "Modify": "Modificar",
     "ReviewSubtitle": "Compara el documento con lo que se ha leído y corrígelo si hace falta.",

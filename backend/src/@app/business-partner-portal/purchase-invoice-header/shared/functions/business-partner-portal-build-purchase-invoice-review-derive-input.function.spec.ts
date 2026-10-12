@@ -19,7 +19,7 @@ const context = (
   overrides: Partial<BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource['context']> = {},
 ): BusinessPartnerPortalPurchaseInvoiceReviewDeriveSource['context'] => ({
   invoice: { fiscalPositionId: 'fp-stored' },
-  totalAmount: 121,
+  readTotalAmount: 121,
   legalEntity: {
     administrativeAreaLevel1Id: 'region-1',
     sendWithUnmatchedTaxes: true,
@@ -76,7 +76,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
     });
 
     expect(input).toEqual({
-      header: { hasManualTaxAmounts: true, fiscalPositionId: 'fp-payload', totalAmount: 121 },
+      header: { hasManualTaxAmounts: true, fiscalPositionId: 'fp-payload', readTotalAmount: 121 },
       // A tax without taxId (an unmatched read the reviewer kept) reaches the derivation as null.
       positions: [
         {
@@ -109,13 +109,13 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
     });
   });
 
-  it('the total is the one read, whatever the payload carries', () => {
+  it('hands over the total the document read, never one from the payload', () => {
     const input = businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput({
       payload: { ...payload(), totalAmount: 999 } as never,
-      context: context({ totalAmount: 130 }),
+      context: context({ readTotalAmount: 130 }),
     });
 
-    expect(input.header.totalAmount).toBe(130);
+    expect(input.header.readTotalAmount).toBe(130);
   });
 
   it('an omitted fiscalPositionId keeps the stored one, and an explicit null clears it', () => {

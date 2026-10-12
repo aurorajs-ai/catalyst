@@ -118,7 +118,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
 
   const readContext = (overrides: object = {}) => ({
     invoice: storedInvoice(),
-    totalAmount: 121,
+    readTotalAmount: 121,
     legalEntity: {
       administrativeAreaLevel1Id: null,
       sendWithUnmatchedTaxes: false,
@@ -485,8 +485,16 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       );
     });
 
+    it('stores the derived total, not the read one: a stored total that differs from the derived is replaced', async () => {
+      findByIdService.main.mockResolvedValue(storedInvoice({ totalAmount: '130.00' }));
+
+      await handler.main(payload(), handlerMeta);
+
+      expect(updateByIdService.main.mock.calls[0][0]).toMatchObject({ totalAmount: 121 });
+    });
+
     it('omits subtotal and taxAmount when the derived ones equal the stored (numeric strings from Drizzle)', async () => {
-      const stored = storedInvoice({ subtotal: '100.00', taxAmount: '21.00' });
+      const stored = storedInvoice({ subtotal: '100.00', taxAmount: '21.00', totalAmount: '121.00' });
       findByIdService.main.mockResolvedValue(stored);
       contextService.load.mockResolvedValue(readContext({ invoice: stored }));
 
@@ -495,6 +503,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       const delta = updateByIdService.main.mock.calls[0][0];
       expect(delta).not.toHaveProperty('subtotal');
       expect(delta).not.toHaveProperty('taxAmount');
+      expect(delta).not.toHaveProperty('totalAmount');
     });
 
     it('never writes what the client does not own: no lines, flags or breakdown amounts leak into the row', async () => {
@@ -507,7 +516,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         'isSupplierSelected',
         'isLegalEntitySelected',
         'customFieldValues',
-        'totalAmount',
       ]) {
         expect(delta).not.toHaveProperty(key);
       }
@@ -517,6 +525,8 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   describe('derived values equal the preview', () => {
     it('stores exactly the line-tax amounts, breakdown rows and subtotal the preview of the same edit returned', async () => {
       const edit = payload();
+      // A stored total that differs from the derived one, so the delta carries it.
+      findByIdService.main.mockResolvedValue(storedInvoice({ totalAmount: '130.00' }));
       const previewPayload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput = {
         id: edit.id,
         hasManualTaxAmounts: edit.hasManualTaxAmounts,
@@ -532,6 +542,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       const delta = updateByIdService.main.mock.calls[0][0];
       expect(delta.subtotal).toBe(preview.subtotal);
       expect(delta.taxAmount).toBe(preview.taxAmount);
+      expect(delta.totalAmount).toBe(preview.totalAmount);
       const created = createPositionTax.main.mock.calls[0][0];
       expect(created.amount).toBe(preview.positions.find(({ id }) => id === POS_NEW)!.taxes[0].amount);
       const updated = updatePositionTax.main.mock.calls[0][0];

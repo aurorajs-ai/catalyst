@@ -166,7 +166,6 @@ const previewOf = (
     unassignedReadTaxBreakdowns: [],
     subtotal: 999,
     taxAmount: 21,
-    expectedTotalAmount: 1020,
     totalAmount: 176,
     warnings: [],
     supplierTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
