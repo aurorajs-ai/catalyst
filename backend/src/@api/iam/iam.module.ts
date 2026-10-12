@@ -12,8 +12,8 @@
  *     next boot (see `ReportingSystemReportLoaderService`).
  *   - IamSeeder: seeds the `iam.twoFactor.required` key-value (forced two-factor policy).
  */
-import { IamGetAccountsService } from '@app/iam/account/index.js';
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { IamGetAccountsService } from '@app/iam/account/index.js';
 import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import {
