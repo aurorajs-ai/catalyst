@@ -1,5 +1,5 @@
-import { Test } from '@nestjs/testing';
 import { IamGetAccountsService } from '@app/iam/account/index.js';
+import { Test } from '@nestjs/testing';
 import { IamOperatorAccountReaderAdapter } from './iam-operator-account-reader.adapter.js';
 
 describe('IamOperatorAccountReaderAdapter', () => {
@@ -48,7 +48,13 @@ describe('IamOperatorAccountReaderAdapter', () => {
     const result = await adapter.findByRoleId('role-uuid-1');
 
     expect(result).toEqual([
-      { id: 'account-1', username: 'jdoe', email: 'jdoe@example.com', name: 'John', surname: 'Doe' },
+      {
+        id: 'account-1',
+        username: 'jdoe',
+        email: 'jdoe@example.com',
+        name: 'John',
+        surname: 'Doe',
+      },
       { id: 'account-2', username: 'asmith', email: null, name: null, surname: null },
     ]);
   });
