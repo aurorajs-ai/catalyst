@@ -119,14 +119,18 @@ function setup(
   loaded = invoice(),
   mutate: (request: { variables: { payload: Record<string, unknown> } }) => unknown = () =>
     of({ data: { businessPartnerPortalSavePurchaseInvoiceHeader: invoice() } }),
-  reread: BusinessPartnerPortalPurchaseInvoiceHeader = loaded,
+  reread: BusinessPartnerPortalPurchaseInvoiceHeader | Error = loaded,
 ) {
   const apollo = {
     query: vi.fn((request: { query: unknown; variables?: { id?: string } }) => {
       if (request.query === previewPurchaseInvoiceHeaderQuery) {
         return of({ data: { businessPartnerPortalPreviewPurchaseInvoiceHeader: null } });
       }
-      if (request.query === findByIdQuery) return of({ data: { object: reread } });
+      if (request.query === findByIdQuery) {
+        return reread instanceof Error
+          ? throwError(() => reread)
+          : of({ data: { object: reread } });
+      }
       // The supplier document read that signs a new file url.
       if (request.variables?.id === 'doc-1') {
         return of({
@@ -359,6 +363,38 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       2,
     );
   });
+
+  it.each([
+    ['fails', new Error('not found')],
+    ['finds nothing', null],
+  ])(
+    'goes read-only with the saved invoice and a success toast when the re-read after a successful save %s',
+    async (_case, reread) => {
+      const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+      const saved = invoice({ supplierInvoiceNumber: 'SI-SAVED' });
+      const { fixture, apollo } = setup(
+        invoice(),
+        () => of({ data: { businessPartnerPortalSavePurchaseInvoiceHeader: saved } }),
+        reread as Error,
+      );
+      await settle(fixture);
+      await click(fixture, 'modify-button');
+      await type(fixture, 'supplier-invoice-number-input', 'SI-TYPED');
+
+      await click(fixture, 'save-button');
+      await vi.waitFor(() =>
+        expect(apollo.query.mock.calls.map(([c]) => c)).toContainEqual(
+          expect.objectContaining({ query: findByIdQuery }),
+        ),
+      );
+      await settle(fixture);
+
+      expect(el(fixture, 'supplier-invoice-number-input')).toBeNull();
+      expect(el(fixture, 'modify-button')).not.toBeNull();
+      expect(fixture.nativeElement.textContent).toContain('SI-SAVED');
+      expect(success).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('stays in edit, with what was typed, when the save fails', async () => {
     const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');

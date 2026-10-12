@@ -65,6 +65,12 @@ const TAXES = [
   { id: 'tax-21', name: 'VAT', percentage: 21 },
   { id: 'tax-4', name: 'Super reduced VAT', percentage: 4 },
 ];
+const PASS_THROUGH_TAX = {
+  id: 'tax-pt',
+  name: 'Pass-through expense',
+  percentage: 0,
+  category: 'PASS_THROUGH',
+};
 
 const LINE_GROUP: CustomFieldCaptureGroup = {
   groupId: 'g-l',
@@ -180,6 +186,7 @@ interface SetupOptions {
   lineGroups?: CustomFieldCaptureGroup[];
   preview?: PurchaseInvoiceReviewPreview;
   suppliers?: unknown[];
+  taxes?: unknown[];
 }
 
 function setup(options: SetupOptions = {}) {
@@ -196,7 +203,7 @@ function setup(options: SetupOptions = {}) {
         return of({ data: { objects: options.suppliers ?? SUPPLIERS } });
       }
       if (request.query === TAX_LIST_CONFIG.queryGet) {
-        return of({ data: { objects: TAXES } });
+        return of({ data: { objects: options.taxes ?? TAXES } });
       }
 
       return of({ data: {} });
@@ -380,12 +387,37 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(previewCalls(apollo)).toHaveLength(2);
     });
 
-    it('keeps the stored amounts in read-only and shows only the verdicts of the preview', async () => {
+    it('keeps the stored amounts in read-only and shows the live warnings of the preview, but no unassigned read rows', async () => {
       vi.useFakeTimers();
-      const { fixture } = setup({ mode: 'view', preview: previewOf({ subtotal: 999 }) });
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          subtotal: 999,
+          warnings: [
+            {
+              code: 'TOTAL_AMOUNT_MISMATCH',
+              rowKind: null,
+              rowId: null,
+              detail: { expectedAmount: 176, readAmount: 180 },
+            },
+            {
+              code: 'TAX_AMOUNT_MISMATCH',
+              rowKind: 'TAX_BREAKDOWN',
+              rowId: 'tax-21',
+              detail: { expectedAmount: 21, readAmount: 22 },
+            },
+          ] as never,
+          unassignedReadTaxBreakdowns: [
+            { label: null, percentage: null, base: null, amount: 5 },
+          ] as never,
+        }),
+      });
       await tick(fixture, 1000);
 
       expect(el(fixture, 'subtotal')?.textContent).toContain('150,00');
+      expect(el(fixture, 'total-warning')?.textContent).toContain('180,00');
+      expect(el(fixture, 'breakdown-warning')?.textContent).toContain('22,00');
+      expect(el(fixture, 'unassigned-read-row')).toBeNull();
     });
 
     it('shows the live supplier verdict of the preview with both tax ids, not the trace history', async () => {
@@ -823,6 +855,37 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
     });
   });
 
+  describe('manual breakdown of a pass-through row', () => {
+    it('renders no amount input for it and never sends an amount for it', async () => {
+      vi.useFakeTimers();
+      const { fixture, saved } = setup({
+        invoice: invoice({ hasManualTaxAmounts: true }),
+        taxes: [...TAXES, PASS_THROUGH_TAX],
+        preview: previewOf({
+          taxBreakdowns: [
+            { key: 'tax-21', taxId: 'tax-21', label: 'VAT', percentage: 21, base: 100, amount: 21 },
+            { key: 'tax-pt', taxId: 'tax-pt', label: null, percentage: null, base: 50, amount: 50 },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+      await tick(fixture, 1000);
+
+      const rows = Array.from(
+        fixture.nativeElement.querySelectorAll('[data-testid="breakdown-row"]'),
+      ) as HTMLElement[];
+      expect(rows).toHaveLength(2);
+      expect(rows[0].querySelector('input')).not.toBeNull();
+      expect(rows[1].querySelector('input')).toBeNull();
+      expect(rows[1].textContent).toContain('50,00');
+
+      fixture.componentInstance.submit();
+      await tick(fixture);
+
+      expect(saved[0].taxBreakdownAmounts).toEqual([{ key: 'tax-21', amount: 21 }]);
+    });
+  });
+
   describe('cancel', () => {
     it('restores every loaded value, in the header, the lines and the selector flags', async () => {
       const { fixture, saved } = setup();
@@ -842,6 +905,28 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         isSupplierSelected: false,
       });
       expect(saved[0].positions.map(({ description }) => description)).toEqual(['First', 'Second']);
+    });
+
+    it('shows the stored supplier again, in the options and in the read-only label, after picking another one', async () => {
+      const { fixture } = setup();
+      await settle(fixture);
+      byTestId(fixture, 'supplier-select').triggerEventHandler('selected', 'bp-3');
+      await settle(fixture);
+      const options = () =>
+        byTestId(fixture, 'supplier-select').componentInstance.options() as {
+          value: string;
+          label: string;
+        }[];
+      expect(options()[0].value).toBe('bp-3');
+
+      fixture.componentInstance.reset();
+      await settle(fixture);
+
+      expect(options()[0]).toEqual({ value: 'bp-1', label: 'Ionos Tenant · B111' });
+      fixture.componentRef.setInput('mode', 'view');
+      await settle(fixture);
+      expect(fixture.nativeElement.textContent).toContain('Ionos Tenant · B111');
+      expect(fixture.nativeElement.textContent).not.toContain('B333');
     });
   });
 });

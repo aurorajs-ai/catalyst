@@ -220,9 +220,7 @@ export interface UnmatchedTaxRemoval {
                       @for (tax of taxesOf(position); track tax.id) {
                         @if (isEditing() && tax.taxId !== null) {
                           <li class="flex items-center gap-2 text-xs">
-                            <span class="text-muted-foreground">
-                              {{ tax.label }} {{ tax.percentage }}%
-                            </span>
+                            <span class="text-muted-foreground">{{ taxText(tax) }}</span>
                             <span
                               data-testid="line-tax-amount"
                               class="ml-auto tabular-nums"
@@ -236,7 +234,7 @@ export interface UnmatchedTaxRemoval {
                               variant="outline"
                               hlmBadge
                             >
-                              {{ tax.label }} {{ tax.percentage }}%
+                              {{ taxText(tax) }}
                             </span>
                             <span
                               data-testid="line-tax-amount"
@@ -447,6 +445,8 @@ export class PurchaseInvoiceLinesGrid {
   /** What the last preview derived: the taxes of each line and the warnings. */
   readonly view = input<PurchaseInvoiceReviewView | null>(null);
   readonly taxOptions = input<ReviewSelectOption[]>([]);
+  /** Names of the catalog taxes by id: a stored catalog tax carries no label of its own. */
+  readonly taxNames = input<Record<string, string>>({});
   readonly lineGroups = input<ReadonlyArray<CustomFieldCaptureGroup>>([]);
 
   // outputs
@@ -467,6 +467,15 @@ export class PurchaseInvoiceLinesGrid {
 
   protected catalogTaxIds(position: ReviewPositionModel): string[] {
     return position.taxes.flatMap(({ taxId }) => (taxId === null ? [] : [taxId]));
+  }
+
+  /** The catalog name when the tax has one, else the stored label, then the percentage alone. */
+  protected taxText(tax: ReviewTaxModel | ReviewViewTax): string {
+    const name = (tax.taxId ? this.taxNames()[tax.taxId] : undefined) ?? tax.label;
+
+    return [name, tax.percentage == null ? null : `${tax.percentage}%`]
+      .filter((part) => part)
+      .join(' ');
   }
 
   /** The taxes as the last preview derived them; the loaded ones until a preview answers. */

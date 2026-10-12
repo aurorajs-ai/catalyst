@@ -305,6 +305,22 @@ describe('toSavePayload', () => {
   });
 });
 
+describe('manual breakdown amounts of a pass-through row', () => {
+  const manual = () => buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+  it('are never sent on save: the backend uses the base for that row', () => {
+    const payload = toSavePayload(manual(), DEFINITIONS, new Set(['tax-21']));
+
+    expect(payload.taxBreakdownAmounts).toEqual([{ key: 'UNMATCHED:7.5', amount: 7.5 }]);
+  });
+
+  it('are never sent on preview either', () => {
+    const payload = toPreviewPayload(manual(), new Set(['tax-21']));
+
+    expect(payload.taxBreakdownAmounts).toEqual([{ key: 'UNMATCHED:7.5', amount: 7.5 }]);
+  });
+});
+
 describe('toPreviewPayload', () => {
   it('sends only what the derivation needs: ids, totals, taxIds, the selection and the manual amounts', () => {
     const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
@@ -606,6 +622,24 @@ describe('reconcileBreakdowns', () => {
     expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([['tax-21', 21]]);
   });
 
+  it('makes the row of a pass-through tax follow the derived amount even in manual mode', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 99],
+        ['tax-4', 100],
+      ]),
+      new Set(['tax-21']),
+    );
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
+      ['tax-21', 99],
+      ['tax-4', 100],
+    ]);
+  });
+
   it('returns the very same model when no row changed, so it cannot trigger another preview', () => {
     const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
 
@@ -618,6 +652,21 @@ describe('reconcileBreakdowns', () => {
         ]),
       ),
     ).toBe(model);
+  });
+});
+
+describe('viewFromModel with warnings', () => {
+  it('carries the warnings it is given on the stored figures and still lists no unassigned read row', () => {
+    const view = viewFromModel(
+      buildReviewModel(loadedInvoice(), DEFINITIONS),
+      undefined,
+      groupReviewWarnings(PREVIEW.warnings),
+    );
+
+    expect(view.warnings.invoice).toHaveLength(1);
+    expect(view.warnings.positionTaxes['ptx-1']).toHaveLength(2);
+    expect(view).toMatchObject({ subtotal: 150, taxAmount: 26, totalAmount: 176 });
+    expect(view.unassignedReadTaxBreakdowns).toEqual([]);
   });
 });
 

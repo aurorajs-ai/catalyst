@@ -297,9 +297,11 @@ export default class PurchaseInvoiceHeaderDetailComponent {
       const saved = await firstValueFrom(
         runInInjectionContext(this.injector, () => savePurchaseInvoiceReview(payload)),
       );
+      // The save is done: a failed or empty re-read (a rule may have deleted the invoice after the
+      // commit) falls back to the save response instead of undoing the success.
       const stored = await firstValueFrom(
         runInInjectionContext(this.injector, () => readPurchaseInvoiceForReview(payload.id)),
-      );
+      ).catch(() => null);
       this.invoice.set(stored ?? (saved as unknown as BusinessPartnerPortalPurchaseInvoiceHeader));
       this.mode.set('view');
       toast.success(

@@ -53,6 +53,7 @@ function setup(
     manual?: boolean;
     view?: PurchaseInvoiceReviewView;
     taxNames?: Record<string, string>;
+    passThroughTaxIds?: ReadonlySet<string>;
   } = {},
 ) {
   TestBed.configureTestingModule({
@@ -75,6 +76,7 @@ function setup(
   fixture.componentRef.setInput('breakdowns', fields.taxBreakdowns);
   fixture.componentRef.setInput('hasManualTaxAmounts', fields.hasManualTaxAmounts);
   fixture.componentRef.setInput('taxNames', options.taxNames ?? {});
+  fixture.componentRef.setInput('passThroughTaxIds', options.passThroughTaxIds ?? new Set());
 
   return { fixture, model };
 }
@@ -152,6 +154,18 @@ describe('PurchaseInvoiceBreakdown', () => {
         ['tax-21', 31.5],
         ['tax-10', 5.25],
       ]);
+    });
+  });
+
+  describe('pass-through rows', () => {
+    it('show the derived amount as text, never an input, while the other rows keep theirs', async () => {
+      const { fixture } = setup({ manual: true, passThroughTaxIds: new Set(['tax-21']) });
+      await settle(fixture);
+
+      const rows = all(fixture, 'breakdown-row');
+      expect(rows[0].querySelector('input')).toBeNull();
+      expect(rows[0].textContent).toContain('31,50');
+      expect(rows[1].querySelector('input')).not.toBeNull();
     });
   });
 
