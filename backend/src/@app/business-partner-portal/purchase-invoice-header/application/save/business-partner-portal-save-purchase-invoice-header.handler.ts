@@ -68,7 +68,7 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * the FieldSchemas first (400, nothing read or written). Then the lock (409), the reads, the
    * derivation (the SAME call as the preview) and the payment-method check, all before the
    * transaction. Inside it, one commit-or-rollback unit: the header delta with the derived
-   * `subtotal` and `taxAmount`, the copy traces, the custom-field values and the line plan. After
+   * `subtotal`, `taxAmount` and `totalAmount`, the copy traces, the custom-field values and the line plan. After
    * the commit only the rules evaluation runs (or the release of a blocked invoice): the save never
    * moves the invoice back to EXTRACTED and never re-runs the tax validation. Reads that depend on
    * the stored rows happen before the transaction because the purchase-tax port takes no
@@ -131,6 +131,8 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
         legalEntityId: headerFields.legalEntityId ?? undefined,
         subtotal: Number(invoice.subtotal) === derived.subtotal ? undefined : derived.subtotal,
         taxAmount: Number(invoice.taxAmount) === derived.taxAmount ? undefined : derived.taxAmount,
+        totalAmount:
+          Number(invoice.totalAmount) === derived.totalAmount ? undefined : derived.totalAmount,
       }).filter(([, value]) => value !== undefined),
     ) as BusinessPartnerPortalPurchaseInvoiceHeaderEditionPayload;
 

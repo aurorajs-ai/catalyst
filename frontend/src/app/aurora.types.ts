@@ -1706,12 +1706,12 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput = {
 
 /**
  * Result of the preview operation: every amount the screen shows, derived on the server. subtotal is
- * the sum of the lines without a pass-through tax, expectedTotalAmount is subtotal plus the signed
- * breakdown rows, and totalAmount is the total read from the document, never changed.
+ * the sum of the lines without a pass-through tax, and totalAmount is subtotal plus the signed
+ * breakdown rows: the total the save stores. The total read from the document stays in the extraction
+ * snapshot and only the TOTAL_AMOUNT_MISMATCH warning compares it.
  */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreview = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreview';
-  expectedTotalAmount: Scalars['GraphQLFloat']['output'];
   legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict;
   positions: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition>;
   subtotal: Scalars['GraphQLFloat']['output'];
@@ -19762,7 +19762,6 @@ export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery = {
     __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreview';
     subtotal: number;
     taxAmount: number;
-    expectedTotalAmount: number;
     totalAmount: number;
     positions: Array<{
       __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition';

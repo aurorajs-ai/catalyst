@@ -151,7 +151,7 @@ export interface PurchaseInvoiceReviewView {
   unassignedReadTaxBreakdowns: PurchaseInvoiceReviewPreview['unassignedReadTaxBreakdowns'];
   subtotal: number;
   taxAmount: number;
-  expectedTotalAmount: number;
+  /** Subtotal plus the signed breakdown rows: the one total, derived and stored by the save. */
   totalAmount: number;
   warnings: ReviewWarningGroups;
   /** Null until a preview answered. */
@@ -387,7 +387,6 @@ export function viewFromModel(
     unassignedReadTaxBreakdowns: [],
     subtotal: model.subtotal,
     taxAmount: model.taxAmount,
-    expectedTotalAmount: model.totalAmount,
     totalAmount: model.totalAmount,
     warnings: emptyWarnings(),
     supplierTin: tins.supplierTin,
@@ -414,7 +413,6 @@ export function mergePreviewIntoView(
     unassignedReadTaxBreakdowns: preview.unassignedReadTaxBreakdowns,
     subtotal: preview.subtotal,
     taxAmount: preview.taxAmount,
-    expectedTotalAmount: preview.expectedTotalAmount,
     totalAmount: preview.totalAmount,
     warnings: groupReviewWarnings(preview.warnings),
     supplierTin: preview.supplierTin,
@@ -585,11 +583,12 @@ export function reconcileBreakdowns(
     label: derived.label ?? null,
     percentage: derived.percentage ?? null,
     base: derived.base,
-    amount: current.has(derived.key)
-      ? current.get(derived.key)!.amount
-      : model.hasManualTaxAmounts
-        ? derived.amount
-        : null,
+    // Manual off: the amount is the calculated one (base x percentage), whatever was typed before.
+    amount: !model.hasManualTaxAmounts
+      ? derived.amount
+      : current.has(derived.key)
+        ? current.get(derived.key)!.amount
+        : derived.amount,
   }));
   const unchanged =
     rows.length === model.taxBreakdowns.length &&

@@ -123,7 +123,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
   });
 
   describe('the invoice, its legal entity and the catalog', () => {
-    it('reads the invoice with the category of its state and returns the read total as a number', async () => {
+    it('reads the invoice with the category of its state', async () => {
       const context = await service.load(
         invoiceId,
         { businessPartnerId: null },
@@ -136,7 +136,22 @@ describe('BusinessPartnerPortalPurchaseInvoiceReviewContextService', () => {
         handlerMeta,
       );
       expect(context.invoice.id).toBe(invoiceId);
-      expect(context.totalAmount).toBe(121);
+    });
+
+    it('the read total comes from extractedData.header, never from the stored total a save overwrites', async () => {
+      findInvoiceService.main.mockResolvedValue(
+        invoice({ totalAmount: '999.00', extractedData: { header: { totalAmount: 121.5 } } }),
+      );
+
+      const context = await service.load(invoiceId, { businessPartnerId: null });
+
+      expect(context.readTotalAmount).toBe(121.5);
+    });
+
+    it('an invoice without snapshot has no read total, although it stores one', async () => {
+      const context = await service.load(invoiceId, { businessPartnerId: null });
+
+      expect(context.readTotalAmount).toBeNull();
     });
 
     it('takes tolerances and territory from the legal entity, as numbers, and the catalog of its country', async () => {

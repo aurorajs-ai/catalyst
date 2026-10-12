@@ -165,10 +165,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewDto {
   @ApiProperty({ type: Number, description: 'Signed sum of the breakdown rows.' })
   taxAmount: number;
 
-  @ApiProperty({ type: Number, description: 'Subtotal plus the signed breakdown rows.' })
-  expectedTotalAmount: number;
-
-  @ApiProperty({ type: Number, description: 'The total read from the document, never changed.' })
+  @ApiProperty({
+    type: Number,
+    description: 'Subtotal plus the signed breakdown rows: the total the save stores.',
+  })
   totalAmount: number;
 
   @ApiProperty({ type: [BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarningDto] })

@@ -432,7 +432,6 @@ export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
       }
       subtotal
       taxAmount
-      expectedTotalAmount
       totalAmount
       unassignedReadTaxBreakdowns {
         label

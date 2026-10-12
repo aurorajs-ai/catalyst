@@ -29,7 +29,8 @@ const toNullableNumber = (value: unknown): number | null =>
 export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
   invoice: BusinessPartnerPortalPurchaseInvoiceHeader;
   /** The total read from the document. */
-  totalAmount: number;
+  /** The total the document read, from `extractedData.header`; null without snapshot. */
+  readTotalAmount: number | null;
   legalEntity: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['legalEntity'];
   catalog: BusinessPartnerPortalPurchaseTax[];
   stored: BusinessPartnerPortalPurchaseInvoiceReviewStoredRows;
@@ -114,7 +115,7 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
 
     return {
       invoice,
-      totalAmount: toNumber(invoice.totalAmount),
+      readTotalAmount: this.readTotalAmount(invoice),
       legalEntity,
       catalog,
       stored,
@@ -126,6 +127,14 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
         master: legalEntityTin,
       },
     };
+  }
+
+  /** Never the stored `totalAmount`: a save overwrites it with the derived one. */
+  private readTotalAmount(invoice: BusinessPartnerPortalPurchaseInvoiceHeader): number | null {
+    const snapshot =
+      invoice.extractedData as Partial<BusinessPartnerPortalPurchaseInvoiceExtractedData> | null;
+
+    return toNullableNumber(snapshot?.header?.totalAmount);
   }
 
   /**

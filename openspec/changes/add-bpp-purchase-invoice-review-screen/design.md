@@ -48,7 +48,7 @@ shapes the approach, measured on this branch:
 **Non-Goals:**
 
 - Creating an invoice without a document (future need; nothing is built for it).
-- Editing quantity, unit price, product code, currency or the read total.
+- Editing quantity, unit price, product code, currency or the total (derived, never typed).
 - Editing `meta` keys (only if T-166 activates the fallback plan).
 - The owner's optional suggestion of a dialog with the supplier master form; the screen offers a
   link that opens the supplier record in a new tab.
@@ -77,8 +77,10 @@ module → module `shared/functions`, two-barrel rule, `catalyst-project-structu
 4. `subtotal = Σ positionTotal` of the lines that carry NO tax of category `PASS_THROUGH`; the
    breakdown row of a `PASS_THROUGH` tax has amount = its base (both modes) and adds to the total
    (BR-012, PRD F6: base + IVA − retenciones + suplidos = total); `taxAmount = Σ contribution` (withholding categories subtract,
-   same contribution rule as rule 3); `totalAmount` = the stored read total, untouched.
-5. Warnings: calls `businessPartnerPortalValidatePurchaseInvoiceTaxes` with the derived rows and
+   same contribution rule as rule 3); `totalAmount = subtotal + taxAmount` (owner decision 2026-10-12: the OCR total cannot be trusted, so the
+   total is derived and stored; the read total only lives in `extractedData.header.totalAmount`).
+5. Warnings (`TOTAL_AMOUNT_MISMATCH` compares the derived total with the read total of the snapshot; no
+   snapshot, no read total, no warning; never the stored total): calls `businessPartnerPortalValidatePurchaseInvoiceTaxes` with the derived rows and
    maps its traces (`TAX_AMOUNT_MISMATCH`, `TOTAL_AMOUNT_MISMATCH`, `TAX_UNMATCHED`,
    `TAX_AMBIGUOUS`) to warnings; its `matches` are ignored (the save stores no automatic match).
 6. TIN verdict (owner D10): `businessPartnerPortalTinsMatch` over the read tins and the master tins
@@ -142,8 +144,7 @@ inputs are hand-written in the module GraphQL file (as the rules-engine save):
   `extractedData` or total is accepted.
 - Preview input (carries `legalEntityId`; no selection flags): the same minus custom fields and the non-amount header texts. Output type
   `BusinessPartnerPortalPurchaseInvoiceHeaderPreview` with the D1 result (derived line taxes,
-  breakdown rows with `key`, `unassignedReadTaxBreakdowns`, subtotal, taxAmount, expected and read
-  totals, warnings, TIN verdict). The warning `code` reuses the trace event type enum, extended with
+  breakdown rows with `key`, `unassignedReadTaxBreakdowns`, subtotal, taxAmount, derived total, warnings, TIN verdict). The warning `code` reuses the trace event type enum, extended with
   `UNASSIGNED_READ_TAX_BREAKDOWN` (declared in the trace YAML; it is never written as a trace row).
 
 Validation: field lengths and types come from the header and position FieldSchemas (no hand-written
@@ -168,7 +169,7 @@ length checks); violations reject before the first write (400).
   `automationRulesEngineBuildWritePlan` (precedent of a save that is a full replacement with
   client-generated ids).
 - **Save handler**: `loadEditable` → context (D2) → derive (D1) → plan → ONE `db.transaction`:
-  edition `persist` (header delta + derived `subtotal`, `taxAmount`, `hasManualTaxAmounts`), plan
+  edition `persist` (header delta + derived `subtotal`, `taxAmount`, `totalAmount`, `hasManualTaxAmounts`), plan
   executor through the leaf create/update/delete-by-id SERVICES of the three child modules with
   `txMeta`, position custom-field values through
   `BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueService` (deleted lines lose theirs)

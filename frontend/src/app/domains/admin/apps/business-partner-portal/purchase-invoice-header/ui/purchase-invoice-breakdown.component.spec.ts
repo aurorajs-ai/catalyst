@@ -39,7 +39,6 @@ const viewOf = (overrides: Partial<PurchaseInvoiceReviewView> = {}): PurchaseInv
   ],
   subtotal: 200,
   taxAmount: 36.5,
-  expectedTotalAmount: 236.5,
   totalAmount: 236.5,
   unassignedReadTaxBreakdowns: [],
   warnings: groupReviewWarnings([]),
@@ -157,7 +156,7 @@ describe('PurchaseInvoiceBreakdown', () => {
   });
 
   describe('total', () => {
-    it('is the total that was read and is never an input, not even while editing', async () => {
+    it('is the derived total and never an input, not even while editing', async () => {
       const { fixture } = setup({ manual: true, view: viewOf({ totalAmount: 240 }) });
       await settle(fixture);
 
@@ -165,17 +164,23 @@ describe('PurchaseInvoiceBreakdown', () => {
       expect(one(fixture, 'total')?.querySelector('input')).toBeNull();
     });
 
-    it('warns with the calculated and the read total when they differ, without any blocking', async () => {
+    it('shows one total, and its warning names the calculated and the read total, without any blocking', async () => {
       const view = viewOf({
-        expectedTotalAmount: 236.5,
-        totalAmount: 240,
+        totalAmount: 236.5,
         warnings: groupReviewWarnings([
-          { code: 'TOTAL_AMOUNT_MISMATCH', rowKind: null, rowId: null, detail: {} },
+          {
+            code: 'TOTAL_AMOUNT_MISMATCH',
+            rowKind: null,
+            rowId: null,
+            detail: { check: 'TOTAL', expectedAmount: 236.5, readAmount: 240 },
+          },
         ] as never),
       });
       const { fixture } = setup({ view });
       await settle(fixture);
 
+      expect(one(fixture, 'total')?.textContent).toContain('236,50');
+      expect(one(fixture, 'total')?.textContent).not.toContain('240,00');
       const warning = one(fixture, 'total-warning');
       expect(warning?.textContent).toContain('236,50');
       expect(warning?.textContent).toContain('240,00');

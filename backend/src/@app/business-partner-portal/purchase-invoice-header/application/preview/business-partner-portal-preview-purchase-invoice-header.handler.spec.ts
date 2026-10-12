@@ -25,7 +25,7 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
 
   const readContext = (overrides: object = {}) => ({
     invoice: { id: 'inv-1', fiscalPositionId: null },
-    totalAmount: 121,
+    readTotalAmount: 121,
     legalEntity: {
       administrativeAreaLevel1Id: null,
       sendWithUnmatchedTaxes: false,
@@ -95,7 +95,6 @@ describe('BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler', () => {
     expect(result).toMatchObject({
       subtotal: 100,
       taxAmount: 21,
-      expectedTotalAmount: 121,
       totalAmount: 121,
       warnings: [
         {

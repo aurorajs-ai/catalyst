@@ -22,8 +22,8 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
   (multi-select from the purchase tax catalog); quantity, unit price and product code stay
   read-only. Each line has an expandable custom-field panel inside the same form.
 - Tax breakdown per tax with a **Cuotas automáticas / Cuotas manuales** switch persisted on the
-  header (new `hasManualTaxAmounts`); subtotal derived from the lines; the total read by the OCR is
-  fixed; a non-blocking warning when they do not add up.
+  header (new `hasManualTaxAmounts`); subtotal derived from the lines; the total derived (subtotal plus breakdown) and stored, the
+  total read by the OCR kept only in the extraction snapshot; a non-blocking warning when they do not add up.
 - New query `businessPartnerPortalPreviewPurchaseInvoiceHeader` (+ REST twin): one backend
   derivation (line-tax amounts, breakdown bases/amounts, subtotal, warnings, TIN verdict) that the
   screen calls with a ~300 ms debounce; the frontend computes no amount.
@@ -101,8 +101,9 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
   de cada fila del desglose = suma de las líneas que llevan ese impuesto; cuota automática =
   base × porcentaje o manual (editable, con aviso fuera de `rowAmountTolerance`); subtotal = suma de
   las líneas salvo las que llevan un impuesto de categoría `PASS_THROUGH` (suplido), cuya fila del
-  desglose tiene cuota = base y suma al total; el total leído no cambia y su descuadre fuera de `totalAmountTolerance` es un aviso que no
-  impide guardar; las filas del desglose que leyó el documento y que ninguna fila derivada explica
+  desglose tiene cuota = base y suma al total; el total se deriva (subtotal + cuotas del desglose, las retenciones restan, los suplidos suman) y se guarda
+  en `totalAmount`; el total leído solo vive en `extractedData.header.totalAmount` y su descuadre con el
+  total derivado fuera de `totalAmountTolerance` es un aviso que no impide guardar (sin snapshot no hay aviso); las filas del desglose que leyó el documento y que ninguna fila derivada explica
   (mismo impuesto del catálogo, mismo porcentaje, o, sin porcentaje, una cuota igual dentro de
   `rowAmountTolerance`) se devuelven aparte como «cuota leída sin asignar»: son orientación para el
   revisor, no suman en ningún total y llevan un aviso que no impide guardar.

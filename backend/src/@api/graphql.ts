@@ -4899,7 +4899,6 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
     taxBreakdowns: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown[];
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
-    expectedTotalAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
     unassignedReadTaxBreakdowns: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown[];
     warnings: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning[];
