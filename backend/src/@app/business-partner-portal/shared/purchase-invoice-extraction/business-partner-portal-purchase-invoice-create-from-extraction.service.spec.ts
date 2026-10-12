@@ -1,4 +1,7 @@
-import { BusinessPartnerPortalSupplierDocumentClassificationEnum } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
+  BusinessPartnerPortalSupplierDocumentClassificationEnum,
+} from '@api/graphql.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from './business-partner-portal-purchase-invoice-create-from-extraction.service.js';
@@ -30,6 +33,17 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
   extraFields: [],
   tables: [],
   rawResponse: {},
+});
+
+// The lines print the tax included (110 + 110 = the total) while the subtotal is 200.
+const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResult => ({
+  ...ocrResult(),
+  header: { ...ocrResult().header, subtotal: 200, totalTax: 20, total },
+  lines: [
+    { description: 'Room', quantity: 1, unitPrice: 110, amount: 110, taxRate: 10 },
+    { description: 'Breakfast', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+  ],
+  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20 }],
 });
 
 const documentOutcome = {
@@ -80,17 +94,19 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
   const createPositionTaxService = { main: vi.fn() };
   const createTaxBreakdownService = { main: vi.fn() };
   const updateDocumentService = { main: vi.fn() };
+  const createTraceService = { main: vi.fn() };
+  const findLegalEntityService = { main: vi.fn() };
   const transitioner = { enter: vi.fn() };
   let failPosition: () => boolean;
 
   let service: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService;
 
-  const run = () =>
+  const run = (result = ocrResult(), legalEntityId: string | null = 'le-1') =>
     service.main({
       documentId: DOCUMENT_ID,
-      legalEntityId: 'le-1',
+      legalEntityId,
       documentOutcome: documentOutcome as never,
-      result: ocrResult(),
+      result,
     });
 
   beforeEach(() => {
@@ -104,6 +120,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
     createTaxBreakdownService.main.mockImplementation(write('taxBreakdown'));
     // The document update has the (payload, constraint, meta) shape of the generated service.
     updateDocumentService.main.mockImplementation(write('document'));
+    createTraceService.main.mockImplementation(write('trace'));
+    findLegalEntityService.main.mockResolvedValue({ totalAmountTolerance: '0.01' });
     transitioner.enter.mockImplementation(
       async (_type: string, _id: string, _account: unknown, options: { transaction?: FakeTx }) => {
         if (!options.transaction) throw new Error('enter wrote outside the transaction');
@@ -120,6 +138,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       createPositionTaxService as never,
       createTaxBreakdownService as never,
       updateDocumentService as never,
+      findLegalEntityService as never,
+      createTraceService as never,
     );
   });
 
@@ -212,5 +232,76 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
 
     expect(createHeaderService.main).not.toHaveBeenCalled();
     expect(committed).toEqual([]);
+  });
+
+  describe('line amounts printed with the tax included', () => {
+    const positionTotals = () =>
+      calls.filter((call) => call.name === 'position').map((call) => call.payload.positionTotal);
+
+    it('stores the net amounts and writes the conversion trace in the same transaction', async () => {
+      const invoiceId = await run(taxInclusiveOcrResult());
+
+      expect(positionTotals()).toEqual([100, 100]);
+      expect(committed).toEqual([
+        'enter',
+        'header',
+        'position',
+        'positionTax',
+        'position',
+        'positionTax',
+        'taxBreakdown',
+        'trace',
+        'document',
+      ]);
+      expect(createTraceService.main).toHaveBeenCalledTimes(1);
+      expect(createTraceService.main.mock.calls[0][0]).toEqual({
+        id: expect.any(String),
+        purchaseInvoiceHeaderId: invoiceId,
+        eventType:
+          BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED,
+        accountId: null,
+        detail: {
+          subtotal: 200,
+          total: 220,
+          tolerance: 0.01,
+          lines: [
+            { positionNumber: 1, before: 110, after: 100 },
+            { positionNumber: 2, before: 110, after: 100 },
+          ],
+        },
+      });
+    });
+
+    it('commits no invoice when the trace write fails', async () => {
+      createTraceService.main.mockRejectedValue(new Error('trace failed'));
+
+      await expect(run(taxInclusiveOcrResult())).rejects.toThrow('trace failed');
+
+      expect(committed).toEqual([]);
+    });
+
+    it('writes no trace when the lines are read as printed', async () => {
+      await run();
+
+      expect(createTraceService.main).not.toHaveBeenCalled();
+    });
+
+    it('compares the sums with the total tolerance of the legal entity of the document', async () => {
+      findLegalEntityService.main.mockResolvedValue({ totalAmountTolerance: '0.05' });
+
+      await run(taxInclusiveOcrResult(220.04));
+
+      expect(findLegalEntityService.main).toHaveBeenCalledWith('le-1');
+      expect(positionTotals()).toEqual([100, 100]);
+      expect(createTraceService.main.mock.calls[0][0].detail).toMatchObject({ tolerance: 0.05 });
+    });
+
+    it('uses one cent without a legal entity and reads no entity', async () => {
+      await run(taxInclusiveOcrResult(220.04), null);
+
+      expect(findLegalEntityService.main).not.toHaveBeenCalled();
+      expect(positionTotals()).toEqual([110, 110]);
+      expect(createTraceService.main).not.toHaveBeenCalled();
+    });
   });
 });
