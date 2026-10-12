@@ -135,26 +135,9 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
           </div>
         </div>
 
-        <!-- Document | invoice -->
+        <!-- Invoice | document -->
         <div class="h-[calc(100svh-12rem)] min-h-[32rem] overflow-hidden rounded-lg border">
           <hlm-resizable-group direction="horizontal">
-            <hlm-resizable-panel
-              defaultSize="45"
-              minSize="25"
-            >
-              <au-purchase-invoice-document-panel
-                [alt]="
-                  t('business-partner-portal.purchase-invoice-header.DocumentImageAlt', {
-                    number: supplierDocumentView()?.documentNumber,
-                  })
-                "
-                [documentNumber]="supplierDocumentView()?.documentNumber ?? ''"
-                [kind]="supplierDocumentView()?.kind ?? null"
-                [src]="documentUrl()"
-                (imageError)="renewDocumentUrl()"
-              />
-            </hlm-resizable-panel>
-            <hlm-resizable-handle withHandle />
             <hlm-resizable-panel
               defaultSize="55"
               minSize="30"
@@ -187,6 +170,23 @@ const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
                 </section>
                 <!-- #endregion -->
               </div>
+            </hlm-resizable-panel>
+            <hlm-resizable-handle withHandle />
+            <hlm-resizable-panel
+              defaultSize="45"
+              minSize="25"
+            >
+              <au-purchase-invoice-document-panel
+                [alt]="
+                  t('business-partner-portal.purchase-invoice-header.DocumentImageAlt', {
+                    number: supplierDocumentView()?.documentNumber,
+                  })
+                "
+                [documentNumber]="supplierDocumentView()?.documentNumber ?? ''"
+                [kind]="supplierDocumentView()?.kind ?? null"
+                [src]="documentUrl()"
+                (imageError)="renewDocumentUrl()"
+              />
             </hlm-resizable-panel>
           </hlm-resizable-group>
         </div>
