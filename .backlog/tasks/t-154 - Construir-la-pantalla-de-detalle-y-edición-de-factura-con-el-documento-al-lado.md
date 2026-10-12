@@ -1,10 +1,10 @@
 ---
 id: T-154
 title: Construir la pantalla de detalle y edición de factura con el documento al lado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-12 15:19'
+updated_date: '2026-10-12 15:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -95,3 +95,12 @@ Tareas derivadas: T-258 (hueco del CLI en excludedOperations) y T-259 (conciliar
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #438
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-12 15:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
