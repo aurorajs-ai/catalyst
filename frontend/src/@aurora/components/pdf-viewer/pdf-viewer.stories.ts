@@ -25,7 +25,7 @@ const meta: Meta<PdfViewer> = {
     docs: {
       description: {
         component:
-          'Main page view, thumbnails panel, previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
+          'Main page view, thumbnails panel (only when the document has more than one page), previous/next page with a "page / total" indicator, and zoom in/out with the current percentage. Search, rotation, download and print are deliberately out of scope. The host needs a height (for example `class="block h-[32rem]"`): the viewer fills it and scrolls inside. pdf.js is loaded lazily on first use; its stylesheet and images are copied by `angular.json` to `/pdfjs`. Texts come from the global Transloco scope (`PdfViewer.*`).',
       },
     },
   },
