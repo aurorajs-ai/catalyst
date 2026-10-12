@@ -126,6 +126,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       totalAmountTolerance: 0.1,
     },
     catalog: [VAT],
+    readBreakdowns: [],
     stored: {
       positions: [
         { id: POS_KEEP, positionNumber: 1, description: 'Kept', positionTotal: 50 },

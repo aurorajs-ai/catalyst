@@ -220,6 +220,17 @@ legal entity's `rowAmountTolerance` SHALL show a live warning (BR-BPP-PURCHASE-I
 that does not block the save. The extraction SHALL store `hasManualTaxAmounts = true`, so a freshly
 extracted invoice opens with the amounts read by the OCR.
 
+A breakdown row read from the document that no derived row explains SHALL be returned by the
+preview apart from the derived breakdown (`unassignedReadTaxBreakdowns`: label, percentage, base and
+amount as read) and SHALL be shown in edit mode, under the breakdown table, as «Cuota leída sin
+asignar», read-only, with a non-blocking warning (`UNASSIGNED_READ_TAX_BREAKDOWN`), and SHALL NOT
+count in the subtotal, the tax amount or the total. A read row is explained when a derived row has
+the same catalog tax, else the same percentage (rounded as the derivation rounds), else, for a read
+row without percentage, an amount equal to the read one within `rowAmountTolerance`; each derived row
+explains at most one read row. The read rows are the extraction snapshot's breakdown rows, or the
+stored rows when the invoice has no snapshot. The save SHALL NOT store them: the stored breakdown is
+the derived one and the snapshot keeps the read figure. Read-only mode SHALL show nothing new.
+
 #### Scenario: Automatic amounts
 
 - **WHEN** the switch is automatic and two lines of 100 and 50 carry VAT 21 %
@@ -244,6 +255,26 @@ extracted invoice opens with the amounts read by the OCR.
 
 - **WHEN** an invoice is created by the extraction
 - **THEN** its `hasManualTaxAmounts` is true and the breakdown opens with the amounts read
+
+#### Scenario: Read row without tax is listed as unassigned
+
+- **WHEN** the OCR read the lines without taxes and one breakdown row with only the amount 23.73
+- **THEN** in edit mode the screen shows «Cuota leída sin asignar» 23.73 with a warning, no breakdown row, and subtotal, tax amount and total unchanged
+
+#### Scenario: A derived row of the same percentage explains the read row
+
+- **WHEN** the reviewer assigns to the lines a tax whose percentage is the one of the read row
+- **THEN** the unassigned row and its warning disappear
+
+#### Scenario: A read row without percentage is explained by an equal amount
+
+- **WHEN** the read row has no percentage and a derived row has an amount equal to it within `rowAmountTolerance`
+- **THEN** the read row is not listed
+
+#### Scenario: Invoice without snapshot uses the stored rows
+
+- **WHEN** the invoice has no `extractedData` and its stored breakdown rows include one no derived row explains
+- **THEN** that stored row is listed as unassigned
 
 ### Requirement: Totals are recalculated live and a mismatch with the read total only warns
 

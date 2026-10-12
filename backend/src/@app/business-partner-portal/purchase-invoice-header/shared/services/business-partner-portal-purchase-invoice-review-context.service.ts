@@ -33,6 +33,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewContext {
   legalEntity: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['legalEntity'];
   catalog: BusinessPartnerPortalPurchaseTax[];
   stored: BusinessPartnerPortalPurchaseInvoiceReviewStoredRows;
+  /** The breakdown rows the document read: the extraction snapshot, else the stored rows. */
+  readBreakdowns: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['readBreakdowns'];
   supplierTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['supplierTin'];
   customerTin: BusinessPartnerPortalDerivePurchaseInvoiceReviewInput['customerTin'];
 }
@@ -109,9 +111,41 @@ export class BusinessPartnerPortalPurchaseInvoiceReviewContextService {
       legalEntity,
       catalog,
       stored,
+      readBreakdowns: this.readBreakdowns(invoice, stored),
       supplierTin: { read: readTin, master: masterTin },
       customerTin: { hasLegalEntity: !!effectiveLegalEntityId, read: customerReadTin },
     };
+  }
+
+  /**
+   * The rows the extraction read, kept in `extractedData.taxBreakdowns` (the stored rows are what
+   * the reviewer may have edited since); an invoice extracted before the snapshot existed has only
+   * its stored rows.
+   */
+  private readBreakdowns(
+    invoice: BusinessPartnerPortalPurchaseInvoiceHeader,
+    stored: BusinessPartnerPortalPurchaseInvoiceReviewStoredRows,
+  ): BusinessPartnerPortalPurchaseInvoiceReviewContext['readBreakdowns'] {
+    const snapshot =
+      invoice.extractedData as Partial<BusinessPartnerPortalPurchaseInvoiceExtractedData> | null;
+
+    if (snapshot) {
+      return (snapshot.taxBreakdowns ?? []).map((row) => ({
+        taxId: row.taxId ?? null,
+        label: row.label ?? null,
+        percentage: toNullableNumber(row.percentage),
+        base: toNullableNumber(row.base),
+        amount: toNullableNumber(row.amount),
+      }));
+    }
+
+    return stored.breakdowns.map(({ taxId, label, percentage, base, amount }) => ({
+      taxId,
+      label,
+      percentage,
+      base,
+      amount,
+    }));
   }
 
   private async loadLegalEntity(

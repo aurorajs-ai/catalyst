@@ -43,6 +43,10 @@ const context = (
       { id: 'brk-1', taxId: 'vat-21', label: null, percentage: 21, base: 100, amount: 21.5 },
     ],
   },
+  readBreakdowns: [
+    { taxId: null, label: 'IVA', percentage: 21, base: 100, amount: 21 },
+    { taxId: null, label: null, percentage: null, base: null, amount: 23.73 },
+  ],
   supplierTin: { read: 'B-READ', master: 'B-MASTER' },
   customerTin: { hasLegalEntity: true, read: null },
   ...overrides,
@@ -95,6 +99,10 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
         rowAmountTolerance: 0.02,
         totalAmountTolerance: 0.1,
       },
+      readBreakdowns: [
+        { taxId: null, label: 'IVA', percentage: 21, base: 100, amount: 21 },
+        { taxId: null, label: null, percentage: null, base: null, amount: 23.73 },
+      ],
       catalog: CATALOG,
       supplierTin: { read: 'B-READ', master: 'B-MASTER' },
       customerTin: { hasLegalEntity: true, read: null },

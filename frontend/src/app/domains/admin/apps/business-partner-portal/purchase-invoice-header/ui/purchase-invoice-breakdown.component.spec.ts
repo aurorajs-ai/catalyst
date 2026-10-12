@@ -41,6 +41,7 @@ const viewOf = (overrides: Partial<PurchaseInvoiceReviewView> = {}): PurchaseInv
   taxAmount: 36.5,
   expectedTotalAmount: 236.5,
   totalAmount: 236.5,
+  unassignedReadTaxBreakdowns: [],
   warnings: groupReviewWarnings([]),
   supplierTin: null,
   legalEntityTin: null,
@@ -263,6 +264,67 @@ describe('PurchaseInvoiceBreakdown', () => {
       expect(rows[1].querySelector('[data-testid="breakdown-warning"]')?.textContent).toContain(
         'catalog',
       );
+    });
+  });
+
+  describe('read rows no derived row explains', () => {
+    const CORVELA = [{ label: null, percentage: null, base: null, amount: 23.73 }];
+    const unassignedWarning = groupReviewWarnings([
+      { code: 'UNASSIGNED_READ_TAX_BREAKDOWN', rowKind: null, rowId: null, detail: { count: 1 } },
+    ] as never);
+
+    it('lists each one in edit mode as an unassigned read amount with a warning, outside the totals', async () => {
+      const { fixture } = setup({
+        mode: 'edit',
+        view: viewOf({ unassignedReadTaxBreakdowns: CORVELA, warnings: unassignedWarning }),
+      });
+      await settle(fixture);
+
+      const rows = all(fixture, 'unassigned-read-row');
+      expect(rows).toHaveLength(1);
+      expect(rows[0].textContent).toContain('Unassigned read tax amount');
+      expect(rows[0].textContent).toContain('23,73');
+      expect(rows[0].querySelectorAll('input')).toHaveLength(0);
+      expect(one(fixture, 'unassigned-read-warning')?.textContent).toContain('not counted');
+      // Not a breakdown row and not in any total.
+      expect(all(fixture, 'breakdown-row')).toHaveLength(2);
+      expect(one(fixture, 'subtotal')?.textContent).toContain('200,00');
+      expect(one(fixture, 'tax-amount')?.textContent).toContain('36,50');
+    });
+
+    it('shows the label, percentage and base of the read row when it has them', async () => {
+      const { fixture } = setup({
+        mode: 'edit',
+        view: viewOf({
+          unassignedReadTaxBreakdowns: [{ label: 'IVA', percentage: 7, base: 339, amount: 23.73 }],
+        }),
+      });
+      await settle(fixture);
+
+      const text = one(fixture, 'unassigned-read-row')?.textContent ?? '';
+      expect(text).toContain('IVA');
+      expect(text).toContain('7%');
+      expect(text).toContain('339,00');
+      expect(text).toContain('23,73');
+    });
+
+    it('shows nothing new in read-only mode', async () => {
+      const { fixture } = setup({
+        mode: 'view',
+        view: viewOf({ unassignedReadTaxBreakdowns: CORVELA, warnings: unassignedWarning }),
+      });
+      await settle(fixture);
+
+      expect(all(fixture, 'unassigned-read-row')).toHaveLength(0);
+      expect(one(fixture, 'unassigned-read-warning')).toBeNull();
+    });
+
+    it('shows nothing when no read row is left over', async () => {
+      const { fixture } = setup({ mode: 'edit' });
+      await settle(fixture);
+
+      expect(all(fixture, 'unassigned-read-row')).toHaveLength(0);
+      expect(one(fixture, 'unassigned-read-warning')).toBeNull();
     });
   });
 });

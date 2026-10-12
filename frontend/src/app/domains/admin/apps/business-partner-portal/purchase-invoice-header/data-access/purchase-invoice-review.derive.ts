@@ -147,6 +147,8 @@ export interface PurchaseInvoiceReviewView {
     base?: number | null;
     amount?: number | null;
   }[];
+  /** Read rows no derived row explains; guidance only, in no total. Empty until a preview answers. */
+  unassignedReadTaxBreakdowns: PurchaseInvoiceReviewPreview['unassignedReadTaxBreakdowns'];
   subtotal: number;
   taxAmount: number;
   expectedTotalAmount: number;
@@ -382,6 +384,7 @@ export function viewFromModel(
       base,
       amount,
     })),
+    unassignedReadTaxBreakdowns: [],
     subtotal: model.subtotal,
     taxAmount: model.taxAmount,
     expectedTotalAmount: model.totalAmount,
@@ -408,6 +411,7 @@ export function mergePreviewIntoView(
       .sort(byPositionNumber)
       .map(({ id, taxes }) => ({ id, taxes: derivedTaxesByLine.get(id) ?? [...taxes] })),
     taxBreakdowns: preview.taxBreakdowns,
+    unassignedReadTaxBreakdowns: preview.unassignedReadTaxBreakdowns,
     subtotal: preview.subtotal,
     taxAmount: preview.taxAmount,
     expectedTotalAmount: preview.expectedTotalAmount,

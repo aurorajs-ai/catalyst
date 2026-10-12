@@ -75,6 +75,16 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum {
     NO_VERDICT = "NO_VERDICT"
 }
 
+export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
+    TAX_UNMATCHED = "TAX_UNMATCHED",
+    TAX_AMBIGUOUS = "TAX_AMBIGUOUS",
+    TAX_AMOUNT_MISMATCH = "TAX_AMOUNT_MISMATCH",
+    TOTAL_AMOUNT_MISMATCH = "TOTAL_AMOUNT_MISMATCH",
+    SUPPLIER_TIN_MISMATCH = "SUPPLIER_TIN_MISMATCH",
+    CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = "CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY",
+    UNASSIGNED_READ_TAX_BREAKDOWN = "UNASSIGNED_READ_TAX_BREAKDOWN"
+}
+
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum {
     WITHOUT_LEGAL_ENTITY = "WITHOUT_LEGAL_ENTITY",
     NO_VERDICT = "NO_VERDICT"
@@ -4855,8 +4865,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdown {
     amount: GraphQLFloat;
 }
 
+export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown {
+    label?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    base?: Nullable<GraphQLFloat>;
+    amount?: Nullable<GraphQLFloat>;
+}
+
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning {
-    code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+    code: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum;
     rowKind?: Nullable<GraphQLString>;
     rowId?: Nullable<string>;
     detail?: Nullable<JSON>;
@@ -4880,6 +4897,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreview {
     taxAmount: GraphQLFloat;
     expectedTotalAmount: GraphQLFloat;
     totalAmount: GraphQLFloat;
+    unassignedReadTaxBreakdowns: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewUnassignedReadTaxBreakdown[];
     warnings: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarning[];
     supplierTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdict;
     legalEntityTin: BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdict;

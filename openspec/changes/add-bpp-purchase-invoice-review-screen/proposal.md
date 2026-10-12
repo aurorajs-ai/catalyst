@@ -102,7 +102,10 @@ time through generic endpoints that bypass the edit lock and the rules re-evalua
   base × porcentaje o manual (editable, con aviso fuera de `rowAmountTolerance`); subtotal = suma de
   las líneas salvo las que llevan un impuesto de categoría `PASS_THROUGH` (suplido), cuya fila del
   desglose tiene cuota = base y suma al total; el total leído no cambia y su descuadre fuera de `totalAmountTolerance` es un aviso que no
-  impide guardar.
+  impide guardar; las filas del desglose que leyó el documento y que ninguna fila derivada explica
+  (mismo impuesto del catálogo, mismo porcentaje, o, sin porcentaje, una cuota igual dentro de
+  `rowAmountTolerance`) se devuelven aparte como «cuota leída sin asignar»: son orientación para el
+  revisor, no suman en ningún total y llevan un aviso que no impide guardar.
 
 ## Harness rules applicable
 
