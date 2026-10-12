@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-12 15:30'
+updated_date: '2026-10-12 17:30'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,6 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
+  T-154 [In Progress] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
   T-160 [To Do] - Desplegar con Coolify cualquier aplicación creada con catalyst new
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
@@ -45,16 +46,16 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
-  T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
-  T-259 [To Do] - Conciliar en la extracción los importes de línea con impuestos incluidos
   T-260 [To Do] - Empaquetar production-planning para instalarlo con catalyst add
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de ACME  espera a: T-167
+  T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend  espera a: T-154
+  T-259 [To Do] - Conciliar en la extracción los importes de línea con impuestos incluidos  espera a: T-154
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160, T-260
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-167, T-257
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-160, T-168, T-169, T-256
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-154, T-159, T-160, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
