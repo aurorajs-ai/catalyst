@@ -160,26 +160,29 @@ interface LoadTicket {
 
       <div class="flex min-h-0 flex-1">
         @if (document(); as currentDocument) {
-          <ng-scrollbar
-            *transloco="let t"
-            role="region"
-            class="h-full w-36 shrink-0 border-r"
-            [attr.aria-label]="t('PdfViewer.Thumbnails')"
-            orientation="vertical"
-            hlm
-          >
-            <div class="flex flex-col gap-1 p-2">
-              @for (pageNumber of pageNumbers(); track pageNumber) {
-                <au-pdf-viewer-thumbnail
-                  [active]="pageNumber === page()"
-                  [document]="currentDocument"
-                  [label]="t('PdfViewer.GoToPage', { page: pageNumber })"
-                  [pageNumber]="pageNumber"
-                  (selected)="goToPage(pageNumber)"
-                />
-              }
-            </div>
-          </ng-scrollbar>
+          <!-- A single page has nothing to navigate to: the thumbnail column would only take space. -->
+          @if (numPages() > 1) {
+            <ng-scrollbar
+              *transloco="let t"
+              role="region"
+              class="h-full w-36 shrink-0 border-r"
+              [attr.aria-label]="t('PdfViewer.Thumbnails')"
+              orientation="vertical"
+              hlm
+            >
+              <div class="flex flex-col gap-1 p-2">
+                @for (pageNumber of pageNumbers(); track pageNumber) {
+                  <au-pdf-viewer-thumbnail
+                    [active]="pageNumber === page()"
+                    [document]="currentDocument"
+                    [label]="t('PdfViewer.GoToPage', { page: pageNumber })"
+                    [pageNumber]="pageNumber"
+                    (selected)="goToPage(pageNumber)"
+                  />
+                }
+              </div>
+            </ng-scrollbar>
+          }
         }
 
         <div class="relative min-w-0 flex-1">

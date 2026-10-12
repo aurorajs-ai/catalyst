@@ -314,6 +314,16 @@ describe('PdfViewer', () => {
       expect(document.renderThumbnail).toHaveBeenCalledTimes(3);
     });
 
+    it('hides the thumbnail list for a single-page document', async () => {
+      const ctx = await render();
+      const document = makeDocument('fp-a', 1);
+      ctx.loads[0].resolve(document);
+      await settle(ctx.fixture);
+
+      expect(ctx.fixture.nativeElement.querySelector('[aria-label="Miniaturas"]')).toBeNull();
+      expect(document.renderThumbnail).not.toHaveBeenCalled();
+    });
+
     it('names the thumbnail list on an element whose role accepts a name', async () => {
       const { fixture } = await openDocument();
 
