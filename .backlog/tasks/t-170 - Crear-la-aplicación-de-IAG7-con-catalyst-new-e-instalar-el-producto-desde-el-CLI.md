@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-10-10 20:59'
+updated_date: '2026-10-12 09:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -26,6 +26,7 @@ dependencies:
   - T-169
   - T-225
   - T-256
+  - T-160
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
@@ -50,6 +51,8 @@ Test command: pnpm cli:test
 - [ ] #3 El módulo @app/iag7 se copia a mano a la aplicación y la lista de pasos queda escrita en su CONTEXT.md
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado en la aplicación nueva
 - [ ] #5 catalyst add instala cada contexto de producto, backend y frontend, en la aplicación de T-225 sin pasos manuales no documentados
+- [ ] #6 Las consideraciones del ENS aplicadas al despliegue en la VM de Azure de IAG7 están escritas en un documento del proyecto de IAG7
+- [ ] #7 El portal corre en la VM de Azure de IAG7 desplegado con la pieza de T-160, sin pasos de despliegue propios del portal
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,5 +74,10 @@ Se añade la dependencia de T-176: el criterio 3 de esta tarea exige que catalys
 created: 2026-09-30 21:51
 ---
 Se divide el 2026-09-30: la instancia limpia con catalyst new (criterios de creación, IAM base, migración y arranque) pasa a T-225. T-176 sale de las dependencias porque llega a través de T-225.
+---
+
+created: 2026-10-12 09:26
+---
+2026-10-12: T-160 pasa a ser la pieza de despliegue agnóstica. Esta tarea recibe el criterio del ENS y el despliegue en la VM de IAG7, y depende de T-160.
 ---
 <!-- COMMENTS:END -->

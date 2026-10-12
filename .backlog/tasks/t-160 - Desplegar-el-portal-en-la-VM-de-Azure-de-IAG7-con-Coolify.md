@@ -1,21 +1,18 @@
 ---
 id: T-160
-title: Desplegar el portal en la VM de Azure de IAG7 con Coolify
+title: Desplegar con Coolify cualquier aplicación creada con catalyst new
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:31'
+updated_date: '2026-10-12 09:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'mode:supervised'
   - 'bc:infra'
-milestone: m-21
-dependencies:
-  - T-170
-documentation:
-  - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
+milestone: m-28
+dependencies: []
 priority: medium
 type: chore
 ordinal: 38001
@@ -24,19 +21,23 @@ ordinal: 38001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el PRD IAG7 (F17) despliega frontend, backend, PostgreSQL y Redis en contenedores con Coolify, en una máquina virtual del tenant Azure del cliente, con gestión de secretos y consideraciones del Esquema Nacional de Seguridad.
-Evidencia: PRD IAG7 F17 y sección 1.2. Depende de los accesos de terceros de la sección 7.
-Hecho cuando: el portal corre en la VM del cliente con HTTPS, secretos fuera del repositorio y copias de seguridad de la base de datos.
+Problema: una aplicación creada con catalyst new no tiene forma de desplegarse. El único workflow, .github/workflows/deploy-unified.yml, despliega en Plesk con Passenger, y ese destino se retira. No hay Dockerfile, compose ni configuración de PM2.
+Evidencia: medido el 2026-10-12. El backend necesita cuatro servicios: frontend, backend (PM2 sobre dist/src/main.js), PostgreSQL y Redis (BullMQ en backend/package.json).
+Hecho cuando: una aplicación de catalyst new, con cualquier combinación de paquetes de catalyst add, se despliega en Coolify sobre Ubuntu sin pasos manuales no documentados.
 
-Test command: pnpm --filter aurora-back test
+Pieza agnóstica: no conoce el portal de proveedores ni ningún otro producto. El despliegue de un producto concreto (IAG7, production-planning) es la suma de esta pieza y del paquete de ese producto. Dónde viven los artefactos de despliegue (plantilla de catalyst new u otro sitio) se decide al empezar: si cambia la forma de la plantilla, pasa por la puerta de artefactos arquitectónicos.
+
+Test command: pnpm cli:test
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los cuatro servicios corren en Coolify y reinician solos tras un reinicio de la VM
-- [ ] #2 Los secretos se gestionan con SOPS o con el almacén de Coolify, nunca en claro en el repositorio
-- [ ] #3 La base de datos tiene copia de seguridad programada y una restauración probada
-- [ ] #4 Las consideraciones del ENS aplicadas están escritas en un documento del proyecto
+- [ ] #1 Frontend, backend, PostgreSQL y Redis corren en Coolify sobre Ubuntu y reinician solos tras un reinicio del servidor
+- [ ] #2 El backend arranca con pm2 start dist/src/main.js y llega a la línea de escucha
+- [ ] #3 Los secretos se gestionan con SOPS o con el almacén de Coolify, nunca en claro en el repositorio
+- [ ] #4 La base de datos tiene copia de seguridad programada y una restauración probada
+- [ ] #5 Los artefactos de despliegue no nombran ningún contexto de producto
+- [ ] #6 Una aplicación de catalyst new más catalyst add identity se despliega siguiendo solo la documentación
 <!-- AC:END -->
 
 ## Definition of Done
@@ -46,3 +47,12 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-12 09:26
+---
+Reformulada el 2026-10-12 a petición del propietario: pieza agnóstica de producto. El despliegue del portal es T-160 + T-170. El criterio del ENS pasa a T-170 y sale la dependencia de T-170.
+---
+<!-- COMMENTS:END -->
