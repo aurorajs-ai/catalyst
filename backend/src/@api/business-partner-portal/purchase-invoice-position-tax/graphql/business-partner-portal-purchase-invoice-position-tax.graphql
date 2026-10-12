@@ -89,19 +89,3 @@ type Query {
     constraint: QueryStatementInput
   ): Pagination!
 }
-
-type Mutation {
-  businessPartnerPortalCreatePurchaseInvoicePositionTax(
-    payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput!
-  ): BusinessPartnerPortalPurchaseInvoicePositionTax
-
-  businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(
-    payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput!
-    constraint: QueryStatementInput
-  ): BusinessPartnerPortalPurchaseInvoicePositionTax
-
-  businessPartnerPortalDeletePurchaseInvoicePositionTaxById(
-    id: ID!
-    constraint: QueryStatementInput
-  ): BusinessPartnerPortalPurchaseInvoicePositionTax
-}

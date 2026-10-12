@@ -314,6 +314,38 @@ describe('PdfViewer', () => {
       expect(document.renderThumbnail).toHaveBeenCalledTimes(3);
     });
 
+    it('keeps the thumbnail list for a single-page document by default', async () => {
+      const ctx = await render();
+      const document = makeDocument('fp-a', 1);
+      ctx.loads[0].resolve(document);
+      await settle(ctx.fixture);
+
+      expect(ctx.fixture.nativeElement.querySelector('[aria-label="Miniaturas"]')).not.toBeNull();
+      expect(document.renderThumbnail).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides the thumbnail list for a single-page document when hideSinglePageThumbnails is set', async () => {
+      const ctx = await render();
+      ctx.fixture.componentRef.setInput('hideSinglePageThumbnails', true);
+      const document = makeDocument('fp-a', 1);
+      ctx.loads[0].resolve(document);
+      await settle(ctx.fixture);
+
+      expect(ctx.fixture.nativeElement.querySelector('[aria-label="Miniaturas"]')).toBeNull();
+      expect(document.renderThumbnail).not.toHaveBeenCalled();
+    });
+
+    it('keeps the thumbnail list for a multi-page document when hideSinglePageThumbnails is set', async () => {
+      const ctx = await render();
+      ctx.fixture.componentRef.setInput('hideSinglePageThumbnails', true);
+      ctx.loads[0].resolve(makeDocument('fp-a', 3));
+      await settle(ctx.fixture);
+
+      expect(ctx.fixture.nativeElement.querySelectorAll('[data-testid="thumbnail"]').length).toBe(
+        3,
+      );
+    });
+
     it('names the thumbnail list on an element whose role accepts a name', async () => {
       const { fixture } = await openDocument();
 

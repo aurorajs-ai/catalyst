@@ -24,9 +24,10 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. La direccion de facturacion del partner es la direccion de tipo `BILLING`. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. `externalId` guarda el id de la direccion en SAP (NULL cuando se crea a mano). Se crean y editan desde el detalle de `business-partner` (relacion `addresses`, grid embebido como `partner-contact`). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
-| `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. |
-| `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[] }`: solo la escribe la extraccion y cualquier paso intermedio del pipeline, nunca la revision humana; el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*.                                                                                                                     |
+| `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
+| `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
+| `purchase-invoice-tax-breakdown` | BusinessPartnerPortalPurchaseInvoiceTaxBreakdown | Desglose de impuestos de la factura: una fila por impuesto con base y cuota. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), proveedor de correo del buzon (`mailboxProvider`: `MICROSOFT_365` o `IMAP`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxProvider`, `mailboxAddress` y `mailboxCredentials` estan completos, y el job de ingesta lo pone a `false` si el buzon rechaza las credenciales (ver *Ingesta de buzones*); el job omite las sociedades incompletas. La pantalla de detalle prueba la conexion del buzon con la configuracion guardada (`test-mailbox-connection`). Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 
@@ -259,13 +260,49 @@ proveedor, se envia el aviso `SUPPLIER_TIN_MISMATCH` a los contactos de la socie
 una traza `SUPPLIER_TIN_MISMATCH` con ambos CIF; la factura no cambia de estado por ello. Un CIF de
 cliente sin sociedad escribe `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` con el CIF leido.
 
+### Purchase Invoice Review
+
+La pantalla `purchase-invoice-header/edit/:id` es donde una persona corrige una factura mal leida
+(no hay ruta de alta: las facturas nacen de la extraccion). Se abre siempre en solo lectura, con el
+documento origen (`supplier-document`: PDF en el visor compartido, JPG/PNG como imagen, URL firmada
+que se renueva) junto a los datos. **Modificar** pasa a edicion toda la factura: cabecera (sociedad,
+proveedor, numero de factura del proveedor, fechas, forma de pago OUTGOING, posicion fiscal, notas),
+lineas (alta, baja, orden, descripcion, importe e impuestos de catalogo de compras), impuestos de
+linea, desglose y campos personalizados. Con la factura en una categoria bloqueada (`SENT`,
+`ARCHIVED`) la edicion no esta disponible.
+
+Dos operaciones (`additionalApis` de la cabecera; el frontend no calcula ningun importe):
+
+- `preview` (solo lectura): devuelve la derivacion completa: cuota de cada impuesto de linea, desglose,
+  subtotal, total derivado, avisos, veredicto de CIF de proveedor y de cliente (misma funcion de
+  dos claves, BR-BPP-PURCHASE-INVOICE-HEADER-003) y las filas del desglose leidas que ninguna fila
+  derivada explica («cuota leida sin asignar»: orientacion, no suman en ningun total).
+- `save`: bloqueo de edicion para `SENT`/`ARCHIVED` antes de cualquier escritura; cabecera, lineas,
+  impuestos de linea, desglose y valores de campos personalizados en una sola transaccion; la copia del
+  maestro se repite cuando el revisor selecciona el proveedor o la sociedad en el selector (aunque sea
+  el mismo); despues solo se re-evalua la factura en el motor de reglas (una factura
+  `BLOCKED_WITHOUT_SUPPLIER` conserva su identificacion completa, ver *Purchase Invoice Identification*).
+
+Los modulos `purchase-invoice-position`, `purchase-invoice-position-tax` y
+`purchase-invoice-tax-breakdown` no tienen endpoints de escritura: el guardado es su unico camino de
+escritura (la extraccion escribe por servicios).
+
 ### Invoice Calculations
 
-- `subtotal` = SUM(lines.subtotal)
-- `taxAmount` = tax total of the invoice, stored on the header; the taxes of each line live in its `purchase-invoice-position-tax` records
-- `discountAmount` = SUM(lines.discountAmount) + invoice-level discounts
-- `totalAmount` = subtotal + taxAmount - discountAmount
-- `outstandingBalance` = totalAmount - paidAmount
+Derivados en el servidor (preview y save comparten la misma funcion pura):
+
+- Cuota de un impuesto de linea = importe de la linea x porcentaje; base de una fila del desglose = suma
+  de las lineas que llevan ese impuesto.
+- Cuota del desglose: automatica (base x porcentaje) o manual (editable), segun `hasManualTaxAmounts`.
+  La fila de un impuesto `PASS_THROUGH` tiene cuota = base en ambos modos.
+- `subtotal` = suma de las lineas salvo las que llevan un impuesto `PASS_THROUGH`; `taxAmount` = total de
+  cuotas del desglose, guardado en la cabecera.
+- `totalAmount` = total derivado: `subtotal` + cuotas del desglose (las retenciones restan, los suplidos
+  suman), guardado en la cabecera; no se edita. El total leido por el OCR solo vive en
+  `extractedData.header.totalAmount`: un descuadre del total derivado con ese total (sin snapshot no hay
+  aviso, y nunca se compara con el `totalAmount` guardado) o una cuota manual fuera de tolerancia son
+  avisos que no impiden guardar. Editar una cuota manual cambia `taxAmount` y el total; desactivar las
+  cuotas manuales devuelve cada cuota a base x porcentaje y el total la sigue.
 
 ### Line Item Calculations
 

@@ -164,12 +164,24 @@ aggregateProperties:
       Soft delete timestamp. NULL indicates an active position. When set, the position is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted positions are excluded from total calculations. Used for data retention policies while maintaining referential integrity. Typically deleted when parent invoice is deleted or when positions are removed during invoice correction or approval process.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - api
+      - ui
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
+  - updateById
   - updateAndIncrement
   - upsert
+excludedFiles:
+  - src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-create-purchase-invoice-position.dto.ts
+  - src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-update-purchase-invoice-position-by-id.controller.ts
+  - src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-update-purchase-invoice-position-by-id.resolver.ts
+  - src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-delete-purchase-invoice-position-by-id.controller.ts
+  - src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-delete-purchase-invoice-position-by-id.resolver.ts

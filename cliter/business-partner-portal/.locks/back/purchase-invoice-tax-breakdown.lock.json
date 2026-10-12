@@ -125,15 +125,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/business-partner-portal-update-purchase-invoice-tax-breakdowns.dto.ts"
     },
     {
-      "integrity": "sha1:864cd37bca9954018afe13529e9170c3622bb24f",
+      "integrity": "sha1:845fb3ddcde7fd4da21f1e2d1c29c1355d08a2e2",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/dto/index.ts"
     },
     {
-      "integrity": "sha1:cdcf1dfba018507aa8854e47c15bec074fb1aab6",
+      "integrity": "sha1:4cc4ba81d881ba99141113e89990e4a426734fd6",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/graphql/business-partner-portal-purchase-invoice-tax-breakdown.graphql"
     },
     {
-      "integrity": "sha1:10ecd069760feaee0144bf5a5e62cb0c1f7b7a82",
+      "integrity": "sha1:80eacc9728fb713d197b11fb0fafe13c85a6e368",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-tax-breakdown/index.ts"
     },
     {

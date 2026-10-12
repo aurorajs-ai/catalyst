@@ -55,6 +55,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService', () =>
     await expect(promise).rejects.toThrow(BadRequestException);
     await expect(promise).rejects.toMatchObject({
       response: {
+        statusCode: 400,
         translation: 'business-partner-portal.error.purchaseInvoicePaymentMethodMustBeOutgoing',
       },
     });

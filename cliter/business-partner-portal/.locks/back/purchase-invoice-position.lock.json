@@ -125,15 +125,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-positions.dto.ts"
     },
     {
-      "integrity": "sha1:cd119285c17040c4307101939fb70934a8844fdb",
+      "integrity": "sha1:fda42cf66babb1058f833e8df29e56697d9680dd",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/index.ts"
     },
     {
-      "integrity": "sha1:b76fd5b5ecc2662988a97794e059989932952f5f",
+      "integrity": "sha1:ddfcbcb14e93dd96dda155f821c5988e06f49303",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/graphql/business-partner-portal-purchase-invoice-position.graphql"
     },
     {
-      "integrity": "sha1:4c10e6627ccbb973f58c8efe825649dddcd42513",
+      "integrity": "sha1:8d298836899e69b4cf18e3aba7429a4dd82594f7",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/index.ts"
     },
     {

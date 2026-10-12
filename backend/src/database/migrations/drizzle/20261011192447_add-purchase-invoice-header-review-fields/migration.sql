@@ -1,0 +1,2 @@
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "has_manual_tax_amounts" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "extracted_data" jsonb;

@@ -105,13 +105,18 @@ export class AsyncSearchSelect implements OnInit {
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
   readonly touch = output<void>();
+  /** Every pick of the user, also the option already selected (`value` does not emit then). */
+  readonly selected = output<string | null>();
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 
   protected readonly selectedOption = computed<Option | null>(() => {
     const current = this.value();
     if (current === null) return null;
-    return this.options().find((o) => o.value === current) ?? null;
+    const match = this.options().find((o) => o.value === current);
+    // A copy, never the option itself: the combobox emits only when the picked option is not the
+    // one it already holds (`Object.is`), and picking the current option must still reach `selected`.
+    return match ? { ...match } : null;
   });
 
   // Disable client-side filter — host loads filtered options via searchChange.
@@ -156,6 +161,7 @@ export class AsyncSearchSelect implements OnInit {
 
   protected onComboboxValueChange(option: Option | null | undefined): void {
     this.value.set(option?.value ?? null);
+    this.selected.emit(option?.value ?? null);
   }
 
   protected onComboboxSearchChange(value: string): void {

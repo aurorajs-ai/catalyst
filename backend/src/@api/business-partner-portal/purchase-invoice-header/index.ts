@@ -5,8 +5,13 @@
 // 1 - export DTOs
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-create-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-force-duplicate-purchase-invoice-header.dto.js';
+export {
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderDto,
+  BusinessPartnerPortalPurchaseInvoiceHeaderPreviewDto,
+} from './dto/business-partner-portal-preview-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-release-hold-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalSavePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-save-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-transition-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from './dto/business-partner-portal-update-purchase-invoice-header-by-id.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto } from './dto/business-partner-portal-update-purchase-invoice-headers.dto.js';
@@ -20,7 +25,9 @@ export {
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersController,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderController,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController,
 };
@@ -34,7 +41,9 @@ export {
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersResolver,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersResolver,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderResolver,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver,
 };
@@ -47,7 +56,9 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderController } from './cont
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-force-duplicate-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersController } from './controllers/business-partner-portal-get-purchase-invoice-headers.controller.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController } from './controllers/business-partner-portal-paginate-purchase-invoice-headers.controller.js';
+import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-preview-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-release-hold-purchase-invoice-header.controller.js';
+import { BusinessPartnerPortalSavePurchaseInvoiceHeaderController } from './controllers/business-partner-portal-save-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-transition-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.js';
 
@@ -59,7 +70,9 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderResolver } from './resolv
 import { BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-force-duplicate-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersResolver } from './resolvers/business-partner-portal-get-purchase-invoice-headers.resolver.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersResolver } from './resolvers/business-partner-portal-paginate-purchase-invoice-headers.resolver.js';
+import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-preview-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-release-hold-purchase-invoice-header.resolver.js';
+import { BusinessPartnerPortalSavePurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-save-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-transition-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver } from './resolvers/business-partner-portal-update-purchase-invoice-header-by-id.resolver.js';
 
@@ -74,6 +87,8 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderController,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderController,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderController,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderController,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [
@@ -87,4 +102,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [
   BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderResolver,
+  BusinessPartnerPortalPreviewPurchaseInvoiceHeaderResolver,
+  BusinessPartnerPortalSavePurchaseInvoiceHeaderResolver,
 ];

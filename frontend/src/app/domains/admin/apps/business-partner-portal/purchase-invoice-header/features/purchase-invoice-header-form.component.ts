@@ -2,984 +2,816 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  output,
+  runInInjectionContext,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   applyEach,
+  disabled,
   form,
   FormField,
   maxLength,
-  minLength,
   required,
   submit,
+  validate,
 } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import {
-  buildCustomFieldCaptureModel,
-  buildCustomFieldSubmission,
+  AsyncSearchSelect,
   customFieldCaptureEntrySchema,
   CustomFieldCaptureForm,
   CustomFieldCatalogService,
-  customFieldGroupHasErrors,
   DatePicker,
-  itemLabelOf,
-  mergeCustomFieldCaptureModel,
+  formatIsoDate,
   orderCustomFieldGroups,
   SearchSelect,
   ToOptionsPipe,
   ValidationMessagePipe,
-  type CustomFieldCaptureValue,
+  type CustomFieldCaptureDefinition,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
+  FiscalTaxCategoryEnum,
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPaymentMethod,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
+import {
+  catchError,
+  defer,
+  distinctUntilChanged,
+  EMPTY,
+  finalize,
+  of,
+  switchMap,
+  timer,
+} from 'rxjs';
+import {
+  addPosition,
+  buildReviewModel,
+  groupReviewWarnings,
+  legalEntityOptionOf,
+  mergePreviewIntoView,
+  movePosition,
+  reconcileBreakdowns,
+  removePosition,
+  removeUnmatchedTax,
+  selectLegalEntity,
+  selectSupplier,
+  setPositionTaxes,
+  supplierOptionOf,
+  taxOptionOf,
+  toPreviewPayload,
+  toSavePayload,
+  viewFromModel,
+  type PassThroughTaxIds,
+  type PurchaseInvoiceReviewDefinitions,
+  type PurchaseInvoiceReviewPreview,
+  type PurchaseInvoiceReviewView,
+  type ReviewSavePayload,
+  type ReviewSelectOption,
+  type ReviewTinVerdicts,
+} from '../data-access/purchase-invoice-review.derive';
+import {
+  previewPurchaseInvoiceReview,
+  readPurchaseTaxCatalog,
+  readSuppliersOfLegalEntity,
+} from '../data-access/purchase-invoice-review.fetcher';
+import { PurchaseInvoiceBreakdown } from '../ui/purchase-invoice-breakdown.component';
+import {
+  PurchaseInvoiceLinesGrid,
+  type LineMove,
+  type LineTaxesChange,
+  type UnmatchedTaxRemoval,
+} from '../ui/purchase-invoice-lines-grid.component';
+import { PurchaseInvoiceTinVerdict } from '../ui/purchase-invoice-tin-verdict.component';
 
+// #region customizations
+/** The preview waits for the reviewer to stop typing. */
+const PREVIEW_DEBOUNCE_MS = 300;
+
+/** The model of a form that has no invoice yet (before the route data arrives). */
+const NO_INVOICE = {
+  id: '',
+  hasManualTaxAmounts: false,
+  subtotal: 0,
+  taxAmount: 0,
+  totalAmount: 0,
+} as BusinessPartnerPortalPurchaseInvoiceHeader;
+
+const isPresent = <T>(value: T | null | undefined): value is T => value != null;
+
+const hasText = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
+
+/**
+ * The review form of a purchase invoice: ONE Signal Form for the whole invoice (header, lines, line
+ * taxes, breakdown and the custom fields of the header and of every line). In read-only mode it
+ * shows the invoice as text and tables; in edit mode the same form is editable at once and every
+ * amount, warning and tax id verdict comes from the backend preview, never from here.
+ */
+// #endregion
 @Component({
   selector: 'au-purchase-invoice-header-form',
   imports: [
     FormField,
+    RouterLink,
     TranslocoDirective,
     ValidationMessagePipe,
+    HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
     HlmTextareaImports,
-    HlmSelectImports,
     DatePicker,
     SearchSelect,
+    AsyncSearchSelect,
     ToOptionsPipe,
-    HlmTabsImports,
-    HlmCardImports,
-    NgTemplateOutlet,
     CustomFieldCaptureForm,
+    PurchaseInvoiceLinesGrid,
+    PurchaseInvoiceBreakdown,
+    PurchaseInvoiceTinVerdict,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
+  host: { class: 'block' },
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
-      <ng-template #staticFields>
-        <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber') }}
-            </label>
-            <input
-              id="supplierInvoiceNumber"
-              [formField]="signalForm.supplierInvoiceNumber"
-              hlmInput
-            />
-            @for (error of signalForm.supplierInvoiceNumber().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.ExternalId') }}
-            </label>
-            <input
-              id="externalId"
-              [formField]="signalForm.externalId"
-              hlmInput
-            />
-            @for (error of signalForm.externalId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
-            </label>
-            <hlm-select
-              [formField]="signalForm.legalEntityId"
-              [itemToString]="legalEntityItemToString"
-            >
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="legalEntityId"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of legalEntityOptions(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.legalEntityId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
+      <div class="flex flex-col gap-4">
+        <au-purchase-invoice-tin-verdict
+          [legalEntityTin]="view().legalEntityTin"
+          [supplierTin]="view().supplierTin"
+        />
 
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.FiscalPositionId') }}
-            </label>
-            <au-search-select
-              [inputId]="'fiscalPositionId'"
-              [formField]="signalForm.fiscalPositionId"
-              [options]="fiscalPositionOptions() | toOptions: '{name}'"
-              [placeholder]="t('Select')"
-              [emptyMessage]="t('NoResults')"
-            />
-            @for (error of signalForm.fiscalPositionId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierLegalName') }}
-            </label>
-            <input
-              id="supplierLegalName"
-              [formField]="signalForm.supplierLegalName"
-              hlmInput
-            />
-            @for (error of signalForm.supplierLegalName().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierTin') }}
-            </label>
-            <input
-              id="supplierTin"
-              [formField]="signalForm.supplierTin"
-              hlmInput
-            />
-            @for (error of signalForm.supplierTin().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierAddressLine1') }}
-            </label>
-            <input
-              id="supplierAddressLine1"
-              [formField]="signalForm.supplierAddressLine1"
-              hlmInput
-            />
-            @for (error of signalForm.supplierAddressLine1().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierAddressLine2') }}
-            </label>
-            <input
-              id="supplierAddressLine2"
-              [formField]="signalForm.supplierAddressLine2"
-              hlmInput
-            />
-            @for (error of signalForm.supplierAddressLine2().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierCity') }}
-            </label>
-            <input
-              id="supplierCity"
-              [formField]="signalForm.supplierCity"
-              hlmInput
-            />
-            @for (error of signalForm.supplierCity().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierPostalCode') }}
-            </label>
-            <input
-              id="supplierPostalCode"
-              [formField]="signalForm.supplierPostalCode"
-              hlmInput
-            />
-            @for (error of signalForm.supplierPostalCode().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierProvince') }}
-            </label>
-            <input
-              id="supplierProvince"
-              [formField]="signalForm.supplierProvince"
-              hlmInput
-            />
-            @for (error of signalForm.supplierProvince().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.SupplierCountryCode') }}
-            </label>
-            <input
-              id="supplierCountryCode"
-              [formField]="signalForm.supplierCountryCode"
-              hlmInput
-            />
-            @for (error of signalForm.supplierCountryCode().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.LegalEntityLegalName') }}
-            </label>
-            <input
-              id="legalEntityLegalName"
-              [formField]="signalForm.legalEntityLegalName"
-              hlmInput
-            />
-            @for (error of signalForm.legalEntityLegalName().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.LegalEntityTin') }}
-            </label>
-            <input
-              id="legalEntityTin"
-              [formField]="signalForm.legalEntityTin"
-              hlmInput
-            />
-            @for (error of signalForm.legalEntityTin().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
-            </label>
-            <au-date-picker
-              [formField]="signalForm.invoiceDate"
-              inputId="invoiceDate"
-            />
-            @for (error of signalForm.invoiceDate().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.RegistrationDate') }}
-            </label>
-            <au-date-picker
-              [formField]="signalForm.registrationDate"
-              inputId="registrationDate"
-            />
-            @for (error of signalForm.registrationDate().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.ReceivedDate') }}
-            </label>
-            <au-date-picker
-              [formField]="signalForm.receivedDate"
-              inputId="receivedDate"
-            />
-            @for (error of signalForm.receivedDate().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.DueDate') }}
-            </label>
-            <au-date-picker
-              [formField]="signalForm.dueDate"
-              inputId="dueDate"
-            />
-            @for (error of signalForm.dueDate().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.Subtotal') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="subtotal"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.subtotal"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.subtotal().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.TaxAmount') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="taxAmount"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.taxAmount"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.taxAmount().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.DiscountAmount') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="discountAmount"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.discountAmount"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.discountAmount().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.TotalAmount') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="totalAmount"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.totalAmount"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.totalAmount().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.PaidAmount') }}
-              <span
-                aria-hidden="true"
-                class="text-muted-foreground/70 align-top text-xs"
-              >
-                *
-              </span>
-            </label>
-            <input
-              id="paidAmount"
-              aria-required="true"
-              type="number"
-              [formField]="signalForm.paidAmount"
-              step="0.01"
-              hlmInput
-            />
-            @for (error of signalForm.paidAmount().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
-            </label>
-            <input
-              id="currencyCode"
-              [formField]="signalForm.currencyCode"
-              hlmInput
-            />
-            @for (error of signalForm.currencyCode().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodLabel') }}
-            </label>
-            <input
-              id="paymentMethodLabel"
-              [formField]="signalForm.paymentMethodLabel"
-              hlmInput
-            />
-            @for (error of signalForm.paymentMethodLabel().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodId') }}
-            </label>
-            <hlm-select
-              [formField]="signalForm.paymentMethodId"
-              [itemToString]="paymentMethodItemToString"
-            >
-              <hlm-select-trigger
-                class="w-full"
-                buttonId="paymentMethodId"
-              >
-                <hlm-select-value placeholder="{{ t('Select') }}" />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                @for (option of paymentMethodOptions(); track option.id) {
-                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-                }
-              </hlm-select-content>
-            </hlm-select>
-            @for (error of signalForm.paymentMethodId().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-
-          <hlm-field class="col-span-12 md:col-span-4">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.PaymentTermDays') }}
-            </label>
-            <input
-              id="paymentTermDays"
-              type="number"
-              [formField]="signalForm.paymentTermDays"
-              step="1"
-              hlmInput
-            />
-            @for (error of signalForm.paymentTermDays().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.Notes') }}
-            </label>
-            <textarea
-              id="notes"
-              [formField]="signalForm.notes"
-              hlmTextarea
-            ></textarea>
-            @for (error of signalForm.notes().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-12">
-            <label hlmFieldLabel>
-              {{ t('business-partner-portal.purchase-invoice-header.ApprovalNotes') }}
-            </label>
-            <textarea
-              id="approvalNotes"
-              [formField]="signalForm.approvalNotes"
-              hlmTextarea
-            ></textarea>
-            @for (error of signalForm.approvalNotes().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-        </div>
-      </ng-template>
-      <form
-        id="purchase-invoice-header-form"
-        novalidate
-        (submit)="$event.preventDefault(); submit()"
-      >
-        @if (customFieldTabGroups().length > 0) {
-          <div
-            [tab]="activeTab()"
-            hlmTabs
-            (tabActivated)="activeTab.set($event)"
-          >
-            <hlm-tabs-list class="w-full">
-              <button
-                type="button"
-                hlmTabsTrigger="main"
-              >
-                {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
-                @if (mainHasErrors()) {
-                  <span class="text-destructive ml-1">!</span>
-                }
-              </button>
-              @for (group of customFieldTabGroups(); track group.groupId) {
-                <button
-                  type="button"
-                  [hlmTabsTrigger]="group.groupId"
-                >
-                  @if (group.icon) {
-                    <img
-                      alt=""
-                      class="mr-1 inline-block size-4 align-text-bottom"
-                      [src]="group.icon"
-                    />
-                  }
-                  {{ group.label }}
-                  @if (customFieldGroupTabIdsWithErrors().has(group.groupId)) {
-                    <span class="text-destructive ml-1">!</span>
-                  }
-                </button>
-              }
-            </hlm-tabs-list>
-            <div hlmTabsContent="main">
-              <section hlmCard>
-                <div hlmCardHeader>
-                  <h3 hlmCardTitle>
-                    {{
-                      t(
-                        'business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails'
-                      )
-                    }}
-                  </h3>
-                  <p hlmCardDescription>
-                    {{
-                      t(
-                        'business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetailsDescription'
-                      )
-                    }}
-                  </p>
-                </div>
-                <div hlmCardContent>
-                  <ng-container *ngTemplateOutlet="staticFields" />
-                  <au-custom-field-capture-form
-                    [fields]="signalForm.customFieldValues"
-                    [groups]="customFieldSectionGroups()"
-                  />
-                </div>
-              </section>
-            </div>
-            @for (group of customFieldTabGroups(); track group.groupId) {
-              <div [hlmTabsContent]="group.groupId">
-                <section hlmCard>
-                  <div hlmCardHeader>
-                    <h3
-                      class="flex items-center gap-2"
-                      hlmCardTitle
-                    >
-                      @if (group.icon) {
-                        <img
-                          alt=""
-                          class="size-4"
-                          [src]="group.icon"
-                        />
-                      }
-                      {{ group.label }}
-                    </h3>
-                  </div>
-                  <div hlmCardContent>
-                    <au-custom-field-capture-form
-                      [fields]="signalForm.customFieldValues"
-                      [groups]="[group]"
-                      [showGroupHeader]="false"
-                    />
-                  </div>
-                </section>
-              </div>
-            }
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>
+              {{
+                t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
+              }}
+            </h3>
+            <p hlmCardDescription>
+              {{ t('business-partner-portal.purchase-invoice-header.ReviewHeaderDescription') }}
+            </p>
           </div>
-        } @else {
+          <div hlmCardContent>
+            <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+              <hlm-field class="col-span-12 md:col-span-4">
+                <span hlmFieldTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.InvoiceNumber') }}
+                </span>
+                <p
+                  data-testid="invoice-number"
+                  class="text-sm"
+                >
+                  {{ initial()?.invoiceNumber }}
+                </p>
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber') }}
+                  </label>
+                  <input
+                    data-testid="supplier-invoice-number-input"
+                    [formField]="signalForm.supplierInvoiceNumber"
+                    hlmInput
+                  />
+                  @for (error of signalForm.supplierInvoiceNumber().errors(); track error.kind) {
+                    <hlm-field-error [validator]="error.kind">
+                      {{ error | validationMessage }}
+                    </hlm-field-error>
+                  }
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber') }}
+                  </span>
+                  <p class="text-sm">{{ model().supplierInvoiceNumber }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+                  </label>
+                  <au-search-select
+                    data-testid="legal-entity-select"
+                    [emptyMessage]="t('NoResults')"
+                    [formField]="signalForm.legalEntityId"
+                    [options]="legalEntitySelectOptions()"
+                    [placeholder]="t('Select')"
+                    inputId="legalEntityId"
+                    (selected)="onLegalEntitySelected($event)"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+                  </span>
+                  <p class="text-sm">{{ labels().legalEntity }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-8">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
+                  </label>
+                  <au-async-search-select
+                    data-testid="supplier-select"
+                    [emptyMessage]="t('NoResults')"
+                    [formField]="signalForm.businessPartnerId"
+                    [options]="supplierOptions()"
+                    [placeholder]="t('Select')"
+                    inputId="businessPartnerId"
+                    (searchChange)="supplierSearch.set($event)"
+                    (selected)="onSupplierSelected($event)"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
+                  </span>
+                  <p class="text-sm">
+                    @if (model().businessPartnerId; as supplierId) {
+                      <a
+                        class="underline"
+                        [routerLink]="[
+                          '/business-partner-portal/business-partner/edit',
+                          supplierId,
+                        ]"
+                      >
+                        {{ labels().supplier || supplierId }}
+                      </a>
+                    }
+                  </p>
+                }
+              </hlm-field>
+
+              <hlm-field
+                data-testid="fiscal-position-field"
+                class="col-span-12 md:col-span-4"
+              >
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.OperationType') }}
+                  </label>
+                  <au-search-select
+                    data-testid="fiscal-position-select"
+                    [emptyMessage]="t('NoResults')"
+                    [formField]="signalForm.fiscalPositionId"
+                    [options]="fiscalPositionOptions() | toOptions: '{name}'"
+                    [placeholder]="t('Select')"
+                    inputId="fiscalPositionId"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.OperationType') }}
+                  </span>
+                  <p class="text-sm">{{ labels().fiscalPosition }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodId') }}
+                  </label>
+                  <au-search-select
+                    data-testid="payment-method-select"
+                    [emptyMessage]="t('NoResults')"
+                    [formField]="signalForm.paymentMethodId"
+                    [options]="paymentMethodOptions() | toOptions: '{name}'"
+                    [placeholder]="t('Select')"
+                    inputId="paymentMethodId"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodId') }}
+                  </span>
+                  <p class="text-sm">{{ labels().paymentMethod }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                <span hlmFieldTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
+                </span>
+                <p class="text-sm">{{ initial()?.currencyCode }}</p>
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
+                  </label>
+                  <au-date-picker
+                    [formField]="signalForm.invoiceDate"
+                    inputId="invoiceDate"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
+                  </span>
+                  <p class="text-sm">{{ dateText(model().invoiceDate) }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.RegistrationDate') }}
+                  </label>
+                  <au-date-picker
+                    [formField]="signalForm.registrationDate"
+                    inputId="registrationDate"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.RegistrationDate') }}
+                  </span>
+                  <p class="text-sm">{{ dateText(model().registrationDate) }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12 md:col-span-4">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.DueDate') }}
+                  </label>
+                  <au-date-picker
+                    [formField]="signalForm.dueDate"
+                    inputId="dueDate"
+                  />
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.DueDate') }}
+                  </span>
+                  <p class="text-sm">{{ dateText(model().dueDate) }}</p>
+                }
+              </hlm-field>
+
+              <hlm-field class="col-span-12">
+                @if (isEditing()) {
+                  <label hlmFieldLabel>
+                    {{ t('business-partner-portal.purchase-invoice-header.Notes') }}
+                  </label>
+                  <textarea
+                    data-testid="notes-input"
+                    [formField]="signalForm.notes"
+                    hlmTextarea
+                  ></textarea>
+                } @else {
+                  <span hlmFieldTitle>
+                    {{ t('business-partner-portal.purchase-invoice-header.Notes') }}
+                  </span>
+                  <p class="text-sm whitespace-pre-line">{{ model().notes }}</p>
+                }
+              </hlm-field>
+            </div>
+          </div>
+        </section>
+
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopy') }}
+            </h3>
+            <p hlmCardDescription>
+              {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription') }}
+            </p>
+          </div>
+          <div
+            data-testid="fiscal-copy"
+            class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
+            hlmCardContent
+          >
+            <dl class="flex flex-col gap-1 text-sm">
+              <dt class="font-medium">
+                {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
+              </dt>
+              <dd>{{ initial()?.supplierLegalName }}</dd>
+              <dd class="text-muted-foreground">{{ initial()?.supplierTin }}</dd>
+              <dd class="text-muted-foreground">{{ supplierAddress() }}</dd>
+            </dl>
+            <dl class="flex flex-col gap-1 text-sm">
+              <dt class="font-medium">
+                {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+              </dt>
+              <dd>{{ initial()?.legalEntityLegalName }}</dd>
+              <dd class="text-muted-foreground">{{ initial()?.legalEntityTin }}</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.LinesTitle') }}
+            </h3>
+            <p hlmCardDescription>
+              {{ t('business-partner-portal.purchase-invoice-header.LinesDescription') }}
+            </p>
+          </div>
+          <div hlmCardContent>
+            <au-purchase-invoice-lines-grid
+              [lineGroups]="lineGroups()"
+              [mode]="mode()"
+              [positions]="signalForm.positions"
+              [taxNames]="taxNames()"
+              [taxOptions]="taxOptions()"
+              [view]="view()"
+              (lineAdd)="onLineAdd()"
+              (lineMove)="onLineMove($event)"
+              (lineRemove)="onLineRemove($event)"
+              (taxesChange)="onTaxesChange($event)"
+              (unmatchedTaxRemove)="onUnmatchedTaxRemove($event)"
+            />
+          </div>
+        </section>
+
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.BreakdownTitle') }}
+            </h3>
+            <p hlmCardDescription>
+              {{ t('business-partner-portal.purchase-invoice-header.BreakdownDescription') }}
+            </p>
+          </div>
+          <div hlmCardContent>
+            <au-purchase-invoice-breakdown
+              [breakdowns]="signalForm.taxBreakdowns"
+              [hasManualTaxAmounts]="signalForm.hasManualTaxAmounts"
+              [mode]="mode()"
+              [passThroughTaxIds]="passThroughTaxIds()"
+              [taxNames]="taxNames()"
+              [view]="view()"
+            />
+          </div>
+        </section>
+
+        @if (headerGroups().length > 0) {
           <section hlmCard>
             <div hlmCardHeader>
               <h3 hlmCardTitle>
-                {{
-                  t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
-                }}
+                {{ t('business-partner-portal.purchase-invoice-header.CustomFieldsTitle') }}
               </h3>
-              <p hlmCardDescription>
-                {{
-                  t(
-                    'business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetailsDescription'
-                  )
-                }}
-              </p>
             </div>
             <div hlmCardContent>
-              <ng-container *ngTemplateOutlet="staticFields" />
               <au-custom-field-capture-form
                 [fields]="signalForm.customFieldValues"
-                [groups]="customFieldSectionGroups()"
+                [groups]="headerGroups()"
               />
             </div>
           </section>
         }
-      </form>
+      </div>
     </ng-container>
   `,
 })
 export class PurchaseInvoiceHeaderFormComponent {
+  // injections
+  private readonly injector = inject(Injector);
+  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+
   // inputs
   readonly initial = input<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
-  readonly mode = input.required<'new' | 'edit'>();
-  // createOnly (add-create-only-property-semantics): distinct from `mode`,
-  // which stays the ROUTE/presentation mode — it drives the verb and title
-  // upstream (view-frame.eta, the detail shell's breadcrumb) and is
-  // untouched by this input. `transportMode`, when bound, is the mode this
-  // save actually travels as. The two diverge on an embedded-i18n
-  // aggregate's "create the first translation of an EXISTING row" route
-  // (`new/:id/:langId`): the route mode is 'new', but the row already
-  // exists, so the save goes out as an update. Optional and always
-  // declared (like `mode`) — falls back to `mode()` wherever the caller has
-  // nothing different to report, which is every non-i18n or table-strategy
-  // caller.
-  readonly transportMode = input<'new' | 'edit'>();
-
-  // outputs
-  readonly save = output<BusinessPartnerPortalPurchaseInvoiceHeader>();
-  readonly cancel = output<void>();
+  // NOT input.required (NG0950): the form rules below read it while the form is built, before
+  // Angular binds the inputs.
+  readonly mode = input<'view' | 'edit'>('view');
   readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
   readonly fiscalPositionOptions = input<FiscalPosition[]>([]);
   readonly paymentMethodOptions = input<BusinessPartnerPortalPaymentMethod[]>([]);
 
-  protected readonly legalEntityItemToString = itemLabelOf(this.legalEntityOptions);
-  protected readonly paymentMethodItemToString = itemLabelOf(this.paymentMethodOptions);
+  // outputs
+  readonly save = output<ReviewSavePayload>();
 
-  // custom fields (migrate-custom-field-capture-to-signal-forms, D1-D4)
-  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  private readonly customFieldCatalog = toSignal(
+  // custom fields of the header and of every line
+  private readonly headerCatalog = toSignal(
     this.customFieldCatalogService.fetch('BusinessPartnerPortalPurchaseInvoiceHeader'),
-    {
-      initialValue: { groups: [] },
-    },
+    { initialValue: { groups: [] } },
   );
-  protected readonly customFieldGroups = computed(() =>
-    orderCustomFieldGroups(this.customFieldCatalog().groups),
+  private readonly lineCatalog = toSignal(
+    this.customFieldCatalogService.fetch('BusinessPartnerPortalPurchaseInvoicePosition'),
+    { initialValue: { groups: [] } },
   );
-  // The GraphQL-codegen'd read type for the nullable-list relation
-  // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
-  // may be null, not only the list itself — the value must be filtered
-  // before it feeds `buildCustomFieldCaptureModel`.
-  protected readonly customFieldValuesInitial = computed(() =>
-    (this.initial()?.customFieldValues ?? []).filter(
-      (value): value is NonNullable<typeof value> => value != null,
-    ),
+  protected readonly headerGroups = computed(() =>
+    orderCustomFieldGroups(this.headerCatalog().groups),
   );
-  /* add-encrypted-custom-field-type, design.md D6: the persisted rows still arrive for an
-     ENCRYPTED definition (only the value column is masked) — a required ENCRYPTED with an
-     already-persisted row counts as answered without re-typing it. */
-  protected readonly customFieldPersistedDefinitionIds = computed(
-    () => new Set(this.customFieldValuesInitial().map((value) => value.definitionId)),
+  protected readonly lineGroups = computed(() => orderCustomFieldGroups(this.lineCatalog().groups));
+  private readonly definitions = computed<PurchaseInvoiceReviewDefinitions>(() => ({
+    header: this.headerGroups().flatMap((group) => group.definitions),
+    line: this.lineGroups().flatMap((group) => group.definitions),
+  }));
+  private readonly headerDefinitionsById = computed(() =>
+    byDefinitionId(this.definitions().header),
   );
-  /* D1: the entry schema (applyEach, below) and D3's buildCustomFieldSubmission
-     both read the current catalog off signals — a late-arriving or changed
-     catalog re-evaluates without rebuilding the form (AC#2). */
-  private readonly customFieldDefinitions = computed(() =>
-    this.customFieldGroups().flatMap((group) => group.definitions),
-  );
-  private readonly customFieldDefinitionsById = computed(
+  private readonly lineDefinitionsById = computed(() => byDefinitionId(this.definitions().line));
+  /* An ENCRYPTED value is never re-seeded, so a required one counts as answered when a row exists. */
+  private readonly headerPersistedIds = computed(
     () =>
-      new Map(
-        this.customFieldDefinitions().map((definition) => [definition.definitionId, definition]),
+      new Set(
+        (this.initial()?.customFieldValues ?? [])
+          .filter(isPresent)
+          .map(({ definitionId }) => definitionId),
       ),
   );
-  /* D4: the value every `customFieldValues` field is seeded FROM for the
-     current catalog. Feeds both the model seed (below) and D3's
-     "differs from seed" comparison in buildCustomFieldSubmission. */
-  private readonly customFieldSeed = computed(() =>
-    buildCustomFieldCaptureModel(this.customFieldDefinitions(), this.customFieldValuesInitial()),
+  private readonly linePersistedIds = computed(
+    () =>
+      new Set(
+        (this.initial()?.positions ?? [])
+          .filter(isPresent)
+          .flatMap(({ customFieldValues }) => customFieldValues ?? [])
+          .filter(isPresent)
+          .map(({ definitionId }) => definitionId),
+      ),
   );
 
   // form
-  protected readonly model = linkedSignal<
-    {
-      initial: BusinessPartnerPortalPurchaseInvoiceHeader | null;
-      customFieldSeed: Record<string, CustomFieldCaptureValue>;
-    },
-    {
-      id: string | null;
-      supplierInvoiceNumber: string;
-      externalId: string;
-      businessPartnerId: string | null;
-      legalEntityId: string | null;
-      fiscalPositionId: string | null;
-      supplierLegalName: string;
-      supplierTin: string;
-      supplierAddressLine1: string;
-      supplierAddressLine2: string;
-      supplierCity: string;
-      supplierPostalCode: string;
-      supplierProvince: string;
-      supplierCountryCode: string;
-      legalEntityLegalName: string;
-      legalEntityTin: string;
-      invoiceDate: string | null;
-      registrationDate: string | null;
-      receivedDate: string | null;
-      dueDate: string | null;
-      subtotal: number | null;
-      taxAmount: number | null;
-      discountAmount: number | null;
-      totalAmount: number | null;
-      paidAmount: number | null;
-      currencyCode: string;
-      paymentMethodLabel: string;
-      paymentMethodId: string | null;
-      paymentTermDays: number | null;
-      notes: string;
-      approvalNotes: string;
-      customFieldValues: Record<string, CustomFieldCaptureValue>;
-    }
-  >({
-    source: () => ({
-      initial: this.initial(),
-      customFieldSeed: this.customFieldSeed(),
-    }),
-    computation: (source, previous) => {
-      if (previous && previous.source.initial === source.initial) {
-        return {
-          ...previous.value,
-          customFieldValues: mergeCustomFieldCaptureModel(
-            previous.value.customFieldValues,
-            source.customFieldSeed,
-          ),
-        };
-      }
-      const init = source.initial;
-      return {
-        id: init?.id ?? null,
-        supplierInvoiceNumber: init?.supplierInvoiceNumber ?? '',
-        externalId: init?.externalId ?? '',
-        businessPartnerId: init?.businessPartnerId ?? null,
-        legalEntityId: init?.legalEntityId ?? null,
-        fiscalPositionId: init?.fiscalPositionId ?? null,
-        supplierLegalName: init?.supplierLegalName ?? '',
-        supplierTin: init?.supplierTin ?? '',
-        supplierAddressLine1: init?.supplierAddressLine1 ?? '',
-        supplierAddressLine2: init?.supplierAddressLine2 ?? '',
-        supplierCity: init?.supplierCity ?? '',
-        supplierPostalCode: init?.supplierPostalCode ?? '',
-        supplierProvince: init?.supplierProvince ?? '',
-        supplierCountryCode: init?.supplierCountryCode ?? '',
-        legalEntityLegalName: init?.legalEntityLegalName ?? '',
-        legalEntityTin: init?.legalEntityTin ?? '',
-        invoiceDate: init?.invoiceDate ?? null,
-        registrationDate: init?.registrationDate ?? null,
-        receivedDate: init?.receivedDate ?? null,
-        dueDate: init?.dueDate ?? null,
-        subtotal: init?.subtotal ?? 0,
-        taxAmount: init?.taxAmount ?? 0,
-        discountAmount: init?.discountAmount ?? 0,
-        totalAmount: init?.totalAmount ?? 0,
-        paidAmount: init?.paidAmount ?? 0,
-        currencyCode: init?.currencyCode ?? '',
-        paymentMethodLabel: init?.paymentMethodLabel ?? '',
-        paymentMethodId: init?.paymentMethodId ?? null,
-        paymentTermDays: init?.paymentTermDays ?? null,
-        notes: init?.notes ?? '',
-        approvalNotes: init?.approvalNotes ?? '',
-        customFieldValues: source.customFieldSeed,
-      };
-    },
-  });
-
+  private readonly seed = computed(() =>
+    buildReviewModel(this.initial() ?? NO_INVOICE, this.definitions()),
+  );
+  protected readonly model = linkedSignal(() => this.seed());
   readonly signalForm = form(this.model, (path) => {
+    disabled(path, () => this.mode() !== 'edit');
     maxLength(path.supplierInvoiceNumber, 64);
-    maxLength(path.externalId, 64);
-    maxLength(path.supplierLegalName, 255);
-    maxLength(path.supplierTin, 64);
-    maxLength(path.supplierAddressLine1, 255);
-    maxLength(path.supplierAddressLine2, 255);
-    maxLength(path.supplierCity, 128);
-    maxLength(path.supplierPostalCode, 64);
-    maxLength(path.supplierProvince, 128);
-    minLength(path.supplierCountryCode, 2);
-    maxLength(path.supplierCountryCode, 2);
-    maxLength(path.legalEntityLegalName, 255);
-    maxLength(path.legalEntityTin, 64);
-    required(path.subtotal);
-    required(path.taxAmount);
-    required(path.discountAmount);
-    required(path.totalAmount);
-    required(path.paidAmount);
-    minLength(path.currencyCode, 3);
-    maxLength(path.currencyCode, 3);
-    maxLength(path.paymentMethodLabel, 128);
     applyEach(
       path.customFieldValues,
-      customFieldCaptureEntrySchema(
-        this.customFieldDefinitionsById,
-        this.customFieldPersistedDefinitionIds,
+      customFieldCaptureEntrySchema(this.headerDefinitionsById, this.headerPersistedIds),
+    );
+    applyEach(path.positions, (position) => {
+      required(position.description);
+      maxLength(position.description, 510);
+      validate(position.positionTotal, ({ value }) =>
+        hasText(value()) ? null : { kind: 'required' },
+      );
+      applyEach(
+        position.customFieldValues,
+        customFieldCaptureEntrySchema(this.lineDefinitionsById, this.linePersistedIds),
+      );
+    });
+    applyEach(path.taxBreakdowns, (row) => {
+      validate(row.amount, ({ value }) =>
+        value() === null || hasText(value()) ? null : { kind: 'required' },
+      );
+    });
+  });
+
+  // signals
+  protected readonly isEditing = computed(() => this.mode() === 'edit');
+  protected readonly legalEntitySelectOptions = computed(() =>
+    this.legalEntityOptions().map(legalEntityOptionOf),
+  );
+  protected readonly supplierSearch = signal('');
+
+  protected readonly labels = computed(() => {
+    const { legalEntityId, fiscalPositionId, paymentMethodId } = this.model();
+
+    return {
+      legalEntity:
+        this.legalEntitySelectOptions().find(({ value }) => value === legalEntityId)?.label ?? '',
+      fiscalPosition:
+        this.fiscalPositionOptions().find(({ id }) => id === fiscalPositionId)?.name ?? '',
+      paymentMethod:
+        this.paymentMethodOptions().find(({ id }) => id === paymentMethodId)?.name ?? '',
+      supplier: this.selectedSupplier()?.label ?? '',
+    };
+  });
+  protected readonly supplierAddress = computed(() => {
+    const invoice = this.initial();
+
+    return [
+      invoice?.supplierAddressLine1,
+      invoice?.supplierAddressLine2,
+      invoice?.supplierPostalCode,
+      invoice?.supplierCity,
+      invoice?.supplierProvince,
+      invoice?.supplierCountryCode,
+    ]
+      .filter((part) => part)
+      .join(', ');
+  });
+
+  // suppliers: only the ones assigned to the legal entity, plus the current one wherever it is
+  private readonly storedSupplier = computed<ReviewSelectOption | null>(() => {
+    const supplier = this.initial()?.businessPartner;
+
+    return supplier ? supplierOptionOf(supplier) : null;
+  });
+  private readonly selectedSupplier = linkedSignal(() => this.storedSupplier());
+  private readonly supplierQuery = computed(
+    () => ({
+      legalEntityId: this.model().legalEntityId,
+      search: this.supplierSearch(),
+      editing: this.isEditing(),
+    }),
+    {
+      equal: (a, b) =>
+        a.legalEntityId === b.legalEntityId && a.search === b.search && a.editing === b.editing,
+    },
+  );
+  private readonly fetchedSuppliers = toSignal(
+    toObservable(this.supplierQuery).pipe(
+      switchMap(({ legalEntityId, search, editing }) =>
+        legalEntityId && editing
+          ? runInInjectionContext(this.injector, () =>
+              readSuppliersOfLegalEntity(legalEntityId, search),
+            ).pipe(catchError(() => of([])))
+          : of([]),
       ),
-    );
+    ),
+    { initialValue: [] },
+  );
+  protected readonly supplierOptions = computed<ReviewSelectOption[]>(() => {
+    const options = [this.selectedSupplier(), ...this.fetchedSuppliers().map(supplierOptionOf)];
+    const seen = new Set<string>();
+
+    return options.filter(isPresent).filter(({ value }) => !seen.has(value) && !!seen.add(value));
   });
 
-  readonly activeTab = signal<string>('main');
+  // taxes: the purchase catalog of the country of the legal entity
+  private readonly countryId = computed(
+    () =>
+      this.legalEntityOptions().find(({ id }) => id === this.model().legalEntityId)?.countryId ??
+      null,
+  );
+  private readonly taxCatalog = toSignal(
+    toObservable(this.countryId).pipe(
+      switchMap((countryId) =>
+        countryId
+          ? runInInjectionContext(this.injector, () => readPurchaseTaxCatalog(countryId)).pipe(
+              catchError(() => of([])),
+            )
+          : of([]),
+      ),
+    ),
+    { initialValue: [] },
+  );
+  /** The short catalog name of each tax (the code carries a long country prefix). */
+  protected readonly taxNames = computed(() =>
+    Object.fromEntries(this.taxCatalog().map(({ id, name }) => [id, name])),
+  );
+  /** Catalog taxes whose breakdown row is always its base: a typed amount would be ignored. */
+  protected readonly passThroughTaxIds = computed<PassThroughTaxIds>(
+    () =>
+      new Set(
+        this.taxCatalog()
+          .filter(({ category }) => category === FiscalTaxCategoryEnum.PASS_THROUGH)
+          .map(({ id }) => id),
+      ),
+  );
+  protected readonly taxOptions = computed(() =>
+    this.taxCatalog().map(({ id, name, percentage }) => taxOptionOf({ id, name, percentage })),
+  );
 
-  /* Custom-field groups split into "section" groups (rendered under the
-     static fields — inside this form's first tab panel when it declares its
-     own tabs, or the "main" panel otherwise) and "tab" groups (each rendered
-     in its own panel). */
-  protected readonly customFieldSectionGroups = computed(() =>
-    this.customFieldGroups().filter((group) => !group.isTab),
-  );
-  protected readonly customFieldTabGroups = computed(() =>
-    this.customFieldGroups().filter((group) => group.isTab === true),
-  );
-  protected readonly customFieldGroupTabIdsWithErrors = computed(() => {
-    const withErrors = this.customFieldTabGroups().filter((group) =>
-      customFieldGroupHasErrors(group, this.signalForm.customFieldValues),
-    );
-    return new Set(withErrors.map((group) => group.groupId));
+  // preview: a read-only operation, asked in BOTH modes. In read-only it gives the live tax id
+  // verdicts; while editing it also gives every amount and warning. Nothing here computes an amount.
+  private readonly previewRequest = computed(() => ({
+    initial: this.initial(),
+    mode: this.mode(),
+    payload: toPreviewPayload(this.model(), this.passThroughTaxIds()),
+  }));
+  private readonly previewResult = linkedSignal<
+    { initial: unknown; mode: 'view' | 'edit' },
+    PurchaseInvoiceReviewPreview | null
+  >({ source: () => ({ initial: this.initial(), mode: this.mode() }), computation: () => null });
+  /** The verdicts of the last preview, in either mode; they never come from the trace history. */
+  private readonly liveVerdicts = linkedSignal<unknown, ReviewTinVerdicts>({
+    source: () => this.initial(),
+    computation: () => ({ supplierTin: null, legalEntityTin: null }),
   });
-  /* design D3: with no YAML tabs, every emitted field belongs to the
-     synthetic "main" tab. */
-  protected readonly mainHasErrors = computed<boolean>(() => {
-    const states = [
-      this.signalForm.supplierInvoiceNumber(),
-      this.signalForm.externalId(),
-      this.signalForm.legalEntityId(),
-      this.signalForm.fiscalPositionId(),
-      this.signalForm.supplierLegalName(),
-      this.signalForm.supplierTin(),
-      this.signalForm.supplierAddressLine1(),
-      this.signalForm.supplierAddressLine2(),
-      this.signalForm.supplierCity(),
-      this.signalForm.supplierPostalCode(),
-      this.signalForm.supplierProvince(),
-      this.signalForm.supplierCountryCode(),
-      this.signalForm.legalEntityLegalName(),
-      this.signalForm.legalEntityTin(),
-      this.signalForm.invoiceDate(),
-      this.signalForm.registrationDate(),
-      this.signalForm.receivedDate(),
-      this.signalForm.dueDate(),
-      this.signalForm.subtotal(),
-      this.signalForm.taxAmount(),
-      this.signalForm.discountAmount(),
-      this.signalForm.totalAmount(),
-      this.signalForm.paidAmount(),
-      this.signalForm.currencyCode(),
-      this.signalForm.paymentMethodLabel(),
-      this.signalForm.paymentMethodId(),
-      this.signalForm.paymentTermDays(),
-      this.signalForm.notes(),
-      this.signalForm.approvalNotes(),
-    ];
-    return (
-      states.some((s) => s.invalid() && s.touched()) ||
-      this.customFieldSectionGroups().some((group) =>
-        customFieldGroupHasErrors(group, this.signalForm.customFieldValues),
+  protected readonly previewLoading = signal(false);
+  protected readonly view = computed<PurchaseInvoiceReviewView>(() => {
+    const preview = this.previewResult();
+
+    return this.isEditing() && preview
+      ? mergePreviewIntoView(this.model(), preview)
+      : viewFromModel(
+          this.model(),
+          this.liveVerdicts(),
+          preview ? groupReviewWarnings(preview.warnings) : undefined,
+        );
+  });
+
+  constructor() {
+    // A new invoice, a new mode or a new payload asks again, once the reviewer stops typing.
+    toObservable(this.previewRequest)
+      .pipe(
+        distinctUntilChanged(
+          (a, b) =>
+            a.initial === b.initial &&
+            a.mode === b.mode &&
+            JSON.stringify(a.payload) === JSON.stringify(b.payload),
+        ),
+        switchMap(({ payload }) =>
+          timer(PREVIEW_DEBOUNCE_MS).pipe(
+            switchMap(() =>
+              defer(() => {
+                this.previewLoading.set(true);
+
+                return runInInjectionContext(this.injector, () =>
+                  previewPurchaseInvoiceReview(payload),
+                ).pipe(
+                  catchError(() => EMPTY),
+                  finalize(() => this.previewLoading.set(false)),
+                );
+              }),
+            ),
+          ),
+        ),
+        takeUntilDestroyed(),
       )
-    );
-  });
+      .subscribe((preview) => {
+        this.previewResult.set(preview);
+        this.liveVerdicts.set({
+          supplierTin: preview.supplierTin,
+          legalEntityTin: preview.legalEntityTin,
+        });
+        if (this.isEditing()) {
+          this.model.update((current) =>
+            reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+          );
+        }
+      });
+  }
 
+  // #region customizations
+  /** Validates the whole form and, when it is valid, emits the payload of the save operation. */
   submit(): void {
     submit(this.signalForm, async () => {
-      const { customFieldValues, ...modelRest } = this.model();
-      this.save.emit({
-        ...modelRest,
-        customFieldValues: buildCustomFieldSubmission(
-          this.customFieldDefinitions(),
-          customFieldValues,
-          this.customFieldSeed(),
-        ),
-      } as unknown as BusinessPartnerPortalPurchaseInvoiceHeader);
+      this.save.emit(toSavePayload(this.model(), this.definitions(), this.passThroughTaxIds()));
     });
-    const firstErroredTab = this.findFirstTabWithErrors();
-    if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
   }
 
-  private findFirstTabWithErrors(): string | null {
-    const tabs: Array<[string, () => boolean]> = [['main', () => this.mainHasErrors()]];
-    for (const group of this.customFieldTabGroups()) {
-      tabs.push([group.groupId, () => this.customFieldGroupTabIdsWithErrors().has(group.groupId)]);
-    }
-    return tabs.find(([, has]) => has())?.[0] ?? null;
+  /** Drops every unsaved change: the loaded values come back, with no selector flag. */
+  reset(): void {
+    this.signalForm().reset(this.seed());
+    this.selectedSupplier.set(this.storedSupplier());
   }
+
+  protected dateText = formatIsoDate;
+
+  protected onLegalEntitySelected(legalEntityId: string | null): void {
+    this.model.update((current) => selectLegalEntity(current, legalEntityId));
+  }
+
+  protected onSupplierSelected(businessPartnerId: string | null): void {
+    this.model.update((current) => selectSupplier(current, businessPartnerId));
+    this.selectedSupplier.set(
+      this.supplierOptions().find(({ value }) => value === businessPartnerId) ?? null,
+    );
+  }
+
+  protected onLineAdd(): void {
+    this.model.update((current) => addPosition(current, crypto.randomUUID(), this.definitions()));
+  }
+
+  protected onLineRemove(positionId: string): void {
+    this.model.update((current) => removePosition(current, positionId));
+  }
+
+  protected onLineMove({ previousIndex, currentIndex }: LineMove): void {
+    this.model.update((current) => movePosition(current, previousIndex, currentIndex));
+  }
+
+  protected onTaxesChange({ positionId, taxIds }: LineTaxesChange): void {
+    const catalog = this.taxCatalog().map(({ id, name, percentage }) => ({ id, name, percentage }));
+
+    this.model.update((current) => ({
+      ...current,
+      positions: current.positions.map((position) =>
+        position.id === positionId
+          ? setPositionTaxes(position, taxIds, catalog, () => crypto.randomUUID())
+          : position,
+      ),
+    }));
+  }
+
+  protected onUnmatchedTaxRemove({ positionId, taxRowId }: UnmatchedTaxRemoval): void {
+    this.model.update((current) => ({
+      ...current,
+      positions: current.positions.map((position) =>
+        position.id === positionId ? removeUnmatchedTax(position, taxRowId) : position,
+      ),
+    }));
+  }
+  // #endregion
+}
+
+function byDefinitionId(
+  definitions: ReadonlyArray<CustomFieldCaptureDefinition>,
+): ReadonlyMap<string, CustomFieldCaptureDefinition> {
+  return new Map(definitions.map((definition) => [definition.definitionId, definition]));
 }

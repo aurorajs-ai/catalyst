@@ -111,8 +111,11 @@ function candidatesOf(
     : bySign;
 }
 
-/** What a breakdown row adds to the invoice total: withholdings subtract, the rest add as read. */
-function contribution(
+/**
+ * What a breakdown row adds to the invoice total: withholdings subtract, the rest add as read.
+ * Exported so the review derivation signs its totals with the same rule as the validation.
+ */
+export function businessPartnerPortalPurchaseInvoiceTaxContribution(
   amount: number | null,
   tax: BusinessPartnerPortalPurchaseTax | undefined,
 ): number {
@@ -271,7 +274,13 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
       ? round(header.subtotal) + round(header.taxAmount)
       : breakdowns.reduce(
           (sum, row) =>
-            sum + round(contribution(row.amount, matchedTax.get(`TAX_BREAKDOWN:${row.id}`))),
+            sum +
+            round(
+              businessPartnerPortalPurchaseInvoiceTaxContribution(
+                row.amount,
+                matchedTax.get(`TAX_BREAKDOWN:${row.id}`),
+              ),
+            ),
           round(header.subtotal),
         ),
     header.totalAmount,

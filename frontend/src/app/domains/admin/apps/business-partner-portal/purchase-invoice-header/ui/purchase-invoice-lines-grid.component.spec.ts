@@ -1,0 +1,440 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
+import '@angular/compiler';
+import { signal, type WritableSignal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
+import { MultipleSearchSelect, type CustomFieldCaptureGroup } from '@aurora';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
+import {
+  groupReviewWarnings,
+  type PurchaseInvoiceReviewView,
+  type ReviewPositionModel,
+} from '../data-access/purchase-invoice-review.derive';
+import { PurchaseInvoiceLinesGrid } from './purchase-invoice-lines-grid.component';
+
+// jsdom has no scrollIntoView / ResizeObserver, which the combobox and the overlays use.
+Element.prototype.scrollIntoView ??= () => undefined;
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+const position = (overrides: Partial<ReviewPositionModel> = {}): ReviewPositionModel => ({
+  id: 'pos-1',
+  positionNumber: 1,
+  description: 'Hosting',
+  productCode: 'P-1',
+  quantity: 5,
+  unitPrice: 10,
+  positionTotal: 50,
+  taxes: [
+    { id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 10.5 },
+    { id: 'ptx-u', taxId: null, label: 'Odd tax', percentage: 7.5, amount: 3.75 },
+  ],
+  customFieldValues: { 'def-line': 'CC-1' },
+  customFieldSeed: { 'def-line': 'CC-1' },
+  ...overrides,
+});
+
+const TAX_OPTIONS = [
+  { value: 'tax-21', label: 'VAT (21%)' },
+  { value: 'tax-4', label: 'VAT (4%)' },
+];
+
+const LINE_GROUPS: CustomFieldCaptureGroup[] = [
+  {
+    groupId: 'g-1',
+    rowId: 1,
+    label: 'Costs',
+    definitions: [
+      { definitionId: 'def-line', rowId: 1, type: 'text', label: 'Cost center', required: false },
+    ],
+  },
+];
+
+interface Events {
+  added: number;
+  removed: string[];
+  moved: { previousIndex: number; currentIndex: number }[];
+  taxes: { positionId: string; taxIds: string[] }[];
+  unmatchedRemoved: { positionId: string; taxRowId: string }[];
+}
+
+function setup(
+  options: {
+    positions?: ReviewPositionModel[];
+    mode?: 'view' | 'edit';
+    groups?: CustomFieldCaptureGroup[];
+    view?: PurchaseInvoiceReviewView | null;
+    taxNames?: Record<string, string>;
+  } = {},
+) {
+  TestBed.configureTestingModule({
+    imports: [
+      PurchaseInvoiceLinesGrid,
+      TranslocoTestingModule.forRoot({
+        langs: { en: { 'business-partner-portal': scopeEn } },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+  });
+  const model: WritableSignal<{ positions: ReviewPositionModel[] }> = signal({
+    positions: options.positions ?? [
+      position(),
+      position({
+        id: 'pos-2',
+        positionNumber: 2,
+        description: 'Support',
+        taxes: [],
+        positionTotal: 20,
+      }),
+    ],
+  });
+  const fields = TestBed.runInInjectionContext(() => form(model));
+  const fixture = TestBed.createComponent(PurchaseInvoiceLinesGrid);
+  fixture.componentRef.setInput('positions', fields.positions);
+  fixture.componentRef.setInput('mode', options.mode ?? 'edit');
+  fixture.componentRef.setInput('taxOptions', TAX_OPTIONS);
+  fixture.componentRef.setInput('lineGroups', options.groups ?? []);
+  fixture.componentRef.setInput('view', options.view ?? null);
+  fixture.componentRef.setInput('taxNames', options.taxNames ?? {});
+  const events: Events = { added: 0, removed: [], moved: [], taxes: [], unmatchedRemoved: [] };
+  const grid = fixture.componentInstance;
+  grid.lineAdd.subscribe(() => events.added++);
+  grid.lineRemove.subscribe((id) => events.removed.push(id));
+  grid.lineMove.subscribe((move) => events.moved.push(move));
+  grid.taxesChange.subscribe((change) => events.taxes.push(change));
+  grid.unmatchedTaxRemove.subscribe((removal) => events.unmatchedRemoved.push(removal));
+
+  return { fixture, model, events };
+}
+
+const settle = async (fixture: ComponentFixture<unknown>) => {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+};
+
+const all = (fixture: ComponentFixture<unknown>, testId: string) =>
+  Array.from(fixture.nativeElement.querySelectorAll(`[data-testid="${testId}"]`)) as HTMLElement[];
+
+const one = (root: ParentNode, testId: string) =>
+  root.querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
+
+const body = (testId: string) =>
+  Array.from(document.body.querySelectorAll(`[data-testid="${testId}"]`)) as HTMLElement[];
+
+const type = async (fixture: ComponentFixture<unknown>, input: HTMLInputElement, value: string) => {
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await settle(fixture);
+};
+
+const openMenu = async (fixture: ComponentFixture<unknown>, index: number) => {
+  all(fixture, 'line-menu')[index].click();
+  await settle(fixture);
+};
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('PurchaseInvoiceLinesGrid', () => {
+  describe('edit mode', () => {
+    it('shows one row per line, in order, with the description and the amount as inputs bound to the form', async () => {
+      const { fixture, model } = setup();
+      await settle(fixture);
+
+      const rows = all(fixture, 'line-row');
+      expect(rows).toHaveLength(2);
+      const description = one(rows[0], 'line-description') as HTMLInputElement;
+      const amount = one(rows[0], 'line-amount') as HTMLInputElement;
+      expect(description.value).toBe('Hosting');
+      expect(Number(amount.value)).toBe(50);
+
+      await type(fixture, description, 'Cloud hosting');
+      await type(fixture, amount, '75.5');
+
+      expect(model().positions[0]).toMatchObject({
+        description: 'Cloud hosting',
+        positionTotal: 75.5,
+      });
+      expect(model().positions[1]).toMatchObject({ description: 'Support', positionTotal: 20 });
+    });
+
+    it('shows quantity, unit price and product code as text, never as inputs', async () => {
+      const { fixture } = setup();
+      await settle(fixture);
+
+      const first = all(fixture, 'line-row')[0];
+      expect(first.textContent).toContain('5 × 10,00');
+      expect(first.textContent).toContain('P-1');
+      // Only the description and the amount are typed into (the tax selector has its own search box).
+      const typed = Array.from(first.querySelectorAll('input')).filter(
+        (input) => !input.matches('[role="combobox"], [hlmComboboxChipInput]'),
+      );
+      expect(typed.map((input) => input.getAttribute('data-testid'))).toEqual([
+        'line-description',
+        'line-amount',
+      ]);
+    });
+
+    it('asks to add a line', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+
+      one(fixture.nativeElement, 'add-line')!.click();
+
+      expect(events.added).toBe(1);
+    });
+
+    it('asks to delete the line of the menu that was used', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+
+      await openMenu(fixture, 1);
+      body('line-menu-delete')[0].click();
+
+      expect(events.removed).toEqual(['pos-2']);
+    });
+
+    it('reports where a row was dropped, and nothing for a drop in place', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+      const dropList = fixture.debugElement.query(By.directive(CdkDropList));
+
+      dropList.triggerEventHandler('cdkDropListDropped', { previousIndex: 0, currentIndex: 1 });
+      dropList.triggerEventHandler('cdkDropListDropped', { previousIndex: 1, currentIndex: 1 });
+
+      expect(events.moved).toEqual([{ previousIndex: 0, currentIndex: 1 }]);
+    });
+
+    it('moves a row with the arrow keys on its handle', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+      const handles = all(fixture, 'line-handle');
+
+      handles[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      handles[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+
+      // The first row cannot go further up.
+      expect(events.moved).toEqual([{ previousIndex: 1, currentIndex: 0 }]);
+    });
+  });
+
+  describe('taxes', () => {
+    it('offers the catalog taxes and selects the catalog ones the line carries, leaving the unmatched out', async () => {
+      const { fixture } = setup();
+      await settle(fixture);
+
+      const selector = fixture.debugElement.query(By.directive(MultipleSearchSelect))
+        .componentInstance as MultipleSearchSelect;
+      expect(selector.options()).toEqual(TAX_OPTIONS);
+      expect(selector.value()).toEqual(['tax-21']);
+    });
+
+    it('reports the taxes picked for a line', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+      const selectors = fixture.debugElement.queryAll(By.directive(MultipleSearchSelect));
+
+      (selectors[1].componentInstance as MultipleSearchSelect).value.set(['tax-4']);
+      await settle(fixture);
+
+      expect(events.taxes).toEqual([{ positionId: 'pos-2', taxIds: ['tax-4'] }]);
+    });
+
+    it('shows a tax read from the document that matches no catalog entry as a chip with its percentage, and lets it be removed', async () => {
+      const { fixture, events } = setup();
+      await settle(fixture);
+
+      const chip = one(fixture.nativeElement, 'unmatched-tax')!;
+      expect(chip.textContent).toContain('Odd tax');
+      expect(chip.textContent).toContain('7.5%');
+
+      one(chip, 'unmatched-tax-remove')!.click();
+
+      expect(events.unmatchedRemoved).toEqual([{ positionId: 'pos-1', taxRowId: 'ptx-u' }]);
+    });
+
+    it('shows the amount the backend derived for each tax of a line, and the warning on an unmatched one', async () => {
+      const view = {
+        positions: [
+          {
+            id: 'pos-1',
+            taxes: [
+              { id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 10.5 },
+              { id: 'ptx-u', taxId: null, label: 'Odd tax', percentage: 7.5, amount: 3.75 },
+            ],
+          },
+          { id: 'pos-2', taxes: [] },
+        ],
+        warnings: groupReviewWarnings([
+          { code: 'TAX_UNMATCHED', rowKind: 'POSITION_TAX', rowId: 'ptx-u', detail: {} },
+        ] as never),
+      } as unknown as PurchaseInvoiceReviewView;
+      const { fixture } = setup({ view });
+      await settle(fixture);
+
+      const amounts = all(fixture, 'line-tax-amount').map((el) => el.textContent?.trim());
+      expect(amounts).toEqual(['10,50', '3,75']);
+      expect(one(all(fixture, 'line-row')[0], 'line-tax-warning')?.textContent).toContain(
+        'catalog',
+      );
+      expect(one(all(fixture, 'line-row')[1], 'line-tax-warning')).toBeNull();
+    });
+  });
+
+  describe('catalog tax names', () => {
+    const unnamed = () => [
+      position({
+        taxes: [{ id: 'ptx-1', taxId: 'tax-21', label: null, percentage: 21, amount: 10.5 }],
+      }),
+    ];
+
+    it.each(['edit', 'view'] as const)(
+      'names a catalog tax, which stores no label, with the catalog name in %s mode',
+      async (mode) => {
+        const { fixture } = setup({
+          mode,
+          positions: unnamed(),
+          taxNames: { 'tax-21': 'Standard VAT' },
+        });
+        await settle(fixture);
+
+        expect(all(fixture, 'line-row')[0].textContent).toContain('Standard VAT 21%');
+      },
+    );
+
+    it('falls back to the percentage alone when there is no name at all', async () => {
+      const { fixture } = setup({ mode: 'view', positions: unnamed() });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-row')[0].textContent).not.toContain('null');
+      expect(all(fixture, 'line-row')[0].textContent).toContain('21%');
+    });
+
+    it('falls back to the stored label when the catalog has no name for it', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-row')[0].textContent).toContain('VAT 21%');
+    });
+  });
+
+  describe('custom fields of a line', () => {
+    it('opens and closes a panel under the row, with the capture form of the line definitions', async () => {
+      const { fixture } = setup({ groups: LINE_GROUPS });
+      await settle(fixture);
+      expect(all(fixture, 'line-custom-fields')).toHaveLength(0);
+
+      await openMenu(fixture, 0);
+      body('line-menu-custom-fields')[0].click();
+      await settle(fixture);
+
+      const panels = all(fixture, 'line-custom-fields');
+      expect(panels).toHaveLength(1);
+      expect(panels[0].textContent).toContain('Cost center');
+      expect(panels[0].querySelector<HTMLInputElement>('input')?.value).toBe('CC-1');
+
+      await openMenu(fixture, 0);
+      body('line-menu-custom-fields')[0].click();
+      await settle(fixture);
+
+      expect(all(fixture, 'line-custom-fields')).toHaveLength(0);
+    });
+
+    it('offers no custom-field entry when the line has no definitions', async () => {
+      const { fixture } = setup({ groups: [] });
+      await settle(fixture);
+
+      await openMenu(fixture, 0);
+
+      expect(body('line-menu-custom-fields')).toHaveLength(0);
+      expect(body('line-menu-delete')).toHaveLength(1);
+    });
+  });
+
+  describe('read-only mode', () => {
+    it('shows the same table as text: no inputs, no handle, no add button, no delete entry', async () => {
+      const { fixture } = setup({ mode: 'view', groups: LINE_GROUPS });
+      await settle(fixture);
+
+      const first = all(fixture, 'line-row')[0];
+      expect(first.textContent).toContain('Hosting');
+      expect(first.textContent).toContain('50,00');
+      expect(first.querySelectorAll('input')).toHaveLength(0);
+      expect(all(fixture, 'line-handle')).toHaveLength(0);
+      expect(one(fixture.nativeElement, 'add-line')).toBeNull();
+
+      await openMenu(fixture, 0);
+      expect(body('line-menu-delete')).toHaveLength(0);
+      expect(body('line-menu-custom-fields')).toHaveLength(1);
+    });
+
+    it('shows the taxes of a line as chips instead of a selector', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      expect(fixture.debugElement.query(By.directive(MultipleSearchSelect))).toBeNull();
+      const first = all(fixture, 'line-row')[0];
+      expect(first.textContent).toContain('VAT');
+      expect(first.textContent).toContain('21%');
+      expect(first.textContent).toContain('Odd tax');
+      expect(one(first, 'unmatched-tax-remove')).toBeNull();
+    });
+  });
+
+  it('shows the quantity x unit price hint only when a unit price was read', async () => {
+    const { fixture } = setup({
+      positions: [
+        position({ id: 'pos-1', unitPrice: 0, quantity: 1, productCode: null }),
+        position({
+          id: 'pos-2',
+          positionNumber: 2,
+          unitPrice: 12.5,
+          quantity: 2,
+          productCode: null,
+        }),
+      ],
+    });
+    await settle(fixture);
+
+    const rows = all(fixture, 'line-row');
+    expect(rows[0].textContent).not.toContain('×');
+    expect(rows[1].textContent).toContain('2 × 12,50');
+  });
+
+  it('does not make the repeater re-create every row when a row changes, moves or goes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { fixture, model } = setup();
+    await settle(fixture);
+
+    await type(
+      fixture,
+      all(fixture, 'line-row')[0].querySelector(
+        '[data-testid="line-description"]',
+      ) as HTMLInputElement,
+      'Cloud hosting',
+    );
+    model.update((current) => ({ positions: [...current.positions].reverse() }));
+    await settle(fixture);
+    model.update((current) => ({ positions: current.positions.slice(1) }));
+    await settle(fixture);
+
+    expect(warn.mock.calls.filter(([message]) => String(message).includes('NG0956'))).toEqual([]);
+    expect(all(fixture, 'line-row')).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it('states that there are no lines', async () => {
+    const { fixture } = setup({ positions: [] });
+    await settle(fixture);
+
+    expect(all(fixture, 'line-row')).toHaveLength(0);
+    expect(one(fixture.nativeElement, 'no-lines')).not.toBeNull();
+  });
+});

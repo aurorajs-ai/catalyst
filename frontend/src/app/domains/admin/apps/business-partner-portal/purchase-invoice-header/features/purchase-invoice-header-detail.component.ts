@@ -2,15 +2,27 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injector,
+  runInInjectionContext,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { listContainerClass, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideReceipt } from '@ng-icons/lucide';
+import { lucidePencil, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type BusinessPartnerPortalLegalEntity,
@@ -18,8 +30,17 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
-import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from '../data-access/purchase-invoice-header.detail-config';
-import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
+import { firstValueFrom, take } from 'rxjs';
+import {
+  isInvoiceEditable,
+  type ReviewSavePayload,
+} from '../data-access/purchase-invoice-review.derive';
+import {
+  readPurchaseInvoiceForReview,
+  readSupplierDocumentFileUrl,
+  savePurchaseInvoiceReview,
+} from '../data-access/purchase-invoice-review.fetcher';
+import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
 // #region customizations
 import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-document.view';
@@ -27,161 +48,148 @@ import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timelin
 import { buildPurchaseInvoiceTimeline } from './purchase-invoice-header-timeline.view';
 // #endregion
 
+/** The signed url lives 10 minutes (BR-BPP-SUPPLIER-DOCUMENT-004): renew it a minute before. */
+const RENEW_DOCUMENT_URL_AFTER_MS = 9 * 60 * 1000;
+
+/**
+ * The review screen of a purchase invoice. It always opens read-only, with the linked document on
+ * one side and the invoice as tables on the other; Modificar switches the whole invoice to edit
+ * and Guardar / Cancelar bring it back to read-only. The invoice itself lives in the form.
+ */
 @Component({
   imports: [
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
     HlmCardImports,
+    HlmResizableImports,
     HlmSpinnerImports,
+    PurchaseInvoiceDocumentPanel,
     PurchaseInvoiceHeaderFormComponent,
     PurchaseInvoiceHeaderTimeline,
   ],
-  providers: [provideIcons({ lucideReceipt }), provideTranslocoScope('business-partner-portal')],
+  providers: [
+    provideIcons({ lucidePencil, lucideReceipt }),
+    provideTranslocoScope('business-partner-portal'),
+  ],
+  host: { class: 'block' },
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
-      <div class="space-y-3 px-6 pt-2 pb-6">
+      <div [class]="containerClass">
         <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
-          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <ng-icon
-              name="lucideReceipt"
-              class="text-[1em]"
-            />
-            {{ mode() === 'new' ? t('Create') : t('Edit') }}
-            {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
-          </h1>
-        </div>
-
-        <!-- Toolbar -->
-        <div class="flex items-center justify-end gap-2">
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            (click)="onCancel()"
-          >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            type="submit"
-            [disabled]="
-              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            form="purchase-invoice-header-form"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
-        </div>
-
-        <!-- Form card -->
-        <section hlmCard>
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>
-              {{
-                t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetails')
-              }}
-            </h3>
-            <p hlmCardDescription>
-              {{
-                t(
-                  'business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeaderDetailsDescription'
-                )
-              }}
+        <div
+          data-testid="page-header"
+          class="mb-2 flex items-center justify-between gap-4"
+        >
+          <div>
+            <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              <ng-icon
+                name="lucideReceipt"
+                class="text-[1em]"
+              />
+              {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
+            </h1>
+            <p class="text-muted-foreground mt-1 text-sm">
+              {{ t('business-partner-portal.purchase-invoice-header.ReviewSubtitle') }}
             </p>
           </div>
-          <div hlmCardContent>
-            <au-purchase-invoice-header-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              [legalEntityOptions]="legalEntityOptions()"
-              [fiscalPositionOptions]="fiscalPositionOptions()"
-              [paymentMethodOptions]="paymentMethodOptions()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
+
+          <!-- Toolbar -->
+          <div class="flex items-center gap-2">
+            @if (mode() === 'edit') {
+              <button
+                data-testid="cancel-button"
+                type="button"
+                variant="outline"
+                size="sm"
+                hlmBtn
+                (click)="onCancel(form)"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                data-testid="save-button"
+                type="button"
+                [disabled]="saving()"
+                size="sm"
+                hlmBtn
+                (click)="form.submit()"
+              >
+                @if (saving()) {
+                  <hlm-spinner class="text-sm" />
+                }
+                {{ t('Save') }}
+              </button>
+            } @else if (canModify()) {
+              <button
+                data-testid="modify-button"
+                type="button"
+                size="sm"
+                hlmBtn
+                (click)="onModify()"
+              >
+                <ng-icon name="lucidePencil" />
+                {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+              </button>
+            }
           </div>
-        </section>
+        </div>
 
-        <!-- #region customizations -->
-        <!-- Source document card -->
-        @if (supplierDocumentView(); as supplierDocument) {
-          <section hlmCard>
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.purchase-invoice-header.SupplierDocument') }}
-              </h3>
-            </div>
-            <div
-              class="flex items-center justify-between gap-4"
-              hlmCardContent
+        <!-- Invoice | document -->
+        <div class="h-[calc(100svh-12rem)] min-h-[32rem] overflow-hidden rounded-lg border">
+          <hlm-resizable-group direction="horizontal">
+            <hlm-resizable-panel
+              defaultSize="55"
+              minSize="30"
             >
-              <div class="space-y-1 text-sm">
-                <p>
-                  <span class="text-muted-foreground">
-                    {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
-                  </span>
-                  {{ supplierDocument.documentNumber }}
-                </p>
-                <p>
-                  <span class="text-muted-foreground">
-                    {{ t('business-partner-portal.supplier-document.Status') }}:
-                  </span>
-                  {{ supplierDocument.status }}
-                </p>
-              </div>
-              @if (supplierDocument.fileUrl; as fileUrl) {
-                <a
-                  [href]="fileUrl"
-                  hlmBtn
-                  variant="outline"
-                  size="sm"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  {{ t('business-partner-portal.purchase-invoice-header.OpenDocument') }}
-                </a>
-              }
-            </div>
-          </section>
-        } @else if (mode() === 'edit') {
-          <section hlmCard>
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.purchase-invoice-header.SupplierDocument') }}
-              </h3>
-            </div>
-            <div hlmCardContent>
-              <p class="text-muted-foreground text-sm">
-                {{ t('business-partner-portal.purchase-invoice-header.NoSupplierDocumentLinked') }}
-              </p>
-            </div>
-          </section>
-        }
+              <div class="flex h-full flex-col gap-4 overflow-auto p-4">
+                <au-purchase-invoice-header-form
+                  #form
+                  [fiscalPositionOptions]="fiscalPositionOptions()"
+                  [initial]="invoice()"
+                  [legalEntityOptions]="legalEntityOptions()"
+                  [mode]="mode()"
+                  [paymentMethodOptions]="paymentMethodOptions()"
+                  (save)="onSave($event)"
+                />
 
-        <!-- Trace card: state history and trace events, newest first -->
-        @if (mode() === 'edit') {
-          <section hlmCard>
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.purchase-invoice-header.Timeline') }}
-              </h3>
-              <p hlmCardDescription>
-                {{ t('business-partner-portal.purchase-invoice-header.TimelineDescription') }}
-              </p>
-            </div>
-            <div hlmCardContent>
-              <au-purchase-invoice-header-timeline [entries]="timelineEntries()" />
-            </div>
-          </section>
-        }
-        <!-- #endregion -->
+                <!-- #region customizations -->
+                <!-- Trace card: state history and trace events, newest first -->
+                <section hlmCard>
+                  <div hlmCardHeader>
+                    <h3 hlmCardTitle>
+                      {{ t('business-partner-portal.purchase-invoice-header.Timeline') }}
+                    </h3>
+                    <p hlmCardDescription>
+                      {{ t('business-partner-portal.purchase-invoice-header.TimelineDescription') }}
+                    </p>
+                  </div>
+                  <div hlmCardContent>
+                    <au-purchase-invoice-header-timeline [entries]="timelineEntries()" />
+                  </div>
+                </section>
+                <!-- #endregion -->
+              </div>
+            </hlm-resizable-panel>
+            <hlm-resizable-handle withHandle />
+            <hlm-resizable-panel
+              defaultSize="45"
+              minSize="25"
+            >
+              <au-purchase-invoice-document-panel
+                [alt]="
+                  t('business-partner-portal.purchase-invoice-header.DocumentImageAlt', {
+                    number: supplierDocumentView()?.documentNumber,
+                  })
+                "
+                [documentNumber]="supplierDocumentView()?.documentNumber ?? ''"
+                [kind]="supplierDocumentView()?.kind ?? null"
+                [src]="documentUrl()"
+                (imageError)="renewDocumentUrl()"
+              />
+            </hlm-resizable-panel>
+          </hlm-resizable-group>
+        </div>
       </div>
     </ng-container>
   `,
@@ -189,25 +197,34 @@ import { buildPurchaseInvoiceTimeline } from './purchase-invoice-header-timeline
 export default class PurchaseInvoiceHeaderDetailComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly containerClass = listContainerClass('standalone');
 
   // signals
-  readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
-
-  readonly shell = useAggregateShell<BusinessPartnerPortalPurchaseInvoiceHeader>({
-    listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
-    detailConfig: PURCHASE_INVOICE_HEADER_DETAIL_CONFIG,
-  });
-
-  // #region customizations
-  readonly supplierDocumentView = computed(() => resolveSupplierDocumentView(this.shell.initial()));
-  readonly timelineEntries = computed(() => buildPurchaseInvoiceTimeline(this.shell.initial()));
-  // #endregion
+  readonly mode = signal<'view' | 'edit'>('view');
+  protected readonly saving = signal(false);
+  protected readonly invoice = signal<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
 
   readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>([]);
   readonly fiscalPositionOptions = signal<FiscalPosition[]>([]);
   readonly paymentMethodOptions = signal<BusinessPartnerPortalPaymentMethod[]>([]);
+
+  // #region customizations
+  protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
+  protected readonly supplierDocumentView = computed(() =>
+    resolveSupplierDocumentView(this.invoice()),
+  );
+  protected readonly timelineEntries = computed(() => buildPurchaseInvoiceTimeline(this.invoice()));
+  /**
+   * The signed url of the file. The header read never signs it, so it only comes from reading the
+   * document; it expires, so it is renewed and never stored.
+   */
+  protected readonly documentUrl = signal<string | null>(null);
+  private readonly documentId = computed(() => this.supplierDocumentView()?.id ?? null);
+  // #endregion
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
@@ -215,7 +232,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
       translation: 'navigation.PurchaseInvoiceHeaders',
       link: '/business-partner-portal/purchase-invoice-header',
     },
-    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
+    { translation: 'Edit' },
   ]);
 
   constructor() {
@@ -229,27 +246,72 @@ export default class PurchaseInvoiceHeaderDetailComponent {
       | null
       | undefined;
     if (data?.item) {
-      this.shell.setInitial(data.item);
+      this.invoice.set(data.item);
     }
     this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
     this.fiscalPositionOptions.set(data?.fiscalPositionOptions ?? []);
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
+
+    // The document is read as soon as there is one, and again if the invoice links another.
+    effect(() => {
+      const documentId = this.documentId();
+      this.documentUrl.set(null);
+      if (documentId) untracked(() => this.renewDocumentUrl());
+    });
+
+    // Every new url (the first, or a renewed one) starts the next countdown.
+    effect((onCleanup) => {
+      if (!this.documentUrl()) return;
+
+      const timer = setTimeout(() => this.renewDocumentUrl(), RENEW_DOCUMENT_URL_AFTER_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
   }
 
-  async onSave(value: BusinessPartnerPortalPurchaseInvoiceHeader): Promise<void> {
+  // #region customizations
+  protected onModify(): void {
+    this.mode.set('edit');
+  }
+
+  protected onCancel(form: PurchaseInvoiceHeaderFormComponent): void {
+    form.reset();
+    this.mode.set('view');
+  }
+
+  /** Reads the document again: every read signs a new url. */
+  protected renewDocumentUrl(): void {
+    const documentId = this.supplierDocumentView()?.id;
+    if (!documentId) return;
+
+    runInInjectionContext(this.injector, () => readSupplierDocumentFileUrl(documentId))
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((renewed) => {
+        if (renewed) this.documentUrl.set(renewed);
+      });
+  }
+
+  /** After the save the invoice is read again, so the screen shows what is stored now. */
+  async onSave(payload: ReviewSavePayload): Promise<void> {
+    this.saving.set(true);
     try {
-      await this.shell.save(value, this.mode());
-      const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      const saved = await firstValueFrom(
+        runInInjectionContext(this.injector, () => savePurchaseInvoiceReview(payload)),
       );
-      this.router.navigate(['/business-partner-portal/purchase-invoice-header']);
+      // The save is done: a failed or empty re-read (a rule may have deleted the invoice after the
+      // commit) falls back to the save response instead of undoing the success.
+      const stored = await firstValueFrom(
+        runInInjectionContext(this.injector, () => readPurchaseInvoiceForReview(payload.id)),
+      ).catch(() => null);
+      this.invoice.set(stored ?? (saved as unknown as BusinessPartnerPortalPurchaseInvoiceHeader));
+      this.mode.set('view');
+      toast.success(
+        `${this.transloco.translate('Saved.M')} ${this.transloco.translate('Successfully')}`,
+      );
     } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
+      // error displayed by GRAPHQL_ERROR_HANDLER; the reviewer stays in edit with what was typed
+    } finally {
+      this.saving.set(false);
     }
   }
-
-  onCancel(): void {
-    this.router.navigate(['/business-partner-portal/purchase-invoice-header']);
-  }
+  // #endregion
 }

@@ -9,6 +9,7 @@ import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -85,6 +86,8 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       providers: [
         BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
         BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+        // The real edition: the handler delegates the lock, the copy and the post-commit steps to it.
+        BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
         // The real copy: the values asserted below are what it computes from the masters.
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
         { provide: DRIZZLE_CONNECTION, useValue: db },

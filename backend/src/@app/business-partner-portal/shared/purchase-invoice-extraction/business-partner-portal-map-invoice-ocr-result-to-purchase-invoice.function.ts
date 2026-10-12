@@ -13,22 +13,39 @@ const POSITION_DESCRIPTION_MAX_LENGTH = 510;
 /** A row to insert: the generated id and the foreign keys are assigned by the writer. */
 type WithoutGeneratedKeys<T, TKey extends keyof T> = Omit<T, 'id' | TKey>;
 
-export interface BusinessPartnerPortalMappedPurchaseInvoice {
-  header: WithoutGeneratedKeys<BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput, never>;
-  positions: {
-    position: WithoutGeneratedKeys<
-      BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
-      'purchaseInvoiceHeaderId'
-    >;
-    taxes: WithoutGeneratedKeys<
-      BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput,
-      'purchaseInvoicePositionId'
-    >[];
-  }[];
-  taxBreakdowns: WithoutGeneratedKeys<
-    BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
+type MappedHeaderFields = Omit<
+  WithoutGeneratedKeys<BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput, never>,
+  'hasManualTaxAmounts'
+>;
+type MappedPositions = {
+  position: WithoutGeneratedKeys<
+    BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
     'purchaseInvoiceHeaderId'
+  >;
+  taxes: WithoutGeneratedKeys<
+    BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput,
+    'purchaseInvoicePositionId'
   >[];
+}[];
+type MappedTaxBreakdowns = WithoutGeneratedKeys<
+  BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
+  'purchaseInvoiceHeaderId'
+>[];
+
+/** What the pipeline stored in `purchase-invoice-header.extractedData`, in Aurora field names. */
+export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
+  header: MappedHeaderFields;
+  positions: MappedPositions;
+  taxBreakdowns: MappedTaxBreakdowns;
+}
+
+export interface BusinessPartnerPortalMappedPurchaseInvoice {
+  header: MappedHeaderFields & {
+    hasManualTaxAmounts: true;
+    extractedData: BusinessPartnerPortalPurchaseInvoiceExtractedData;
+  };
+  positions: MappedPositions;
+  taxBreakdowns: MappedTaxBreakdowns;
 }
 
 // Column lengths of purchase-invoice-header's supplier address fields.
@@ -51,6 +68,13 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * against the fiscal catalogue, and the supplier, the fiscal position and the payment method stay
  * unset because the identification step resolves them afterwards. `invoiceNumber` (the internal
  * number) and `stateId` are not here: the database trigger and the state machine own them.
+ *
+ * The header also carries `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR
+ * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns }` of these same
+ * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
+ * review edits; its `header` excludes the flag and the snapshot itself.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-013
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,
@@ -59,52 +83,62 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   const { header } = result;
   const address = header.supplierAddress;
 
+  const headerFields: MappedHeaderFields = {
+    supplierLegalName: header.supplierName,
+    supplierTin: header.supplierTaxId,
+    supplierAddressLine1: cutTo(address?.addressLine1, ADDRESS_LINE_MAX_LENGTH),
+    supplierAddressLine2: cutTo(address?.addressLine2, ADDRESS_LINE_MAX_LENGTH),
+    supplierCity: cutTo(address?.city, CITY_MAX_LENGTH),
+    supplierPostalCode: cutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
+    supplierProvince: cutTo(address?.province, PROVINCE_MAX_LENGTH),
+    supplierCountryCode: toCountryCode(address?.country),
+    legalEntityTin: header.customerTaxId,
+    supplierInvoiceNumber: header.invoiceNumber,
+    invoiceDate: header.invoiceDate,
+    dueDate: header.dueDate,
+    currencyCode: header.currencyCode,
+    subtotal: header.subtotal ?? 0,
+    taxAmount: header.totalTax ?? 0,
+    totalAmount: header.total ?? 0,
+    discountAmount: 0,
+    paidAmount: 0,
+    legalEntityId: context.legalEntityId,
+  };
+
+  const positions: MappedPositions = result.lines.map((line, index) => {
+    const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
+
+    return {
+      position: {
+        positionNumber: index + 1,
+        description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
+        quantity: line.quantity ?? 1,
+        unitPrice: line.unitPrice ?? 0,
+        discountPercent: 0,
+        discountAmount: 0,
+        // The column is quantity x unitPrice; the printed amount stands in when either is missing.
+        subtotal: hasQuantityAndUnitPrice
+          ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
+          : (line.amount ?? 0),
+        positionTotal: line.amount ?? 0,
+      },
+      taxes: line.taxRate === null ? [] : [{ percentage: line.taxRate }],
+    };
+  });
+
+  const taxBreakdowns: MappedTaxBreakdowns = result.taxes.map((tax) => ({
+    percentage: tax.rate,
+    base: tax.taxableAmount,
+    amount: tax.taxAmount,
+  }));
+
   return {
     header: {
-      supplierLegalName: header.supplierName,
-      supplierTin: header.supplierTaxId,
-      supplierAddressLine1: cutTo(address?.addressLine1, ADDRESS_LINE_MAX_LENGTH),
-      supplierAddressLine2: cutTo(address?.addressLine2, ADDRESS_LINE_MAX_LENGTH),
-      supplierCity: cutTo(address?.city, CITY_MAX_LENGTH),
-      supplierPostalCode: cutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
-      supplierProvince: cutTo(address?.province, PROVINCE_MAX_LENGTH),
-      supplierCountryCode: toCountryCode(address?.country),
-      legalEntityTin: header.customerTaxId,
-      supplierInvoiceNumber: header.invoiceNumber,
-      invoiceDate: header.invoiceDate,
-      dueDate: header.dueDate,
-      currencyCode: header.currencyCode,
-      subtotal: header.subtotal ?? 0,
-      taxAmount: header.totalTax ?? 0,
-      totalAmount: header.total ?? 0,
-      discountAmount: 0,
-      paidAmount: 0,
-      legalEntityId: context.legalEntityId,
+      ...headerFields,
+      hasManualTaxAmounts: true,
+      extractedData: { header: headerFields, positions, taxBreakdowns },
     },
-    positions: result.lines.map((line, index) => {
-      const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
-
-      return {
-        position: {
-          positionNumber: index + 1,
-          description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
-          quantity: line.quantity ?? 1,
-          unitPrice: line.unitPrice ?? 0,
-          discountPercent: 0,
-          discountAmount: 0,
-          // The column is quantity x unitPrice; the printed amount stands in when either is missing.
-          subtotal: hasQuantityAndUnitPrice
-            ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
-            : (line.amount ?? 0),
-          positionTotal: line.amount ?? 0,
-        },
-        taxes: line.taxRate === null ? [] : [{ percentage: line.taxRate }],
-      };
-    }),
-    taxBreakdowns: result.taxes.map((tax) => ({
-      percentage: tax.rate,
-      base: tax.taxableAmount,
-      amount: tax.taxAmount,
-    })),
+    positions,
+    taxBreakdowns,
   };
 }
