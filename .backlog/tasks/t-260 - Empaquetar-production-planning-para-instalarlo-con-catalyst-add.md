@@ -4,7 +4,7 @@ title: Empaquetar production-planning para instalarlo con catalyst add
 status: In Progress
 assignee: []
 created_date: '2026-10-12 09:30'
-updated_date: '2026-10-12 20:07'
+updated_date: '2026-10-12 21:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,7 +40,7 @@ Files to touch:
 - [ ] #1 production-planning es un paquete de catalyst add con backend y frontend
 - [ ] #2 Sobre catalyst new + add identity, add production-planning compila con nest build y ng build sin ediciones a mano
 - [ ] #3 La aplicación migra desde cero, registra el BC y sus permisos en IAM al arrancar y arranca
-- [ ] #4 El informe de rendimiento de producción y el panel del operador por websocket funcionan en la aplicación nueva
+- [ ] #4 El panel del operador por websocket funciona en la aplicación nueva, y el cubo production-performance viaja en el paquete (el informe se verifica en la tarea que empaqueta reporting)
 - [ ] #5 El job scaffold-build-check compila también el montaje con production-planning
 - [ ] #6 El aviso posterior a la instalación documenta que el paquete exige identity
 <!-- AC:END -->
