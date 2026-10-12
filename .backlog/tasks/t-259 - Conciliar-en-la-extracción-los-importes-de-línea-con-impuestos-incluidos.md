@@ -1,10 +1,10 @@
 ---
 id: T-259
 title: Conciliar en la extracción los importes de línea con impuestos incluidos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 08:59'
-updated_date: '2026-10-12 20:47'
+updated_date: '2026-10-12 21:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #441
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-12 21:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
