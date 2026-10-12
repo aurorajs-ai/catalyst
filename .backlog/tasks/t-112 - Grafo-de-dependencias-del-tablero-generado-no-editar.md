@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-12 09:06'
+updated_date: '2026-10-12 09:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,6 +29,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-154 [In Progress] - Construir la pantalla de detalle y edición de factura con el documento al lado
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
+  T-160 [To Do] - Desplegar con Coolify cualquier aplicación creada con catalyst new
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
@@ -54,6 +55,5 @@ EN ESPERA
   T-259 [To Do] - Conciliar en la extracción los importes de línea con impuestos incluidos  espera a: T-154
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-167, T-257
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-154, T-159, T-168, T-169, T-256
-  T-160 [To Do] - Desplegar el portal en la VM de Azure de ACME con Coolify  espera a: T-170
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-154, T-159, T-160, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
