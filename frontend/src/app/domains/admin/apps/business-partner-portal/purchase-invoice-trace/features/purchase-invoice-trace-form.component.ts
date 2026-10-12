@@ -107,6 +107,13 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                   )
                 }}
               </hlm-select-item>
+              <hlm-select-item value="LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED'
+                  )
+                }}
+              </hlm-select-item>
               <hlm-select-item value="PDF_FORWARD_FAILED">
                 {{
                   t('business-partner-portal.purchase-invoice-trace.EventType.PDF_FORWARD_FAILED')

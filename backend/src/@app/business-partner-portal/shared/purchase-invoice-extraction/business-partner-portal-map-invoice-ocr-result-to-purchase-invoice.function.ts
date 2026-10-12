@@ -6,6 +6,7 @@ import type {
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
 
 // Column length of purchase-invoice-position.description.
 const POSITION_DESCRIPTION_MAX_LENGTH = 510;
@@ -39,6 +40,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
   taxBreakdowns: MappedTaxBreakdowns;
 }
 
+/** What a tax-inclusive conversion of the line amounts changed: the data of its trace. */
+export interface BusinessPartnerPortalLineAmountsConversion {
+  subtotal: number;
+  total: number;
+  /** The tolerance the lines were compared with against the read totals. */
+  tolerance: number;
+  lines: { positionNumber: number; before: number | null; after: number | null }[];
+}
+
 export interface BusinessPartnerPortalMappedPurchaseInvoice {
   header: MappedHeaderFields & {
     hasManualTaxAmounts: true;
@@ -46,6 +56,8 @@ export interface BusinessPartnerPortalMappedPurchaseInvoice {
   };
   positions: MappedPositions;
   taxBreakdowns: MappedTaxBreakdowns;
+  /** Set only when the printed line amounts were tax-inclusive and have been converted to net. */
+  lineAmountsConversion: BusinessPartnerPortalLineAmountsConversion | null;
 }
 
 // Column lengths of purchase-invoice-header's supplier address fields.
@@ -69,18 +81,25 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * unset because the identification step resolves them afterwards. `invoiceNumber` (the internal
  * number) and `stateId` are not here: the database trigger and the state machine own them.
  *
+ * The amounts of the lines are read as printed, except when they include the tax: some invoices
+ * print each line with the tax included and the base and tax breakdown in the footer. Then the
+ * lines add up to the read total instead of the read subtotal, and `positionTotal` (also in the
+ * snapshot) stores the net amount (`businessPartnerPortalReconcileInvoiceLineAmounts`); the
+ * conversion is returned so the caller can trace it. `totalAmountTolerance` is the largest
+ * difference that still counts as equal when the sums are compared. The OCR result is not touched.
+ *
  * The header also carries `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR
  * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns }` of these same
  * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
  * review edits; its `header` excludes the flag and the snapshot itself.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-013
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-015
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,
-  context: { legalEntityId: string | null },
+  context: { legalEntityId: string | null; totalAmountTolerance: number },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
   const address = header.supplierAddress;
@@ -107,6 +126,13 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     legalEntityId: context.legalEntityId,
   };
 
+  const reconciliation = businessPartnerPortalReconcileInvoiceLineAmounts({
+    lines: result.lines,
+    subtotal: header.subtotal,
+    total: header.total,
+    tolerance: context.totalAmountTolerance,
+  });
+
   const positions: MappedPositions = result.lines.map((line, index) => {
     const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
 
@@ -122,7 +148,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         subtotal: hasQuantityAndUnitPrice
           ? businessPartnerPortalRoundAmount(line.quantity! * line.unitPrice!)
           : (line.amount ?? 0),
-        positionTotal: line.amount ?? 0,
+        positionTotal: reconciliation.amounts[index] ?? 0,
       },
       taxes: line.taxRate === null ? [] : [{ percentage: line.taxRate }],
     };
@@ -142,5 +168,18 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     },
     positions,
     taxBreakdowns,
+    lineAmountsConversion:
+      reconciliation.reading === 'TAX_INCLUSIVE'
+        ? {
+            subtotal: header.subtotal!,
+            total: header.total!,
+            tolerance: context.totalAmountTolerance,
+            lines: result.lines.map((line, index) => ({
+              positionNumber: index + 1,
+              before: line.amount,
+              after: reconciliation.amounts[index],
+            })),
+          }
+        : null,
   };
 }

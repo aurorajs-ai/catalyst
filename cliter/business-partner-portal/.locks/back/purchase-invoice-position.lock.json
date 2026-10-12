@@ -109,7 +109,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-update-purchase-invoice-position-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:a8059f99a1d6ad1ff19cfc4c924c51fc8df1e01e",
+      "integrity": "sha1:413940f7640da066e593fb775346ccfd2f5a1c99",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-purchase-invoice-position.dto.ts"
     },
     {
@@ -117,11 +117,11 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-create-purchase-invoice-position.dto.ts"
     },
     {
-      "integrity": "sha1:e62134db893a590dc650a17abd9d9cb4f8762a8e",
+      "integrity": "sha1:1e3f0e5df1294cf53fcf2de432c22722c2a23f5e",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-position-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:768f22d742982073808915f991fea25577015523",
+      "integrity": "sha1:70b34ba5554f7ab671764af72f943273454a15eb",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-positions.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/index.ts"
     },
     {
-      "integrity": "sha1:ddfcbcb14e93dd96dda155f821c5988e06f49303",
+      "integrity": "sha1:b00e8ceb4f4de8c540a7f59aec3b9033e8da7bc1",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/graphql/business-partner-portal-purchase-invoice-position.graphql"
     },
     {
