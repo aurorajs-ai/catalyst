@@ -1,0 +1,749 @@
+import { type CustomFieldCaptureDefinition } from '@aurora';
+import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
+import { describe, expect, it } from 'vitest';
+import {
+  addPosition,
+  buildReviewModel,
+  formatAmount,
+  groupReviewWarnings,
+  isInvoiceEditable,
+  legalEntityOptionOf,
+  mergePreviewIntoView,
+  movePosition,
+  reconcileBreakdowns,
+  removePosition,
+  removeUnmatchedTax,
+  selectLegalEntity,
+  selectSupplier,
+  setPositionTaxes,
+  supplierOptionOf,
+  taxOptionOf,
+  toPreviewPayload,
+  toSavePayload,
+  viewFromModel,
+  type PurchaseInvoiceReviewPreview,
+} from './purchase-invoice-review.derive';
+
+const HEADER_DEFINITION: CustomFieldCaptureDefinition = {
+  definitionId: 'def-header',
+  rowId: 1,
+  type: 'text',
+  label: 'Header note',
+  required: false,
+};
+const LINE_DEFINITION: CustomFieldCaptureDefinition = {
+  definitionId: 'def-line',
+  rowId: 2,
+  type: 'text',
+  label: 'Cost center',
+  required: false,
+};
+const DEFINITIONS = { header: [HEADER_DEFINITION], line: [LINE_DEFINITION] };
+
+/** Positions are stored out of order on purpose: the model sorts them by `positionNumber`. */
+function loadedInvoice(
+  overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
+): BusinessPartnerPortalPurchaseInvoiceHeader {
+  return {
+    id: 'inv-1',
+    legalEntityId: 'le-1',
+    businessPartnerId: 'bp-1',
+    supplierInvoiceNumber: 'SI-1',
+    invoiceDate: '2026-09-01T00:00:00.000Z',
+    registrationDate: null,
+    dueDate: '2026-10-01T00:00:00.000Z',
+    paymentMethodId: 'pm-1',
+    fiscalPositionId: 'fp-1',
+    notes: null,
+    hasManualTaxAmounts: false,
+    subtotal: 150,
+    taxAmount: 26,
+    totalAmount: 176,
+    customFieldValues: [{ id: 'cv-h', definitionId: 'def-header', valueText: 'header text' }],
+    positions: [
+      {
+        id: 'pos-2',
+        positionNumber: 2,
+        description: 'Second',
+        quantity: 5,
+        unitPrice: 10,
+        productCode: 'P-2',
+        positionTotal: 50,
+        taxes: [{ id: 'ptx-2', taxId: 'tax-10', label: 'VAT 10', percentage: 10, amount: 5 }],
+        customFieldValues: [],
+      },
+      {
+        id: 'pos-1',
+        positionNumber: 1,
+        description: 'First',
+        quantity: 1,
+        unitPrice: 100,
+        productCode: 'P-1',
+        positionTotal: 100,
+        taxes: [
+          { id: 'ptx-1', taxId: 'tax-21', label: 'VAT 21', percentage: 21, amount: 21 },
+          { id: 'ptx-u', taxId: null, label: 'Unmatched', percentage: 7.5, amount: 7.5 },
+        ],
+        customFieldValues: [{ id: 'cv-l', definitionId: 'def-line', valueText: 'CC-1' }],
+      },
+    ],
+    taxBreakdowns: [
+      { id: 'brk-1', taxId: 'tax-21', label: 'VAT 21', percentage: 21, base: 100, amount: 21 },
+      { id: 'brk-u', taxId: null, label: 'Unmatched', percentage: 7.5, base: 100, amount: 7.5 },
+    ],
+    ...overrides,
+  } as unknown as BusinessPartnerPortalPurchaseInvoiceHeader;
+}
+
+describe('buildReviewModel', () => {
+  it('orders the lines by positionNumber and keeps the stored ids, taxes and read-only columns', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(model.positions.map(({ id, positionNumber }) => [id, positionNumber])).toEqual([
+      ['pos-1', 1],
+      ['pos-2', 2],
+    ]);
+    expect(model.positions[0]).toMatchObject({
+      description: 'First',
+      positionTotal: 100,
+      quantity: 1,
+      unitPrice: 100,
+      productCode: 'P-1',
+    });
+    expect(model.positions[0].taxes.map(({ id, taxId }) => [id, taxId])).toEqual([
+      ['ptx-1', 'tax-21'],
+      ['ptx-u', null],
+    ]);
+  });
+
+  it('copies the header fields and starts with no selection flag', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(model).toMatchObject({
+      id: 'inv-1',
+      legalEntityId: 'le-1',
+      businessPartnerId: 'bp-1',
+      supplierInvoiceNumber: 'SI-1',
+      paymentMethodId: 'pm-1',
+      fiscalPositionId: 'fp-1',
+      hasManualTaxAmounts: false,
+      isSupplierSelected: false,
+      isLegalEntitySelected: false,
+    });
+    // A null text is edited as an empty string.
+    expect(model.notes).toBe('');
+  });
+
+  it('keys the breakdown rows by taxId, or UNMATCHED:<percentage> without one', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(model.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
+      ['tax-21', 21],
+      ['UNMATCHED:7.5', 7.5],
+    ]);
+  });
+
+  it('seeds the header and the line custom fields from the loaded values and the definitions', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(model.customFieldValues).toEqual({ 'def-header': 'header text' });
+    expect(model.positions[0].customFieldValues).toEqual({ 'def-line': 'CC-1' });
+    expect(model.positions[1].customFieldValues).toEqual({ 'def-line': '' });
+  });
+
+  it('builds an empty model body when the relations were not loaded', () => {
+    const model = buildReviewModel(
+      loadedInvoice({
+        positions: undefined,
+        taxBreakdowns: undefined,
+        customFieldValues: undefined,
+      }),
+      DEFINITIONS,
+    );
+
+    expect(model.positions).toEqual([]);
+    expect(model.taxBreakdowns).toEqual([]);
+  });
+});
+
+describe('toSavePayload', () => {
+  it('sends the lines in positionNumber order with their client ids and no positionNumber field', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const reordered = {
+      ...model,
+      positions: [
+        { ...model.positions[0], positionNumber: 3 },
+        { ...model.positions[1], positionNumber: 1 },
+        { ...model.positions[0], id: 'pos-new', positionNumber: 2 },
+      ],
+    };
+
+    const payload = toSavePayload(reordered, DEFINITIONS);
+
+    expect(payload.positions.map(({ id }) => id)).toEqual(['pos-2', 'pos-new', 'pos-1']);
+    expect(payload.positions[0]).not.toHaveProperty('positionNumber');
+  });
+
+  it('sends isSupplierSelected and isLegalEntitySelected as false until a selector selection', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(toSavePayload(model, DEFINITIONS)).toMatchObject({
+      isSupplierSelected: false,
+      isLegalEntitySelected: false,
+    });
+  });
+
+  it('flags the supplier as selected even when the selection is the same supplier', () => {
+    const model = selectSupplier(buildReviewModel(loadedInvoice(), DEFINITIONS), 'bp-1');
+
+    expect(toSavePayload(model, DEFINITIONS)).toMatchObject({
+      businessPartnerId: 'bp-1',
+      isSupplierSelected: true,
+      isLegalEntitySelected: false,
+    });
+  });
+
+  it('flags the legal entity as selected without touching the supplier flag', () => {
+    const model = selectLegalEntity(buildReviewModel(loadedInvoice(), DEFINITIONS), 'le-2');
+
+    expect(toSavePayload(model, DEFINITIONS)).toMatchObject({
+      legalEntityId: 'le-2',
+      isSupplierSelected: false,
+      isLegalEntitySelected: true,
+    });
+  });
+
+  it('carries no amount but the line total, and only id and taxId per line tax', () => {
+    const payload = toSavePayload(buildReviewModel(loadedInvoice(), DEFINITIONS), DEFINITIONS);
+    const keys = new Set<string>();
+    JSON.stringify(payload, (key, value: unknown) => {
+      keys.add(key);
+      return value;
+    });
+
+    for (const forbidden of [
+      'subtotal',
+      'taxAmount',
+      'totalAmount',
+      'amount',
+      'base',
+      'percentage',
+      'label',
+      'extractedData',
+      'supplierTin',
+      'supplierLegalName',
+    ]) {
+      expect(keys.has(forbidden), forbidden).toBe(false);
+    }
+    expect(payload.positions[0].positionTotal).toBe(100);
+    expect(payload.positions[0].taxes).toEqual([
+      { id: 'ptx-1', taxId: 'tax-21' },
+      { id: 'ptx-u', taxId: null },
+    ]);
+    expect(payload.taxBreakdownAmounts).toEqual([]);
+  });
+
+  it('sends the typed breakdown amounts only in manual mode', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+    const withoutAmount = {
+      ...model,
+      taxBreakdowns: [
+        ...model.taxBreakdowns,
+        { ...model.taxBreakdowns[0], key: 'tax-x', amount: null },
+      ],
+    };
+
+    const payload = toSavePayload(withoutAmount, DEFINITIONS);
+
+    expect(payload.hasManualTaxAmounts).toBe(true);
+    expect(payload.taxBreakdownAmounts).toEqual([
+      { key: 'tax-21', amount: 21 },
+      { key: 'UNMATCHED:7.5', amount: 7.5 },
+    ]);
+  });
+
+  it('stores an emptied text as null so the backend does not write an empty string', () => {
+    const model = {
+      ...buildReviewModel(loadedInvoice(), DEFINITIONS),
+      supplierInvoiceNumber: '  ',
+      notes: '',
+    };
+
+    expect(toSavePayload(model, DEFINITIONS)).toMatchObject({
+      supplierInvoiceNumber: null,
+      notes: null,
+    });
+  });
+
+  it('submits a custom-field value only when it differs from the loaded one, per header and per line', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+    const edited = {
+      ...model,
+      customFieldValues: { 'def-header': 'header edited' },
+      positions: [
+        { ...model.positions[0], customFieldValues: { 'def-line': 'CC-9' } },
+        model.positions[1],
+      ],
+    };
+
+    const payload = toSavePayload(edited, DEFINITIONS);
+
+    expect(payload.customFieldValues).toEqual([
+      { definitionId: 'def-header', value: 'header edited' },
+    ]);
+    expect(payload.positions[0].customFieldValues).toEqual([
+      { definitionId: 'def-line', value: 'CC-9' },
+    ]);
+    expect(payload.positions[1].customFieldValues).toEqual([]);
+  });
+
+  it('submits nothing for a custom field the user left alone', () => {
+    const payload = toSavePayload(buildReviewModel(loadedInvoice(), DEFINITIONS), DEFINITIONS);
+
+    expect(payload.customFieldValues).toEqual([]);
+    expect(payload.positions.flatMap(({ customFieldValues }) => customFieldValues)).toEqual([]);
+  });
+});
+
+describe('manual breakdown amounts of a pass-through row', () => {
+  const manual = () => buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+  it('are never sent on save: the backend uses the base for that row', () => {
+    const payload = toSavePayload(manual(), DEFINITIONS, new Set(['tax-21']));
+
+    expect(payload.taxBreakdownAmounts).toEqual([{ key: 'UNMATCHED:7.5', amount: 7.5 }]);
+  });
+
+  it('are never sent on preview either', () => {
+    const payload = toPreviewPayload(manual(), new Set(['tax-21']));
+
+    expect(payload.taxBreakdownAmounts).toEqual([{ key: 'UNMATCHED:7.5', amount: 7.5 }]);
+  });
+});
+
+describe('toPreviewPayload', () => {
+  it('sends only what the derivation needs: ids, totals, taxIds, the selection and the manual amounts', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+    expect(toPreviewPayload(selectSupplier(model, 'bp-2'))).toEqual({
+      id: 'inv-1',
+      legalEntityId: 'le-1',
+      businessPartnerId: 'bp-2',
+      fiscalPositionId: 'fp-1',
+      hasManualTaxAmounts: true,
+      positions: [
+        {
+          id: 'pos-1',
+          positionTotal: 100,
+          taxes: [
+            { id: 'ptx-1', taxId: 'tax-21' },
+            { id: 'ptx-u', taxId: null },
+          ],
+        },
+        { id: 'pos-2', positionTotal: 50, taxes: [{ id: 'ptx-2', taxId: 'tax-10' }] },
+      ],
+      taxBreakdownAmounts: [
+        { key: 'tax-21', amount: 21 },
+        { key: 'UNMATCHED:7.5', amount: 7.5 },
+      ],
+    });
+  });
+});
+
+const PREVIEW: PurchaseInvoiceReviewPreview = {
+  positions: [
+    {
+      id: 'pos-1',
+      taxes: [{ id: 'ptx-1', taxId: 'tax-21', label: 'VAT 21', percentage: 21, amount: 20 }],
+    },
+  ],
+  taxBreakdowns: [
+    { key: 'tax-21', taxId: 'tax-21', label: 'VAT 21', percentage: 21, base: 100, amount: 21 },
+  ],
+  unassignedReadTaxBreakdowns: [{ label: null, percentage: null, base: null, amount: 23.73 }],
+  subtotal: 100,
+  taxAmount: 21,
+  totalAmount: 121,
+  warnings: [
+    {
+      code: 'TAX_AMOUNT_MISMATCH',
+      rowKind: 'POSITION_TAX',
+      rowId: 'ptx-1',
+      detail: { expected: 21 },
+    },
+    { code: 'TAX_UNMATCHED', rowKind: 'TAX_BREAKDOWN', rowId: 'UNMATCHED:7.5', detail: {} },
+    { code: 'TOTAL_AMOUNT_MISMATCH', rowKind: null, rowId: null, detail: { check: 'TOTAL' } },
+    {
+      code: 'TAX_AMOUNT_MISMATCH',
+      rowKind: 'POSITION_TAX',
+      rowId: 'ptx-1',
+      detail: { second: true },
+    },
+  ],
+  supplierTin: { verdict: 'MISMATCH', readTin: 'READ-1', masterTin: 'MASTER-1' },
+  legalEntityTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null },
+} as unknown as PurchaseInvoiceReviewPreview;
+
+describe('groupReviewWarnings', () => {
+  it('groups the warnings by target: line tax, breakdown row or the whole invoice', () => {
+    const grouped = groupReviewWarnings(PREVIEW.warnings);
+
+    expect(grouped.positionTaxes['ptx-1'].map(({ code }) => code)).toEqual([
+      'TAX_AMOUNT_MISMATCH',
+      'TAX_AMOUNT_MISMATCH',
+    ]);
+    expect(grouped.breakdowns['UNMATCHED:7.5'].map(({ code }) => code)).toEqual(['TAX_UNMATCHED']);
+    expect(grouped.invoice.map(({ code }) => code)).toEqual(['TOTAL_AMOUNT_MISMATCH']);
+  });
+
+  it('returns empty groups for no warnings', () => {
+    expect(groupReviewWarnings([])).toEqual({ positionTaxes: {}, breakdowns: {}, invoice: [] });
+  });
+});
+
+describe('mergePreviewIntoView', () => {
+  const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+  it('takes the derived taxes of a line from the preview and keeps the stored ones for a line it omits', () => {
+    const view = mergePreviewIntoView(model, PREVIEW);
+
+    expect(view.positions[0].id).toBe('pos-1');
+    expect(view.positions[0].taxes).toEqual(PREVIEW.positions[0].taxes);
+    // pos-2 is not in the preview: its stored taxes stay.
+    expect(view.positions[1].taxes.map(({ id, amount }) => [id, amount])).toEqual([['ptx-2', 5]]);
+  });
+
+  it('takes breakdown, totals and verdicts from the preview and never recomputes them', () => {
+    const view = mergePreviewIntoView(model, PREVIEW);
+
+    expect(view.taxBreakdowns).toEqual(PREVIEW.taxBreakdowns);
+    expect(view).toMatchObject({
+      subtotal: 100,
+      taxAmount: 21,
+      totalAmount: 121,
+      supplierTin: { verdict: 'MISMATCH', readTin: 'READ-1', masterTin: 'MASTER-1' },
+    });
+  });
+
+  it('takes the unassigned read rows from the preview, as the backend found them', () => {
+    const view = mergePreviewIntoView(model, PREVIEW);
+
+    expect(view.unassignedReadTaxBreakdowns).toEqual([
+      { label: null, percentage: null, base: null, amount: 23.73 },
+    ]);
+  });
+
+  it('groups the preview warnings by target', () => {
+    const view = mergePreviewIntoView(model, PREVIEW);
+
+    expect(Object.keys(view.warnings.positionTaxes)).toEqual(['ptx-1']);
+    expect(view.warnings.invoice).toHaveLength(1);
+  });
+});
+
+describe('viewFromModel', () => {
+  it('shows the stored amounts with no warning before any preview', () => {
+    const view = viewFromModel(buildReviewModel(loadedInvoice(), DEFINITIONS));
+
+    expect(view).toMatchObject({ subtotal: 150, taxAmount: 26, totalAmount: 176 });
+    expect(view.warnings).toEqual({ positionTaxes: {}, breakdowns: {}, invoice: [] });
+    expect(view.taxBreakdowns.map(({ key }) => key)).toEqual(['tax-21', 'UNMATCHED:7.5']);
+  });
+
+  it('lists no unassigned read row before a preview: only the backend finds them', () => {
+    const view = viewFromModel(buildReviewModel(loadedInvoice(), DEFINITIONS));
+
+    expect(view.unassignedReadTaxBreakdowns).toEqual([]);
+  });
+});
+
+describe('addPosition', () => {
+  it('appends an empty line last, numbered after the others, with the stored defaults of its read-only columns', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    const next = addPosition(model, 'pos-new', DEFINITIONS);
+
+    expect(next.positions.map(({ id, positionNumber }) => [id, positionNumber])).toEqual([
+      ['pos-1', 1],
+      ['pos-2', 2],
+      ['pos-new', 3],
+    ]);
+    expect(next.positions[2]).toMatchObject({
+      description: '',
+      positionTotal: 0,
+      quantity: 1,
+      unitPrice: 0,
+      productCode: null,
+      taxes: [],
+      customFieldValues: { 'def-line': '' },
+    });
+    // The model it came from is not touched.
+    expect(model.positions).toHaveLength(2);
+  });
+});
+
+describe('removePosition', () => {
+  it('drops the line and renumbers the rest from 1 without gaps', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    const next = removePosition(model, 'pos-1');
+
+    expect(next.positions.map(({ id, positionNumber }) => [id, positionNumber])).toEqual([
+      ['pos-2', 1],
+    ]);
+  });
+});
+
+describe('movePosition', () => {
+  it('moves a line to a new place and stores the new order as positionNumber', () => {
+    const model = addPosition(buildReviewModel(loadedInvoice(), DEFINITIONS), 'pos-3', DEFINITIONS);
+
+    const next = movePosition(model, 2, 0);
+
+    expect(next.positions.map(({ id, positionNumber }) => [id, positionNumber])).toEqual([
+      ['pos-3', 1],
+      ['pos-1', 2],
+      ['pos-2', 3],
+    ]);
+    // What leaves in the save payload follows that order.
+    expect(toSavePayload(next, DEFINITIONS).positions.map(({ id }) => id)).toEqual([
+      'pos-3',
+      'pos-1',
+      'pos-2',
+    ]);
+  });
+});
+
+describe('setPositionTaxes', () => {
+  const catalog = [
+    { id: 'tax-21', name: 'VAT 21', percentage: 21 },
+    { id: 'tax-4', name: 'VAT 4', percentage: 4 },
+  ];
+  const position = () => buildReviewModel(loadedInvoice(), DEFINITIONS).positions[0];
+
+  it('keeps the stored row of a tax that stays, adds a new row for a new tax and drops a deselected one', () => {
+    const next = setPositionTaxes(position(), ['tax-4'], catalog, () => 'ptx-new');
+
+    expect(
+      next.taxes.map(({ id, taxId, label, percentage }) => [id, taxId, label, percentage]),
+    ).toEqual([
+      ['ptx-u', null, 'Unmatched', 7.5],
+      ['ptx-new', 'tax-4', 'VAT 4', 4],
+    ]);
+  });
+
+  it('keeps the row id of a tax that is still selected, so the backend updates instead of recreating it', () => {
+    const next = setPositionTaxes(position(), ['tax-21', 'tax-4'], catalog, () => 'ptx-new');
+
+    expect(next.taxes.map(({ id, taxId }) => [id, taxId])).toEqual([
+      ['ptx-1', 'tax-21'],
+      ['ptx-u', null],
+      ['ptx-new', 'tax-4'],
+    ]);
+  });
+});
+
+describe('removeUnmatchedTax', () => {
+  it('removes only the unmatched row asked for', () => {
+    const position = buildReviewModel(loadedInvoice(), DEFINITIONS).positions[0];
+
+    const next = removeUnmatchedTax(position, 'ptx-u');
+
+    expect(next.taxes.map(({ id }) => id)).toEqual(['ptx-1']);
+  });
+});
+
+describe('reconcileBreakdowns', () => {
+  const preview = (keys: [string, number][]): PurchaseInvoiceReviewPreview =>
+    ({
+      ...PREVIEW,
+      taxBreakdowns: keys.map(([key, amount]) => ({
+        key,
+        taxId: key,
+        label: key,
+        percentage: 21,
+        base: 100,
+        amount,
+      })),
+    }) as unknown as PurchaseInvoiceReviewPreview;
+
+  it('adds a row for a tax the lines now carry with no typed amount, and drops the row of a tax they no longer carry', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 21],
+        ['tax-4', 4],
+      ]),
+    );
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
+      ['tax-21', 21],
+      ['tax-4', 4],
+    ]);
+  });
+
+  it('seeds a row without a typed amount from the preview in manual mode, so the input starts from what is shown', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 21],
+        ['tax-4', 4.2],
+      ]),
+    );
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
+      ['tax-21', 21],
+      ['tax-4', 4.2],
+    ]);
+  });
+
+  it('keeps an amount the reviewer typed even when the preview derives another one', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+    const next = reconcileBreakdowns(model, preview([['tax-21', 99]]));
+
+    expect(next.taxBreakdowns.find(({ key }) => key === 'tax-21')?.amount).toBe(21);
+  });
+
+  it('with manual amounts off every row follows the calculated amount, dropping what was typed', () => {
+    const model = {
+      ...buildReviewModel(loadedInvoice({ hasManualTaxAmounts: false }), DEFINITIONS),
+    };
+    model.taxBreakdowns = model.taxBreakdowns.map((row) =>
+      row.key === 'tax-21' ? { ...row, amount: 99 } : row,
+    );
+
+    const next = reconcileBreakdowns(model, preview([['tax-21', 21]]));
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([['tax-21', 21]]);
+  });
+
+  it('makes the row of a pass-through tax follow the derived amount even in manual mode', () => {
+    const model = buildReviewModel(loadedInvoice({ hasManualTaxAmounts: true }), DEFINITIONS);
+
+    const next = reconcileBreakdowns(
+      model,
+      preview([
+        ['tax-21', 99],
+        ['tax-4', 100],
+      ]),
+      new Set(['tax-21']),
+    );
+
+    expect(next.taxBreakdowns.map(({ key, amount }) => [key, amount])).toEqual([
+      ['tax-21', 99],
+      ['tax-4', 100],
+    ]);
+  });
+
+  it('returns the very same model when no row changed, so it cannot trigger another preview', () => {
+    const model = buildReviewModel(loadedInvoice(), DEFINITIONS);
+
+    expect(
+      reconcileBreakdowns(
+        model,
+        preview([
+          ['tax-21', 21],
+          ['UNMATCHED:7.5', 7.5],
+        ]),
+      ),
+    ).toBe(model);
+  });
+});
+
+describe('viewFromModel with warnings', () => {
+  it('carries the warnings it is given on the stored figures and still lists no unassigned read row', () => {
+    const view = viewFromModel(
+      buildReviewModel(loadedInvoice(), DEFINITIONS),
+      undefined,
+      groupReviewWarnings(PREVIEW.warnings),
+    );
+
+    expect(view.warnings.invoice).toHaveLength(1);
+    expect(view.warnings.positionTaxes['ptx-1']).toHaveLength(2);
+    expect(view).toMatchObject({ subtotal: 150, taxAmount: 26, totalAmount: 176 });
+    expect(view.unassignedReadTaxBreakdowns).toEqual([]);
+  });
+});
+
+describe('viewFromModel with verdicts', () => {
+  it('carries the verdicts it is given until a preview replaces them', () => {
+    const tins = {
+      supplierTin: { verdict: 'MISMATCH', readTin: 'R', masterTin: 'M' },
+      legalEntityTin: null,
+    } as Parameters<typeof viewFromModel>[1];
+
+    const view = viewFromModel(buildReviewModel(loadedInvoice(), DEFINITIONS), tins);
+
+    expect(view.supplierTin).toEqual({ verdict: 'MISMATCH', readTin: 'R', masterTin: 'M' });
+    expect(view.legalEntityTin).toBeNull();
+  });
+});
+
+describe('isInvoiceEditable', () => {
+  const inState = (code: string | null) =>
+    loadedInvoice({
+      state: { category: code ? { code } : null },
+    } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+  it.each(['SENT', 'ARCHIVED'])('is locked in the %s category', (code) => {
+    expect(isInvoiceEditable(inState(code))).toBe(false);
+  });
+
+  it.each(['REVIEW', 'PENDING', null])('is editable in the %s category', (code) => {
+    expect(isInvoiceEditable(inState(code))).toBe(true);
+  });
+});
+
+describe('option builders', () => {
+  it('labels a supplier with its tenant name and tax id, since the name lives in the tenant', () => {
+    expect(
+      supplierOptionOf({
+        id: 'bp-1',
+        externalId: 'S-100',
+        tin: 'B123',
+        tenant: { name: 'IONOS SE' },
+      }),
+    ).toEqual({ value: 'bp-1', label: 'IONOS SE · B123' });
+    expect(supplierOptionOf({ id: 'bp-2', externalId: 'S-200', tin: 'B222' }).label).toBe('B222');
+    expect(
+      supplierOptionOf({ id: 'bp-3', externalId: 'S-300', tin: null, tenant: { name: 'ACME' } })
+        .label,
+    ).toBe('ACME');
+    expect(supplierOptionOf({ id: 'bp-4', externalId: 'S-400', tin: null }).label).toBe('S-400');
+  });
+
+  it('labels a legal entity with its legal name, falling back to its name', () => {
+    expect(legalEntityOptionOf({ id: 'le-1', name: 'Acme', legalName: 'Acme SL' })).toEqual({
+      value: 'le-1',
+      label: 'Acme SL',
+    });
+    expect(legalEntityOptionOf({ id: 'le-2', name: 'Globex', legalName: null }).label).toBe(
+      'Globex',
+    );
+  });
+
+  it('labels a tax with its name and percentage', () => {
+    expect(taxOptionOf({ id: 'tax-21', name: 'VAT', percentage: 21 })).toEqual({
+      value: 'tax-21',
+      label: 'VAT (21%)',
+    });
+  });
+});
+
+describe('formatAmount', () => {
+  it('writes an amount the way the back office reads it: two decimals, Spanish separators', () => {
+    expect(formatAmount(1234567.5)).toBe('1.234.567,50');
+    expect(formatAmount(0)).toBe('0,00');
+    expect(formatAmount(21)).toBe('21,00');
+  });
+
+  it('writes nothing for an amount that is not there', () => {
+    expect(formatAmount(null)).toBe('');
+    expect(formatAmount(undefined)).toBe('');
+  });
+});

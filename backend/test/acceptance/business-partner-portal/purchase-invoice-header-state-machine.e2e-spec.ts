@@ -98,6 +98,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
           invoiceDate: '2026-09-01',
           subtotal: 100,
           taxAmount: 21,
+          hasManualTaxAmounts: false,
           discountAmount: 0,
           totalAmount: 121,
           paidAmount: 0,

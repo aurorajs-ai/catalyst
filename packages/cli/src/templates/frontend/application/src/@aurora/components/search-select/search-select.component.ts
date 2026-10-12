@@ -71,11 +71,16 @@ export class SearchSelect {
   readonly showClear = input<boolean, unknown>(false, { transform: booleanAttribute });
 
   readonly touch = output<void>();
+  /** Every pick of the user, also the option already selected (`value` does not emit then). */
+  readonly selected = output<string | null>();
 
   protected readonly selectedOption = computed<Option | null>(() => {
     const current = this.value();
     if (current === null) return null;
-    return this.options().find((o) => o.value === current) ?? null;
+    const match = this.options().find((o) => o.value === current);
+    // A copy, never the option itself: the combobox emits only when the picked option is not the
+    // one it already holds (`Object.is`), and picking the current option must still reach `selected`.
+    return match ? { ...match } : null;
   });
 
   protected readonly optionToString = (opt: Option | null) => opt?.label ?? '';
@@ -84,5 +89,6 @@ export class SearchSelect {
 
   protected onValueChange(option: Option | null | undefined): void {
     this.value.set(option?.value ?? null);
+    this.selected.emit(option?.value ?? null);
   }
 }

@@ -125,15 +125,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-update-purchase-invoice-position-taxes.dto.ts"
     },
     {
-      "integrity": "sha1:369e74a9d7293dbbff616c5a8e2925a1dfdb675d",
+      "integrity": "sha1:af51d1d7521faff325ddc728ff934813741d0b9d",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/dto/index.ts"
     },
     {
-      "integrity": "sha1:68d348e23c88bf32c41080459e6754dd0ef90a51",
+      "integrity": "sha1:6503d378a22970deafedc4f7695b4eed4cc5f31b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/graphql/business-partner-portal-purchase-invoice-position-tax.graphql"
     },
     {
-      "integrity": "sha1:bd5d7c63e42d381da2b449385ff1e5be9598e384",
+      "integrity": "sha1:c06d44ede54ae7d10aee3e8c265c052ec0f5b5e8",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position-tax/index.ts"
     },
     {

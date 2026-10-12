@@ -4,10 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation,
-  type BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutationVariables,
-  type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation,
-  type BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutationVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery,
   type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQueryVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery,
@@ -17,8 +13,6 @@ import {
   type BusinessPartnerPortalPaginatePurchaseInvoiceTaxBreakdownsQuery,
   type BusinessPartnerPortalPaginatePurchaseInvoiceTaxBreakdownsQueryVariables,
   type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment,
-  type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation,
-  type BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -52,6 +46,7 @@ export const businessPartnerPortalPurchaseInvoiceTaxBreakdownFields: TypedDocume
       stateId
       subtotal
       taxAmount
+      hasManualTaxAmounts
       discountAmount
       totalAmount
       paidAmount
@@ -60,6 +55,7 @@ export const businessPartnerPortalPurchaseInvoiceTaxBreakdownFields: TypedDocume
       paymentTermDays
       notes
       approvalNotes
+      extractedData
       meta
     }
     taxId
@@ -154,53 +150,6 @@ export const findQuery: TypedDocumentNode<
       constraint: $constraint
     ) {
       id
-      ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoiceTaxBreakdownFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutation,
-  BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdown(
-    $payload: BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput!
-  ) {
-    businessPartnerPortalCreatePurchaseInvoiceTaxBreakdown(payload: $payload) {
-      ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoiceTaxBreakdownFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutation,
-  BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownById(
-    $payload: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownById(
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFields
-    }
-  }
-  ${businessPartnerPortalPurchaseInvoiceTaxBreakdownFields}
-`;
-
-export const deleteByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutation,
-  BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownById(
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeletePurchaseInvoiceTaxBreakdownById(id: $id, constraint: $constraint) {
       ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFields
     }
   }

@@ -46,6 +46,8 @@ function makeInvoice(
     businessPartnerId: 'bp-1',
     currencyCode: 'USD',
     discountAmount: 0,
+    hasManualTaxAmounts: false,
+    isDuplicateForced: false,
     invoiceDate: '2024-01-01T00:00:00.000Z',
     invoiceNumber: 'PINV-2024-001',
     paidAmount: 0,
@@ -70,9 +72,11 @@ describe('resolveSupplierDocumentView', () => {
     });
 
     expect(resolveSupplierDocumentView(invoice)).toEqual({
+      id: 'sdoc-1',
       documentNumber: 'SDOC-2024-000042',
       status: BusinessPartnerPortalSupplierDocumentStatusEnum.PROCESSED,
       fileUrl: 'https://storage.example.com/documents/sdoc-42.pdf',
+      kind: 'other',
     });
   });
 
@@ -86,11 +90,33 @@ describe('resolveSupplierDocumentView', () => {
     });
 
     expect(resolveSupplierDocumentView(invoice)).toEqual({
+      id: 'sdoc-1',
       documentNumber: 'SDOC-2024-000099',
       status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
       fileUrl: null,
+      kind: 'other',
     });
   });
+
+  it.each([
+    ['application/pdf', 'invoice.pdf', 'pdf'],
+    ['image/jpeg', 'scan.jpg', 'image'],
+    ['image/png', 'scan.png', 'image'],
+    ['application/octet-stream', 'SCAN.JPEG', 'image'],
+    ['application/octet-stream', 'Invoice.PDF', 'pdf'],
+    ['application/zip', 'bundle.zip', 'other'],
+  ])(
+    'tells a %s file named %s apart as %s, from its mime type or else its extension',
+    (mimetype, name, kind) => {
+      const invoice = makeInvoice({
+        supplierDocument: makeSupplierDocument({
+          file: { url: 'https://files.test/x', mimetype, originFilename: name },
+        }),
+      });
+
+      expect(resolveSupplierDocumentView(invoice)?.kind).toBe(kind);
+    },
+  );
 
   it('prepends the API origin to a root-relative (private) file url', () => {
     // supplier-document files are ALWAYS private (BR-BPP-SUPPLIER-DOCUMENT-004),

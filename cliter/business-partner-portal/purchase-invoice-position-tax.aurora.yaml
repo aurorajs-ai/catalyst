@@ -91,12 +91,24 @@ aggregateProperties:
       Timestamp of the last modification to this position tax. Automatically updated on any field change. Used for tracking evolution, cache invalidation, and audit compliance, e.g., when a reviewer assigns the catalog tax.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - api
+      - ui
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
+  - updateById
   - updateAndIncrement
   - upsert
+excludedFiles:
+  - src/@api/business-partner-portal/purchase-invoice-position-tax/dto/business-partner-portal-create-purchase-invoice-position-tax.dto.ts
+  - src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-update-purchase-invoice-position-tax-by-id.controller.ts
+  - src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-update-purchase-invoice-position-tax-by-id.resolver.ts
+  - src/@api/business-partner-portal/purchase-invoice-position-tax/controllers/business-partner-portal-delete-purchase-invoice-position-tax-by-id.controller.ts
+  - src/@api/business-partner-portal/purchase-invoice-position-tax/resolvers/business-partner-portal-delete-purchase-invoice-position-tax-by-id.resolver.ts

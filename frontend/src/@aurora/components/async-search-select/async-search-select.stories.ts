@@ -58,6 +58,11 @@ const meta: Meta<AsyncSearchSelect> = {
       description:
         'Emits the newly selected `Option.value` (string id) or `null` when the selection is cleared.',
     },
+    selected: {
+      action: 'selected',
+      description:
+        'Emits the picked `Option.value` (or `null`) on EVERY user pick, including the option that is already selected, where `valueChange` stays silent because the value did not change. Use it when re-selecting the same option must trigger something, such as repeating a master-data copy.',
+    },
     searchChange: {
       action: 'searchChange',
       description:

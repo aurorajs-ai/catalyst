@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   CustomFieldCatalogService,
@@ -33,20 +33,16 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideList, lucidePlus } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
-import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { lucideList } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { lastValueFrom } from 'rxjs';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../data-access/purchase-invoice-position.list-config';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../purchase-invoice-position.columns';
 import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-position-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -55,13 +51,9 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
     TableFilters,
     TablePagination,
     TableSearch,
-    HlmAlertDialogImports,
     HlmButtonImports,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideList }),
-    provideTranslocoScope('business-partner-portal'),
-  ],
+  providers: [provideIcons({ lucideList }), provideTranslocoScope('business-partner-portal')],
   host: { class: 'block' },
   template: `
     <div
@@ -86,20 +78,6 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }}
-              {{ t('business-partner-portal.purchase-invoice-position.PurchaseInvoicePosition') }}
-            </span>
-          </a>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -127,55 +105,20 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
-
-      <!-- Delete confirmation dialog -->
-      <hlm-alert-dialog>
-        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
-          <hlm-alert-dialog-header>
-            <h2 hlmAlertDialogTitle>
-              {{ t('Delete') }}
-              {{ t('business-partner-portal.purchase-invoice-position.PurchaseInvoicePosition') }}
-            </h2>
-            <p hlmAlertDialogDescription>
-              {{
-                t('DeleteConfirmation', { name: purchaseInvoicePositionToDelete()?.positionNumber })
-              }}
-            </p>
-          </hlm-alert-dialog-header>
-          <hlm-alert-dialog-footer>
-            <button
-              hlmAlertDialogCancel
-              (click)="ctx.close()"
-            >
-              {{ t('Cancel') }}
-            </button>
-            <button
-              hlmAlertDialogAction
-              (click)="onConfirmDelete(); ctx.close()"
-            >
-              {{ t('Delete') }}
-            </button>
-          </hlm-alert-dialog-footer>
-        </hlm-alert-dialog-content>
-      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class PurchaseInvoicePositionListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
-  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
-  readonly purchaseInvoicePositionToDelete =
-    signal<BusinessPartnerPortalPurchaseInvoicePosition | null>(null);
 
   // columns
   private readonly baseColumns = getPurchaseInvoicePositionStandaloneColumns({
@@ -291,14 +234,7 @@ export default class PurchaseInvoicePositionListComponent {
         header: '',
         cell: () =>
           flexRenderComponent(PurchaseInvoicePositionListActionsCell, {
-            inputs: {
-              onRequestEdit: (
-                purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
-              ) => this.onEdit(purchaseInvoicePosition),
-              onRequestDelete: (
-                purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition,
-              ) => this.onDelete(purchaseInvoicePosition),
-            },
+            inputs: {},
           }),
       },
       {
@@ -337,33 +273,4 @@ export default class PurchaseInvoicePositionListComponent {
   }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onEdit(purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition) {
-    this.router.navigate([
-      '/business-partner-portal/purchase-invoice-position/edit',
-      purchaseInvoicePosition.id,
-    ]);
-  }
-
-  onDelete(purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition) {
-    this.purchaseInvoicePositionToDelete.set(purchaseInvoicePosition);
-    this.deleteDialog()?.open();
-  }
-
-  async onConfirmDelete() {
-    const purchaseInvoicePosition = this.purchaseInvoicePositionToDelete();
-    if (!purchaseInvoicePosition) return;
-
-    try {
-      await lastValueFrom(this.list.deleteById!(purchaseInvoicePosition.id));
-      toast.success(
-        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
-      );
-      await this.paginated.refetch();
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
-    } finally {
-      this.purchaseInvoicePositionToDelete.set(null);
-    }
-  }
 }

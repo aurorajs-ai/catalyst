@@ -135,6 +135,7 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
           invoiceDate: '2026-09-01',
           subtotal: 100,
           taxAmount: 21,
+          hasManualTaxAmounts: false,
           discountAmount: 0,
           totalAmount: 121,
           paidAmount: 0,

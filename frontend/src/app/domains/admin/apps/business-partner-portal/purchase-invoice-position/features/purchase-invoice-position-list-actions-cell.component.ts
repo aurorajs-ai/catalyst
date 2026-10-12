@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
@@ -14,7 +14,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 @Component({
   selector: 'au-purchase-invoice-position-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -29,29 +29,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
         <ng-template #menu>
-          <hlm-dropdown-menu class="w-40">
-            <button
-              hlmDropdownMenuItem
-              (click)="onEdit()"
-            >
-              <ng-icon
-                name="lucidePencil"
-                class="mr-2"
-              />
-              {{ t('Edit') }}
-            </button>
-            <button
-              class="text-destructive"
-              hlmDropdownMenuItem
-              (click)="onDelete()"
-            >
-              <ng-icon
-                name="lucideTrash2"
-                class="mr-2"
-              />
-              {{ t('Delete') }}
-            </button>
-          </hlm-dropdown-menu>
+          <hlm-dropdown-menu class="w-40"></hlm-dropdown-menu>
         </ng-template>
       </div>
     </ng-container>
@@ -63,20 +41,4 @@ export class PurchaseInvoicePositionListActionsCell {
     injectFlexRenderContext<CellContext<BusinessPartnerPortalPurchaseInvoicePosition, unknown>>();
 
   // inputs
-  readonly onRequestEdit =
-    input.required<
-      (purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition) => void
-    >();
-  readonly onRequestDelete =
-    input.required<
-      (purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition) => void
-    >();
-
-  onEdit() {
-    this.onRequestEdit()(this.context.row.original);
-  }
-
-  onDelete() {
-    this.onRequestDelete()(this.context.row.original);
-  }
 }

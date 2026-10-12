@@ -9,6 +9,7 @@
 
 # files uploaded
 /public
+/private
 
 # compiled output
 /dist
