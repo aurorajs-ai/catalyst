@@ -75,6 +75,8 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * review edits; its `header` excludes the flag and the snapshot itself.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-013
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,

@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-11T16:40:52.378Z`
-- Reglas totales: **204**
-  - Activas: 169
+- Generado: `2026-10-12T17:23:40.870Z`
+- Reglas totales: **206**
+  - Activas: 171
   - Derogadas: 35
   - Propuestas: 0
 - Archivos: 33
@@ -60,6 +60,8 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-014` | Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-005: el veredicto bloquea, manda a revisión y avisa del bloqueo solo mientras la factura sigue en `EXTRACTED`, y trata como resuelto un proveedor asignado por una regla | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-015` | Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-002: tras crear la factura se guardan los valores extraídos de las definiciones de cabecera, se emite y se espera el evento «factura extraída»; después pasa a `EXTRACTED`, y a `IN_REVIEW` si el documento era dudoso o un oyente o el guardado de valores falló | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-016` | Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-013: la factura se evalúa en el motor de reglas entre el resolver y el veredicto, con un campo comparable por cada definición activa de campo personalizado de la cabecera, y cada guardado manual la vuelve a evaluar | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-017` | `extractedData` es la instantánea estructurada de lo que extrajo el pipeline y solo la escribe el pipeline | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-018` | La revisión deriva en el servidor los importes de la factura (cuota de línea, desglose, subtotal y total) y compara el total leído solo para avisar | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-11 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
