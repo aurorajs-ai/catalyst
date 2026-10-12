@@ -38,7 +38,7 @@ const baseInput = (
   },
   catalog: [VAT_21, VAT_10, IRPF_15, PASS_THROUGH],
   supplierTin: { read: null, master: null },
-  customerTin: { hasLegalEntity: true, read: null },
+  customerTin: { hasLegalEntity: true, read: null, master: null },
   ...overrides,
 });
 
@@ -430,12 +430,13 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
   describe('customer tin without legal entity', () => {
     it('WITHOUT_LEGAL_ENTITY with the read tin and a CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY warning while the invoice has none', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
-        baseInput({ customerTin: { hasLegalEntity: false, read: 'A11111111' } }),
+        baseInput({ customerTin: { hasLegalEntity: false, read: 'A11111111', master: null } }),
       );
 
       expect(result.legalEntityTin).toEqual({
         verdict: 'WITHOUT_LEGAL_ENTITY',
         readTin: 'A11111111',
+        masterTin: null,
       });
       expect(result.warnings).toContainEqual({
         code: EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY,
@@ -447,19 +448,62 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
 
     it('still reports it when nothing was read', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
-        baseInput({ customerTin: { hasLegalEntity: false, read: null } }),
+        baseInput({ customerTin: { hasLegalEntity: false, read: null, master: null } }),
       );
 
-      expect(result.legalEntityTin).toEqual({ verdict: 'WITHOUT_LEGAL_ENTITY', readTin: null });
+      expect(result.legalEntityTin).toEqual({
+        verdict: 'WITHOUT_LEGAL_ENTITY',
+        readTin: null,
+        masterTin: null,
+      });
     });
 
-    it('NO_VERDICT and no warning when the invoice has a legal entity (no mismatch rule)', () => {
+    it('MATCH with both tins and no warning when the read tin equals the legal entity master tin', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
-        baseInput({ customerTin: { hasLegalEntity: true, read: 'A11111111' } }),
+        baseInput({
+          customerTin: { hasLegalEntity: true, read: 'A-11111111', master: 'ES A11111111' },
+        }),
       );
 
-      expect(result.legalEntityTin).toEqual({ verdict: 'NO_VERDICT', readTin: null });
-      expect(codes(result)).not.toContain(EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY);
+      expect(result.legalEntityTin).toEqual({
+        verdict: 'MATCH',
+        readTin: 'A-11111111',
+        masterTin: 'ES A11111111',
+      });
+      expect(codes(result)).not.toContain(EventType.LEGAL_ENTITY_TIN_MISMATCH);
+    });
+
+    it('MISMATCH with both tins and a LEGAL_ENTITY_TIN_MISMATCH warning when they differ', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          customerTin: { hasLegalEntity: true, read: 'A11111111', master: 'B22222222' },
+        }),
+      );
+
+      expect(result.legalEntityTin).toEqual({
+        verdict: 'MISMATCH',
+        readTin: 'A11111111',
+        masterTin: 'B22222222',
+      });
+      expect(result.warnings).toContainEqual({
+        code: EventType.LEGAL_ENTITY_TIN_MISMATCH,
+        rowKind: null,
+        rowId: null,
+        detail: { readTin: 'A11111111', legalEntityTin: 'B22222222' },
+      });
+    });
+
+    it.each([
+      ['no tin was read', { hasLegalEntity: true, read: null, master: 'B22222222' }],
+      [
+        'the legal entity master has no tin',
+        { hasLegalEntity: true, read: 'A11111111', master: null },
+      ],
+    ])('NO_VERDICT and no warning when %s', (_label, customerTin) => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(baseInput({ customerTin }));
+
+      expect(result.legalEntityTin.verdict).toBe('NO_VERDICT');
+      expect(codes(result)).not.toContain(EventType.LEGAL_ENTITY_TIN_MISMATCH);
     });
   });
 

@@ -1,4 +1,4 @@
-import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
+import { BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxDto,
@@ -116,8 +116,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTaxBreakdownDto {
 }
 
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewWarningDto {
-  @ApiProperty({ enum: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum })
-  code: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
+  @ApiProperty({ enum: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum })
+  code: BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum;
 
   @ApiProperty({ type: String, nullable: true, description: 'POSITION_TAX or TAX_BREAKDOWN.' })
   rowKind: string | null;
@@ -141,11 +141,14 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictDto {
 }
 
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictDto {
-  @ApiProperty({ enum: ['WITHOUT_LEGAL_ENTITY', 'NO_VERDICT'] })
+  @ApiProperty({ enum: ['WITHOUT_LEGAL_ENTITY', 'MATCH', 'MISMATCH', 'NO_VERDICT'] })
   verdict: string;
 
   @ApiProperty({ type: String, nullable: true })
   readTin: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  masterTin: string | null;
 }
 
 /** Result of the preview operation: every amount the screen shows, derived on the server. */

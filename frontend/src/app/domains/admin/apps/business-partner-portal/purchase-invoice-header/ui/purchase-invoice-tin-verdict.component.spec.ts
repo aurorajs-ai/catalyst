@@ -51,7 +51,7 @@ describe('PurchaseInvoiceTinVerdict', () => {
   it('shows nothing when there is nothing to compare', () => {
     const fixture = render({
       supplierTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null } as never,
-      legalEntityTin: { verdict: 'NO_VERDICT', readTin: null } as never,
+      legalEntityTin: { verdict: 'NO_VERDICT', readTin: null, masterTin: null } as never,
     });
 
     expect(one(fixture, 'supplier-tin')).toBeNull();
@@ -81,5 +81,26 @@ describe('PurchaseInvoiceTinVerdict', () => {
     });
 
     expect(one(fixture, 'customer-tin')?.getAttribute('role')).toBe('alert');
+  });
+
+  it('warns about a legal entity whose tax id differs from the customer one read, showing both', () => {
+    const fixture = render({
+      legalEntityTin: { verdict: 'MISMATCH', readTin: 'A-READ-1', masterTin: 'A-MASTER-2' } as never,
+    });
+
+    const alert = one(fixture, 'customer-tin');
+    expect(alert?.getAttribute('role')).toBe('alert');
+    expect(alert?.textContent).toContain('A-READ-1');
+    expect(alert?.textContent).toContain('A-MASTER-2');
+  });
+
+  it('shows both customer tax ids without a warning when they match', () => {
+    const fixture = render({
+      legalEntityTin: { verdict: 'MATCH', readTin: 'A-1', masterTin: 'A-1' } as never,
+    });
+
+    const info = one(fixture, 'customer-tin');
+    expect(info?.getAttribute('role')).not.toBe('alert');
+    expect(info?.textContent).toContain('A-1');
   });
 });

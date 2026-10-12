@@ -11,19 +11,25 @@ saved in one transaction that re-evaluates the invoice in the rules engine.
 The route `business-partner-portal/purchase-invoice-header/edit/:id` SHALL open the review screen of
 the invoice in read-only mode. The screen SHALL show, side by side, the linked supplier document and
 the invoice as tables: header, lines with their taxes, tax breakdown, totals, the custom-field values
-of the header and of each line, the timeline and the trace warnings `SUPPLIER_TIN_MISMATCH` and
-`CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` recorded on the invoice. No control SHALL be editable in this
-mode.
+of the header and of each line, the timeline and the live warnings of the preview (the supplier and
+legal-entity tax-id verdicts among them). The original trace lines (`SUPPLIER_TIN_MISMATCH`,
+`CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`) SHALL stay in the timeline as history and SHALL NOT be shown as
+warnings. No control SHALL be editable in this mode.
 
 #### Scenario: Opening an invoice
 
 - **WHEN** a user with the `businessPartnerPortal.purchaseInvoiceHeader.get` permission opens an invoice
 - **THEN** the screen shows the document next to the header, lines, taxes, breakdown, totals and custom-field values, all read-only
 
-#### Scenario: Trace warnings are shown
+#### Scenario: Warnings are the live verdicts
 
-- **WHEN** the invoice has a `SUPPLIER_TIN_MISMATCH` trace line
-- **THEN** the screen shows it as a warning with both tax ids, and the trace line is kept as history
+- **WHEN** the invoice has a `SUPPLIER_TIN_MISMATCH` trace line and its supplier tax id still differs from the master one
+- **THEN** the screen shows the live supplier tax-id warning with both tax ids, and the trace line stays in the timeline as history
+
+#### Scenario: A corrected supplier shows no warning although the original trace remains in the timeline
+
+- **WHEN** the invoice has a `SUPPLIER_TIN_MISMATCH` trace line and the reviewer has since assigned a supplier whose master tin matches the read tin
+- **THEN** the screen shows no supplier tax-id warning, and the original trace line remains in the timeline
 
 #### Scenario: Invoice without a linked document
 
@@ -330,8 +336,12 @@ selected supplier, and the customer tax id read with the master tax id of the in
 entity, with the two-key comparison of BR-BPP-PURCHASE-INVOICE-HEADER-003. A mismatch SHALL be a
 warning; a match SHALL raise none. The read tax ids SHALL come from `extractedData`; for an invoice
 without it, the supplier tax id SHALL come from its `SUPPLIER_TIN_MISMATCH` trace line or, while no
-supplier is assigned, from the invoice's `supplierTin`; otherwise there SHALL be no verdict. The
-screen SHALL show both tax ids of each comparison.
+supplier is assigned, from the invoice's `supplierTin`, and the customer tax id SHALL come from the
+`readTin` of its `CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY` trace line (read from `extractedData.header.legalEntityTin`
+when the snapshot exists); otherwise there SHALL be no verdict. The legal-entity verdict SHALL be
+`WITHOUT_LEGAL_ENTITY` while neither the invoice nor the edit has a legal entity, else `MATCH`,
+`MISMATCH` (with a `LEGAL_ENTITY_TIN_MISMATCH` warning) or `NO_VERDICT` (no read tax id or no master
+one). The screen SHALL show both tax ids of each comparison.
 
 #### Scenario: Wrong supplier
 
@@ -342,6 +352,16 @@ screen SHALL show both tax ids of each comparison.
 
 - **WHEN** the reviewer selects a supplier whose master tin matches the read tin
 - **THEN** no supplier tax-id warning is returned
+
+#### Scenario: Wrong legal entity
+
+- **WHEN** the invoice has a legal entity whose master tin does not match the customer tin read on the document
+- **THEN** the preview returns a `LEGAL_ENTITY_TIN_MISMATCH` warning, the legal-entity verdict `MISMATCH` and the master tin, and the screen shows both tax ids
+
+#### Scenario: Right legal entity
+
+- **WHEN** the legal entity of the invoice (or the one selected in the edit) has a master tin that matches the customer tin read
+- **THEN** the legal-entity verdict is `MATCH` and no legal-entity tax-id warning is returned
 
 #### Scenario: Invoice extracted before the snapshot existed
 

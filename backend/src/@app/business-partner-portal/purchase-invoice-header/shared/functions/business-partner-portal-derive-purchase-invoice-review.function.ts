@@ -1,8 +1,8 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdictEnum as LegalEntityTinVerdict,
   BusinessPartnerPortalPurchaseInvoiceHeaderPreviewTinVerdictEnum as TinVerdict,
-  BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum as TraceEventType,
+  BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum as WarningCode,
 } from '@api/graphql.js';
 import {
   businessPartnerPortalTinKeys,
@@ -75,8 +75,11 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewInput {
   catalog: BusinessPartnerPortalPurchaseTax[];
   /** Tax id read from the document and tax id of the selected supplier master; null when absent. */
   supplierTin: { read: string | null; master: string | null };
-  /** Whether the invoice has a legal entity, and the customer tax id read from the document. */
-  customerTin: { hasLegalEntity: boolean; read: string | null };
+  /**
+   * Whether the invoice has a legal entity, the customer tax id read from the document and the tax
+   * id of the legal entity master; null when absent.
+   */
+  customerTin: { hasLegalEntity: boolean; read: string | null; master: string | null };
 }
 
 export interface BusinessPartnerPortalDerivedPositionTax {
@@ -129,8 +132,12 @@ export interface BusinessPartnerPortalDerivePurchaseInvoiceReviewResult {
     readTin: string | null;
     masterTin: string | null;
   };
-  /** `WITHOUT_LEGAL_ENTITY` while neither the invoice nor the edit has one, else `NO_VERDICT`. */
-  legalEntityTin: { verdict: LegalEntityTinVerdict; readTin: string | null };
+  /** `WITHOUT_LEGAL_ENTITY` while neither the invoice nor the edit has one, else the comparison. */
+  legalEntityTin: {
+    verdict: LegalEntityTinVerdict;
+    readTin: string | null;
+    masterTin: string | null;
+  };
 }
 
 /** Identity of a breakdown row across edits: the catalog tax, or the read percentage without one. */
@@ -150,7 +157,8 @@ const VALIDATION_WARNING_CODES: Partial<Record<TraceEventType, WarningCode>> = {
 function warningCodeOfTrace(eventType: TraceEventType): WarningCode {
   const code = VALIDATION_WARNING_CODES[eventType];
 
-  if (!code) throw new Error(`The tax validation emitted ${eventType}, which is not a review warning`);
+  if (!code)
+    throw new Error(`The tax validation emitted ${eventType}, which is not a review warning`);
 
   return code;
 }
@@ -416,7 +424,8 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     });
   }
 
-  const { hasLegalEntity, read: customerReadTin } = input.customerTin;
+  const { hasLegalEntity, read: customerReadTin, master: legalEntityTin } = input.customerTin;
+  let legalEntityVerdict: LegalEntityTinVerdict = LegalEntityTinVerdict.WITHOUT_LEGAL_ENTITY;
 
   if (!hasLegalEntity) {
     warnings.push({
@@ -424,6 +433,21 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
       rowKind: null,
       rowId: null,
       detail: { readTin: customerReadTin },
+    });
+  } else if (
+    businessPartnerPortalTinKeys(customerReadTin).length === 0 ||
+    businessPartnerPortalTinKeys(legalEntityTin).length === 0
+  ) {
+    legalEntityVerdict = LegalEntityTinVerdict.NO_VERDICT;
+  } else if (businessPartnerPortalTinsMatch(customerReadTin, legalEntityTin)) {
+    legalEntityVerdict = LegalEntityTinVerdict.MATCH;
+  } else {
+    legalEntityVerdict = LegalEntityTinVerdict.MISMATCH;
+    warnings.push({
+      code: WarningCode.LEGAL_ENTITY_TIN_MISMATCH,
+      rowKind: null,
+      rowId: null,
+      detail: { readTin: customerReadTin, legalEntityTin },
     });
   }
 
@@ -442,8 +466,10 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
     totalAmount: header.totalAmount,
     warnings,
     supplierTin: { verdict, readTin: read, masterTin: master },
-    legalEntityTin: hasLegalEntity
-      ? { verdict: LegalEntityTinVerdict.NO_VERDICT, readTin: null }
-      : { verdict: LegalEntityTinVerdict.WITHOUT_LEGAL_ENTITY, readTin: customerReadTin },
+    legalEntityTin: {
+      verdict: legalEntityVerdict,
+      readTin: customerReadTin,
+      masterTin: hasLegalEntity ? legalEntityTin : null,
+    },
   };
 }

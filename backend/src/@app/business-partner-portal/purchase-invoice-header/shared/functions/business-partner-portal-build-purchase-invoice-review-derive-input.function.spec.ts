@@ -48,7 +48,7 @@ const context = (
     { taxId: null, label: null, percentage: null, base: null, amount: 23.73 },
   ],
   supplierTin: { read: 'B-READ', master: 'B-MASTER' },
-  customerTin: { hasLegalEntity: true, read: null },
+  customerTin: { hasLegalEntity: true, read: null, master: null },
   ...overrides,
 });
 
@@ -105,7 +105,7 @@ describe('businessPartnerPortalBuildPurchaseInvoiceReviewDeriveInput', () => {
       ],
       catalog: CATALOG,
       supplierTin: { read: 'B-READ', master: 'B-MASTER' },
-      customerTin: { hasLegalEntity: true, read: null },
+      customerTin: { hasLegalEntity: true, read: null, master: null },
     });
   });
 

@@ -454,6 +454,7 @@ export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
       legalEntityTin {
         verdict
         readTin
+        masterTin
       }
     }
   }
