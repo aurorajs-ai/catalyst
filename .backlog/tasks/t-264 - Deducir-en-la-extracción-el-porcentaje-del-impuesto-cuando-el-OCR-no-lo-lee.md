@@ -4,7 +4,7 @@ title: Deducir en la extracción el porcentaje del impuesto cuando el OCR no lo 
 status: In Progress
 assignee: []
 created_date: '2026-10-12 21:39'
-updated_date: '2026-10-12 21:42'
+updated_date: '2026-10-12 22:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,7 +40,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 Solo se deduce si el desglose leído tiene exactamente una fila y esa fila no trae porcentaje ni base
 - [ ] #2 Solo se deduce si subtotal + cuota leídos cuadran con el total leído dentro de la tolerancia de la sociedad (o un céntimo sin sociedad)
-- [ ] #3 El porcentaje deducido es cuota / subtotal redondeado a 2 decimales, y solo se aplica si casa con exactamente un impuesto de compras del catálogo (puerto BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER)
+- [ ] #3 Un impuesto de compras del catálogo (puerto BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER) casa si subtotal × porcentaje / 100, redondeado al céntimo, queda dentro de la tolerancia de la cuota leída, sin retenciones y con la selección territorial de la validación de impuestos; solo se deduce si casa exactamente uno, y el porcentaje deducido es el del catálogo (cambiado en la revisión: cuota / subtotal a 2 decimales no casaba en tickets de menos de 100 €)
 - [ ] #4 Al deducir, la fila del desglose recibe base = subtotal leído y el porcentaje deducido; la cuota leída no cambia
 - [ ] #5 Al deducir, si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-015), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido
 - [ ] #6 Una deducción escribe en la misma transacción una traza nueva con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido
