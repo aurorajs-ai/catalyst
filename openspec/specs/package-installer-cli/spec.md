@@ -300,6 +300,7 @@ installed too (owner rule). The catalog SHALL be:
 | --- | --- | --- |
 | `authorization-code` | — | `['back']` |
 | `identity` | `['iam', 'o-auth', 'tools']` | `['back', 'front']` |
+| `production-planning` | — | `['back', 'front']` |
 | `queue-manager` | — | `['back', 'front']` |
 | `tools` | — | `['back', 'front']` |
 
@@ -310,12 +311,13 @@ halves:
 - in the frontend, the o-auth admin UI is inert without iam's `CurrentAccountIamAdapter`.
 
 `tools` is a member of identity because `o-auth` reads the `tools` key-value store at runtime. `tools`
-is also its own package.
+is also its own package. `production-planning` is not a member of identity and requires it: it reads
+`iam` accounts and the `tools` key-value store, so it is installed on top of `identity`.
 
 #### Scenario: One catalog with declared halves
 
 - **WHEN** `PACKAGES` is inspected
-- **THEN** it contains exactly the four entries of the table, each with a non-empty `halves`
+- **THEN** it contains exactly the five entries of the table, each with a non-empty `halves`
 - **AND** `BACK_PACKAGES` and `FRONT_PACKAGES` no longer exist
 - **AND** it contains no entry whose `packageFolder` is `iam` or `o-auth`
 
@@ -726,3 +728,47 @@ keys in `backend/.env`.
 
 - **WHEN** an application assembled by `catalyst new` and `catalyst add identity` boots with `MAILER_ENABLED=true` and the `MAILER_*` keys set
 - **THEN** the mailer finds `src/i18n/` and the MJML templates, and the application starts
+
+### Requirement: The production-planning package SHALL install on top of identity and carry its own cross-BC adapter
+
+The `production-planning` package SHALL be published by `scripts/packager/backend/production-planning.mjs`
+(`packages/cli/src/templates/backend/packages/production-planning`) and
+`scripts/packager/frontend/production-planning.mjs`
+(`packages/cli/src/templates/frontend/packages/production-planning`). The backend tree SHALL carry
+`@api/production-planning` (the module and the operator-panel websocket gateway),
+`@app/production-planning` (the `production-performance` cube included), `@bridges/production-planning`
+(the operator-account port AND the `IamOperatorAccountReaderAdapter` that reads `iam`, HR-BRIDGES-003 E3),
+`@bridges/providers/production-planning-operator-account-reader.bridge.ts`, the four
+`production_planning_*` procedures, the `0003_create_production_order_header_code_sequence.sql`
+migration, and the optional acceptance tests and Postman collection. The `identity` package SHALL import
+nothing from `production-planning`.
+
+The backend installer SHALL declare `ProductionPlanningModule` in `app.module.ts`; register the adapter
+and its bridge in `BridgesModule` `providers` and export only the port token; add the bridge file to the
+`@bridges/providers/index.ts` barrel; register the bounded context in both Drizzle aggregators with its
+twelve aggregates; declare its three relations to `iamAccount` in `crossBcRelations`, the many-to-many one
+through the pivot included; format the touched files and regenerate the GraphQL typings last. The frontend
+installer SHALL route the bounded context, add its navigation and register its icons. Neither installer
+SHALL check that `identity` is installed: the backend banner SHALL state that the package requires
+`identity` and must be installed after it, and list the steps the app owner still performs (the Drizzle
+migration with `pnpm db:generate`, the activation and run of the SQL through the `tools` run-scripts API,
+the `productionPlanning.operatorAccount.roleId` key-value, and the permissions of the roles).
+
+#### Scenario: The adapter ships with the consumer, not with iam
+
+- **WHEN** the packages are published
+- **THEN** `packages/production-planning/src/@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts` exists
+- **AND** no `.ts` file of the `iam`, `o-auth` or `tools` package trees imports `production-planning`
+
+#### Scenario: Installing on top of identity wires the composition root
+
+- **WHEN** `catalyst add production-planning` runs on a project that already has `identity`
+- **THEN** `BridgesModule.providers` lists `IamOperatorAccountReaderAdapter` and `productionPlanningOperatorAccountReaderBridge`, and `exports` lists `PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER` and no adapter class
+- **AND** `crossBcRelations` declares `account` on two production-planning tables and `accounts` through the pivot on `productionPlanningProductionOrderPosition`
+- **AND** a second run leaves every touched file unchanged
+
+#### Scenario: The banner documents the identity requirement
+
+- **WHEN** the backend `production-planning` installer finishes
+- **THEN** its banner states that the package requires the identity package and names `catalyst add identity`
+- **AND** it lists `pnpm db:generate`, `/tools/migration/run-scripts`, `/tools/procedure/run-scripts`, `productionPlanning.operatorAccount.roleId` and `productionPlanning.access`
