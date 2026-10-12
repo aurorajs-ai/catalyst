@@ -30,12 +30,12 @@ import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '../../shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '../../shared/services/business-partner-portal-purchase-invoice-header-payment-method.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '../../shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '../../shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '../../shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService } from '../custom-field-value/business-partner-portal-purchase-invoice-header-custom-field-value.service.js';
 import { BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler } from '../preview/business-partner-portal-preview-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler } from './business-partner-portal-save-purchase-invoice-header.handler.js';
 
@@ -85,7 +85,11 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   const deleteBreakdown = { main: vi.fn() };
 
   const account = { id: 'account-1', roles: [] } as never as AuthenticatedAccount;
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null }, currentAccount: account };
+  const handlerMeta = {
+    timezone: 'UTC',
+    repositoryOptions: { auditing: null },
+    currentAccount: account,
+  };
 
   const VAT = {
     id: VAT_ID,
@@ -272,27 +276,90 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
         { provide: DRIZZLE_CONNECTION, useValue: db },
-        { provide: BusinessPartnerPortalPurchaseInvoiceReviewContextService, useValue: contextService },
-        { provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService, useValue: findByIdService },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService, useValue: updateByIdService },
-        { provide: BusinessPartnerPortalFindPaymentMethodByIdService, useValue: findPaymentMethodService },
-        { provide: BusinessPartnerPortalFindBusinessPartnerByIdService, useValue: findPartnerService },
-        { provide: BusinessPartnerPortalFindLegalEntityByIdService, useValue: findLegalEntityService },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService, useValue: createTraceService },
-        { provide: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService, useValue: headerCustomFieldService },
-        { provide: BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueService, useValue: positionCustomFieldService },
-        { provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService, useValue: stateMover },
-        { provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService, useValue: identificationService },
-        { provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService, useValue: rulesEvaluationService },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoicePositionService, useValue: createPosition },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService, useValue: updatePosition },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService, useValue: deletePosition },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService, useValue: createPositionTax },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService, useValue: updatePositionTax },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService, useValue: deletePositionTax },
-        { provide: BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService, useValue: createBreakdown },
-        { provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService, useValue: updateBreakdown },
-        { provide: BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService, useValue: deleteBreakdown },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceReviewContextService,
+          useValue: contextService,
+        },
+        {
+          provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+          useValue: findByIdService,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
+          useValue: updateByIdService,
+        },
+        {
+          provide: BusinessPartnerPortalFindPaymentMethodByIdService,
+          useValue: findPaymentMethodService,
+        },
+        {
+          provide: BusinessPartnerPortalFindBusinessPartnerByIdService,
+          useValue: findPartnerService,
+        },
+        {
+          provide: BusinessPartnerPortalFindLegalEntityByIdService,
+          useValue: findLegalEntityService,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+          useValue: createTraceService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueService,
+          useValue: headerCustomFieldService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueService,
+          useValue: positionCustomFieldService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+          useValue: stateMover,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+          useValue: identificationService,
+        },
+        {
+          provide: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
+          useValue: rulesEvaluationService,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoicePositionService,
+          useValue: createPosition,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
+          useValue: updatePosition,
+        },
+        {
+          provide: BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService,
+          useValue: deletePosition,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
+          useValue: createPositionTax,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdService,
+          useValue: updatePositionTax,
+        },
+        {
+          provide: BusinessPartnerPortalDeletePurchaseInvoicePositionTaxByIdService,
+          useValue: deletePositionTax,
+        },
+        {
+          provide: BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService,
+          useValue: createBreakdown,
+        },
+        {
+          provide: BusinessPartnerPortalUpdatePurchaseInvoiceTaxBreakdownByIdService,
+          useValue: updateBreakdown,
+        },
+        {
+          provide: BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService,
+          useValue: deleteBreakdown,
+        },
       ],
     }).compile();
 
@@ -479,7 +546,13 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       await handler.main(payload(), handlerMeta);
 
       expect(updateByIdService.main).toHaveBeenCalledWith(
-        { id: INVOICE_ID, notes: 'reviewed', subtotal: 100, taxAmount: 21, hasManualTaxAmounts: false },
+        {
+          id: INVOICE_ID,
+          notes: 'reviewed',
+          subtotal: 100,
+          taxAmount: 21,
+          hasManualTaxAmounts: false,
+        },
         undefined,
         expect.anything(),
       );
@@ -494,7 +567,11 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     });
 
     it('omits subtotal and taxAmount when the derived ones equal the stored (numeric strings from Drizzle)', async () => {
-      const stored = storedInvoice({ subtotal: '100.00', taxAmount: '21.00', totalAmount: '121.00' });
+      const stored = storedInvoice({
+        subtotal: '100.00',
+        taxAmount: '21.00',
+        totalAmount: '121.00',
+      });
       findByIdService.main.mockResolvedValue(stored);
       contextService.load.mockResolvedValue(readContext({ invoice: stored }));
 
@@ -530,7 +607,11 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       const previewPayload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput = {
         id: edit.id,
         hasManualTaxAmounts: edit.hasManualTaxAmounts,
-        positions: edit.positions.map(({ id, positionTotal, taxes }) => ({ id, positionTotal, taxes })),
+        positions: edit.positions.map(({ id, positionTotal, taxes }) => ({
+          id,
+          positionTotal,
+          taxes,
+        })),
         taxBreakdownAmounts: edit.taxBreakdownAmounts,
       };
       const preview = await new BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler(
@@ -544,9 +625,13 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
       expect(delta.taxAmount).toBe(preview.taxAmount);
       expect(delta.totalAmount).toBe(preview.totalAmount);
       const created = createPositionTax.main.mock.calls[0][0];
-      expect(created.amount).toBe(preview.positions.find(({ id }) => id === POS_NEW)!.taxes[0].amount);
+      expect(created.amount).toBe(
+        preview.positions.find(({ id }) => id === POS_NEW)!.taxes[0].amount,
+      );
       const updated = updatePositionTax.main.mock.calls[0][0];
-      expect(updated.amount).toBe(preview.positions.find(({ id }) => id === POS_KEEP)!.taxes[0].amount);
+      expect(updated.amount).toBe(
+        preview.positions.find(({ id }) => id === POS_KEEP)!.taxes[0].amount,
+      );
       const breakdown = updateBreakdown.main.mock.calls[0][0];
       expect(breakdown).toMatchObject({
         base: preview.taxBreakdowns[0].base,
@@ -603,7 +688,10 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     });
 
     it('a null legalEntityId keeps the stored one: the row is not written with a null and nothing is copied', async () => {
-      await handler.main(payload({ legalEntityId: null, isLegalEntitySelected: true }), handlerMeta);
+      await handler.main(
+        payload({ legalEntityId: null, isLegalEntitySelected: true }),
+        handlerMeta,
+      );
 
       expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('legalEntityId');
       expect(findLegalEntityService.main).not.toHaveBeenCalled();
@@ -652,7 +740,9 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
 
     it('releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, without a separate evaluation', async () => {
       findByIdService.main.mockResolvedValue(
-        storedInvoice({ state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } } }),
+        storedInvoice({
+          state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
+        }),
       );
 
       await handler.main(payload({ businessPartnerId: PARTNER_ID }), handlerMeta);

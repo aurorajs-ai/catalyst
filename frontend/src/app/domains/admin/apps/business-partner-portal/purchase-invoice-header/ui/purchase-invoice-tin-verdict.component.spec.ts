@@ -85,7 +85,11 @@ describe('PurchaseInvoiceTinVerdict', () => {
 
   it('warns about a legal entity whose tax id differs from the customer one read, showing both', () => {
     const fixture = render({
-      legalEntityTin: { verdict: 'MISMATCH', readTin: 'A-READ-1', masterTin: 'A-MASTER-2' } as never,
+      legalEntityTin: {
+        verdict: 'MISMATCH',
+        readTin: 'A-READ-1',
+        masterTin: 'A-MASTER-2',
+      } as never,
     });
 
     const alert = one(fixture, 'customer-tin');

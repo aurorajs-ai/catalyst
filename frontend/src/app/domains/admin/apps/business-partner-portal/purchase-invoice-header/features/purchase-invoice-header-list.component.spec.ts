@@ -5,8 +5,8 @@ import { CustomFieldCatalogService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
-import rootEn from '../../../../../../../../public/i18n/en.json';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
+import rootEn from '../../../../../../../../public/i18n/en.json';
 import PurchaseInvoiceHeaderListComponent from './purchase-invoice-header-list.component';
 
 describe('PurchaseInvoiceHeaderListComponent', () => {
