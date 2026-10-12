@@ -32,6 +32,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     it('maps every header field the OCR returns', () => {
       const { header } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(ocrResult(), {
         legalEntityId: 'le-1',
+        totalAmountTolerance: 0.01,
       });
 
       expect(header).toEqual({
@@ -77,7 +78,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             total: null,
           },
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(header).toEqual({
@@ -122,7 +123,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               },
             },
           }),
-          { legalEntityId: null },
+          { legalEntityId: null, totalAmountTolerance: 0.01 },
         ).header;
 
       it('writes the address fields and an alpha-2 country code', () => {
@@ -171,6 +172,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     it('never fills the relations the identification step resolves later', () => {
       const { header } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(ocrResult(), {
         legalEntityId: null,
+        totalAmountTolerance: 0.01,
       });
 
       expect(header).not.toHaveProperty('businessPartnerId');
@@ -188,7 +190,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { description: 'Service', quantity: 1, unitPrice: 80, amount: 80, taxRate: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions).toEqual([
@@ -228,7 +230,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { description: null, quantity: null, unitPrice: null, amount: null, taxRate: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions[0].position).toMatchObject({
@@ -248,7 +250,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { description: 'Bulk', quantity: 3, unitPrice: 3.333, amount: 10.5, taxRate: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions[0].position).toMatchObject({ subtotal: 10, positionTotal: 10.5 });
@@ -261,7 +263,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { description: 'Lump sum', quantity: null, unitPrice: null, amount: 55, taxRate: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions[0].position).toMatchObject({ subtotal: 55, positionTotal: 55 });
@@ -274,7 +276,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { description: 'x'.repeat(600), quantity: 1, unitPrice: 1, amount: 1, taxRate: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions[0].position.description).toHaveLength(510);
@@ -285,7 +287,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         ocrResult({
           lines: [{ description: 'Exempt', quantity: 1, unitPrice: 5, amount: 5, taxRate: 0 }],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(positions[0].taxes).toEqual([{ percentage: 0 }]);
@@ -302,7 +304,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           ],
           taxes: [{ rate: 21, taxableAmount: 20, taxAmount: 4.2 }],
         }),
-        { legalEntityId: 'le-1' },
+        { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
 
     it('marks the invoice with manual tax amounts: the breakdown stores the amounts read', () => {
@@ -352,6 +354,148 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     });
   });
 
+  describe('line amounts printed with the tax included', () => {
+    // CORVELA 2026/000001: lines add up to the total (261.00), subtotal 237.27, tax 23.73 (VAT 10 %).
+    const corvela = (taxRate: number | null, tolerance = 0.01) =>
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: {
+            ...ocrResult().header,
+            subtotal: 237.27,
+            totalTax: 23.73,
+            total: 261,
+          },
+          lines: [
+            { description: 'Room', quantity: 2, unitPrice: 55, amount: 110, taxRate },
+            { description: 'Breakfast', quantity: null, unitPrice: null, amount: 88, taxRate },
+            { description: 'Parking', quantity: null, unitPrice: null, amount: 63, taxRate },
+          ],
+          taxes: [{ rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: tolerance },
+      );
+
+    it('stores the net amount in positionTotal and in the snapshot positions, with the line percentage', () => {
+      const mapped = corvela(10);
+      const totals = (positions: { position: { positionTotal: number } }[]) =>
+        positions.map(({ position }) => position.positionTotal);
+
+      expect(totals(mapped.positions)).toEqual([100, 80, 57.27]);
+      expect(totals(mapped.header.extractedData.positions)).toEqual([100, 80, 57.27]);
+    });
+
+    it('converts proportionally when the lines carry no percentage', () => {
+      const mapped = corvela(null);
+
+      expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([
+        100, 80, 57.27,
+      ]);
+    });
+
+    it('leaves the header amounts and the tax breakdown as read', () => {
+      const mapped = corvela(10);
+
+      expect(mapped.header).toMatchObject({ subtotal: 237.27, taxAmount: 23.73, totalAmount: 261 });
+      expect(mapped.taxBreakdowns).toEqual([{ percentage: 10, base: 237.27, amount: 23.73 }]);
+    });
+
+    it('reports the conversion with the amounts before and after, per position', () => {
+      expect(corvela(10).lineAmountsConversion).toEqual({
+        subtotal: 237.27,
+        total: 261,
+        tolerance: 0.01,
+        lines: [
+          { positionNumber: 1, before: 110, after: 100 },
+          { positionNumber: 2, before: 88, after: 80 },
+          { positionNumber: 3, before: 63, after: 57.27 },
+        ],
+      });
+    });
+
+    it('reports a null amount of a line as null before and after', () => {
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 200, total: 220 },
+          lines: [
+            { description: 'A', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+            { description: 'B', quantity: null, unitPrice: null, amount: null, taxRate: null },
+            { description: 'C', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(mapped.lineAmountsConversion?.lines[1]).toEqual({
+        positionNumber: 2,
+        before: null,
+        after: null,
+      });
+    });
+
+    it('reads the lines as net when they add up to the subtotal, and reports no conversion', () => {
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          lines: [
+            { description: 'A', quantity: null, unitPrice: null, amount: 20, taxRate: 21 },
+            { description: 'B', quantity: null, unitPrice: null, amount: 80, taxRate: null },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([20, 80]);
+      expect(mapped.lineAmountsConversion).toBeNull();
+    });
+
+    it('keeps the amounts as read and reports no conversion when the lines add up to neither', () => {
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          lines: [
+            { description: 'A', quantity: null, unitPrice: null, amount: 50, taxRate: null },
+            { description: 'B', quantity: null, unitPrice: null, amount: 30, taxRate: null },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([50, 30]);
+      expect(
+        mapped.header.extractedData.positions.map(({ position }) => position.positionTotal),
+      ).toEqual([50, 30]);
+      expect(mapped.lineAmountsConversion).toBeNull();
+    });
+
+    it('matches the totals within the tolerance it receives', () => {
+      const lines = [
+        { description: 'A', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+        { description: 'B', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+      ];
+      const withTolerance = (totalAmountTolerance: number) =>
+        businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+          ocrResult({ header: { ...ocrResult().header, subtotal: 200, total: 220.04 }, lines }),
+          { legalEntityId: 'le-1', totalAmountTolerance },
+        );
+
+      expect(withTolerance(0.05).lineAmountsConversion).not.toBeNull();
+      expect(withTolerance(0.01).lineAmountsConversion).toBeNull();
+    });
+
+    it('does not touch the OCR result it maps', () => {
+      const result = ocrResult({
+        header: { ...ocrResult().header, subtotal: 200, total: 220 },
+        lines: [{ description: 'A', quantity: null, unitPrice: null, amount: 220, taxRate: 10 }],
+      });
+      const before = structuredClone(result);
+
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
+        legalEntityId: null,
+        totalAmountTolerance: 0.01,
+      });
+
+      expect(result).toEqual(before);
+    });
+  });
+
   describe('tax breakdown', () => {
     it('maps rate, taxable base and tax amount as printed, with no catalogue match', () => {
       const { taxBreakdowns } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
@@ -361,7 +505,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             { rate: null, taxableAmount: null, taxAmount: null },
           ],
         }),
-        { legalEntityId: null },
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
       expect(taxBreakdowns).toEqual([
