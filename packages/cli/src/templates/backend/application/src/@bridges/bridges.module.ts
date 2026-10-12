@@ -11,6 +11,9 @@ import { Global, Module } from '@nestjs/common';
  * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
  * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
  * module; they are imported transitively through the supplier modules.
+ * Exception (HR-BRIDGES-003, E3): the adapters of a supplier that ships in an optional package
+ * (`IamOperatorAccountReaderAdapter`, iam being part of `identity`) are registered here, and the
+ * supplier module exports only the service they inject.
  *
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.
