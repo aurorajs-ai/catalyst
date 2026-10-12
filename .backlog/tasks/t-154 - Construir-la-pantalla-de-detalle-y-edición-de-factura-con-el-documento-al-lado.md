@@ -1,10 +1,10 @@
 ---
 id: T-154
 title: Construir la pantalla de detalle y edición de factura con el documento al lado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-12 17:28'
+updated_date: '2026-10-12 17:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -107,5 +107,10 @@ PR mergeado: tarea completada.
 created: 2026-10-12 17:28
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-154 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-12 17:32
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
