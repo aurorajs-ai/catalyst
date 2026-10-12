@@ -8,6 +8,7 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
   formatAmount,
+  type PassThroughTaxIds,
   type PurchaseInvoiceReviewView,
   type PurchaseInvoiceReviewWarning,
   type ReviewBreakdownModel,
@@ -90,7 +91,10 @@ interface AmountMismatchDetail {
                       class="text-right tabular-nums"
                       hlmTd
                     >
-                      @if (isManual() && isEditing() && amountFieldOf(row.key); as field) {
+                      @if (
+                        isManual() && isEditing() && !isPassThrough(row) && amountFieldOf(row.key);
+                        as field
+                      ) {
                         <input
                           data-testid="breakdown-amount-input"
                           type="number"
@@ -231,6 +235,8 @@ export class PurchaseInvoiceBreakdown {
 
   /** Names of the catalog taxes by id: a row read by the extraction carries none. */
   readonly taxNames = input<Record<string, string>>({});
+  /** Catalog taxes of category PASS_THROUGH: the amount of their row is the base, never typed. */
+  readonly passThroughTaxIds = input<PassThroughTaxIds>(new Set());
 
   // signals
   protected readonly isEditing = computed(() => this.mode() === 'edit');
@@ -245,6 +251,10 @@ export class PurchaseInvoiceBreakdown {
   });
 
   protected readonly amountText = formatAmount;
+
+  protected isPassThrough(row: { taxId?: string | null }): boolean {
+    return row.taxId != null && this.passThroughTaxIds().has(row.taxId);
+  }
 
   protected modeText(t: (key: string) => string): string {
     return t(

@@ -44,6 +44,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
+  FiscalTaxCategoryEnum,
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPaymentMethod,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -62,6 +63,7 @@ import {
 import {
   addPosition,
   buildReviewModel,
+  groupReviewWarnings,
   legalEntityOptionOf,
   mergePreviewIntoView,
   movePosition,
@@ -76,6 +78,7 @@ import {
   toPreviewPayload,
   toSavePayload,
   viewFromModel,
+  type PassThroughTaxIds,
   type PurchaseInvoiceReviewDefinitions,
   type PurchaseInvoiceReviewPreview,
   type PurchaseInvoiceReviewView,
@@ -426,6 +429,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               [lineGroups]="lineGroups()"
               [mode]="mode()"
               [positions]="signalForm.positions"
+              [taxNames]="taxNames()"
               [taxOptions]="taxOptions()"
               [view]="view()"
               (lineAdd)="onLineAdd()"
@@ -451,6 +455,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
               [breakdowns]="signalForm.taxBreakdowns"
               [hasManualTaxAmounts]="signalForm.hasManualTaxAmounts"
               [mode]="mode()"
+              [passThroughTaxIds]="passThroughTaxIds()"
               [taxNames]="taxNames()"
               [view]="view()"
             />
@@ -600,11 +605,12 @@ export class PurchaseInvoiceHeaderFormComponent {
   });
 
   // suppliers: only the ones assigned to the legal entity, plus the current one wherever it is
-  private readonly selectedSupplier = linkedSignal<ReviewSelectOption | null>(() => {
+  private readonly storedSupplier = computed<ReviewSelectOption | null>(() => {
     const supplier = this.initial()?.businessPartner;
 
     return supplier ? supplierOptionOf(supplier) : null;
   });
+  private readonly selectedSupplier = linkedSignal(() => this.storedSupplier());
   private readonly supplierQuery = computed(
     () => ({
       legalEntityId: this.model().legalEntityId,
@@ -657,6 +663,15 @@ export class PurchaseInvoiceHeaderFormComponent {
   protected readonly taxNames = computed(() =>
     Object.fromEntries(this.taxCatalog().map(({ id, name }) => [id, name])),
   );
+  /** Catalog taxes whose breakdown row is always its base: a typed amount would be ignored. */
+  protected readonly passThroughTaxIds = computed<PassThroughTaxIds>(
+    () =>
+      new Set(
+        this.taxCatalog()
+          .filter(({ category }) => category === FiscalTaxCategoryEnum.PASS_THROUGH)
+          .map(({ id }) => id),
+      ),
+  );
   protected readonly taxOptions = computed(() =>
     this.taxCatalog().map(({ id, name, percentage }) => taxOptionOf({ id, name, percentage })),
   );
@@ -666,7 +681,7 @@ export class PurchaseInvoiceHeaderFormComponent {
   private readonly previewRequest = computed(() => ({
     initial: this.initial(),
     mode: this.mode(),
-    payload: toPreviewPayload(this.model()),
+    payload: toPreviewPayload(this.model(), this.passThroughTaxIds()),
   }));
   private readonly previewResult = linkedSignal<
     { initial: unknown; mode: 'view' | 'edit' },
@@ -683,7 +698,11 @@ export class PurchaseInvoiceHeaderFormComponent {
 
     return this.isEditing() && preview
       ? mergePreviewIntoView(this.model(), preview)
-      : viewFromModel(this.model(), this.liveVerdicts());
+      : viewFromModel(
+          this.model(),
+          this.liveVerdicts(),
+          preview ? groupReviewWarnings(preview.warnings) : undefined,
+        );
   });
 
   constructor() {
@@ -721,7 +740,9 @@ export class PurchaseInvoiceHeaderFormComponent {
           legalEntityTin: preview.legalEntityTin,
         });
         if (this.isEditing()) {
-          this.model.update((current) => reconcileBreakdowns(current, preview));
+          this.model.update((current) =>
+            reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+          );
         }
       });
   }
@@ -730,13 +751,14 @@ export class PurchaseInvoiceHeaderFormComponent {
   /** Validates the whole form and, when it is valid, emits the payload of the save operation. */
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(toSavePayload(this.model(), this.definitions()));
+      this.save.emit(toSavePayload(this.model(), this.definitions(), this.passThroughTaxIds()));
     });
   }
 
   /** Drops every unsaved change: the loaded values come back, with no selector flag. */
   reset(): void {
     this.signalForm().reset(this.seed());
+    this.selectedSupplier.set(this.storedSupplier());
   }
 
   protected dateText = formatIsoDate;

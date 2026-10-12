@@ -81,9 +81,9 @@
 
 ## 16. Verification gates
 
-- [ ] 16.1 SPEC CONFORMITY — in FRESH context, by a read-only verifier (not the implementer): walk every requirement and scenario of both delta specs and classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to implementation before 16.2
-- [ ] 16.2 SECURITY REVIEW — `/security-review` over the change's diff in FRESH context (new public query and mutation with `@Auth`, removed mutations, permission wiring); fix confirmed findings before 16.3
-- [ ] 16.3 FINAL VERIFICATION — `judgment-day` with two blind judges in FRESH context, orchestrator-verified findings, fixes, one scoped re-judge; judges also check test quality ("would this test fail if the logic broke?"); no `/code-review high` because `packages/` is not touched
+- [x] 16.1 SPEC CONFORMITY — in FRESH context, by a read-only verifier (not the implementer): walk every requirement and scenario of both delta specs and classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to implementation before 16.2
+- [x] 16.2 SECURITY REVIEW — `/security-review` over the change's diff in FRESH context (new public query and mutation with `@Auth`, removed mutations, permission wiring); fix confirmed findings before 16.3
+- [x] 16.3 FINAL VERIFICATION — `judgment-day` with two blind judges in FRESH context, orchestrator-verified findings, fixes, one scoped re-judge; judges also check test quality ("would this test fail if the logic broke?"); no `/code-review high` because `packages/` is not touched
 - [ ] 16.4 Run Prettier and the barrels lint on the diff, the scoped backend and frontend specs, `pnpm br:validate` and `pnpm hr:validate`; tick each acceptance criterion of T-154 with its evidence before opening the PR
 
 ## 17. After archive

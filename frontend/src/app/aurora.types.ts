@@ -2022,9 +2022,10 @@ export type BusinessPartnerPortalReviewPurchaseInvoiceHeaderTaxBreakdownAmountIn
  * Payload of the save operation: the whole review of one invoice, replacing what is stored for the
  * editable fields, positions, position taxes and breakdown rows. The client generates the ids of new
  * lines and taxes; an id missing from the payload is deleted. No amount, percentage, copied supplier
- * or legal-entity field, extractedData or total is accepted: subtotal and taxAmount are derived by the
- * server, the total is the one read. isSupplierSelected is true when the reviewer selected a supplier
- * in the selector during this edit, even the same one: the save then repeats the master-data copy.
+ * or legal-entity field, extractedData or total is accepted: subtotal, taxAmount and totalAmount are
+ * derived by the server and stored; the total read from the document stays only in the extraction
+ * snapshot. isSupplierSelected is true when the reviewer selected a supplier in the selector during
+ * this edit, even the same one: the save then repeats the master-data copy.
  * isLegalEntitySelected says the same of the legal-entity selector, which also assigns a legal entity
  * to an invoice that has none; a null or absent legalEntityId keeps the stored one.
  */

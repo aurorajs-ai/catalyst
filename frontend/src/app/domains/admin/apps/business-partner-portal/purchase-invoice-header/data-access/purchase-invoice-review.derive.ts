@@ -256,14 +256,29 @@ export function selectLegalEntity(
   return { ...model, legalEntityId, isLegalEntitySelected: true };
 }
 
-/** Typed amounts leave only in manual mode, and only for the rows that have one. */
+/** Ids of the catalog taxes of category PASS_THROUGH: their row amount is always its base. */
+export type PassThroughTaxIds = ReadonlySet<string>;
+
+const NO_PASS_THROUGH: PassThroughTaxIds = new Set();
+
+const isPassThroughRow = (row: { taxId?: string | null }, ids: PassThroughTaxIds): boolean =>
+  row.taxId != null && ids.has(row.taxId);
+
+/**
+ * Typed amounts leave only in manual mode, and only for the rows that have one. A pass-through
+ * row never sends one: the backend takes its base as the amount.
+ */
 function manualBreakdownAmounts(
   model: PurchaseInvoiceReviewModel,
+  passThroughTaxIds: PassThroughTaxIds,
 ): { key: string; amount: number }[] {
   if (!model.hasManualTaxAmounts) return [];
 
   return model.taxBreakdowns
-    .filter((row): row is ReviewBreakdownModel & { amount: number } => row.amount !== null)
+    .filter(
+      (row): row is ReviewBreakdownModel & { amount: number } =>
+        row.amount !== null && !isPassThroughRow(row, passThroughTaxIds),
+    )
     .map(({ key, amount }) => ({ key, amount }));
 }
 
@@ -275,6 +290,7 @@ function manualBreakdownAmounts(
 export function toSavePayload(
   model: PurchaseInvoiceReviewModel,
   definitions: PurchaseInvoiceReviewDefinitions = NO_DEFINITIONS,
+  passThroughTaxIds: PassThroughTaxIds = NO_PASS_THROUGH,
 ): ReviewSavePayload {
   return {
     id: model.id,
@@ -310,12 +326,15 @@ export function toSavePayload(
         ),
       ],
     })),
-    taxBreakdownAmounts: manualBreakdownAmounts(model),
+    taxBreakdownAmounts: manualBreakdownAmounts(model, passThroughTaxIds),
   };
 }
 
 /** The payload of the preview operation: what the derivation needs and nothing else. */
-export function toPreviewPayload(model: PurchaseInvoiceReviewModel): ReviewPreviewPayload {
+export function toPreviewPayload(
+  model: PurchaseInvoiceReviewModel,
+  passThroughTaxIds: PassThroughTaxIds = NO_PASS_THROUGH,
+): ReviewPreviewPayload {
   return {
     id: model.id,
     legalEntityId: model.legalEntityId,
@@ -327,7 +346,7 @@ export function toPreviewPayload(model: PurchaseInvoiceReviewModel): ReviewPrevi
       positionTotal: position.positionTotal,
       taxes: position.taxes.map(({ id, taxId }) => ({ id, taxId })),
     })),
-    taxBreakdownAmounts: manualBreakdownAmounts(model),
+    taxBreakdownAmounts: manualBreakdownAmounts(model, passThroughTaxIds),
   };
 }
 
@@ -365,12 +384,13 @@ export interface ReviewTinVerdicts {
 const NO_TIN_VERDICTS: ReviewTinVerdicts = { supplierTin: null, legalEntityTin: null };
 
 /**
- * What the screen shows before any preview: the stored amounts, the verdicts the trace recorded
- * and no other warning.
+ * What the screen shows without editing: the stored amounts, the verdicts it is given and the
+ * warnings of the live preview (none before one answered). Unassigned read rows stay edit-only.
  */
 export function viewFromModel(
   model: PurchaseInvoiceReviewModel,
   tins: ReviewTinVerdicts = NO_TIN_VERDICTS,
+  warnings: ReviewWarningGroups = emptyWarnings(),
 ): PurchaseInvoiceReviewView {
   return {
     positions: [...model.positions]
@@ -388,7 +408,7 @@ export function viewFromModel(
     subtotal: model.subtotal,
     taxAmount: model.taxAmount,
     totalAmount: model.totalAmount,
-    warnings: emptyWarnings(),
+    warnings,
     supplierTin: tins.supplierTin,
     legalEntityTin: tins.legalEntityTin,
   };
@@ -569,12 +589,14 @@ export function removeUnmatchedTax(
  * Aligns the breakdown rows of the model with the rows the preview derived, so every row the
  * screen shows has an amount field to bind. A new row starts with no typed amount (null), except
  * in manual mode, where it starts from the amount shown; an amount already there is never
- * replaced, and a row the lines no longer carry goes. When no row changes the same model comes
+ * replaced (a pass-through row always follows the derived amount, which is its base), and a row
+ * the lines no longer carry goes. When no row changes the same model comes
  * back, so the preview it triggers cannot trigger another one.
  */
 export function reconcileBreakdowns(
   model: PurchaseInvoiceReviewModel,
   preview: PurchaseInvoiceReviewPreview,
+  passThroughTaxIds: PassThroughTaxIds = NO_PASS_THROUGH,
 ): PurchaseInvoiceReviewModel {
   const current = new Map(model.taxBreakdowns.map((row) => [row.key, row]));
   const rows: ReviewBreakdownModel[] = preview.taxBreakdowns.map((derived) => ({
@@ -584,11 +606,12 @@ export function reconcileBreakdowns(
     percentage: derived.percentage ?? null,
     base: derived.base,
     // Manual off: the amount is the calculated one (base x percentage), whatever was typed before.
-    amount: !model.hasManualTaxAmounts
-      ? derived.amount
-      : current.has(derived.key)
-        ? current.get(derived.key)!.amount
-        : derived.amount,
+    amount:
+      !model.hasManualTaxAmounts || isPassThroughRow(derived, passThroughTaxIds)
+        ? derived.amount
+        : current.has(derived.key)
+          ? current.get(derived.key)!.amount
+          : derived.amount,
   }));
   const unchanged =
     rows.length === model.taxBreakdowns.length &&

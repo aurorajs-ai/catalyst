@@ -69,6 +69,7 @@ function setup(
     mode?: 'view' | 'edit';
     groups?: CustomFieldCaptureGroup[];
     view?: PurchaseInvoiceReviewView | null;
+    taxNames?: Record<string, string>;
   } = {},
 ) {
   TestBed.configureTestingModule({
@@ -99,6 +100,7 @@ function setup(
   fixture.componentRef.setInput('taxOptions', TAX_OPTIONS);
   fixture.componentRef.setInput('lineGroups', options.groups ?? []);
   fixture.componentRef.setInput('view', options.view ?? null);
+  fixture.componentRef.setInput('taxNames', options.taxNames ?? {});
   const events: Events = { added: 0, removed: [], moved: [], taxes: [], unmatchedRemoved: [] };
   const grid = fixture.componentInstance;
   grid.lineAdd.subscribe(() => events.added++);
@@ -283,6 +285,43 @@ describe('PurchaseInvoiceLinesGrid', () => {
         'catalog',
       );
       expect(one(all(fixture, 'line-row')[1], 'line-tax-warning')).toBeNull();
+    });
+  });
+
+  describe('catalog tax names', () => {
+    const unnamed = () => [
+      position({
+        taxes: [{ id: 'ptx-1', taxId: 'tax-21', label: null, percentage: 21, amount: 10.5 }],
+      }),
+    ];
+
+    it.each(['edit', 'view'] as const)(
+      'names a catalog tax, which stores no label, with the catalog name in %s mode',
+      async (mode) => {
+        const { fixture } = setup({
+          mode,
+          positions: unnamed(),
+          taxNames: { 'tax-21': 'Standard VAT' },
+        });
+        await settle(fixture);
+
+        expect(all(fixture, 'line-row')[0].textContent).toContain('Standard VAT 21%');
+      },
+    );
+
+    it('falls back to the percentage alone when there is no name at all', async () => {
+      const { fixture } = setup({ mode: 'view', positions: unnamed() });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-row')[0].textContent).not.toContain('null');
+      expect(all(fixture, 'line-row')[0].textContent).toContain('21%');
+    });
+
+    it('falls back to the stored label when the catalog has no name for it', async () => {
+      const { fixture } = setup({ mode: 'view' });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-row')[0].textContent).toContain('VAT 21%');
     });
   });
 
