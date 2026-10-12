@@ -125,4 +125,69 @@ describe('AsyncSearchSelect', () => {
       expect(emitted).toEqual(['same']);
     });
   });
+
+  describe('selected output', () => {
+    // jsdom lacks scrollIntoView, which the combobox calls on the activated item.
+    beforeAll(() => {
+      Element.prototype.scrollIntoView ??= () => undefined;
+      // The load-more sentinel inside the popover is observed with it.
+      globalThis.IntersectionObserver ??= class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return [];
+        }
+      } as unknown as typeof IntersectionObserver;
+      globalThis.ResizeObserver ??= class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      };
+    });
+
+    const open = async () => {
+      componentRef.setInput('options', [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ]);
+      componentRef.setInput('value', 'b');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      input.click();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    const pick = async (label: string) => {
+      const items = Array.from(document.body.querySelectorAll<HTMLElement>('[role="option"]'));
+      items.find((item) => item.textContent?.trim() === label)?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    it('should emit when the user picks the option that is already selected', async () => {
+      const picked: (string | null)[] = [];
+      component.selected.subscribe((value) => picked.push(value));
+      await open();
+
+      await pick('B');
+
+      expect(picked).toEqual(['b']);
+      expect(component.value()).toBe('b');
+    });
+
+    it('should emit when the user picks a different option', async () => {
+      const picked: (string | null)[] = [];
+      component.selected.subscribe((value) => picked.push(value));
+      await open();
+
+      await pick('A');
+
+      expect(picked).toEqual(['a']);
+      expect(component.value()).toBe('a');
+    });
+  });
 });
