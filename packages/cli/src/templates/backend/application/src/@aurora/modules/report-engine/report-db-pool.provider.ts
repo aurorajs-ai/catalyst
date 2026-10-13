@@ -25,9 +25,9 @@ import { REPORT_DB_POOL } from './report-db-pool.token.js';
  * Environment variables (document in `cliter/reporting/CONTEXT.md`):
  *   REPORTS_DB_USER     — read-only PostgreSQL role (SOPS-managed in prod)
  *   REPORTS_DB_PASSWORD — password for the read-only role (SOPS-managed in prod)
- *   REPORTS_DB_HOST     — DB host; falls back to DB_HOST or 'localhost'
- *   REPORTS_DB_NAME     — DB name; falls back to DB_DATABASE or 'aurora'
- *   REPORTS_DB_PORT     — DB port; falls back to DB_PORT or 5432
+ *   REPORTS_DB_HOST     — DB host; falls back to DATABASE_HOST or 'localhost'
+ *   REPORTS_DB_NAME     — DB name; falls back to DATABASE_SCHEMA (the DB name) or 'aurora'
+ *   REPORTS_DB_PORT     — DB port; falls back to DATABASE_PORT or 5432
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  *
@@ -50,11 +50,14 @@ export const reportDbPoolProvider: Provider = {
       );
     }
 
-    const username = reportsDbUser ?? process.env['DB_USERNAME'] ?? 'postgres';
-    const password = process.env['REPORTS_DB_PASSWORD'] ?? process.env['DB_PASSWORD'] ?? '';
-    const host = process.env['REPORTS_DB_HOST'] ?? process.env['DB_HOST'] ?? 'localhost';
-    const database = process.env['REPORTS_DB_NAME'] ?? process.env['DB_DATABASE'] ?? 'aurora';
-    const port = parseInt(process.env['REPORTS_DB_PORT'] ?? process.env['DB_PORT'] ?? '5432', 10);
+    const username = reportsDbUser ?? process.env['DATABASE_USER'] ?? 'postgres';
+    const password = process.env['REPORTS_DB_PASSWORD'] ?? process.env['DATABASE_PASSWORD'] ?? '';
+    const host = process.env['REPORTS_DB_HOST'] ?? process.env['DATABASE_HOST'] ?? 'localhost';
+    const database = process.env['REPORTS_DB_NAME'] ?? process.env['DATABASE_SCHEMA'] ?? 'aurora';
+    const port = parseInt(
+      process.env['REPORTS_DB_PORT'] ?? process.env['DATABASE_PORT'] ?? '5432',
+      10,
+    );
 
     // pg.Pool has no `min` pool-size option (Sequelize's `pool.min`) — clients
     // are created lazily on demand up to `max`; omitting it is behavior-neutral.

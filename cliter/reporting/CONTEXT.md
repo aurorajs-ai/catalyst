@@ -66,16 +66,16 @@ not Sequelize/Drizzle) wired via the `REPORT_DB_POOL` DI token. Credentials are 
 boot via environment variables.
 
 **OPERATOR ACTION (Production)**: Add these to the SOPS-encrypted environment secrets
-(same mechanism as `DB_PASSWORD`). The application will fail the `ReportPreflightService`
+(same mechanism as `DATABASE_PASSWORD`). The application will fail the `ReportPreflightService`
 boot check if `REPORTS_DB_USER` connects with write access.
 
 | Variable              | Required in prod | Default (dev fallback)         | Description                                                         |
 | --------------------- | :--------------: | ------------------------------ | ------------------------------------------------------------------- |
-| `REPORTS_DB_USER`     | YES              | `DB_USERNAME` → `'postgres'`   | PostgreSQL role name. MUST be read-only (no INSERT/UPDATE/DELETE).  |
-| `REPORTS_DB_PASSWORD` | YES              | `DB_PASSWORD` → `''`           | Password for `REPORTS_DB_USER`. Manage via SOPS.                    |
-| `REPORTS_DB_HOST`     | NO               | `DB_HOST` → `'localhost'`      | Database host. Defaults to the main DB host.                        |
-| `REPORTS_DB_NAME`     | NO               | `DB_DATABASE` → `'aurora'`     | Database name. Defaults to the main DB name.                        |
-| `REPORTS_DB_PORT`     | NO               | `DB_PORT` → `5432`             | Database port.                                                      |
+| `REPORTS_DB_USER`     | YES              | `DATABASE_USER` → `'postgres'` | PostgreSQL role name. MUST be read-only (no INSERT/UPDATE/DELETE).  |
+| `REPORTS_DB_PASSWORD` | YES              | `DATABASE_PASSWORD` → `''`     | Password for `REPORTS_DB_USER`. Manage via SOPS.                    |
+| `REPORTS_DB_HOST`     | NO               | `DATABASE_HOST` → `'localhost'` | Database host. Defaults to the main DB host.                        |
+| `REPORTS_DB_NAME`     | NO               | `DATABASE_SCHEMA` → `'aurora'` | Database name. Defaults to the main DB name.                        |
+| `REPORTS_DB_PORT`     | NO               | `DATABASE_PORT` → `5432`       | Database port.                                                      |
 | `REPORT_CLIENT_ROW_CAP` | NO             | `50000`                        | Hard row cap for client-mode reports.                               |
 
 ### Creating the read-only PostgreSQL role (one-time DBA action)
