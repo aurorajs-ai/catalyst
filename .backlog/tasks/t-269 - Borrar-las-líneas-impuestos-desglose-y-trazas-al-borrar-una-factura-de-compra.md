@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-13 21:41'
-updated_date: '2026-10-13 21:51'
+updated_date: '2026-10-13 22:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,17 +46,40 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Borrar una factura por la API borra sus líneas, los impuestos de esas líneas, su desglose de impuestos y sus trazas
-- [ ] #2 La acción DELETE del motor de reglas borra las mismas tablas hijas que la API
-- [ ] #3 Los borrados de las hijas y de la cabecera ocurren en una sola transacción: si uno falla, no se borra nada
-- [ ] #4 Las líneas, el desglose y las trazas de otras facturas no se tocan
-- [ ] #5 Una regla de negocio nueva en purchase-invoice-header.md recoge el borrado en cascada y el código la cita con @rule
+- [x] #1 Borrar una factura por la API borra sus líneas, los impuestos de esas líneas, su desglose de impuestos y sus trazas
+- [x] #2 La acción DELETE del motor de reglas borra las mismas tablas hijas que la API
+- [x] #3 Los borrados de las hijas y de la cabecera ocurren en una sola transacción: si uno falla, no se borra nada
+- [x] #4 Las líneas, el desglose y las trazas de otras facturas no se tocan
+- [x] #5 Una regla de negocio nueva en purchase-invoice-header.md recoge el borrado en cascada y el código la cita con @rule
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit 70fe355c8):
+- AC1: delete-purchase-invoice-header-by-id.service.ts borra impuestos de línea (in: ids de las líneas), líneas, desglose y trazas por purchaseInvoiceHeaderId; test 'deletes the lines, the taxes of those lines, the tax breakdown and the traces of THIS invoice, in the caller transaction'.
+- AC2: la acción DELETE del motor de reglas llama al mismo servicio (rules-engine.registration.ts ~263); tras un DELETE con éxito no se escribe ninguna fila RULE_ACTION (rules-evaluation.service.ts:97; tests 'writes no trace for an invoice a DELETE removed…' y 'still records the trace when the DELETE failed').
+- AC3: todos los borrados usan las repositoryOptions de la transacción del llamador; test 'propagates a failing dependent delete without deleting the invoice'.
+- AC4: el spec comprueba los filtros exactos { purchaseInvoiceHeaderId: { eq } } y { purchaseInvoicePositionId: { in } }.
+- AC5: BR-BPP-PURCHASE-INVOICE-HEADER-022 nueva y BR-016 caso 4 actualizada; @rule en el JSDoc de los dos servicios; br:validate 0 errores, 0 avisos.
+- DoD: 26 ficheros / 397 tests en purchase-invoice-header/ y purchase-invoice-trace/; Prettier limpio; hr:lint-barrels sin violaciones blocking (los 3 avisos son imports hoja de supplier-document de T-268, intencionados por el ciclo).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea lleva mode:supervised
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #449
+<!-- SECTION:NOTES:END -->
