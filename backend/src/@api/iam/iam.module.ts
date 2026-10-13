@@ -11,6 +11,9 @@
  *     import is ever removed, `accounts-by-role`'s report rows are deleted as orphans at the
  *     next boot (see `ReportingSystemReportLoaderService`).
  *   - IamSeeder: seeds the `iam.twoFactor.required` key-value (forced two-factor policy).
+ *   - IamGetAccountsService export: a curated export (HR-BRIDGES-003, E3) injected by
+ *     `IamOperatorAccountReaderAdapter`, which the production-planning package registers in
+ *     BridgesModule. Without it that adapter fails to resolve at boot.
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 import { IamGetAccountsService } from '@app/iam/account/index.js';
