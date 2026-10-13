@@ -38,15 +38,33 @@ When `deployment.provider` is `coolify`, the CLI SHALL require these declaration
 - **THEN** the command exits non-zero, and the error states that an exact version is required
 
 ### Requirement: Coolify admin password is a secret supplied at install time
-The Coolify admin password SHALL be read only from the `CATALYST_COOLIFY_ADMIN_PASSWORD` environment variable, never from `aurora.yaml`. It is required only when Coolify is not yet installed on the target. When it is required and absent, or when it does not meet Coolify's rules (at least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol), provisioning MUST stop before installing Coolify, and the error MUST name the variable and the unmet rule. On a server where Coolify is already installed, provisioning MUST NOT send the password and MUST NOT change the existing admin account.
+The Coolify admin password SHALL be read only from the `CATALYST_COOLIFY_ADMIN_PASSWORD` environment variable, never from `aurora.yaml`. It is required only when the Coolify root user does not exist on the target. When it is required and absent, or when it does not meet Coolify's rules (at least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol), provisioning MUST stop before installing Coolify, and the error MUST name the variable and the unmet rule. On a server where the root user exists, provisioning MUST NOT send the password and MUST NOT change the existing admin account.
 
 #### Scenario: Weak password on a fresh server
 - **WHEN** Coolify is not installed and `CATALYST_COOLIFY_ADMIN_PASSWORD` is `password`
 - **THEN** provisioning stops before installing Coolify, and the error states the unmet rule
 
 #### Scenario: Re-run without the password
-- **WHEN** Coolify is installed at the declared version and `CATALYST_COOLIFY_ADMIN_PASSWORD` is not set
+- **WHEN** Coolify is installed at the declared version, the root user exists, and `CATALYST_COOLIFY_ADMIN_PASSWORD` is not set
 - **THEN** provisioning completes, and the admin account is unchanged
+
+### Requirement: Admin email domain is checked before any remote action
+When the admin password is required, the CLI SHALL resolve the domain of `deployment.coolify.admin.email` before any remote action. When the domain has no MX, A or AAAA record, or its only MX record is the null MX `0 .`, provisioning MUST stop, and the error MUST name `deployment.coolify.admin.email` and state that Coolify requires an email domain with DNS records.
+
+#### Scenario: Domain without mail records
+- **WHEN** the root user does not exist and `deployment.coolify.admin.email` is `ops@example.com`
+- **THEN** provisioning stops before any remote action, and the error names `deployment.coolify.admin.email` and the DNS requirement
+
+### Requirement: Coolify admin account is verified after install
+Provisioning SHALL NOT trust the exit code of the Coolify installer for the admin account. After each Coolify install or re-run, provisioning MUST verify that the root user exists and that public registration is disabled. When either check fails, provisioning MUST exit non-zero, and the error MUST name the server, the two Coolify admin rules (email domain with DNS records, password not found in a breach database) and where to read the Coolify log. When Coolify is installed but the root user does not exist, a later run with corrected values MUST create the admin account. `provision audit` MUST report a missing root user or enabled registration as drift.
+
+#### Scenario: Installer accepts a rejected admin
+- **WHEN** the Coolify seeder rejects the admin password as found in a breach database, and the installer exits zero
+- **THEN** provisioning exits non-zero, and the error names the server and the two admin rules
+
+#### Scenario: Recovery after a rejected admin
+- **WHEN** Coolify is installed with no root user, and provisioning runs again with a valid `CATALYST_COOLIFY_ADMIN_PASSWORD`
+- **THEN** the root user exists, registration is disabled, and the command exits zero
 
 ### Requirement: Private key must be in OpenSSH format
 The CLI SHALL accept only a private key file that the OpenSSH client can read. When the declared key file is in PuTTY format (`.ppk`), the CLI MUST fail before connecting, and the error MUST show the conversion command `puttygen <key>.ppk -O private-openssh -o <key>.pem`. When the key is protected by a passphrase, the CLI MUST NOT prompt for or accept the passphrase. The error MUST tell the developer to load the key into `ssh-agent`.
