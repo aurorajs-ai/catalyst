@@ -3,10 +3,10 @@ id: T-265
 title: >-
   Sacar de la bandeja de documentos de proveedor los documentos ya enlazados a
   una factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-12 22:01'
-updated_date: '2026-10-12 22:01'
+updated_date: '2026-10-13 08:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
