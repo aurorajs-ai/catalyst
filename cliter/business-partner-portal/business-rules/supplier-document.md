@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-10-12
+last_updated: 2026-10-13
 keywords:
   - supplier document
   - documento de proveedor
@@ -664,7 +664,7 @@ Los endpoints tenant de `supplier-document` se autorizan con permisos propios de
 
 | Campo      | Valor                                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                       |
+| Estado     | `derogated`                                                                                       |
 | Severidad  | `blocking`                                                                                     |
 | Origen     | Backlog T-259 (conciliar en la extracción los importes de línea con impuestos incluidos); sustituye a BR-BPP-SUPPLIER-DOCUMENT-013 |
 | Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
@@ -769,6 +769,10 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 - **BR-BPP-PURCHASE-INVOICE-HEADER-004** — la identificación que resuelve `businessPartnerId` y copia datos fiscales sin tocar esta dirección.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia del maestro nunca toca los campos de dirección que esta regla escribe.
 
+### Derogación
+
+Derogada el 2026-10-13 por **BR-BPP-SUPPLIER-DOCUMENT-018** (Backlog T-265). Razón: el documento cuya factura crea la extracción termina en `LINKED` con `linkedAt` en la misma transacción, no en `PROCESSED`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
 ---
 
 ## BR-BPP-SUPPLIER-DOCUMENT-016 — La extracción deduce el porcentaje del desglose de impuestos que el OCR leyó solo con la cuota, si casa con un único impuesto de compras del catálogo
@@ -777,7 +781,7 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 | ---------- | ---------------------------------------------------------------------------------------------- |
 | Estado     | `active`                                                                                       |
 | Severidad  | `blocking`                                                                                     |
-| Origen     | Backlog T-264 (deducir en la extracción el porcentaje del impuesto cuando el OCR no lo lee); extiende BR-BPP-SUPPLIER-DOCUMENT-015 |
+| Origen     | Backlog T-264 (deducir en la extracción el porcentaje del impuesto cuando el OCR no lo lee); extiende BR-BPP-SUPPLIER-DOCUMENT-018 |
 | Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
 | Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData`), purchase-invoice-position-tax, purchase-invoice-tax-breakdown, purchase-invoice-trace |
 
@@ -785,9 +789,9 @@ La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frent
 
 A veces el OCR devuelve el desglose de impuestos con una sola fila que trae únicamente la cuota (`taxAmount`), sin porcentaje ni base, aunque el PDF los imprime. Sin porcentaje, la factura nace con la fila «Impuesto sin identificar», sin impuestos en las líneas y con el aviso de total calculado distinto del leído (BR-BPP-PURCHASE-INVOICE-HEADER-012), y la cuota que se calcula al asignar el impuesto a mano parte de un estado parcial.
 
-Antes de crear la factura, la extracción deduce el porcentaje si, y solo si, se cumplen las cuatro condiciones a la vez: (1) el desglose leído tiene exactamente UNA fila y esa fila no trae porcentaje ni base, pero sí cuota; (2) el subtotal y el total están leídos, el subtotal no es 0 y `subtotal + cuota` cuadra con el total dentro de la tolerancia (`totalAmountTolerance` de la sociedad del documento, leída antes de la transacción, o un céntimo si el documento no tiene sociedad); (3) EXACTAMENTE un impuesto activo de compras del país de la sociedad (puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`; sin sociedad no hay país y no se deduce) da la cuota leída, es decir, `redondear(subtotal x porcentaje / 100)` difiere de la cuota leída como mucho la tolerancia de fila de la sociedad (`rowAmountTolerance`, la misma de BR-BPP-PURCHASE-INVOICE-HEADER-011; la tolerancia total solo se usa en la suma de la condición 2). La comparación es por importe y no por el porcentaje `cuota / subtotal`, porque la cuota está redondeada a céntimos y en un subtotal pequeño ese cociente se aparta del porcentaje real (subtotal 9,09, cuota 0,91: 10,01 %). Solo participan los impuestos que suman al total: se excluyen las retenciones (categorías `WITHHOLDING` y `RENTAL_WITHHOLDING`), porque la suma `subtotal + cuota` no se cumple con ellas. La selección territorial es la de la validación de impuestos (BR-BPP-PURCHASE-INVOICE-HEADER-010): entre los impuestos que casan, los de la región de la sociedad ganan a los nacionales cuando hay alguno. (4) ninguna de las condiciones anteriores falla. Si falla cualquiera, no se deduce nada, no se escribe traza y la factura queda como la dejaría BR-BPP-SUPPLIER-DOCUMENT-015.
+Antes de crear la factura, la extracción deduce el porcentaje si, y solo si, se cumplen las cuatro condiciones a la vez: (1) el desglose leído tiene exactamente UNA fila y esa fila no trae porcentaje ni base, pero sí cuota; (2) el subtotal y el total están leídos, el subtotal no es 0 y `subtotal + cuota` cuadra con el total dentro de la tolerancia (`totalAmountTolerance` de la sociedad del documento, leída antes de la transacción, o un céntimo si el documento no tiene sociedad); (3) EXACTAMENTE un impuesto activo de compras del país de la sociedad (puerto `BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER`; sin sociedad no hay país y no se deduce) da la cuota leída, es decir, `redondear(subtotal x porcentaje / 100)` difiere de la cuota leída como mucho la tolerancia de fila de la sociedad (`rowAmountTolerance`, la misma de BR-BPP-PURCHASE-INVOICE-HEADER-011; la tolerancia total solo se usa en la suma de la condición 2). La comparación es por importe y no por el porcentaje `cuota / subtotal`, porque la cuota está redondeada a céntimos y en un subtotal pequeño ese cociente se aparta del porcentaje real (subtotal 9,09, cuota 0,91: 10,01 %). Solo participan los impuestos que suman al total: se excluyen las retenciones (categorías `WITHHOLDING` y `RENTAL_WITHHOLDING`), porque la suma `subtotal + cuota` no se cumple con ellas. La selección territorial es la de la validación de impuestos (BR-BPP-PURCHASE-INVOICE-HEADER-010): entre los impuestos que casan, los de la región de la sociedad ganan a los nacionales cuando hay alguno. (4) ninguna de las condiciones anteriores falla. Si falla cualquiera, no se deduce nada, no se escribe traza y la factura queda como la dejaría BR-BPP-SUPPLIER-DOCUMENT-018.
 
-El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-015), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-005). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-014).
+El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para que una factura corriente no pague esa lectura. Al deducir: la fila del desglose recibe `base` = el subtotal leído y `percentage` = el del impuesto del catálogo (no el cociente), y la cuota leída no cambia; si las líneas venían con el impuesto incluido (vía 2 de BR-BPP-SUPPLIER-DOCUMENT-018), cada línea sin porcentaje recibe un impuesto con el porcentaje deducido (los importes de línea ya convertidos no cambian). Los valores deducidos se escriben en las filas de la factura y en `extractedData`, igual que los importes convertidos, y `ocrData` no cambia (BR-BPP-SUPPLIER-DOCUMENT-005). La deducción escribe, en la MISMA transacción que la factura, una traza `TAX_RATE_DEDUCED` con el subtotal, la cuota, el total, la tolerancia y el porcentaje deducido. La deducción solo completa datos de la fila; la coincidencia con el catálogo y las validaciones aritméticas posteriores siguen siendo las de la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-012, BR-BPP-PURCHASE-INVOICE-HEADER-014).
 
 ### Casos exhaustivos
 
@@ -848,10 +852,176 @@ El catálogo solo se lee cuando las condiciones (1) y (2) ya se cumplen, para qu
 
 ### Reglas relacionadas
 
-- **BR-BPP-SUPPLIER-DOCUMENT-015** — conciliación de los importes de línea; la deducción se aplica sobre su resultado sin cambiar los importes.
+- **BR-BPP-SUPPLIER-DOCUMENT-018** — conciliación de los importes de línea; la deducción se aplica sobre su resultado sin cambiar los importes.
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única y la deducción no lo toca.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-012** — los avisos de la validación aritmética que una fila sin deducir sigue produciendo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-014** — el veredicto de identificación que casa las filas con el catálogo.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-017 — Un documento `LINKED` deja la bandeja de documentos por procesar del back office y ya no admite escrituras de `supplier-document`
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-265 (la bandeja de documentos de proveedor mostraba los documentos que ya tienen factura); extiende BR-BPP-SUPPLIER-DOCUMENT-018 |
+| Trigger en | business-partner-portal/supplier-document (lecturas y escrituras de back office) |
+| Efecto en  | business-partner-portal/supplier-document (`status`, `linkedAt`)                               |
+
+### Enunciado
+
+El estado final del documento con factura (`LINKED` y `linkedAt`, en la misma transacción que la factura) lo fija BR-BPP-SUPPLIER-DOCUMENT-018. Un documento con factura pertenece al módulo de facturas de compra, sea cual sea su estado: `supplier-document` es solo la etapa previa al vínculo. Por eso, una vez `LINKED`, toda operación pasa a la factura y ninguna escritura de `supplier-document` (actualizar, borrar, rechazar, validar, recuperar) acepta un documento `LINKED`; la única lectura que lo devuelve es `find-by-id`, con la que la revisión de la factura lee su fichero. Solo la extracción lleva un documento a `LINKED`: `update-by-id` rechaza también un payload con `status: LINKED`. La bandeja «Documentos de proveedor» del back office es la de documentos por procesar: los handlers de back office `paginate`, `get` y `find` excluyen SIEMPRE los `LINKED`, para cualquier llamante, añadiendo `status ne LINKED` al `constraint` con un `and` (un filtro del cliente solo puede acotar, nunca ampliar; en `paginate` el `constraint` gobierna también el total). `find-by-id` NO se filtra: la revisión de la factura lee por él el fichero de su documento `LINKED` (URL firmada). La lectura tenant tiene su propio handler y no cambia. `DISCARDED`, `REJECTED` y `ERROR` siguen visibles. La lectura del proveedor (`supplier-document/tenant/paginate`, BR-BPP-SUPPLIER-DOCUMENT-010) no filtra por estado: devuelve sus documentos `LINKED` igual que los demás. Una migración de datos pasó a `LINKED` todos los documentos que ya tenían factura, con `linkedAt` = `processedAt` (o, si faltaba, `updatedAt` o `createdAt`).
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | `paginate`, `get` o `find` del back office, con o sin `constraint` y con o sin `where` propio | No devuelven los documentos `LINKED` (ni el total los cuenta); sí `DISCARDED`, `REJECTED`, `ERROR` y los demás. Un filtro del cliente `status eq LINKED` no los recupera |
+| 2 | `find-by-id` de un documento `LINKED` | Lo devuelve: la revisión de la factura lee su fichero |
+| 3 | Lectura tenant del proveedor | Devuelve todos sus documentos, `LINKED` incluidos |
+| 4 | `update-by-id` o `delete-by-id` sobre un documento `LINKED` | `BadRequestException` («cannot be updated/deleted from status: LINKED»); no se llama al servicio de escritura |
+| 5 | Documento con factura anterior a esta regla, en cualquier estado | La migración lo pasa a `LINKED` con `linkedAt` = `processedAt` (o su sustituto) |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-exclude-linked-supplier-documents.function.ts` — `businessPartnerPortalExcludeLinkedSupplierDocuments()`: añade `status ne LINKED` al `constraint` con un `and`
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.handler.ts` — `main()`: aplica la exclusión al `constraint` (filas y total)
+- `backend/src/@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.handler.ts` — `main()`: aplica la exclusión
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.handler.ts` — `main()`: aplica la exclusión
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts` — `main()`: rechaza un documento `LINKED` (estado almacenado) antes de persistir
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.handler.ts` — `main()`: rechaza borrar un documento `LINKED`
+- `backend/src/database/migrations/drizzle/20261013085856_link-supplier-documents-with-invoice/migration.sql` — migración de datos de los documentos que ya tenían factura
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.handler.spec.ts:'LINKED exclusion'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.handler.spec.ts:'LINKED exclusion'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.handler.spec.ts:'LINKED exclusion'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'LINKED document' > 'rejects the update from the STORED status, whatever the payload says — update service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'LINKED document' > 'still updates a document that is not LINKED'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.handler.spec.ts:'rejects deleting a LINKED document — delete service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.handler.spec.ts:'deletes a %s document'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'moves the document to LINKED with linkedAt in the same write as the link, overriding the PROCESSED outcome'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-018** — fija `LINKED` y `linkedAt` en la transacción de la extracción; esta regla decide qué se hace con ese estado.
+- **BR-BPP-SUPPLIER-DOCUMENT-010** — la lectura tenant, que no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-003** — vínculo 1:1 documento↔factura.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-018 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-015: la extracción concilia los importes de línea con los totales leídos y deja el documento con factura en `LINKED` con `linkedAt`, en la misma transacción
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-265 (sacar de la bandeja los documentos ya enlazados a una factura); sustituye a BR-BPP-SUPPLIER-DOCUMENT-015 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción)                                  |
+| Efecto en  | business-partner-portal/supplier-document (`classification`, `status`, `ocrData`, `ocrConfidenceScore`, `processedAt`, `linkedAt`, `purchaseInvoiceHeaderId`); business-partner-portal/purchase-invoice-header (incluida la dirección del proveedor y `extractedData`), purchase-invoice-position (`positionTotal`), purchase-invoice-position-tax, purchase-invoice-tax-breakdown, purchase-invoice-trace |
+
+### Enunciado
+
+La clasificación es la de BR-BPP-SUPPLIER-DOCUMENT-006 (confianza del OCR frente a los umbrales `discardThreshold` y `doubtThreshold` de key-value, leídos en CADA job): `isInvoice = false` o `confidence < discardThreshold` da `NOT_INVOICE` y `DISCARDED`; `confidence < doubtThreshold` da `DOUBTFUL`; en otro caso `INVOICE`; los dos últimos con la clasificación de BR-BPP-SUPPLIER-DOCUMENT-006 (`PROCESSED` solo mientras no haya factura). Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta original completa, `ocrConfidenceScore` por 100 con 2 decimales, `classification`, `status` a `LINKED` —no a `PROCESSED`: el documento ya tiene factura— y `linkedAt` con el instante de la escritura, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el OCR leyó y nada más, salvo el importe de las líneas, que se concilia con los totales leídos: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, los importes de cabecera (0 cuando faltan) y la dirección del proveedor (`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, cada una recortada a la longitud de su columna y `NULL` cuando el OCR no la leyó, y `supplierCountryCode` solo cuando el país leído son exactamente dos letras, en mayúsculas; cualquier otro valor lo deja a `NULL` para no inventar nunca un código); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después, BR-BPP-PURCHASE-INVOICE-HEADER-004) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Algunas facturas imprimen el importe de cada línea CON el impuesto incluido y el desglose de base e impuesto al pie. Por eso, antes de escribir, el job prueba las dos lecturas de las líneas, en este orden, con una tolerancia que es `totalAmountTolerance` de la sociedad del documento (un céntimo, `0.01`, si no tiene sociedad) y con las sumas redondeadas a céntimos: (1) si la suma de las líneas coincide con el subtotal leído, las líneas son netas y se guardan tal como se leyeron; (2) si no, y coincide con el total leído, las líneas llevan el impuesto incluido y cada importe se convierte a neto — con el porcentaje de la propia línea cuando lo trae (`importe / (1 + porcentaje / 100)`) y, si no, proporcionalmente (`importe x subtotal / total`) —, con cada resultado redondeado a céntimos y el resto del redondeo sumado a la línea de mayor importe (la primera si hay empate), de modo que la suma de las líneas sea EXACTAMENTE el subtotal; un resto mayor que la tolerancia más medio céntimo por línea convertida no es redondeo (el porcentaje de alguna línea no casa con el pie) y la factura sigue la vía 3; (3) si no coincide con ninguno, si el resto no es redondeo, o si el OCR no leyó el subtotal o el total, los importes se guardan tal como se leyeron y la revisión muestra los avisos de BR-BPP-PURCHASE-INVOICE-HEADER-012 (esta regla no los duplica). El importe convertido se escribe en `positionTotal` y en las posiciones de `extractedData`; `ocrData`, los importes de cabecera y el desglose de impuestos conservan lo leído. Una línea sin importe queda fuera de las sumas. Toda conversión escribe en la misma transacción una traza `LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED` con el subtotal, el total, la tolerancia y, por posición, el importe antes y después; sin conversión no se escribe traza. La sociedad se lee antes de abrir la transacción. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-015.
+
+### Casos exhaustivos
+
+| # | Clasificación | Resultado en base de datos |
+| - | ------------- | -------------------------- |
+| 1 | `NOT_INVOICE` | Resultado del documento en una escritura; sin factura |
+| 2 | `INVOICE`     | Documento (en `LINKED`, con `linkedAt`) + factura + líneas + impuestos + vínculo, confirmados juntos |
+| 3 | `DOUBTFUL`    | Igual que `INVOICE`; la factura acabará en `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-015) |
+| 4 | `INVOICE` o `DOUBTFUL`, y falla la escritura de una línea, de la traza o del documento | No queda nada escrito; el documento sigue en `PROCESSING` y el reintento repite el OCR |
+| 5 | `INVOICE` o `DOUBTFUL`, y el OCR no leyó fecha, moneda o importes | La factura nace con `invoiceDate` o `currencyCode` a `null` y los importes a 0; un revisor los completa |
+| 6 | `INVOICE` o `DOUBTFUL`, y el OCR leyó la dirección con país de dos letras (`ES` o `es`) | `supplierAddressLine1/2`, `supplierCity`, `supplierPostalCode`, `supplierProvince` con lo leído y `supplierCountryCode` = `ES` |
+| 7 | `INVOICE` o `DOUBTFUL`, y el país leído no son dos letras (`ESP`, `Spain`) o falta | `supplierCountryCode` a `NULL`; el resto de la dirección se guarda |
+| 8 | `INVOICE` o `DOUBTFUL`, y el OCR no leyó dirección | Los seis campos de dirección a `NULL` |
+| 9 | `INVOICE` o `DOUBTFUL`, y algún valor de dirección supera su columna | Se recorta a 255 (líneas), 128 (ciudad, provincia) o 64 (código postal) |
+| 10 | Las líneas suman el subtotal leído (dentro de la tolerancia) | Vía 1: `positionTotal` tal como se leyó; sin traza |
+| 11 | Las líneas suman el subtotal y este es igual al total (factura sin impuesto) | Vía 1: el subtotal se prueba primero, no se convierte nada |
+| 12 | Las líneas suman el total y no el subtotal, y todas traen porcentaje (factura CORVELA 2026/000001: líneas 261,00, subtotal 237,27, IVA 10 %) | Vía 2: cada `positionTotal` = importe / 1,10 redondeado; el resto del redondeo va a la línea mayor; la suma es exactamente el subtotal; `extractedData` lleva los mismos importes; traza `LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED` |
+| 13 | Las líneas suman el total y no el subtotal, y ninguna trae porcentaje | Vía 2: cada `positionTotal` = importe x subtotal / total redondeado; el resto del redondeo va a la línea mayor (a la primera si hay empate), sea positivo o negativo; la suma es exactamente el subtotal |
+| 14 | Las líneas suman el total y no el subtotal, y unas traen porcentaje y otras no | Vía 2: cada línea se convierte con su método; el resto del redondeo va a la línea mayor |
+| 15 | Una línea sin importe en una conversión | Queda sin importe (`positionTotal` 0) y fuera de las sumas; en la traza, `before` y `after` a `null` |
+| 16 | Las líneas no suman ni el subtotal ni el total | Vía 3: `positionTotal` tal como se leyó, sin traza; la revisión muestra el aviso `TOTAL_AMOUNT_MISMATCH` (`LINES_VS_SUBTOTAL`) de BR-BPP-PURCHASE-INVOICE-HEADER-012 |
+| 17 | El OCR no leyó el subtotal o el total | Vía 3: nunca se convierte |
+| 18 | La sociedad del documento tiene `totalAmountTolerance` (por ejemplo 0,05) | Las sumas se comparan con esa tolerancia; la traza la registra |
+| 19 | El documento no tiene sociedad | Tolerancia de un céntimo (`0.01`); no se lee ninguna sociedad |
+| 20 | Las líneas suman el total, pero el resto de la conversión supera la tolerancia más medio céntimo por línea (líneas 110 y 110 al 21 % con subtotal 200 y total 220: resto 18,18) | Vía 3: `positionTotal` tal como se leyó, sin traza; la revisión muestra el aviso `LINES_VS_SUBTOTAL` |
+| 21 | Las líneas suman el total y el resto supera la tolerancia, pero no medio céntimo por línea (cuatro líneas de 4,24 al 21 %, subtotal 14,02, total 16,96, sin sociedad: resto 0,02 ≤ 0,03) | Vía 2: es redondeo; el resto va a la línea mayor y la suma es exactamente el subtotal |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el OCR devuelve el porcentaje de la línea (`taxRate`) cuando la línea lo imprime; si no lo imprime, la conversión proporcional supone un único tipo de impuesto repartido por igual entre las líneas sin porcentaje.
+- **[ASUNCIÓN]**: `unitPrice` y `subtotal` de la posición (cantidad x precio unitario, o el importe impreso si falta alguno) NO se convierten: la validación de impuestos y la derivación de la revisión solo leen `positionTotal`, y la pantalla de detalle solo muestra el precio unitario como texto informativo. Un seguimiento puede convertirlos si se necesita coherencia en el análisis de costes.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts` — `businessPartnerPortalReconcileInvoiceLineAmounts()`: las tres vías y la conversión a neto con el resto en la línea mayor
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — `businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice()`: escribe el importe conciliado en `positionTotal` y en `extractedData`, y devuelve `lineAmountsConversion`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — `main()`: lee la tolerancia de la sociedad y escribe la traza en la transacción única
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: resultado del documento, rama `NOT_INVOICE` y entrega al creador de la factura
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `classify()`: regla de descarte y de duda
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts` — `readAddress()`: `VendorAddress` de Azure al objeto `supplierAddress` del puerto
+- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'stores a NOT_INVOICE outcome in ONE plain write and creates no invoice'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'isInvoice=%s confidence=%s -> classification %s, status %s'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'lets a failed creation propagate as a retryable error: no completion, no further write'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'writes the invoice entry, header, positions, taxes, breakdown and the document outcome in ONE committed transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'moves the document to LINKED with linkedAt in the same write as the link, overriding the PROCESSED outcome'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'commits nothing and propagates the error when a write fails mid-way, so the job retries the OCR'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'line amounts printed with the tax included' > 'stores the net amounts and writes the conversion trace in the same transaction'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'line amounts printed with the tax included' > 'commits no invoice when the trace write fails'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'line amounts printed with the tax included' > 'writes no trace when the lines are read as printed'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'line amounts printed with the tax included' > 'compares the sums with the total tolerance of the legal entity of the document'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'line amounts printed with the tax included' > 'uses one cent without a legal entity and reads no entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'keeps the missing read data as null and defaults the amounts to 0'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'header' > 'supplier address' > 'writes the address fields and an alpha-2 country code'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'header' > 'supplier address' > 'cuts over-long values to the column length'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'stores the net amount in positionTotal and in the snapshot positions, with the line percentage'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'converts proportionally when the lines carry no percentage'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'reports the conversion with the amounts before and after, per position'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'reports a null amount of a line as null before and after'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'reads the lines as net when they add up to the subtotal, and reports no conversion'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'keeps the amounts as read and reports no conversion when the lines add up to neither'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'matches the totals within the tolerance it receives'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'line amounts printed with the tax included' > 'does not touch the OCR result it maps'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the subtotal' > 'keeps the amounts as read'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the subtotal' > 'keeps them as read within the tolerance of the legal entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the subtotal' > 'prefers the subtotal when it also equals the total (no tax)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'converts each amount with the percentage of its line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'converts proportionally by subtotal / total when the lines carry no percentage'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'puts the rounding remainder on the largest line so the sum is exactly the subtotal'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'takes a negative remainder from the largest line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'mixes both methods: lines with a percentage use it, the others the proportion'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'puts a non-zero rounding remainder of a mixed reading on the largest line'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'does not convert when the rounding remainder exceeds the tolerance (percentage misread)'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'accepts the rounding drift of several lines beyond the tolerance'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'leaves a line without amount as null and out of the sums'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'matches the total within the tolerance of the legal entity'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to the total and not to the subtotal' > 'does not match the total with a tolerance of one cent when it is two cents off'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to neither' > 'keeps the amounts as read'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'the lines add up to neither' > 'does not convert when %s was not read'`
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'supplier address' > 'maps VendorAddress field by field'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-015** — derogada por esta regla; misma redacción, pero el documento con factura termina en `LINKED` con `linkedAt` y no en `PROCESSED`.
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — la bandeja del back office excluye los `LINKED`; la lectura tenant no cambia.
+- **BR-BPP-SUPPLIER-DOCUMENT-006** — clasificación, conservada desde 012.
+- **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` sigue siendo de escritura única, dentro de la transacción de la factura, y la conversión no lo toca.
+- **BR-BPP-SUPPLIER-DOCUMENT-007** — fija cómo el fallo del job queda registrado en el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-014** — una clave de configuración ausente hace fallar el job antes de llamar al OCR.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-001** — número interno de la factura creada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-012** — los avisos de la validación aritmética que la vía 3 deja a la revisión.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-015** — flujo que sigue a la confirmación de la transacción.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-004** — la identificación que resuelve `businessPartnerId` y copia datos fiscales sin tocar esta dirección.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-006** — la copia del maestro nunca toca los campos de dirección que esta regla escribe.
 
 ---
 
