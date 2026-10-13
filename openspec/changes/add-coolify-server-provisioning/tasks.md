@@ -60,13 +60,13 @@
 
 ## 8. Real VM verification
 
-- [ ] 8.1 On a fresh disposable Ubuntu 24.04 VM, reachable only by a `.pem` key, with a test `aurora.yaml`, run `catalyst provision` (built CLI). Verify that it exits zero, prints the tunnel command, and that the dashboard loads through the tunnel with the declared admin account
-- [ ] 8.2 Run `catalyst provision audit`. Verify that it exits zero with no drift and that the probe reports 22 open and 8000/6001/6002 closed
-- [ ] 8.3 Run `catalyst provision` again. Verify the run reports zero changed items and that `/data/coolify/source/.env` `APP_KEY` is unchanged (hash before/after)
+- [x] 8.1 On a fresh disposable Ubuntu 24.04 VM, reachable only by a `.pem` key, with a test `aurora.yaml`, run `catalyst provision` (built CLI). Verify that it exits zero, prints the tunnel command, and that the dashboard loads through the tunnel with the declared admin account
+- [x] 8.2 Run `catalyst provision audit`. Verify that it exits zero with no drift and that the probe reports 22 open and 8000/6001/6002 closed
+- [x] 8.3 Run `catalyst provision` again. Verify the run reports zero changed items and that `/data/coolify/source/.env` `APP_KEY` is unchanged (hash before/after)
 - [ ] 8.4 Drift checks: set `PasswordAuthentication yes` by hand, then open 8000 with `ufw route allow`. Verify that the audit reports each one and exits non-zero, and that the server is untouched by the audit. Then run `provision` and verify the audit is clean again
-- [ ] 8.5 Negative checks: run two concurrent provisions (the second fails with "another run in progress"), declare a `.ppk` key (the `puttygen` hint is shown, no connection is made), and use a sudo user with `CATALYST_SUDO_PASSWORD`. Verify with `ps` on the laptop and the target during the run and with `grep` over `aurora-deploy.log` that no secret appears
-- [ ] 8.6 Reboot the VM. Verify that SSH is reachable, the Coolify containers are back, the firewall rules survive (audit clean), Coolify validates its localhost server, and the image tags match the declared version. Record the bootstrap and total run times in design.md
-- [ ] 8.7 Admin assertion: on a fresh VM, run `provision` with `CATALYST_COOLIFY_ADMIN_PASSWORD=Password1!` (passes the local rules, found in breach databases). Verify that it exits non-zero naming the two admin rules and that the dashboard registration is closed by the firewall (8000 unreachable from outside). Run it again with a strong password and verify that the root user exists, `is_registration_enabled` is `f` and the command exits zero
+- [x] 8.5 Negative checks: run two concurrent provisions (the second fails with "another run in progress"), declare a `.ppk` key (the `puttygen` hint is shown, no connection is made), and use a sudo user with `CATALYST_SUDO_PASSWORD`. Verify with `ps` on the laptop and the target during the run and with `grep` over `aurora-deploy.log` that no secret appears
+- [x] 8.6 Reboot the VM. Verify that SSH is reachable, the Coolify containers are back, the firewall rules survive (audit clean), Coolify validates its localhost server, and the image tags match the declared version. Record the bootstrap and total run times in design.md
+- [x] 8.7 Admin assertion: on a fresh VM, run `provision` with `CATALYST_COOLIFY_ADMIN_PASSWORD=Password1!` (passes the local rules, found in breach databases). Verify that it exits non-zero naming the two admin rules and that the dashboard registration is closed by the firewall (8000 unreachable from outside). Run it again with a strong password and verify that the root user exists, `is_registration_enabled` is `f` and the command exits zero
 
 ## 9. Closing gates
 
