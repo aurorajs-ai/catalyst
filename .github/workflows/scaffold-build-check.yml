@@ -1,12 +1,14 @@
-# Fails the PR if the project that `catalyst new`, `catalyst add identity` and `catalyst add production-planning`
-# assemble does not build.
+# Fails the PR if the project that `catalyst new`, `catalyst add identity`, `catalyst add reporting` and
+# `catalyst add production-planning` assemble does not build.
 #
 # What each gate guarantees:
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, and both stacks of
-#     `new` + `add identity` and of `new` + `add identity` + `add production-planning`, compile,
-#     and the backend module graph loads. `production-planning` requires `identity`, so the second
-#     assembly installs it on top of the first.
+#     `new` + `add identity`, of `new` + `add identity` + `add reporting` and of that plus
+#     `add production-planning`, compile, and the backend module graph loads. `reporting` and
+#     `production-planning` require `identity`, so each assembly installs on top of the previous one.
+#     Reporting goes in before production-planning so the first one proves it compiles with no cube
+#     but the identity one; production-planning then contributes its cube to the same registry.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
 # The CLI under test is the one built from this commit, never a published version; its stdin is
@@ -85,6 +87,22 @@ jobs:
         run: pnpm --filter aurora-back build
 
       - name: Build the frontend with identity installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-front build
+
+      - name: Install the reporting package with catalyst add
+        working-directory: ${{ runner.temp }}/app
+        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add reporting < /dev/null
+
+      - name: Build the backend with reporting installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-back build
+
+      - name: Load the compiled backend module graph with reporting installed
+        working-directory: ${{ runner.temp }}/app/backend
+        run: node -e "await import('./dist/src/app.module.js')"
+
+      - name: Build the frontend with reporting installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
