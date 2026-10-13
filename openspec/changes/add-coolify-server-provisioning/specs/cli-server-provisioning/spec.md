@@ -49,10 +49,10 @@ The Coolify admin password SHALL be read only from the `CATALYST_COOLIFY_ADMIN_P
 - **THEN** provisioning completes, and the admin account is unchanged
 
 ### Requirement: Admin email domain is checked before any remote action
-When the admin password is required, the CLI SHALL resolve the domain of `deployment.coolify.admin.email` before any remote action. When the domain has no MX, A or AAAA record, or its only MX record is the null MX `0 .`, provisioning MUST stop, and the error MUST name `deployment.coolify.admin.email` and state that Coolify requires an email domain with DNS records.
+When `CATALYST_COOLIFY_ADMIN_PASSWORD` is set, the CLI SHALL resolve the domain of `deployment.coolify.admin.email` before any remote action. When the domain has no MX, A or AAAA record, or its only MX record is the null MX `0 .`, provisioning MUST stop, and the error MUST name `deployment.coolify.admin.email` and state that Coolify requires an email domain with DNS records.
 
 #### Scenario: Domain without mail records
-- **WHEN** the root user does not exist and `deployment.coolify.admin.email` is `ops@example.com`
+- **WHEN** `CATALYST_COOLIFY_ADMIN_PASSWORD` is set and `deployment.coolify.admin.email` is `ops@example.com`
 - **THEN** provisioning stops before any remote action, and the error names `deployment.coolify.admin.email` and the DNS requirement
 
 ### Requirement: Coolify admin account is verified after install
