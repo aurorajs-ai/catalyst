@@ -4,6 +4,7 @@
  */
 import {
   BusinessPartnerPortalSupplierDocument,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
   BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
@@ -13,9 +14,24 @@ import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 // #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+// #region customizations
+/**
+ * A LINKED document belongs to the purchase invoice: nothing about it is updated here. The check
+ * reads the STORED status, so a payload cannot lift it. Only the extraction links a document, so
+ * no payload moves one into LINKED either.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-017
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ */
+// #endregion
 @Injectable()
 export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
   constructor(
@@ -41,6 +57,20 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
         `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, not found`,
       );
     }
+
+    // #region customizations
+    if (supplierDocument.status === BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED) {
+      throw new BadRequestException(
+        `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, cannot be updated from status: ${supplierDocument.status}`,
+      );
+    }
+
+    if (payload.status === BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED) {
+      throw new BadRequestException(
+        `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, cannot be updated to status: ${payload.status}`,
+      );
+    }
+    // #endregion
 
     // #region customizations
     // Enforce the supplier-document ↔ purchase-invoice 1:1 link before persist,

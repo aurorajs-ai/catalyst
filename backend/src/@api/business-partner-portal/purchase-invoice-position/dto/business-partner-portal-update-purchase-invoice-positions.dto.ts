@@ -79,7 +79,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoicePositionsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-015). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting.',
+      'Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-018). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting.',
   })
   positionTotal?: number;
 
