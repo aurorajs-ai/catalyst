@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '../../story.types';
 import type { Option } from '../types';
-import { MultipleSearchSelect } from './multiple-search-select.component';
+import {
+  MultipleSearchSelect,
+  type MultipleSearchSelectOption,
+} from './multiple-search-select.component';
 
 type Story = StoryObj<MultipleSearchSelect>;
 
@@ -26,7 +29,8 @@ const meta: Meta<MultipleSearchSelect> = {
     },
     options: {
       control: 'object',
-      description: 'Full preloaded option list. Filtering is client-side.',
+      description:
+        'Full preloaded option list. Filtering is client-side. An option may declare an optional `group`: when any does, the list renders one labelled section per group.',
     },
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
@@ -69,5 +73,24 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     value: ['t1', 't3'],
+  },
+};
+
+const groupedOptions: MultipleSearchSelectOption[] = [
+  { value: 'vat21', label: 'VAT 21%', group: 'VAT' },
+  { value: 'irpf15', label: 'IRPF 15%', group: 'Withholdings' },
+  { value: 'vat10', label: 'VAT 10%', group: 'VAT' },
+  { value: 'irpf7', label: 'IRPF 7%', group: 'Withholdings' },
+];
+
+export const Grouped: Story = {
+  args: { options: groupedOptions, placeholder: 'Select taxes...' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Options declaring `group` render under one header per group, in order of first appearance; options without a group come first, without header. Filtering hides a group whose options are all filtered out. Selection and the emitted ids do not depend on the groups.',
+      },
+    },
   },
 };

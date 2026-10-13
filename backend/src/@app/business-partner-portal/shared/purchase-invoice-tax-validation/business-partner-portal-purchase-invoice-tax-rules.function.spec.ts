@@ -386,14 +386,14 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
             legalEntity: canarias,
           });
 
-        it('keeps only the withholdings when the read amount is negative', () => {
+        it('keeps only the withholdings when the read amount has the opposite sign of a positive base', () => {
           const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(signedSeven(-7, 93));
 
           expect(result.matches[0].taxId).toBe('irpf-7');
           expect(result.traces).toEqual([]);
         });
 
-        it('keeps every candidate when the read amount is positive: still ambiguous', () => {
+        it('keeps every candidate when the read amount has the same sign as the base: still ambiguous', () => {
           const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(signedSeven(7, 107));
 
           expect(result.matches[0].taxId).toBeNull();
@@ -407,7 +407,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           expect(eventTypes(result)).toEqual([EventType.TAX_AMBIGUOUS]);
         });
 
-        it('leaves a row unmatched when the amount is negative and no withholding has that rate', () => {
+        it('leaves a row unmatched when the amount is opposite to the base and no withholding has that rate', () => {
           const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
             baseInput({
               header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
@@ -421,7 +421,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           expect(eventTypes(result)).toContain(EventType.TAX_UNMATCHED);
         });
 
-        it('matches the only withholding of a national entity when the amount is negative', () => {
+        it('matches the only withholding of a national entity when the amount is opposite to a positive base', () => {
           const irpf15 = tax({
             id: 'irpf-15',
             percentage: 15,
@@ -448,6 +448,161 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           expect(result.matches[0].taxId).toBeNull();
           expect(result.traces[0].detail.candidateCodes).toEqual(['IRPF7', 'N7']);
         });
+      });
+    });
+
+    describe('sign of the read amount against its base', () => {
+      const VAT_10 = tax({ id: 'vat-10', percentage: 10, code: 'V10' });
+      const canarias = {
+        ...baseInput().legalEntity,
+        administrativeAreaLevel1Id: 'region-canarias',
+      };
+      const igic7 = tax({
+        id: 'igic-7',
+        percentage: 7,
+        code: 'IGIC7',
+        administrativeAreaLevel1Id: 'region-canarias',
+      });
+      const irpf7 = tax({ id: 'irpf-7', percentage: 7, code: 'IRPF7', category: 'WITHHOLDING' });
+      const irpf15 = tax({
+        id: 'irpf-15',
+        percentage: 15,
+        code: 'IRPF15',
+        category: 'WITHHOLDING',
+      });
+      const other15 = tax({ id: 'other-15', percentage: 15, code: 'O15' });
+
+      const breakdownOf = (
+        percentage: number,
+        base: number | null,
+        amount: number | null,
+        taxId: string | null = null,
+      ) => [{ id: 'brk', percentage, base, amount, taxId }];
+
+      it('matches VAT on a credit line whose tax amount is negative: the base sets the sign', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: {
+              subtotal: -13.18,
+              totalAmount: -14.5,
+              fiscalPositionId: null,
+              taxAmount: -1.32,
+            },
+            positions: [
+              {
+                id: 'pos-1',
+                positionTotal: -13.18,
+                taxes: [{ id: 'ptx-1', percentage: 10, amount: -1.32, taxId: null }],
+              },
+            ],
+            breakdowns: [],
+            catalog: [VAT_10],
+          }),
+        );
+
+        expect(result.matches).toEqual([
+          { rowKind: 'POSITION_TAX', rowId: 'ptx-1', taxId: 'vat-10' },
+        ]);
+        expect(result.traces).toEqual([]);
+      });
+
+      it('keeps only withholdings for a negative amount on a positive base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: breakdownOf(7, 100, -7),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(result.matches[0].taxId).toBe('irpf-7');
+      });
+
+      it('keeps only withholdings for a positive amount on a negative base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: -100, totalAmount: -85, fiscalPositionId: null, taxAmount: 0 },
+            positions: [{ id: 'pos-1', positionTotal: -100, taxes: [] }],
+            breakdowns: breakdownOf(15, -100, 15),
+            catalog: [irpf15, other15],
+          }),
+        );
+
+        expect(result.matches[0].taxId).toBe('irpf-15');
+        expect(result.traces).toEqual([]);
+      });
+
+      it('keeps every candidate for a negative amount on a negative base: ambiguous', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: -100, totalAmount: -107, fiscalPositionId: null, taxAmount: 0 },
+            positions: [{ id: 'pos-1', positionTotal: -100, taxes: [] }],
+            breakdowns: breakdownOf(7, -100, -7),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(result.matches[0].taxId).toBeNull();
+        expect(eventTypes(result)).toEqual([EventType.TAX_AMBIGUOUS]);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
+      });
+
+      it('keeps every candidate when the row has no base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 93, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: breakdownOf(7, null, -7),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
+      });
+
+      it('keeps every candidate when the base is zero, whatever the sign of the amount', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 0, totalAmount: -7, fiscalPositionId: null, taxAmount: 0 },
+            positions: [{ id: 'pos-1', positionTotal: 0, taxes: [] }],
+            breakdowns: breakdownOf(7, 0, -7),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
+      });
+
+      it('keeps every candidate when the amount is zero', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 100, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: breakdownOf(7, 100, 0),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
+      });
+
+      it('never re-matches a stored taxId whose amount has the opposite sign of its base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 121, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: breakdownOf(21, 100, -21, 'vat-21'),
+          }),
+        );
+
+        expect(result.matches[0].taxId).toBe('vat-21');
+        expect(eventTypes(result)).not.toContain(EventType.TAX_UNMATCHED);
+        expect(eventTypes(result)).not.toContain(EventType.TAX_AMBIGUOUS);
       });
     });
   });
@@ -718,7 +873,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       expect(result.requiresReview).toBe(false);
     });
 
-    it('subtracts a withholding read as a positive amount as well: the category decides, not the sign', () => {
+    it('subtracts a withholding read as a positive amount as well, on a positive base', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
           header: { subtotal: 100, totalAmount: 106, fiscalPositionId: null, taxAmount: 0 },
@@ -780,6 +935,33 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
       expect(result.requiresReview).toBe(false);
     });
 
+    it('adds an unmatched row with a base as read, not signed by its base', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 50, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-x', percentage: 50, base: 100, amount: -50, taxId: null }],
+          catalog: [],
+          legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes: true },
+        }),
+      );
+
+      expect(eventTypes(result)).toEqual([EventType.TAX_UNMATCHED]);
+    });
+
+    it.each([
+      ['no base', null],
+      ['a base that rounds to zero', 0.004],
+    ])('adds a matched non-withholding tax as read when it has %s', (_title, base) => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 79, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-21', percentage: 21, base, amount: -21, taxId: 'vat-21' }],
+        }),
+      );
+
+      expect(eventTypes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
+    });
+
     it('reports expected and read totals with the withholding subtracted', () => {
       const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
         baseInput({
@@ -798,6 +980,76 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
           detail: { check: 'TOTAL', expectedAmount: 106, readAmount: 136, tolerance: 0.1 },
         },
       ]);
+    });
+
+    describe('sign of each breakdown row comes from its base', () => {
+      const creditNote = (irpfAmount: number, totalAmount = -106) =>
+        baseInput({
+          header: { subtotal: -100, totalAmount, fiscalPositionId: null, taxAmount: 0 },
+          positions: [{ id: 'pos-1', positionTotal: -100, taxes: [] }],
+          breakdowns: [
+            { id: 'brk-21', percentage: 21, base: -100, amount: -21, taxId: null },
+            { id: 'brk-15', percentage: 15, base: -100, amount: irpfAmount, taxId: null },
+          ],
+          catalog: [VAT_21, WITHHOLDING_15],
+        });
+
+      it('accepts a credit note: VAT contributes -21 and the withholding +15', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(creditNote(-15));
+
+        expect(result.traces).toEqual([]);
+      });
+
+      it('accepts the same credit note with the withholding printed positive', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(creditNote(15));
+
+        expect(result.traces).toEqual([]);
+      });
+
+      it('reports the expected credit-note total with the withholding added back', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(creditNote(-15, -136));
+
+        expect(result.traces).toEqual([
+          {
+            eventType: EventType.TOTAL_AMOUNT_MISMATCH,
+            detail: { check: 'TOTAL', expectedAmount: -106, readAmount: -136, tolerance: 0.1 },
+          },
+        ]);
+      });
+
+      it('signs a matched tax printed with the wrong sign by its positive base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            breakdowns: [{ id: 'brk-21', percentage: 21, base: 100, amount: -21, taxId: 'vat-21' }],
+          }),
+        );
+
+        expect(result.traces).toEqual([]);
+      });
+
+      it('still subtracts the absolute amount of a matched withholding without base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 85, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: [{ id: 'brk-w', percentage: 15, base: null, amount: 15, taxId: 'irpf-15' }],
+            catalog: [WITHHOLDING_15],
+          }),
+        );
+
+        expect(result.traces).toEqual([]);
+      });
+
+      it('still adds a pass-through row without base', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 100, totalAmount: 120, fiscalPositionId: null, taxAmount: 0 },
+            breakdowns: [{ id: 'brk-pt', percentage: 0, base: null, amount: 20, taxId: 'suplido' }],
+            catalog: [PASS_THROUGH_0],
+          }),
+        );
+
+        expect(result.traces).toEqual([]);
+      });
     });
   });
 

@@ -18,6 +18,7 @@ import {
   setPositionTaxes,
   supplierOptionOf,
   taxOptionOf,
+  taxOptionsOf,
   toPreviewPayload,
   toSavePayload,
   viewFromModel,
@@ -727,11 +728,49 @@ describe('option builders', () => {
     );
   });
 
-  it('labels a tax with its name and percentage', () => {
-    expect(taxOptionOf({ id: 'tax-21', name: 'VAT', percentage: 21 })).toEqual({
-      value: 'tax-21',
-      label: 'VAT (21%)',
-    });
+  it('labels a tax with its catalog name only and carries its group name', () => {
+    expect(
+      taxOptionOf({
+        id: 'tax-21',
+        name: 'ES — VAT 21% (purchases)',
+        percentage: 21,
+        taxGroup: { rowId: 1, name: 'VAT' },
+      }),
+    ).toEqual({ value: 'tax-21', label: 'ES — VAT 21% (purchases)', group: 'VAT' });
+  });
+
+  it('orders the groups by the creation order of the tax group, then the options by percentage, then name', () => {
+    const vat = { rowId: 1, name: 'VAT' };
+    const withholdings = { rowId: 4, name: 'Withholdings' };
+    const catalog = [
+      { id: 'irpf-15', name: 'IRPF 15%', percentage: 15, taxGroup: withholdings },
+      { id: 'vat-21', name: 'VAT 21%', percentage: 21, taxGroup: vat },
+      { id: 'irpf-1b', name: 'IRPF B', percentage: 1, taxGroup: withholdings },
+      { id: 'vat-4', name: 'VAT 4%', percentage: 4, taxGroup: vat },
+      { id: 'irpf-1a', name: 'IRPF A', percentage: 1, taxGroup: withholdings },
+      { id: 'vat-10', name: 'VAT 10%', percentage: 10, taxGroup: vat },
+    ];
+
+    expect(taxOptionsOf(catalog).map(({ value, group }) => [group, value])).toEqual([
+      ['VAT', 'vat-4'],
+      ['VAT', 'vat-10'],
+      ['VAT', 'vat-21'],
+      ['Withholdings', 'irpf-1a'],
+      ['Withholdings', 'irpf-1b'],
+      ['Withholdings', 'irpf-15'],
+    ]);
+  });
+
+  it('puts a group created later after the seeded ones, whatever its name', () => {
+    const catalog = [
+      { id: 'a', name: 'A', percentage: 1, taxGroup: { rowId: 9, name: 'Aaa late group' } },
+      { id: 'z', name: 'Z', percentage: 1, taxGroup: { rowId: 1, name: 'Zzz seeded group' } },
+    ];
+
+    expect(taxOptionsOf(catalog).map(({ group }) => group)).toEqual([
+      'Zzz seeded group',
+      'Aaa late group',
+    ]);
   });
 });
 
