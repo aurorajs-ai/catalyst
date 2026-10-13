@@ -33,6 +33,15 @@ describe('the reporting backend package', () => {
     assert.ok(exists(BACK, 'src/@app/reporting/reporting.seed.ts'));
   });
 
+  it('ships every autoIncrement row_id column as an identity: a seeder inserts without a rowId', () => {
+    const schemas = fg.sync('src/@app/reporting/*/infrastructure/drizzle/*.schema.ts', { cwd: BACK });
+    const rowIdLines = schemas
+      .flatMap((file) => fs.readFileSync(path.join(BACK, file), 'utf8').split('\n'))
+      .filter((line) => line.includes("bigint('row_id'"));
+    assert.ok(rowIdLines.length >= 2, 'the report and report-category schemas declare a row_id');
+    for (const line of rowIdLines) assert.match(line, /\.generatedByDefaultAsIdentity\(\)/);
+  });
+
   it('ships the loader that converges the system reports the cubes declare', () => {
     assert.ok(exists(BACK, 'src/@app/reporting/shared/services/reporting-system-report-loader.service.ts'));
   });

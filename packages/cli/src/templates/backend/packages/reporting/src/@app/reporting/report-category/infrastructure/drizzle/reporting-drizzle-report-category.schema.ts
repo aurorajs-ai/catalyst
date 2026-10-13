@@ -8,7 +8,7 @@ export const reportingReportCategoryTable = pgTable(
   'reporting_report_category',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     color: varchar('color', { length: 8 }).notNull(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
