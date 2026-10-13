@@ -68,4 +68,15 @@ Evidencia de los criterios:
 - #6 BR-BPP-SUPPLIER-DOCUMENT-019 en cliter/business-partner-portal/business-rules/supplier-document.md (015-018 ya estaban ocupados); br:validate sin errores ni avisos.
 DoD: tests acotados 10/10 en verde; Prettier limpio en back y front; hr:lint-barrels sin avisos en los ficheros del diff (326 avisos previos fuera del diff).
 Verificación: judgment-day con dos jueces (frontera de datos cross-BC) APROBADO; /code-review medium con 3 hallazgos verificados y corregidos (diálogo de confirmación unificado, @rule en el frontend, JSDoc dentro de #region); re-juicio limpio.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea mode:supervised trabajada en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review, humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (aviso de PR roja por deriva del espejo del CLI)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #447
 <!-- SECTION:NOTES:END -->
