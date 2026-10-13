@@ -560,6 +560,22 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         );
 
         expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
+      });
+
+      it('keeps every candidate when the base is zero, whatever the sign of the amount', () => {
+        const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+          baseInput({
+            header: { subtotal: 0, totalAmount: -7, fiscalPositionId: null, taxAmount: 0 },
+            positions: [{ id: 'pos-1', positionTotal: 0, taxes: [] }],
+            breakdowns: breakdownOf(7, 0, -7),
+            catalog: [igic7, irpf7],
+            legalEntity: canarias,
+          }),
+        );
+
+        expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
       });
 
       it('keeps every candidate when the amount is zero', () => {
@@ -573,6 +589,7 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
         );
 
         expect(eventTypes(result)).toContain(EventType.TAX_AMBIGUOUS);
+        expect(result.traces[0].detail.candidateCodes).toEqual(['IGIC7', 'IRPF7']);
       });
 
       it('never re-matches a stored taxId whose amount has the opposite sign of its base', () => {
@@ -916,6 +933,33 @@ describe('businessPartnerPortalValidatePurchaseInvoiceTaxes', () => {
 
       expect(eventTypes(result)).toEqual([EventType.TAX_UNMATCHED]);
       expect(result.requiresReview).toBe(false);
+    });
+
+    it('adds an unmatched row with a base as read, not signed by its base', () => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 50, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-x', percentage: 50, base: 100, amount: -50, taxId: null }],
+          catalog: [],
+          legalEntity: { ...baseInput().legalEntity, sendWithUnmatchedTaxes: true },
+        }),
+      );
+
+      expect(eventTypes(result)).toEqual([EventType.TAX_UNMATCHED]);
+    });
+
+    it.each([
+      ['no base', null],
+      ['a base that rounds to zero', 0.004],
+    ])('adds a matched non-withholding tax as read when it has %s', (_title, base) => {
+      const result = businessPartnerPortalValidatePurchaseInvoiceTaxes(
+        baseInput({
+          header: { subtotal: 100, totalAmount: 79, fiscalPositionId: null, taxAmount: 0 },
+          breakdowns: [{ id: 'brk-21', percentage: 21, base, amount: -21, taxId: 'vat-21' }],
+        }),
+      );
+
+      expect(eventTypes(result)).not.toContain(EventType.TOTAL_AMOUNT_MISMATCH);
     });
 
     it('reports expected and read totals with the withholding subtracted', () => {
