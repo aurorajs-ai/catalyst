@@ -55,6 +55,7 @@ import {
   copyDirRecursive,
   ensureDir,
   logger,
+  mergeNavigationI18n,
 } from './handler-utils.js';
 
 export async function generateFrontModule(
@@ -169,6 +170,15 @@ export async function addFrontPackage(
 
     const singleSkipped = copyDirRecursive(src, resolvedFrontendDir, force);
     allSkipped.push(...singleSkipped);
+  }
+
+  // The package's bounded contexts ship their sidebar labels beside the template tree; the scaffold
+  // dictionary is pruned to its own keys, so they are merged back (add-if-missing, never --force).
+  for (const folder of definition.members?.length ? definition.members : [packageFolder]) {
+    mergeNavigationI18n(
+      join(getBaseTemplatesDir(), 'frontend', 'navigation-i18n', folder),
+      resolvedFrontendDir,
+    );
   }
 
   const installerMessage = await runFrontPackageInstaller(packageFolder, resolvedFrontendDir);
