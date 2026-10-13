@@ -1,23 +1,23 @@
 ## 1. Setup and spike
 
-- [ ] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify the existing suites are green before any change (baseline recorded in the task log)
+- [x] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify the existing suites are green before any change (baseline recorded in the task log)
 - [ ] 1.2 Spike on a disposable Ubuntu 22.04 VM and a 24.04 VM. Install `ansible-core` 2.17.x in a venv plus `community.general` through `ansible-galaxy`, and record the exact pinned versions and the bootstrap time. Confirm that the stdin left over after `sudo -S -p ''` reaches the wrapped command, and that `install.sh` run through `sudo` authorizes Coolify's key for `root`. Verify by recording each result under design.md Open Questions (answered or fallback chosen)
 
 ## 2. Deployment declaration (config)
 
-- [ ] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment` (`provider`, `host.automatic_reboot`, `host.docker_address_pool`, `coolify.version`, `coolify.admin`) and `server.ssh` (root and per-environment), and still loads a file without them. Verify with the scoped mocha run that they fail
-- [ ] 2.2 GREEN: extend the raw/typed interfaces and parsing in `src/deploy/domain/config.ts`. Verify the 2.1 tests pass and the `sheets` command tests stay green
-- [ ] 2.3 RED: create `test/deploy/deployment-resolver.test.ts` for `resolveDeployment`. Cover a missing/unknown provider (names `deployment.provider`, `plesk`, `coolify`), all missing Coolify keys reported in one error, `latest` rejected, a malformed time/CIDR, the `ssh.port` default 22, `.ppk` detection by the `PuTTY-User-Key-File` header with the `puttygen … -O private-openssh -o ….pem` hint, `~` expansion, and server de-duplication by `host:port`. Verify the tests fail
-- [ ] 2.4 GREEN: implement `src/deploy/domain/deployment-resolver.ts`. Verify the 2.3 tests pass
-- [ ] 2.5 RED: add tests for the admin-password rules (8+ characters, upper, lower, digit, symbol; error names `CATALYST_COOLIFY_ADMIN_PASSWORD` and the unmet rule). Verify the tests fail
-- [ ] 2.6 GREEN: implement the password validator in the domain. Verify the 2.5 tests pass
-- [ ] 2.7 Update `aurora.example.yaml` with the commented `deployment` and `server.ssh` blocks (design §1). Verify that a test loads the example file through `loadConfig` + `resolveDeployment` without errors
+- [x] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment` (`provider`, `host.automatic_reboot`, `host.docker_address_pool`, `coolify.version`, `coolify.admin`) and `server.ssh` (root and per-environment), and still loads a file without them. Verify with the scoped mocha run that they fail
+- [x] 2.2 GREEN: extend the raw/typed interfaces and parsing in `src/deploy/domain/config.ts`. Verify the 2.1 tests pass and the `sheets` command tests stay green
+- [x] 2.3 RED: create `test/deploy/deployment-resolver.test.ts` for `resolveDeployment`. Cover a missing/unknown provider (names `deployment.provider`, `plesk`, `coolify`), all missing Coolify keys reported in one error, `latest` rejected, a malformed time/CIDR, the `ssh.port` default 22, `.ppk` detection by the `PuTTY-User-Key-File` header with the `puttygen … -O private-openssh -o ….pem` hint, `~` expansion, and server de-duplication by `host:port`. Verify the tests fail
+- [x] 2.4 GREEN: implement `src/deploy/domain/deployment-resolver.ts`. Verify the 2.3 tests pass
+- [x] 2.5 RED: add tests for the admin-password rules (8+ characters, upper, lower, digit, symbol; error names `CATALYST_COOLIFY_ADMIN_PASSWORD` and the unmet rule). Verify the tests fail
+- [x] 2.6 GREEN: implement the password validator in the domain. Verify the 2.5 tests pass
+- [x] 2.7 Update `aurora.example.yaml` with the commented `deployment` and `server.ssh` blocks (design §1). Verify that a test loads the example file through `loadConfig` + `resolveDeployment` without errors
 
 ## 3. Remote shell port and OpenSSH adapter
 
-- [ ] 3.1 Create `src/deploy/ports/remote-shell.port.ts` (`run`, `upload`) with JSDoc stating the secret contract (stdin only, never argv/logs). Verify it compiles under `tsc` in the test run
-- [ ] 3.2 RED: create `test/deploy/ssh-args.test.ts` for the argv builder and the remote-quoting function. Cover `BatchMode=yes`, `IdentitiesOnly=yes`, `PreferredAuthentications=publickey`, `PasswordAuthentication=no`, `StrictHostKeyChecking=accept-new`, `-i`/`-p`, quoting of spaces/quotes/`$`/`;`, and the assertion that no secret passed to `run` ever appears in the argv. Verify the tests fail
-- [ ] 3.3 GREEN: implement the pure builders and `src/deploy/adapters/openssh-remote-shell.adapter.ts` (`spawn` with argument arrays; stdin written then closed; timeout; maps a changed host key and an agent/passphrase failure to explicit errors that suggest `ssh-add`). Verify the 3.2 tests pass
+- [x] 3.1 Create `src/deploy/ports/remote-shell.port.ts` (`run`, `upload`) with JSDoc stating the secret contract (stdin only, never argv/logs). Verify it compiles under `tsc` in the test run
+- [x] 3.2 RED: create `test/deploy/ssh-args.test.ts` for the argv builder and the remote-quoting function. Cover `BatchMode=yes`, `IdentitiesOnly=yes`, `PreferredAuthentications=publickey`, `PasswordAuthentication=no`, `StrictHostKeyChecking=accept-new`, `-i`/`-p`, quoting of spaces/quotes/`$`/`;`, and the assertion that no secret passed to `run` ever appears in the argv. Verify the tests fail
+- [x] 3.3 GREEN: implement the pure builders and `src/deploy/adapters/openssh-remote-shell.adapter.ts` (`spawn` with argument arrays; stdin written then closed; timeout; maps a changed host key and an agent/passphrase failure to explicit errors that suggest `ssh-add`). Verify the 3.2 tests pass
 
 ## 4. Playbook bundle (`packages/cli/ansible/coolify-server/`)
 
