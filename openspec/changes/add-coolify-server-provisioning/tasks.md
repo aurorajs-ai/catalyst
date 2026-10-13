@@ -36,6 +36,8 @@
 - [x] 5.5 GREEN: implement the recap parser. Verify the 5.4 tests pass
 - [x] 5.6 RED: create `test/deploy/coolify-platform.adapter.test.ts` with a fake `RemoteShellPort`. Assert the order preflight → upload → bootstrap → run, that `flock -n` and `-c local -i localhost,` are present, that `--check --diff` is used only in audit, that secrets go only to stdin (the admin password only when the preflight reports the root user absent; the preflight reads it through `docker exec coolify-db psql` only when that container exists), that the temporary directory is removed even on failure, and that a busy lock maps to the "another run in progress" error. Verify the tests fail
 - [x] 5.7 GREEN: implement `src/deploy/adapters/coolify-platform.adapter.ts`. Verify the 5.6 tests pass
+- [ ] 5.8 RED: in `test/deploy/coolify-platform.adapter.test.ts`, assert that `auditPlatform` never runs the bootstrap (no `apt`, no `python3 -m venv`, no `pip`, no `ansible-galaxy`), that it checks the venv `/opt/catalyst/ansible/<requirements-hash>` exists before the run, and that a missing venv fails before `ansible-playbook` with the message from design §3 (two causes, `catalyst provision`) and still removes the temporary directory. Verify the tests fail
+- [ ] 5.9 GREEN: change `auditPlatform` in `src/deploy/adapters/coolify-platform.adapter.ts`. Verify the 5.8 tests pass and the 5.6 tests stay green
 
 ## 6. Provision service and commands
 
