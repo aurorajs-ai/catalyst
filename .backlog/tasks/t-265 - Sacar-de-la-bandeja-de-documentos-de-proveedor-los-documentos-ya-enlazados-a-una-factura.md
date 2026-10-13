@@ -3,10 +3,10 @@ id: T-265
 title: >-
   Sacar de la bandeja de documentos de proveedor los documentos ya enlazados a
   una factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 22:01'
-updated_date: '2026-10-13 12:53'
+updated_date: '2026-10-13 15:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,3 +86,12 @@ Nota: «Files to touch» citaba el componente de lista del front; el filtro acab
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #444
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 15:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
