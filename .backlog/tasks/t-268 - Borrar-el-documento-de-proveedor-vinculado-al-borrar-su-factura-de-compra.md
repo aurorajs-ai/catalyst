@@ -1,10 +1,10 @@
 ---
 id: T-268
 title: Borrar el documento de proveedor vinculado al borrar su factura de compra
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 19:51'
-updated_date: '2026-10-13 20:26'
+updated_date: '2026-10-13 20:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,3 +80,12 @@ DoD: tests acotados 219/219; prueba de arranque app.e2e en verde; Prettier limpi
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #448
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 20:37
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
