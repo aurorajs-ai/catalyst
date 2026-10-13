@@ -34,6 +34,7 @@ import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { OAUTH_SECOND_FACTOR } from '@bridges/o-auth/second-factor/index.js';
+import { IamOperatorAccountReaderAdapter } from '@bridges/production-planning/operator-account/adapters/index.js';
 import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
 import {
   accessTokenStateReaderBridge,
@@ -84,6 +85,9 @@ import { Global, Module } from '@nestjs/common';
  * Registers ONLY the bridge entries — the provider mappings that bind port tokens to the
  * adapter instances via `useExisting`. The adapters themselves are NOT providers of this
  * module; they are imported transitively through the supplier modules.
+ * Exception (HR-BRIDGES-003, E3): the adapters of a supplier that ships in a package installable
+ * without the consumer are registered here by the consumer's package installer, and the supplier
+ * module exports only the service they inject.
  *
  * Consumers inject ports via `@Inject(<TOKEN>)` without their own NestJS module importing
  * the supplier module — this stays true under the zero-leak variant.
@@ -109,6 +113,7 @@ import { Global, Module } from '@nestjs/common';
     StorageAccountModule,
   ],
   providers: [
+    IamOperatorAccountReaderAdapter,
     iamClientReaderBridge,
     credentialVerifierBridge,
     fiscalGeographyReaderBridge,

@@ -627,7 +627,7 @@ efecto hasta reiniciar el proceso backend.
 ### Implementa
 
 - `backend/src/@app/production-planning/production-order-position/application/get-operator-accounts/production-planning-get-operator-accounts-production-order-position.handler.ts:29-39` — lee la clave vía `TOOLS_KEY_VALUE_CONFIG` y delega en el puerto lector; `[]` si la clave falta o está inactiva.
-- `backend/src/@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts:25-29` — filtra cuentas con `where: { roles: { id: { eq: roleId } } }` y eager-load de `user` para las etiquetas.
+- `backend/src/@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts:28-31` — filtra cuentas con `where: { roles: { id: { eq: roleId } } }` y eager-load de `user` para las etiquetas.
 - `backend/src/@app/production-planning/production-planning.seed.ts:593` — siembra de la clave `productionPlanning.operatorAccount.roleId`.
 - `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:48-121` — hooks `createdAggregateHook`/`updatedByIdAggregateHook`: reconciliación del pivot por diferencia de conjuntos.
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:305` (`operatorAccountOptions`), `:318` (`initialAccountIds`), `:334` (`accountIdsPayloadPatch` — la guarda omit-when-hidden).

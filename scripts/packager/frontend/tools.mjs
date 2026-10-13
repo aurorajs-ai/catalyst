@@ -8,7 +8,12 @@
  * installer, because `application.mjs` strips it from the scaffold.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyToCLI,
+  writeNavigationI18nFragment,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/packages/tools';
@@ -31,6 +36,10 @@ async function copyTools() {
 cleanSourceDirectory();
 await copyTools();
 await copyToCLI(PUBLISH, CLI_DEST);
+await writeNavigationI18nFragment({
+  sourceDirs: ['frontend/src/app/domains/admin/apps/tools'],
+  packageFolder: 'tools',
+});
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Tools package published successfully');

@@ -14,8 +14,8 @@ USAGE
   $ catalyst add [PACKAGE] [-f] [-v]
 
 ARGUMENTS
-  [PACKAGE]  (authorization-code|identity|queue-manager|tools) Package to add. Omit it to pick one from a list. Each
-             package installs every half it declares (backend, frontend).
+  [PACKAGE]  (authorization-code|identity|production-planning|queue-manager|tools) Package to add. Omit it to pick one
+             from a list. Each package installs every half it declares (backend, frontend).
 
 FLAGS
   -f, --force    Overwrite files that already exist (default: skip existing files).
