@@ -21,21 +21,21 @@
 
 ## 4. Playbook bundle (`packages/cli/ansible/coolify-server/`)
 
-- [ ] 4.1 Create `requirements.txt` and `requirements.yml` with the versions pinned in 1.2, and the stdin wrapper that reads the sudo password line and the secrets JSON into the playbook environment. Verify the wrapper writes nothing to disk with `bash -n` and a review against design §3
-- [ ] 4.2 Write `site.yml` and the roles `preflight`, `packages`, `ssh`, `fail2ban`, `firewall` and `docker`/`coolify` (design §4; `no_log: true` on every task that reads a secret; `ufw-docker` fetched at the pinned tag with its checksum verified; in `coolify`, the root-user and registration facts, the `.env` recovery path when the root user is absent, and the admin assertion, all per design §4). Verify `ansible-playbook --syntax-check site.yml` passes inside the 1.2 venv
-- [ ] 4.3 Add `ansible` to `package.json#files`. Verify `npm pack --dry-run` in `packages/cli` lists `ansible/coolify-server/site.yml` and the requirements files
-- [ ] 4.4 RED: create `test/deploy/playbook-vars.test.ts` for the vars builder (exact keys from `CoolifyServerTarget`, no secret field present) and a test that resolves the shipped bundle path from the package root. Verify the tests fail
-- [ ] 4.5 GREEN: implement the vars builder and the bundle-path resolver. Verify the 4.4 tests pass
+- [x] 4.1 Create `requirements.txt` and `requirements.yml` with the versions pinned in 1.2, and the stdin wrapper that reads the sudo password line and the secrets JSON into the playbook environment. Verify the wrapper writes nothing to disk with `bash -n` and a review against design §3
+- [x] 4.2 Write `site.yml` and the roles `preflight`, `packages`, `ssh`, `fail2ban`, `firewall` and `docker`/`coolify` (design §4; `no_log: true` on every task that reads a secret; `ufw-docker` fetched at the pinned tag with its checksum verified; in `coolify`, the root-user and registration facts, the `.env` recovery path when the root user is absent, and the admin assertion, all per design §4). Verify `ansible-playbook --syntax-check site.yml` passes inside the 1.2 venv
+- [x] 4.3 Add `ansible` to `package.json#files`. Verify `npm pack --dry-run` in `packages/cli` lists `ansible/coolify-server/site.yml` and the requirements files
+- [x] 4.4 RED: create `test/deploy/playbook-vars.test.ts` for the vars builder (exact keys from `CoolifyServerTarget`, no secret field present) and a test that resolves the shipped bundle path from the package root. Verify the tests fail
+- [x] 4.5 GREEN: implement the vars builder and the bundle-path resolver. Verify the 4.4 tests pass
 
 ## 5. Platform port, Coolify adapter and parsers
 
-- [ ] 5.1 Create `src/deploy/ports/platform.port.ts` (`ensurePlatform`, `auditPlatform`, `PlatformResult`, `PlatformAudit`) with JSDoc. Verify it compiles in the test run
-- [ ] 5.2 RED: create `test/deploy/preflight.test.ts` for the parser of `/etc/os-release`, `nproc`, `MemTotal`, `df` and `sudo -n` (22.04/24.04 accepted, 20.04/23.10 rejected with the detected and supported releases, the resource minimums, sudo needing a password with no `CATALYST_SUDO_PASSWORD` set). Verify the tests fail
-- [ ] 5.3 GREEN: implement the preflight parser. Verify the 5.2 tests pass
-- [ ] 5.4 RED: create `test/deploy/ansible-recap.test.ts` from captured real outputs (fixtures from the 1.2 VM): a clean run, a run with changes, a check-mode run with drift, and a failed run. Assert that the changed/drifted task names and the `changed`/`failed` counts are extracted. Verify the tests fail
-- [ ] 5.5 GREEN: implement the recap parser. Verify the 5.4 tests pass
-- [ ] 5.6 RED: create `test/deploy/coolify-platform.adapter.test.ts` with a fake `RemoteShellPort`. Assert the order preflight → upload → bootstrap → run, that `flock -n` and `-c local -i localhost,` are present, that `--check --diff` is used only in audit, that secrets go only to stdin (the admin password only when the preflight reports the root user absent; the preflight reads it through `docker exec coolify-db psql` only when that container exists), that the temporary directory is removed even on failure, and that a busy lock maps to the "another run in progress" error. Verify the tests fail
-- [ ] 5.7 GREEN: implement `src/deploy/adapters/coolify-platform.adapter.ts`. Verify the 5.6 tests pass
+- [x] 5.1 Create `src/deploy/ports/platform.port.ts` (`ensurePlatform`, `auditPlatform`, `PlatformResult`, `PlatformAudit`) with JSDoc. Verify it compiles in the test run
+- [x] 5.2 RED: create `test/deploy/preflight.test.ts` for the parser of `/etc/os-release`, `nproc`, `MemTotal`, `df` and `sudo -n` (22.04/24.04 accepted, 20.04/23.10 rejected with the detected and supported releases, the resource minimums, sudo needing a password with no `CATALYST_SUDO_PASSWORD` set). Verify the tests fail
+- [x] 5.3 GREEN: implement the preflight parser. Verify the 5.2 tests pass
+- [x] 5.4 RED: create `test/deploy/ansible-recap.test.ts` from captured real outputs (fixtures from the 1.2 VM): a clean run, a run with changes, a check-mode run with drift, and a failed run. Assert that the changed/drifted task names and the `changed`/`failed` counts are extracted. Verify the tests fail
+- [x] 5.5 GREEN: implement the recap parser. Verify the 5.4 tests pass
+- [x] 5.6 RED: create `test/deploy/coolify-platform.adapter.test.ts` with a fake `RemoteShellPort`. Assert the order preflight → upload → bootstrap → run, that `flock -n` and `-c local -i localhost,` are present, that `--check --diff` is used only in audit, that secrets go only to stdin (the admin password only when the preflight reports the root user absent; the preflight reads it through `docker exec coolify-db psql` only when that container exists), that the temporary directory is removed even on failure, and that a busy lock maps to the "another run in progress" error. Verify the tests fail
+- [x] 5.7 GREEN: implement `src/deploy/adapters/coolify-platform.adapter.ts`. Verify the 5.6 tests pass
 
 ## 6. Provision service and commands
 
