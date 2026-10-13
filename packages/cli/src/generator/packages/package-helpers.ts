@@ -669,3 +669,15 @@ export function setEnvValue(
     fs.writeFileSync(envPath, `${raw}${separator}${key} = ${value}\n`, 'utf8');
   }
 }
+
+/** Frame the lines in a double-line box, framed by a blank line above and below. */
+export function renderBanner(lines: string[]): string {
+  const width = Math.max(...lines.map((line) => line.length));
+  const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
+
+  return `
+╔${'═'.repeat(width + 4)}╗
+${lines.map((line) => row(line)).join('\n')}
+╚${'═'.repeat(width + 4)}╝
+`;
+}
