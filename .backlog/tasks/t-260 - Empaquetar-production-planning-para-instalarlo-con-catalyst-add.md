@@ -4,7 +4,7 @@ title: Empaquetar production-planning para instalarlo con catalyst add
 status: In Progress
 assignee: []
 created_date: '2026-10-12 09:30'
-updated_date: '2026-10-12 21:11'
+updated_date: '2026-10-13 09:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,6 +43,7 @@ Files to touch:
 - [ ] #4 El panel del operador por websocket funciona en la aplicación nueva, y el cubo production-performance viaja en el paquete (el informe se verifica en la tarea que empaqueta reporting)
 - [ ] #5 El job scaffold-build-check compila también el montaje con production-planning
 - [ ] #6 El aviso posterior a la instalación documenta que el paquete exige identity
+- [ ] #7 Cada paquete de front lleva las traducciones de navegación de sus BCs, y catalyst add las añade a public/i18n/navigation/{lang}.json sin pisar las existentes. El scaffold sigue podado.
 <!-- AC:END -->
 
 ## Definition of Done
