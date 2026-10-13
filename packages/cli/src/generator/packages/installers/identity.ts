@@ -4,6 +4,7 @@ import {
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
   removeLocalAuthenticationDefaults,
+  renderBanner,
   restoreAuthGuards,
   runGraphqlTypes,
   setEnvValue,
@@ -126,12 +127,5 @@ export default async function install(
     '',
     '5. Restart the backend (or run pnpm dev).',
   ];
-  const width = Math.max(...lines.map((line) => line.length));
-  const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
-
-  return `
-╔${'═'.repeat(width + 4)}╗
-${lines.map((line) => row(line)).join('\n')}
-╚${'═'.repeat(width + 4)}╝
-`;
+  return renderBanner(lines);
 }

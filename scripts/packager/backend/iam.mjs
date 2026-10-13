@@ -41,8 +41,9 @@ async function copyIam() {
 
 /**
  * An adapter exists because its port's consumer exists. When that consumer's bounded context is not
- * distributed by the CLI (today: the `production-planning` operator-account port), the adapter
- * would import code nobody installs, so it stays out of the package. Each file left out is logged.
+ * distributed by the CLI, the adapter would import code nobody installs, so it stays out of the
+ * package. Each file left out is logged. A consumer that ships in its own package carries its adapter
+ * itself (HR-BRIDGES-003, E3), so the adapter is never an iam file to prune.
  */
 function leaveOutAdaptersOfUndistributedBoundedContexts() {
   const boundedContexts = listBoundedContexts('backend/src/@app');

@@ -7,7 +7,7 @@
  *
  * The DTO below is a MINIMAL projection shaped to what the planner/dashboard actually need
  * (id, username, email, name, surname) — NOT the full `IamAccount` graphql model. The adapter
- * (supplier side, `@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts`)
+ * (consumer side, HR-BRIDGES-003 E3: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts`)
  * translates iam's internal model into this shape; only the adapter breaks if iam's model changes.
  *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — read port variant.

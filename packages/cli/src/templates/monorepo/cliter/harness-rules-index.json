@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 12,
-  "totalRules": 16,
+  "totalRules": 17,
   "activeRules": 12,
-  "derogatedRules": 4,
+  "derogatedRules": 5,
   "proposedRules": 0,
   "byId": {
     "HR-BARRELS-001": {
@@ -212,7 +212,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-13"
+      "last_updated": "2026-10-12"
     },
     "HR-BRIDGES-002": {
       "id": "HR-BRIDGES-002",
@@ -238,9 +238,37 @@
         "crossBcRelations",
         "aurora-drizzle-schema"
       ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-10-12"
+    },
+    "HR-BRIDGES-003": {
+      "id": "HR-BRIDGES-003",
+      "title": "Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional",
+      "filePath": "cliter/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema"
+      ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-13"
+      "last_updated": "2026-10-12"
     },
     "HR-MODES-001": {
       "id": "HR-MODES-001",
@@ -664,50 +692,61 @@
     ],
     "cross-bc": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "cross-bounded-context": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "puente entre bounded contexts": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "port": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
       "HR-PORTS-001"
     ],
     "adapter": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
       "HR-PORTS-001"
     ],
     "adaptador": [
       "HR-BRIDGES-001",
       "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
       "HR-PORTS-001"
     ],
     "bridges": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "dependency inversion entre bcs": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "app no importa otro app": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "crossbcrelations": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "aurora-drizzle-schema": [
       "HR-BRIDGES-001",
-      "HR-BRIDGES-002"
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003"
     ],
     "solution mode": [
       "HR-MODES-001"
@@ -1024,6 +1063,7 @@
         "HR-BARRELS-002",
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
         "HR-ACL-001"
       ]
     },
@@ -1060,14 +1100,16 @@
       "pattern": "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
       "ruleIds": [
         "HR-BRIDGES-001",
-        "HR-BRIDGES-002"
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003"
       ]
     },
     {
       "pattern": "backend/src/@app/**/domain/**/*.field-schema.ts",
       "ruleIds": [
         "HR-BRIDGES-001",
-        "HR-BRIDGES-002"
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003"
       ]
     },
     {
