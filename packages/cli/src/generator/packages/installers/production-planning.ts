@@ -5,6 +5,7 @@ import {
   declareBackPackageModule,
   ensureBridgesProvidersExports,
   formatWorkspaceFiles,
+  renderBanner,
   runGraphqlTypes,
   wireBridgeEntry,
 } from '../package-helpers.js';
@@ -165,12 +166,5 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '   operator panel connects to the /production-dashboard websocket namespace, which rejects',
     '   every cross-origin connection without it.',
   ];
-  const width = Math.max(...lines.map((line) => line.length));
-  const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
-
-  return `
-╔${'═'.repeat(width + 4)}╗
-${lines.map((line) => row(line)).join('\n')}
-╚${'═'.repeat(width + 4)}╝
-`;
+  return renderBanner(lines);
 }

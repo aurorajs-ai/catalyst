@@ -141,40 +141,24 @@ export async function addFrontPackage(
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
-  if (definition.members && definition.members.length > 0) {
-    // Meta-package: copy each member template tree into the frontend workspace dir.
-    for (const member of definition.members) {
-      const memberSrc = join(
-        getBaseTemplatesDir(),
-        'frontend',
-        'packages',
-        member,
-      );
-      if (!fs.existsSync(memberSrc)) {
-        throw new Error(
-          `Front package member folder "${member}" not found at ${memberSrc}`,
-        );
-      }
+  // A meta-package copies each member template tree; a single package copies its own.
+  const isMetaPackage = Boolean(definition.members?.length);
+  const folders = definition.members?.length ? definition.members : [packageFolder];
 
-      const memberSkipped = copyDirRecursive(memberSrc, resolvedFrontendDir, force);
-      allSkipped.push(...memberSkipped);
-    }
-  } else {
-    // Single-package: copy the package template tree.
-    const src = join(getBaseTemplatesDir(), 'frontend', 'packages', packageFolder);
+  for (const folder of folders) {
+    const src = join(getBaseTemplatesDir(), 'frontend', 'packages', folder);
     if (!fs.existsSync(src)) {
       throw new Error(
-        `Front package folder "${packageFolder}" not found at ${src}`,
+        `Front package ${isMetaPackage ? 'member ' : ''}folder "${folder}" not found at ${src}`,
       );
     }
 
-    const singleSkipped = copyDirRecursive(src, resolvedFrontendDir, force);
-    allSkipped.push(...singleSkipped);
+    allSkipped.push(...copyDirRecursive(src, resolvedFrontendDir, force));
   }
 
   // The package's bounded contexts ship their sidebar labels beside the template tree; the scaffold
   // dictionary is pruned to its own keys, so they are merged back (add-if-missing, never --force).
-  for (const folder of definition.members?.length ? definition.members : [packageFolder]) {
+  for (const folder of folders) {
     mergeNavigationI18n(
       join(getBaseTemplatesDir(), 'frontend', 'navigation-i18n', folder),
       resolvedFrontendDir,
