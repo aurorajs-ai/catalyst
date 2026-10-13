@@ -89,8 +89,22 @@ The adapter imports the supplier's internal service from `@app/<supplier-bc>/...
 > **Curated export trade-off (acknowledged):** exporting the internal service means ANY module that imports `<SupplierBc>Module` can technically `@Inject(<SupplierService>)` and bypass the port. That's a soft leak. It is accepted in this pattern because:
 >
 > 1. The export list is **surgical**: only the exact services bridge adapters need. Reviewers can spot a wholesale `...XServices` export instantly.
-> 2. Code review is the primary defense. The only LEGITIMATE consumers of a supplier's internal service are bridge adapters in `@bridges/<supplier-bc>/`. Any other injection is a port-bypass and must be rejected at review time.
+> 2. Code review is the primary defense. The only LEGITIMATE consumers of a supplier's internal service are bridge adapters in `@bridges/<supplier-bc>/`, or in `@bridges/<consumer-bc>/` under the E3 exception below. Any other injection is a port-bypass and must be rejected at review time.
 > 3. The alternative (stricter encapsulation) requires registering the adapter inside `<SupplierBc>Module` itself and exporting ONLY the adapter — see "Alternative pattern: zero-leak" near the end of this document for the full trade-off.
+
+#### Exception — the supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3)
+
+A BC imports only BCs that are always present where it is installed. When the supplier ships in a `catalyst add` package that can be installed without the consumer (`iam` ships in `identity`; `production-planning` is a separate package), an adapter in `@bridges/<supplier-bc>/` would make the base package import the optional one, and an application with only the base package would not compile.
+
+In that case:
+
+- The adapter lives in the consumer's territory: `@bridges/<consumer-bc>/<feature>/adapters/<supplier-bc>-<thing>.adapter.ts` (supplier prefix kept, as everywhere).
+- `<SupplierBc>Module` exports only the internal service the adapter injects (the curated export above). Zero-leak does not apply, because it registers the adapter inside the supplier module.
+- `BridgesModule` registers the adapter and its bridge, as in the canonical pattern. The consumer's package installer adds both.
+
+Which package carries a BC is read from the `PACKAGES` catalog in `packages/cli/src/generator/domain/config.ts` (`packageFolder`, `members`), never inferred. If a BC is in no package and nobody has said whether it will ship in one, ask the developer before placing the adapter.
+
+Live example: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts`.
 
 ### 3. Bridge entry
 
@@ -502,6 +516,8 @@ export class BridgesModule {}
 - Especially valuable when the supplier exposes PII, secrets, or auth state.
 - When the curated export list would grow with more consumers.
 
+**When zero-leak is not available:** the supplier ships in a package the consumer is not part of. See "Exception — the supplier ships in a package the consumer is not part of" under section 2.
+
 **When to stay with the canonical pattern:**
 
 - Quick prototype where the supplier module is throwaway.
@@ -509,7 +525,7 @@ export class BridgesModule {}
 
 **Migration policy:** when migrating canonical → zero-leak, do it for the entire BC at once (all adapters at once). Mixing both variants within the same BC fragments the mental model.
 
-**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. The write ports that followed (`TOOLS_KEY_VALUE_SEEDER`, `IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`) consume `RepositoryOptions` from `@aurorajs.dev/core-back` or the supplier's `*Input` type, and follow the zero-leak variant too. The "Differences" table is documentation of the migration history, not a live choice.
+**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. The write ports that followed (`TOOLS_KEY_VALUE_SEEDER`, `IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`) consume `RepositoryOptions` from `@aurorajs.dev/core-back` or the supplier's `*Input` type, and follow the zero-leak variant too. The one exception is an adapter whose supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3): `iam-operator-account-reader` uses the curated export. The "Differences" table is documentation of the migration history, not a live choice.
 
 ## When NOT to apply this pattern
 

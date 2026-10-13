@@ -1,0 +1,9 @@
+{
+  "AccessTokens": "AccessTokens",
+  "Applications": "Applications",
+  "AuthorizationCodes": "AuthorizationCodes",
+  "Clients": "Clients",
+  "OAuth": "OAuth",
+  "RefreshTokens": "RefreshTokens",
+  "Scopes": "Scopes"
+}

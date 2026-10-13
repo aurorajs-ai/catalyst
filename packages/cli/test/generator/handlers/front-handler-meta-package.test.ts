@@ -20,9 +20,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { PACKAGES } from '../../../src/generator/domain/config.js';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
 import { addFrontPackage } from '../../../src/generator/handlers/front.handler.js';
 
 const identity = PACKAGES.find((p) => p.packageFolder === 'identity')!;
+
+const dictionaryPathOf = (root: string) =>
+  join(root, 'frontend', 'public', 'i18n', 'navigation', 'es.json');
+
+const fragmentOf = (member: string) =>
+  JSON.parse(
+    fs.readFileSync(
+      join(getBaseTemplatesDir(), 'frontend', 'navigation-i18n', member, 'es.json'),
+      'utf8',
+    ),
+  ) as Record<string, string>;
 
 const appNavigation = (root: string, bc: string) =>
   join(root, 'src', 'app', 'domains', 'admin', 'apps', bc, `${bc}.navigation.ts`);
@@ -67,5 +79,39 @@ describe('addFrontPackage / Identity meta-package', () => {
     const inRoot = fs.existsSync(appNavigation(tempDir, 'iam'));
     expect(inFrontend, 'iam files must land under frontend/').to.be.true;
     expect(inRoot, 'iam files must NOT land directly under monorepo root').to.be.false;
+  });
+
+  describe('navigation i18n fragments', () => {
+    beforeEach(() => {
+      fs.mkdirSync(join(tempDir, 'frontend', 'public', 'i18n', 'navigation'), {
+        recursive: true,
+      });
+      fs.writeFileSync(dictionaryPathOf(tempDir), '{\n  "IAM": "Mi IAM"\n}\n');
+    });
+
+    it('merges the fragment of every member and keeps the consumer translations, even with --force', async () => {
+      await addFrontPackage(identity, { force: true });
+
+      const dictionary = JSON.parse(fs.readFileSync(dictionaryPathOf(tempDir), 'utf8')) as Record<
+        string,
+        string
+      >;
+      for (const member of ['iam', 'o-auth', 'tools']) {
+        for (const [key, value] of Object.entries(fragmentOf(member))) {
+          expect(dictionary[key], `${member}: ${key}`).to.equal(key === 'IAM' ? 'Mi IAM' : value);
+        }
+      }
+
+      expect(Object.keys(dictionary)[0]).to.equal('IAM');
+    });
+
+    it('a second run leaves the dictionary byte-identical', async () => {
+      await addFrontPackage(identity, {});
+      const first = fs.readFileSync(dictionaryPathOf(tempDir), 'utf8');
+
+      await addFrontPackage(identity, {});
+
+      expect(fs.readFileSync(dictionaryPathOf(tempDir), 'utf8')).to.equal(first);
+    });
   });
 });

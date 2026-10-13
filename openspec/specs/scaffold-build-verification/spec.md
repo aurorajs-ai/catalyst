@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What `catalyst new` and `catalyst add identity` assemble compiles with no hand edit, and continuous
+What `catalyst new`, `catalyst add identity` and `catalyst add production-planning` assemble compiles with no hand edit, and continuous
 integration proves it on every pull request that touches the packager or what those commands read.
 The packager decides what does not ship from the real tree and its imports, never from a list of
 bounded-context names, and aborts naming the file and the element when a removal finds nothing to
@@ -52,13 +52,31 @@ that compiles.
   the Query DSL symbols (`QueryStatement`, `WHERE_OPERATOR`, …) the copied sources import, and 2.0.0
   was never published
 
+### Requirement: The production-planning package installs on top of identity and builds
+
+A project assembled with `catalyst new`, `catalyst add identity` and then `catalyst add production-planning`
+MUST compile on both stacks with no hand edit, and its compiled backend module graph MUST load.
+`production-planning` requires `identity`; installing it on a project without identity is not a unit that
+compiles.
+
+#### Scenario: The backend compiles and its graph loads with production-planning installed
+
+- **WHEN** `catalyst add production-planning` runs with no TTY in a project that has identity
+- **THEN** `pnpm --filter aurora-back build` exits 0
+- **AND** `node -e "await import('./dist/src/app.module.js')"` inside `backend` exits 0
+
+#### Scenario: The frontend compiles with production-planning installed
+
+- **WHEN** `catalyst add production-planning` has installed both halves
+- **THEN** `pnpm --filter aurora-front build` exits 0
+
 ### Requirement: Continuous integration assembles the scaffold and builds it
 
 A CI job MUST, on every pull request that touches the packager or what `catalyst new` and
 `catalyst add` read, build the CLI from the repository, assemble a project with it outside the
-repository tree, and run the checks of the two requirements above in this order: backend build of
-the `new` project, graph load, `add identity`, backend build, frontend build. Any failing step fails
-the job.
+repository tree, and run the checks of the three requirements above in this order: backend build of
+the `new` project, graph load, `add identity`, backend build, frontend build, `add production-planning`,
+backend build, graph load, frontend build. Any failing step fails the job.
 
 #### Scenario: A pull request that touches the scaffold runs the job
 
@@ -149,14 +167,16 @@ A bounded context is distributed when it has its own publisher under `scripts/pa
 A backend package publisher MUST NOT copy a file that imports from a bounded context the CLI does
 not distribute, and MUST prune the names that file provided from the package's composition files and
 barrels, logging each file it leaves out. Such a file is the supplier side of a cross-BC port whose
-consumer never ships (HR-BRIDGES-002 places it under the supplier's `@bridges/`).
+consumer never ships (HR-BRIDGES-003 places it under the supplier's `@bridges/`). A consumer that does
+ship, in a package of its own, carries its adapter itself (HR-BRIDGES-003, E3), so the base package
+imports nothing from it.
 
-#### Scenario: The iam package carries no production-planning adapter
+#### Scenario: The iam package imports no production-planning code
 
 - **WHEN** the `iam` package is published
-- **THEN** `src/@bridges/iam/account/adapters/` has no `iam-operator-account-reader.adapter.ts`, its
-  barrel does not re-export it, and `src/@api/iam/iam.module.ts` does not register
-  `IamOperatorAccountReaderAdapter`
+- **THEN** no file of the package imports `production-planning`, `src/@api/iam/iam.module.ts` registers
+  no `IamOperatorAccountReaderAdapter`, and it exports `IamGetAccountsService` for the adapter the
+  `production-planning` package carries
 
 #### Scenario: The identity overlay resolves
 
