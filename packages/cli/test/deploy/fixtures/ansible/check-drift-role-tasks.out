@@ -1,0 +1,14 @@
+
+PLAY [Provision a Coolify server] **********************************************
+
+TASK [coolify : Gather the Docker and Coolify facts] ***************************
+included: /tmp/catalyst/ansible/coolify-server/roles/coolify/tasks/facts.yml for localhost
+
+TASK [coolify : Report a Coolify install or version change] ********************
+changed: [localhost] => {
+    "msg": "Coolify is not installed; declared 4.4.6."
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=8    changed=1    unreachable=0    failed=0    skipped=8    rescued=0    ignored=0   
+
