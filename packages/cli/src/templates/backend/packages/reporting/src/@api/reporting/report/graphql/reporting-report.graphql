@@ -1,0 +1,384 @@
+# @aurora-catalyst-generated
+# @source cliter/reporting/report.aurora.yaml
+
+type ReportingReport {
+  """
+  Unique identifier for the report row. UUID v4.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Key that matches a registered ReportCube (e.g. "reporting.pilot").The engine looks up the cube by this key at execution time. Must matcha cube registered via provideReport() in the module's DI container.
+  """
+  definitionKey: GraphQLString!
+  """
+  Human-readable display name for the report (shown in the catalog card).
+  """
+  name: GraphQLString!
+  """
+  Full description of what the report shows and how to interpret its results.Displayed in the HoverCard detail popover in the catalog.
+  """
+  description: GraphQLString
+  """
+  FK to the report_category row that classifies this report. Drives icon tint + catalog grouping.
+  """
+  categoryId: ID!
+  category: ReportingReportCategory
+  """
+  Team or person responsible for maintaining this report. Informational metadata.
+  """
+  owner: GraphQLString
+  """
+  Declarative update frequency label (e.g. "daily", "weekly", "on-demand").Informational badge in the catalog; does NOT trigger a scheduler in this phase.
+  """
+  updateFrequency: GraphQLString
+  """
+  The cube instance (ReportSelection jsonb): which dimensions, measures, defaultfilters and default sort to apply. Validated against the cube's whitelist atexecution time (BR-REPORT / selection-whitelist). Stored as JSONB.
+  """
+  selection: JSON!
+  """
+  When true, this is a seeded system report visible to all accounts with thereporting-read permission, regardless of accountId. When false, visibilityis controlled by the `visibility` field.
+  """
+  isSystem: GraphQLBoolean!
+  """
+  Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload.
+  """
+  accountId: ID
+  """
+  Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.
+  """
+  visibility: GraphQLString!
+  """
+  Scoping tenant for this report. The catalog query filters by`tenantId IN account.dTenants`. NULL means not scoped to any specific tenant(would be visible regardless of tenant context — use with care, typically onlyfor isSystem reports that span all tenants).
+  """
+  tenantId: ID
+  """
+  Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response.
+  """
+  lastRunAt: GraphQLISODateTime
+  """
+  Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response.
+  """
+  lastRowCount: GraphQLInt
+  """
+  Timestamp when the report row was created.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft-delete timestamp. NULL = active.
+  """
+  deletedAt: GraphQLISODateTime
+  """
+  Per-account favorites: the set of IamAccount records that have favorited this report.Pivot aggregate is ReportFavorite. accountId always from JWT, never from payload.
+  """
+  favorites: [IamAccount]
+}
+
+"""
+One filter control for the catalog's filter bar, derived from a cube's
+declared CubeFilter (design D8). id resolves against the report's dimensions,
+measures, or declared filters at execution time.
+"""
+type ReportingReportFilterDescriptor {
+  id: GraphQLString!
+  label: GraphQLString!
+  widget: ReportingReportFilterWidgetEnum!
+  operators: [ReportingReportFilterOperatorEnum!]!
+}
+
+"""
+Catalog read-model row (design D8) — replaces ReportingReport on the catalog
+query so CRUD reads/writes keep the persisted shape (selection) while the
+catalog carries only what the viewer needs to execute and render: the cube's
+resultMode and its declared filterDescriptors. No cube-registration filter is
+applied: an orphan row (definitionKey with no registered cube) cannot survive
+a boot (see the system-report loader), so every listed row resolves its cube.
+"""
+type ReportingCatalogReport {
+  id: ID!
+  definitionKey: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  category: ReportingReportCategory
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  isSystem: GraphQLBoolean!
+  visibility: GraphQLString
+  favorites: [IamAccount]
+  resultMode: ReportingReportResultModeEnum!
+  filterDescriptors: [ReportingReportFilterDescriptor!]!
+}
+
+input ReportingCreateReportInput {
+  id: ID!
+  definitionKey: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  categoryId: ID!
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  selection: JSON!
+  isSystem: GraphQLBoolean!
+  accountId: ID
+  visibility: GraphQLString!
+  tenantId: ID
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  favoriteIds: [ID!]
+}
+
+input ReportingUpdateReportByIdInput {
+  id: ID!
+  definitionKey: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  categoryId: ID
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  selection: JSON
+  isSystem: GraphQLBoolean
+  accountId: ID
+  visibility: GraphQLString
+  tenantId: ID
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  favoriteIds: [ID!]
+}
+
+input ReportingUpdateReportsInput {
+  id: ID
+  definitionKey: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  categoryId: ID
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  selection: JSON
+  isSystem: GraphQLBoolean
+  accountId: ID
+  visibility: GraphQLString
+  tenantId: ID
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  favoriteIds: [ID!]
+}
+
+"""
+Filter operator vocabulary: eq/gte reuse the Aurora Query DSL literals,
+within is a report-engine-only half-open interval containment operator.
+"""
+enum ReportingReportFilterOperatorEnum {
+  eq
+  gte
+  within
+}
+
+"""
+Filter widget vocabulary. The only widget today is dateRange, which emits
+the within operator.
+"""
+enum ReportingReportFilterWidgetEnum {
+  dateRange
+}
+
+"""
+Result delivery mode of a report's underlying cube.
+"""
+enum ReportingReportResultModeEnum {
+  client
+  server
+}
+
+"""
+One flat value object (not a per-operator union — GraphQL input types cannot
+express unions). The operator registry entry validates which fields are
+present for a given operator.
+"""
+input ReportingReportFilterValueInput {
+  text: GraphQLString
+  number: GraphQLFloat
+  boolean: GraphQLBoolean
+  from: GraphQLISODateTime
+  to: GraphQLISODateTime
+}
+
+"""
+A single effective filter: { id, operator, value }. id resolves against the
+cube's dimensions, measures, or declared filters.
+"""
+input ReportingReportFilterInput {
+  id: GraphQLString!
+  operator: ReportingReportFilterOperatorEnum!
+  value: ReportingReportFilterValueInput!
+}
+
+"""
+A single sort clause.
+"""
+input ReportingReportSortInput {
+  id: GraphQLString!
+  desc: GraphQLBoolean!
+}
+
+"""
+Server-mode pagination input.
+"""
+input ReportingReportPaginationInput {
+  page: GraphQLInt!
+  pageSize: GraphQLInt!
+}
+
+"""
+Input for the executeReport mutation — execution BY REPORT INSTANCE (design D2).
+reportId identifies a stored report row; the backend loads its definitionKey +
+selection and merges them with these runtime-only overrides. There is no
+client-supplied definitionKey, selection, or open-ended params map.
+"""
+input ReportingExecuteReportInput {
+  """
+  Id of the stored report row to execute.
+  """
+  reportId: ID!
+  """
+  Optional runtime filter overrides. A runtime filter replaces the stored
+  default with the same id; ids not present here keep their stored default.
+  """
+  filters: [ReportingReportFilterInput!]
+  """
+  Optional runtime sort override. A non-empty list replaces the stored
+  default sort entirely; an empty or absent list keeps the stored default.
+  """
+  sort: [ReportingReportSortInput!]
+  """
+  Optional server-mode pagination: { page, pageSize }.
+  """
+  pagination: ReportingReportPaginationInput
+}
+
+"""
+Metadata for a single column returned by executeReport.
+"""
+type ReportingColumnMeta {
+  """
+  Dimension or measure key matching the cube definition.
+  """
+  key: GraphQLString!
+  """
+  Column role: "dimension" or "measure".
+  """
+  type: GraphQLString!
+  """
+  Optional human-readable display label.
+  """
+  label: GraphQLString
+  """
+  Optional unit suffix for measures (e.g. "€", "%").
+  """
+  unit: GraphQLString
+  """
+  Optional serializable display config declared by the cube author (D1/D2).
+  Carried as a JSON scalar to avoid SDL churn as new hints are added.
+  Absent when the cube column declares no display config.
+  """
+  display: JSON
+}
+
+"""
+Execution metadata returned alongside the result rows.
+"""
+type ReportingResultMeta {
+  """
+  Total number of groups in server-pagination mode; null in client mode.
+  """
+  total: GraphQLInt
+  """
+  Delivery mode used: "client" (full dataset) or "server" (paginated).
+  """
+  mode: GraphQLString!
+}
+
+"""
+Result object returned by reportingExecuteReportReport.
+columns describes each output column; rows is the raw data matrix (JSON scalar
+to avoid a typed N×M schema); meta carries pagination / mode metadata.
+tooLarge is set to true when client mode hit the hard row cap — in that case
+columns and rows are empty arrays.
+"""
+type ReportingReportResult {
+  """
+  Ordered list of column descriptors matching the column order in rows.
+  """
+  columns: [ReportingColumnMeta!]!
+  """
+  Row data as a JSON array of arrays (each inner array corresponds to a row,
+  values aligned with the columns list). Uses JSON scalar because rows are
+  dynamically shaped.
+  """
+  rows: JSON!
+  """
+  Execution metadata (pagination total, result mode).
+  """
+  meta: ReportingResultMeta!
+  """
+  True when client mode exceeded the hard row cap. columns and rows are empty.
+  """
+  tooLarge: GraphQLBoolean
+}
+
+type Query {
+  reportingFindReport(query: QueryStatementInput, constraint: QueryStatementInput): ReportingReport
+
+  reportingFindReportById(id: ID, constraint: QueryStatementInput): ReportingReport
+
+  reportingGetReports(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReport]!
+
+  reportingPaginateReports(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+
+  # additionalApis
+  reportingGetReportingCatalogReport(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingCatalogReport]!
+}
+
+type Mutation {
+  reportingCreateReport(payload: ReportingCreateReportInput!): ReportingReport
+
+  reportingUpdateReportById(
+    payload: ReportingUpdateReportByIdInput!
+    constraint: QueryStatementInput
+  ): ReportingReport
+
+  reportingUpdateReports(
+    payload: ReportingUpdateReportsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReport]!
+
+  reportingDeleteReportById(id: ID!, constraint: QueryStatementInput): ReportingReport
+
+  reportingDeleteReports(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReport]!
+
+  # additionalApis
+  reportingExecuteReportReport(payload: ReportingExecuteReportInput!): ReportingReportResult!
+
+  reportingToggleReportFavoriteReport(
+    payload: ReportingUpdateReportByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+}

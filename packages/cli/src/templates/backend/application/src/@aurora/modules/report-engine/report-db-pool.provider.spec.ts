@@ -59,6 +59,58 @@ describe('reportDbPoolProvider', () => {
 
       expect(() => buildPool()).not.toThrow();
     });
+
+    it('falls back to the DATABASE_* names the main connection reads when REPORTS_DB_* are unset', () => {
+      process.env['NODE_ENV'] = 'test';
+      for (const key of [
+        'REPORTS_DB_USER',
+        'REPORTS_DB_PASSWORD',
+        'REPORTS_DB_HOST',
+        'REPORTS_DB_NAME',
+        'REPORTS_DB_PORT',
+      ]) {
+        delete process.env[key];
+      }
+      process.env['DATABASE_USER'] = 'main_user';
+      process.env['DATABASE_PASSWORD'] = 'main_pass';
+      process.env['DATABASE_HOST'] = 'main-host';
+      process.env['DATABASE_SCHEMA'] = 'main_db';
+      process.env['DATABASE_PORT'] = '6543';
+
+      const pool = buildPool() as {
+        options: { user: string; password: string; host: string; database: string; port: number };
+      };
+
+      expect(pool.options).toMatchObject({
+        user: 'main_user',
+        password: 'main_pass',
+        host: 'main-host',
+        database: 'main_db',
+        port: 6543,
+      });
+    });
+
+    it('REPORTS_DB_* take precedence over DATABASE_*', () => {
+      process.env['NODE_ENV'] = 'test';
+      process.env['REPORTS_DB_USER'] = 'reports_ro';
+      process.env['REPORTS_DB_PASSWORD'] = 'ro_pass';
+      process.env['REPORTS_DB_HOST'] = 'ro-host';
+      process.env['REPORTS_DB_NAME'] = 'ro_db';
+      process.env['REPORTS_DB_PORT'] = '7777';
+      process.env['DATABASE_USER'] = 'main_user';
+      process.env['DATABASE_HOST'] = 'main-host';
+
+      const pool = buildPool() as {
+        options: { user: string; host: string; database: string; port: number };
+      };
+
+      expect(pool.options).toMatchObject({
+        user: 'reports_ro',
+        host: 'ro-host',
+        database: 'ro_db',
+        port: 7777,
+      });
+    });
   });
 
   describe('Scenario: Production WITH a dedicated read-only role configured', () => {

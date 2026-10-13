@@ -20,7 +20,7 @@ export const reportingReportTable = pgTable(
   'reporting_report',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     definitionKey: varchar('definition_key', { length: 128 }).notNull(),
     name: varchar('name', { length: 256 }).notNull(),
     description: text('description'),
