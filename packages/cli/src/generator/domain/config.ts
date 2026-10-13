@@ -453,7 +453,8 @@ export interface PackageDefinition {
 /**
  * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
  * reads its key-value store at runtime. `production-planning` requires `identity` installed first
- * (it reads `iam` accounts and `tools` key-values); its installer banner says so.
+ * (it reads `iam` accounts and `tools` key-values); its installer banner says so. `reporting` requires
+ * `identity` too (its report and favorite aggregates relate to `iam` accounts).
  */
 export const PACKAGES: PackageDefinition[] = [
   {
@@ -476,6 +477,11 @@ export const PACKAGES: PackageDefinition[] = [
     halves: ['back', 'front'],
     name: 'Queue Manager',
     packageFolder: 'queue-manager',
+  },
+  {
+    halves: ['back', 'front'],
+    name: 'Reporting',
+    packageFolder: 'reporting',
   },
   {
     halves: ['back', 'front'],

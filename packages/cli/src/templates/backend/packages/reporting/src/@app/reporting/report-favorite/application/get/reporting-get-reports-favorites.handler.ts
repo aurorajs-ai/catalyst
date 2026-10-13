@@ -1,0 +1,50 @@
+/**
+ * @aurora-catalyst-generated (scaffold — hand-written logic applied)
+ * @source cliter/reporting/report-favorite.aurora.yaml
+ *
+ * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
+ * The generated scaffold forwarded the client-supplied `queryStatement`
+ * straight to the get service with NO account scoping — an IDOR (any
+ * authenticated caller could read another account's favorites by crafting —
+ * or omitting — a `where` clause). The fix merges `accountId` into the WHERE
+ * clause via the canonical `and` combinator so the client's own filter can
+ * narrow the result but can never widen it past the caller's own account.
+ * Mirrors the already-hardened bulk-delete handler.
+ */
+import { ReportingReportFavorite } from '@api/graphql.js';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service.js';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+
+@Injectable()
+export class ReportingGetReportsFavoritesHandler {
+  constructor(private readonly getService: ReportingGetReportsFavoritesService) {}
+
+  @Format(ReportingReportFavoriteFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta & { currentAccount?: any },
+  ): Promise<ReportingReportFavorite[]> {
+    const accountId: string | undefined = handlerMeta?.currentAccount?.id;
+
+    if (!accountId) {
+      throw new UnauthorizedException(
+        '[ReportingGetReportsFavorites] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    // BR-REPORT-FAVORITE: AND the client where with accountId — narrows, never widens.
+    // Canonical Aurora Query DSL: `and` as a plain string key (never `[Operator.and]`
+    // computed brackets), every comparison as an operator OBJECT (`{ eq: value }`).
+    const scopedQueryStatement: QueryStatement = {
+      ...queryStatement,
+      where: queryStatement?.where
+        ? { and: [queryStatement.where, { accountId: { eq: accountId } }] }
+        : { accountId: { eq: accountId } },
+    };
+
+    return await this.getService.main(scopedQueryStatement, constraint, handlerMeta);
+  }
+}

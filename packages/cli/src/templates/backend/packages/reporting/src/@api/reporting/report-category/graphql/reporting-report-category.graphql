@@ -1,0 +1,100 @@
+# @aurora-catalyst-generated
+# @source cliter/reporting/report-category.aurora.yaml
+
+type ReportingReportCategory {
+  """
+  Unique identifier for the report category. UUID v4.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Human-readable label for this category (e.g. "Ventas", "Finanzas", "IAM").Displayed as the group heading in the report catalog left panel.Unique constraint enforced by DB unique index (BR-REPORT-CATEGORY-002).
+  """
+  name: GraphQLString!
+  """
+  Hex color code assigned to this category (e.g. "#f97316"). Used to tintreport icon backgrounds (13% alpha) and to paint the catalog dot per reportcard. Format validated as #rrggbb by business rule BR-REPORT-CATEGORY-001.
+  """
+  color: GraphQLString!
+  """
+  Inverse navigation: the set of Report rows classified under this category.The FK lives on Report.categoryId — this side is navigation only (no FK onreport_category). Used for cascade awareness and admin tooling.
+  """
+  reports: [ReportingReport]
+  """
+  Timestamp when the category row was created.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this category.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft-delete timestamp. NULL = active.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ReportingCreateReportCategoryInput {
+  id: ID!
+  name: GraphQLString!
+  color: GraphQLString!
+}
+
+input ReportingUpdateReportCategoryByIdInput {
+  id: ID!
+  name: GraphQLString
+  color: GraphQLString
+}
+
+input ReportingUpdateReportCategoriesInput {
+  id: ID
+  name: GraphQLString
+  color: GraphQLString
+}
+type Query {
+  reportingFindReportCategory(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ReportingReportCategory
+
+  reportingFindReportCategoryById(id: ID, constraint: QueryStatementInput): ReportingReportCategory
+
+  reportingGetReportCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReportCategory]!
+
+  reportingPaginateReportCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  reportingCreateReportCategory(
+    payload: ReportingCreateReportCategoryInput!
+  ): ReportingReportCategory
+
+  reportingUpdateReportCategoryById(
+    payload: ReportingUpdateReportCategoryByIdInput!
+    constraint: QueryStatementInput
+  ): ReportingReportCategory
+
+  reportingUpdateReportCategories(
+    payload: ReportingUpdateReportCategoriesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReportCategory]!
+
+  reportingDeleteReportCategoryById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): ReportingReportCategory
+
+  reportingDeleteReportCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReportCategory]!
+}
