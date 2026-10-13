@@ -60,6 +60,13 @@
   changed_when: true
   no_log: true
 
+# ufw-docker refuses to install without Docker, so the DOCKER-USER rules land right after the install.
+- name: Apply the firewall rules for Docker-published ports
+  ansible.builtin.include_role:
+    name: firewall
+    tasks_from: docker.yml
+  when: not ansible_check_mode or coolify_installed_version != ''
+
 - name: Report a Coolify install or version change
   ansible.builtin.debug:
     msg: Coolify {{ coolify_installed_version | default('', true) or 'is not installed' }}; declared {{ coolify_version }}.
