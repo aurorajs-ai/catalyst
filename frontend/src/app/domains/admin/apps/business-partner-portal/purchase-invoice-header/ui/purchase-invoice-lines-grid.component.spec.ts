@@ -40,8 +40,8 @@ const position = (overrides: Partial<ReviewPositionModel> = {}): ReviewPositionM
 });
 
 const TAX_OPTIONS = [
-  { value: 'tax-21', label: 'VAT (21%)' },
-  { value: 'tax-4', label: 'VAT (4%)' },
+  { value: 'tax-21', label: 'VAT 21%', group: 'VAT' },
+  { value: 'tax-irpf', label: 'IRPF 15%', group: 'Withholdings' },
 ];
 
 const LINE_GROUPS: CustomFieldCaptureGroup[] = [

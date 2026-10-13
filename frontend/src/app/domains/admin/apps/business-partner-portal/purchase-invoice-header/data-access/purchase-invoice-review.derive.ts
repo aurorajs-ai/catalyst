@@ -14,6 +14,7 @@ import {
   type CustomFieldCaptureDefinition,
   type CustomFieldCaptureValue,
   type CustomFieldValueRow,
+  type MultipleSearchSelectOption,
 } from '@aurora';
 import {
   type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,
@@ -445,6 +446,7 @@ export interface PurchaseTaxCatalogItem {
   id: string;
   name: string;
   percentage: number;
+  taxGroup: { rowId: number; name: string };
 }
 
 export interface ReviewSelectOption {
@@ -476,8 +478,26 @@ export function legalEntityOptionOf(legalEntity: {
   return { value: legalEntity.id, label: legalEntity.legalName ?? legalEntity.name };
 }
 
-export function taxOptionOf(tax: PurchaseTaxCatalogItem): ReviewSelectOption {
-  return { value: tax.id, label: `${tax.name} (${tax.percentage}%)` };
+/** The catalog name already carries the rate, so the label is the name alone. */
+export function taxOptionOf(tax: PurchaseTaxCatalogItem): MultipleSearchSelectOption {
+  return { value: tax.id, label: tax.name, group: tax.taxGroup.name };
+}
+
+/**
+ * Groups in the creation order of the tax group (a name order would put "Other" before "VAT"),
+ * options by percentage and then name (the names embed the rate as text, so "10%" sorts before "4%").
+ */
+export function taxOptionsOf(
+  catalog: ReadonlyArray<PurchaseTaxCatalogItem>,
+): MultipleSearchSelectOption[] {
+  return [...catalog]
+    .sort(
+      (a, b) =>
+        a.taxGroup.rowId - b.taxGroup.rowId ||
+        a.percentage - b.percentage ||
+        a.name.localeCompare(b.name),
+    )
+    .map(taxOptionOf);
 }
 
 /** SENT and ARCHIVED invoices are frozen; the backend rejects the save with 409 as well. */
@@ -552,7 +572,7 @@ export function movePosition(
 export function setPositionTaxes(
   position: ReviewPositionModel,
   taxIds: ReadonlyArray<string>,
-  catalog: ReadonlyArray<PurchaseTaxCatalogItem>,
+  catalog: ReadonlyArray<Pick<PurchaseTaxCatalogItem, 'id' | 'name' | 'percentage'>>,
   newId: () => string,
 ): ReviewPositionModel {
   const wanted = new Set(taxIds);

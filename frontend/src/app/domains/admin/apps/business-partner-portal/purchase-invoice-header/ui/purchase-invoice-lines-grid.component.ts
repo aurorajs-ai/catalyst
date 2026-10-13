@@ -6,6 +6,7 @@ import {
   MultipleSearchSelect,
   ValidationMessagePipe,
   type CustomFieldCaptureGroup,
+  type MultipleSearchSelectOption,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -26,7 +27,6 @@ import {
   formatAmount,
   type PurchaseInvoiceReviewView,
   type ReviewPositionModel,
-  type ReviewSelectOption,
   type ReviewTaxModel,
   type ReviewViewTax,
 } from '../data-access/purchase-invoice-review.derive';
@@ -444,7 +444,7 @@ export class PurchaseInvoiceLinesGrid {
   readonly mode = input<'view' | 'edit'>('view');
   /** What the last preview derived: the taxes of each line and the warnings. */
   readonly view = input<PurchaseInvoiceReviewView | null>(null);
-  readonly taxOptions = input<ReviewSelectOption[]>([]);
+  readonly taxOptions = input<MultipleSearchSelectOption[]>([]);
   /** Names of the catalog taxes by id: a stored catalog tax carries no label of its own. */
   readonly taxNames = input<Record<string, string>>({});
   readonly lineGroups = input<ReadonlyArray<CustomFieldCaptureGroup>>([]);
