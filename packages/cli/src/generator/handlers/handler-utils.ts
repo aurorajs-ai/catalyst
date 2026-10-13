@@ -58,6 +58,35 @@ export function copyDirRecursive(
   return skipped;
 }
 
+/**
+ * Merge the navigation i18n fragment of a frontend package (`<fragmentDir>/{lang}.json`) into the
+ * consumer's `<frontendDir>/public/i18n/navigation/{lang}.json`.
+ *
+ * Add-if-missing: an existing value is the developer's translation and is never overwritten, not
+ * even with `--force`. New keys are appended after the existing ones. A dictionary the consumer
+ * does not have is not created, and an unchanged merge writes nothing.
+ */
+export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): void {
+  for (const lang of ['en', 'es']) {
+    const fragmentPath = join(fragmentDir, `${lang}.json`);
+    const dictionaryPath = join(frontendDir, 'public', 'i18n', 'navigation', `${lang}.json`);
+    if (!fs.existsSync(fragmentPath) || !fs.existsSync(dictionaryPath)) continue;
+
+    const fragment = JSON.parse(fs.readFileSync(fragmentPath, 'utf8')) as Record<string, string>;
+    const dictionary = JSON.parse(fs.readFileSync(dictionaryPath, 'utf8')) as Record<
+      string,
+      string
+    >;
+    const missing = Object.entries(fragment).filter(([key]) => !(key in dictionary));
+    if (missing.length === 0) continue;
+
+    fs.writeFileSync(
+      dictionaryPath,
+      `${JSON.stringify({ ...dictionary, ...Object.fromEntries(missing) }, null, 2)}\n`,
+    );
+  }
+}
+
 export function ensureDir(baseDir: string, relativePath: string): void {
   const absolute = join(process.cwd(), baseDir, relativePath);
   if (!fs.existsSync(absolute)) {
