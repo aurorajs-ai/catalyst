@@ -1,15 +1,27 @@
 import 'dotenv/config';
 import { Command, Flags } from '@oclif/core';
 
+import type { AuroraConfig } from '../../deploy/domain/config.js';
+import type {
+  CoolifyServerTarget,
+  ResolvedDeployment,
+} from '../../deploy/domain/deployment-resolver.js';
+
 import { loadConfig } from '../../deploy/domain/config.js';
 import { loadCredentials } from '../../deploy/domain/credentials.js';
+import { resolveDeployment } from '../../deploy/domain/deployment-resolver.js';
 import {
   buildPlans,
   resolveEnvironments,
 } from '../../deploy/domain/plan-builder.js';
 import { resolvePlanFiles } from '../../deploy/domain/plan-resolver.js';
-import { createAdapters } from '../../deploy/factories/adapter.factory.js';
+import {
+  createAdapters,
+  createCoolifyAdapters,
+  readCoolifySecrets,
+} from '../../deploy/factories/adapter.factory.js';
 import { DeployService } from '../../deploy/services/deploy.service.js';
+import { ProvisionService } from '../../deploy/services/provision.service.js';
 
 export default class Provision extends Command {
   static override description =
@@ -73,6 +85,12 @@ export default class Provision extends Command {
     const config = loadConfig(flags.config);
     const environments = resolveEnvironments(config, flags.env);
 
+    const deployment = this.resolveDeployment(config, environments);
+    if (deployment.provider === 'coolify') {
+      await this.provisionCoolify(deployment.servers);
+      return;
+    }
+
     const envFtpPasswords = scanEnvPasswords(environments, 'FTP_PASSWORD');
     const envDbPasswords = scanEnvPasswords(environments, 'DB_PASSWORD');
 
@@ -131,6 +149,31 @@ export default class Provision extends Command {
           `Error en el despliegue ${label} de ${plan.domain}. Revisa ${adapters.logger.logFilePath} para más detalles.`,
         );
       }
+    }
+  }
+  private async provisionCoolify(servers: CoolifyServerTarget[]): Promise<void> {
+    const secrets = readCoolifySecrets();
+    const ports = createCoolifyAdapters(secrets);
+    const service = new ProvisionService(ports, {
+      adminPasswordSet: Boolean(secrets.adminPassword),
+    });
+
+    try {
+      await service.provision(servers);
+    } catch (error) {
+      ports.logger.logError('Coolify provisioning failed', error);
+      this.error((error as Error).message);
+    }
+  }
+
+  private resolveDeployment(
+    config: AuroraConfig,
+    environments: string[],
+  ): ResolvedDeployment {
+    try {
+      return resolveDeployment(config, environments);
+    } catch (error) {
+      return this.error((error as Error).message);
     }
   }
 }
