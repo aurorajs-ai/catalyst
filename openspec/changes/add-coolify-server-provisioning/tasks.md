@@ -1,7 +1,7 @@
 ## 1. Setup and spike
 
 - [x] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify the existing suites are green before any change (baseline recorded in the task log)
-- [ ] 1.2 Spike on a disposable Ubuntu 22.04 VM and a 24.04 VM. Install `ansible-core` 2.17.x in a venv plus `community.general` through `ansible-galaxy`, and record the exact pinned versions and the bootstrap time. Confirm that the stdin left over after `sudo -S -p ''` reaches the wrapped command, and that `install.sh` run through `sudo` authorizes Coolify's key for `root`. Verify by recording each result under design.md Open Questions (answered or fallback chosen)
+- [x] 1.2 Spike on a disposable Ubuntu 22.04 VM and a 24.04 VM. Install `ansible-core` 2.17.x in a venv plus `community.general` through `ansible-galaxy`, and record the exact pinned versions and the bootstrap time. Confirm that the stdin left over after `sudo -S -p ''` reaches the wrapped command, and that `install.sh` run through `sudo` authorizes Coolify's key for `root`. Verify by recording each result under design.md Open Questions (answered or fallback chosen)
 
 ## 2. Deployment declaration (config)
 
