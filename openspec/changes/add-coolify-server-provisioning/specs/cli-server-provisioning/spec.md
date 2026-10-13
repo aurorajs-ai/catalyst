@@ -1,0 +1,158 @@
+## Purpose
+
+Lets a developer bring any SSH-reachable Ubuntu server to the same hardened, Coolify-ready state from the Catalyst CLI, driven only by what the project's root `aurora.yaml` declares, and verify later that the server has not drifted from that state.
+
+## ADDED Requirements
+
+### Requirement: Deployment provider is declared, never inferred
+`catalyst provision` and `catalyst provision audit` SHALL read the deployment provider from `deployment.provider` in the root `aurora.yaml`. The accepted values are `plesk` and `coolify`. When the key is absent or holds any other value, both commands MUST fail before any network or remote action, with an error that names the key and lists the accepted values. Commands that do not provision (`deploy`, `env`, `sheets`, `pipeline`) MUST NOT require the key.
+
+#### Scenario: Missing provider
+- **WHEN** the developer runs `catalyst provision` with an `aurora.yaml` that has no `deployment.provider`
+- **THEN** the command exits non-zero without contacting any server, and the error names `deployment.provider` and the values `plesk` and `coolify`
+
+#### Scenario: Unknown provider
+- **WHEN** `deployment.provider` is `azure`
+- **THEN** the command exits non-zero before any remote action, and the error lists the accepted values
+
+#### Scenario: Other commands unaffected
+- **WHEN** the developer runs `catalyst deploy --env dev --dry-run` with an `aurora.yaml` that has no `deployment` section
+- **THEN** the command behaves exactly as before this change
+
+### Requirement: Plesk provisioning is unchanged
+When `deployment.provider` is `plesk`, `catalyst provision` SHALL run the same DNS, hosting and CI/CD sequence, with the same flags, credentials and output, that it ran before this change.
+
+#### Scenario: Plesk project after adding the provider key
+- **WHEN** a project that provisioned on Plesk adds `deployment.provider: plesk` and runs `catalyst provision --env dev`
+- **THEN** the same Plesk, IONOS and GitHub operations run in the same order as before
+
+### Requirement: Coolify deployment declaration is validated
+When `deployment.provider` is `coolify`, the CLI SHALL require these declarations: `deployment.coolify.version` (an exact Coolify version), `deployment.coolify.admin.username`, `deployment.coolify.admin.email`, `deployment.host.automatic_reboot` (a `HH:MM` time or `false`), `deployment.host.docker_address_pool` (an IPv4 CIDR for Docker networks), and for every server in scope `host`, `ssh.user` and `ssh.private_key` (a path to a private key file). `ssh.port` defaults to 22, the only default allowed. Every missing or malformed declaration MUST be reported, all of them in one error, before any remote action.
+
+#### Scenario: Several declarations missing
+- **WHEN** `deployment.provider` is `coolify` and both `deployment.coolify.version` and `server.ssh.private_key` are missing
+- **THEN** the command exits non-zero before any remote action, and a single error lists both keys
+
+#### Scenario: Floating version rejected
+- **WHEN** `deployment.coolify.version` is `latest`
+- **THEN** the command exits non-zero, and the error states that an exact version is required
+
+### Requirement: Coolify admin password is a secret supplied at install time
+The Coolify admin password SHALL be read only from the `CATALYST_COOLIFY_ADMIN_PASSWORD` environment variable, never from `aurora.yaml`. It is required only when Coolify is not yet installed on the target. When it is required and absent, or when it does not meet Coolify's rules (at least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol), provisioning MUST stop before installing Coolify, and the error MUST name the variable and the unmet rule. On a server where Coolify is already installed, provisioning MUST NOT send the password and MUST NOT change the existing admin account.
+
+#### Scenario: Weak password on a fresh server
+- **WHEN** Coolify is not installed and `CATALYST_COOLIFY_ADMIN_PASSWORD` is `password`
+- **THEN** provisioning stops before installing Coolify, and the error states the unmet rule
+
+#### Scenario: Re-run without the password
+- **WHEN** Coolify is installed at the declared version and `CATALYST_COOLIFY_ADMIN_PASSWORD` is not set
+- **THEN** provisioning completes, and the admin account is unchanged
+
+### Requirement: Private key must be in OpenSSH format
+The CLI SHALL accept only a private key file that the OpenSSH client can read. When the declared key file is in PuTTY format (`.ppk`), the CLI MUST fail before connecting, and the error MUST show the conversion command `puttygen <key>.ppk -O private-openssh -o <key>.pem`. When the key is protected by a passphrase, the CLI MUST NOT prompt for or accept the passphrase. The error MUST tell the developer to load the key into `ssh-agent`.
+
+#### Scenario: PuTTY key declared
+- **WHEN** `server.ssh.private_key` points to a file whose content starts with `PuTTY-User-Key-File`
+- **THEN** the command exits non-zero before connecting, and the error contains the `puttygen` conversion command
+
+#### Scenario: Passphrase-protected key not in the agent
+- **WHEN** the key requires a passphrase and is not loaded into `ssh-agent`
+- **THEN** the command fails without prompting, and the error tells the developer to run `ssh-add` with that key
+
+### Requirement: Remote execution never exposes secrets
+Every remote command SHALL run over the OpenSSH client in non-interactive mode, with key authentication only. The CLI MUST pass arguments without local shell interpolation and MUST deliver secrets (the sudo password, the Coolify admin password) through the standard input of the remote process. A secret MUST NOT appear in a local or remote process argument list, in an environment variable visible to the local process list, in the CLI log file, in console output, or in a file written to disk in clear text by the CLI. On first contact, an unknown host key MUST be recorded. When a recorded host key changes, the connection MUST be refused.
+
+#### Scenario: Secret absent from logs and argv
+- **WHEN** provisioning runs with a sudo password and a Coolify admin password
+- **THEN** neither value appears in the CLI log file, in console output, or in the argument list of any process the CLI spawns
+
+#### Scenario: Host key changed
+- **WHEN** the server's host key differs from the one recorded on a previous run
+- **THEN** the connection is refused and the command exits non-zero, with no remote change made
+
+### Requirement: Optional sudo password
+The CLI SHALL support connecting as a non-root user that needs a sudo password, supplied through the `CATALYST_SUDO_PASSWORD` environment variable. When the variable is absent, the CLI MUST assume the user is root or has passwordless sudo, and MUST report an explicit error if sudo then asks for a password.
+
+#### Scenario: Sudo user with password
+- **WHEN** `server.ssh.user` is `azureuser` and `CATALYST_SUDO_PASSWORD` is set
+- **THEN** the playbook runs with root privileges, and the password is used only through standard input
+
+#### Scenario: Sudo needs a password that was not supplied
+- **WHEN** sudo on the target requires a password and `CATALYST_SUDO_PASSWORD` is not set
+- **THEN** the command fails without hanging, and the error names `CATALYST_SUDO_PASSWORD`
+
+### Requirement: Target preflight
+Before changing anything, provisioning SHALL verify that the target runs a Coolify-supported Ubuntu LTS release, 22.04 or 24.04, and has at least 2 CPU, 2 GB RAM and 10 GB free disk. When a check fails, provisioning MUST stop with no change made on the server.
+
+#### Scenario: Unsupported release
+- **WHEN** the target runs Ubuntu 23.10
+- **THEN** provisioning stops before any change, and the error names the detected release and the supported ones
+
+### Requirement: Server layer is applied by the CLI
+For each distinct server of the selected environments, `catalyst provision` with provider `coolify` SHALL leave the server in this state:
+- Ubuntu packages upgraded, and `unattended-upgrades` enabled for security origins with a daily run;
+- automatic reboot after updates at the declared `deployment.host.automatic_reboot` time, or disabled when the declaration is `false`;
+- SSH password authentication disabled and root login restricted to keys;
+- `fail2ban` running with an enabled `sshd` jail;
+- a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only TCP 22, 80 and 443; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges;
+- Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
+- Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled and the declared admin account created.
+
+#### Scenario: Fresh server
+- **WHEN** provisioning runs against a fresh Ubuntu 24.04 server
+- **THEN** every item of the server layer holds when the command exits, and the command exits zero
+
+#### Scenario: Private-range neighbour blocked
+- **WHEN** a host in the same cloud private network (for example `10.1.0.5`, outside the declared pool) connects to a Docker-published port other than 80 or 443
+- **THEN** the connection does not succeed
+
+#### Scenario: Dashboard port blocked from outside
+- **WHEN** Coolify is running and its dashboard listens on port 8000
+- **THEN** a TCP connection to port 8000 from outside the server does not succeed
+
+### Requirement: Key-only SSH is applied without locking the developer out
+Provisioning SHALL disable SSH password authentication only after a key-based login with the declared user and key has succeeded in the same run. Before reloading the SSH daemon, it MUST validate the new configuration. After the reload, it MUST open a fresh key-based connection to confirm access before it reports success.
+
+#### Scenario: Invalid SSH configuration
+- **WHEN** the new SSH daemon configuration fails validation
+- **THEN** the daemon is not reloaded, the previous configuration stays in force, and the command exits non-zero
+
+### Requirement: Re-running is safe and idempotent
+A second `catalyst provision` run against a server already in the declared state SHALL report no changes. Provisioning MUST NOT regenerate or overwrite Coolify's application key or its existing environment file, MUST NOT reinstall Coolify when the installed version equals the declared one, and MUST refuse to start while another provisioning run holds the same server.
+
+#### Scenario: Second run
+- **WHEN** provisioning runs twice in a row against the same server with an unchanged `aurora.yaml`
+- **THEN** the second run reports zero changed items
+
+#### Scenario: Concurrent runs
+- **WHEN** a second provisioning run starts against a server while the first is still running
+- **THEN** the second run exits non-zero without changing the server, and the message says another run is in progress
+
+#### Scenario: Version bump
+- **WHEN** `deployment.coolify.version` changes to a newer version and provisioning runs again
+- **THEN** Coolify is upgraded to that version, and the existing Coolify application key is unchanged
+
+### Requirement: Audit detects drift without changing the server
+`catalyst provision audit` SHALL evaluate the same server layer in read-only mode against every server in scope. It MUST report, per server, each item that differs from the declared state, and MUST NOT change the server. It MUST exit zero only when no item differs.
+
+#### Scenario: Compliant server
+- **WHEN** the audit runs against a server freshly provisioned with the same `aurora.yaml`
+- **THEN** it reports no drift and exits zero
+
+#### Scenario: Password login re-enabled by hand
+- **WHEN** someone set `PasswordAuthentication yes` on the server after provisioning
+- **THEN** the audit reports the SSH configuration item as drifted, exits non-zero, and the server still has `PasswordAuthentication yes`
+
+### Requirement: Audit probes ports from outside
+`catalyst provision audit` SHALL probe each server from the machine running the CLI. TCP 22 MUST accept a connection, and TCP 8000, 6001 and 6002 MUST NOT. A port that is reachable when it must be closed, or unreachable when it must be open, MUST make the audit exit non-zero and MUST be named in the report.
+
+#### Scenario: Firewall bypassed
+- **WHEN** port 8000 of the server accepts a TCP connection from the developer laptop
+- **THEN** the audit names port 8000 as unexpectedly open and exits non-zero
+
+### Requirement: Dashboard access is explained
+At the end of a successful `catalyst provision` with provider `coolify`, the CLI SHALL print, for each server, the SSH tunnel command that makes the Coolify dashboard reachable from the developer laptop. It MUST NOT open any dashboard port in the firewall.
+
+#### Scenario: Tunnel command printed
+- **WHEN** provisioning finishes successfully for server `203.0.113.10` with user `root`
+- **THEN** the output contains an `ssh` command that forwards local ports 8000, 6001 and 6002 to the same ports on the server through `root@203.0.113.10`
