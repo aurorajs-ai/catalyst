@@ -45,7 +45,7 @@ const toNullableNumber = (value: unknown): number | null =>
  * `IN_REVIEW` sends the review notice. The move is a separate transaction of the state mover, as
  * in the verdict step. It reads data already stored and calls no provider, so re-running it is safe.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-010
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-019
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceTaxValidationService {
