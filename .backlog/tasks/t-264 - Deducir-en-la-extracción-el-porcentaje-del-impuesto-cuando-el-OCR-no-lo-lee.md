@@ -1,10 +1,10 @@
 ---
 id: T-264
 title: Deducir en la extracción el porcentaje del impuesto cuando el OCR no lo lee
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 21:39'
-updated_date: '2026-10-12 22:10'
+updated_date: '2026-10-13 08:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,4 +73,24 @@ Evidencia de los criterios (rutas bajo backend/src/@app/business-partner-portal/
 Revisión: juez ciego + /code-review medium; 2 rondas de corrección (A–D y 1–4); re-juicio final APPROVED. Tests: 29 ficheros, 587 tests en shared/. br:validate 0/0; espejo regenerado sin deriva; test:packager 0 fallos.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/442
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #442
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 08:46
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
