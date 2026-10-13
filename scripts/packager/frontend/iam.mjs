@@ -4,7 +4,12 @@
  * Standalone ESM script — run with: node scripts/packager/frontend/iam.mjs
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyToCLI,
+  writeNavigationI18nFragment,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/packages/iam';
@@ -27,6 +32,10 @@ async function copyIam() {
 cleanSourceDirectory();
 await copyIam();
 await copyToCLI(PUBLISH, CLI_DEST);
+await writeNavigationI18nFragment({
+  sourceDirs: ['frontend/src/app/domains/admin/apps/iam'],
+  packageFolder: 'iam',
+});
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 IAM package published successfully');

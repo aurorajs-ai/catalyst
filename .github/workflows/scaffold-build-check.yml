@@ -1,9 +1,12 @@
-# Fails the PR if the project that `catalyst new` + `catalyst add identity` assemble does not build.
+# Fails the PR if the project that `catalyst new`, `catalyst add identity` and `catalyst add production-planning`
+# assemble does not build.
 #
 # What each gate guarantees:
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, and both stacks of
-#     `new` + `add identity`, compile, and the backend module graph loads.
+#     `new` + `add identity` and of `new` + `add identity` + `add production-planning`, compile,
+#     and the backend module graph loads. `production-planning` requires `identity`, so the second
+#     assembly installs it on top of the first.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
 # The CLI under test is the one built from this commit, never a published version; its stdin is
@@ -82,5 +85,21 @@ jobs:
         run: pnpm --filter aurora-back build
 
       - name: Build the frontend with identity installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-front build
+
+      - name: Install the production-planning package with catalyst add
+        working-directory: ${{ runner.temp }}/app
+        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add production-planning < /dev/null
+
+      - name: Build the backend with production-planning installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-back build
+
+      - name: Load the compiled backend module graph with production-planning installed
+        working-directory: ${{ runner.temp }}/app/backend
+        run: node -e "await import('./dist/src/app.module.js')"
+
+      - name: Build the frontend with production-planning installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build

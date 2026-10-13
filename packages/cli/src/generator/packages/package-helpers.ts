@@ -280,6 +280,36 @@ export function wireBridgesModule(sourceFile: SourceFile): void {
   sourceFile.saveSync();
 }
 
+/** One cross-BC adapter, its bridge provider and its port token, as `wireBridgeEntry` registers them. */
+export interface BridgeEntry {
+  adapter: { importPath: string; name: string };
+  /** The `Provider` const exported by the `@bridges/providers/index.js` barrel. */
+  bridge: string;
+  token: { importPath: string; name: string };
+}
+
+/**
+ * Idempotently register ONE bridge entry in `@bridges/bridges.module.ts`: the adapter class and its
+ * bridge as `providers`, the port token as the only `exports` element (HR-BRIDGES-003: tokens, never
+ * adapters). The adapter is a provider of `BridgesModule` itself when its supplier ships in a package
+ * the consumer is not part of (E3). The module that supplies the service the adapter injects must
+ * already be in `imports`: `wireBridgesModule` adds `IamModule` for the identity package.
+ */
+export function wireBridgeEntry(sourceFile: SourceFile, entry: BridgeEntry): void {
+  ImportDriver.createImportItems(sourceFile, entry.adapter.importPath, [entry.adapter.name]);
+  ImportDriver.createImportItems(sourceFile, entry.token.importPath, [entry.token.name]);
+  ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [entry.bridge]);
+
+  const addToModule = (property: 'exports' | 'providers', element: string) =>
+    DecoratorDriver.addModuleDecoratorProperty(sourceFile, 'BridgesModule', 'Module', property, element);
+
+  addToModule('providers', entry.adapter.name);
+  addToModule('providers', entry.bridge);
+  addToModule('exports', entry.token.name);
+
+  sourceFile.saveSync();
+}
+
 /** The identity bounded contexts and their aggregates, as `registerModuleInFieldSchemaRegistry` takes them. */
 const IDENTITY_AGGREGATES = [
   ['iam', 'IamAccount', 'account'],
@@ -638,4 +668,16 @@ export function setEnvValue(
     const separator = raw.endsWith('\n') ? '' : '\n';
     fs.writeFileSync(envPath, `${raw}${separator}${key} = ${value}\n`, 'utf8');
   }
+}
+
+/** Frame the lines in a double-line box, framed by a blank line above and below. */
+export function renderBanner(lines: string[]): string {
+  const width = Math.max(...lines.map((line) => line.length));
+  const row = (line: string) => `║  ${line.padEnd(width)}  ║`;
+
+  return `
+╔${'═'.repeat(width + 4)}╗
+${lines.map((line) => row(line)).join('\n')}
+╚${'═'.repeat(width + 4)}╝
+`;
 }

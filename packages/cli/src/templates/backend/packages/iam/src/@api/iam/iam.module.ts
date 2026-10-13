@@ -11,8 +11,12 @@
  *     import is ever removed, `accounts-by-role`'s report rows are deleted as orphans at the
  *     next boot (see `ReportingSystemReportLoaderService`).
  *   - IamSeeder: seeds the `iam.twoFactor.required` key-value (forced two-factor policy).
+ *   - IamGetAccountsService export: a curated export (HR-BRIDGES-003, E3) injected by
+ *     `IamOperatorAccountReaderAdapter`, which the production-planning package registers in
+ *     BridgesModule. Without it that adapter fails to resolve at boot.
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { IamGetAccountsService } from '@app/iam/account/index.js';
 import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import {
@@ -24,7 +28,7 @@ import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import {
   IamAccountLoaderAdapter,
-  IamAccountProvisionerAdapter
+  IamAccountProvisionerAdapter,
 } from '@bridges/iam/account/adapters/index.js';
 import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters/index.js';
 import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
@@ -120,6 +124,8 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     IamBoundedContextWriterAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,
+    // Curated export (HR-BRIDGES-003, E3): an adapter of an optional package injects it from BridgesModule.
+    IamGetAccountsService,
   ],
 })
 export class IamModule {}

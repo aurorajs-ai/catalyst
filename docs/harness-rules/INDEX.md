@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-09-24T15:48:52.313Z`
-- Reglas totales: **16**
+- Generado: `2026-10-13T15:26:04.419Z`
+- Reglas totales: **17**
   - Activas: 12
-  - Derogadas: 4
+  - Derogadas: 5
   - Propuestas: 0
 - Archivos: 12
 
@@ -19,8 +19,9 @@
 | `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-004` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `derogated` | `blocking` | 2026-09-13 | [link](../../cliter/harness-rules/bridges.md) |
-| `HR-BRIDGES-002` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas |  |  | `active` | `blocking` | 2026-09-13 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `derogated` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-002` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas |  |  | `derogated` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |
+| `HR-BRIDGES-003` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional |  |  | `active` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-DOCS-001` | Sin plantilla de regla en el README de orientación |  |  | `active` | `blocking` | 2026-09-10 | [link](../../cliter/harness-rules/docs-location.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |
