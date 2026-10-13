@@ -1,8 +1,16 @@
 /* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 
 import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
 
@@ -79,5 +87,35 @@ describe('playbook vars', () => {
       expect(existsSync(join(bundleDir, 'requirements.txt'))).to.equal(true);
       expect(existsSync(join(bundleDir, 'requirements.yml'))).to.equal(true);
     });
+  });
+});
+
+describe('playbook bundle secrets', () => {
+  function yamlFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return yamlFiles(path);
+      }
+
+      return path.endsWith('.yml') ? [path] : [];
+    });
+  }
+
+  // Ansible renders a task's `environment` into the `sh -c` command line of the module run,
+  // where any process list on the server shows it.
+  it('never reads a secret into a task environment, which shows in the process list', () => {
+    const offenders: string[] = [];
+
+    for (const file of yamlFiles(join(resolveBundleDir(), 'roles'))) {
+      const tasks = (parse(readFileSync(file, 'utf8')) ?? []) as Array<Record<string, unknown>>;
+      for (const task of tasks) {
+        if (task.environment !== undefined && JSON.stringify(task).includes("lookup('env'")) {
+          offenders.push(`${file}: ${String(task.name)}`);
+        }
+      }
+    }
+
+    expect(offenders).to.deep.equal([]);
   });
 });
