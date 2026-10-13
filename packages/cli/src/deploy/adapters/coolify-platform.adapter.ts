@@ -120,6 +120,24 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     }
   }
 
+  /** The audit must not install anything, so a missing environment is reported, not repaired. */
+  private async assertVenvExists(
+    target: CoolifyServerTarget,
+    remote: RemoteTarget,
+  ): Promise<void> {
+    const result = await this.remoteShell.run({
+      argv: ['test', '-f', `${this.venvDir()}/.complete`],
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+
+    if (result.exitCode !== 0) {
+      throw new Error(
+        `Cannot audit ${target.host}: it has no Ansible environment for the versions pinned by this CLI. Either the server was never provisioned, or it was provisioned by a CLI with different pinned versions. Run "catalyst provision" first.`,
+      );
+    }
+  }
+
   private async bootstrap(
     target: CoolifyServerTarget,
     remote: RemoteTarget,
@@ -201,8 +219,14 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
     try {
       const remoteBundle = `${remoteDir}/${basename(this.bundleDir)}`;
+      if (mode === 'audit') {
+        await this.assertVenvExists(target, remote);
+      }
+
       await this.upload(target, remote, remoteDir);
-      await this.bootstrap(target, remote, privilege, remoteBundle);
+      if (mode === 'ensure') {
+        await this.bootstrap(target, remote, privilege, remoteBundle);
+      }
 
       return await this.runPlaybook(target, remote, privilege, {
         adminPasswordRequired,
