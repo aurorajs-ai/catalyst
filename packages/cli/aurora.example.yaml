@@ -20,9 +20,32 @@ sheets:
       spreadsheet_id: "YOUR_SPREADSHEET_ID"
       description: "Common module schemas"
 
+# Deployment provider, required by "catalyst provision": plesk | coolify
+deployment:
+  provider: plesk
+
+# Coolify instead of Plesk: replace the deployment block above with this one
+# and enable server.ssh below (plan is Plesk only). Every key is required.
+# deployment:
+#   provider: coolify
+#   host:
+#     automatic_reboot: "04:00" # HH:MM server local time, or false
+#     docker_address_pool: 172.30.0.0/16 # the only range the firewall trusts
+#   coolify:
+#     version: "4.4.6" # exact version, never "latest"
+#     admin:
+#       username: admin
+#       email: ops@midominio.com
+# The admin password is not declared here: set CATALYST_COOLIFY_ADMIN_PASSWORD.
+
 server:
   host: 192.168.1.1 # IP or hostname (used for DNS, Plesk, CI/CD)
   plan: "Default Domain"
+  # Coolify only. private_key must be an OpenSSH key (convert .ppk with puttygen).
+  # ssh:
+  #   user: root
+  #   private_key: ~/.ssh/project.pem
+  #   port: 22 # optional, default: 22
 
 environments:
   dev:
