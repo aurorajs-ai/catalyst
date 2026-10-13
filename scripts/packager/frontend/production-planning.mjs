@@ -7,7 +7,12 @@
  * the reference app. `socket.io-client`, which the operator panel needs, ships with the scaffold.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyToCLI,
+  writeNavigationI18nFragment,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/packages/production-planning';
@@ -30,6 +35,10 @@ async function copyProductionPlanning() {
 cleanSourceDirectory();
 await copyProductionPlanning();
 await copyToCLI(PUBLISH, CLI_DEST);
+await writeNavigationI18nFragment({
+  sourceDirs: ['frontend/src/app/domains/admin/apps/production-planning'],
+  packageFolder: 'production-planning',
+});
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Production Planning package published successfully');
