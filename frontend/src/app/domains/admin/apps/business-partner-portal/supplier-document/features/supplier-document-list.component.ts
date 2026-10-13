@@ -72,7 +72,7 @@ import {
 
 type PendingConfirmAction = {
   doc: BusinessPartnerPortalSupplierDocument;
-  mode: 'validate' | 'recover';
+  mode: 'validate' | 'recover' | 'delete';
 };
 
 @Component({
@@ -193,7 +193,7 @@ type PendingConfirmAction = {
         (cancel)="rejectDialogOpen.set(false)"
       />
 
-      <!-- Validate / Recover confirmation (single shared dialog, mode-switched) -->
+      <!-- Validate / Recover / Delete confirmation (single shared dialog, mode-switched) -->
       <hlm-alert-dialog
         [state]="confirmOpen() ? 'open' : 'closed'"
         (closed)="confirmOpen.set(false)"
@@ -201,24 +201,45 @@ type PendingConfirmAction = {
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>
-              {{
-                pendingAction()?.mode === 'validate'
-                  ? t('business-partner-portal.supplier-document.ValidateSupplierDocument')
-                  : t('business-partner-portal.supplier-document.RecoverSupplierDocument')
-              }}
+              @switch (pendingAction()?.mode) {
+                @case ('validate') {
+                  {{ t('business-partner-portal.supplier-document.ValidateSupplierDocument') }}
+                }
+                @case ('delete') {
+                  {{ t('Delete') }}
+                  {{ t('business-partner-portal.supplier-document.SupplierDocument') }}
+                }
+                @default {
+                  {{ t('business-partner-portal.supplier-document.RecoverSupplierDocument') }}
+                }
+              }
             </h2>
             <p hlmAlertDialogDescription>
-              {{
-                pendingAction()?.mode === 'validate'
-                  ? t(
+              @switch (pendingAction()?.mode) {
+                @case ('validate') {
+                  {{
+                    t(
                       'business-partner-portal.supplier-document.ValidateSupplierDocumentConfirmation',
                       { documentNumber: pendingAction()?.doc?.documentNumber ?? '' }
                     )
-                  : t(
+                  }}
+                }
+                @case ('delete') {
+                  {{
+                    t('DeleteConfirmation', {
+                      name: pendingAction()?.doc?.documentNumber ?? pendingAction()?.doc?.id ?? '',
+                    })
+                  }}
+                }
+                @default {
+                  {{
+                    t(
                       'business-partner-portal.supplier-document.RecoverSupplierDocumentConfirmation',
                       { documentNumber: pendingAction()?.doc?.documentNumber ?? '' }
                     )
-              }}
+                  }}
+                }
+              }
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
@@ -232,11 +253,17 @@ type PendingConfirmAction = {
               hlmAlertDialogAction
               (click)="onConfirmAction(); ctx.close()"
             >
-              {{
-                pendingAction()?.mode === 'validate'
-                  ? t('business-partner-portal.supplier-document.Validate')
-                  : t('business-partner-portal.supplier-document.Recover')
-              }}
+              @switch (pendingAction()?.mode) {
+                @case ('validate') {
+                  {{ t('business-partner-portal.supplier-document.Validate') }}
+                }
+                @case ('delete') {
+                  {{ t('Delete') }}
+                }
+                @default {
+                  {{ t('business-partner-portal.supplier-document.Recover') }}
+                }
+              }
             </button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
@@ -296,6 +323,8 @@ export default class SupplierDocumentListComponent {
               this.onRequestReject(supplierDocument),
             onRequestRecover: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
               this.onRequestRecover(supplierDocument),
+            onRequestDelete: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
+              this.onRequestDelete(supplierDocument),
           },
         }),
     },
@@ -389,6 +418,17 @@ export default class SupplierDocumentListComponent {
     this.confirmOpen.set(true);
   }
 
+  /** @rule BR-BPP-SUPPLIER-DOCUMENT-019 */
+  protected onRequestDelete(doc: BusinessPartnerPortalSupplierDocument): void {
+    this.pendingAction.set({ doc, mode: 'delete' });
+    this.confirmOpen.set(true);
+  }
+
+  /**
+   * Runs the confirmed validate / recover / delete; the delete branch owns the rule.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-019
+   */
   protected async onConfirmAction(): Promise<void> {
     const action = this.pendingAction();
     if (!action) return;
@@ -404,6 +444,11 @@ export default class SupplierDocumentListComponent {
         );
         toast.success(
           this.transloco.translate('business-partner-portal.supplier-document.ValidateSuccess'),
+        );
+      } else if (action.mode === 'delete') {
+        await lastValueFrom(this.list.deleteById!(action.doc.id));
+        toast.success(
+          `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
         );
       } else {
         await lastValueFrom(
