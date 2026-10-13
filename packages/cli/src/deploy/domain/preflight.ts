@@ -8,8 +8,8 @@ export const SUDO_PASSWORD_ENV_VAR = 'CATALYST_SUDO_PASSWORD';
 
 export type SudoMode =
   | 'not-needed'
-  | 'passwordless'
   | 'password-required'
+  | 'passwordless'
   | 'unavailable';
 
 export interface PreflightFacts {
@@ -91,7 +91,7 @@ export function parsePreflight(output: string): PreflightFacts {
   const parts = sections(output);
   const osRelease = parts.get('os-release') ?? [];
   const memLine = (parts.get('meminfo') ?? []).find((line) => line.startsWith('MemTotal:')) ?? '';
-  const dfRow = (parts.get('df') ?? []).filter(Boolean).at(-1) ?? '';
+  const dfRow = (parts.get('df') ?? [])[1] ?? '';
   const uid = Number(parts.get('id')?.[0]);
 
   return {

@@ -1,11 +1,14 @@
+/* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
 
 import {
   buildPlaybookVars,
+  readRequirementsHash,
   resolveBundleDir,
 } from '../../src/deploy/domain/playbook-vars.js';
 
@@ -42,6 +45,28 @@ describe('playbook vars', () => {
       const serialized = JSON.stringify(buildPlaybookVars(TARGET));
 
       expect(serialized).to.not.match(/password|secret|privateKey|project\.pem|203\.0\.113\.10/i);
+    });
+  });
+
+  describe('readRequirementsHash', () => {
+    it('is a short, stable hex digest of the pinned requirements', () => {
+      const bundleDir = resolveBundleDir();
+
+      expect(readRequirementsHash(bundleDir)).to.match(/^[\da-f]{12}$/);
+      expect(readRequirementsHash(bundleDir)).to.equal(readRequirementsHash(bundleDir));
+    });
+
+    it('changes when a requirements file changes', () => {
+      const dir = mkdtempSync(join(tmpdir(), 'bundle-'));
+      writeFileSync(join(dir, 'requirements.txt'), 'ansible-core==2.17.14\n');
+      writeFileSync(join(dir, 'requirements.yml'), 'collections: []\n');
+      const before = readRequirementsHash(dir);
+
+      writeFileSync(join(dir, 'requirements.txt'), 'ansible-core==2.17.15\n');
+      const after = readRequirementsHash(dir);
+      rmSync(dir, { force: true, recursive: true });
+
+      expect(after).to.not.equal(before);
     });
   });
 
