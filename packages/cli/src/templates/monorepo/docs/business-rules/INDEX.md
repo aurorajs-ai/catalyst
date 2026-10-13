@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **207**
-  - Activas: 171
+- Reglas totales: **208**
+  - Activas: 172
   - Derogadas: 36
   - Propuestas: 0
 - Archivos: 33
@@ -77,6 +77,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-013` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-012 añadiendo la dirección del proveedor leída a los valores que copia la factura | business-partner-portal | supplier-document | `derogated` | `blocking` | 2026-10-12 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-014` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-008: una configuración de extracción ausente o inválida hace fallar el job de forma visible, sin reintentos y sin valor por defecto; los campos adicionales salen de las definiciones activas de campos personalizados | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-12 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-015` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-013: la extracción concilia los importes de línea con los totales leídos y convierte a neto los que vienen con el impuesto incluido | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-12 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-016` | La extracción deduce el porcentaje del desglose de impuestos que el OCR leyó solo con la cuota, si casa con un único impuesto de compras del catálogo | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-12 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
