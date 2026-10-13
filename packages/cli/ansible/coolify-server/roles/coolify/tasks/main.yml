@@ -46,8 +46,16 @@
 
 # install.sh exits 0 when the seeder rejects the admin, so the assertion below is the only
 # place that failure shows. It keeps existing .env values (APP_KEY included) on a re-run.
+# The shell expands the password from the run's environment: an `environment:` entry would be
+# rendered into the module's command line, which any process list on the server shows.
 - name: Install or upgrade Coolify at the declared version
-  ansible.builtin.command: "bash /opt/catalyst/coolify-install-{{ coolify_version }}.sh {{ coolify_version }}"
+  ansible.builtin.shell: |
+    {% if not coolify_root_user_present %}
+    export ROOT_USER_PASSWORD="$CATALYST_COOLIFY_ADMIN_PASSWORD"
+    {% endif %}
+    bash /opt/catalyst/coolify-install-{{ coolify_version }}.sh {{ coolify_version }}
+  args:
+    executable: /bin/bash
   environment: >-
     {{ { 'USER': 'root', 'AUTOUPDATE': 'false', 'DOCKER_ADDRESS_POOL_BASE': docker_address_pool }
        | combine({} if coolify_root_user_present else admin_env) }}
@@ -55,7 +63,6 @@
     admin_env:
       ROOT_USERNAME: "{{ coolify_admin_username }}"
       ROOT_USER_EMAIL: "{{ coolify_admin_email }}"
-      ROOT_USER_PASSWORD: "{{ lookup('env', 'CATALYST_COOLIFY_ADMIN_PASSWORD') }}"
   when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
   changed_when: true
   no_log: true
