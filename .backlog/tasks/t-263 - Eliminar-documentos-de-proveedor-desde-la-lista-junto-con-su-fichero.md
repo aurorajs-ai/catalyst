@@ -1,10 +1,10 @@
 ---
 id: T-263
 title: Eliminar documentos de proveedor desde la lista junto con su fichero
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 21:21'
-updated_date: '2026-10-13 17:22'
+updated_date: '2026-10-13 19:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,3 +80,12 @@ Verificación: judgment-day con dos jueces (frontera de datos cross-BC) APROBADO
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #447
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 19:42
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
