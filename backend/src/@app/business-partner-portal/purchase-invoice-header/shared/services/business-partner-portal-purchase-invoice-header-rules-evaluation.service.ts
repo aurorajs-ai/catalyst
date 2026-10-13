@@ -50,6 +50,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
@@ -90,17 +91,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
         txHandlerMeta.repositoryOptions!,
       );
 
-      await this.recorder.main(evaluated, accountId, txHandlerMeta);
+      // A succeeded DELETE removed the invoice together with its traces (BR-BPP-PURCHASE-INVOICE-HEADER-022):
+      // recording now would insert rows for an invoice that no longer exists. The deletion is audited only
+      // when the caller passes auditing; the identification pipeline does not, so it leaves no record.
+      if (!this.hasSucceeded(evaluated, ACTION.DELETE)) {
+        await this.recorder.main(evaluated, accountId, txHandlerMeta);
+      }
 
       return evaluated;
     })) as AutomationRulesEngineEvaluationResult;
 
     const succeeded = (actionTypeCode: string): boolean =>
-      result.rules.some((rule) =>
-        rule.actions.some(
-          (action) => action.actionTypeCode === actionTypeCode && action.status === 'succeeded',
-        ),
-      );
+      this.hasSucceeded(result, actionTypeCode);
     const isDeleted = succeeded(ACTION.DELETE);
     // Only the HOLD that moved the invoice reports its days: a later HOLD that found it already
     // HELD succeeds with `isUnchanged` and no days.
@@ -150,6 +152,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     }
 
     return { result, isDeleted, isSupplierAssociated: succeeded(ACTION.ASSOCIATE_TO_SUPPLIER) };
+  }
+
+  private hasSucceeded(
+    result: AutomationRulesEngineEvaluationResult,
+    actionTypeCode: string,
+  ): boolean {
+    return result.rules.some((rule) =>
+      rule.actions.some(
+        (action) => action.actionTypeCode === actionTypeCode && action.status === 'succeeded',
+      ),
+    );
   }
 
   /** The stored file of every linked document a succeeded `DELETE` removed with its invoice. */

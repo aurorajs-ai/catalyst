@@ -177,7 +177,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     it('deletes nothing when the transaction rolls back after the DELETE succeeded', async () => {
       evaluator.evaluate.mockResolvedValue(resultOf(deleteAction()));
       // The callback runs (the DELETE succeeded inside it) and the transaction then fails.
-      recorder.main.mockRejectedValue(new Error('rollback'));
+      db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+        await callback(tx);
+        throw new Error('rollback');
+      });
 
       await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('rollback');
 
@@ -194,6 +197,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
       expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
     });
+  });
+
+  it('writes no trace for an invoice a DELETE removed, whatever else ran on it', async () => {
+    evaluator.evaluate.mockResolvedValue(resultOf(action('HOLD'), action('DELETE')));
+
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(recorder.main).not.toHaveBeenCalled();
+  });
+
+  it('still records the trace when the DELETE failed', async () => {
+    const result = resultOf(action('HOLD'), action('DELETE', 'failed'));
+    evaluator.evaluate.mockResolvedValue(result);
+
+    await service.main({ invoiceId: INVOICE_ID });
+
+    expect(recorder.main).toHaveBeenCalledTimes(1);
+    expect(recorder.main.mock.calls[0][0]).toBe(result);
   });
 
   it('reports a succeeded DELETE and a succeeded ASSOCIATE_TO_SUPPLIER, and ignores failed ones', async () => {
