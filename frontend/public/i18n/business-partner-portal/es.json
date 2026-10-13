@@ -481,7 +481,9 @@
     "EventType.TAX_AMBIGUOUS": "Impuesto ambiguo",
     "EventType.TAX_AMOUNT_MISMATCH": "Cuota de impuesto no cuadra",
     "EventType.TOTAL_AMOUNT_MISMATCH": "Importes de la factura no cuadran",
-    "EventType.PDF_FORWARD_FAILED": "Reenvío del PDF fallido"
+    "EventType.PDF_FORWARD_FAILED": "Reenvío del PDF fallido",
+    "EventType.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED": "Importes de línea con impuestos convertidos",
+    "EventType.TAX_RATE_DEDUCED": "Porcentaje de impuesto deducido"
   },
   "partner-address": {
     "RowId": "ID de fila",

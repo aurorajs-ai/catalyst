@@ -1,9 +1,14 @@
-import type { BusinessPartnerPortalUpdateSupplierDocumentByIdInput } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
+  type BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
+} from '@api/graphql.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionService } from '@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
   DRIZZLE_CONNECTION,
@@ -15,9 +20,20 @@ import {
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
   type IAutomationStateMachineTransitioner,
 } from '@bridges/automation/state-machine/index.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER,
+  type IBusinessPartnerPortalPurchaseTaxReader,
+} from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import {
+  businessPartnerPortalDeduceBreakdownTaxRate,
+  businessPartnerPortalReadDeducibleBreakdown,
+} from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
+
+/** Largest difference between two sums that counts as equal when the invoice has no legal entity. */
+const DEFAULT_TOTAL_AMOUNT_TOLERANCE = 0.01;
 
 export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
   documentId: string;
@@ -38,7 +54,20 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * system. The internal `invoiceNumber` is not set here: a database trigger generates it
  * (BR-BPP-PURCHASE-INVOICE-HEADER-001).
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-012
+ * The line amounts of an invoice that prints them with the tax included are stored as net
+ * amounts (`businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice`); the conversion is traced
+ * in the same transaction. The tolerance of that comparison is the `totalAmountTolerance` of the
+ * legal entity, read before the transaction opens, or one cent when the document has none.
+ *
+ * A breakdown the OCR read with only the tax amount gets its percentage deduced before the mapping
+ * (`businessPartnerPortalDeduceBreakdownTaxRate`): the decision needs the read figures and the
+ * purchase tax catalog of the country of the legal entity, both known before the transaction
+ * opens, and the mapper then completes the breakdown row and, after its own line reconciliation,
+ * the line taxes. A deduction is traced in the same transaction. Without a legal entity there is
+ * no country, so nothing is deduced.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-015
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
@@ -51,6 +80,10 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     private readonly createPositionTaxService: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService,
     private readonly createTaxBreakdownService: BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService,
     private readonly updateDocumentService: BusinessPartnerPortalUpdateSupplierDocumentByIdService,
+    private readonly findLegalEntityService: BusinessPartnerPortalFindLegalEntityByIdService,
+    private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
+    @Inject(BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER)
+    private readonly taxReader: IBusinessPartnerPortalPurchaseTaxReader,
   ) {}
 
   /** Returns the id of the invoice that was created and committed. */
@@ -61,8 +94,31 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     result,
   }: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput): Promise<string> {
     const invoiceId = uuid();
+    const legalEntity = legalEntityId
+      ? await this.findLegalEntityService.main(legalEntityId)
+      : null;
+    const totalAmountTolerance = legalEntity
+      ? Number(legalEntity.totalAmountTolerance)
+      : DEFAULT_TOTAL_AMOUNT_TOLERANCE;
+    const deducible = businessPartnerPortalReadDeducibleBreakdown({
+      taxes: result.taxes,
+      subtotal: result.header.subtotal,
+      total: result.header.total,
+      tolerance: totalAmountTolerance,
+    });
+    // The catalog is read only when the read figures allow a deduction.
+    const taxRateDeduction =
+      legalEntity && deducible
+        ? businessPartnerPortalDeduceBreakdownTaxRate(deducible, {
+            catalog: await this.taxReader.findActivePurchaseTaxesByCountry(legalEntity.countryId),
+            administrativeAreaLevel1Id: legalEntity.administrativeAreaLevel1Id ?? null,
+            rowTolerance: Number(legalEntity.rowAmountTolerance),
+          })
+        : null;
     const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
       legalEntityId,
+      totalAmountTolerance,
+      taxRateDeduction,
     });
 
     await this.db.transaction(async (tx) => {
@@ -100,6 +156,33 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       for (const breakdown of mapped.taxBreakdowns) {
         await this.createTaxBreakdownService.main(
           { ...breakdown, id: uuid(), purchaseInvoiceHeaderId: invoiceId },
+          txMeta,
+        );
+      }
+
+      if (mapped.lineAmountsConversion) {
+        await this.createTraceService.main(
+          {
+            id: uuid(),
+            purchaseInvoiceHeaderId: invoiceId,
+            eventType:
+              BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED,
+            accountId: null,
+            detail: mapped.lineAmountsConversion,
+          },
+          txMeta,
+        );
+      }
+
+      if (taxRateDeduction) {
+        await this.createTraceService.main(
+          {
+            id: uuid(),
+            purchaseInvoiceHeaderId: invoiceId,
+            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.TAX_RATE_DEDUCED,
+            accountId: null,
+            detail: taxRateDeduction,
+          },
           txMeta,
         );
       }
