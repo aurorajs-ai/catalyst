@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-13 15:45'
+updated_date: '2026-10-13 15:59'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-158 [To Do] - Descubrir la API de SAP BTP para el envío de facturas
-  T-160 [To Do] - Desplegar con Coolify cualquier aplicación creada con catalyst new
+  T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
@@ -49,6 +49,7 @@ LISTAS — sin dependencias abiertas
   T-262 [In Progress] - Empaquetar reporting para instalarlo con catalyst add
   T-263 [To Do] - Eliminar documentos de proveedor desde la lista junto con su fichero
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
+  T-267 [To Do] - Aplicar el signo de la base a impuestos y retenciones y agrupar el selector de impuestos de la línea
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
