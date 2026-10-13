@@ -54,7 +54,10 @@ export const reportDbPoolProvider: Provider = {
     const password = process.env['REPORTS_DB_PASSWORD'] ?? process.env['DATABASE_PASSWORD'] ?? '';
     const host = process.env['REPORTS_DB_HOST'] ?? process.env['DATABASE_HOST'] ?? 'localhost';
     const database = process.env['REPORTS_DB_NAME'] ?? process.env['DATABASE_SCHEMA'] ?? 'aurora';
-    const port = parseInt(process.env['REPORTS_DB_PORT'] ?? process.env['DATABASE_PORT'] ?? '5432', 10);
+    const port = parseInt(
+      process.env['REPORTS_DB_PORT'] ?? process.env['DATABASE_PORT'] ?? '5432',
+      10,
+    );
 
     // pg.Pool has no `min` pool-size option (Sequelize's `pool.min`) — clients
     // are created lazily on demand up to `max`; omitting it is behavior-neutral.
