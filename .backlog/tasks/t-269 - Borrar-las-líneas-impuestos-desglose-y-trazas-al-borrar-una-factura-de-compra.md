@@ -3,10 +3,10 @@ id: T-269
 title: >-
   Borrar las líneas, impuestos, desglose y trazas al borrar una factura de
   compra
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 21:41'
-updated_date: '2026-10-13 22:24'
+updated_date: '2026-10-13 22:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -83,3 +83,12 @@ Evidencia de los criterios (commit 70fe355c8):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #449
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 22:42
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
