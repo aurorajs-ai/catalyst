@@ -147,11 +147,12 @@ describe('frontend installer — reporting', () => {
     const ctx = buildContext();
     const failing: FrontPackageInstallerContext = {
       ...ctx,
-      codeWriterFor: (bc: string) => {
+      codeWriterFor(bc: string) {
         const writer = ctx.codeWriterFor(bc);
         writer.registerFrontNavigation = async () => {
           throw new Error('navigation boom');
         };
+
         return writer;
       },
     };
