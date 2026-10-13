@@ -6,6 +6,7 @@ import type {
 } from '@api/graphql.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
+import type { BusinessPartnerPortalDeducedBreakdownTaxRate } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
 
 // Column length of purchase-invoice-position.description.
@@ -88,18 +89,29 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * conversion is returned so the caller can trace it. `totalAmountTolerance` is the largest
  * difference that still counts as equal when the sums are compared. The OCR result is not touched.
  *
+ * `taxRateDeduction` (`businessPartnerPortalDeduceBreakdownTaxRate`) completes the single breakdown
+ * row the OCR read without percentage and base: base = the read subtotal, percentage = the deduced
+ * one, the read tax amount unchanged. When the lines were tax inclusive it also gives every line
+ * without percentage a tax with the deduced percentage; the amounts were already converted, so the
+ * deduced rate never changes them. Without a deduction nothing of this applies.
+ *
  * The header also carries `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR
  * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns }` of these same
  * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
  * review edits; its `header` excludes the flag and the snapshot itself.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-015
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,
-  context: { legalEntityId: string | null; totalAmountTolerance: number },
+  context: {
+    legalEntityId: string | null;
+    totalAmountTolerance: number;
+    taxRateDeduction?: BusinessPartnerPortalDeducedBreakdownTaxRate | null;
+  },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
   const address = header.supplierAddress;
@@ -133,6 +145,9 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     tolerance: context.totalAmountTolerance,
   });
 
+  const deduction = context.taxRateDeduction ?? null;
+  const deducedLineRate = reconciliation.reading === 'TAX_INCLUSIVE' ? deduction?.percentage : null;
+
   const positions: MappedPositions = result.lines.map((line, index) => {
     const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
 
@@ -150,13 +165,18 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
           : (line.amount ?? 0),
         positionTotal: reconciliation.amounts[index] ?? 0,
       },
-      taxes: line.taxRate === null ? [] : [{ percentage: line.taxRate }],
+      taxes:
+        line.taxRate !== null
+          ? [{ percentage: line.taxRate }]
+          : deducedLineRate != null
+            ? [{ percentage: deducedLineRate }]
+            : [],
     };
   });
 
   const taxBreakdowns: MappedTaxBreakdowns = result.taxes.map((tax) => ({
-    percentage: tax.rate,
-    base: tax.taxableAmount,
+    percentage: deduction ? deduction.percentage : tax.rate,
+    base: deduction ? deduction.subtotal : tax.taxableAmount,
     amount: tax.taxAmount,
   }));
 

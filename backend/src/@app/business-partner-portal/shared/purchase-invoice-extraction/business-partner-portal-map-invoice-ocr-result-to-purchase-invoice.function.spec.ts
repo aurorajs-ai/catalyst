@@ -496,6 +496,110 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     });
   });
 
+  describe('deduced tax rate of the breakdown', () => {
+    // CORVELA 2026/000001 as Azure read it: the breakdown has only the tax amount.
+    const deduction = {
+      percentage: 10,
+      subtotal: 237.27,
+      taxAmount: 23.73,
+      total: 261,
+      tolerance: 0.01,
+    };
+    const corvela = (
+      lines: BusinessPartnerPortalInvoiceOcrResult['lines'],
+      taxRateDeduction: typeof deduction | null = deduction,
+    ) =>
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
+          lines,
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: 0.01, taxRateDeduction },
+      );
+    const inclusiveLines = [
+      { description: 'Room', quantity: null, unitPrice: null, amount: 110, taxRate: null },
+      { description: 'Breakfast', quantity: null, unitPrice: null, amount: 88, taxRate: null },
+      { description: 'Parking', quantity: null, unitPrice: null, amount: 63, taxRate: 10 },
+    ];
+
+    it('completes the breakdown row with the subtotal as base and the deduced percentage', () => {
+      const mapped = corvela(inclusiveLines);
+
+      expect(mapped.taxBreakdowns).toEqual([{ percentage: 10, base: 237.27, amount: 23.73 }]);
+      expect(mapped.header.extractedData.taxBreakdowns).toEqual(mapped.taxBreakdowns);
+    });
+
+    it('gives the lines without percentage a tax when the lines were tax inclusive', () => {
+      const mapped = corvela(inclusiveLines);
+
+      expect(mapped.lineAmountsConversion).not.toBeNull();
+      expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
+        [{ percentage: 10 }],
+        [{ percentage: 10 }],
+        [{ percentage: 10 }],
+      ]);
+      expect(mapped.header.extractedData.positions.map(({ taxes }) => taxes)).toEqual(
+        mapped.positions.map(({ taxes }) => taxes),
+      );
+    });
+
+    it('keeps the percentage a line already read, even when the deduced one differs', () => {
+      // The lines add up to the total (121 + 140 = 261), so the reading is tax inclusive and the
+      // deduced 10 % reaches only the line without a percentage.
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 215.7, totalTax: 45.3, total: 261 },
+          lines: [
+            { description: 'A', quantity: null, unitPrice: null, amount: 121, taxRate: 21 },
+            { description: 'B', quantity: null, unitPrice: null, amount: 140, taxRate: null },
+          ],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: 5, taxRateDeduction: deduction },
+      );
+
+      expect(mapped.lineAmountsConversion).not.toBeNull();
+      expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
+        [{ percentage: 21 }],
+        [{ percentage: 10 }],
+      ]);
+    });
+
+    it('leaves the lines without tax when they were read as net', () => {
+      const mapped = corvela([
+        { description: 'Room', quantity: null, unitPrice: null, amount: 237.27, taxRate: null },
+      ]);
+
+      expect(mapped.lineAmountsConversion).toBeNull();
+      expect(mapped.positions[0].taxes).toEqual([]);
+      expect(mapped.taxBreakdowns).toEqual([{ percentage: 10, base: 237.27, amount: 23.73 }]);
+    });
+
+    it('changes nothing without a deduction', () => {
+      const mapped = corvela(inclusiveLines, null);
+
+      expect(mapped.taxBreakdowns).toEqual([{ percentage: null, base: null, amount: 23.73 }]);
+      expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([[], [], [{ percentage: 10 }]]);
+    });
+
+    it('does not touch the OCR result it maps', () => {
+      const result = ocrResult({
+        lines: inclusiveLines,
+        taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+      });
+      const before = structuredClone(result);
+
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
+        legalEntityId: null,
+        totalAmountTolerance: 0.01,
+        taxRateDeduction: deduction,
+      });
+
+      expect(result).toEqual(before);
+    });
+  });
+
   describe('tax breakdown', () => {
     it('maps rate, taxable base and tax amount as printed, with no catalogue match', () => {
       const { taxBreakdowns } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
