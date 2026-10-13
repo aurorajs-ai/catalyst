@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - business-partner-portal/purchase-invoice-header
   - business-partner-portal/business-partner
-last_updated: 2026-10-11
+last_updated: 2026-10-13
 keywords:
   - purchase invoice
   - factura de compra
@@ -1769,3 +1769,54 @@ El descuento de cabecera (`discountAmount`) no interviene: la extracción no lo 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-019** — el casado con el catálogo decide la categoría de cada fila, y con ella el sentido de su signo.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-011** — comprueba la cuota de cada fila con magnitudes; esta regla comprueba las sumas del documento.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión firma `taxAmount` y `totalAmount` con la misma aportación y delega aquí el signo de cada fila.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-021 — Borrar una factura borra también su documento de proveedor enlazado, en la misma transacción, y su fichero solo después de confirmar
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-268 (borrar la factura dejaba su documento `LINKED` apuntando a una factura inexistente, oculto de la bandeja por BR-BPP-SUPPLIER-DOCUMENT-017, imposible de borrar y con su fichero huérfano) |
+| Trigger en | business-partner-portal/purchase-invoice-header (borrado por id y acción `DELETE` del motor de reglas) |
+| Efecto en  | business-partner-portal/purchase-invoice-header y supplier-document (filas) y storage-account (fichero) |
+
+### Enunciado
+
+Desde el enlace, la factura es la dueña de su documento de proveedor (BR-BPP-SUPPLIER-DOCUMENT-017), así que borrar la factura borra también ese documento. Los dos caminos de borrado pasan por el mismo servicio de borrado de la factura, que borra, con las mismas opciones de repositorio (es decir, dentro de la misma transacción), la fila del documento enlazado (se busca por `purchaseInvoiceHeaderId`) y después la fila de la factura; el servicio no toca el almacenamiento y devuelve el descriptor del fichero del documento. El borrado por API abre UNA transacción con ambos borrados. La acción `DELETE` del motor de reglas los hace dentro de su savepoint y devuelve el descriptor en su salida; el servicio de evaluación lo lee de las acciones `DELETE` que tuvieron éxito. En ambos caminos el fichero se borra del lado PRIVADO (BR-BPP-SUPPLIER-DOCUMENT-004) SOLO cuando la transacción ya se ha confirmado: si se deshace, el documento y su fichero siguen existiendo. Si borrar el fichero falla, la factura y el documento siguen borrados y el fallo se registra en el log sin lanzarse (BR-BPP-SUPPLIER-DOCUMENT-019). Una factura sin documento enlazado se borra como siempre. El guard de BR-BPP-SUPPLIER-DOCUMENT-017 se mantiene para el borrado directo de un documento `LINKED`.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Borrado por API de una factura con documento enlazado y fichero | Fila de documento y de factura se borran en una transacción; tras confirmar se borra el fichero privado |
+| 2 | Acción `DELETE` del motor de reglas sobre una factura con documento enlazado | Ambas filas se borran en el savepoint de la acción; la salida lleva el descriptor y el fichero se borra tras confirmar la evaluación |
+| 3 | La transacción se deshace | Factura, documento y fichero siguen existiendo; no hay llamada al almacenamiento |
+| 4 | Borrar el fichero falla | Factura y documento siguen borrados; el fallo se registra en el log y no se lanza |
+| 5 | Factura sin documento enlazado, o documento sin fichero | Se borra como antes; no hay llamada al almacenamiento |
+| 6 | Acción `DELETE` fallida | No se borra ningún fichero |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.ts` — `main()`: borra la fila del documento enlazado y la de la factura con las mismas opciones; devuelve el descriptor del fichero
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.ts` — `main()`: una transacción para ambas filas y borrado del fichero tras confirmar
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts` — acción `DELETE`: borra ambas filas y devuelve el descriptor en su salida
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts` — `main()`: borra el fichero de las acciones `DELETE` con éxito tras confirmar la transacción
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.spec.ts:'deletes the linked document row with the same options as the invoice and returns its descriptor'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.spec.ts:'deletes an invoice without a linked document exactly as before'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.spec.ts:'deletes the rows inside one transaction and the file only after the commit'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.spec.ts:'never deletes the file when the transaction rolls back'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'reports the deleted document file in the output, so the evaluation deletes it after the commit'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'deletes the file only after the transaction committed'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'deletes nothing when the transaction rolls back after the DELETE succeeded'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — la factura es dueña del documento enlazado; el borrado directo del documento `LINKED` sigue rechazado.
+- **BR-BPP-SUPPLIER-DOCUMENT-019** — borrado del fichero con registro y sin lanzar el fallo.
+- **BR-BPP-SUPPLIER-DOCUMENT-020** — lado del documento de este borrado en cascada.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-016** — la acción `DELETE` del motor de reglas y los efectos externos tras confirmar.

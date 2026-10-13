@@ -473,6 +473,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(output).toEqual({ deletedInvoiceId: INVOICE_ID });
     });
 
+    it('reports the deleted document file in the output, so the evaluation deletes it after the commit', async () => {
+      const deleted = { supplierDocumentId: 'doc-1', file: { filename: 'a.pdf' } };
+      deleteInvoiceService.main.mockResolvedValue(deleted);
+
+      const output = await (await action('DELETE')).execute(context());
+
+      expect(output).toEqual({ deletedInvoiceId: INVOICE_ID, deletedSupplierDocument: deleted });
+    });
+
     it('fails when the delete fails, so the engine records it as failed', async () => {
       deleteInvoiceService.main.mockRejectedValue(new Error('delete refused'));
 

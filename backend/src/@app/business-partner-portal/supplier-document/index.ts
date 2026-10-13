@@ -44,6 +44,9 @@ export {
   BusinessPartnerPortalPaginateSupplierDocumentsService,
   BusinessPartnerPortalUpdateSupplierDocumentByIdService,
 };
+// #region AI customizations
+export type { BusinessPartnerPortalDeletedSupplierDocumentFile } from './application/delete/business-partner-portal-delete-supplier-document-by-id.service.js';
+// #endregion
 
 // 6 - export handlers
 export {

@@ -82,4 +82,46 @@ describe('BusinessPartnerPortalDeleteSupplierDocumentByIdService', () => {
     expect(repository.deleteById).toHaveBeenCalledTimes(1);
     expect(fileManager.deleteFile).not.toHaveBeenCalled();
   });
+
+  describe('split row / file delete', () => {
+    it('deleteRow deletes the row inside the given options, returns the stored descriptor and never touches storage', async () => {
+      const txMeta = { repositoryOptions: { transaction: { marker: 'TX' } } } as never;
+
+      const deleted = await service.deleteRow(id, undefined, txMeta);
+
+      expect(repository.deleteById).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({ deleteOptions: (txMeta as any).repositoryOptions }),
+      );
+      expect(deleted).toEqual({ supplierDocumentId: id, file: storedFile });
+      expect(fileManager.deleteFile).not.toHaveBeenCalled();
+    });
+
+    it('deleteRow returns undefined for a document without a file', async () => {
+      repository.findById.mockResolvedValue({ id, file: null });
+
+      expect(await service.deleteRow(id, undefined, handlerMeta)).toBeUndefined();
+    });
+
+    it('deleteStoredFile targets the private side with the stored descriptor', async () => {
+      await service.deleteStoredFile({ supplierDocumentId: id, file: storedFile });
+
+      expect(fileManager.deleteFile).toHaveBeenCalledWith({
+        filename: storedFile.filename,
+        relativePathSegments: storedFile.relativePathSegments,
+        containerName: storedFile.containerName,
+        visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
+      });
+    });
+
+    it('deleteStoredFile logs and swallows a storage failure', async () => {
+      const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      fileManager.deleteFile.mockRejectedValue(new Error('storage down'));
+
+      await expect(
+        service.deleteStoredFile({ supplierDocumentId: id, file: storedFile }),
+      ).resolves.toBeUndefined();
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('storage down'));
+    });
+  });
 });
