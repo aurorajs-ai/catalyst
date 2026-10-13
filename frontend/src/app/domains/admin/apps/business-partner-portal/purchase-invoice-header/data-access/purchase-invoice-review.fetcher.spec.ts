@@ -160,6 +160,14 @@ describe('purchase-invoice-review.fetcher', () => {
         isActive: { eq: true },
       });
     });
+
+    it('requests the tax group relation, which the backend fills only when asked', async () => {
+      query.mockReturnValue(of({ data: { objects: [] } }));
+
+      await firstValueFrom(inContext(() => readPurchaseTaxCatalog('country-es')));
+
+      expect(query.mock.calls[0][0].variables.query.relations).toEqual({ taxGroup: true });
+    });
   });
 
   describe('readPurchaseInvoiceForReview', () => {
