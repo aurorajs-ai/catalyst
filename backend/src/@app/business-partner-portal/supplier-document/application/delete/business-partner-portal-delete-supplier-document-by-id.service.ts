@@ -7,8 +7,17 @@ import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
+  type StorageAccountFileManagerFileInput,
 } from '@bridges/storage-account/file-manager/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+
+// #region AI customizations
+/** What a row delete leaves behind for the caller: the stored file to remove once it commits. */
+export interface BusinessPartnerPortalDeletedSupplierDocumentFile {
+  supplierDocumentId: string;
+  file: StorageAccountFileManagerFileInput;
+}
+// #endregion
 
 @Injectable()
 export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
@@ -33,6 +42,27 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
    */
   // #endregion
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    // #region AI customizations
+    // The row goes first: a file delete that fails must never resurrect or block the delete.
+    const deleted = await this.deleteRow(id, constraint, handlerMeta);
+
+    if (deleted) await this.deleteStoredFile(deleted);
+    // #endregion
+  }
+
+  // #region AI customizations
+  /**
+   * Deletes ONLY the row, through the repository options of `handlerMeta` (so it joins a caller's
+   * transaction), and returns the stored file descriptor for the caller to remove after commit.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-019
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-020
+   */
+  async deleteRow(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalDeletedSupplierDocumentFile | undefined> {
     const supplierDocument = await this.repository.findById(id, {
       constraint,
       handlerMeta,
@@ -43,12 +73,25 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
       handlerMeta,
     });
 
-    // #region AI customizations
-    // The row goes first: a file delete that fails must never resurrect or block the delete, so
-    // it is logged and swallowed (the blob is then an orphan, not a dangling reference).
-    if (!supplierDocument.file) return;
+    if (!supplierDocument.file) return undefined;
 
-    const { filename, relativePathSegments, containerName, visibility } = supplierDocument.file;
+    return { supplierDocumentId: supplierDocument.id, file: supplierDocument.file };
+  }
+
+  /**
+   * Removes the stored file from the PRIVATE side. A failure is logged, never thrown: the blob is
+   * then an orphan, not a dangling reference.
+   *
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-019
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-004
+   * @rule BR-BPP-SUPPLIER-DOCUMENT-020
+   */
+  async deleteStoredFile({
+    supplierDocumentId,
+    file,
+  }: BusinessPartnerPortalDeletedSupplierDocumentFile): Promise<void> {
+    const { filename, relativePathSegments, containerName, visibility } = file;
+
     try {
       await this.fileManager.deleteFile({
         filename,
@@ -60,9 +103,9 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
       });
     } catch (error) {
       this.logger.error(
-        `Supplier document ${supplierDocument.id} was deleted but its file "${filename}" could not be removed from storage: ${error instanceof Error ? error.message : String(error)}`,
+        `Supplier document ${supplierDocumentId} was deleted but its file "${filename}" could not be removed from storage: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    // #endregion
   }
+  // #endregion
 }

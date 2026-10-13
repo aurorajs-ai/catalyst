@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
+import { BusinessPartnerPortalDeleteSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { AUTOMATION_RULES_ENGINE_EVALUATOR } from '@bridges/automation/rules-engine/index.js';
 import { Test } from '@nestjs/testing';
@@ -23,6 +24,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   const stateEnteredService = { main: vi.fn() };
   const holdReleaseProducer = { schedule: vi.fn() };
   const pdfForwarder = { main: vi.fn() };
+  const supplierDocumentDelete = { deleteStoredFile: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService;
 
   const action = (
@@ -99,6 +101,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
           useValue: pdfForwarder,
         },
+        {
+          provide: BusinessPartnerPortalDeleteSupplierDocumentByIdService,
+          useValue: supplierDocumentDelete,
+        },
       ],
     }).compile();
 
@@ -139,6 +145,55 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
     expect(recorder.main.mock.calls[0][1]).toBe('account-1');
     expect(recorder.main.mock.calls[1][1]).toBeNull();
+  });
+
+  describe('files of a document deleted with its invoice', () => {
+    const deleted = { supplierDocumentId: 'doc-1', file: { filename: 'a.pdf' } };
+    const deleteAction = (status: 'succeeded' | 'failed' = 'succeeded') => ({
+      ...action('DELETE', status),
+      output: { deletedInvoiceId: INVOICE_ID, deletedSupplierDocument: deleted },
+    });
+
+    it('deletes the file only after the transaction committed', async () => {
+      evaluator.evaluate.mockResolvedValue(resultOf(deleteAction()));
+      supplierDocumentDelete.deleteStoredFile.mockImplementation(async () => {
+        sequence.push('file');
+      });
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(supplierDocumentDelete.deleteStoredFile).toHaveBeenCalledWith(deleted);
+      expect(sequence.indexOf('file')).toBeGreaterThan(sequence.indexOf('commit'));
+    });
+
+    it('deletes nothing when the DELETE failed', async () => {
+      evaluator.evaluate.mockResolvedValue(resultOf(deleteAction('failed')));
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+    });
+
+    it('deletes nothing when the transaction rolls back after the DELETE succeeded', async () => {
+      evaluator.evaluate.mockResolvedValue(resultOf(deleteAction()));
+      // The callback runs (the DELETE succeeded inside it) and the transaction then fails.
+      recorder.main.mockRejectedValue(new Error('rollback'));
+
+      await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('rollback');
+
+      expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+    });
+
+    it('touches no storage when the DELETE carried no document', async () => {
+      evaluator.evaluate.mockResolvedValue(
+        resultOf({ ...action('DELETE'), output: { deletedInvoiceId: INVOICE_ID } }),
+      );
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+    });
   });
 
   it('reports a succeeded DELETE and a succeeded ASSOCIATE_TO_SUPPLIER, and ignores failed ones', async () => {
