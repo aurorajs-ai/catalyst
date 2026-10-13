@@ -1,0 +1,42 @@
+# Needs the docker executable, so the coolify role includes this file once Docker is installed.
+# GPL-3.0: fetched on the target at run time, never vendored into this package.
+- name: Download ufw-docker at the pinned tag
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/chaifeng/ufw-docker/{{ ufw_docker_version }}/ufw-docker"
+    dest: /usr/local/bin/ufw-docker
+    checksum: "sha256:{{ ufw_docker_sha256 }}"
+    owner: root
+    group: root
+    mode: '0755'
+
+# `check` diffs the installed rules against the ones `install` would write; it also
+# fails while Docker has not created the DOCKER-USER chain yet, which means "install".
+- name: Compare the ufw-docker rules with the declared Docker address pool
+  ansible.builtin.command: ufw-docker check --docker-subnets {{ docker_address_pool }}
+  register: ufw_docker_rules
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
+- name: Install the ufw-docker rules for the declared Docker address pool
+  ansible.builtin.command: ufw-docker install --docker-subnets {{ docker_address_pool }}
+  when: not ansible_check_mode and ufw_docker_rules.rc != 0
+  changed_when: true
+  notify: Restart ufw
+
+- name: Report ufw-docker rules drift
+  ansible.builtin.debug:
+    msg: The ufw-docker rules differ from the declared Docker address pool.
+  when: ansible_check_mode and ufw_docker_rules.rc != 0
+  changed_when: true
+
+- name: Allow routed HTTP and HTTPS to containers
+  community.general.ufw:
+    rule: allow
+    route: true
+    proto: tcp
+    to_port: "{{ item }}"
+  loop: ['80', '443']
+
+- name: Apply firewall changes now
+  ansible.builtin.meta: flush_handlers
