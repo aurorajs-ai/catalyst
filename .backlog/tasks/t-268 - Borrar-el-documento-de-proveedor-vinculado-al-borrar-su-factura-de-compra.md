@@ -4,7 +4,7 @@ title: Borrar el documento de proveedor vinculado al borrar su factura de compra
 status: In Progress
 assignee: []
 created_date: '2026-10-13 19:51'
-updated_date: '2026-10-13 19:55'
+updated_date: '2026-10-13 19:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,3 +54,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Alcance ampliado en sesión (mismo agregado, ningún criterio cambia): purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts y ...-rules-evaluation.service.ts. Motivo: el criterio 3 exige borrar el fichero tras el commit, y en el motor de reglas eso solo se puede hacer como FORWARD_PDF: la acción devuelve un output dentro de la transacción y el servicio de evaluación ejecuta el efecto externo después del commit (catalyst-automation, «Constraint for new actions»).
+<!-- SECTION:NOTES:END -->
