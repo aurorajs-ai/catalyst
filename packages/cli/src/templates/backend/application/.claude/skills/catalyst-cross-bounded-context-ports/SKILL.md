@@ -89,7 +89,7 @@ The adapter imports the supplier's internal service from `@app/<supplier-bc>/...
 > **Curated export trade-off (acknowledged):** exporting the internal service means ANY module that imports `<SupplierBc>Module` can technically `@Inject(<SupplierService>)` and bypass the port. That's a soft leak. It is accepted in this pattern because:
 >
 > 1. The export list is **surgical**: only the exact services bridge adapters need. Reviewers can spot a wholesale `...XServices` export instantly.
-> 2. Code review is the primary defense. The only LEGITIMATE consumers of a supplier's internal service are bridge adapters in `@bridges/<supplier-bc>/`. Any other injection is a port-bypass and must be rejected at review time.
+> 2. Code review is the primary defense. The only LEGITIMATE consumers of a supplier's internal service are bridge adapters in `@bridges/<supplier-bc>/`, or in `@bridges/<consumer-bc>/` under the E3 exception below. Any other injection is a port-bypass and must be rejected at review time.
 > 3. The alternative (stricter encapsulation) requires registering the adapter inside `<SupplierBc>Module` itself and exporting ONLY the adapter — see "Alternative pattern: zero-leak" near the end of this document for the full trade-off.
 
 #### Exception — the supplier ships in a package the consumer is not part of (HR-BRIDGES-003, E3)
@@ -104,7 +104,7 @@ In that case:
 
 Which package carries a BC is read from the `PACKAGES` catalog in `packages/cli/src/generator/domain/config.ts` (`packageFolder`, `members`), never inferred. If a BC is in no package and nobody has said whether it will ship in one, ask the developer before placing the adapter.
 
-Live example: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts` (T-260).
+Live example: `@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts`.
 
 ### 3. Bridge entry
 
