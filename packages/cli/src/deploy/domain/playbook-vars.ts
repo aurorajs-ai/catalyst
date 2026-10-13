@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { CoolifyServerTarget } from './deployment-resolver.js';
@@ -15,6 +18,7 @@ export interface PlaybookVars {
 }
 
 export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
+  /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
     automatic_reboot: target.automaticReboot,
     coolify_admin_email: target.admin.email,
@@ -22,6 +26,17 @@ export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
     coolify_version: target.coolifyVersion,
     docker_address_pool: target.dockerAddressPool,
   };
+  /* eslint-enable camelcase */
+}
+
+/** Names the virtualenv directory on the server: new pins mean a new venv, unchanged pins reuse it. */
+export function readRequirementsHash(bundleDir: string): string {
+  const hash = createHash('sha256');
+  for (const file of ['requirements.txt', 'requirements.yml']) {
+    hash.update(readFileSync(join(bundleDir, file)));
+  }
+
+  return hash.digest('hex').slice(0, 12);
 }
 
 /** `src/` and `dist/` sit at the same depth, so the package root is three levels up from either. */

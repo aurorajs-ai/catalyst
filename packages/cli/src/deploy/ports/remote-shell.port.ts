@@ -29,7 +29,7 @@ export interface RemoteRunResult {
 }
 
 export interface RemoteUploadOptions {
-  /** Local directory whose contents are copied into `remoteDir`. */
+  /** Local directory, copied recursively as a subdirectory of `remoteDir` named after it. */
   localDir: string;
   /** Existing remote directory; it must not contain shell metacharacters. */
   remoteDir: string;
