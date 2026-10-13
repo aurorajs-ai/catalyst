@@ -100,9 +100,16 @@ describe('reportDbPoolProvider', () => {
       process.env['DATABASE_USER'] = 'main_user';
       process.env['DATABASE_HOST'] = 'main-host';
 
-      const pool = buildPool() as { options: { user: string; host: string; database: string; port: number } };
+      const pool = buildPool() as {
+        options: { user: string; host: string; database: string; port: number };
+      };
 
-      expect(pool.options).toMatchObject({ user: 'reports_ro', host: 'ro-host', database: 'ro_db', port: 7777 });
+      expect(pool.options).toMatchObject({
+        user: 'reports_ro',
+        host: 'ro-host',
+        database: 'ro_db',
+        port: 7777,
+      });
     });
   });
 
