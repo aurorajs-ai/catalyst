@@ -241,6 +241,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     await this.registrar.registerEntity(this.declaration(definitions));
   }
 
+  /**
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
+   */
   private declaration(
     definitions: ToolsCustomFieldDefinitionSnapshot[],
   ): AutomationRulesEngineEntityDeclaration<Item> {
@@ -255,11 +258,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
           code: ACTION.DELETE,
           label: 'Delete',
           execute: async ({ item, options }) => {
-            await this.deleteInvoiceService.main(item.id, undefined, {
-              repositoryOptions: options,
-            });
+            // The linked document row goes in the same savepoint; its file is only REPORTED here
+            // and removed by the evaluation service after the commit.
+            const deletedSupplierDocument = await this.deleteInvoiceService.main(
+              item.id,
+              undefined,
+              { repositoryOptions: options },
+            );
 
-            return { deletedInvoiceId: item.id };
+            return {
+              deletedInvoiceId: item.id,
+              ...(deletedSupplierDocument && { deletedSupplierDocument }),
+            };
           },
         },
         {

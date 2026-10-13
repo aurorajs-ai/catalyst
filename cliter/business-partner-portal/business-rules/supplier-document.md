@@ -1258,3 +1258,45 @@ Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borr
 
 - **BR-BPP-SUPPLIER-DOCUMENT-004** — los ficheros son siempre privados; esta regla los borra por ese lado.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — un documento `LINKED` no admite borrado.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-020 — Un documento enlazado se borra junto con su factura: la fila en la transacción de la factura y el fichero solo tras confirmar
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-268; el invariante vive en BR-BPP-PURCHASE-INVOICE-HEADER-021                        |
+| Trigger en | business-partner-portal/purchase-invoice-header (borrado de la factura)                        |
+| Efecto en  | business-partner-portal/supplier-document (fila) y storage-account (fichero)                   |
+
+### Enunciado
+
+El borrado del documento se parte en dos pasos que se pueden llamar por separado: borrar la fila, que devuelve el descriptor del fichero guardado sin tocar el almacenamiento y respeta las opciones de repositorio (la transacción) del llamante, y borrar el fichero, que lo hace del lado PRIVADO (BR-BPP-SUPPLIER-DOCUMENT-004) y registra el fallo sin lanzarlo. El borrado directo de un documento (BR-BPP-SUPPLIER-DOCUMENT-019) sigue siendo fila y después fichero. El borrado de una factura (BR-BPP-PURCHASE-INVOICE-HEADER-021) reutiliza los dos pasos: la fila dentro de su transacción y el fichero después de confirmarla. El borrado de la factura no pasa por el handler de borrado del documento, así que el guard de BR-BPP-SUPPLIER-DOCUMENT-017 contra borrar un documento `LINKED` se mantiene para el borrado directo.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Se borra la fila de un documento con fichero | Devuelve el descriptor; no hay llamada al almacenamiento |
+| 2 | Se borra la fila de un documento sin fichero | No devuelve descriptor |
+| 3 | Se borra el fichero con el descriptor guardado | Se borra del lado privado con `filename`, `relativePathSegments`, `containerName` y `visibility` |
+| 4 | Borrar el fichero falla | Se registra en el log y no se lanza |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.ts` — `deleteRow()` y `deleteStoredFile()`; `main()` los encadena
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deleteRow deletes the row inside the given options, returns the stored descriptor and never touches storage'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deleteRow returns undefined for a document without a file'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deleteStoredFile targets the private side with the stored descriptor'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deleteStoredFile logs and swallows a storage failure'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-021** — el borrado en cascada de la factura.
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — la factura es dueña del documento `LINKED`.
+- **BR-BPP-SUPPLIER-DOCUMENT-019** — borrado directo del documento.
