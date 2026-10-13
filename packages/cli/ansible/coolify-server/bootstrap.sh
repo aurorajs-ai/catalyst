@@ -22,5 +22,5 @@ fi
 rm -rf "$venv"
 python3 -m venv "$venv"
 "$venv/bin/pip" install --quiet --requirement "$bundle/requirements.txt"
-"$venv/bin/ansible-galaxy" collection install --requirements-file "$bundle/requirements.yml" --path "$venv/collections"
+"$venv/bin/ansible-galaxy" collection install --requirements-file "$bundle/requirements.yml" --collections-path "$venv/collections"
 touch "$venv/.complete"
