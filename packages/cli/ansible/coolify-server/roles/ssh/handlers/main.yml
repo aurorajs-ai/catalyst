@@ -1,0 +1,8 @@
+- name: Validate the sshd configuration
+  ansible.builtin.command: sshd -t
+  changed_when: false
+
+- name: Reload ssh
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded

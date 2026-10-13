@@ -1,0 +1,87 @@
+- name: Gather the Docker and Coolify facts
+  ansible.builtin.include_tasks: facts.yml
+
+- name: Plan the Coolify install
+  ansible.builtin.set_fact:
+    coolify_needs_install: "{{ coolify_installed_version != coolify_version }}"
+    # Coolify is installed but a previous seeder run rejected the admin: only .env can carry the corrected values.
+    coolify_needs_admin_recovery: "{{ coolify_installed_version == coolify_version and not coolify_root_user_present }}"
+
+# An installed server keeps its pool: changing it would recreate every Docker network.
+- name: Fail when the declared Docker address pool differs from the installed one
+  ansible.builtin.fail:
+    msg: >-
+      Docker is configured with the address pool "{{ docker_configured_pool }}" but aurora.yaml declares
+      "{{ docker_address_pool }}". Changing the pool of an installed server is not applied automatically.
+  when: not ansible_check_mode and docker_configured_pool != '' and docker_configured_pool != docker_address_pool
+
+- name: Report Docker address pool drift
+  ansible.builtin.debug:
+    msg: The Docker address pool differs from the declared one.
+  when: ansible_check_mode and docker_configured_pool != '' and docker_configured_pool != docker_address_pool
+  changed_when: true
+
+- name: Write the admin values Coolify's installer keeps from the first run
+  ansible.builtin.lineinfile:
+    path: /data/coolify/source/.env
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+  loop:
+    - { key: ROOT_USERNAME, value: "{{ coolify_admin_username }}" }
+    - { key: ROOT_USER_EMAIL, value: "{{ coolify_admin_email }}" }
+    - { key: ROOT_USER_PASSWORD, value: "{{ lookup('env', 'CATALYST_COOLIFY_ADMIN_PASSWORD') }}" }
+  loop_control:
+    label: "{{ item.key }}"
+  when: not ansible_check_mode and coolify_needs_admin_recovery
+  no_log: true
+
+- name: Download the Coolify installer at the declared version
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/coollabsio/coolify/v{{ coolify_version }}/scripts/install.sh"
+    dest: "/opt/catalyst/coolify-install-{{ coolify_version }}.sh"
+    owner: root
+    group: root
+    mode: '0700'
+  when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
+
+# install.sh exits 0 when the seeder rejects the admin, so the assertion below is the only
+# place that failure shows. It keeps existing .env values (APP_KEY included) on a re-run.
+- name: Install or upgrade Coolify at the declared version
+  ansible.builtin.command: "bash /opt/catalyst/coolify-install-{{ coolify_version }}.sh {{ coolify_version }}"
+  environment: >-
+    {{ { 'USER': 'root', 'AUTOUPDATE': 'false', 'DOCKER_ADDRESS_POOL_BASE': docker_address_pool }
+       | combine({} if coolify_root_user_present else admin_env) }}
+  vars:
+    admin_env:
+      ROOT_USERNAME: "{{ coolify_admin_username }}"
+      ROOT_USER_EMAIL: "{{ coolify_admin_email }}"
+      ROOT_USER_PASSWORD: "{{ lookup('env', 'CATALYST_COOLIFY_ADMIN_PASSWORD') }}"
+  when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
+  changed_when: true
+  no_log: true
+
+- name: Report a Coolify install or version change
+  ansible.builtin.debug:
+    msg: Coolify {{ coolify_installed_version | default('', true) or 'is not installed' }}; declared {{ coolify_version }}.
+  when: ansible_check_mode and coolify_needs_install
+  changed_when: true
+
+- name: Read the Coolify facts again after the install
+  ansible.builtin.include_tasks: facts.yml
+  when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
+
+- name: Assert the Coolify admin account exists and registration is closed
+  ansible.builtin.fail:
+    msg: >-
+      Coolify is installed but the admin account is missing or public registration is still enabled
+      (root user present: {{ coolify_root_user_present }}, registration enabled: {{ coolify_registration_enabled }}).
+      Coolify's seeder rejects the admin when the email domain has no DNS records or the password
+      appears in a breach database, and its installer still exits 0. Read the reason with:
+      docker logs coolify 2>&1 | grep RootUserSeeder
+  when: not ansible_check_mode and (not coolify_root_user_present or coolify_registration_enabled)
+
+- name: Report a missing admin account or open registration
+  ansible.builtin.debug:
+    msg: The Coolify admin account is missing or public registration is enabled.
+  when: ansible_check_mode and not coolify_needs_install and (not coolify_root_user_present or coolify_registration_enabled)
+  changed_when: true
