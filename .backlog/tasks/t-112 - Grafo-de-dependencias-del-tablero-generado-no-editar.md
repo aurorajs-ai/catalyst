@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-13 11:29'
+updated_date: '2026-10-13 12:54'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -55,6 +55,7 @@ EN ESPERA
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de ACME  espera a: T-167
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
+  T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema  espera a: T-265
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-167, T-257
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-160, T-168, T-169, T-256
