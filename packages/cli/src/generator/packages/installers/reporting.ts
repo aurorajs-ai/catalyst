@@ -108,8 +108,8 @@ export default async function install(ctx: PackageInstallerContext): Promise<str
     '3. Grant reporting.access and the permissions of its modules to the roles that use them: the',
     '   package does not assign permissions to roles.',
     '',
-    '4. In production the backend refuses to boot unless REPORTS_DB_USER / REPORTS_DB_PASSWORD',
-    '   point at a dedicated read-only database role (optionally REPORTS_DB_HOST / REPORTS_DB_NAME /',
+    '4. In production the backend refuses to boot unless REPORTS_DB_USER names a dedicated read-only',
+    '   database role; set its REPORTS_DB_PASSWORD too (optionally REPORTS_DB_HOST / REPORTS_DB_NAME /',
     '   REPORTS_DB_PORT). In development it falls back to the main DATABASE_* connection.',
   ];
   return renderBanner(lines);
