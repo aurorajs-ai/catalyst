@@ -3,10 +3,10 @@ id: T-267
 title: >-
   Aplicar el signo de la base a impuestos y retenciones y agrupar el selector de
   impuestos de la línea
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 15:54'
-updated_date: '2026-10-13 17:11'
+updated_date: '2026-10-13 17:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Puertas: conformidad 35/35 escenarios; judgment-day con dos jueces aprobado (0 h
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #446
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 17:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

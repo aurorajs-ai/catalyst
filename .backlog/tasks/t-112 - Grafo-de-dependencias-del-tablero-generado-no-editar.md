@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-13 17:15'
+updated_date: '2026-10-13 17:35'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,7 +48,6 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-263 [In Progress] - Eliminar documentos de proveedor desde la lista junto con su fichero
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-267 [In Progress] - Aplicar el signo de la base a impuestos y retenciones y agrupar el selector de impuestos de la línea
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
