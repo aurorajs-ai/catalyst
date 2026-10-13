@@ -1,10 +1,10 @@
 ---
 id: T-262
 title: Empaquetar reporting para instalarlo con catalyst add
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 21:11'
-updated_date: '2026-10-13 16:17'
+updated_date: '2026-10-13 16:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,6 +50,21 @@ Files to touch:
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised de la tarea; toca packages/cli y backend
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #445
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -67,5 +82,10 @@ Evidencia de los criterios (rama task/T-262):
 created: 2026-10-13 16:17
 ---
 PR: https://github.com/avvale/aurora-catalyst/pull/445
+---
+
+created: 2026-10-13 16:37
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
