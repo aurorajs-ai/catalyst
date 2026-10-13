@@ -1,0 +1,15 @@
+
+PLAY [localhost] ***************************************************************
+
+TASK [Write marker file] *******************************************************
+--- before: /tmp/spike-marker
++++ after: /tmp/spike-marker
+@@ -1 +1 @@
+-drift
++hello
+
+changed: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
