@@ -151,7 +151,7 @@ A second `catalyst provision` run against a server already in the declared state
 - **THEN** Coolify is upgraded to that version, and the existing Coolify application key is unchanged
 
 ### Requirement: Audit detects drift without changing the server
-`catalyst provision audit` SHALL evaluate the same server layer in read-only mode against every server in scope. It MUST report, per server, each item that differs from the declared state, and MUST NOT change the server. It MUST exit zero only when no item differs.
+`catalyst provision audit` SHALL evaluate the same server layer in read-only mode against every server in scope. It MUST report, per server, each item that differs from the declared state, and MUST NOT change the server: it MUST NOT install packages or create the Ansible environment, and its only write is a temporary directory that it removes before it exits. It MUST exit zero only when no item differs.
 
 #### Scenario: Compliant server
 - **WHEN** the audit runs against a server freshly provisioned with the same `aurora.yaml`
@@ -160,6 +160,10 @@ A second `catalyst provision` run against a server already in the declared state
 #### Scenario: Password login re-enabled by hand
 - **WHEN** someone set `PasswordAuthentication yes` on the server after provisioning
 - **THEN** the audit reports the SSH configuration item as drifted, exits non-zero, and the server still has `PasswordAuthentication yes`
+
+#### Scenario: Ansible environment missing
+- **WHEN** the audit runs against a server that has no Ansible environment for the pinned versions of this CLI
+- **THEN** the audit installs nothing, exits non-zero, and the error states that the server was never provisioned or was provisioned by a CLI with different pinned versions, and tells the developer to run `catalyst provision`
 
 ### Requirement: Audit probes ports from outside
 `catalyst provision audit` SHALL probe each server from the machine running the CLI. TCP 22 MUST accept a connection, and TCP 8000, 6001 and 6002 MUST NOT. A port that is reachable when it must be closed, or unreachable when it must be open, MUST make the audit exit non-zero and MUST be named in the report.
