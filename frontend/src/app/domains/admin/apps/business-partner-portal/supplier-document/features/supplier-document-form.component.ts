@@ -238,9 +238,6 @@ import {
               <hlm-select-item value="PROCESSED">
                 {{ t('business-partner-portal.supplier-document.Status.PROCESSED') }}
               </hlm-select-item>
-              <hlm-select-item value="LINKED">
-                {{ t('business-partner-portal.supplier-document.Status.LINKED') }}
-              </hlm-select-item>
               <hlm-select-item value="ERROR">
                 {{ t('business-partner-portal.supplier-document.Status.ERROR') }}
               </hlm-select-item>

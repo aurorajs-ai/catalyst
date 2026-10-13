@@ -100,7 +100,7 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
  * review edits; its `header` excludes the flag and the snapshot itself.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-015
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-018
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
