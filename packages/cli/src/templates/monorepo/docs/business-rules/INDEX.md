@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **212**
-  - Activas: 173
+- Reglas totales: **213**
+  - Activas: 174
   - Derogadas: 39
   - Propuestas: 0
 - Archivos: 33
@@ -82,6 +82,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-016` | La extracción deduce el porcentaje del desglose de impuestos que el OCR leyó solo con la cuota, si casa con un único impuesto de compras del catálogo | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-017` | Un documento `LINKED` deja la bandeja de documentos por procesar del back office y ya no admite escrituras de `supplier-document` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-018` | Sustituye a BR-BPP-SUPPLIER-DOCUMENT-015: la extracción concilia los importes de línea con los totales leídos y deja el documento con factura en `LINKED` con `linkedAt`, en la misma transacción | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-019` | Borrar un documento elimina la fila y después su fichero del almacenamiento privado; un fallo al borrar el fichero se registra y no deshace el borrado | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |

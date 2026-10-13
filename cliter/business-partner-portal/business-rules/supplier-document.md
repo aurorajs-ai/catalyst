@@ -1213,3 +1213,48 @@ El job lee en cada ejecución dos claves de key-value: `businessPartnerPortal.do
 - **BR-BPP-SUPPLIER-DOCUMENT-008** — derogada por esta regla.
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — mismo agregado; fija cómo el fallo irrecuperable queda registrado en el documento.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-015** — qué hace el flujo con los campos adicionales que el OCR encontró.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-019 — Borrar un documento elimina la fila y después su fichero del almacenamiento privado; un fallo al borrar el fichero se registra y no deshace el borrado
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-263 (la lista de documentos de proveedor no ofrecía borrar y el borrado dejaba el fichero huérfano); extiende BR-BPP-SUPPLIER-DOCUMENT-004 |
+| Trigger en | business-partner-portal/supplier-document (borrado por id)                                     |
+| Efecto en  | business-partner-portal/supplier-document (fila) y storage-account (fichero)                   |
+
+### Enunciado
+
+Borrar un documento elimina primero su fila y, solo cuando la fila ya se ha borrado, el fichero que describe su columna `file`. El fichero se borra del lado PRIVADO del almacenamiento (BR-BPP-SUPPLIER-DOCUMENT-004): se pasan a `deleteFile` el `filename`, `relativePathSegments`, `containerName` y `visibility` del descriptor guardado; sin la `visibility` privada el borrado apuntaría al almacenamiento público y el fichero quedaría huérfano. Si borrar el fichero falla, el documento sigue borrado: el fallo se escribe en el log (`Logger` de Nest) con el id del documento y el nombre del fichero, y no se lanza. Si borrar la fila falla, no se toca el almacenamiento. Un documento sin fichero (`file` nulo) se borra sin ninguna llamada al almacenamiento. Un documento `LINKED` no se puede borrar (BR-BPP-SUPPLIER-DOCUMENT-017). En la lista del back office la acción «Eliminar» solo se ofrece a quien tiene el permiso `businessPartnerPortal.supplierDocument.delete`, pide confirmación antes de borrar y refresca la lista al terminar.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Documento con fichero, ambos borrados con éxito | Se borra la fila y después el fichero (`visibility` privada) |
+| 2 | El borrado del fichero falla | El documento queda borrado; el fallo se registra en el log y no se lanza |
+| 3 | Documento sin fichero (`file` nulo) | Se borra la fila; no hay llamada al almacenamiento |
+| 4 | El borrado de la fila falla | Se propaga el error; no se toca el almacenamiento |
+| 5 | Usuario sin el permiso `businessPartnerPortal.supplierDocument.delete` | La lista no muestra la acción «Eliminar» |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.ts` — `main()`: borra la fila y después el fichero privado; registra el fallo
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts` — `canDelete()`: acción «Eliminar» según el permiso
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts` — `onRequestDelete()` / `onConfirmAction()` (rama `delete`): confirmación, borrado y refresco de la lista
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deletes the row first and then the stored file'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'passes the stored descriptor to deleteFile, targeting the private side'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'keeps the document deleted and logs the failure when the file delete fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'does not touch storage when the row delete fails'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.spec.ts:'deletes a document without a file without any call to storage'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-004** — los ficheros son siempre privados; esta regla los borra por ese lado.
+- **BR-BPP-SUPPLIER-DOCUMENT-017** — un documento `LINKED` no admite borrado.
