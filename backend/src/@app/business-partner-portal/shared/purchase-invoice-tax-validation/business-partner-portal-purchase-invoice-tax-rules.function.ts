@@ -138,7 +138,7 @@ function candidatesOf(
  * absolute amount and any other tax adds as read. Exported so the review derivation signs its totals
  * with the same rule as the validation.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  */
 export function businessPartnerPortalPurchaseInvoiceTaxContribution(
   amount: number | null,
@@ -190,9 +190,9 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  *
  * Amounts are rounded to cents before every comparison.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-010
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-019
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  */
 export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
   input: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,

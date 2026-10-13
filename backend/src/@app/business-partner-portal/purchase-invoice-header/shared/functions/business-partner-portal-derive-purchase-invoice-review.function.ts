@@ -234,7 +234,7 @@ function findUnassignedReadBreakdowns(
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
