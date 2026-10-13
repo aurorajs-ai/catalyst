@@ -30,7 +30,7 @@ export class BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler {
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
    */
   async main(
     payload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,

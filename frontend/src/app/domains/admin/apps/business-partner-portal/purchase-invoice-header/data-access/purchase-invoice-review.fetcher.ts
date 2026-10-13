@@ -15,6 +15,7 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation,
   type FiscalTax,
+  type FiscalTaxGroup,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import gql from 'graphql-tag';
@@ -145,8 +146,11 @@ export function readSuppliersOfLegalEntity(
   }) as Observable<BusinessPartnerPortalBusinessPartner[]>;
 }
 
+/** A catalog tax with its tax group, which the query requests through the `taxGroup` relation. */
+export type PurchaseTaxCatalogRow = FiscalTax & { taxGroup: FiscalTaxGroup };
+
 /** The active purchase-side taxes of a country: what a line of the invoice can carry. */
-export function readPurchaseTaxCatalog(countryId: string): Observable<FiscalTax[]> {
+export function readPurchaseTaxCatalog(countryId: string): Observable<PurchaseTaxCatalogRow[]> {
   return queryGet(TAX_LIST_CONFIG.queryGet, TAX_LIST_CONFIG.getKey, {
     query: {
       where: {
@@ -155,8 +159,9 @@ export function readPurchaseTaxCatalog(countryId: string): Observable<FiscalTax[
         isActive: { eq: true },
       },
       order: [{ field: 'name', dir: 'asc' }],
+      relations: { taxGroup: true },
     },
-  }) as Observable<FiscalTax[]>;
+  }) as Observable<PurchaseTaxCatalogRow[]>;
 }
 
 /**

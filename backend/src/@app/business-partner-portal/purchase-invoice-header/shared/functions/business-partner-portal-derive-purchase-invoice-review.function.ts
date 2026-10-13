@@ -219,7 +219,8 @@ function findUnassignedReadBreakdowns(
  * amount is its base in both modes, because a pass-through expense is added to the total as is.
  *
  * The subtotal (taxable base) adds the lines that carry no `PASS_THROUGH` tax; `taxAmount` adds the
- * breakdown rows with the sign of the validation (withholdings subtract); the expected total is
+ * breakdown rows with the sign of the validation (the base of each row sets it, so a credit line
+ * contributes negatively and its withholding positively); the expected total is
  * their sum and the read total is passed through untouched.
  *
  * Warnings are the findings of `businessPartnerPortalValidatePurchaseInvoiceTaxes` over the
@@ -233,7 +234,7 @@ function findUnassignedReadBreakdowns(
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  */
 export function businessPartnerPortalDerivePurchaseInvoiceReview(
@@ -374,6 +375,7 @@ export function businessPartnerPortalDerivePurchaseInvoiceReview(
         round(
           businessPartnerPortalPurchaseInvoiceTaxContribution(
             row.amount,
+            row.base,
             taxId ? catalogById.get(taxId) : undefined,
           ),
         )
