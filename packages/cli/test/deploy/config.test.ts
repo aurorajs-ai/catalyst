@@ -294,4 +294,105 @@ environments:
     expect(env.front?.dir).to.equal('web');
     expect(env.front?.envConfiguration).to.equal('production');
   });
+
+  describe('deployment declaration', () => {
+    const baseYaml = `
+project:
+  name: test-project
+  repo: org/repo
+`;
+
+    it('parses the deployment section into typed camelCase fields', () => {
+      const path = writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+  host:
+    automatic_reboot: "04:00"
+    docker_address_pool: 172.30.0.0/16
+  coolify:
+    version: "4.4.6"
+    admin:
+      username: admin
+      email: ops@example.com
+server:
+  host: 1.2.3.4
+environments:
+  prod: {}
+`);
+
+      const { deployment } = loadConfig(path);
+
+      expect(deployment?.provider).to.equal('coolify');
+      expect(deployment?.host?.automaticReboot).to.equal('04:00');
+      expect(deployment?.host?.dockerAddressPool).to.equal('172.30.0.0/16');
+      expect(deployment?.coolify?.version).to.equal('4.4.6');
+      expect(deployment?.coolify?.admin?.username).to.equal('admin');
+      expect(deployment?.coolify?.admin?.email).to.equal('ops@example.com');
+    });
+
+    it('keeps automatic_reboot: false as the boolean false', () => {
+      const path = writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+  host:
+    automatic_reboot: false
+server:
+  host: 1.2.3.4
+environments:
+  prod: {}
+`);
+
+      expect(loadConfig(path).deployment?.host?.automaticReboot).to.equal(
+        false,
+      );
+    });
+
+    it('parses server.ssh at the root and per environment', () => {
+      const path = writeYaml(`${baseYaml}
+server:
+  host: 1.2.3.4
+  ssh:
+    user: root
+    private_key: ~/.ssh/project.pem
+    port: 2222
+environments:
+  dev: {}
+  prod:
+    server:
+      host: 5.6.7.8
+      ssh:
+        user: azureuser
+        private_key: ~/.ssh/prod.pem
+`);
+
+      const config = loadConfig(path);
+
+      expect(config.server.ssh).to.deep.equal({
+        port: 2222,
+        privateKey: '~/.ssh/project.pem',
+        user: 'root',
+      });
+      expect(config.environments.get('dev')!.server.ssh?.user).to.equal('root');
+      expect(config.environments.get('prod')!.server.ssh).to.deep.equal({
+        port: undefined,
+        privateKey: '~/.ssh/prod.pem',
+        user: 'azureuser',
+      });
+    });
+
+    it('loads a file without deployment or server.ssh', () => {
+      const path = writeYaml(`${baseYaml}
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  prod: {}
+`);
+
+      const config = loadConfig(path);
+
+      expect(config.deployment).to.equal(undefined);
+      expect(config.server.ssh).to.equal(undefined);
+    });
+  });
 });
