@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-13 08:49'
+updated_date: '2026-10-13 09:04'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,7 +48,7 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-260 [In Progress] - Empaquetar production-planning para instalarlo con catalyst add
   T-263 [To Do] - Eliminar documentos de proveedor desde la lista junto con su fichero
-  T-265 [To Do] - Sacar de la bandeja de documentos de proveedor los documentos ya enlazados a una factura
+  T-265 [In Progress] - Sacar de la bandeja de documentos de proveedor los documentos ya enlazados a una factura
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
