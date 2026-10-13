@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-13 11:24'
+updated_date: '2026-10-13 11:29'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,7 +46,7 @@ LISTAS — sin dependencias abiertas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
-  T-262 [To Do] - Empaquetar reporting para instalarlo con catalyst add
+  T-262 [In Progress] - Empaquetar reporting para instalarlo con catalyst add
   T-263 [To Do] - Eliminar documentos de proveedor desde la lista junto con su fichero
   T-265 [In Progress] - Sacar de la bandeja de documentos de proveedor los documentos ya enlazados a una factura
 EN ESPERA
