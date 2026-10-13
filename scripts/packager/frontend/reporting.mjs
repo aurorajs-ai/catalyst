@@ -4,7 +4,9 @@
  * Standalone ESM script — run with: node scripts/packager/frontend/reporting.mjs
  *
  * Straight copy (no neutralization): the screens import nothing from the other bounded contexts of
- * the reference app; the report viewer they use lives in `@aurora` and ships with the scaffold.
+ * the reference app; the report viewer component (`ReportViewerComponent`) lives in
+ * `apps/reporting/report-viewer/` and ships with this package — only its helper types and filters
+ * live in `@aurora/modules/report-viewer`.
  */
 import fse from 'fs-extra';
 import {
