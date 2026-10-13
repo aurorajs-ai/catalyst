@@ -260,6 +260,10 @@ The aggregation operations `count`, `sum`, `max`, and `min` emit a full `@api` l
 
 The full contract (scenarios, argument order, exclusion) lives in `openspec/specs/backend-module-generator/spec.md`. **`sum`/`max`/`min` accept an arbitrary `field`** — hardening (a per-property aggregatable allowlist) is a pending follow-up, not yet enforced at codegen.
 
+## Frontend package navigation i18n
+
+A frontend package ships, beside its template tree, `templates/frontend/navigation-i18n/<folder>/{en,es}.json`: the `navigation.<Key>` translations of its bounded contexts, built by the packager from the monorepo dictionaries. `catalyst add` merges them into the consumer's `public/i18n/navigation/{lang}.json` add-if-missing (`mergeNavigationI18n`, `src/generator/handlers/handler-utils.ts`): an existing value is never overwritten, not even with `--force`. No installer is involved.
+
 ## CI/CD
 
 Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha, 2988 tests), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root. Fresh does not mean it builds: `.github/workflows/scaffold-build-check.yml` builds the CLI from the PR, runs `catalyst new` outside the repository and compiles the backend (`nest build`, then loads the compiled module graph), then runs `catalyst add identity` and compiles both stacks, then `catalyst add production-planning` and compiles both stacks again. It runs on PRs that touch `scripts/packager/**` or what `new` and `add` read (`templates/{backend,frontend,monorepo}`, `commands/{new,add}`, `generator/{handlers,packages}`, `generator/domain/config.ts`), needs no database or secret, and installs the scaffold from npm (it carries no lockfile).

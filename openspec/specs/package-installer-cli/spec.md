@@ -241,9 +241,10 @@ changes. A Prettier failure MUST NOT abort an otherwise-correct install (warn an
 The frontend `identity` installer MUST NOT add any npm dependency, MUST NOT scaffold login UI
 (the `domains/auth/` sign-in flow and the `authenticationPasswordGuard` `AUTH_GUARD` binding ship
 in the application scaffold already), and MUST NOT modify the eager navigation i18n files
-(`public/i18n/navigation/{en,es}.json`) — every navigation key the installed bounded contexts
-reference is already present there, and each BC ships its own lazy `public/i18n/<bc>/{en,es}.json`
-via the copy step.
+(`public/i18n/navigation/{en,es}.json`) — the navigation keys of the installed bounded contexts
+reach them through the generic fragment merge of the front handler (see "A frontend package SHALL
+ship the navigation i18n fragment of its bounded contexts"), never through an installer, and each BC
+ships its own lazy `public/i18n/<bc>/{en,es}.json` via the copy step.
 
 #### Scenario: No dependencies and no login UI are added
 
@@ -251,9 +252,9 @@ via the copy step.
 - **THEN** the consumer's frontend `package.json` dependencies are unchanged
 - **AND** no files under `domains/auth/` are created or modified
 
-#### Scenario: Navigation i18n is untouched
+#### Scenario: The installer leaves navigation i18n untouched
 
-- **WHEN** the frontend `identity` installer finishes
+- **WHEN** the frontend `identity` installer runs on its own
 - **THEN** `public/i18n/navigation/en.json` and `public/i18n/navigation/es.json` are byte-identical to their scaffolded content
 - **AND** `public/i18n/iam/` and `public/i18n/o-auth/` exist (copied by the member trees)
 
@@ -772,3 +773,47 @@ the `productionPlanning.operatorAccount.roleId` key-value, and the permissions o
 - **WHEN** the backend `production-planning` installer finishes
 - **THEN** its banner states that the package requires the identity package and names `catalyst add identity`
 - **AND** it lists `pnpm db:generate`, `/tools/migration/run-scripts`, `/tools/procedure/run-scripts`, `productionPlanning.operatorAccount.roleId` and `productionPlanning.access`
+
+### Requirement: A frontend package SHALL ship the navigation i18n fragment of its bounded contexts
+
+The scaffold prunes `public/i18n/navigation/{en,es}.json` to the keys it references itself, so a
+bounded context installed by `catalyst add` would show raw `navigation.<Key>` keys in the sidebar. Each
+frontend package (`iam`, `o-auth`, `tools`, `queue-manager`, `production-planning`) SHALL therefore ship
+`templates/frontend/navigation-i18n/<folder>/{en,es}.json`, beside its template tree and never inside
+it. The packager SHALL build each fragment from the monorepo dictionaries with ONLY the
+`navigation.<Key>` keys referenced, as string literals, by the non-spec `.ts` and `.html` files of the
+package's bounded contexts, with their real values; a referenced key missing from a dictionary SHALL
+fail the publish. After copying the template trees and before running the frontend installer, the
+front handler SHALL merge the fragment of every member (or of the package folder when there are no
+members) into the consumer's `public/i18n/navigation/{lang}.json`: it SHALL add only the missing keys,
+append them after the existing ones, and never overwrite an existing value, with or without `--force`.
+The merge SHALL write only a dictionary the consumer already has, write nothing when no key is
+missing, and write 2-space JSON with a trailing newline. No installer SHALL take part in it.
+
+#### Scenario: The fragment holds only the referenced keys
+
+- **WHEN** the packager publishes the `production-planning` package
+- **THEN** `templates/frontend/navigation-i18n/production-planning/es.json` holds `ProductionPlanning` with its Spanish value
+- **AND** it holds no key that no `production-planning` source file references
+- **AND** a file name such as `production-planning.navigation.ts` in an import specifier produces no key
+
+#### Scenario: A referenced key without a translation fails the publish
+
+- **WHEN** a bounded context references `navigation.Foo` and a monorepo navigation dictionary has no `Foo`
+- **THEN** the packager exits with an error naming the key and the dictionary
+
+#### Scenario: Adding a package restores its sidebar labels
+
+- **WHEN** `catalyst add identity` and then `catalyst add production-planning` run on a fresh scaffold
+- **THEN** `public/i18n/navigation/es.json` contains `IAM`, `Tools` and `ProductionPlanning` with their real Spanish values
+
+#### Scenario: The developer's translations are never overwritten
+
+- **WHEN** the consumer's dictionary already holds a value for a key of the fragment
+- **THEN** that value is kept, also under `--force`
+- **AND** the missing keys are appended after the existing ones
+
+#### Scenario: A second run changes nothing
+
+- **WHEN** `catalyst add production-planning` runs again
+- **THEN** `public/i18n/navigation/{en,es}.json` are byte-identical and are not written
