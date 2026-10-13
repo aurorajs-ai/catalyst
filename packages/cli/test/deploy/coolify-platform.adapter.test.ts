@@ -87,7 +87,7 @@ type CallKind =
   | 'preflight'
   | 'root-user'
   | 'upload'
-  | 'verify';
+  | 'venv-check';
 
 interface Call {
   argv: string[];
@@ -100,6 +100,7 @@ interface FakeOptions {
   playbook?: Partial<RemoteRunResult>;
   preflight?: string;
   rootUser?: string;
+  venvMissing?: boolean;
 }
 
 function ok(stdout = ''): RemoteRunResult {
@@ -127,6 +128,10 @@ function classify(argv: string[]): CallKind {
 
   if (text.includes('run-playbook.sh')) {
     return 'playbook';
+  }
+
+  if (argv[0] === 'test') {
+    return 'venv-check';
   }
 
   if (argv[0] === 'rm') {
@@ -179,6 +184,10 @@ class FakeRemoteShell implements RemoteShellPort {
 
       case 'root-user': {
         return ok(this.options.rootUser ?? 'coolify_db=present\nroot_user_count=1\n');
+      }
+
+      case 'venv-check': {
+        return this.options.venvMissing ? { exitCode: 1, stderr: '', stdout: '' } : ok();
       }
 
       default: {
@@ -522,6 +531,50 @@ describe('CoolifyPlatformAdapter', () => {
   });
 
   describe('auditPlatform', () => {
+    it('never runs the bootstrap', async () => {
+      const shell = new FakeRemoteShell();
+
+      await build(shell).auditPlatform(TARGET);
+
+      expect(shell.kinds()).to.not.include('bootstrap');
+      const everything = shell.calls.map((call) => call.argv.join(' ')).join('\n');
+      expect(everything).to.not.match(/apt-get|python3 -m venv|pip install|ansible-galaxy|bootstrap\.sh/);
+    });
+
+    it('checks the venv of the pinned requirements before the run', async () => {
+      const shell = new FakeRemoteShell();
+
+      await build(shell).auditPlatform(TARGET);
+
+      expect(shell.kinds()).to.deep.equal([
+        'preflight',
+        'mktemp',
+        'venv-check',
+        'upload',
+        'playbook',
+        'cleanup',
+      ]);
+      const { argv } = shell.callOf('venv-check');
+      expect(argv[0]).to.equal('test');
+      expect(argv.at(-1)).to.match(/^\/opt\/catalyst\/ansible\/[\da-f]{12}\/\.complete$/);
+      expect(shell.callOf('playbook').argv.join(' ')).to.include(
+        argv.at(-1)?.replace('/.complete', '') ?? 'missing',
+      );
+    });
+
+    it('fails before ansible-playbook when the venv is missing, and removes the temporary directory', async () => {
+      const shell = new FakeRemoteShell({ venvMissing: true });
+
+      const message = await rejection(build(shell).auditPlatform(TARGET));
+
+      expect(message).to.include('203.0.113.10');
+      expect(message).to.include('never provisioned');
+      expect(message).to.include('different pinned versions');
+      expect(message).to.include('catalyst provision');
+      expect(shell.kinds()).to.not.include('playbook');
+      expect(shell.kinds().at(-1)).to.equal('cleanup');
+    });
+
     it('runs the playbook with --check --diff', async () => {
       const shell = new FakeRemoteShell();
 
