@@ -143,6 +143,30 @@ describe('frontend installer — reporting', () => {
     expect(SHARED_FILES.map((segments) => read(...segments))).to.deep.equal(first);
   });
 
+  it('fails the install when a wiring step throws instead of swallowing it', async () => {
+    const ctx = buildContext();
+    const failing: FrontPackageInstallerContext = {
+      ...ctx,
+      codeWriterFor: (bc: string) => {
+        const writer = ctx.codeWriterFor(bc);
+        writer.registerFrontNavigation = async () => {
+          throw new Error('navigation boom');
+        };
+        return writer;
+      },
+    };
+
+    let caught: unknown;
+    try {
+      await installReporting(failing);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).to.be.instanceOf(Error);
+    expect((caught as Error).message).to.equal('navigation boom');
+  });
+
   it('says in its message that the package requires identity', async () => {
     const message = await installReporting(buildContext());
 
