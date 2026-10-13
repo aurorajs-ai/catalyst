@@ -9,7 +9,12 @@
  * cross-BC imports.
  */
 import fse from 'fs-extra';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import {
+  cleanPublish,
+  cleanSourceDirectory,
+  copyToCLI,
+  writeNavigationI18nFragment,
+} from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/packages/queue-manager';
@@ -32,6 +37,10 @@ async function copyQueueManager() {
 cleanSourceDirectory();
 await copyQueueManager();
 await copyToCLI(PUBLISH, CLI_DEST);
+await writeNavigationI18nFragment({
+  sourceDirs: ['frontend/src/app/domains/admin/apps/queue-manager'],
+  packageFolder: 'queue-manager',
+});
 cleanPublish(PUBLISH);
 
 console.log('\n🏁 Queue-manager package published successfully');
