@@ -1,12 +1,14 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from './business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 
 const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const LINKED_AT = new Date('2026-09-01T10:05:00Z');
 const RECEIVED_STATE_ID = '11111111-1111-4111-8111-111111111111';
 
 const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
@@ -119,8 +121,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       result,
     });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(LINKED_AT);
     committed = [];
     calls = [];
     failPosition = () => false;
@@ -209,7 +217,20 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       id: DOCUMENT_ID,
       ...documentOutcome,
       purchaseInvoiceHeaderId: invoiceId,
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED,
+      linkedAt: LINKED_AT,
     });
+  });
+
+  it('moves the document to LINKED with linkedAt in the same write as the link, overriding the PROCESSED outcome', async () => {
+    await run();
+
+    const document = calls.find((call) => call.name === 'document')!.payload;
+    expect(document.status).toBe(BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED);
+    expect(document.linkedAt).toEqual(LINKED_AT);
+    // The `write` fake throws when the update does not carry the transaction, and `committed`
+    // only holds it when the whole callback resolved.
+    expect(committed).toContain('document');
   });
 
   it('writes the mapped header with the document legal entity and no supplier relation', async () => {
