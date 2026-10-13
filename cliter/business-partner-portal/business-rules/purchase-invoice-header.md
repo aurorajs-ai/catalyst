@@ -1326,7 +1326,7 @@ Campos personalizados: el registro lista UNA vez, al arrancar, las definiciones 
 | 1 | Una regla con `ASSOCIATE_TO_SUPPLIER` casa antes del veredicto | `businessPartnerId` y datos fiscales copiados (origen `RULES_ENGINE`); el veredicto ve `ASSIGNED_BY_RULE`, sin bloqueo ni aviso de discrepancia |
 | 2 | Una regla posterior lee `SUPPLIER_EXISTS` o un campo del proveedor | Ve el proveedor que la asociación acaba de guardar |
 | 3 | `ASSOCIATE_TO_SUPPLIER` sin socio o con varios con ese `externalId` | La acción falla (traza `RULE_ACTION` con estado fallido); lo demás sigue |
-| 4 | Una regla con `DELETE` casa | La factura se borra; la identificación termina sin veredicto, duplicados ni validación fiscal; la traza sobrevive |
+| 4 | Una regla con `DELETE` casa | La factura se borra; la identificación termina sin veredicto, duplicados ni validación fiscal; las trazas de la factura se borran con ella (BR-BPP-PURCHASE-INVOICE-HEADER-022) y no se escribe ninguna fila `RULE_ACTION` para ella; el borrado solo queda en la auditoría de la cabecera si la llamada la lleva, y la identificación automática no la lleva, así que ahí no deja registro |
 | 5 | Una regla con `APPROVE` o `MOVE_TO_STATE` casa | La factura cambia de estado y, tras confirmar, entra en su efecto (aviso de revisión si es un estado de revisión). El veredicto (BR-BPP-PURCHASE-INVOICE-HEADER-014) escribe igualmente sus trazas (`CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY`, `SUPPLIER_TIN_MISMATCH`) y envía el aviso `SUPPLIER_TIN_MISMATCH`, que no dependen del estado, pero ni mueve la factura ni avisa del bloqueo; el control de duplicados y la validación fiscal no actúan sobre ella |
 | 6 | Ninguna regla casa | No hay filas de traza; el pipeline sigue igual |
 | 7 | Guardado manual de una factura editable que no estaba bloqueada | Se ejecuta solo la evaluación, con la cuenta del usuario, tras confirmar el guardado |
@@ -1820,3 +1820,47 @@ Desde el enlace, la factura es la dueña de su documento de proveedor (BR-BPP-SU
 - **BR-BPP-SUPPLIER-DOCUMENT-019** — borrado del fichero con registro y sin lanzar el fallo.
 - **BR-BPP-SUPPLIER-DOCUMENT-020** — lado del documento de este borrado en cascada.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-016** — la acción `DELETE` del motor de reglas y los efectos externos tras confirmar.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-022 — Borrar una factura borra también sus líneas, los impuestos de esas líneas, su desglose de impuestos y sus trazas, en la misma transacción
+
+| Campo      | Valor                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                       |
+| Severidad  | `blocking`                                                                                     |
+| Origen     | Backlog T-269 (las tablas hijas no tienen clave foránea hacia la factura, así que borrarla dejaba líneas, impuestos de línea, desglose y trazas huérfanos) |
+| Trigger en | business-partner-portal/purchase-invoice-header (borrado por id y acción `DELETE` del motor de reglas) |
+| Efecto en  | business-partner-portal/purchase-invoice-header, purchase-invoice-position, purchase-invoice-position-tax, purchase-invoice-tax-breakdown y purchase-invoice-trace (filas) |
+
+### Enunciado
+
+Las tablas hijas de la factura (líneas, impuestos de línea, desglose de impuestos y trazas) se declaran sin clave foránea, de modo que la base de datos no borra nada en cascada. Por eso el servicio de borrado de la factura, el mismo por el que pasan el borrado por API y la acción `DELETE` del motor de reglas, borra explícitamente, con las mismas opciones de repositorio (es decir, dentro de la misma transacción), primero la fila del documento enlazado (BR-BPP-PURCHASE-INVOICE-HEADER-021) y después las filas dependientes de ESA factura: los impuestos de línea (por los ids de las líneas de la factura, porque cuelgan de la línea y no de la cabecera), las líneas, el desglose y las trazas (los tres por `purchaseInvoiceHeaderId`), y por último la factura. El borrado de las trazas no lleva auditoría, porque el agregado de trazas no la declara. Cuando la acción `DELETE` del motor de reglas tiene éxito, el servicio de evaluación no escribe ninguna fila `RULE_ACTION` de esa factura (de ninguna de sus acciones): las trazas se acaban de borrar y insertarlas dejaría filas huérfanas. El borrado solo queda en la auditoría de la cabecera si la llamada la lleva (el borrado por API); la identificación automática no la lleva, así que un borrado por regla en ese camino no deja registro. Es una decisión consciente: una fila huérfana no se ve en ninguna pantalla, y si hiciera falta registrar estos borrados, el lugar es la auditoría, no la traza. Si cualquier borrado falla, la transacción se deshace y no se borra nada. Las filas de otras facturas no se tocan.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Borrado por API de una factura con líneas, impuestos de línea, desglose y trazas | Todas esas filas y la factura se borran en una transacción |
+| 2 | Acción `DELETE` del motor de reglas sobre la misma factura | Las mismas tablas se borran dentro del savepoint de la acción; no se escribe ninguna fila `RULE_ACTION` de esa factura. Si la acción `DELETE` falla, sus filas `RULE_ACTION` se escriben como siempre |
+| 3 | Factura sin líneas | No se borran impuestos de línea (no hay ids que filtrar); se borran desglose, trazas y factura |
+| 4 | Falla el borrado de cualquier tabla hija | Se propaga el error, la factura no se borra y la transacción se deshace |
+| 5 | Existen líneas, desglose o trazas de otras facturas | Quedan intactas: cada borrado filtra por el id de esta factura |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.ts` — `main()`: borra el documento enlazado, impuestos de línea, líneas, desglose y trazas (estas sin auditoría) con las mismas opciones, antes de borrar la factura
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts` — `main()`: no registra la traza cuando una acción `DELETE` tuvo éxito
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.spec.ts:'deletes the lines, the taxes of those lines, the tax breakdown and the traces of THIS invoice, in the caller transaction'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.spec.ts:'skips the line-tax delete when the invoice has no lines'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.spec.ts:'propagates a failing dependent delete without deleting the invoice'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'writes no trace for an invoice a DELETE removed, whatever else ran on it'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'still records the trace when the DELETE failed'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-021** — borra además el documento de proveedor enlazado y su fichero; comparte el servicio y la transacción.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-016** — la acción `DELETE` del motor de reglas.
