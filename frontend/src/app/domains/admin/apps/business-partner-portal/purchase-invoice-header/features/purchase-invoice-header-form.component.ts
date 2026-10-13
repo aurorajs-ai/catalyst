@@ -74,7 +74,7 @@ import {
   selectSupplier,
   setPositionTaxes,
   supplierOptionOf,
-  taxOptionOf,
+  taxOptionsOf,
   toPreviewPayload,
   toSavePayload,
   viewFromModel,
@@ -672,9 +672,7 @@ export class PurchaseInvoiceHeaderFormComponent {
           .map(({ id }) => id),
       ),
   );
-  protected readonly taxOptions = computed(() =>
-    this.taxCatalog().map(({ id, name, percentage }) => taxOptionOf({ id, name, percentage })),
-  );
+  protected readonly taxOptions = computed(() => taxOptionsOf(this.taxCatalog()));
 
   // preview: a read-only operation, asked in BOTH modes. In read-only it gives the live tax id
   // verdicts; while editing it also gives every amount and warning. Nothing here computes an amount.

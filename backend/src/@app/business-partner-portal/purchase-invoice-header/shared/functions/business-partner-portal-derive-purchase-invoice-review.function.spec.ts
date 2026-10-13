@@ -326,6 +326,65 @@ describe('businessPartnerPortalDerivePurchaseInvoiceReview', () => {
       expect(result.warnings).toEqual([]);
     });
 
+    it('signs a credit line by its base: VAT adds -21, the withholding adds +15', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: -106 },
+          positions: [
+            {
+              id: 'pos-1',
+              positionTotal: -100,
+              taxes: [
+                { id: 'a', taxId: 'vat-21' },
+                { id: 'b', taxId: 'irpf-15' },
+              ],
+            },
+          ],
+        }),
+      );
+
+      expect(result.taxBreakdowns.map((row) => row.amount)).toEqual([-21, -15]);
+      expect(result.taxAmount).toBe(-6);
+      expect(result.totalAmount).toBe(-106);
+      expect(result.warnings).toEqual([]);
+    });
+
+    it('nets a credit line against an invoice line carrying the same VAT', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: 95.5 },
+          positions: [
+            { id: 'pos-1', positionTotal: 100, taxes: [{ id: 'a', taxId: 'vat-10' }] },
+            { id: 'pos-2', positionTotal: -13.18, taxes: [{ id: 'b', taxId: 'vat-10' }] },
+          ],
+        }),
+      );
+
+      expect(result.taxBreakdowns).toEqual([
+        { key: 'vat-10', taxId: 'vat-10', label: null, percentage: 10, base: 86.82, amount: 8.68 },
+      ]);
+      expect(result.taxAmount).toBe(8.68);
+      expect(result.totalAmount).toBe(95.5);
+      expect(result.warnings).toEqual([]);
+    });
+
+    it('considers every candidate for an unmatched row on a negative base: ambiguous', () => {
+      const result = businessPartnerPortalDerivePurchaseInvoiceReview(
+        baseInput({
+          header: { hasManualTaxAmounts: false, fiscalPositionId: null, readTotalAmount: null },
+          positions: [{ id: 'pos-1', positionTotal: -100, taxes: [{ id: 'a', taxId: null }] }],
+          stored: {
+            positionTaxes: [{ id: 'a', taxId: null, percentage: 15, label: null }],
+            breakdowns: [],
+          },
+          catalog: [VAT_21, IRPF_15, tax({ id: 'vat-15', percentage: 15 })],
+        }),
+      );
+
+      expect(codes(result)).toContain(EventType.TAX_AMBIGUOUS);
+      expect(codes(result)).not.toContain(EventType.TAX_UNMATCHED);
+    });
+
     it('an invoice without taxes expects subtotal as total', () => {
       const result = businessPartnerPortalDerivePurchaseInvoiceReview(
         baseInput({

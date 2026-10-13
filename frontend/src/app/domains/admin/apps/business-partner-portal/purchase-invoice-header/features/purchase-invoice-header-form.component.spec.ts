@@ -62,14 +62,26 @@ const SUPPLIERS = [
   { id: 'bp-3', externalId: 'S-300', tin: 'B333' },
 ];
 const TAXES = [
-  { id: 'tax-21', name: 'VAT', percentage: 21 },
-  { id: 'tax-4', name: 'Super reduced VAT', percentage: 4 },
+  {
+    id: 'tax-irpf',
+    name: 'IRPF 15%',
+    percentage: 15,
+    taxGroup: { rowId: 4, name: 'Withholdings' },
+  },
+  { id: 'tax-21', name: 'VAT', percentage: 21, taxGroup: { rowId: 1, name: 'VAT group' } },
+  {
+    id: 'tax-4',
+    name: 'Super reduced VAT',
+    percentage: 4,
+    taxGroup: { rowId: 1, name: 'VAT group' },
+  },
 ];
 const PASS_THROUGH_TAX = {
   id: 'tax-pt',
   name: 'Pass-through expense',
   percentage: 0,
   category: 'PASS_THROUGH',
+  taxGroup: { rowId: 5, name: 'Other' },
 };
 
 const LINE_GROUP: CustomFieldCaptureGroup = {
@@ -719,8 +731,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         },
       });
       expect(grid(fixture).taxOptions()).toEqual([
-        { value: 'tax-21', label: 'VAT (21%)' },
-        { value: 'tax-4', label: 'Super reduced VAT (4%)' },
+        { value: 'tax-4', label: 'Super reduced VAT', group: 'VAT group' },
+        { value: 'tax-21', label: 'VAT', group: 'VAT group' },
+        { value: 'tax-irpf', label: 'IRPF 15%', group: 'Withholdings' },
       ]);
     });
 
