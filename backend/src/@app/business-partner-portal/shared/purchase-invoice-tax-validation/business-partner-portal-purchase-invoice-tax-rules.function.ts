@@ -103,12 +103,13 @@ export function businessPartnerPortalSelectTerritorialTaxes(
  * has any for it and from the national ones otherwise. The national withholdings (category
  * WITHHOLDING or RENTAL_WITHHOLDING, no region) are always added, so a regional tax at the same
  * rate does not hide them. The fiscal position of the invoice, when it has one, then narrows the
- * combined set. A negative read amount keeps only the withholdings; a positive, zero or missing one
- * keeps every candidate.
+ * combined set. A read amount of the OPPOSITE sign of the row base keeps only the withholdings;
+ * the same sign, a zero or missing amount, or a missing or zero base keeps every candidate.
  */
 function candidatesOf(
   percentage: number,
   amount: number | null,
+  base: number | null,
   { catalog, legalEntity, header }: BusinessPartnerPortalPurchaseInvoiceTaxRulesInput,
 ): BusinessPartnerPortalPurchaseTax[] {
   const read = round(percentage);
@@ -118,10 +119,11 @@ function candidatesOf(
     legalEntity.administrativeAreaLevel1Id,
   );
 
-  const bySign =
-    amount !== null && round(amount) < 0
-      ? combined.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category))
-      : combined;
+  const oppositeSign =
+    amount !== null && base !== null && Math.sign(round(amount)) * Math.sign(round(base)) < 0;
+  const bySign = oppositeSign
+    ? combined.filter((tax) => WITHHOLDING_CATEGORIES.has(tax.category))
+    : combined;
 
   return header.fiscalPositionId
     ? bySign.filter((tax) => tax.fiscalPositionIds.includes(header.fiscalPositionId!))
@@ -129,16 +131,29 @@ function candidatesOf(
 }
 
 /**
- * What a breakdown row adds to the invoice total: withholdings subtract, the rest add as read.
- * Exported so the review derivation signs its totals with the same rule as the validation.
+ * What a breakdown row adds to the invoice total: the base gives the sign and the read amount only
+ * the magnitude, so a credit line (negative base) is signed like an invoice line. A catalog tax adds
+ * `sign(base) x |amount|` and a withholding `-sign(base) x |amount|`. A row without catalog tax adds
+ * its amount as read; a missing or zero base gives no sign, so there a withholding subtracts its
+ * absolute amount and any other tax adds as read. Exported so the review derivation signs its totals
+ * with the same rule as the validation.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-012
  */
 export function businessPartnerPortalPurchaseInvoiceTaxContribution(
   amount: number | null,
+  base: number | null,
   tax: BusinessPartnerPortalPurchaseTax | undefined,
 ): number {
   if (amount === null) return 0;
+  if (!tax) return amount;
 
-  return tax && WITHHOLDING_CATEGORIES.has(tax.category) ? -Math.abs(amount) : amount;
+  const isWithholding = WITHHOLDING_CATEGORIES.has(tax.category);
+  const sign = base === null ? 0 : Math.sign(round(base));
+
+  if (sign === 0) return isWithholding ? -Math.abs(amount) : amount;
+
+  return (isWithholding ? -sign : sign) * Math.abs(amount);
 }
 
 /**
@@ -151,10 +166,10 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  * position. One candidate matches the row,
  * none leaves it unmatched (`TAX_UNMATCHED`, which sends the invoice to review unless the legal
  * entity sends unmatched taxes), several are always `TAX_AMBIGUOUS`. A row without percentage has
- * nothing to look for, so it is unmatched. A row with a negative read amount only considers
- * withholdings; any other amount considers every candidate. A row that already stores a `taxId` (chosen by a
- * reviewer or by an earlier run) keeps it: it is not searched, raises neither finding and is not
- * rewritten, but rules 2 and 3 still run on it.
+ * nothing to look for, so it is unmatched. A row whose read amount has the opposite sign of its base
+ * only considers withholdings; any other case considers every candidate. A row that already stores a
+ * `taxId` (chosen by a reviewer or by an earlier run) keeps it: it is not searched, raises neither
+ * finding and is not rewritten, but rules 2 and 3 still run on it.
  *
  * Rule 2, row amount: independent of the catalog and of the flag, `base x percentage / 100`
  * rounded to cents must equal the amount read within `rowAmountTolerance`
@@ -163,11 +178,13 @@ export function businessPartnerPortalPurchaseInvoiceTaxContribution(
  * base or amount has nothing to compare and is not evaluated.
  *
  * Rule 3, sums, within `totalAmountTolerance` (`TOTAL_AMOUNT_MISMATCH`): the net amounts of the
- * lines add up to the subtotal, and subtotal plus the breakdown rows equals the total. A breakdown
- * row of a matched or stored WITHHOLDING or RENTAL_WITHHOLDING tax subtracts its absolute amount,
- * whatever sign was read; any other row, including one whose stored tax is not in the catalog,
- * adds its amount as read, so a negative amount subtracts. An invoice without breakdown rows uses
- * the header `taxAmount`, as read, as the tax term. A pass-through expense is just an added row: it sits outside the subtotal.
+ * lines add up to the subtotal, and subtotal plus the breakdown rows equals the total. The base of
+ * a breakdown row gives its sign and the read amount only its magnitude: a matched or stored tax
+ * adds `sign(base) x |amount|`, a WITHHOLDING or RENTAL_WITHHOLDING one `-sign(base) x |amount|`,
+ * whatever sign was read. A row without catalog tax (unmatched, ambiguous, or a stored tax absent
+ * from the catalog) adds its amount as read, so a negative amount subtracts. An invoice without
+ * breakdown rows uses the header `taxAmount`, as read, as the tax term. A pass-through expense is
+ * just an added row: it sits outside the subtotal.
  * The header discount is not part of the sums: the extraction does not fill it and the printed
  * subtotal already carries it.
  *
@@ -207,7 +224,7 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
 
   // Rule 1
   const matchedTax = new Map<string, BusinessPartnerPortalPurchaseTax>();
-  const matches = rows.map(({ rowKind, rowId, storedTaxId, percentage, amount }) => {
+  const matches = rows.map(({ rowKind, rowId, storedTaxId, percentage, base, amount }) => {
     if (storedTaxId) {
       const storedTax = input.catalog.find((tax) => tax.id === storedTaxId);
 
@@ -216,7 +233,7 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
       return { rowKind, rowId, taxId: storedTaxId };
     }
 
-    const candidates = percentage === null ? [] : candidatesOf(percentage, amount, input);
+    const candidates = percentage === null ? [] : candidatesOf(percentage, amount, base, input);
     const row = { rowKind, rowId, percentage };
 
     if (candidates.length === 1) {
@@ -295,6 +312,7 @@ export function businessPartnerPortalValidatePurchaseInvoiceTaxes(
             round(
               businessPartnerPortalPurchaseInvoiceTaxContribution(
                 row.amount,
+                row.base,
                 matchedTax.get(`TAX_BREAKDOWN:${row.id}`),
               ),
             ),
