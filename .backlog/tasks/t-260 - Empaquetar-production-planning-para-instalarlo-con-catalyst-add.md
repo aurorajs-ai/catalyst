@@ -1,10 +1,10 @@
 ---
 id: T-260
 title: Empaquetar production-planning para instalarlo con catalyst add
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 09:30'
-updated_date: '2026-10-13 10:33'
+updated_date: '2026-10-13 11:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Decisiones:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/443
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-13 11:21
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

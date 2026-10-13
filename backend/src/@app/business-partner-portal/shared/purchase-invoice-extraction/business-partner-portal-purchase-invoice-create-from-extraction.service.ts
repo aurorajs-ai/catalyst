@@ -1,5 +1,6 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
   type BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
@@ -39,7 +40,10 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
   documentId: string;
   /** The legal entity the document was received for; copied to the invoice when it has one. */
   legalEntityId: string | null;
-  /** What the extraction decided about the document, written together with the invoice link. */
+  /**
+   * What the extraction decided about the document, written together with the invoice link. Its
+   * `status` is superseded by `LINKED`: the document has an invoice from this write on.
+   */
   documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdInput, 'id'>;
   result: BusinessPartnerPortalInvoiceOcrResult;
 }
@@ -59,6 +63,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * in the same transaction. The tolerance of that comparison is the `totalAmountTolerance` of the
  * legal entity, read before the transaction opens, or one cent when the document has none.
  *
+ * The same write that links the document moves it to `LINKED` and stamps `linkedAt`, so a
+ * document with an invoice never shows as pending (BR-BPP-SUPPLIER-DOCUMENT-018).
+ *
  * A breakdown the OCR read with only the tax amount gets its percentage deduced before the mapping
  * (`businessPartnerPortalDeduceBreakdownTaxRate`): the decision needs the read figures and the
  * purchase tax catalog of the country of the legal entity, both known before the transaction
@@ -66,8 +73,9 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * the line taxes. A deduction is traced in the same transaction. Without a legal entity there is
  * no country, so nothing is deduced.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-015
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-018
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-017
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
@@ -188,7 +196,13 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       }
 
       await this.updateDocumentService.main(
-        { ...documentOutcome, id: documentId, purchaseInvoiceHeaderId: invoiceId },
+        {
+          ...documentOutcome,
+          id: documentId,
+          purchaseInvoiceHeaderId: invoiceId,
+          status: BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED,
+          linkedAt: new Date(),
+        },
         undefined,
         txMeta,
       );

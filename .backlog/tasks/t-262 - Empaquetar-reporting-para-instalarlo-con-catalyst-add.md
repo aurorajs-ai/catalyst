@@ -1,9 +1,10 @@
 ---
 id: T-262
 title: Empaquetar reporting para instalarlo con catalyst add
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-12 21:11'
+updated_date: '2026-10-13 11:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
