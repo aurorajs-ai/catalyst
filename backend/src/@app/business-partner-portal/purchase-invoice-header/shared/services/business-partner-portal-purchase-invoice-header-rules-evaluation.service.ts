@@ -1,5 +1,9 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
+import {
+  BusinessPartnerPortalDeleteSupplierDocumentByIdService,
+  type BusinessPartnerPortalDeletedSupplierDocumentFile,
+} from '@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   DRIZZLE_CONNECTION,
@@ -45,6 +49,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
  * import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
@@ -57,6 +62,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     private readonly stateEnteredService: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     private readonly holdReleaseProducer: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
     private readonly pdfForwarder: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
+    private readonly deleteSupplierDocumentService: BusinessPartnerPortalDeleteSupplierDocumentByIdService,
   ) {}
 
   async main({
@@ -107,6 +113,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
           typeof action.output?.days === 'number',
       )?.output?.days;
 
+    // The document row went with the invoice inside the transaction; its file leaves only now,
+    // after the commit (a failed delete is logged by the service, never thrown).
+    for (const deleted of this.deletedSupplierDocuments(result)) {
+      await this.deleteSupplierDocumentService.deleteStoredFile(deleted);
+    }
+
     if (!isDeleted) {
       const after = await this.findInvoiceService.main(invoiceId, stateRelations, handlerMeta);
 
@@ -138,6 +150,17 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     }
 
     return { result, isDeleted, isSupplierAssociated: succeeded(ACTION.ASSOCIATE_TO_SUPPLIER) };
+  }
+
+  /** The stored file of every linked document a succeeded `DELETE` removed with its invoice. */
+  private deletedSupplierDocuments(
+    result: AutomationRulesEngineEvaluationResult,
+  ): BusinessPartnerPortalDeletedSupplierDocumentFile[] {
+    return result.rules
+      .flatMap((rule) => rule.actions)
+      .filter((action) => action.actionTypeCode === ACTION.DELETE && action.status === 'succeeded')
+      .map((action) => action.output?.deletedSupplierDocument)
+      .filter((deleted): deleted is BusinessPartnerPortalDeletedSupplierDocumentFile => !!deleted);
   }
 
   /** The mailboxes of every `FORWARD_PDF` that succeeded, one list per action, in execution order. */
