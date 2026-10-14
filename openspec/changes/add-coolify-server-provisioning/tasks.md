@@ -70,7 +70,7 @@
 
 ## 9. Closing gates
 
-- [ ] 9.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-server-provisioning/spec.md` and classify each one as implemented, partial or missing, with file:line and the covering test or the task 8 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first)
+- [x] 9.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-server-provisioning/spec.md` and classify each one as implemented, partial or missing, with file:line and the covering test or the task 8 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first)
 - [ ] 9.2 `/security-review` over the change's diff in fresh context (SSH execution, secrets on stdin, firewall, sshd hardening, downloaded scripts and checksums). Verify that every confirmed finding is fixed and that `pnpm cli:test` is green afterwards
 - [ ] 9.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high`, since the diff touches `packages/`. Verify that every verified finding is fixed and that the re-judge is clean
 - [ ] 9.4 Tick the T-160 delivery-1 evidence in the task log and open the PR to `main`. Verify `pnpm cli:test` is green on the final commit
