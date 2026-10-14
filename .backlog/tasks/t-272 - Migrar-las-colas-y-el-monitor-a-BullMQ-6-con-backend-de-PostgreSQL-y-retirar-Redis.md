@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-14 22:53'
+updated_date: '2026-10-14 22:53'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -13,7 +14,8 @@ labels:
   - 'mode:supervised'
   - 'bc:queue-manager'
 milestone: m-28
-dependencies: []
+dependencies:
+  - T-271
 references:
   - >-
     .backlog/tasks/t-271 -
