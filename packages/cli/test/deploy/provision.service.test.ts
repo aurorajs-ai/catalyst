@@ -315,6 +315,14 @@ describe('ProvisionService', () => {
       expect(platform.audited).to.deep.equal(['203.0.113.10']);
     });
 
+    it('probes the declared SSH port instead of 22', async () => {
+      const { service } = arrange({ open: [2222] });
+
+      const report = await service.audit([{ ...target('203.0.113.10'), port: 2222 }]);
+
+      expect(report.clean).to.equal(true);
+    });
+
     it('is not clean when the playbook reports drift', async () => {
       const { platform, service } = arrange();
       platform.auditResults.set('203.0.113.10', {

@@ -298,6 +298,7 @@ describe('CoolifyPlatformAdapter', () => {
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
         docker_address_pool: '172.30.0.0/16',
+        ssh_port: 22,
       });
     });
 

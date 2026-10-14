@@ -55,7 +55,7 @@ export class ProvisionService {
       // eslint-disable-next-line no-await-in-loop
       const audit = await this.inServer(server, () => platform.auditPlatform(server));
       // eslint-disable-next-line no-await-in-loop
-      const violations = await probePorts(server.host, this.options.tcpProbe ?? tcpProbe);
+      const violations = await probePorts(server.host, server.port, this.options.tcpProbe ?? tcpProbe);
 
       for (const item of audit.drifted) {
         logger.warn(`${server.host}: drift in ${item.area}: ${item.description}`);

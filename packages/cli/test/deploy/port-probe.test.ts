@@ -16,19 +16,28 @@ function fakeProbe(open: number[]): TcpProbe {
 describe('port probe', () => {
   describe('probePorts', () => {
     it('has no violation when 22 is open and 8000, 6001 and 6002 are closed', async () => {
-      expect(await probePorts('203.0.113.10', fakeProbe([22, 80, 443]))).to.deep.equal([]);
+      expect(await probePorts('203.0.113.10', 22, fakeProbe([22, 80, 443]))).to.deep.equal([]);
     });
 
     it('names a dashboard port that accepts a connection', async () => {
-      const violations = await probePorts('203.0.113.10', fakeProbe([22, 8000]));
+      const violations = await probePorts('203.0.113.10', 22, fakeProbe([22, 8000]));
 
       expect(violations).to.have.length(1);
       expect(violations[0]).to.include('8000');
       expect(violations[0]).to.include('open');
     });
 
+    it('expects the declared SSH port open, not 22', async () => {
+      expect(await probePorts('203.0.113.10', 2222, fakeProbe([2222]))).to.deep.equal([]);
+
+      const violations = await probePorts('203.0.113.10', 2222, fakeProbe([22]));
+      expect(violations).to.have.length(1);
+      expect(violations[0]).to.include('2222');
+      expect(violations[0]).to.include('not reachable');
+    });
+
     it('names SSH when 22 does not accept a connection', async () => {
-      const violations = await probePorts('203.0.113.10', fakeProbe([]));
+      const violations = await probePorts('203.0.113.10', 22, fakeProbe([]));
 
       expect(violations).to.have.length(1);
       expect(violations[0]).to.include('22');
@@ -36,7 +45,7 @@ describe('port probe', () => {
     });
 
     it('names every violation', async () => {
-      const violations = await probePorts('203.0.113.10', fakeProbe([8000, 6001, 6002]));
+      const violations = await probePorts('203.0.113.10', 22, fakeProbe([8000, 6001, 6002]));
 
       expect(violations).to.have.length(4);
       for (const port of ['22', '8000', '6001', '6002']) {
