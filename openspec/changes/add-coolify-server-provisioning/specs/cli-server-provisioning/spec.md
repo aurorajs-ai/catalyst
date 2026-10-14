@@ -112,7 +112,7 @@ For each distinct server of the selected environments, `catalyst provision` with
 - automatic reboot after updates at the declared `deployment.host.automatic_reboot` time, or disabled when the declaration is `false`;
 - SSH password authentication disabled and root login restricted to keys;
 - `fail2ban` running with an enabled `sshd` jail;
-- a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only TCP 22, 80 and 443; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges; the firewall holds exactly the declared rules (allow 22/tcp, routed 80/tcp and 443/tcp), and any other host firewall rule is removed;
+- a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only the declared SSH port (`server.ssh.port`, default 22) and TCP 80 and 443, where 80 and 443 are matched by the port the client asked for, not the container port behind Docker's address translation, so a container published as `8081:80` stays closed; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges; the firewall holds exactly the declared rules (allow the SSH port, and the block for the original ports 80 and 443), and any other host firewall rule is removed;
 - Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
 - Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled and the declared admin account created.
 
@@ -170,7 +170,7 @@ A second `catalyst provision` run against a server already in the declared state
 - **THEN** the audit installs nothing, exits non-zero, and the error states that the server was never provisioned or was provisioned by a CLI with different pinned versions, and tells the developer to run `catalyst provision`
 
 ### Requirement: Audit probes ports from outside
-`catalyst provision audit` SHALL probe each server from the machine running the CLI. TCP 22 MUST accept a connection, and TCP 8000, 6001 and 6002 MUST NOT. A port that is reachable when it must be closed, or unreachable when it must be open, MUST make the audit exit non-zero and MUST be named in the report.
+`catalyst provision audit` SHALL probe each server from the machine running the CLI. The declared SSH port MUST accept a connection, and TCP 8000, 6001 and 6002 MUST NOT. A port that is reachable when it must be closed, or unreachable when it must be open, MUST make the audit exit non-zero and MUST be named in the report.
 
 #### Scenario: Firewall bypassed
 - **WHEN** port 8000 of the server accepts a TCP connection from the developer laptop
