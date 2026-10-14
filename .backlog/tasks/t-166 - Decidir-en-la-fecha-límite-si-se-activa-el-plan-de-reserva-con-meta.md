@@ -1,10 +1,10 @@
 ---
 id: T-166
 title: Decidir en la fecha límite si se activa el plan de reserva con meta
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-09-18 21:12'
+updated_date: '2026-10-14 07:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
