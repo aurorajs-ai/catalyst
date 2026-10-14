@@ -52,11 +52,11 @@
 
 ## 7. Documentation and skill pointer
 
-- [ ] 7.1 Write `packages/cli/ansible/README.md`: what belongs in the directory and what does not, the pinned versions and how to bump them, the secret contract, the prerequisites (outbound internet, Ubuntu 22.04/24.04, minimum resources, `.pem` key, `puttygen` conversion, `ssh-agent` for passphrases, VPN out of scope), the SSH-tunnel dashboard access, the reboot window, recovery through the provider console, and how to verify on a VM. Verify every command in it was run in task 8
-- [ ] 7.2 Update the "Provision Module" section of `packages/cli/CLAUDE.md` (provider resolution, the new ports and adapters, `provision audit`, the env vars `CATALYST_SUDO_PASSWORD`/`CATALYST_COOLIFY_ADMIN_PASSWORD`), present state only. Verify the paths it cites exist
-- [ ] 7.3 Add a pointer to `packages/cli/ansible/README.md` and to `catalyst provision audit` in `.claude/skills/catalyst-cli/SKILL.md` (Other commands). Regenerate the monorepo mirror with the packager and run `catalyst-update-skill-registry`. Verify the mirror drift check and the registry are clean
-- [ ] 7.4 Update `packages/cli/notes/2026-06-18-coolify-multitarget-brainstorm.md`: status, P1/P2 answered (three deliveries; hardening applied by the CLI), and a pointer to this change. Verify the note no longer lists P1/P2 as open
-- [ ] 7.5 Regenerate the oclif command docs (`oclif readme --multi` inside `packages/cli`). Verify `packages/cli/docs/provision.md` shows `provision audit`
+- [x] 7.1 Write `packages/cli/ansible/README.md`: what belongs in the directory and what does not, the pinned versions and how to bump them, the secret contract, the prerequisites (outbound internet, Ubuntu 22.04/24.04, minimum resources, `.pem` key, `puttygen` conversion, `ssh-agent` for passphrases, VPN out of scope), the SSH-tunnel dashboard access, the reboot window, recovery through the provider console, and how to verify on a VM. Verify every command in it was run in task 8
+- [x] 7.2 Update the "Provision Module" section of `packages/cli/CLAUDE.md` (provider resolution, the new ports and adapters, `provision audit`, the env vars `CATALYST_SUDO_PASSWORD`/`CATALYST_COOLIFY_ADMIN_PASSWORD`), present state only. Verify the paths it cites exist
+- [x] 7.3 Add a pointer to `packages/cli/ansible/README.md` and to `catalyst provision audit` in `.claude/skills/catalyst-cli/SKILL.md` (Other commands). Regenerate the monorepo mirror with the packager and run `catalyst-update-skill-registry`. Verify the mirror drift check and the registry are clean
+- [x] 7.4 Update `packages/cli/notes/2026-06-18-coolify-multitarget-brainstorm.md`: status, P1/P2 answered (three deliveries; hardening applied by the CLI), and a pointer to this change. Verify the note no longer lists P1/P2 as open
+- [x] 7.5 Regenerate the oclif command docs (`oclif readme --multi` inside `packages/cli`). Verify `packages/cli/docs/provision.md` shows `provision audit`
 
 ## 8. Real VM verification
 
