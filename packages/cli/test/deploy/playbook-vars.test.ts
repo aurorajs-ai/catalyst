@@ -118,4 +118,24 @@ describe('playbook vars', () => {
     expect(offenders).to.deep.equal([]);
   });
   });
+
+  describe('bundle ordering', () => {
+    // Coolify's installer publishes the dashboard ports as soon as it starts its containers, so
+    // Docker and the DOCKER-USER rules must already be in place.
+    it('installs Docker and the Docker firewall rules before the Coolify installer runs', () => {
+      const file = join(resolveBundleDir(), 'roles', 'coolify', 'tasks', 'main.yml');
+      const names = (parse(readFileSync(file, 'utf8')) as Array<{ name: string }>).map(
+        (task) => task.name,
+      );
+      const position = (name: string): number => names.indexOf(name);
+
+      expect(position('Install Docker Engine')).to.be.greaterThan(-1);
+      expect(position('Apply the firewall rules for Docker-published ports')).to.be.greaterThan(
+        position('Install Docker Engine'),
+      );
+      expect(position('Install or upgrade Coolify at the declared version')).to.be.greaterThan(
+        position('Apply the firewall rules for Docker-published ports'),
+      );
+    });
+  });
 });

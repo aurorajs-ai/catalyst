@@ -1,4 +1,12 @@
 # Read-only facts, also gathered in check mode. Included before and after an install.
+- name: Check for the Docker executable
+  ansible.builtin.shell: command -v docker || true
+  args:
+    executable: /bin/bash
+  register: docker_probe
+  check_mode: false
+  changed_when: false
+
 - name: Read the installed Coolify version
   ansible.builtin.shell: |
     if command -v docker > /dev/null 2>&1; then
@@ -35,6 +43,7 @@
 
 - name: Derive the Coolify facts
   ansible.builtin.set_fact:
+    docker_present: "{{ (docker_probe.stdout | trim) != '' }}"
     coolify_installed_version: "{{ (coolify_image.stdout | trim).split(':')[-1] if (coolify_image.stdout | trim) else '' }}"
     coolify_root_user_present: "{{ (coolify_root_user.stdout | trim) == '1' }}"
     coolify_registration_enabled: "{{ (coolify_registration.stdout | trim) == 't' }}"
