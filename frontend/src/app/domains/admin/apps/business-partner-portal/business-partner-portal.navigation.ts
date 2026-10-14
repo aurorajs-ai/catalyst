@@ -33,6 +33,13 @@ export const businessPartnerPortalNavigation: NavItem[] = [
             icon: 'lucideLandmark',
             permission: 'businessPartnerPortal.legalEntity.access',
           },
+          {
+            title: 'PaymentMethods',
+            translation: 'navigation.PaymentMethods',
+            url: '/business-partner-portal/payment-method',
+            icon: 'lucideCreditCard',
+            permission: 'businessPartnerPortal.paymentMethod.access',
+          },
         ],
       },
       {
@@ -55,13 +62,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         url: '/business-partner-portal/legal-entity-contact',
         icon: 'lucideContact',
         permission: 'businessPartnerPortal.legalEntityContact.access',
-      },
-      {
-        title: 'PaymentMethods',
-        translation: 'navigation.PaymentMethods',
-        url: '/business-partner-portal/payment-method',
-        icon: 'lucideCreditCard',
-        permission: 'businessPartnerPortal.paymentMethod.access',
       },
       {
         title: 'PartnerPaymentMethods',
