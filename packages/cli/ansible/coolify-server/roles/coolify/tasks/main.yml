@@ -5,7 +5,7 @@
   ansible.builtin.set_fact:
     coolify_needs_install: "{{ coolify_installed_version != coolify_version }}"
     # Coolify is installed but a previous seeder run rejected the admin: only .env can carry the corrected values.
-    coolify_needs_admin_recovery: "{{ coolify_installed_version == coolify_version and not coolify_root_user_present }}"
+    coolify_needs_admin_recovery: "{{ coolify_installed_version != '' and not coolify_root_user_present }}"
 
 # An installed server keeps its pool: changing it would recreate every Docker network.
 - name: Fail when the declared Docker address pool differs from the installed one
@@ -37,17 +37,41 @@
     tasks_from: docker.yml
   when: not ansible_check_mode or docker_present
 
+# The password comes from the run's environment, never from a module argument: Ansible writes
+# arguments into a payload file under ~/.ansible/tmp. Rewrites only the three ROOT_* lines.
 - name: Write the admin values Coolify's installer keeps from the first run
-  ansible.builtin.lineinfile:
-    path: /data/coolify/source/.env
-    regexp: "^{{ item.key }}="
-    line: "{{ item.key }}={{ item.value }}"
-  loop:
-    - { key: ROOT_USERNAME, value: "{{ coolify_admin_username }}" }
-    - { key: ROOT_USER_EMAIL, value: "{{ coolify_admin_email }}" }
-    - { key: ROOT_USER_PASSWORD, value: "{{ lookup('env', 'CATALYST_COOLIFY_ADMIN_PASSWORD') }}" }
-  loop_control:
-    label: "{{ item.key }}"
+  ansible.builtin.shell: |
+    python3 - <<'PY'
+    import os
+    path = '/data/coolify/source/.env'
+    wanted = {
+        'ROOT_USERNAME': os.environ['ROOT_USERNAME'],
+        'ROOT_USER_EMAIL': os.environ['ROOT_USER_EMAIL'],
+        'ROOT_USER_PASSWORD': os.environ['CATALYST_COOLIFY_ADMIN_PASSWORD'],
+    }
+    with open(path) as handle:
+        lines = handle.read().splitlines()
+    result = []
+    seen = set()
+    for line in lines:
+        key = line.split('=', 1)[0]
+        if key in wanted:
+            seen.add(key)
+            line = key + '=' + wanted[key]
+        result.append(line)
+    result.extend(key + '=' + value for key, value in wanted.items() if key not in seen)
+    if result != lines:
+        with open(path, 'w') as handle:
+            handle.write('\n'.join(result) + '\n')
+        print('changed')
+    PY
+  args:
+    executable: /bin/bash
+  environment:
+    ROOT_USERNAME: "{{ coolify_admin_username }}"
+    ROOT_USER_EMAIL: "{{ coolify_admin_email }}"
+  register: coolify_admin_env_write
+  changed_when: "'changed' in coolify_admin_env_write.stdout"
   when: not ansible_check_mode and coolify_needs_admin_recovery
   no_log: true
 
@@ -92,6 +116,21 @@
 - name: Read the Coolify facts again after the install
   ansible.builtin.include_tasks: facts.yml
   when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
+
+# AUTOUPDATE=false in .env only seeds the instance setting at install time; the setting is what
+# Coolify obeys, so it is held at false on every run.
+- name: Disable the Coolify auto-update
+  ansible.builtin.shell: >-
+    docker exec coolify-db psql -U coolify -d coolify -c
+    "update instance_settings set is_auto_update_enabled = false"
+  when: not ansible_check_mode and coolify_auto_update_enabled
+  changed_when: true
+
+- name: Report the enabled Coolify auto-update
+  ansible.builtin.debug:
+    msg: Coolify auto-update is enabled; it must stay disabled.
+  when: ansible_check_mode and coolify_auto_update_enabled
+  changed_when: true
 
 - name: Assert the Coolify admin account exists and registration is closed
   ansible.builtin.fail:

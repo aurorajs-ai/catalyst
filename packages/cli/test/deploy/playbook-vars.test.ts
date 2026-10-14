@@ -101,24 +101,26 @@ describe('playbook vars', () => {
   });
 
   describe('bundle secrets', () => {
-  // Ansible renders a task's `environment` into the `sh -c` command line of the module run,
-  // where any process list on the server shows it.
-  it('never reads a secret into a task environment, which shows in the process list', () => {
-    const offenders: string[] = [];
+    // Ansible renders a task's `environment` into the `sh -c` command line of the module run, and
+    // writes module arguments (a lookup result included) into a payload file under
+    // ~/.ansible/tmp. A secret must reach a task only through the environment of the run itself,
+    // which shell tasks expand.
+    it('never reads a secret through a lookup, which would reach a module argument or environment', () => {
+      const offenders: string[] = [];
 
-    for (const file of yamlFiles(join(resolveBundleDir(), 'roles'))) {
-      const parsed: unknown = parse(readFileSync(file, 'utf8'));
-      // defaults and vars files are mappings, not task lists
-      const tasks = (Array.isArray(parsed) ? parsed : []) as Array<Record<string, unknown>>;
-      for (const task of tasks) {
-        if (task.environment !== undefined && JSON.stringify(task).includes("lookup('env'")) {
-          offenders.push(`${file}: ${String(task.name)}`);
+      for (const file of yamlFiles(join(resolveBundleDir(), 'roles'))) {
+        const parsed: unknown = parse(readFileSync(file, 'utf8'));
+        // defaults and vars files are mappings, not task lists
+        const tasks = (Array.isArray(parsed) ? parsed : []) as Array<Record<string, unknown>>;
+        for (const task of tasks) {
+          if (JSON.stringify(task).includes("lookup('env'")) {
+            offenders.push(`${file}: ${String(task.name)}`);
+          }
         }
       }
-    }
 
-    expect(offenders).to.deep.equal([]);
-  });
+      expect(offenders).to.deep.equal([]);
+    });
   });
 
   describe('bundle ordering', () => {

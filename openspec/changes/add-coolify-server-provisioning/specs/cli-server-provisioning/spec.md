@@ -27,7 +27,7 @@ When `deployment.provider` is `plesk`, `catalyst provision` SHALL run the same D
 - **THEN** the same Plesk, IONOS and GitHub operations run in the same order as before
 
 ### Requirement: Coolify deployment declaration is validated
-When `deployment.provider` is `coolify`, the CLI SHALL require these declarations: `deployment.coolify.version` (an exact Coolify version), `deployment.coolify.admin.username`, `deployment.coolify.admin.email`, `deployment.host.automatic_reboot` (a `HH:MM` time or `false`), `deployment.host.docker_address_pool` (an IPv4 CIDR for Docker networks), and for every server in scope `host`, `ssh.user` and `ssh.private_key` (a path to a private key file). `ssh.port` defaults to 22, the only default allowed. Every missing or malformed declaration MUST be reported, all of them in one error, before any remote action.
+When `deployment.provider` is `coolify`, the CLI SHALL require these declarations: `deployment.coolify.version` (an exact Coolify version), `deployment.coolify.admin.username`, `deployment.coolify.admin.email` (an address with one `@`, a local part and a domain containing a dot), `deployment.host.automatic_reboot` (a `HH:MM` time or `false`), `deployment.host.docker_address_pool` (an IPv4 CIDR for Docker networks), and for every server in scope `host`, `ssh.user` and `ssh.private_key` (a path to a private key file). `ssh.port` defaults to 22, the only default allowed, and when declared it MUST be an integer from 1 to 65535. Every missing or malformed declaration MUST be reported, all of them in one error, before any remote action.
 
 #### Scenario: Several declarations missing
 - **WHEN** `deployment.provider` is `coolify` and both `deployment.coolify.version` and `server.ssh.private_key` are missing
@@ -78,7 +78,7 @@ The CLI SHALL accept only a private key file that the OpenSSH client can read. W
 - **THEN** the command fails without prompting, and the error tells the developer to run `ssh-add` with that key
 
 ### Requirement: Remote execution never exposes secrets
-Every remote command SHALL run over the OpenSSH client in non-interactive mode, with key authentication only. The CLI MUST pass arguments without local shell interpolation and MUST deliver secrets (the sudo password, the Coolify admin password) through the standard input of the remote process. A secret MUST NOT appear in a local or remote process argument list, in an environment variable visible to the local process list, in the CLI log file, in console output, or in a file written to disk in clear text by the CLI. On first contact, an unknown host key MUST be recorded. When a recorded host key changes, the connection MUST be refused.
+Every remote command SHALL run over the OpenSSH client in non-interactive mode, with key authentication only. The CLI MUST pass arguments without local shell interpolation and MUST deliver secrets (the sudo password, the Coolify admin password) through the standard input of the remote process. A secret MUST NOT appear in a local or remote process argument list, in an environment variable visible to the local process list, in the CLI log file, in console output, or in a file written to disk in clear text by the CLI. The only clear-text copy is Coolify's own `/data/coolify/source/.env`, which holds `ROOT_USER_PASSWORD` by Coolify's design (root-only directory); the CLI writes no other file with a secret, and Ansible module arguments never carry one. On first contact, an unknown host key MUST be recorded. When a recorded host key changes, the connection MUST be refused.
 
 #### Scenario: Secret absent from logs and argv
 - **WHEN** provisioning runs with a sudo password and a Coolify admin password
@@ -140,7 +140,7 @@ Provisioning SHALL disable SSH password authentication only after a key-based lo
 - **THEN** the daemon is not reloaded, the previous configuration stays in force, and the command exits non-zero
 
 ### Requirement: Re-running is safe and idempotent
-A second `catalyst provision` run against a server already in the declared state SHALL report no changes. Provisioning MUST NOT regenerate or overwrite Coolify's application key or its existing environment file, MUST NOT reinstall Coolify when the installed version equals the declared one, and MUST refuse to start while another provisioning run holds the same server.
+A second `catalyst provision` run against a server already in the declared state SHALL report no changes. Provisioning MUST NOT regenerate or overwrite Coolify's application key or its existing environment file (the only exception is the three `ROOT_*` admin lines the admin-recovery path writes when Coolify is installed and the root user is absent), MUST NOT reinstall Coolify when the installed version equals the declared one, and MUST refuse to start while another provisioning run holds the same server.
 
 #### Scenario: Second run
 - **WHEN** provisioning runs twice in a row against the same server with an unchanged `aurora.yaml`
@@ -155,7 +155,7 @@ A second `catalyst provision` run against a server already in the declared state
 - **THEN** Coolify is upgraded to that version, and the existing Coolify application key is unchanged
 
 ### Requirement: Audit detects drift without changing the server
-`catalyst provision audit` SHALL evaluate the same server layer in read-only mode against every server in scope. It MUST report, per server, each item that differs from the declared state, and MUST NOT change the server: it MUST NOT install packages or create the Ansible environment, and its only write is a temporary directory that it removes before it exits. It MUST exit zero only when no item differs.
+`catalyst provision audit` SHALL evaluate the same server layer in read-only mode against every server in scope. It MUST report, per server, each item that differs from the declared state, and MUST NOT change the server: it MUST NOT install packages or create the Ansible environment, and its only writes are a temporary directory that it removes before it exits, the provisioning lock file and the transient per-task directories Ansible itself creates and removes. It MUST exit zero only when no item differs.
 
 #### Scenario: Compliant server
 - **WHEN** the audit runs against a server freshly provisioned with the same `aurora.yaml`
