@@ -4,6 +4,7 @@
 Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 
 * [`catalyst provision`](#catalyst-provision)
+* [`catalyst provision audit`](#catalyst-provision-audit)
 
 ## `catalyst provision`
 
@@ -45,3 +46,27 @@ EXAMPLES
 ```
 
 _See code: [src/commands/provision/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/provision/index.ts)_
+
+## `catalyst provision audit`
+
+Compare Coolify servers with the state aurora.yaml declares, without changing them. Exits non-zero on drift or when an expected port state is violated.
+
+```
+USAGE
+  $ catalyst provision audit [-c <value>] [--env <value>]
+
+FLAGS
+  -c, --config=<value>  [default: ./aurora.yaml] Path to aurora.yaml config file
+      --env=<value>     Audit only this environment (e.g. dev, qa, prod)
+
+DESCRIPTION
+  Compare Coolify servers with the state aurora.yaml declares, without changing them. Exits non-zero on drift or when an
+  expected port state is violated.
+
+EXAMPLES
+  $ catalyst provision audit
+
+  $ catalyst provision audit --env prod
+```
+
+_See code: [src/commands/provision/audit.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/provision/audit.ts)_
