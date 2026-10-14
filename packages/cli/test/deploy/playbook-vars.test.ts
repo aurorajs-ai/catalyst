@@ -124,6 +124,40 @@ describe('playbook vars', () => {
     });
   });
 
+  describe('Coolify host server port', () => {
+    function tasksOf(...parts: string[]): Array<Record<string, unknown>> {
+      const file = join(resolveBundleDir(), 'roles', 'coolify', 'tasks', ...parts);
+      return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
+    }
+
+    // Coolify's container reaches the host over SSH on the port of its `servers` row, and the
+    // firewall only allows the declared one, so the row must follow `ssh_port`.
+    it('aligns the host server row with ssh_port once the facts are fresh', () => {
+      const names = tasksOf('main.yml').map((task) => task.name);
+      const align = names.indexOf('Align the Coolify host server port with the SSH port');
+
+      expect(align).to.be.greaterThan(-1);
+      expect(align).to.be.greaterThan(names.indexOf('Read the Coolify facts again after the install'));
+    });
+
+    it('reads the row without swallowing a missing row or column', () => {
+      const read = tasksOf('facts.yml').find(
+        (task) => task.name === 'Read the Coolify host server port',
+      );
+
+      expect(read).to.not.equal(undefined);
+      expect(JSON.stringify(read)).to.not.include('|| true');
+      expect(JSON.stringify(read)).to.not.include('2> /dev/null');
+      expect(JSON.stringify(read)).to.include('from servers where id = 0');
+    });
+
+    it('fails visibly when Coolify is installed and the row is missing', () => {
+      const names = tasksOf('main.yml').map((task) => task.name);
+
+      expect(names).to.include('Fail when Coolify has no host server row');
+    });
+  });
+
   describe('bundle ordering', () => {
     // Coolify's installer publishes the dashboard ports as soon as it starts its containers, so
     // Docker and the DOCKER-USER rules must already be in place.
