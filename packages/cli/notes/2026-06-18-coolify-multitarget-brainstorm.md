@@ -1,6 +1,7 @@
 # Brainstorm — Deploy multi-target (Coolify, Plesk y otros)
 
-> Estado: **exploración en recámara** (no es diseño final ni propuesta OpenSpec todavía).
+> Estado: **delivery 1 specified and implemented** in `openspec/changes/add-coolify-server-provisioning/`;
+> deliveries 2 and 3 are pending. This note is the original exploration.
 > Fecha de la sesión: 2026-06-18 / 2026-06-19.
 > Proyecto afectado: `aurora-catalyst-cli`.
 > Este documento es autocontenido: una sesión futura (u otra persona) puede retomar en frío leyendo solo esto.
@@ -174,16 +175,16 @@ Let's Encrypt automático por dominio**; modelo projects → environments → re
 
 ---
 
-## 7. Preguntas abiertas (pendientes de responder por el usuario)
+## 7. Preguntas (respondidas)
 
-- **P1 — Granularidad del incremento 1**: ¿vale el alcance de §6 tal cual, o se parte aún más
-  (p. ej. incremento 1 = solo "instalar+securizar Coolify idempotente" y dejar configurar-app +
-  pipeline para un segundo cambio)? Entregas más pequeñas y verificables, recomendable cuando se
-  toca acceso root.
-- **P2 — Securización: opinada vs asistida**: ¿el CLI **aplica** el endurecimiento (2FA forzado,
-  registro cerrado, firewall del proveedor, SSH solo-clave) o lo deja **asistido** (servidor
-  configurado + checklist de lo que el usuario cierra a mano)? Cambia cuánta responsabilidad de
-  seguridad asume la herramienta.
+- **P1 — Granularidad del incremento 1**: answered. Three deliveries: (1) the server layer
+  (hardening, firewall, Docker, Coolify at a pinned version, `provision audit`), (2) the Coolify
+  API bootstrap and the application layer, (3) backups.
+- **P2 — Securización: opinada vs asistida**: answered. The CLI applies the hardening (key-only
+  SSH, `fail2ban`, exact firewall rule set, unattended security updates, registration closed,
+  Coolify auto-update off) and `provision audit` reports drift without changing the server.
+
+Both are decided and specified in `openspec/changes/add-coolify-server-provisioning/`.
 
 ---
 
@@ -199,6 +200,5 @@ Let's Encrypt automático por dominio**; modelo projects → environments → re
 
 ## 9. Próximo paso
 
-Esto es **Complex** → toca formalizar. La vía natural en este proyecto es una **propuesta
-OpenSpec** (`/opsx:propose`), tras responder P1 y P2. Al ser la primera invocación opsx de la
-sesión, habrá que elegir modo de ejecución (Interactivo vs Automático).
+Delivery 1 follows `openspec/changes/add-coolify-server-provisioning/`. Deliveries 2 (API
+bootstrap and application layer) and 3 (backups) are separate OpenSpec changes.
