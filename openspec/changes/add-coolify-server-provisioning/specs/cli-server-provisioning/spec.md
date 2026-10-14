@@ -112,7 +112,7 @@ For each distinct server of the selected environments, `catalyst provision` with
 - automatic reboot after updates at the declared `deployment.host.automatic_reboot` time, or disabled when the declaration is `false`;
 - SSH password authentication disabled and root login restricted to keys;
 - `fail2ban` running with an enabled `sshd` jail;
-- a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only TCP 22, 80 and 443; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges;
+- a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only TCP 22, 80 and 443; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges; the firewall holds exactly the declared rules (allow 22/tcp, routed 80/tcp and 443/tcp), and any other host firewall rule is removed;
 - Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
 - Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled and the declared admin account created.
 
@@ -127,6 +127,10 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Dashboard port blocked from outside
 - **WHEN** Coolify is running and its dashboard listens on port 8000
 - **THEN** a TCP connection to port 8000 from outside the server does not succeed
+
+#### Scenario: Hand-added firewall rule
+- **WHEN** someone added `ufw route allow proto tcp from any to any port 8080` (which makes port 8000 reachable) or `ufw allow 9999/tcp` on a provisioned server
+- **THEN** `catalyst provision audit` names each undeclared rule as drift and exits non-zero without changing the server, and a following `catalyst provision` removes both rules, after which the audit is clean
 
 ### Requirement: Key-only SSH is applied without locking the developer out
 Provisioning SHALL disable SSH password authentication only after a key-based login with the declared user and key has succeeded in the same run. Before reloading the SSH daemon, it MUST validate the new configuration. After the reload, it MUST open a fresh key-based connection to confirm access before it reports success.
