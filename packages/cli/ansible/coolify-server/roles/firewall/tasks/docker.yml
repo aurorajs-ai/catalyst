@@ -42,5 +42,31 @@
     to_port: "{{ item }}"
   loop: ['80', '443']
 
+# The firewall holds exactly the declared rules: a rule added by hand is drift, and `provision`
+# removes it. `grep` exits 1 when there is no rule at all, which is not an error.
+- name: Read the user rules of the firewall
+  ansible.builtin.shell: ufw show added | grep '^ufw '
+  register: ufw_added
+  check_mode: false
+  changed_when: false
+  failed_when: ufw_added.rc > 1
+
+- name: Find the firewall rules that are not declared
+  ansible.builtin.set_fact:
+    ufw_undeclared: "{{ ufw_added.stdout_lines | difference(ufw_declared_rules) }}"
+
+# `ufw delete allow 9999/tcp` and `ufw route delete allow 8080/tcp`: the delete word goes after `route`.
+- name: "Remove the undeclared firewall rules ({{ ufw_undeclared | join('; ') }})"
+  ansible.builtin.command: "{{ item | regex_replace('^ufw route ', 'ufw route delete ') if item.startswith('ufw route ') else item | regex_replace('^ufw ', 'ufw delete ') }}"
+  loop: "{{ ufw_undeclared }}"
+  when: not ansible_check_mode and ufw_undeclared | length > 0
+  changed_when: true
+
+- name: "Report the undeclared firewall rules ({{ ufw_undeclared | join('; ') }})"
+  ansible.builtin.debug:
+    msg: "The firewall has rules that aurora.yaml does not declare: {{ ufw_undeclared | join('; ') }}"
+  when: ansible_check_mode and ufw_undeclared | length > 0
+  changed_when: true
+
 - name: Apply firewall changes now
   ansible.builtin.meta: flush_handlers
