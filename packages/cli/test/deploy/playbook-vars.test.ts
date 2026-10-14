@@ -107,7 +107,9 @@ describe('playbook vars', () => {
     const offenders: string[] = [];
 
     for (const file of yamlFiles(join(resolveBundleDir(), 'roles'))) {
-      const tasks = (parse(readFileSync(file, 'utf8')) ?? []) as Array<Record<string, unknown>>;
+      const parsed: unknown = parse(readFileSync(file, 'utf8'));
+      // defaults and vars files are mappings, not task lists
+      const tasks = (Array.isArray(parsed) ? parsed : []) as Array<Record<string, unknown>>;
       for (const task of tasks) {
         if (task.environment !== undefined && JSON.stringify(task).includes("lookup('env'")) {
           offenders.push(`${file}: ${String(task.name)}`);
