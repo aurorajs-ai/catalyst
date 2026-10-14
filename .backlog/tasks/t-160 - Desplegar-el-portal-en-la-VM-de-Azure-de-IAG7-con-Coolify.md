@@ -1,10 +1,10 @@
 ---
 id: T-160
 title: Desplegar con Coolify cualquier aplicación creada con catalyst new
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-13 15:53'
+updated_date: '2026-10-14 16:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,5 +54,10 @@ Test command: pnpm cli:test
 created: 2026-10-12 09:26
 ---
 Reformulada el 2026-10-12 a petición del propietario: pieza agnóstica de producto. El despliegue del portal es T-160 + T-170. El criterio del ENS pasa a T-170 y sale la dependencia de T-170.
+---
+
+created: 2026-10-14 16:10
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-160/, y con updated_date de hace 24.2h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->
