@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-14 07:51'
+updated_date: '2026-10-14 16:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-158 [In Progress] - Descubrir la API de SAP BTP para el envío de facturas
-  T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new
+  T-160 [Blocked] - Desplegar con Coolify cualquier aplicación creada con catalyst new
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-167 [In Progress] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
