@@ -226,6 +226,65 @@ describe('resolveDeployment', () => {
     }
   });
 
+  describe('malformed declarations', () => {
+    for (const bad of ['admin', 'ops@', '@example.com', 'ops@example', 'a@b@example.com', 'ops @example.com']) {
+      it(`rejects admin.email "${bad}"`, () => {
+        const deployment = validCoolifyDeployment();
+        deployment.coolify!.admin!.email = bad;
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ deployment }), ['prod'], io),
+        );
+
+        expect(message).to.include('deployment.coolify.admin.email');
+        expect(message).to.include(bad);
+      });
+    }
+
+    for (const bad of [0, 65_536, -1, 22.5, Number.NaN]) {
+      it(`rejects ssh.port ${bad} naming the key`, () => {
+        const server = makeServer({
+          ssh: { port: bad, privateKey: KEY, user: 'root' },
+        });
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ server }), ['prod'], io),
+        );
+
+        expect(message).to.include('server.ssh.port');
+        expect(message).to.include('1-65535');
+      });
+    }
+
+    it('rejects a malformed ssh.port of an environment override, naming its path', () => {
+      const server = makeServer();
+      const override = makeServer({
+        ssh: { port: 70_000, privateKey: KEY, user: 'root' },
+      });
+
+      const message = errorOf(() =>
+        resolveDeployment(makeConfig({ envs: { prod: override }, server }), ['prod'], io),
+      );
+
+      expect(message).to.include('environments.prod.server.ssh.port');
+    });
+
+    it('collects malformed values with the other errors in one message', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.coolify!.admin!.email = 'nope';
+      deployment.coolify!.version = 'latest';
+      const server = makeServer({ ssh: { port: 0, privateKey: KEY, user: 'root' } });
+
+      const message = errorOf(() =>
+        resolveDeployment(makeConfig({ deployment, server }), ['prod'], io),
+      );
+
+      expect(message).to.include('deployment.coolify.admin.email');
+      expect(message).to.include('deployment.coolify.version');
+      expect(message).to.include('server.ssh.port');
+    });
+  });
+
   describe('server targets', () => {
     it('builds a target from the declarations, defaulting only ssh.port to 22', () => {
       const result = resolveDeployment(makeConfig(), ['prod'], io);
