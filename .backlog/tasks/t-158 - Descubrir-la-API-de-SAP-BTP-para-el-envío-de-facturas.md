@@ -1,10 +1,10 @@
 ---
 id: T-158
 title: Descubrir la API de SAP BTP para el envío de facturas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-28 12:54'
+updated_date: '2026-10-14 07:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
