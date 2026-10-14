@@ -1,3 +1,10 @@
+# `sshd -t` needs this directory, which the ssh service creates when it starts; a fresh image
+# whose sshd has not started the service yet does not have it.
+- name: Create the sshd privilege separation directory
+  ansible.builtin.command: install -d -m 0755 /run/sshd
+  when: not ansible_check_mode
+  changed_when: false
+
 # The 00- prefix matters: sshd keeps the first value it reads, and some cloud images ship
 # 50-cloud-init.conf with PasswordAuthentication yes.
 - name: Write the SSH hardening drop-in
