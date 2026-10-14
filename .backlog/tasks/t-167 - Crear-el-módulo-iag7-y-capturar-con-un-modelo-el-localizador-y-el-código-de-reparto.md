@@ -3,10 +3,10 @@ id: T-167
 title: >-
   Crear el módulo iag7 y capturar con un modelo el localizador y el código de
   reparto
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-29 14:27'
+updated_date: '2026-10-14 07:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
