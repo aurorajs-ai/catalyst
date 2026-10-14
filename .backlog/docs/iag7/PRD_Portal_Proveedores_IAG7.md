@@ -72,12 +72,29 @@ Cada documento se analiza con Azure Document Intelligence + OpenAI. La extracci�
 - Se conserva la extracción original (JSON) inmutable a efectos de trazabilidad, además de la copia estructurada editable.
 - Campos personalizados configurables (Fase 2 para la configuración avanzada).
 
-#### F5. Extractor de localizador por línea (extensión desacoplada)
+#### F5. Extractor de localizador y código de agencia (extensión desacoplada)
 
-El localizador es un dato específico de IAG7 y aparece en cada línea de la factura. Se resuelve fuera del núcleo de extracción: al completarse la extracción estándar se emite el evento «factura extraída» y un manejador específico del cliente lo consume, detecta el localizador de cada línea y lo guarda en el atributo de línea correspondiente.
+El localizador es un dato específico de IAG7 y aparece en cada línea de la factura. Se resuelve fuera del núcleo de extracción, con una extensión específica del cliente que detecta el localizador de cada línea y lo guarda en el atributo de línea correspondiente. Si el OCR no lo trae, o lo trae por debajo de un umbral de confianza configurable, la extensión lo pide a un modelo de IA.
 
 - El núcleo del producto no conoce el concepto de localizador: ofrece un punto de extensión y atributos genéricos por línea.
+- El localizador es optativo: si no se detecta en una línea, la línea queda sin él y la factura sigue el proceso sin pasar a revisión.
 - Requiere afinado iterativo con facturas reales del cliente.
+
+El código de agencia (también llamado código de reparto) es otro dato específico de IAG7, en la cabecera de la factura. El mismo manejador lo detecta y lo guarda en un atributo genérico de cabecera.
+
+- Solo es obligatorio para ciertos proveedores, identificados por su código de SAP. Para el resto es optativo.
+- La obligatoriedad no la decide el manejador: el proveedor solo se conoce tras la identificación. La decide el motor de reglas (F8), con una regla por proveedor obligado: si el código de SAP del proveedor coincide y la factura no tiene código de agencia, la factura pasa a «En revisión» para que el administrador lo complete a mano.
+- La lista de proveedores obligados se mantiene desde la gestión de reglas, sin despliegue. La regla debe ejecutarse antes que las que aprueban o retienen la factura.
+
+**Paso de extensión asíncrono.** El núcleo ofrece un punto de extensión genérico; la extensión de IAG7 es su único uso en esta fase.
+
+- Al terminar la extracción estándar, el núcleo pregunta a cada extensión registrada si la factura necesita su trabajo, mirando solo el resultado del OCR. Si ninguna lo necesita, la factura pasa directamente a «Extraída», sin estado intermedio ni llamada al modelo.
+- Si alguna lo necesita, la factura pasa a «Extensión en curso» y la extensión se ejecuta en un trabajo de cola. La identificación y el motor de reglas esperan a que termine, porque las reglas pueden depender de los datos que rellena (por ejemplo, el código de agencia).
+- Si el modelo no está disponible, el trabajo se reintenta varias veces con una espera creciente entre intentos. Que el modelo responda sin el dato no es un fallo: la factura sigue sin él.
+- Si el trabajo termina, la factura pasa a «Extraída» y sigue el flujo normal.
+- Si se agotan los intentos, el fallo queda en la trazabilidad (F14) y la factura pasa a «Extensión fallida», un estado de revisión que avisa a los contactos suscritos de la sociedad (F13).
+- Desde «Extensión fallida» hay dos salidas excluyentes: reprocesar, que devuelve la factura a «Extensión en curso» y repite solo el paso del modelo (no el OCR); o completar los datos a mano y guardar, que re-evalúa la factura y sigue su camino.
+- La extensión solo rellena los datos que siguen vacíos y nunca sobrescribe un valor existente: ni el que trajo el OCR con confianza suficiente, ni el que corrigió una persona.
 
 #### F6. Modelo de factura: líneas, impuestos y catálogos
 
@@ -179,7 +196,7 @@ Despliegue en una máquina virtual del tenant Azure del cliente con Coolify y co
 
 ## 3. Flujo de proceso y máquina de estados
 
-El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → extractor de localizador → identificación de proveedor y sociedad → control de duplicados → motor de reglas → estados de espera o revisión → listo para envío → envío a SAP → archivado. La máquina de estados gobierna ese recorrido; la siguiente figura muestra la configuración inicial propuesta, con los estados agrupados por categoría de sistema.
+El flujo de una factura es: ingesta (correo o manual) → clasificación y extracción IA → extensión del cliente (localizador y código de agencia, solo si falta algún dato) → identificación de proveedor y sociedad → control de duplicados → motor de reglas → estados de espera o revisión → listo para envío → envío a SAP → archivado. La máquina de estados gobierna ese recorrido; la siguiente figura muestra la configuración inicial propuesta, con los estados agrupados por categoría de sistema.
 
 ![Figura 1. Máquina de estados propuesta (configuración inicial). Las transiciones discontinuas son manuales o de reintento; el estado «Pendiente de aprobación» es el reservado para el evolutivo.](maquina_estados_IAG7.png)
 
@@ -188,8 +205,10 @@ El flujo de una factura es: ingesta (correo o manual) → clasificación y extra
 | Estado | Categoría | Cómo se entra | Cómo se sale |
 | --- | --- | --- | --- |
 | Recibida | entrada | Ingesta por correo o manual | Extracción IA completada |
-| Extraída | entrada | Extracción y validación | Automático según identificación, duplicados y reglas |
-| En revisión | revisión | Validación aritmética fallida, impuesto ambiguo, proveedor no asignado a la sociedad | Corrección manual → vuelve a Extraída y se re-evalúa |
+| Extensión en curso | entrada | Extracción completada y la extensión del cliente necesita completar datos; o reprocesar desde Extensión fallida | Extensión terminada → Extraída; intentos agotados → Extensión fallida |
+| Extraída | entrada | Extracción y validación, o extensión terminada | Automático según identificación, duplicados y reglas |
+| Extensión fallida | revisión | El modelo de la extensión no respondió tras todos los reintentos | Reprocesar → Extensión en curso; o corrección manual → vuelve a Extraída y se re-evalúa |
+| En revisión | revisión | Validación aritmética fallida, impuesto ambiguo, proveedor no asignado a la sociedad, falta el código de agencia de un proveedor que lo exige | Corrección manual → vuelve a Extraída y se re-evalúa |
 | Bloqueada — sin proveedor | revisión | CIF sin proveedor en el maestro | Asignación manual o sincronización SAP → Extraída |
 | Duplicada | revisión | NIF + nº de factura ya existentes | Forzar → Extraída |
 | Retenida | espera | Regla de retención (N días por proveedor) | Vence el plazo o liberación manual → Lista para envío |
@@ -209,7 +228,7 @@ La Fase 1 entrega el sistema funcional de extremo a extremo, incluido el envío 
 | F2 | Ingesta manual (drag & drop) | Fase 1 |
 | F3 | Listado de facturas recepcionadas | Fase 1 |
 | F4 | Extracción IA: cabecera, líneas e impuestos | Fase 1 |
-| F5 | Extractor de localizador por línea | Fase 1 |
+| F5 | Extractor de localizador y código de agencia | Fase 1 |
 | F6 | Modelo de factura, impuestos y catálogos | Fase 1 |
 | F7 | Identificación de proveedor y sociedad; duplicados | Fase 1 |
 | F8 | Motor de reglas genérico (núcleo) | Fase 1 |

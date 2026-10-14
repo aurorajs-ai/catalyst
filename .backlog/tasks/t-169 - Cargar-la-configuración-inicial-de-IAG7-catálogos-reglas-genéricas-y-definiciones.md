@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-11 08:13'
+updated_date: '2026-10-14 10:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,6 +51,7 @@ Files to touch:
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
 - [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
 - [ ] #6 Activa y ejecuta (run-scripts de tools) la migración 0005_create_purchase_invoice_header_invoice_number_sequence y los procedimientos business_partner_portal_set_purchase_invoice_header_invoice_number y business_partner_portal_trg_set_purchase_invoice_header_invoice_number: sin ellos falla todo insert de factura (decisión de T-147 del 2026-10-05)
+- [ ] #7 La definición del motor de reglas que exige el código de agencia está cargada: una fila por proveedor obligado (SUPPLIER_MASTER_EXTERNAL_ID EQUALS código SAP, código de agencia NOT_EXISTS, MOVE_TO_STATE IN_REVIEW), ordenada antes de las que aprueban o retienen
 <!-- AC:END -->
 
 ## Definition of Done
@@ -65,4 +66,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28 (sesión de T-124): los catálogos fiscales son ahora tax-group (grupos de impuesto), tax (impuestos con categoría, ámbito compras o ventas, país y código de SAP en externalId), fiscal-position (antes tipos de operación) y el pivote tax-fiscal-position. El IVA del 21 % son dos impuestos, uno de compras y otro de ventas, cada uno con su código de SAP.
+
+2026-10-14 — Decisión del propietario (sesión de T-167): el código de agencia es obligatorio solo para ciertos proveedores; lo exige una regla del motor, sin tabla nueva (medido: el motor ya tiene los campos, el operador y la acción). Ver PRD F5.
 <!-- SECTION:NOTES:END -->
