@@ -1,0 +1,7 @@
+# The user rules the firewall holds when the server is in the declared state, in the form
+# `ufw show added` prints them. Keep in sync with the ufw tasks of this role. The ufw-docker
+# rules live in /etc/ufw/after.rules and are not user rules.
+ufw_declared_rules:
+  - ufw allow 22/tcp
+  - ufw route allow 80/tcp
+  - ufw route allow 443/tcp
