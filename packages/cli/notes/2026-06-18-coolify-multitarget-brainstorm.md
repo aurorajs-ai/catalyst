@@ -1,7 +1,7 @@
 # Brainstorm — Deploy multi-target (Coolify, Plesk y otros)
 
-> Estado: **delivery 1 specified and implemented** in `openspec/changes/add-coolify-server-provisioning/`;
-> deliveries 2 and 3 are pending. This note is the original exploration.
+> Estado: **entrega 1 especificada e implementada** en `openspec/changes/add-coolify-server-provisioning/`;
+> las entregas 2 y 3 están pendientes. Esta nota es la exploración original.
 > Fecha de la sesión: 2026-06-18 / 2026-06-19.
 > Proyecto afectado: `aurora-catalyst-cli`.
 > Este documento es autocontenido: una sesión futura (u otra persona) puede retomar en frío leyendo solo esto.
@@ -177,14 +177,15 @@ Let's Encrypt automático por dominio**; modelo projects → environments → re
 
 ## 7. Preguntas (respondidas)
 
-- **P1 — Granularidad del incremento 1**: answered. Three deliveries: (1) the server layer
-  (hardening, firewall, Docker, Coolify at a pinned version, `provision audit`), (2) the Coolify
-  API bootstrap and the application layer, (3) backups.
-- **P2 — Securización: opinada vs asistida**: answered. The CLI applies the hardening (key-only
-  SSH, `fail2ban`, exact firewall rule set, unattended security updates, registration closed,
-  Coolify auto-update off) and `provision audit` reports drift without changing the server.
+- **P1 — Granularidad del incremento 1**: respondida. Tres entregas: (1) la capa de servidor
+  (endurecimiento, cortafuegos, Docker, Coolify a una versión fijada, `provision audit`), (2) el
+  arranque de la API de Coolify y la capa de aplicación, (3) copias de seguridad.
+- **P2 — Securización: opinada vs asistida**: respondida. El CLI aplica el endurecimiento (SSH solo
+  con clave, `fail2ban`, conjunto exacto de reglas del cortafuegos, actualizaciones de seguridad
+  desatendidas, registro cerrado, actualización automática de Coolify desactivada) y
+  `provision audit` informa de las diferencias sin cambiar el servidor.
 
-Both are decided and specified in `openspec/changes/add-coolify-server-provisioning/`.
+Las dos están decididas y especificadas en `openspec/changes/add-coolify-server-provisioning/`.
 
 ---
 
@@ -200,5 +201,5 @@ Both are decided and specified in `openspec/changes/add-coolify-server-provision
 
 ## 9. Próximo paso
 
-Delivery 1 follows `openspec/changes/add-coolify-server-provisioning/`. Deliveries 2 (API
-bootstrap and application layer) and 3 (backups) are separate OpenSpec changes.
+La entrega 1 sigue `openspec/changes/add-coolify-server-provisioning/`. Las entregas 2 (arranque
+de la API y capa de aplicación) y 3 (copias de seguridad) son cambios OpenSpec separados.
