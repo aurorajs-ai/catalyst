@@ -96,6 +96,7 @@ interface Call {
 }
 
 interface FakeOptions {
+  bootstrapBusy?: boolean;
   failBootstrap?: boolean;
   playbook?: Partial<RemoteRunResult>;
   preflight?: string;
@@ -165,6 +166,10 @@ class FakeRemoteShell implements RemoteShellPort {
 
     switch (kind) {
       case 'bootstrap': {
+        if (this.options.bootstrapBusy) {
+          return { exitCode: 75, stderr: '', stdout: '' };
+        }
+
         return this.options.failBootstrap
           ? { exitCode: 1, stderr: 'E: unable to locate package', stdout: '' }
           : ok();
@@ -494,6 +499,29 @@ describe('CoolifyPlatformAdapter', () => {
 
         await rejection(build(shell).ensurePlatform(TARGET));
 
+        expect(shell.kinds().at(-1)).to.equal('cleanup');
+      });
+
+      it('runs the bootstrap under the same lock as the playbook', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).ensurePlatform(TARGET);
+
+        const bootstrap = shell.callOf('bootstrap').argv.join(' ');
+        const playbook = shell.callOf('playbook').argv.join(' ');
+        const lock = '/run/lock/catalyst-provision.lock';
+        expect(bootstrap).to.include(`flock -n -E 75 ${lock}`);
+        expect(playbook).to.include(`flock -n -E 75 ${lock}`);
+      });
+
+      it('maps a busy lock at the bootstrap to the another-run-in-progress error and still cleans up', async () => {
+        const shell = new FakeRemoteShell({ bootstrapBusy: true });
+
+        const message = await rejection(build(shell).ensurePlatform(TARGET));
+
+        expect(message).to.include('another provisioning run is in progress');
+        expect(message).to.include('203.0.113.10');
+        expect(shell.kinds()).to.not.include('playbook');
         expect(shell.kinds().at(-1)).to.equal('cleanup');
       });
 

@@ -50,6 +50,41 @@ describe('OpenSshRemoteShellAdapter', () => {
     expect(readFileSync(argsFile, 'utf8')).to.not.include('S3cret');
   });
 
+  it('spawns ssh and scp without the secret environment variables', async () => {
+    const envFile = join(tempDir, 'env.txt');
+    const names = ['CATALYST_SUDO_PASSWORD', 'CATALYST_COOLIFY_ADMIN_PASSWORD'];
+    const saved = names.map((name) => process.env[name]);
+    process.env.CATALYST_SUDO_PASSWORD = 'sudo-secret-value';
+    process.env.CATALYST_COOLIFY_ADMIN_PASSWORD = 'admin-secret-value';
+
+    try {
+      const adapter = new OpenSshRemoteShellAdapter({
+        scpBinary: fakeBinary(`env > '${envFile}'`),
+        sshBinary: fakeBinary(`env > '${envFile}'`),
+      });
+
+      await adapter.run({ argv: ['true'], target: TARGET, timeoutMs: 5000 });
+      const sshEnv = readFileSync(envFile, 'utf8');
+      await adapter.upload({ localDir: '/a', remoteDir: '/tmp/x', target: TARGET });
+      const scpEnv = readFileSync(envFile, 'utf8');
+
+      for (const spawned of [sshEnv, scpEnv]) {
+        expect(spawned).to.include('PATH=');
+        expect(spawned).to.not.include('CATALYST_SUDO_PASSWORD');
+        expect(spawned).to.not.include('CATALYST_COOLIFY_ADMIN_PASSWORD');
+        expect(spawned).to.not.include('secret-value');
+      }
+    } finally {
+      for (const [index, name] of names.entries()) {
+        if (saved[index] === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = saved[index];
+        }
+      }
+    }
+  });
+
   it('resolves with the exit code and stderr of a failing remote command', async () => {
     const adapter = new OpenSshRemoteShellAdapter({
       sshBinary: fakeBinary('echo "E: boom" >&2; exit 100'),
