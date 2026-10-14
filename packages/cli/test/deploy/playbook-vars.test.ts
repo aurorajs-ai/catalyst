@@ -31,6 +31,17 @@ const TARGET: CoolifyServerTarget = {
   user: 'root',
 };
 
+function yamlFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return yamlFiles(path);
+    }
+
+    return path.endsWith('.yml') ? [path] : [];
+  });
+}
+
 describe('playbook vars', () => {
   describe('buildPlaybookVars', () => {
     it('maps the declarations to the playbook variables, and nothing else', () => {
@@ -88,20 +99,8 @@ describe('playbook vars', () => {
       expect(existsSync(join(bundleDir, 'requirements.yml'))).to.equal(true);
     });
   });
-});
 
-describe('playbook bundle secrets', () => {
-  function yamlFiles(dir: string): string[] {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        return yamlFiles(path);
-      }
-
-      return path.endsWith('.yml') ? [path] : [];
-    });
-  }
-
+  describe('bundle secrets', () => {
   // Ansible renders a task's `environment` into the `sh -c` command line of the module run,
   // where any process list on the server shows it.
   it('never reads a secret into a task environment, which shows in the process list', () => {
@@ -117,5 +116,6 @@ describe('playbook bundle secrets', () => {
     }
 
     expect(offenders).to.deep.equal([]);
+  });
   });
 });
