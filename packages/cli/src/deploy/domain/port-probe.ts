@@ -4,7 +4,6 @@ import type { RemoteTarget } from '../ports/remote-shell.port.js';
 
 import { quoteRemoteArg } from './ssh-args.js';
 
-const SSH_PORT = 22;
 const DASHBOARD_PORTS = [8000, 6001, 6002];
 const PROBE_TIMEOUT_MS = 5000;
 
@@ -31,17 +30,18 @@ export const tcpProbe: TcpProbe = (host, port, timeoutMs) =>
   });
 
 /**
- * Probes the server from this machine: SSH must accept a connection and the
+ * Probes the server from this machine: the declared SSH port must accept a connection and the
  * Coolify dashboard ports must not. Returns one message per violation.
  */
 export async function probePorts(
   host: string,
+  sshPort: number,
   probe: TcpProbe = tcpProbe,
 ): Promise<string[]> {
   const violations: string[] = [];
 
-  if (!(await probe(host, SSH_PORT, PROBE_TIMEOUT_MS))) {
-    violations.push(`TCP ${SSH_PORT} on ${host} is not reachable but must be open.`);
+  if (!(await probe(host, sshPort, PROBE_TIMEOUT_MS))) {
+    violations.push(`TCP ${sshPort} on ${host} is not reachable but must be open.`);
   }
 
   const dashboardStates = await Promise.all(

@@ -15,6 +15,7 @@ export interface PlaybookVars {
   coolify_admin_username: string;
   coolify_version: string;
   docker_address_pool: string;
+  ssh_port: number;
 }
 
 export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
@@ -25,6 +26,7 @@ export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
     coolify_admin_username: target.admin.username,
     coolify_version: target.coolifyVersion,
     docker_address_pool: target.dockerAddressPool,
+    ssh_port: target.port,
   };
   /* eslint-enable camelcase */
 }
