@@ -158,6 +158,21 @@ describe('playbook vars', () => {
     });
   });
 
+  describe('sshd validation', () => {
+    // `sshd -t` (the copy's validate step) fails with "Missing privilege separation directory:
+    // /run/sshd" on a fresh image whose sshd has not started the service yet.
+    it('creates the privilege separation directory before the validated drop-in is written', () => {
+      const file = join(resolveBundleDir(), 'roles', 'ssh', 'tasks', 'main.yml');
+      const names = (parse(readFileSync(file, 'utf8')) as Array<{ name: string }>).map(
+        (task) => task.name,
+      );
+      const create = names.indexOf('Create the sshd privilege separation directory');
+
+      expect(create).to.be.greaterThan(-1);
+      expect(create).to.be.lessThan(names.indexOf('Write the SSH hardening drop-in'));
+    });
+  });
+
   describe('bundle ordering', () => {
     // Coolify's installer publishes the dashboard ports as soon as it starts its containers, so
     // Docker and the DOCKER-USER rules must already be in place.
