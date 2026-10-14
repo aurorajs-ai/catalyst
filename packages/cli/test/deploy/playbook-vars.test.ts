@@ -42,6 +42,11 @@ function yamlFiles(dir: string): string[] {
   });
 }
 
+function tasksOf(...parts: string[]): Array<Record<string, unknown>> {
+  const file = join(resolveBundleDir(), 'roles', 'coolify', 'tasks', ...parts);
+  return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
+}
+
 describe('playbook vars', () => {
   describe('buildPlaybookVars', () => {
     it('maps the declarations to the playbook variables, and nothing else', () => {
@@ -125,11 +130,6 @@ describe('playbook vars', () => {
   });
 
   describe('Coolify host server port', () => {
-    function tasksOf(...parts: string[]): Array<Record<string, unknown>> {
-      const file = join(resolveBundleDir(), 'roles', 'coolify', 'tasks', ...parts);
-      return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
-    }
-
     // Coolify's container reaches the host over SSH on the port of its `servers` row, and the
     // firewall only allows the declared one, so the row must follow `ssh_port`.
     it('aligns the host server row with ssh_port once the facts are fresh', () => {
