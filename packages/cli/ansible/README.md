@@ -74,7 +74,8 @@ catalyst provision audit -c aurora.yaml    # compares, changes nothing, exits no
 reboot window of `deployment.host.automatic_reboot` (`"HH:MM"` server time, or `false`); SSH password
 login off and `PermitRootLogin prohibit-password`; `fail2ban` with the `sshd` jail; `ufw` with
 Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
-`deployment.coolify.version` with auto-update off.
+`deployment.coolify.version` with auto-update off and Coolify's record of its own host using
+`server.ssh.port` (Coolify's container reaches the host over SSH on that port).
 
 - Docker comes from `get.docker.com`, the same script Coolify's installer uses, so it is the latest
   release at the time of the install. It is installed, together with the `ufw-docker` rules, before

@@ -114,7 +114,7 @@ For each distinct server of the selected environments, `catalyst provision` with
 - `fail2ban` running with an enabled `sshd` jail;
 - a host firewall active that, for traffic arriving from outside the host, including traffic to Docker-published ports, allows only the declared SSH port (`server.ssh.port`, default 22) and TCP 80 and 443, where 80 and 443 are matched by the port the client asked for, not the container port behind Docker's address translation, so a container published as `8081:80` stays closed; container ports are reachable without an explicit rule only from the declared `deployment.host.docker_address_pool`, never from other private ranges; the firewall holds exactly the declared rules (allow the SSH port, and the block for the original ports 80 and 443), and any other host firewall rule is removed;
 - Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
-- Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled and the declared admin account created.
+- Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled, the declared admin account created, and Coolify's record of its own host using the declared SSH port.
 
 #### Scenario: Fresh server
 - **WHEN** provisioning runs against a fresh Ubuntu 24.04 server
@@ -127,6 +127,10 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Dashboard port blocked from outside
 - **WHEN** Coolify is running and its dashboard listens on port 8000
 - **THEN** a TCP connection to port 8000 from outside the server does not succeed
+
+#### Scenario: Declared SSH port reaches Coolify's server record
+- **WHEN** `server.ssh.port` is 2222 and Coolify's record of its own host (`servers.id = 0`) has port 22
+- **THEN** `catalyst provision` sets that record's port to 2222, Coolify's proxy starts, and `catalyst provision audit` reports the record as drift while it differs, and the run fails visibly when Coolify is installed and the record or its port column does not exist
 
 #### Scenario: Hand-added firewall rule
 - **WHEN** someone added `ufw route allow proto tcp from any to any port 8080` (which makes port 8000 reachable) or `ufw allow 9999/tcp` on a provisioned server

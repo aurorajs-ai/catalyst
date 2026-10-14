@@ -68,6 +68,8 @@
 - [x] 8.6 Reboot the VM. Verify that SSH is reachable, the Coolify containers are back, the firewall rules survive (audit clean), Coolify validates its localhost server, and the image tags match the declared version. Record the bootstrap and total run times in design.md
 - [x] 8.7 Admin assertion: on a fresh VM, run `provision` with `CATALYST_COOLIFY_ADMIN_PASSWORD=Password1!` (passes the local rules, found in breach databases). Verify that it exits non-zero naming the two admin rules and that the dashboard registration is closed by the firewall (8000 unreachable from outside). Run it again with a strong password and verify that the root user exists, `is_registration_enabled` is `f` and the command exits zero
 
+- [x] 8.8 Declared `ssh.port` other than 22: on a VM whose sshd listens only on 2222, `provision` exits zero, Coolify's host record uses 2222, its proxy starts, 80 and 443 answer from outside, 22 is closed, a second run reports zero items, and a hand-reset record is reported by the audit and fixed by `provision`. Verified on a VM; recorded in design.md
+
 ## 9. Closing gates
 
 - [x] 9.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-server-provisioning/spec.md` and classify each one as implemented, partial or missing, with file:line and the covering test or the task 8 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first)
