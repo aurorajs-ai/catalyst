@@ -13,18 +13,18 @@ export const businessPartnerPortalNavigation: NavItem[] = [
     permission: 'businessPartnerPortal.access',
     items: [
       {
-        title: 'SupplierDocuments',
-        translation: 'navigation.SupplierDocuments',
-        url: '/business-partner-portal/supplier-document',
-        icon: 'lucideCloudUpload',
-        permission: 'businessPartnerPortal.supplierDocument.access',
-      },
-      {
         title: 'PurchaseInvoiceHeaders',
         translation: 'navigation.PurchaseInvoiceHeaders',
         url: '/business-partner-portal/purchase-invoice-header',
         icon: 'lucideReceipt',
         permission: 'businessPartnerPortal.purchaseInvoiceHeader.access',
+      },
+      {
+        title: 'SupplierDocuments',
+        translation: 'navigation.SupplierDocuments',
+        url: '/business-partner-portal/supplier-document',
+        icon: 'lucideCloudUpload',
+        permission: 'businessPartnerPortal.supplierDocument.access',
       },
       {
         title: 'LegalEntityContacts',
