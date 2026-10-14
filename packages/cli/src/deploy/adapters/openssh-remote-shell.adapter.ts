@@ -17,6 +17,17 @@ import {
 /** `ssh` itself exits with 255 when the connection fails, whatever the remote command. */
 const SSH_CONNECTION_FAILURE = 255;
 const UPLOAD_TIMEOUT_MS = 120_000;
+/** Read by the CLI only; the ssh and scp children have no use for them. */
+const SECRET_ENV_VARS = new Set([
+  'CATALYST_COOLIFY_ADMIN_PASSWORD',
+  'CATALYST_SUDO_PASSWORD',
+]);
+
+function childEnvironment(): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !SECRET_ENV_VARS.has(name)),
+  );
+}
 
 interface AdapterOptions {
   scpBinary?: string;
@@ -30,7 +41,10 @@ function execute(
   timeoutMs: number,
 ): Promise<RemoteRunResult> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, {
+      env: childEnvironment(),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
     let stdout = '';
     let stderr = '';
 

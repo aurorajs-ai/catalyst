@@ -33,6 +33,8 @@ import {
 const LOCK_FILE = '/run/lock/catalyst-provision.lock';
 /** `flock -E`: a distinct exit code, so a busy lock is not confused with an ansible failure. */
 const LOCK_BUSY_EXIT = 75;
+/** Both the bootstrap and the playbook hold this lock, so two runs never overlap on a server. */
+const LOCK_COMMAND = ['flock', '-n', '-E', String(LOCK_BUSY_EXIT), LOCK_FILE];
 const VENV_ROOT = '/opt/catalyst/ansible';
 const ADMIN_PASSWORD_ENV_VAR = 'CATALYST_COOLIFY_ADMIN_PASSWORD';
 
@@ -108,6 +110,18 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     return { changed: await this.execute(target, 'ensure') };
   }
 
+  private assertBusy(
+    result: RemoteRunResult,
+    mode: 'provision' | Mode,
+    target: CoolifyServerTarget,
+  ): void {
+    if (result.exitCode === LOCK_BUSY_EXIT) {
+      throw new Error(
+        `Cannot ${mode === 'audit' ? 'audit' : 'provision'} ${target.host}: another provisioning run is in progress on that server.`,
+      );
+    }
+  }
+
   private assertSuccess(
     result: RemoteRunResult,
     what: string,
@@ -150,6 +164,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
       const result = await this.remoteShell.run({
         argv: [
           ...privilege.prefix,
+          ...LOCK_COMMAND,
           'bash',
           `${remoteBundle}/bootstrap.sh`,
           this.venvDir(),
@@ -158,6 +173,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
         target: remote,
         timeoutMs: BOOTSTRAP_TIMEOUT_MS,
       });
+      this.assertBusy(result, 'provision', target);
       this.assertSuccess(result, 'Preparing Ansible', target);
       spinner.succeed(`Ansible is ready on ${target.host}`);
     } catch (error) {
@@ -336,11 +352,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     const result = await this.remoteShell.run({
       argv: [
         ...privilege.prefix,
-        'flock',
-        '-n',
-        '-E',
-        String(LOCK_BUSY_EXIT),
-        LOCK_FILE,
+        ...LOCK_COMMAND,
         'bash',
         `${remoteBundle}/run-playbook.sh`,
         this.venvDir(),
@@ -360,9 +372,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
     if (result.exitCode === LOCK_BUSY_EXIT) {
       spinner.fail(`${target.host} is busy`);
-      throw new Error(
-        `Cannot ${mode === 'audit' ? 'audit' : 'provision'} ${target.host}: another provisioning run is in progress on that server.`,
-      );
+      this.assertBusy(result, mode, target);
     }
 
     const recap = parseAnsibleRecap(result.stdout);
