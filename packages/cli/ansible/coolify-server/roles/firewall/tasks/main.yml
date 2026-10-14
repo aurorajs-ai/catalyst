@@ -3,7 +3,7 @@
     name: ufw
     state: present
 
-# The order keeps the SSH session alive: deny by default, allow 22, only then enable.
+# The order keeps the SSH session alive: deny by default, allow the SSH port, only then enable.
 - name: Deny incoming traffic by default
   community.general.ufw:
     default: deny
@@ -12,7 +12,7 @@
 - name: Allow SSH
   community.general.ufw:
     rule: allow
-    port: '22'
+    port: "{{ ssh_port }}"
     proto: tcp
 
 - name: Enable the firewall

@@ -24,6 +24,7 @@
 
 - name: Install the ufw-docker rules for the declared Docker address pool
   ansible.builtin.command: ufw-docker install --docker-subnets {{ docker_address_pool }}
+  register: ufw_docker_install
   when: not ansible_check_mode and not ufw_docker_rules_current
   changed_when: true
   notify: Restart ufw
@@ -34,13 +35,28 @@
   when: ansible_check_mode and not ufw_docker_rules_current
   changed_when: true
 
-- name: Allow routed HTTP and HTTPS to containers
-  community.general.ufw:
-    rule: allow
-    route: true
-    proto: tcp
-    to_port: "{{ item }}"
-  loop: ['80', '443']
+# `ufw route allow 80` matches the container port AFTER Docker's DNAT, so a container published as
+# 8081:80 would be reachable. These rules match the port the client asked for (conntrack's original
+# destination) and sit at the top of DOCKER-USER. The block has no chain declaration: declaring
+# DOCKER-USER again would flush the ufw-docker rules, and it must come after their block, so it is
+# removed and written again whenever ufw-docker rewrites after.rules.
+- name: Remove the published-ports block that ufw-docker has just moved
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    marker: "# {mark} CATALYST PUBLISHED PORTS"
+    state: absent
+  when: ufw_docker_install is changed
+
+- name: Allow the ports 80 and 443 as the client asked for them
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    marker: "# {mark} CATALYST PUBLISHED PORTS"
+    block: |
+      *filter
+      -I DOCKER-USER 1 -p tcp -m conntrack --ctorigdstport 80 --ctdir ORIGINAL -j RETURN
+      -I DOCKER-USER 1 -p tcp -m conntrack --ctorigdstport 443 --ctdir ORIGINAL -j RETURN
+      COMMIT
+  notify: Restart ufw
 
 # The firewall holds exactly the declared rules: a rule added by hand is drift, and `provision`
 # removes it. `grep` exits 1 when there is no rule at all, which is not an error.
