@@ -79,8 +79,9 @@ Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
 - Docker comes from `get.docker.com`, the same script Coolify's installer uses, so it is the latest
   release at the time of the install. It is installed, together with the `ufw-docker` rules, before
   Coolify's installer starts any container.
-- The firewall holds exactly three user rules: `allow 22/tcp` and routed `80/tcp` and `443/tcp`
-  (`ufw show added`). A rule added by hand is reported by the audit, naming it, and removed by
+- The firewall holds exactly one user rule, `allow <ssh.port>/tcp` (`ufw show added`), plus a block
+  in `/etc/ufw/after.rules` that lets TCP 80 and 443 through by the port the client asked for
+  (conntrack's original destination port), so a container published as `8081:80` stays closed. A rule added by hand is reported by the audit, naming it, and removed by
   `provision`. Container ports are reachable without a rule only from
   `deployment.host.docker_address_pool`.
 - Re-running `provision` on a server in the declared state reports 0 changed items. A second run
@@ -88,7 +89,7 @@ Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
 - The audit never installs anything: it needs the Ansible virtualenv a previous `provision` created
   for the pins of this CLI release. After a CLI upgrade that changes a pin, or on a server that was
   never provisioned, it fails and asks you to run `catalyst provision` first. It also probes the
-  server from the laptop: TCP 22 must be open, 8000, 6001 and 6002 closed.
+  server from the laptop: the declared SSH port must be open, 8000, 6001 and 6002 closed.
 - The automatic reboot restarts the containers (`restart: always`), about a minute of downtime at
   the declared hour. `false` leaves reboots to the owner.
 
@@ -128,7 +129,7 @@ To bump:
 
 If a run leaves the server unreachable over SSH, use the provider's console (serial or web console)
 to log in and fix `/etc/ssh/sshd_config.d/00-catalyst.conf`, then `systemctl reload ssh`. The
-playbook validates the SSH configuration (`sshd -t`) before it reloads and allows 22/tcp before it
+playbook validates the SSH configuration (`sshd -t`) before it reloads and allows the SSH port before it
 enables the firewall, so this is the last resort.
 
 ## Verifying on a VM
@@ -148,5 +149,5 @@ The cloud-init file creates a user with your public key and passwordless sudo. T
 - On the server, `sudo ufw show added` lists the three declared rules, and
   `sudo docker exec coolify-db psql -U coolify -d coolify -tAc "select is_registration_enabled from instance_settings"` prints `f`.
 - A second `provision` reports `0 item(s) changed` and the audit exits 0.
-- From the laptop, `nc -z <ip> 8000` fails while `nc -z <ip> 22` succeeds.
+- From the laptop, `nc -z <ip> 8000` fails while `nc -z <ip> <ssh port>` succeeds.
 - After a reboot (`multipass restart t160`) the containers are back and the audit is still clean.
