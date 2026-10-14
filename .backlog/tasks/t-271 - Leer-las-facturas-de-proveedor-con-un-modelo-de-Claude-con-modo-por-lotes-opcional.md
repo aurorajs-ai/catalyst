@@ -3,9 +3,10 @@ id: T-271
 title: >-
   Leer las facturas de proveedor con un modelo de Claude, con modo por lotes
   opcional
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-14 22:09'
+updated_date: '2026-10-14 22:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
