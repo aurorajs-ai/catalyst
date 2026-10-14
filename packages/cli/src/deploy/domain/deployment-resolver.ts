@@ -12,6 +12,7 @@ const DEFAULT_SSH_PORT = 22;
 const PUTTY_KEY_MARKER = 'PuTTY-User-Key-File';
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 const REBOOT_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 const IPV4_CIDR = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/;
 
 export interface CoolifyServerTarget {
@@ -100,6 +101,10 @@ function validateDeployment(
 
   if (!coolify?.admin?.email) {
     errors.push('deployment.coolify.admin.email is required.');
+  } else if (!EMAIL_SHAPE.test(coolify.admin.email)) {
+    errors.push(
+      `deployment.coolify.admin.email "${coolify.admin.email}" is not valid: an address such as ops@example.com is required.`,
+    );
   }
 
   const reboot = host?.automaticReboot;
@@ -166,6 +171,16 @@ function resolveServer(
 
   if (!server.ssh?.user) {
     errors.push(`${prefix}.ssh.user is required.`);
+  }
+
+  const port = server.ssh?.port;
+  if (
+    port !== undefined &&
+    !(Number.isInteger(port) && port >= 1 && port <= 65_535)
+  ) {
+    errors.push(
+      `${prefix}.ssh.port "${String(port)}" is not valid: an integer from 1-65535 is required.`,
+    );
   }
 
   const rawKey = server.ssh?.privateKey;
