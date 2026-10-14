@@ -75,7 +75,8 @@ describe('buildSshInvocation', () => {
       target: TARGET,
     });
 
-    expect(args.slice(-2)).to.deep.equal([
+    expect(args.slice(-3)).to.deep.equal([
+      '--',
       'root@203.0.113.10',
       `sh -c 'echo "a b"; id'`,
     ]);
@@ -110,7 +111,8 @@ describe('buildScpArgs', () => {
     expect(args).to.include('-r');
     expect(args[args.indexOf('-P') + 1]).to.equal('2222');
     expect(args[args.indexOf('-i') + 1]).to.equal(TARGET.privateKeyPath);
-    expect(args.slice(-2)).to.deep.equal([
+    expect(args.slice(-3)).to.deep.equal([
+      '--',
       '/pkg/ansible/coolify-server/.',
       'root@203.0.113.10:/tmp/tmp.AbC123',
     ]);

@@ -58,6 +58,8 @@ export function buildSshInvocation(options: {
   return {
     args: [
       ...connectionArgs(target, '-p'),
+      // `--` ends the options, so a destination can never be read as one.
+      '--',
       `${target.user}@${target.host}`,
       argv.map((arg) => quoteRemoteArg(arg)).join(' '),
     ],
@@ -76,6 +78,7 @@ export function buildScpArgs(options: {
   return [
     '-r',
     ...connectionArgs(target, '-P'),
+    '--',
     localDir,
     `${target.user}@${target.host}:${remoteDir}`,
   ];

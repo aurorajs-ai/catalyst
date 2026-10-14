@@ -226,6 +226,74 @@ describe('resolveDeployment', () => {
     }
   });
 
+  describe('values that reach ssh, scp and the playbook', () => {
+    for (const bad of ['-oProxyCommand=id', '-l', 'Root', 'ops user', 'ops;id', '', '1ops']) {
+      it(`rejects ssh.user "${bad}"`, () => {
+        const server = makeServer({ ssh: { privateKey: KEY, user: bad } });
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ server }), ['prod'], io),
+        );
+
+        expect(message).to.include('server.ssh.user');
+      });
+    }
+
+    for (const good of ['root', 'ops', 'deploy-user', '_svc', 'azure.user']) {
+      it(`accepts ssh.user "${good}"`, () => {
+        const server = makeServer({ ssh: { privateKey: KEY, user: good } });
+
+        expect(() => resolveDeployment(makeConfig({ server }), ['prod'], io)).to.not.throw();
+      });
+    }
+
+    for (const bad of ['-oProxyCommand=id', '-host', 'a b', 'host;id', 'host$(id)', "h'ost"]) {
+      it(`rejects server.host "${bad}"`, () => {
+        const server = makeServer({ host: bad });
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ server }), ['prod'], io),
+        );
+
+        expect(message).to.include('server.host');
+      });
+    }
+
+    for (const good of ['203.0.113.10', 'srv-1.example.com', 'localhost', '2001:db8::1']) {
+      it(`accepts server.host "${good}"`, () => {
+        const server = makeServer({ host: good });
+
+        expect(() => resolveDeployment(makeConfig({ server }), ['prod'], io)).to.not.throw();
+      });
+    }
+
+    for (const bad of ['{{ lookup() }}', 'ad min', "adm'in", 'adm"in', 'adm;in', 'adm\nin']) {
+      it(`rejects admin.username ${JSON.stringify(bad)}`, () => {
+        const deployment = validCoolifyDeployment();
+        deployment.coolify!.admin!.username = bad;
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ deployment }), ['prod'], io),
+        );
+
+        expect(message).to.include('deployment.coolify.admin.username');
+      });
+    }
+
+    for (const bad of ['{{x}}@example.com', 'a{b@example.com', "o'ps@example.com", 'o"ps@example.com', 'o`ps@example.com', 'ops@exa}mple.com', 'ops\n@example.com']) {
+      it(`rejects admin.email ${JSON.stringify(bad)} for template and quote characters`, () => {
+        const deployment = validCoolifyDeployment();
+        deployment.coolify!.admin!.email = bad;
+
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ deployment }), ['prod'], io),
+        );
+
+        expect(message).to.include('deployment.coolify.admin.email');
+      });
+    }
+  });
+
   describe('malformed declarations', () => {
     for (const bad of ['admin', 'ops@', '@example.com', 'ops@example', 'a@b@example.com', 'ops @example.com']) {
       it(`rejects admin.email "${bad}"`, () => {

@@ -12,7 +12,14 @@ const DEFAULT_SSH_PORT = 22;
 const PUTTY_KEY_MARKER = 'PuTTY-User-Key-File';
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 const REBOOT_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+// No template, quote or control characters: the admin values are templated by Ansible and written to .env.
+const EMAIL_SHAPE =
+  /^[^\s@{}'"`\p{Cc}]+@[^\s@.{}'"`\p{Cc}]+(?:\.[^\s@.{}'"`\p{Cc}]+)+$/u;
+const ADMIN_USERNAME = /^[\w.-]+$/;
+// Both end up in ssh/scp arguments: never a leading `-`, never a shell or option character.
+const SSH_USER = /^[_a-z][\d_a-z.-]*$/;
+const HOSTNAME_OR_IPV4 = /^[\dA-Za-z](?:[\dA-Za-z.-]*[\dA-Za-z])?$/;
+const IPV6 = /^[\dA-Fa-f]*:[\dA-Fa-f:]*$/;
 const IPV4_CIDR = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/;
 
 export interface CoolifyServerTarget {
@@ -97,6 +104,10 @@ function validateDeployment(
 
   if (!coolify?.admin?.username) {
     errors.push('deployment.coolify.admin.username is required.');
+  } else if (!ADMIN_USERNAME.test(coolify.admin.username)) {
+    errors.push(
+      `deployment.coolify.admin.username "${coolify.admin.username}" is not valid: letters, digits, "_", "." and "-" only.`,
+    );
   }
 
   if (!coolify?.admin?.email) {
@@ -167,10 +178,18 @@ function resolveServer(
 
   if (!server.host) {
     errors.push(`${prefix}.host is required.`);
+  } else if (!HOSTNAME_OR_IPV4.test(server.host) && !IPV6.test(server.host)) {
+    errors.push(
+      `${prefix}.host "${server.host}" is not valid: a hostname or an IP address is required.`,
+    );
   }
 
   if (!server.ssh?.user) {
     errors.push(`${prefix}.ssh.user is required.`);
+  } else if (!SSH_USER.test(server.ssh.user)) {
+    errors.push(
+      `${prefix}.ssh.user "${server.ssh.user}" is not valid: a login name (lowercase letters, digits, "_", "." and "-", not starting with a digit or "-") is required.`,
+    );
   }
 
   const port = server.ssh?.port;
