@@ -55,15 +55,12 @@ None.
   net amount has `null` confidence in the snapshot.
 - BR-BPP-PURCHASE-INVOICE-HEADER-015 — `mantiene`: the `extracted` event payload keeps
   `extraFields` with their confidence as today.
-- BR-BPP-PURCHASE-INVOICE-HEADER-018 / BR-BPP-PURCHASE-INVOICE-HEADER-020 — `mantiene`: the review
-  still reads the total and the breakdown rows from `extractedData` by field name; the new key is not
-  read.
+- BR-BPP-PURCHASE-INVOICE-HEADER-018 — `mantiene`: the review still reads the total from `extractedData` by field name; the new key is not read.
+- BR-BPP-PURCHASE-INVOICE-HEADER-020 — `mantiene`: the review still reads the breakdown rows from `extractedData` by field name; the new key is not read.
 
 ### Nuevas
 
-- en `business-partner-portal/purchase-invoice-header` — `extractedData` guarda junto a cada valor
-  extraído la confianza del OCR por campo (de 0 a 1), copiada tal cual; es `null` cuando el OCR no la
-  dio, no leyó el valor o el valor lo calcula el mapeo en lugar de copiarlo del OCR
+- en `business-partner-portal/purchase-invoice-header` — `extractedData` guarda junto a cada valor extraído la confianza del OCR por campo (de 0 a 1), copiada tal cual, y `null` cuando el OCR no la dio, no leyó el valor o el valor lo calcula el mapeo
 
 ## Harness rules applicable
 

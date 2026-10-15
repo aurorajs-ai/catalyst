@@ -164,6 +164,7 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,

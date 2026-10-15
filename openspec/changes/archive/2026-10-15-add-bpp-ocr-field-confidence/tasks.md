@@ -29,4 +29,4 @@ iterating). Type check (specs included): `pnpm --filter aurora-back exec tsc --n
 
 ## 6. After archive
 
-- [ ] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the `extiende` of BR-BPP-PURCHASE-INVOICE-HEADER-017 and the new sibling rule in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md` (Spanish body). Verify: `pnpm br:generate && pnpm br:validate` exit 0 and the new rule is `active` with its body filled.
+- [x] 6.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the `extiende` of BR-BPP-PURCHASE-INVOICE-HEADER-017 and the new sibling rule in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md` (Spanish body). Verify: `pnpm br:generate && pnpm br:validate` exit 0 and the new rule is `active` with its body filled.
