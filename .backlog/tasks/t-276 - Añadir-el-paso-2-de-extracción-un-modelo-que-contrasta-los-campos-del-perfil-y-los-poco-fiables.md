@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-15 11:16'
+updated_date: '2026-10-15 11:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -34,7 +34,7 @@ ordinal: 145001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el OCR del paso 1 lee mal los campos que cada proveedor pone a su manera (el localizador por línea, el código de agencia), y no conoce al proveedor. Hace falta un segundo paso que, ya identificado el proveedor, busque esos campos con su contexto.
-Evidencia: PRD doc-12, decisiones 2, 3 y 8; PRD IAG7 F5 (localizador y código de agencia). El commit 86f9803e1 de la rama local task/T-271 tiene un adaptador de Claude con salida estructurada, el modo lote y el job aplazado con DelayedError, con sus tests, para reutilizar.
+Evidencia: PRD doc-12, decisiones 2, 3 y 8; PRD IAG7 F5 (localizador y código de agencia). La rama task/T-271 (commit 86f9803e1, en origin) tiene un adaptador de Claude con salida estructurada, el modo lote y el job aplazado con DelayedError, con sus tests: se pueden copiar ficheros concretos a mano; la rama no se fusiona.
 Hecho cuando: después de la identificación y antes del motor de reglas, un paso 2 opcional lee con un modelo los campos del perfil efectivo del proveedor y los campos con dato de confianza baja, concilia el resultado con el del paso 1 y marca las discrepancias.
 
 Artefactos nuevos permitidos: el puerto del paso 2 con su adaptador de Anthropic (backend/src/@app/business-partner-portal/anthropic/) y su adaptador vacío, y su cola.

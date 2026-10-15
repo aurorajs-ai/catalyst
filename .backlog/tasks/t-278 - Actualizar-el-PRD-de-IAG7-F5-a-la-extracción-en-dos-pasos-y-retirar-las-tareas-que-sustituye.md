@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-15 11:16'
+updated_date: '2026-10-15 11:26'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ Files to touch:
 - [ ] #2 T-167 y T-270 quedan archivadas o reorientadas con una nota que cita doc-12
 - [ ] #3 T-169 expresa el código de agencia como campo obligatorio del perfil de los proveedores afectados, con la regla del motor que decida el propietario
 - [ ] #4 T-272 depende de T-276 en vez de T-271, porque el job aplazado vive en el paso 2
-- [ ] #5 T-271 queda cerrada sin merge, con la referencia al commit 86f9803e1 en sus notas
+- [ ] #5 T-271 queda cerrada sin merge, con una nota que dice que su rama task/T-271 (commit 86f9803e1) se conserva en origin solo para copiar ficheros concretos, nunca para fusionarla
 <!-- AC:END -->
 
 ## Definition of Done
