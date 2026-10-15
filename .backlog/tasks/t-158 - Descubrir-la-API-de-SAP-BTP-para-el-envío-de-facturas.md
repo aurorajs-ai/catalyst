@@ -1,16 +1,16 @@
 ---
 id: T-158
-title: Descubrir la API de SAP BTP para el envío de facturas
-status: Blocked
+title: Descubrir el contrato de la app de BTP de ACME para el envío de facturas
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-15 07:48'
+updated_date: '2026-10-15 11:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'mode:supervised'
-  - 'bc:sap-integration'
+  - 'bc:acme'
 milestone: m-19
 dependencies: []
 documentation:
@@ -23,21 +23,23 @@ ordinal: 36001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el PRD ACME (F12) no fija el mecanismo de envío a SAP. Una sesión acotada debe identificar la API disponible, la entidad destino, el formato del acuse y la autenticación. De su resultado depende el diseño del conector, estimado entre 32 y 56 h.
-Evidencia: PRD ACME F12 y sección 7, riesgo API de SAP/BTP.
-Hecho cuando: un documento en el PRD del proyecto describe la API, con una llamada real de prueba y su respuesta.
+Problema: el PRD ACME (F12) no fija el mecanismo de envío. ACME confirmó el 2026-10-14 que las facturas no van a la API OData de S/4, sino a una app propia en BTP que las procesa antes de volcarlas en SAP. Su contrato tiene huecos que deciden el diseño de T-159: el acuse, la cuenta contable de cada línea, los impuestos sin código y los duplicados.
+Evidencia: especificación OpenAPI pública en https://sap-app.example.com/v3/api-docs. Tiene un único método, POST /travel/invoice, con un array de InvoiceDTO y una respuesta StandardResponse { content, lstMessage[{ messageType S|I|W|E, message }] }. El token se pide con OAuth2 client credentials (grant_type=client_credentials, response_type=token) a https://my-tenant.authentication.eu10.hana.ondemand.com/oauth/token. PRD ACME F12 y sección 7.
+Hecho cuando: un documento en el PRD del proyecto describe el contrato de la app con una llamada real de prueba y su respuesta, y fija el origen en el portal de cada campo del DTO.
 
-Test command: pnpm --filter aurora-back test sap-integration
+Test command: no aplica; el spike entrega un documento, sin código.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El documento fija protocolo, entidad destino, autenticación, formato del acuse y formato de los errores
-- [ ] #2 Incluye una llamada real de creación de factura contra el entorno de pruebas de ACME y su respuesta
-- [ ] #3 Fija cómo viajan las líneas, los impuestos y la consolidación bajo el proveedor español asociado
-- [ ] #4 Dice si SapClient sirve tal cual para escribir o qué le falta
-- [ ] #5 Responde, con una llamada de prueba por caso, qué hace el SAP de ACME cuando un impuesto llega sin indicador (solo sociedad y porcentaje): (a) un 0 % exento, intracomunitario, con inversión del sujeto pasivo o de importación; (b) una retención de IRPF, que en SAP es tipo + código (T059P/T059Z); (c) un recargo de equivalencia junto a un IVA en la misma línea
-- [ ] #6 Fija qué viaja por cada impuesto: el indicador de SAP (tax.externalId), el porcentaje con el código de sociedad (legalEntity.externalId), o los dos; y si SAP compara importes o solo los recalcula
+- [ ] #1 El documento fija el contrato de POST /travel/invoice: obtención del token, forma del cuerpo (array de InvoiceDTO), formato del acuse (qué devuelve content) y formato de los errores (código HTTP y lstMessage)
+- [ ] #2 Incluye una llamada real de creación de factura contra el entorno QAS de ACME, con su petición y su respuesta, sin credenciales en el documento
+- [ ] #3 Asigna a cada campo de InvoiceDTO, InvoicePositionDTO, InvoiceTaxDTO e InvoicePositionTaxDTO su origen en el portal (cabecera, línea, impuesto, sociedad, proveedor o campo personalizado del perfil), o lo marca como sin origen
+- [ ] #4 Fija de dónde sale el glAccount de cada línea, que el portal no tiene hoy
+- [ ] #5 Responde, con una llamada de prueba por caso, qué hace la app cuando un impuesto llega sin taxCode (solo taxPercent): (a) un 0 % exento, intracomunitario, con inversión del sujeto pasivo o de importación; (b) una retención de IRPF, que el contrato no modela; (c) un recargo de equivalencia junto a un IVA en la misma línea
+- [ ] #6 Fija si la app compara los importes o los recalcula, y qué hace con una reference repetida del mismo proveedor, porque de eso depende la idempotencia de T-159
+- [ ] #7 Fija cómo viaja una factura consolidada bajo el proveedor español asociado (supplierNumber y supplierDocument)
+- [ ] #8 Dice qué parte del envío es del producto (puerto en business-partner-portal, cola, estados y acuse) y qué parte es del adaptador de @app/acme (token, traducción a InvoiceDTO y lectura de StandardResponse)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,6 +54,8 @@ Test command: pnpm --filter aurora-back test sap-integration
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28 (sesión de T-124): según el equipo de SAP de ACME, su SAP deduce el indicador de impuesto con la sociedad y el porcentaje. De las respuestas de este spike depende activar legalEntity.sendWithUnmatchedTaxes en ACME (T-211) y el contenido por impuesto del envío (T-159). En SAP cada indicador es soportado o repercutido (T007A-MWART), y las retenciones son otra estructura (T059P/T059Z).
+
+2026-10-15: el destino cambia de S/4 a la app de BTP de ACME. El SapClient ya no participa en el envío: el host y la autenticación son otros. La pregunta de T-211 sigue viva con otra forma: activar sendWithUnmatchedTaxes en ACME depende de qué hace la app con un impuesto sin taxCode (criterio #5). El localizador y el código de agencia, que extrae el paso 2 (T-276), van a InvoicePositionDTO.assignment y a InvoiceDTO.clientId.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -60,5 +64,10 @@ Test command: pnpm --filter aurora-back test sap-integration
 created: 2026-10-15 07:48
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-158/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-10-15 11:33
+---
+2026-10-15: sesión interactiva viva en el worktree .claude/worktrees/T-158 (rama task/T-158). El destino del envío pasa a ser una app propia de ACME en BTP (POST /travel/invoice, OAuth2 client credentials contra XSUAA), no la API OData de S/4.
 ---
 <!-- COMMENTS:END -->
