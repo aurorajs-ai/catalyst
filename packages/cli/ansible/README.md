@@ -48,8 +48,10 @@ Two environment variables, never `aurora.yaml`:
 They travel only on the standard input of the remote process: the first line feeds `sudo -S`, the
 next one is a JSON object that `run-playbook.sh` turns into environment variables of the playbook
 run. They never appear in an argument list, a log, console output or a file. Every task that reads
-one has `no_log: true`, and a test rejects a task that combines `environment:` with a secret lookup
-(Ansible renders `environment:` into the module's command line, which any process list shows).
+one has `no_log: true`, and a test rejects a task whose `environment:` references a secret (Ansible
+renders `environment:` into the module's command line, which any process list shows). The admin
+password reaches Coolify only as a line of `/data/coolify/source/.env`, written by the `coolify` role
+before Coolify's installer runs, so the installer never receives it in its environment or arguments.
 
 The Coolify admin account is created by Coolify's own seeder, which rejects the account silently
 (its installer still exits 0) when:
@@ -147,7 +149,7 @@ multipass delete --purge t160
 The cloud-init file creates a user with your public key and passwordless sudo. Then check:
 
 - `provision` exits 0 and prints the tunnel; through the tunnel `curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/login` prints `200`.
-- On the server, `sudo ufw show added` lists the three declared rules, and
+- On the server, `sudo ufw show added` lists exactly one rule, `allow <ssh port>/tcp`, and
   `sudo docker exec coolify-db psql -U coolify -d coolify -tAc "select is_registration_enabled from instance_settings"` prints `f`.
 - A second `provision` reports `0 item(s) changed` and the audit exits 0.
 - From the laptop, `nc -z <ip> 8000` fails while `nc -z <ip> <ssh port>` succeeds.
