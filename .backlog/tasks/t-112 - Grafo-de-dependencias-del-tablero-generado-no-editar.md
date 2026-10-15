@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 21:22'
+updated_date: '2026-10-15 21:42'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-158 [In Progress] - Descubrir el contrato de la app de BTP de IAG7 para el envío de facturas
-  T-160.2 [To Do] - Desplegar con el CLI una aplicación de catalyst new en un servidor Coolify aprovisionado
+  T-160.2 [In Progress] - Desplegar con el CLI una aplicación de catalyst new en un servidor Coolify aprovisionado
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
