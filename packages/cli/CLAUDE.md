@@ -69,7 +69,7 @@ The `provision` command automates Aurora project infrastructure setup. The provi
 - `plesk`: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub (`DeployService`).
 - `coolify`: the server layer (hardening, firewall, Docker, Coolify at a pinned version) applied over SSH by an Ansible bundle (`ProvisionService`).
 
-**Commands:** `aurora provision [--env dev] [--target back]`, `aurora provision audit [--env dev]`
+**Commands:** `aurora provision [--env dev] [--target back] [--full-upgrade]`, `aurora provision audit [--env dev]`. `--full-upgrade` (Coolify only) also upgrades every installed package, which can upgrade Docker and restart Coolify and the applications; without it only security updates are applied. The audit never takes it.
 
 **Architecture:** Hexagonal / Ports & Adapters pattern under `src/deploy/`:
 

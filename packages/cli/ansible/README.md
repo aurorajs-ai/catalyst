@@ -73,13 +73,21 @@ catalyst provision -c aurora.yaml          # applies the server layer
 catalyst provision audit -c aurora.yaml    # compares, changes nothing, exits non-zero on drift
 ```
 
-`provision` leaves the server with: package upgrades and unattended security updates; the automatic
+`provision` leaves the server with: the pending security updates applied and unattended security
+updates enabled; the automatic
 reboot window of `deployment.host.automatic_reboot` (`"HH:MM"` server time, or `false`); SSH password
 login off and `PermitRootLogin prohibit-password`; `fail2ban` with the `sshd` jail; `ufw` with
 Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
 `deployment.coolify.version` with auto-update off and Coolify's record of its own host using
 `server.ssh.port` (Coolify's container reaches the host over SSH on that port).
 
+- Only the security origin (`Ubuntu:<release>/<codename>-security`) is upgraded, the same one
+  unattended-upgrades uses, so an untouched server stays clean for the audit. Other updates wait for
+  `catalyst provision --full-upgrade`, which runs `apt upgrade: dist` once. It can upgrade Docker,
+  and a Docker upgrade restarts Coolify and every application on the server (about a minute of
+  downtime). The audit never upgrades and never requests the full upgrade: it reports drift only
+  for a pending security update, read with `apt-get -s` from the package index the daily update
+  keeps fresh.
 - Docker comes from `get.docker.com`, the same script Coolify's installer uses, so it is the latest
   release at the time of the install. It is installed, together with the `ufw-docker` rules, before
   Coolify's installer starts any container.

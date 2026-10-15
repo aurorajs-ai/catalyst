@@ -8,7 +8,7 @@ An application created with `catalyst new` has no supported deployment target: t
 - **BREAKING**: `catalyst provision` requires `deployment.provider`. An existing `aurora.yaml` without it fails with an error that tells the developer to add `deployment.provider: plesk`. The other commands (`deploy`, `env`, `sheets`, `pipeline`) do not read the key and keep working unchanged.
 - **The provider is resolved once per run.** `plesk` runs the current Plesk/IONOS/GitHub choreography unchanged. `coolify` runs the new server-provisioning flow.
 - **Server provisioning for `coolify`** (`catalyst provision`): for each distinct server of the selected environments, the CLI connects over SSH from the developer laptop, uploads an Ansible playbook shipped inside the npm package, installs a pinned `ansible-core` on the target, and runs the playbook there in local mode. The playbook applies:
-  - Ubuntu package updates and `unattended-upgrades` (security origins, daily, with the declared reboot policy);
+  - Ubuntu security updates and `unattended-upgrades` (security origin, daily, with the declared reboot policy); `provision --full-upgrade` also upgrades every other package, on request;
   - SSH key-only login, applied only after a key login has been proven;
   - `fail2ban` with an explicit `sshd` jail;
   - a host firewall (`ufw` + `ufw-docker` on the `DOCKER-USER` chain) that opens 22, 80 and 443 only;

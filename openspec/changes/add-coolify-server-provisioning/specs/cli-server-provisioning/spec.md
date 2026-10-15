@@ -108,7 +108,7 @@ Before changing anything, provisioning SHALL verify that the target runs a Cooli
 
 ### Requirement: Server layer is applied by the CLI
 For each distinct server of the selected environments, `catalyst provision` with provider `coolify` SHALL leave the server in this state:
-- Ubuntu packages upgraded, and `unattended-upgrades` enabled for security origins with a daily run;
+- pending security updates (the `${distro_id}:${distro_codename}-security` origin) applied, and `unattended-upgrades` enabled for that origin with a daily run; packages from other origins are not upgraded unless the run asks for it with `--full-upgrade`;
 - automatic reboot after updates at the declared `deployment.host.automatic_reboot` time, or disabled when the declaration is `false`;
 - SSH password authentication disabled and root login restricted to keys;
 - `fail2ban` running with an enabled `sshd` jail;
@@ -119,6 +119,14 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Fresh server
 - **WHEN** provisioning runs against a fresh Ubuntu 24.04 server
 - **THEN** every item of the server layer holds when the command exits, and the command exits zero
+
+#### Scenario: Only security updates by default
+- **WHEN** provisioning runs on a server with pending updates from the security origin and from other origins, without `--full-upgrade`
+- **THEN** only the security updates are installed, the installed Docker version is unchanged, no container restarts because of the run, and a second run reports 0 changed items
+
+#### Scenario: Full upgrade on request
+- **WHEN** `catalyst provision --full-upgrade` runs on a server with pending updates from any origin
+- **THEN** every installed package is upgraded (except updates deferred by apt's phasing), which can upgrade Docker and restart Coolify and the applications, and the command exits zero; the flag is not accepted by `catalyst provision audit` and is rejected when `deployment.provider` is not `coolify`
 
 #### Scenario: Private-range neighbour blocked
 - **WHEN** a host in the same cloud private network (for example `10.1.0.5`, outside the declared pool) connects to a Docker-published port other than 80 or 443
@@ -168,6 +176,10 @@ A second `catalyst provision` run against a server already in the declared state
 #### Scenario: Password login re-enabled by hand
 - **WHEN** someone set `PasswordAuthentication yes` on the server after provisioning
 - **THEN** the audit reports the SSH configuration item as drifted, exits non-zero, and the server still has `PasswordAuthentication yes`
+
+#### Scenario: Pending security update
+- **WHEN** a package with a pending update from the security origin is installed on the server
+- **THEN** the audit reports the package update item as drifted, exits non-zero, and installs nothing; pending updates from other origins are not drift
 
 #### Scenario: Ansible environment missing
 - **WHEN** the audit runs against a server that has no Ansible environment for the pinned versions of this CLI
