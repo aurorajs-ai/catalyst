@@ -12,12 +12,27 @@ export interface DnsLookup {
   resolveMx(domain: string): Promise<MxRecord[]>;
 }
 
-/** A failed lookup (NXDOMAIN, no data) means the domain has no such record. */
-async function recordsOf<T>(lookup: () => Promise<T[]>): Promise<T[]> {
+/** The only resolver errors that mean "the domain has no such record". */
+const NO_RECORD_CODES: ReadonlySet<string> = new Set(['ENODATA', 'ENOTFOUND']);
+
+/**
+ * NXDOMAIN and no-data mean the domain has no such record. Any other failure
+ * (timeout, refused, server failure) says nothing about the domain, so it
+ * propagates instead of reading as an invalid email.
+ */
+async function recordsOf<T>(domain: string, lookup: () => Promise<T[]>): Promise<T[]> {
   try {
     return await lookup();
-  } catch {
-    return [];
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? 'unknown error';
+    if (NO_RECORD_CODES.has(code)) {
+      return [];
+    }
+
+    throw new Error(
+      `The DNS lookup for the domain "${domain}" failed (${code}), so deployment.coolify.admin.email could not be checked. Check the DNS resolver of this machine and run again.`,
+      { cause: error },
+    );
   }
 }
 
@@ -37,12 +52,12 @@ export async function assertAdminEmailDomain(
 ): Promise<void> {
   const domain = email.slice(email.lastIndexOf('@') + 1);
 
-  const mx = await recordsOf(() => lookup.resolveMx(domain));
+  const mx = await recordsOf(domain, () => lookup.resolveMx(domain));
   const hasMailRecords =
     mx.length > 0
       ? mx.some((record) => !isNullMx(record))
-      : (await recordsOf(() => lookup.resolve4(domain))).length > 0 ||
-        (await recordsOf(() => lookup.resolve6(domain))).length > 0;
+      : (await recordsOf(domain, () => lookup.resolve4(domain))).length > 0 ||
+        (await recordsOf(domain, () => lookup.resolve6(domain))).length > 0;
 
   if (!hasMailRecords) {
     throw new Error(
