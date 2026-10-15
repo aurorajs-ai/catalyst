@@ -1,9 +1,10 @@
 ---
 id: T-274
 title: Crear el diccionario de campos de extracción con un contexto por campo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 10:59'
+updated_date: '2026-10-15 19:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
