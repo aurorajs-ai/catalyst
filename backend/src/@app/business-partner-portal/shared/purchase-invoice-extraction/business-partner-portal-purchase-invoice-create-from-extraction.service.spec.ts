@@ -11,6 +11,33 @@ const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const LINKED_AT = new Date('2026-09-01T10:05:00Z');
 const RECEIVED_STATE_ID = '11111111-1111-4111-8111-111111111111';
 
+const NO_HEADER_CONFIDENCE = {
+  supplierTaxId: null,
+  supplierName: null,
+  supplierAddress: null,
+  customerTaxId: null,
+  invoiceNumber: null,
+  invoiceDate: null,
+  dueDate: null,
+  paymentTerms: null,
+  currencyCode: null,
+  subtotal: null,
+  totalTax: null,
+  total: null,
+};
+const NO_LINE_CONFIDENCE = {
+  description: null,
+  quantity: null,
+  unitPrice: null,
+  amount: null,
+  taxRate: null,
+};
+const NO_TAX_CONFIDENCE = {
+  rate: null,
+  taxableAmount: null,
+  taxAmount: null,
+};
+
 const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
   classification: { isInvoice: true, confidence: 0.9 },
   header: {
@@ -26,12 +53,27 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
     subtotal: 100,
     totalTax: 21,
     total: 121,
+    confidence: NO_HEADER_CONFIDENCE,
   },
   lines: [
-    { description: 'Widget', quantity: 2, unitPrice: 10, amount: 20, taxRate: 21 },
-    { description: 'Service', quantity: 1, unitPrice: 80, amount: 80, taxRate: null },
+    {
+      description: 'Widget',
+      quantity: 2,
+      unitPrice: 10,
+      amount: 20,
+      taxRate: 21,
+      confidence: NO_LINE_CONFIDENCE,
+    },
+    {
+      description: 'Service',
+      quantity: 1,
+      unitPrice: 80,
+      amount: 80,
+      taxRate: null,
+      confidence: NO_LINE_CONFIDENCE,
+    },
   ],
-  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21 }],
+  taxes: [{ rate: 21, taxableAmount: 100, taxAmount: 21, confidence: NO_TAX_CONFIDENCE }],
   extraFields: [],
   tables: [],
   rawResponse: {},
@@ -42,10 +84,24 @@ const taxInclusiveOcrResult = (total = 220): BusinessPartnerPortalInvoiceOcrResu
   ...ocrResult(),
   header: { ...ocrResult().header, subtotal: 200, totalTax: 20, total },
   lines: [
-    { description: 'Room', quantity: 1, unitPrice: 110, amount: 110, taxRate: 10 },
-    { description: 'Breakfast', quantity: null, unitPrice: null, amount: 110, taxRate: 10 },
+    {
+      description: 'Room',
+      quantity: 1,
+      unitPrice: 110,
+      amount: 110,
+      taxRate: 10,
+      confidence: NO_LINE_CONFIDENCE,
+    },
+    {
+      description: 'Breakfast',
+      quantity: null,
+      unitPrice: null,
+      amount: 110,
+      taxRate: 10,
+      confidence: NO_LINE_CONFIDENCE,
+    },
   ],
-  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20 }],
+  taxes: [{ rate: 10, taxableAmount: 200, taxAmount: 20, confidence: NO_TAX_CONFIDENCE }],
 });
 
 const catalogTax = (id: string, percentage: number) => ({
@@ -352,10 +408,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       ...ocrResult(),
       header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
       lines: [
-        { description: 'Room', quantity: null, unitPrice: null, amount: 200, taxRate: null },
-        { description: 'Breakfast', quantity: null, unitPrice: null, amount: 61, taxRate: null },
+        {
+          description: 'Room',
+          quantity: null,
+          unitPrice: null,
+          amount: 200,
+          taxRate: null,
+          confidence: NO_LINE_CONFIDENCE,
+        },
+        {
+          description: 'Breakfast',
+          quantity: null,
+          unitPrice: null,
+          amount: 61,
+          taxRate: null,
+          confidence: NO_LINE_CONFIDENCE,
+        },
       ],
-      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73 }],
+      taxes: [{ rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE }],
       ...overrides,
     });
     const breakdown = () => calls.find((call) => call.name === 'taxBreakdown')!.payload;
@@ -394,7 +464,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         extractedData: { taxBreakdowns: unknown[] };
       };
       expect(header.extractedData.taxBreakdowns).toEqual([
-        { percentage: 10, base: 237.27, amount: 23.73 },
+        {
+          percentage: 10,
+          base: 237.27,
+          amount: 23.73,
+          confidence: { percentage: null, base: null, amount: null },
+        },
       ]);
       const document = calls.find((call) => call.name === 'document')!.payload;
       expect(document.ocrData).toEqual(documentOutcome.ocrData);
@@ -454,7 +529,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         corvelaOcrResult({
           header: { ...corvelaOcrResult().header, subtotal: 100, totalTax: 7, total: 107 },
           lines: [],
-          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7 }],
+          taxes: [{ rate: null, taxableAmount: null, taxAmount: 7, confidence: NO_TAX_CONFIDENCE }],
         }),
       );
 

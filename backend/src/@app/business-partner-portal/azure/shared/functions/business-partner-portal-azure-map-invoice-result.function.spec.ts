@@ -86,6 +86,20 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         subtotal: 100.455,
         totalTax: 21.0956,
         total: 121.5506,
+        confidence: {
+          supplierTaxId: 0.9,
+          supplierName: 0.9,
+          supplierAddress: null,
+          customerTaxId: 0.9,
+          invoiceNumber: 0.9,
+          invoiceDate: 0.9,
+          dueDate: 0.9,
+          paymentTerms: 0.9,
+          currencyCode: 0.9,
+          subtotal: 0.9,
+          totalTax: 0.9,
+          total: 0.9,
+        },
       });
     });
 
@@ -169,7 +183,10 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
     it('returns null everywhere, and empty collections, for an empty analysis', () => {
       const mapped = businessPartnerPortalAzureMapInvoiceResult({}, ['Anything']);
 
-      expect(Object.values(mapped.header).every((value) => value === null)).toBe(true);
+      const { confidence, ...headerValues } = mapped.header;
+
+      expect(Object.values(headerValues).every((value) => value === null)).toBe(true);
+      expect(Object.values(confidence).every((value) => value === null)).toBe(true);
       expect(mapped.lines).toEqual([]);
       expect(mapped.taxes).toEqual([]);
       expect(mapped.extraFields).toEqual([]);
@@ -188,6 +205,13 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
           unitPrice: 30.125,
           amount: 60.25,
           taxRate: 0,
+          confidence: {
+            description: 0.9,
+            quantity: 0.9,
+            unitPrice: 0.9,
+            amount: 0.9,
+            taxRate: 0.9,
+          },
         },
         {
           description: 'Fictitious service B',
@@ -195,6 +219,13 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
           unitPrice: 40.205,
           amount: 40.205,
           taxRate: null,
+          confidence: {
+            description: 0.9,
+            quantity: 0.9,
+            unitPrice: 0.9,
+            amount: 0.9,
+            taxRate: null,
+          },
         },
       ]);
     });
@@ -204,7 +235,20 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       result.documents![0]!.fields!.Items = { valueArray: [item({})] };
 
       expect(businessPartnerPortalAzureMapInvoiceResult(result, []).lines).toEqual([
-        { description: null, quantity: null, unitPrice: null, amount: null, taxRate: null },
+        {
+          description: null,
+          quantity: null,
+          unitPrice: null,
+          amount: null,
+          taxRate: null,
+          confidence: {
+            description: null,
+            quantity: null,
+            unitPrice: null,
+            amount: null,
+            taxRate: null,
+          },
+        },
       ]);
     });
   });
@@ -214,8 +258,18 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const { taxes } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
 
       expect(taxes).toEqual([
-        { rate: 21, taxableAmount: null, taxAmount: 16.125 },
-        { rate: 10, taxableAmount: null, taxAmount: 5.0125 },
+        {
+          rate: 21,
+          taxableAmount: null,
+          taxAmount: 16.125,
+          confidence: { rate: 0.9, taxableAmount: null, taxAmount: 0.9 },
+        },
+        {
+          rate: 10,
+          taxableAmount: null,
+          taxAmount: 5.0125,
+          confidence: { rate: 0.9, taxableAmount: null, taxAmount: 0.9 },
+        },
       ]);
     });
 
@@ -239,7 +293,229 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       result.documents![0]!.fields!.TaxDetails = { valueArray: [item({ Amount: money(5) })] };
 
       expect(businessPartnerPortalAzureMapInvoiceResult(result, []).taxes).toEqual([
-        { rate: null, taxableAmount: null, taxAmount: 5 },
+        {
+          rate: null,
+          taxableAmount: null,
+          taxAmount: 5,
+          confidence: { rate: null, taxableAmount: null, taxAmount: 0.9 },
+        },
+      ]);
+    });
+  });
+
+  describe('field confidence', () => {
+    // Each field gets its own confidence, so a test fails when the adapter copies the confidence
+    // of another field, rounds it, or fills a default.
+    const withConfidence = (
+      field: BusinessPartnerPortalAzureField,
+      confidence: number,
+    ): BusinessPartnerPortalAzureField => ({ ...field, confidence });
+
+    const distinctInvoice = (): BusinessPartnerPortalAzureAnalyzeResult => ({
+      documents: [
+        {
+          fields: {
+            VendorTaxId: withConfidence(text('XX00000001'), 0.11),
+            VendorName: withConfidence(text('Fictitious Supplies Ltd'), 0.123456),
+            VendorAddress: withConfidence(
+              { valueAddress: { streetAddress: '1 Fictitious Street', city: 'Madrid' } },
+              0.13,
+            ),
+            CustomerTaxId: withConfidence(text('XX00000002'), 0.14),
+            InvoiceId: withConfidence(text('FCT-0001'), 0.15),
+            InvoiceDate: withConfidence(date('2026-02-01'), 0.16),
+            DueDate: withConfidence(date('2026-03-03'), 0.17),
+            PaymentTerm: withConfidence(text('Net 30'), 0.18),
+            CurrencyCode: withConfidence(text('EUR'), 0.19),
+            SubTotal: withConfidence(money(100), 0.21),
+            TotalTax: withConfidence(money(21), 0.22),
+            InvoiceTotal: withConfidence(money(121), 0.23),
+            Items: {
+              valueArray: [
+                item({
+                  Description: withConfidence(text('Fictitious service A'), 0.31),
+                  Quantity: { content: '2', valueNumber: 2, confidence: 0.32 },
+                  UnitPrice: withConfidence(money(30), 0.33),
+                  Amount: withConfidence(money(60), 0.34),
+                  TaxRate: withConfidence(text('21%'), 0.35),
+                }),
+              ],
+            },
+            TaxDetails: {
+              valueArray: [
+                item({
+                  Rate: withConfidence(text('21%'), 0.41),
+                  Amount: withConfidence(money(12.6), 0.42),
+                }),
+              ],
+            },
+          },
+        },
+      ],
+    });
+
+    it('copies the confidence of each header field unrounded, with one for the whole address', () => {
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+
+      expect(header.confidence).toEqual({
+        supplierTaxId: 0.11,
+        supplierName: 0.123456,
+        supplierAddress: 0.13,
+        customerTaxId: 0.14,
+        invoiceNumber: 0.15,
+        invoiceDate: 0.16,
+        dueDate: 0.17,
+        paymentTerms: 0.18,
+        currencyCode: 0.19,
+        subtotal: 0.21,
+        totalTax: 0.22,
+        total: 0.23,
+      });
+    });
+
+    it('takes the currency confidence from InvoiceTotal when the value falls back to it', () => {
+      const result = distinctInvoice();
+      delete result.documents![0]!.fields!.CurrencyCode;
+      result.documents![0]!.fields!.InvoiceTotal = withConfidence(money(121, 'USD'), 0.23);
+
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(header.currencyCode).toBe('USD');
+      expect(header.confidence.currencyCode).toBe(0.23);
+    });
+
+    it('gives a null currency confidence when neither source holds a currency', () => {
+      const result = distinctInvoice();
+      delete result.documents![0]!.fields!.CurrencyCode;
+      result.documents![0]!.fields!.InvoiceTotal = withConfidence(
+        { content: '121', valueCurrency: { amount: 121 } },
+        0.23,
+      );
+
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(header.currencyCode).toBeNull();
+      expect(header.confidence.currencyCode).toBeNull();
+    });
+
+    it('gives a null address confidence when the provider read no VendorAddress', () => {
+      const result = distinctInvoice();
+      delete result.documents![0]!.fields!.VendorAddress;
+
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(header.supplierAddress).toBeNull();
+      expect(header.confidence.supplierAddress).toBeNull();
+    });
+
+    it('gives a null confidence to a field with content but no confidence', () => {
+      const result = distinctInvoice();
+      result.documents![0]!.fields!.VendorTaxId = {
+        content: 'XX00000001',
+        valueString: 'XX00000001',
+      };
+
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(header.supplierTaxId).toBe('XX00000001');
+      expect(header.confidence.supplierTaxId).toBeNull();
+      expect(header.confidence.supplierName).toBe(0.123456);
+    });
+
+    it('gives a null confidence to a field the provider did not read', () => {
+      const result = distinctInvoice();
+      delete result.documents![0]!.fields!.DueDate;
+
+      const { header } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(header.dueDate).toBeNull();
+      expect(header.confidence.dueDate).toBeNull();
+    });
+
+    it('copies the confidence of each line field, including the quantity', () => {
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+
+      expect(lines[0]!.confidence).toEqual({
+        description: 0.31,
+        quantity: 0.32,
+        unitPrice: 0.33,
+        amount: 0.34,
+        taxRate: 0.35,
+      });
+    });
+
+    it('gives a null confidence to an unread line field', () => {
+      const result = distinctInvoice();
+      delete result.documents![0]!.fields!.Items!.valueArray![0]!.valueObject!.Quantity;
+
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(lines[0]!.quantity).toBeNull();
+      expect(lines[0]!.confidence.quantity).toBeNull();
+      expect(lines[0]!.confidence.unitPrice).toBe(0.33);
+    });
+
+    it('gives a null tax-rate confidence to a line rate that is not a number', () => {
+      const result = distinctInvoice();
+      result.documents![0]!.fields!.Items!.valueArray![0]!.valueObject!.TaxRate = withConfidence(
+        text('n/a'),
+        0.35,
+      );
+
+      const { lines } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(lines[0]!.taxRate).toBeNull();
+      expect(lines[0]!.confidence.taxRate).toBeNull();
+    });
+
+    it('copies the confidence of each tax field and keeps the taxable amount null', () => {
+      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(distinctInvoice(), []);
+
+      expect(taxes[0]!.confidence).toEqual({ rate: 0.41, taxableAmount: null, taxAmount: 0.42 });
+    });
+
+    it('gives a null rate confidence to a tax rate that is not a number', () => {
+      const result = distinctInvoice();
+      result.documents![0]!.fields!.TaxDetails!.valueArray![0]!.valueObject!.Rate = withConfidence(
+        text('n/a'),
+        0.41,
+      );
+
+      const { taxes } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(taxes[0]!.rate).toBeNull();
+      expect(taxes[0]!.confidence.rate).toBeNull();
+      expect(taxes[0]!.confidence.taxAmount).toBe(0.42);
+    });
+
+    it('gives each line and each tax its own confidence', () => {
+      const result = distinctInvoice();
+      const fields = result.documents![0]!.fields!;
+      fields.Items!.valueArray!.push(
+        item({
+          Description: withConfidence(text('Fictitious service B'), 0.51),
+          Quantity: { content: '1', valueNumber: 1, confidence: 0.52 },
+          UnitPrice: withConfidence(money(40), 0.53),
+          Amount: withConfidence(money(40), 0.54),
+          TaxRate: withConfidence(text('10%'), 0.55),
+        }),
+      );
+      fields.TaxDetails!.valueArray!.push(
+        item({
+          Rate: withConfidence(text('10%'), 0.61),
+          Amount: withConfidence(money(4), 0.62),
+        }),
+      );
+
+      const { lines, taxes } = businessPartnerPortalAzureMapInvoiceResult(result, []);
+
+      expect(lines.map(({ confidence }) => confidence)).toEqual([
+        { description: 0.31, quantity: 0.32, unitPrice: 0.33, amount: 0.34, taxRate: 0.35 },
+        { description: 0.51, quantity: 0.52, unitPrice: 0.53, amount: 0.54, taxRate: 0.55 },
+      ]);
+      expect(taxes.map(({ confidence }) => confidence)).toEqual([
+        { rate: 0.41, taxableAmount: null, taxAmount: 0.42 },
+        { rate: 0.61, taxableAmount: null, taxAmount: 0.62 },
       ]);
     });
   });

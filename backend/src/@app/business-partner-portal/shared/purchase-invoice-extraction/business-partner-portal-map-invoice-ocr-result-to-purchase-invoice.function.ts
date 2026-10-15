@@ -4,7 +4,10 @@ import type {
   BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput,
   BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
 } from '@api/graphql.js';
-import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
+import type {
+  BusinessPartnerPortalInvoiceOcrConfidence,
+  BusinessPartnerPortalInvoiceOcrResult,
+} from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
 import type { BusinessPartnerPortalDeducedBreakdownTaxRate } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
 import { businessPartnerPortalReconcileInvoiceLineAmounts } from './business-partner-portal-reconcile-invoice-line-amounts.function.js';
@@ -34,11 +37,66 @@ type MappedTaxBreakdowns = WithoutGeneratedKeys<
   'purchaseInvoiceHeaderId'
 >[];
 
+// The fields the extraction writes: the generated create inputs also carry optional keys it never
+// sets, so each confidence type is derived from these lists. A written field that is not listed
+// fails the excess-property check, and a listed one needs its confidence to compile.
+type WrittenHeaderKey =
+  | 'supplierLegalName'
+  | 'supplierTin'
+  | 'supplierAddressLine1'
+  | 'supplierAddressLine2'
+  | 'supplierCity'
+  | 'supplierPostalCode'
+  | 'supplierProvince'
+  | 'supplierCountryCode'
+  | 'legalEntityTin'
+  | 'supplierInvoiceNumber'
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'currencyCode'
+  | 'subtotal'
+  | 'taxAmount'
+  | 'totalAmount'
+  | 'discountAmount'
+  | 'paidAmount'
+  | 'legalEntityId';
+type WrittenHeaderFields = Required<Pick<MappedHeaderFields, WrittenHeaderKey>>;
+
+type MappedPosition = MappedPositions[number]['position'];
+type WrittenPositionKey =
+  | 'positionNumber'
+  | 'description'
+  | 'quantity'
+  | 'unitPrice'
+  | 'discountPercent'
+  | 'discountAmount'
+  | 'subtotal'
+  | 'positionTotal';
+type WrittenPositionFields = Required<Pick<MappedPosition, WrittenPositionKey>>;
+
+type MappedPositionTax = MappedPositions[number]['taxes'][number];
+type WrittenPositionTaxFields = Required<Pick<MappedPositionTax, 'percentage'>>;
+
+type MappedTaxBreakdown = MappedTaxBreakdowns[number];
+type WrittenTaxBreakdownFields = Required<
+  Pick<MappedTaxBreakdown, 'percentage' | 'base' | 'amount'>
+>;
+
 /** What the pipeline stored in `purchase-invoice-header.extractedData`, in Aurora field names. */
 export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
-  header: MappedHeaderFields;
-  positions: MappedPositions;
-  taxBreakdowns: MappedTaxBreakdowns;
+  header: MappedHeaderFields & {
+    confidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenHeaderFields>;
+  };
+  positions: {
+    position: MappedPosition;
+    taxes: (MappedPositionTax & {
+      confidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenPositionTaxFields>;
+    })[];
+    confidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenPositionFields>;
+  }[];
+  taxBreakdowns: (MappedTaxBreakdown & {
+    confidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenTaxBreakdownFields>;
+  })[];
 }
 
 /** What a tax-inclusive conversion of the line amounts changed: the data of its trace. */
@@ -98,12 +156,15 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * The header also carries `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR
  * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns }` of these same
  * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
- * review edits; its `header` excludes the flag and the snapshot itself.
+ * review edits; its `header` excludes the flag and the snapshot itself. Each snapshot row also
+ * carries a sibling `confidence` with the OCR confidence of every value copied from the OCR, and
+ * `null` for a value that is computed, deduced or set without reading; the invoice rows carry none.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-018
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,
@@ -116,7 +177,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   const { header } = result;
   const address = header.supplierAddress;
 
-  const headerFields: MappedHeaderFields = {
+  const headerFields: WrittenHeaderFields = {
     supplierLegalName: header.supplierName,
     supplierTin: header.supplierTaxId,
     supplierAddressLine1: cutTo(address?.addressLine1, ADDRESS_LINE_MAX_LENGTH),
@@ -138,6 +199,33 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     legalEntityId: context.legalEntityId,
   };
 
+  // The address columns share the one confidence the OCR gives its address; a column without a
+  // value has none.
+  const addressConfidence = (column: string | null): number | null =>
+    column === null ? null : header.confidence.supplierAddress;
+
+  const headerConfidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenHeaderFields> = {
+    supplierLegalName: header.confidence.supplierName,
+    supplierTin: header.confidence.supplierTaxId,
+    supplierAddressLine1: addressConfidence(headerFields.supplierAddressLine1),
+    supplierAddressLine2: addressConfidence(headerFields.supplierAddressLine2),
+    supplierCity: addressConfidence(headerFields.supplierCity),
+    supplierPostalCode: addressConfidence(headerFields.supplierPostalCode),
+    supplierProvince: addressConfidence(headerFields.supplierProvince),
+    supplierCountryCode: addressConfidence(headerFields.supplierCountryCode),
+    legalEntityTin: header.confidence.customerTaxId,
+    supplierInvoiceNumber: header.confidence.invoiceNumber,
+    invoiceDate: header.confidence.invoiceDate,
+    dueDate: header.confidence.dueDate,
+    currencyCode: header.confidence.currencyCode,
+    subtotal: header.confidence.subtotal,
+    taxAmount: header.confidence.totalTax,
+    totalAmount: header.confidence.total,
+    discountAmount: null,
+    paidAmount: null,
+    legalEntityId: null,
+  };
+
   const reconciliation = businessPartnerPortalReconcileInvoiceLineAmounts({
     lines: result.lines,
     subtotal: header.subtotal,
@@ -148,10 +236,12 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   const deduction = context.taxRateDeduction ?? null;
   const deducedLineRate = reconciliation.reading === 'TAX_INCLUSIVE' ? deduction?.percentage : null;
 
+  const snapshotPositions: BusinessPartnerPortalPurchaseInvoiceExtractedData['positions'] = [];
+
   const positions: MappedPositions = result.lines.map((line, index) => {
     const hasQuantityAndUnitPrice = line.quantity !== null && line.unitPrice !== null;
 
-    return {
+    const row: MappedPositions[number] = {
       position: {
         positionNumber: index + 1,
         description: (line.description ?? '').slice(0, POSITION_DESCRIPTION_MAX_LENGTH),
@@ -172,6 +262,29 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
             ? [{ percentage: deducedLineRate }]
             : [],
     };
+
+    const taxPercentageConfidence = line.taxRate !== null ? line.confidence.taxRate : null;
+    snapshotPositions.push({
+      position: row.position,
+      taxes: row.taxes.map((positionTax) => ({
+        ...positionTax,
+        confidence: { percentage: taxPercentageConfidence },
+      })),
+      confidence: {
+        positionNumber: null,
+        description: line.confidence.description,
+        quantity: line.confidence.quantity,
+        unitPrice: line.confidence.unitPrice,
+        discountPercent: null,
+        discountAmount: null,
+        // A computed quantity x unit price is not read; the printed amount stands in otherwise.
+        subtotal: hasQuantityAndUnitPrice ? null : line.confidence.amount,
+        // The tax-inclusive conversion computes the net amount from the printed one.
+        positionTotal: reconciliation.reading === 'TAX_INCLUSIVE' ? null : line.confidence.amount,
+      },
+    });
+
+    return row;
   });
 
   const taxBreakdowns: MappedTaxBreakdowns = result.taxes.map((tax) => ({
@@ -180,11 +293,25 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     amount: tax.taxAmount,
   }));
 
+  const snapshotTaxBreakdowns: BusinessPartnerPortalPurchaseInvoiceExtractedData['taxBreakdowns'] =
+    taxBreakdowns.map((breakdown, index) => ({
+      ...breakdown,
+      confidence: {
+        percentage: deduction ? null : result.taxes[index]!.confidence.rate,
+        base: deduction ? null : result.taxes[index]!.confidence.taxableAmount,
+        amount: result.taxes[index]!.confidence.taxAmount,
+      },
+    }));
+
   return {
     header: {
       ...headerFields,
       hasManualTaxAmounts: true,
-      extractedData: { header: headerFields, positions, taxBreakdowns },
+      extractedData: {
+        header: { ...headerFields, confidence: headerConfidence },
+        positions: snapshotPositions,
+        taxBreakdowns: snapshotTaxBreakdowns,
+      },
     },
     positions,
     taxBreakdowns,
