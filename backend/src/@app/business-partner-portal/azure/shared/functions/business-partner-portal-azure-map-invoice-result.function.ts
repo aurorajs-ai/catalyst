@@ -40,20 +40,51 @@ export function businessPartnerPortalAzureMapInvoiceResult(
 }
 
 function mapHeader(fields: AzureFields): BusinessPartnerPortalInvoiceOcrHeader {
+  const supplierTaxId = readString(fields.VendorTaxId);
+  const supplierName = readString(fields.VendorName);
+  const supplierAddress = readAddress(fields.VendorAddress);
+  const customerTaxId = readString(fields.CustomerTaxId);
+  const invoiceNumber = readString(fields.InvoiceId);
+  const invoiceDate = readDate(fields.InvoiceDate);
+  const dueDate = readDate(fields.DueDate);
+  const paymentTerms = readString(fields.PaymentTerm);
+  const subtotal = readAmount(fields.SubTotal);
+  const totalTax = readAmount(fields.TotalTax);
+  const total = readAmount(fields.InvoiceTotal);
+
+  // The currency confidence is the one of the field the value was read from.
+  const currencyFromCode = readString(fields.CurrencyCode);
+  const currencyFromTotal = fields.InvoiceTotal?.valueCurrency?.currencyCode ?? null;
+  const currencyCode = currencyFromCode ?? currencyFromTotal;
+  const currencyField = currencyFromCode === null ? fields.InvoiceTotal : fields.CurrencyCode;
+
   return {
-    supplierTaxId: readString(fields.VendorTaxId),
-    supplierName: readString(fields.VendorName),
-    supplierAddress: readAddress(fields.VendorAddress),
-    customerTaxId: readString(fields.CustomerTaxId),
-    invoiceNumber: readString(fields.InvoiceId),
-    invoiceDate: readDate(fields.InvoiceDate),
-    dueDate: readDate(fields.DueDate),
-    paymentTerms: readString(fields.PaymentTerm),
-    currencyCode:
-      readString(fields.CurrencyCode) ?? fields.InvoiceTotal?.valueCurrency?.currencyCode ?? null,
-    subtotal: readAmount(fields.SubTotal),
-    totalTax: readAmount(fields.TotalTax),
-    total: readAmount(fields.InvoiceTotal),
+    supplierTaxId,
+    supplierName,
+    supplierAddress,
+    customerTaxId,
+    invoiceNumber,
+    invoiceDate,
+    dueDate,
+    paymentTerms,
+    currencyCode,
+    subtotal,
+    totalTax,
+    total,
+    confidence: {
+      supplierTaxId: readConfidence(supplierTaxId, fields.VendorTaxId),
+      supplierName: readConfidence(supplierName, fields.VendorName),
+      supplierAddress: readConfidence(supplierAddress, fields.VendorAddress),
+      customerTaxId: readConfidence(customerTaxId, fields.CustomerTaxId),
+      invoiceNumber: readConfidence(invoiceNumber, fields.InvoiceId),
+      invoiceDate: readConfidence(invoiceDate, fields.InvoiceDate),
+      dueDate: readConfidence(dueDate, fields.DueDate),
+      paymentTerms: readConfidence(paymentTerms, fields.PaymentTerm),
+      currencyCode: readConfidence(currencyCode, currencyField),
+      subtotal: readConfidence(subtotal, fields.SubTotal),
+      totalTax: readConfidence(totalTax, fields.TotalTax),
+      total: readConfidence(total, fields.InvoiceTotal),
+    },
   };
 }
 
@@ -62,12 +93,25 @@ function mapLines(
 ): BusinessPartnerPortalInvoiceOcrLine[] {
   return (items?.valueArray ?? []).map((item) => {
     const line: AzureFields = item.valueObject ?? {};
+    const description = readString(line.Description);
+    const quantity = line.Quantity?.valueNumber ?? null;
+    const unitPrice = readAmount(line.UnitPrice);
+    const amount = readAmount(line.Amount);
+    const taxRate = parseRate(readString(line.TaxRate));
+
     return {
-      description: readString(line.Description),
-      quantity: line.Quantity?.valueNumber ?? null,
-      unitPrice: readAmount(line.UnitPrice),
-      amount: readAmount(line.Amount),
-      taxRate: parseRate(readString(line.TaxRate)),
+      description,
+      quantity,
+      unitPrice,
+      amount,
+      taxRate,
+      confidence: {
+        description: readConfidence(description, line.Description),
+        quantity: readConfidence(quantity, line.Quantity),
+        unitPrice: readConfidence(unitPrice, line.UnitPrice),
+        amount: readConfidence(amount, line.Amount),
+        taxRate: readConfidence(taxRate, line.TaxRate),
+      },
     };
   });
 }
@@ -78,10 +122,18 @@ function mapTaxes(
 ): BusinessPartnerPortalInvoiceOcrTax[] {
   return (taxDetails?.valueArray ?? []).map((entry) => {
     const tax: AzureFields = entry.valueObject ?? {};
+    const rate = parseRate(readString(tax.Rate));
+    const taxAmount = readAmount(tax.Amount);
+
     return {
-      rate: parseRate(readString(tax.Rate)),
+      rate,
       taxableAmount: null,
-      taxAmount: readAmount(tax.Amount),
+      taxAmount,
+      confidence: {
+        rate: readConfidence(rate, tax.Rate),
+        taxableAmount: null,
+        taxAmount: readConfidence(taxAmount, tax.Amount),
+      },
     };
   });
 }
@@ -148,6 +200,15 @@ function readAddress(
     province: address.state ?? null,
     country: address.countryRegion ?? null,
   };
+}
+
+// Copied exactly as the SDK gives it. A value that came out null has no confidence: it would
+// describe a value that does not exist.
+function readConfidence(
+  value: unknown,
+  field: BusinessPartnerPortalAzureField | undefined,
+): number | null {
+  return value === null ? null : (field?.confidence ?? null);
 }
 
 function readString(field: BusinessPartnerPortalAzureField | undefined): string | null {
