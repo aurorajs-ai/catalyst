@@ -17,18 +17,17 @@ function lookupFailingWith(code: string): DnsLookup {
   return { resolve4: fails, resolve6: fails, resolveMx: fails };
 }
 
+async function noData(): Promise<never> {
+  throw dnsError('ENODATA');
+}
+
 function lookupThatFails(code: string, failing: 'resolve4' | 'resolve6' | 'resolveMx'): DnsLookup {
-  const noData = async (): Promise<never> => {
-    throw dnsError('ENODATA');
-  };
-  const fails = async (): Promise<never> => {
-    throw dnsError(code);
-  };
+  const failingAll = lookupFailingWith(code);
 
   return {
-    resolve4: failing === 'resolve4' ? fails : noData,
-    resolve6: failing === 'resolve6' ? fails : noData,
-    resolveMx: failing === 'resolveMx' ? fails : noData,
+    resolve4: failing === 'resolve4' ? failingAll.resolve4 : noData,
+    resolve6: failing === 'resolve6' ? failingAll.resolve6 : noData,
+    resolveMx: failing === 'resolveMx' ? failingAll.resolveMx : noData,
   };
 }
 
