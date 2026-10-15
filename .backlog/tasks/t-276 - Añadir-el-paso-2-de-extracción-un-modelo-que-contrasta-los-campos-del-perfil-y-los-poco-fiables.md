@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
+updated_date: '2026-10-15 11:16'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,3 +68,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-15 — Decisiones del propietario en la sesión de T-167/T-270 (diseño del paso de extensión, que este paso 2 sustituye). Aplican aquí:
+1. No pisar una corrección humana. El criterio #4 sustituye el valor del paso 1 por el del paso 2; al reprocesar solo el paso 2 (criterio #6) eso pisaría un valor que un revisor corrigió a mano. Regla acordada: el paso 2 solo sustituye un valor que sigue igual al que escribió el paso 1; un valor distinto lo escribió una persona y no se toca. Para comparar hacen falta el valor y la confianza del paso 1 guardados con la extracción (T-273 #3).
+2. La espera y la carrera. El paso 2 corre en un job entre la identificación y el motor de reglas, así que la factura necesita un estado de espera (acordado: «Extensión en curso», categoría entrada). Se decide si hace falta el paso 2 ANTES de mover la factura; la factura pasa al estado de espera y el job se encola DESPUÉS del commit, desde el servicio de entrada en estado (purchase-invoice-header-state-entered.service.ts). Encolado antes, el job puede terminar antes de que la factura cambie de estado. El mismo servicio sirve para reprocesar: la transición manual desde el estado de fallo vuelve a encolar.
+3. El fallo definitivo tiene su propio estado de revisión (acordado: «Extensión fallida»), no IN_REVIEW: así el panel solo ofrece reprocesar donde tiene sentido y el listado filtra por la causa. Dos salidas excluyentes: reprocesar, o corregir a mano y guardar.
+4. Una respuesta del modelo sin el dato no es un fallo: la factura sigue sin él.
+5. El job recibe solo el id y arma el contexto desde lo guardado en cada intento (documento original, supplier_document.ocrData, purchase_invoice_header.extractedData, cabecera y líneas actuales): al reprocesar, el resultado en memoria ya no existe.
+Diseño completo (válido salvo el orden respecto a la identificación): rama task/T-270, openspec/changes/add-portal-async-invoice-extension/proposal.md.
+<!-- SECTION:NOTES:END -->
