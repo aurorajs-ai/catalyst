@@ -55,6 +55,7 @@
     "node": ">=18.0.0"
   },
   "files": [
+    "./ansible",
     "./bin",
     "./dist",
     "./oclif.manifest.json"

@@ -1,0 +1,72 @@
+# Read-only facts, also gathered in check mode. Included before and after an install.
+- name: Check for the Docker executable
+  ansible.builtin.shell: command -v docker || true
+  args:
+    executable: /bin/bash
+  register: docker_probe
+  check_mode: false
+  changed_when: false
+
+- name: Read the installed Coolify version
+  ansible.builtin.shell: |
+    if command -v docker > /dev/null 2>&1; then
+      docker inspect --format '{% raw %}{{.Config.Image}}{% endraw %}' coolify 2> /dev/null || true
+    fi
+  register: coolify_image
+  check_mode: false
+  changed_when: false
+
+- name: Read the Coolify root user
+  ansible.builtin.shell: |
+    if docker inspect coolify-db > /dev/null 2>&1; then
+      docker exec coolify-db psql -U coolify -d coolify -tAc "select count(*) from users where id = 0" 2> /dev/null || true
+    fi
+  register: coolify_root_user
+  check_mode: false
+  changed_when: false
+
+- name: Read the Coolify registration flag
+  ansible.builtin.shell: |
+    if docker inspect coolify-db > /dev/null 2>&1; then
+      docker exec coolify-db psql -U coolify -d coolify -tAc "select is_registration_enabled from instance_settings" 2> /dev/null || true
+    fi
+  register: coolify_registration
+  check_mode: false
+  changed_when: false
+
+- name: Read the Coolify auto-update flag
+  ansible.builtin.shell: |
+    if docker inspect coolify-db > /dev/null 2>&1; then
+      docker exec coolify-db psql -U coolify -d coolify -tAc "select is_auto_update_enabled from instance_settings" 2> /dev/null || true
+    fi
+  register: coolify_auto_update
+  check_mode: false
+  changed_when: false
+
+# No error swallowing: a missing row or column (a Coolify schema change) must surface.
+- name: Read the Coolify host server port
+  ansible.builtin.shell: |
+    if docker inspect coolify-db > /dev/null 2>&1; then
+      docker exec coolify-db psql -U coolify -d coolify -tAc "select port from servers where id = 0"
+    fi
+  register: coolify_server_port_read
+  check_mode: false
+  changed_when: false
+
+- name: Read the configured Docker address pool
+  ansible.builtin.slurp:
+    src: /etc/docker/daemon.json
+  register: docker_daemon_json
+  check_mode: false
+  failed_when: false
+
+- name: Derive the Coolify facts
+  ansible.builtin.set_fact:
+    docker_present: "{{ (docker_probe.stdout | trim) != '' }}"
+    coolify_installed_version: "{{ (coolify_image.stdout | trim).split(':')[-1] if (coolify_image.stdout | trim) else '' }}"
+    coolify_root_user_present: "{{ (coolify_root_user.stdout | trim) == '1' }}"
+    coolify_auto_update_enabled: "{{ (coolify_auto_update.stdout | trim) == 't' }}"
+    coolify_server_port: "{{ coolify_server_port_read.stdout | trim }}"
+    coolify_registration_enabled: "{{ (coolify_registration.stdout | trim) == 't' }}"
+    docker_configured_pool: >-
+      {{ ((docker_daemon_json.content | default('e30=') | b64decode | from_json)['default-address-pools'] | default([{}]) | first).base | default('') }}

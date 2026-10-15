@@ -1,0 +1,403 @@
+import { expect } from 'chai';
+
+import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.js';
+import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+import type {
+  EnsureOptions,
+  PlatformAudit,
+  PlatformPort,
+  PlatformResult,
+} from '../../src/deploy/ports/platform.port.js';
+import type {
+  RemoteRunOptions,
+  RemoteRunResult,
+  RemoteShellPort,
+  RemoteUploadOptions,
+} from '../../src/deploy/ports/remote-shell.port.js';
+
+import { ProvisionService } from '../../src/deploy/services/provision.service.js';
+
+function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
+  return {
+    admin: { email, username: 'admin' },
+    automaticReboot: '04:00',
+    coolifyVersion: '4.4.6',
+    dockerAddressPool: '172.30.0.0/16',
+    host,
+    port: 22,
+    privateKeyPath: '/home/dev/.ssh/project.pem',
+    user: 'root',
+  };
+}
+
+const NO_RECORD = Object.assign(new Error('queryMx ENODATA'), { code: 'ENODATA' });
+
+class FakePlatform implements PlatformPort {
+  readonly audited: string[] = [];
+  auditResults = new Map<string, PlatformAudit>();
+  readonly ensured: string[] = [];
+  readonly ensureOptions: Array<EnsureOptions | undefined> = [];
+  ensureResults = new Map<string, PlatformResult>();
+  failures = new Map<string, Error>();
+
+  async auditPlatform(server: CoolifyServerTarget): Promise<PlatformAudit> {
+    this.audited.push(server.host);
+    const failure = this.failures.get(server.host);
+    if (failure) {
+      throw failure;
+    }
+
+    return this.auditResults.get(server.host) ?? { drifted: [] };
+  }
+
+  async ensurePlatform(
+    server: CoolifyServerTarget,
+    options?: EnsureOptions,
+  ): Promise<PlatformResult> {
+    this.ensured.push(server.host);
+    this.ensureOptions.push(options);
+    const failure = this.failures.get(server.host);
+    if (failure) {
+      throw failure;
+    }
+
+    return this.ensureResults.get(server.host) ?? { changed: [] };
+  }
+}
+
+class FakeRemoteShell implements RemoteShellPort {
+  result: RemoteRunResult = { exitCode: 0, stderr: '', stdout: '' };
+  readonly runs: RemoteRunOptions[] = [];
+
+  async run(options: RemoteRunOptions): Promise<RemoteRunResult> {
+    this.runs.push(options);
+    return this.result;
+  }
+
+  async upload(_options: RemoteUploadOptions): Promise<void> {}
+}
+
+const silentSpinner: Spinner = { fail() {}, succeed() {}, warn() {} };
+
+class RecordingLogger implements LoggerPort {
+  readonly infos: string[] = [];
+  readonly logFilePath = '/dev/null';
+  readonly warnings: string[] = [];
+
+  error(): void {}
+  header(): void {}
+  info(message: string): void {
+    this.infos.push(message);
+  }
+
+  logError(): void {}
+  step(): Spinner {
+    return silentSpinner;
+  }
+
+  success(): void {}
+  warn(message: string): void {
+    this.warnings.push(message);
+  }
+}
+
+function lookupOf(records: {
+  a?: string[];
+  aaaa?: string[];
+  mx?: Array<{ exchange: string; priority: number }>;
+}): DnsLookup & { calls: number } {
+  const lookup = {
+    calls: 0,
+    async resolve4(): Promise<string[]> {
+      lookup.calls++;
+      if (!records.a) throw NO_RECORD;
+      return records.a;
+    },
+    async resolve6(): Promise<string[]> {
+      lookup.calls++;
+      if (!records.aaaa) throw NO_RECORD;
+      return records.aaaa;
+    },
+    async resolveMx(): Promise<Array<{ exchange: string; priority: number }>> {
+      lookup.calls++;
+      if (!records.mx) throw NO_RECORD;
+      return records.mx;
+    },
+  };
+  return lookup;
+}
+
+interface Setup {
+  logger: RecordingLogger;
+  platform: FakePlatform;
+  service: ProvisionService;
+  shell: FakeRemoteShell;
+}
+
+function arrange(
+  options: { adminPasswordSet?: boolean; dns?: DnsLookup; open?: number[] } = {},
+): Setup {
+  const platform = new FakePlatform();
+  const shell = new FakeRemoteShell();
+  const logger = new RecordingLogger();
+  const open = options.open ?? [22];
+  const probe: TcpProbe = async (_host, port) => open.includes(port);
+  const service = new ProvisionService(
+    { logger, platform, remoteShell: shell },
+    {
+      adminPasswordSet: options.adminPasswordSet ?? false,
+      dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.avvale.com', priority: 10 }] }),
+      tcpProbe: probe,
+    },
+  );
+
+  return { logger, platform, service, shell };
+}
+
+async function rejection(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (error) {
+    return (error as Error).message;
+  }
+
+  throw new Error('Expected the promise to reject');
+}
+
+describe('ProvisionService', () => {
+  describe('provision', () => {
+    it('ensures the platform once per target, in order', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([target('203.0.113.10'), target('203.0.113.11')]);
+
+      expect(platform.ensured).to.deep.equal(['203.0.113.10', '203.0.113.11']);
+    });
+
+    it('does not ask for the full upgrade unless the run requests it', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([target('203.0.113.10')]);
+      await service.provision([target('203.0.113.10')], { fullUpgrade: true });
+
+      expect(platform.ensureOptions).to.deep.equal([{ fullUpgrade: false }, { fullUpgrade: true }]);
+    });
+
+    it('never passes the full upgrade to the audit', async () => {
+      const { platform, service } = arrange();
+
+      await service.audit([target('203.0.113.10')]);
+
+      expect(platform.ensureOptions).to.deep.equal([]);
+      expect(platform.audited).to.deep.equal(['203.0.113.10']);
+    });
+
+    it('opens a fresh connection after the SSH configuration changed', async () => {
+      const { platform, service, shell } = arrange();
+      platform.ensureResults.set('203.0.113.10', {
+        changed: [{ area: 'ssh', description: 'Write the SSH hardening drop-in' }],
+      });
+
+      await service.provision([target('203.0.113.10')]);
+
+      expect(shell.runs).to.have.length(1);
+      expect(shell.runs[0].argv).to.deep.equal(['true']);
+      expect(shell.runs[0].target.host).to.equal('203.0.113.10');
+    });
+
+    it('does not re-check access when the SSH configuration did not change', async () => {
+      const { platform, service, shell } = arrange();
+      platform.ensureResults.set('203.0.113.10', {
+        changed: [{ area: 'firewall', description: 'Allow routed HTTP' }],
+      });
+
+      await service.provision([target('203.0.113.10')]);
+
+      expect(shell.runs).to.deep.equal([]);
+    });
+
+    it('fails, naming the server, when access cannot be confirmed after an SSH change', async () => {
+      const { platform, service, shell } = arrange();
+      platform.ensureResults.set('203.0.113.10', {
+        changed: [{ area: 'ssh', description: 'Write the SSH hardening drop-in' }],
+      });
+      shell.result = { exitCode: 255, stderr: 'Permission denied', stdout: '' };
+
+      const message = await rejection(service.provision([target('203.0.113.10')]));
+
+      expect(message).to.include('203.0.113.10');
+    });
+
+    it('prints the tunnel command of every server after all succeeded', async () => {
+      const { logger, service } = arrange();
+
+      await service.provision([target('203.0.113.10'), target('203.0.113.11')]);
+
+      const output = logger.infos.join('\n');
+      expect(output).to.include('root@203.0.113.10');
+      expect(output).to.include('root@203.0.113.11');
+      expect(output).to.include('-L 8000:localhost:8000');
+    });
+
+    it('stops at the first failure, naming the server, and prints no tunnel', async () => {
+      const { logger, platform, service } = arrange();
+      platform.failures.set('203.0.113.11', new Error('the playbook failed'));
+
+      const message = await rejection(
+        service.provision([
+          target('203.0.113.10'),
+          target('203.0.113.11'),
+          target('203.0.113.12'),
+        ]),
+      );
+
+      expect(message).to.include('203.0.113.11');
+      expect(message).to.include('the playbook failed');
+      expect(platform.ensured).to.deep.equal(['203.0.113.10', '203.0.113.11']);
+      expect(logger.infos.join('\n')).to.not.include('ssh -N');
+    });
+
+    describe('admin email domain', () => {
+      it('fails on a null MX before any remote call, naming the setting and the DNS requirement', async () => {
+        const { platform, service, shell } = arrange({
+          adminPasswordSet: true,
+          dns: lookupOf({ a: ['93.184.216.34'], mx: [{ exchange: '', priority: 0 }] }),
+        });
+
+        const message = await rejection(
+          service.provision([target('203.0.113.10', 'ops@example.com')]),
+        );
+
+        expect(message).to.include('deployment.coolify.admin.email');
+        expect(message).to.include('DNS records');
+        expect(platform.ensured).to.deep.equal([]);
+        expect(shell.runs).to.deep.equal([]);
+      });
+
+      it('fails when the domain has no MX, A or AAAA record', async () => {
+        const { platform, service } = arrange({
+          adminPasswordSet: true,
+          dns: lookupOf({}),
+        });
+
+        const message = await rejection(
+          service.provision([target('203.0.113.10', 'ops@nowhere.invalid')]),
+        );
+
+        expect(message).to.include('deployment.coolify.admin.email');
+        expect(message).to.include('nowhere.invalid');
+        expect(platform.ensured).to.deep.equal([]);
+      });
+
+      it('accepts a domain with an MX record', async () => {
+        const { platform, service } = arrange({ adminPasswordSet: true });
+
+        await service.provision([target('203.0.113.10')]);
+
+        expect(platform.ensured).to.deep.equal(['203.0.113.10']);
+      });
+
+      it('accepts a domain that only has an A record', async () => {
+        const { service } = arrange({
+          adminPasswordSet: true,
+          dns: lookupOf({ a: ['192.0.2.1'] }),
+        });
+
+        await service.provision([target('203.0.113.10')]);
+      });
+
+      it('accepts a domain that only has an AAAA record', async () => {
+        const { service } = arrange({
+          adminPasswordSet: true,
+          dns: lookupOf({ aaaa: ['2001:db8::1'] }),
+        });
+
+        await service.provision([target('203.0.113.10')]);
+      });
+
+      it('does not look anything up when the admin password is not set', async () => {
+        const dns = lookupOf({});
+        const { platform, service } = arrange({ adminPasswordSet: false, dns });
+
+        await service.provision([target('203.0.113.10', 'ops@example.com')]);
+
+        expect(dns.calls).to.equal(0);
+        expect(platform.ensured).to.deep.equal(['203.0.113.10']);
+      });
+    });
+  });
+
+  describe('audit', () => {
+    it('is clean when no item drifted and no port violates the expectation', async () => {
+      const { platform, service } = arrange();
+
+      const report = await service.audit([target('203.0.113.10')]);
+
+      expect(report.clean).to.equal(true);
+      expect(platform.audited).to.deep.equal(['203.0.113.10']);
+    });
+
+    it('probes the declared SSH port instead of 22', async () => {
+      const { service } = arrange({ open: [2222] });
+
+      const report = await service.audit([{ ...target('203.0.113.10'), port: 2222 }]);
+
+      expect(report.clean).to.equal(true);
+    });
+
+    it('is not clean when the playbook reports drift', async () => {
+      const { platform, service } = arrange();
+      platform.auditResults.set('203.0.113.10', {
+        drifted: [{ area: 'ssh', description: 'Write the SSH hardening drop-in' }],
+      });
+
+      const report = await service.audit([target('203.0.113.10')]);
+
+      expect(report.clean).to.equal(false);
+      expect(report.servers[0].drifted).to.have.length(1);
+    });
+
+    it('is not clean when a port violates the expectation, and names it', async () => {
+      const { service } = arrange({ open: [22, 8000] });
+
+      const report = await service.audit([target('203.0.113.10')]);
+
+      expect(report.clean).to.equal(false);
+      expect(report.servers[0].violations.join('\n')).to.include('8000');
+    });
+
+    it('reports the drift and the violations in the log', async () => {
+      const { logger, platform, service } = arrange({ open: [22, 8000] });
+      platform.auditResults.set('203.0.113.10', {
+        drifted: [{ area: 'ssh', description: 'Write the SSH hardening drop-in' }],
+      });
+
+      await service.audit([target('203.0.113.10')]);
+
+      const output = logger.warnings.join('\n');
+      expect(output).to.include('Write the SSH hardening drop-in');
+      expect(output).to.include('8000');
+    });
+
+    it('fails, naming the server, when the audit cannot run (for example no Ansible environment)', async () => {
+      const { platform, service } = arrange();
+      platform.failures.set('203.0.113.10', new Error('Run "catalyst provision" first.'));
+
+      const message = await rejection(service.audit([target('203.0.113.10')]));
+
+      expect(message).to.include('203.0.113.10');
+      expect(message).to.include('catalyst provision');
+    });
+
+    it('does not check the admin email domain', async () => {
+      const dns = lookupOf({});
+      const { service } = arrange({ adminPasswordSet: true, dns });
+
+      await service.audit([target('203.0.113.10', 'ops@example.com')]);
+
+      expect(dns.calls).to.equal(0);
+    });
+  });
+});

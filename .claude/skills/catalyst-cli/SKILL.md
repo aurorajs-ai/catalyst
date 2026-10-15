@@ -223,7 +223,8 @@ catalyst sheets push --bc <bc>             # Push schemas to Google Sheets
 catalyst sheets diff --bc <bc>             # Compare YAML vs Sheet
 
 catalyst deploy --env <name>               # Trigger CI/CD pipeline
-catalyst provision --env <name>            # Provision DNS + hosting + CI/CD secrets
+catalyst provision --env <name>            # Provision per aurora.yaml `deployment.provider`: plesk = DNS + hosting + CI/CD secrets; coolify = server layer over SSH
+catalyst provision audit --env <name>      # Coolify only: read-only drift + port probe, non-zero on drift (never installs; run provision first)
 
 catalyst keys                              # Generate RSA private/public key pair
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
@@ -233,6 +234,7 @@ catalyst ai setup                          # Sync AI provider config (CLAUDE.md/
 ```
 
 The full per-command surface is in `packages/cli/docs/<command>.md` (or `catalyst <command> --help`).
+For `provision` with `deployment.provider: coolify` (prerequisites, secrets, pins, recovery) read `packages/cli/ansible/README.md`.
 
 ---
 

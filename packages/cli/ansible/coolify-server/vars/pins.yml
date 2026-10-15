@@ -1,0 +1,8 @@
+# Versions and minimums owned by this bundle, not by the project's aurora.yaml.
+supported_ubuntu_releases: ['22.04', '24.04']
+min_cpu: 2
+min_memory_mb: 1750
+min_free_disk_gb: 10
+
+ufw_docker_version: '251123'
+ufw_docker_sha256: c3e5f0bf6061a3a2e7d7ac06abc80665707d2f4c91e90d76f22e4168863fb472

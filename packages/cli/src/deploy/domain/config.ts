@@ -16,9 +16,28 @@ interface RawTargetConfig {
   startup_file?: string;
 }
 
+interface RawSshConfig {
+  port?: number;
+  private_key?: string;
+  user?: string;
+}
+
 interface RawServerConfig {
   host: string;
   plan: string;
+  ssh?: RawSshConfig;
+}
+
+interface RawDeploymentConfig {
+  coolify?: {
+    admin?: { email?: string; username?: string };
+    version?: string;
+  };
+  host?: {
+    automatic_reboot?: boolean | string;
+    docker_address_pool?: string;
+  };
+  provider?: string;
 }
 
 interface RawEnvironmentConfig {
@@ -39,6 +58,7 @@ interface RawSheetsConfig {
 }
 
 interface RawConfig {
+  deployment?: RawDeploymentConfig;
   environments: Record<string, RawEnvironmentConfig>;
   project: { email?: string; name: string; repo: string };
   server: RawServerConfig;
@@ -58,9 +78,43 @@ export interface TargetConfig {
   startupFile?: string;
 }
 
+export interface SshConfig {
+  port?: number;
+  privateKey?: string;
+  user?: string;
+}
+
 export interface ServerConfig {
   host: string;
+  /** Plesk only: the Coolify provider declares no plan. */
   plan: string;
+  ssh?: SshConfig;
+}
+
+export interface CoolifyAdminConfig {
+  email?: string;
+  username?: string;
+}
+
+export interface CoolifyConfig {
+  admin?: CoolifyAdminConfig;
+  version?: string;
+}
+
+export interface HostConfig {
+  automaticReboot?: boolean | string;
+  dockerAddressPool?: string;
+}
+
+/**
+ * Unvalidated `deployment` section. Every key is optional here so commands that
+ * do not provision (`sheets`, `deploy`, ...) load any file; `resolveDeployment`
+ * enforces what `provision` requires.
+ */
+export interface DeploymentConfig {
+  coolify?: CoolifyConfig;
+  host?: HostConfig;
+  provider?: string;
 }
 
 export interface EnvironmentConfig {
@@ -80,6 +134,7 @@ export interface SheetsConfig {
 }
 
 export interface AuroraConfig {
+  deployment?: DeploymentConfig;
   environments: Map<string, EnvironmentConfig>;
   project: { email?: string; name: string; repo: string };
   server: ServerConfig;
@@ -87,9 +142,36 @@ export interface AuroraConfig {
 }
 
 function parseServerConfig(raw: RawServerConfig): ServerConfig {
-  return {
+  const server: ServerConfig = {
     host: raw.host,
     plan: raw.plan,
+  };
+
+  if (raw.ssh) {
+    server.ssh = {
+      port: raw.ssh.port,
+      privateKey: raw.ssh.private_key,
+      user: raw.ssh.user,
+    };
+  }
+
+  return server;
+}
+
+function parseDeploymentConfig(raw: RawDeploymentConfig): DeploymentConfig {
+  return {
+    coolify: raw.coolify && {
+      admin: raw.coolify.admin && {
+        email: raw.coolify.admin.email,
+        username: raw.coolify.admin.username,
+      },
+      version: raw.coolify.version,
+    },
+    host: raw.host && {
+      automaticReboot: raw.host.automatic_reboot,
+      dockerAddressPool: raw.host.docker_address_pool,
+    },
+    provider: raw.provider,
   };
 }
 
@@ -141,6 +223,10 @@ export function loadConfig(configPath: string): AuroraConfig {
     },
     server,
   };
+
+  if (raw.deployment) {
+    config.deployment = parseDeploymentConfig(raw.deployment);
+  }
 
   if (raw.sheets?.bounded_contexts) {
     const boundedContexts: Record<string, BoundedContextConfig> = {};

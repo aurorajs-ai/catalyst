@@ -1,0 +1,17 @@
+# Applies the Coolify server layer to the host it runs on (local connection, as root).
+# Declarations arrive as extra vars: automatic_reboot, docker_address_pool,
+# coolify_version, coolify_admin_username, coolify_admin_email.
+# Secrets arrive as environment variables, see run-playbook.sh.
+- name: Provision a Coolify server
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars/pins.yml
+  roles:
+    - { role: preflight, tags: [preflight] }
+    - { role: packages, tags: [packages] }
+    - { role: ssh, tags: [ssh] }
+    - { role: fail2ban, tags: [fail2ban] }
+    - { role: firewall, tags: [firewall] }
+    - { role: coolify, tags: [coolify] }
