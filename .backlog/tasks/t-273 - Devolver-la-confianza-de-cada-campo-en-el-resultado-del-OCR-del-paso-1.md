@@ -1,10 +1,10 @@
 ---
 id: T-273
 title: Devolver la confianza de cada campo en el resultado del OCR del paso 1
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 10:59'
-updated_date: '2026-10-15 19:06'
+updated_date: '2026-10-15 19:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -64,4 +64,24 @@ Evidencia de los criterios de aceptación (rama task/T-273, commits 495091a82 y 
 - #4: las filas de la factura no llevan `confidence` (test 'leaves the invoice rows without a confidence key'); la suite del BC pasa entera, 93 ficheros y 1387 tests. Conformidad con la spec: todo implementado. judgment-day con dos jueces: APPROVED.
 
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/453
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised (tier complex, SDD en modo interactivo)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #453
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-15 19:19
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

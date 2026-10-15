@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 19:02'
+updated_date: '2026-10-15 19:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,7 +47,6 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-273 [In Progress] - Devolver la confianza de cada campo en el resultado del OCR del paso 1
   T-274 [To Do] - Crear el diccionario de campos de extracción con un contexto por campo
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
@@ -62,7 +61,7 @@ EN ESPERA
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME  espera a: T-158, T-279
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono  espera a: T-274
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
-  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-273, T-275
+  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-160, T-168, T-169, T-256
   T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-274, T-276
 <!-- SECTION:DESCRIPTION:END -->
