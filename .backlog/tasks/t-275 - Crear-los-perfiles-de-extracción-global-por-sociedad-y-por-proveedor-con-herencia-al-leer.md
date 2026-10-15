@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
+updated_date: '2026-10-15 11:16'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-15 — Hueco detectado en la sesión de T-167: el perfil declara campos obligatorios, pero ningún criterio dice qué pasa cuando un campo obligatorio no aparece tras el paso 2. Decisión del propietario para IAG7: el código de agencia es obligatorio solo para ciertos proveedores, y si falta la factura pasa a revisión para que el administrador lo complete a mano. Hace falta una salida a revisión para «obligatorio y ausente» (aquí, en T-276 o en T-277), con su test.
+<!-- SECTION:NOTES:END -->

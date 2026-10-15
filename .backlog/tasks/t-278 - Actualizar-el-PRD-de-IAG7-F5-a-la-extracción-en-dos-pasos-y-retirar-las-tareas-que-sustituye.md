@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
+updated_date: '2026-10-15 11:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -53,3 +54,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-15 — El F5 del PRD de IAG7 ya recoge (PR #452) casos decididos por el propietario que la reescritura debe conservar: el localizador es optativo (si falta, la factura sigue); el código de agencia es obligatorio solo para ciertos proveedores y su ausencia lleva a revisión; ante un fallo definitivo del modelo hay dos salidas excluyentes, reprocesar o corregir y guardar; y el modelo nunca pisa un valor que corrigió una persona. Al archivar T-270, su diseño está en la rama task/T-270 (openspec/changes/add-portal-async-invoice-extension/proposal.md); la rama se puede borrar después.
+<!-- SECTION:NOTES:END -->
