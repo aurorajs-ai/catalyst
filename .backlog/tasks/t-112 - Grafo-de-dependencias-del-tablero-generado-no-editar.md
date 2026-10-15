@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-14 22:58'
+updated_date: '2026-10-15 07:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -30,7 +30,7 @@ LISTAS — sin dependencias abiertas
   T-158 [In Progress] - Descubrir la API de SAP BTP para el envío de facturas
   T-160 [Blocked] - Desplegar con Coolify cualquier aplicación creada con catalyst new
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
-  T-167 [In Progress] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto
+  T-167 [Blocked] - Crear el módulo iag7 y capturar con un modelo el localizador y el código de reparto
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
   T-235 [To Do] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main

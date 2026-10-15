@@ -3,10 +3,10 @@ id: T-167
 title: >-
   Crear el módulo iag7 y capturar con un modelo el localizador y el código de
   reparto
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-14 07:23'
+updated_date: '2026-10-15 07:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -59,3 +59,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-15 07:28
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-167/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
