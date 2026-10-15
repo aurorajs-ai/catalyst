@@ -16,7 +16,7 @@ const RULES: ReadonlyArray<{ description: string; test: (value: string) => boole
 export function assertCoolifyAdminPassword(password: string | undefined): void {
   if (!password) {
     throw new Error(
-      `${PASSWORD_ENV_VAR} is required to install Coolify on a server where it is not installed yet.`,
+      `${PASSWORD_ENV_VAR} is required because the Coolify admin account does not exist on the server yet.`,
     );
   }
 
