@@ -21,6 +21,10 @@ describe('assertCoolifyAdminPassword', () => {
     expect(errorOf()).to.include('CATALYST_COOLIFY_ADMIN_PASSWORD');
   });
 
+  it('states that the admin account does not exist yet, which also covers the recovery path', () => {
+    expect(errorOf()).to.include('Coolify admin account does not exist on the server yet');
+  });
+
   it('names the variable when the password is empty', () => {
     expect(errorOf('')).to.include('CATALYST_COOLIFY_ADMIN_PASSWORD');
   });
