@@ -52,6 +52,7 @@ one has `no_log: true`, and a test rejects a task whose `environment:` reference
 renders `environment:` into the module's command line, which any process list shows). The admin
 password reaches Coolify only as a line of `/data/coolify/source/.env`, written by the `coolify` role
 before Coolify's installer runs, so the installer never receives it in its environment or arguments.
+A `$` in the admin values is written as `$$`, the escape Docker Compose needs to deliver it intact.
 
 The Coolify admin account is created by Coolify's own seeder, which rejects the account silently
 (its installer still exits 0) when:
