@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 19:27'
+updated_date: '2026-10-15 20:13'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-158 [In Progress] - Descubrir el contrato de la app de BTP de IAG7 para el envío de facturas
-  T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new
+  T-160.1 [In Progress] - Aprovisionar con el CLI un servidor Ubuntu endurecido con Coolify y auditarlo
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
@@ -52,16 +52,19 @@ LISTAS — sin dependencias abiertas
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
+  T-160.2 [To Do] - Desplegar con el CLI una aplicación de catalyst new en un servidor Coolify aprovisionado  espera a: T-160.1
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
-  T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
   T-275 [To Do] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-274
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7  espera a: T-158, T-279
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono  espera a: T-274
+  T-160.3 [To Do] - Programar y probar con el CLI las copias de seguridad de una aplicación desplegada en Coolify  espera a: T-160.2
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
-  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-160, T-168, T-169, T-256
+  T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.1, T-160.2, T-160.3
   T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-274, T-276
+  T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-160, T-168, T-169, T-256
+  T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
 <!-- SECTION:DESCRIPTION:END -->
