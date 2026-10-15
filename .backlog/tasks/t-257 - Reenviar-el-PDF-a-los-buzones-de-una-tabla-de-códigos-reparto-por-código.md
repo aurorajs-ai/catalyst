@@ -4,7 +4,7 @@ title: Reenviar el PDF a los buzones asociados al código de reparto de ACME
 status: To Do
 assignee: []
 created_date: '2026-10-11 08:13'
-updated_date: '2026-10-11 08:16'
+updated_date: '2026-10-15 11:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -14,7 +14,6 @@ labels:
 milestone: m-20
 dependencies:
   - T-138
-  - T-167
 documentation:
   - PRD del portal
 priority: medium

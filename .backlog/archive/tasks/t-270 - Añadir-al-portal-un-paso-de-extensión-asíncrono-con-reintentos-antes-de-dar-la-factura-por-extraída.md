@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-14 10:23'
-updated_date: '2026-10-14 22:10'
+updated_date: '2026-10-15 11:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,7 +17,6 @@ milestone: m-20
 dependencies: []
 references:
   - openspec/changes/add-portal-async-invoice-extension/proposal.md
-  - T-167
 documentation:
   - PRD del portal
 priority: high
@@ -78,4 +77,6 @@ Files to touch:
 2026-10-15 — En espera. Antes de construir se mide la extracción con facturas reales de ACME en tres variantes: solo Azure DI, solo modelo, y Azure DI + modelo. La medida la lleva otra sesión. Esta tarea solo tiene sentido si gana la variante Azure DI + modelo; cuando exista la tarea de la medida, añadirla con --depends-on. Diseño acordado y pendiente de specs: openspec/changes/add-portal-async-invoice-extension/proposal.md. Decisión ya tomada para las specs: extractedData guarda los campos extra del OCR con su confianza, y la extensión solo sustituye un valor que sigue igual al del OCR con baja confianza.
 
 2026-10-15 — La medida es T-271 (otra sesión). La dependencia no se puede declarar todavía porque T-271 no existe en esta copia: añadirla con --depends-on T-271 cuando T-271 llegue a main.
+
+2026-10-15 — Archivada por decisión del propietario: la sustituye la extracción en dos pasos de doc-12 (T-273..T-277). El localizador y el código de agencia pasan a ser datos del perfil de extracción del proveedor, y el paso 2 (T-276) reemplaza al paso de extensión. Las decisiones de esta tarea que siguen vigentes están en las notas de T-275, T-276 y T-278.
 <!-- SECTION:NOTES:END -->
