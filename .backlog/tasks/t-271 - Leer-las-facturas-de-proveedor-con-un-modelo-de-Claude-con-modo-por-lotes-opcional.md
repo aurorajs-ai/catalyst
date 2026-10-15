@@ -1,12 +1,12 @@
 ---
 id: T-271
 title: >-
-  Leer las facturas de proveedor con un modelo de Claude, con modo por lotes
-  opcional
+  Leer las facturas de proveedor con un modelo de Claude en el primer paso de
+  extracción
 status: In Progress
 assignee: []
 created_date: '2026-10-14 22:09'
-updated_date: '2026-10-15 08:33'
+updated_date: '2026-10-15 10:13'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -27,11 +27,11 @@ ordinal: 140001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el portal solo puede leer facturas con Azure Document Intelligence. Queremos un adaptador del puerto de OCR que use directamente un modelo de Claude (Haiku o Sonnet), con la Batches API opcional para pagar la mitad.
-Evidencia: el puerto BusinessPartnerPortalInvoiceOcrService solo tiene analyze() síncrono, y su único adaptador es el de Azure (@config/business-partner-portal/business-partner-portal.providers.ts:11-12). Un lote tarda hasta 24 h y el worker de extracción tiene concurrencia 1: esperar dentro del job bloquea la cola.
-Hecho cuando: el puerto pasa a submit/collect, el adaptador de Anthropic lee facturas en modo directo y por lotes, y el worker se aplaza sin ocupar la cola mientras el lote termina.
+Problema: el portal solo puede leer facturas con Azure Document Intelligence. Queremos un adaptador del puerto de OCR que use directamente un modelo de Claude (Haiku o Sonnet), para medirlo contra Azure con facturas reales y elegir el proveedor del primer paso por instalación.
+Evidencia: el único adaptador del puerto BusinessPartnerPortalInvoiceOcrService es el de Azure (@config/business-partner-portal/business-partner-portal.providers.ts:11-12).
+Hecho cuando: el adaptador de Anthropic lee facturas en PDF o imagen con una llamada síncrona a la Messages API, el puerto recibe el mimetype del documento, y los umbrales quedan medidos con facturas reales.
 
-Diseño acordado en sesión: el modelo y el modo por lotes son claves del adaptador de Anthropic (otro proveedor = otro adaptador); collect es una consulta, sin callback; el worker sigue siendo el único que escribe estado y resultado; DelayedError no registra fallo en BullMQ 5.79.0 (worker.js:647-657).
+Diseño acordado en sesión (2026-10-15): la extracción tiene dos pasos. Este puerto es el primero y siempre es síncrono, sin modo lote. El modo lote y el job aplazado solo tienen sentido en el segundo paso (otro cambio); su implementación queda en el commit 86f9803e1 de esta rama para reutilizarla. El modelo es una clave de key-value propia del adaptador de Anthropic (otro proveedor = otro adaptador).
 Artefactos nuevos permitidos: backend/src/@app/business-partner-portal/anthropic/ (adaptador con la misma forma que azure/).
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
@@ -41,18 +41,19 @@ Files to touch:
 - backend/src/@app/business-partner-portal/anthropic/
 - backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts
 - backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts
+- backend/src/@app/business-partner-portal/business-partner-portal.seed.ts
 - backend/src/@config/business-partner-portal/business-partner-portal.providers.ts
 - backend/src/@api/business-partner-portal/shared/types/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El puerto expone submit(input) y collect(ref), y los dos devuelven completado (con BusinessPartnerPortalInvoiceOcrResult) o pendiente (con una referencia); el adaptador de Azure completa en submit
-- [ ] #2 El adaptador de Anthropic lee una factura en PDF o imagen con salida estructurada y devuelve BusinessPartnerPortalInvoiceOcrResult, con rawResponse igual a la respuesta de la API o al resultado del lote
-- [ ] #3 El modelo y el modo por lotes son claves de key-value propias del adaptador de Anthropic, y un cambio de valor se aplica al siguiente job sin reiniciar
-- [ ] #4 En modo por lotes, el worker guarda la referencia en job.data y se aplaza con moveToDelayed y DelayedError sin registrar un fallo; las pasadas siguientes llaman a collect sin volver a poner PROCESSING ni leer el fichero
-- [ ] #5 Si un operador cambia el estado del documento durante la espera, el worker descarta el resultado del lote
-- [ ] #6 Un lote que termina con error o caducado tiene un tratamiento definido en el diseño y cubierto por un test
+- [ ] #1 El puerto sigue con una sola llamada síncrona analyze(input), y la entrada lleva el mimetype del fichero guardado del documento; el adaptador de Azure sigue funcionando igual
+- [ ] #2 El adaptador de Anthropic lee una factura en PDF o imagen con una llamada a la Messages API y salida estructurada, y devuelve BusinessPartnerPortalInvoiceOcrResult con rawResponse igual al mensaje de la API
+- [ ] #3 El modelo es una clave de key-value propia del adaptador de Anthropic, sembrada con claude-sonnet-5-5, y un cambio de valor se aplica al siguiente análisis sin reiniciar
+- [ ] #4 Una clave del adaptador vacía o inválida falla la extracción sin reintentos, con el código CONFIG_MISSING o CONFIG_INVALID y el nombre de la clave
+- [ ] #5 Una negativa del modelo, una respuesta truncada o una respuesta fuera del esquema fallan la extracción por el camino de reintentos existente
+- [ ] #6 ANTHROPIC_API_KEY se lee del .env cifrado con SOPS y sin ella el backend no arranca mientras el adaptador esté conectado
 - [ ] #7 Los umbrales de duda y de descarte se miden con facturas reales leídas por el modelo, y el resultado queda registrado en las notas de la tarea
 <!-- AC:END -->
 
