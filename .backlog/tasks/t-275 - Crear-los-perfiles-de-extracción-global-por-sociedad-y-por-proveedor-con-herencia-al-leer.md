@@ -1,0 +1,60 @@
+---
+id: T-275
+title: >-
+  Crear los perfiles de extracción global, por sociedad y por proveedor, con
+  herencia al leer
+status: To Do
+assignee: []
+created_date: '2026-10-15 11:00'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:business-partner-portal'
+milestone: m-15
+dependencies:
+  - T-274
+documentation:
+  - >-
+    .backlog/docs/doc-12 -
+    PRD-—-Extracción-de-facturas-en-dos-pasos-portal-de-proveedores.md
+priority: high
+type: feature
+ordinal: 144001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: cada proveedor pone sus campos especiales en un sitio distinto, y el paso 2 necesita saber qué buscar para cada uno. Mantener la configuración proveedor a proveedor no escala cuando la lista crece.
+Evidencia: PRD doc-12, decisiones 6 y 7 (sesión con el propietario del 2026-10-15); hoy no existe ninguna configuración de extracción por proveedor ni por sociedad.
+Hecho cuando: hay una plantilla global, una plantilla por sociedad y un perfil por proveedor; cada uno declara campos (obligatorios o no), un contexto propio y valores admitidos; y un servicio calcula el perfil efectivo de una factura al leer, sin copiar.
+
+Artefactos nuevos permitidos: los módulos de plantilla y perfil de extracción en business-partner-portal, generados desde su YAML en cliter/business-partner-portal/ (backend y frontend).
+
+Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/
+
+Files to touch:
+- cliter/business-partner-portal/
+- backend/src/@app/business-partner-portal/
+- backend/src/@api/business-partner-portal/
+- frontend/src/app/domains/admin/apps/business-partner-portal/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Existen la plantilla global, la plantilla por sociedad y el perfil por proveedor, declarados en YAML; cada fila referencia un campo del diccionario y lleva obligatorio sí/no, contexto propio y valores admitidos
+- [ ] #2 El perfil efectivo de una factura combina global, sociedad de la factura y proveedor al leer: el nivel más concreto manda campo a campo y el contexto se suma en el orden diccionario, global, sociedad, proveedor, con tests
+- [ ] #3 Un cambio en una plantilla llega a todos sus proveedores sin copiar filas, con tests
+- [ ] #4 Los valores admitidos se gestionan por campo y nivel, y el perfil efectivo los devuelve
+- [ ] #5 Un administrador gestiona las plantillas desde el panel y el perfil desde la ficha del proveedor
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
