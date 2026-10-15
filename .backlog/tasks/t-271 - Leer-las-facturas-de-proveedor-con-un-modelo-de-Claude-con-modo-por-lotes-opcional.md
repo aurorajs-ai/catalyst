@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-14 22:09'
-updated_date: '2026-10-15 10:13'
+updated_date: '2026-10-15 10:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -77,4 +77,8 @@ Files to touch:
 - Perfil de extracción: plantilla global, plantilla por sociedad y perfil por proveedor. Herencia al leer (no se copia): manda el nivel más concreto campo a campo (añadir campo, marcar obligatorio) y el contexto se suma (diccionario + plantillas + proveedor).
 - Valores admitidos por campo y perfil: se construye la funcionalidad completa aunque hoy no se use (decisión del propietario, uso estimado 80 %).
 - Con esto el localizador y el código de agencia de IAG7 pasan a ser datos de perfil, no código de @app/iag7 (revierte la decisión del 2026-09-18).
+
+2026-10-15 — Decisión del propietario que sustituye a la nota anterior en un punto: el paso 1 es un OCR especializado (Azure DI), obligatorio; en el paso 1 no tiene cabida un modelo, porque la confianza de un modelo no está calibrada y el paso 2 necesita una puntuación fiable por campo. El paso 2 (modelo, opcional) se ejecuta si el perfil efectivo del proveedor tiene campos o si algún campo con dato tiene una puntuación poco fiable; contrasta esos campos. El resto del diseño de la nota anterior se mantiene (conciliación, discrepancias en el motor, diccionario, plantillas global/sociedad/proveedor con herencia al leer, valores admitidos).
+Hueco medido: el resultado normalizado del puerto descarta la confianza por campo de Azure en cabecera, líneas e impuestos (solo la guardan la clasificación y los campos extra); Azure la trae en cada campo (azure/shared/types/business-partner-portal-azure-analyze-result.types.ts:22). El paso 2 necesita que el puerto la devuelva.
+Consecuencia para esta tarea: su objetivo (Claude como OCR del paso 1) desaparece. No se hace merge. El código reutilizable para el paso 2 (constructor de la petición, esquema de respuesta, resolvedor de ANTHROPIC_API_KEY, modo lote, job aplazado con DelayedError) queda en el commit 86f9803e1 de la rama local task/T-271. Filas sembradas por esta rama en la BD de desarrollo: businessPartnerPortal.anthropicInvoiceOcr.model y .batchMode.
 <!-- SECTION:NOTES:END -->
