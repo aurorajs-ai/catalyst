@@ -64,20 +64,27 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 
 ## Provision Module (Ports & Adapters)
 
-The `provision` command automates Aurora project infrastructure setup: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub. It supports multi-environment configs.
+The `provision` command automates Aurora project infrastructure setup. The provider is declared in `aurora.yaml` (`deployment.provider`: `plesk` | `coolify`) and is never inferred: a missing or unknown value stops the command before any credential is read. It supports multi-environment configs.
 
-**Command:** `aurora provision [--env dev] [--target back]`
+- `plesk`: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub (`DeployService`).
+- `coolify`: the server layer (hardening, firewall, Docker, Coolify at a pinned version) applied over SSH by an Ansible bundle (`ProvisionService`).
+
+**Commands:** `aurora provision [--env dev] [--target back] [--full-upgrade]`, `aurora provision audit [--env dev]`. `--full-upgrade` (Coolify only) also upgrades every installed package, which can upgrade Docker and restart Coolify and the applications; without it only security updates are applied. The audit never takes it.
 
 **Architecture:** Hexagonal / Ports & Adapters pattern under `src/deploy/`:
 
 ```
 src/deploy/
-  domain/       model.ts (value objects), config.ts (YAML loader), credentials.ts (env vars), plan-builder.ts (env/target resolution), plan-resolver.ts (file-based secrets)
-  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts
-  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger
-  services/     deploy.service.ts (orchestration using only ports)
-  factories/    adapter.factory.ts (composition root, wires adapters to ports)
+  domain/       model.ts (value objects), config.ts (YAML loader), credentials.ts (env vars), plan-builder.ts (env/target resolution), plan-resolver.ts (file-based secrets),
+                deployment-resolver.ts (validates `deployment` + `server.ssh`), admin-password.ts, admin-email-domain.ts, preflight.ts, playbook-vars.ts,
+                ansible-recap.ts, ssh-args.ts, port-probe.ts (Coolify)
+  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts, platform.port.ts, remote-shell.port.ts
+  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger, coolify-platform, openssh-remote-shell
+  services/     deploy.service.ts (Plesk), provision.service.ts (Coolify); orchestration using only ports
+  factories/    adapter.factory.ts (composition root: createAdapters for Plesk, createCoolifyAdapters for Coolify)
 ```
+
+The command resolves the provider once (`resolveDeployment`) and branches to `DeployService` or `ProvisionService`.
 
 **Key design decisions:**
 
@@ -87,7 +94,9 @@ src/deploy/
 
 **Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml` for the canonical schema, including the full secrets/variables matrix per target). Each env can override the global `server:` and define `back:` / `front:` targets.
 
-**Credentials (env vars):** `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key).
+**Credentials (env vars):** Plesk: `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key). Coolify: `CATALYST_SUDO_PASSWORD` (only when the SSH user's sudo asks for a password), `CATALYST_COOLIFY_ADMIN_PASSWORD` (only while the Coolify root user does not exist).
+
+**Coolify:** `PlatformPort` (`ensurePlatform`, `auditPlatform`) speaks intent; `CoolifyPlatformAdapter` implements it by uploading `ansible/coolify-server/` through `RemoteShellPort` (system OpenSSH client, key-only, arguments as arrays) and running it on the target with a pinned `ansible-core` virtualenv. `ProvisionService` checks the admin email domain, runs one server at a time, re-checks SSH access after an SSH change, prints the dashboard SSH tunnel and, for `provision audit`, combines the playbook's drift with the port probe (the declared SSH port open; 8000, 6001, 6002 closed). The audit never runs the bootstrap. Secrets come from the environment and travel only on the remote process's standard input. The bundle's contents, pins and operating notes are in `ansible/README.md`.
 
 **File-based secret resolution (plan-resolver.ts):** OAuth keys auto-generated under `{dir}/oauth-{private,public}.key` if missing; `DOT_ENV` read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`); `SOPS_AGE_SECRET_KEY` from env var.
 
