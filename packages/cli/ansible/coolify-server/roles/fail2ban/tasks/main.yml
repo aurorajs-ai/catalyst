@@ -13,6 +13,7 @@
     content: |
       [sshd]
       enabled = true
+      port = {{ ssh_port }}
       bantime = 10m
       findtime = 10m
       maxretry = 5

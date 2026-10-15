@@ -47,6 +47,29 @@ function tasksOf(...parts: string[]): Array<Record<string, unknown>> {
   return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
 }
 
+function taskNamed(name: string): Record<string, unknown> {
+  const task = tasksOf('main.yml').find((candidate) => candidate.name === name);
+  if (task === undefined) {
+    throw new Error(`task "${name}" not found`);
+  }
+
+  return task;
+}
+
+/** Every task of a task list, descending into block/rescue/always. */
+function flattenTasks(tasks: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  return tasks.flatMap((task) => {
+    const nested = ['block', 'rescue', 'always'].flatMap(
+      (key) => (task[key] ?? []) as Array<Record<string, unknown>>,
+    );
+
+    return [task, ...flattenTasks(nested)];
+  });
+}
+
+const WRITE_ADMIN_VALUES = "Write the admin values Coolify's installer keeps from the first run";
+const INSTALL_COOLIFY = 'Install or upgrade Coolify at the declared version';
+
 describe('playbook vars', () => {
   describe('buildPlaybookVars', () => {
     it('maps the declarations to the playbook variables, and nothing else', () => {
@@ -127,6 +150,26 @@ describe('playbook vars', () => {
 
       expect(offenders).to.deep.equal([]);
     });
+
+    // Ansible renders `environment:` into the command line of the module run, which any process
+    // list on the server shows. The pattern covers the secrets and the variables that hold them.
+    it('never references a secret in the environment of a task', () => {
+      const secret =
+        /CATALYST_COOLIFY_ADMIN_PASSWORD|CATALYST_SUDO_PASSWORD|ROOT_USER_PASSWORD|coolify_admin_password|password|secret/i;
+      const offenders: string[] = [];
+
+      for (const file of yamlFiles(join(resolveBundleDir(), 'roles'))) {
+        const parsed: unknown = parse(readFileSync(file, 'utf8'));
+        const tasks = (Array.isArray(parsed) ? parsed : []) as Array<Record<string, unknown>>;
+        for (const task of flattenTasks(tasks)) {
+          if ('environment' in task && secret.test(JSON.stringify(task.environment))) {
+            offenders.push(`${file}: ${String(task.name)}`);
+          }
+        }
+      }
+
+      expect(offenders).to.deep.equal([]);
+    });
   });
 
   describe('Coolify host server port', () => {
@@ -152,9 +195,10 @@ describe('playbook vars', () => {
     });
 
     it('fails visibly when Coolify is installed and the row is missing', () => {
-      const names = tasksOf('main.yml').map((task) => task.name);
+      const task = taskNamed('Fail when Coolify has no host server row');
 
-      expect(names).to.include('Fail when Coolify has no host server row');
+      expect(task).to.have.property('ansible.builtin.fail');
+      expect(task.when).to.equal("coolify_installed_version != '' and coolify_server_port == ''");
     });
   });
 
@@ -170,6 +214,61 @@ describe('playbook vars', () => {
 
       expect(create).to.be.greaterThan(-1);
       expect(create).to.be.lessThan(names.indexOf('Write the SSH hardening drop-in'));
+    });
+  });
+
+  describe('fail2ban jail', () => {
+    // The drop-in replaces nothing it does not write: without `port`, the upstream `port = ssh`
+    // (22) stays and bans target a port nobody uses once ssh.port differs.
+    it('bans on the declared SSH port', () => {
+      const file = join(resolveBundleDir(), 'roles', 'fail2ban', 'tasks', 'main.yml');
+      const jail = (parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>).find(
+        (task) => task.name === 'Enable the sshd jail',
+      );
+      const { content } = jail?.['ansible.builtin.copy'] as { content: string };
+
+      expect(content).to.match(/^port = \{\{ ssh_port \}\}$/m);
+    });
+  });
+
+  describe('Docker install', () => {
+    it('fails when the download fails, instead of piping nothing into sh', () => {
+      const install = taskNamed('Install Docker Engine');
+
+      expect(install['ansible.builtin.shell']).to.match(/^set -o pipefail\n.*get\.docker\.com \| sh/s);
+    });
+  });
+
+  describe('Coolify admin values', () => {
+    // install.sh fills an EMPTY `ROOT_USER_PASSWORD=` line with `sed -i "s|...|${value}|"`: the
+    // password would sit in sed's argument list and `&`, `|` or `\` would corrupt it. A non-empty
+    // line makes it run no sed, so the role writes the three lines before the installer, on a
+    // fresh install and on the recovery path alike.
+    it('writes the ROOT_* lines before the installer, on a fresh install and on recovery', () => {
+      const names = tasksOf('main.yml').map((task) => task.name);
+      const write = taskNamed(WRITE_ADMIN_VALUES);
+
+      expect(names.indexOf(WRITE_ADMIN_VALUES)).to.be.lessThan(names.indexOf(INSTALL_COOLIFY));
+      expect(write.when).to.equal(
+        'not ansible_check_mode and not coolify_root_user_present and (coolify_needs_install or coolify_needs_admin_recovery)',
+      );
+      expect(write.no_log).to.equal(true);
+    });
+
+    it('creates the .env when the installer has not yet', () => {
+      const script = String(taskNamed(WRITE_ADMIN_VALUES)['ansible.builtin.shell']);
+
+      // `/data` itself does not exist on a fresh server, so `os.mkdir` would fail
+      expect(script).to.include('os.makedirs(base)');
+      expect(script).to.include('os.makedirs(source');
+    });
+
+    it('keeps the secret out of the installer: no ROOT_* variable reaches install.sh', () => {
+      const install = taskNamed(INSTALL_COOLIFY);
+      const rendered = JSON.stringify(install);
+
+      expect(rendered).to.not.include('ROOT_USER');
+      expect(rendered).to.not.include('CATALYST_COOLIFY_ADMIN_PASSWORD');
     });
   });
 

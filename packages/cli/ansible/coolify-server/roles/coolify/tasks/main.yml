@@ -25,7 +25,9 @@
 # and the DOCKER-USER rules must exist before it runs. It installs Docker with this same script
 # (the latest release, no pin) and skips the step when Docker is present.
 - name: Install Docker Engine
-  ansible.builtin.shell: curl -fsSL https://get.docker.com | sh
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://get.docker.com | sh
   args:
     executable: /bin/bash
     creates: /usr/bin/docker
@@ -37,20 +39,34 @@
     tasks_from: docker.yml
   when: not ansible_check_mode or docker_present
 
-# The password comes from the run's environment, never from a module argument: Ansible writes
-# arguments into a payload file under ~/.ansible/tmp. Rewrites only the three ROOT_* lines.
+# Coolify's installer fills an EMPTY `ROOT_USER_PASSWORD=` line with `sed -i "s|...|${value}|"`:
+# the password would sit in sed's argument list and `&`, `|` or `\` would corrupt it. It runs no
+# sed for a non-empty line and keeps the first occurrence of a key when it merges its own .env
+# template, so the three ROOT_* lines are written here, before the installer, on a fresh install
+# and on the recovery path alike. The password comes from the run's environment, never from a
+# module argument: Ansible writes arguments into a payload file under ~/.ansible/tmp.
 - name: Write the admin values Coolify's installer keeps from the first run
   ansible.builtin.shell: |
     python3 - <<'PY'
     import os
-    path = '/data/coolify/source/.env'
+    base = '/data/coolify'
+    source = base + '/source'
+    path = source + '/.env'
     wanted = {
         'ROOT_USERNAME': os.environ['ROOT_USERNAME'],
         'ROOT_USER_EMAIL': os.environ['ROOT_USER_EMAIL'],
         'ROOT_USER_PASSWORD': os.environ['CATALYST_COOLIFY_ADMIN_PASSWORD'],
     }
-    with open(path) as handle:
-        lines = handle.read().splitlines()
+    # The installer sets the owner and mode of /data/coolify only when it creates it.
+    if not os.path.isdir(base):
+        os.makedirs(base)
+        os.chown(base, 9999, 0)
+        os.chmod(base, 0o700)
+    os.makedirs(source, mode=0o700, exist_ok=True)
+    lines = []
+    if os.path.exists(path):
+        with open(path) as handle:
+            lines = handle.read().splitlines()
     result = []
     seen = set()
     for line in lines:
@@ -72,7 +88,7 @@
     ROOT_USER_EMAIL: "{{ coolify_admin_email }}"
   register: coolify_admin_env_write
   changed_when: "'changed' in coolify_admin_env_write.stdout"
-  when: not ansible_check_mode and coolify_needs_admin_recovery
+  when: not ansible_check_mode and not coolify_root_user_present and (coolify_needs_install or coolify_needs_admin_recovery)
   no_log: true
 
 - name: Download the Coolify installer at the declared version
@@ -85,24 +101,16 @@
   when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
 
 # install.sh exits 0 when the seeder rejects the admin, so the assertion below is the only
-# place that failure shows. It keeps existing .env values (APP_KEY included) on a re-run.
-# The shell expands the password from the run's environment: an `environment:` entry would be
-# rendered into the module's command line, which any process list on the server shows.
+# place that failure shows. It keeps existing .env values (APP_KEY, the ROOT_* lines written
+# above) on a re-run. No ROOT_* variable is passed: install.sh would only copy it into argv.
 - name: Install or upgrade Coolify at the declared version
-  ansible.builtin.shell: |
-    {% if not coolify_root_user_present %}
-    export ROOT_USER_PASSWORD="$CATALYST_COOLIFY_ADMIN_PASSWORD"
-    {% endif %}
-    bash /opt/catalyst/coolify-install-{{ coolify_version }}.sh {{ coolify_version }}
+  ansible.builtin.shell: bash /opt/catalyst/coolify-install-{{ coolify_version }}.sh {{ coolify_version }}
   args:
     executable: /bin/bash
-  environment: >-
-    {{ { 'USER': 'root', 'AUTOUPDATE': 'false', 'DOCKER_ADDRESS_POOL_BASE': docker_address_pool }
-       | combine({} if coolify_root_user_present else admin_env) }}
-  vars:
-    admin_env:
-      ROOT_USERNAME: "{{ coolify_admin_username }}"
-      ROOT_USER_EMAIL: "{{ coolify_admin_email }}"
+  environment:
+    USER: root
+    AUTOUPDATE: 'false'
+    DOCKER_ADDRESS_POOL_BASE: "{{ docker_address_pool }}"
   when: not ansible_check_mode and (coolify_needs_install or coolify_needs_admin_recovery)
   changed_when: true
   no_log: true
