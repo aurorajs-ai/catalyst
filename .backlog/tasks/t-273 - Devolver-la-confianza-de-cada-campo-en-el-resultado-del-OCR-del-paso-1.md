@@ -1,9 +1,10 @@
 ---
 id: T-273
 title: Devolver la confianza de cada campo en el resultado del OCR del paso 1
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 10:59'
+updated_date: '2026-10-15 11:05'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
