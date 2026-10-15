@@ -117,6 +117,16 @@ describe('buildScpArgs', () => {
       'root@203.0.113.10:/tmp/tmp.AbC123',
     ]);
   });
+
+  it('brackets an IPv6 host, which scp would otherwise read as host:path', () => {
+    const args = buildScpArgs({
+      localDir: '/pkg/ansible/coolify-server/.',
+      remoteDir: '/tmp/tmp.AbC123',
+      target: { ...TARGET, host: '2001:db8::1' },
+    });
+
+    expect(args.at(-1)).to.equal('root@[2001:db8::1]:/tmp/tmp.AbC123');
+  });
 });
 
 describe('describeSshFailure', () => {

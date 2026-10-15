@@ -68,6 +68,11 @@ export function buildSshInvocation(options: {
   };
 }
 
+/** scp reads `user@host:dir` up to the first colon, so an IPv6 host needs brackets. */
+function scpHost(host: string): string {
+  return host.includes(':') ? `[${host}]` : host;
+}
+
 export function buildScpArgs(options: {
   localDir: string;
   remoteDir: string;
@@ -80,7 +85,7 @@ export function buildScpArgs(options: {
     ...connectionArgs(target, '-P'),
     '--',
     localDir,
-    `${target.user}@${target.host}:${remoteDir}`,
+    `${target.user}@${scpHost(target.host)}:${remoteDir}`,
   ];
 }
 
