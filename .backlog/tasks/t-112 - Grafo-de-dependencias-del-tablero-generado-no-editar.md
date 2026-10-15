@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 10:17'
+updated_date: '2026-10-15 11:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,6 +47,9 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [In Progress] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
+  T-273 [To Do] - Devolver la confianza de cada campo en el resultado del OCR del paso 1
+  T-274 [To Do] - Crear el diccionario de campos de extracción con un contexto por campo
+  T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-158
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
@@ -54,7 +57,10 @@ EN ESPERA
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de IAG7  espera a: T-167
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
+  T-275 [To Do] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-274
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159, T-167
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-167, T-257
+  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-273, T-275
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-160, T-168, T-169, T-256
+  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-274, T-276
 <!-- SECTION:DESCRIPTION:END -->
