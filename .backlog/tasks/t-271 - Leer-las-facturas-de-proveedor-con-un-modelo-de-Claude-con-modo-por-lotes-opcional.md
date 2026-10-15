@@ -3,10 +3,10 @@ id: T-271
 title: >-
   Leer las facturas de proveedor con un modelo de Claude en el primer paso de
   extracción
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-10-14 22:09'
-updated_date: '2026-10-15 10:38'
+updated_date: '2026-10-15 11:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Files to touch:
 Hueco medido: el resultado normalizado del puerto descarta la confianza por campo de Azure en cabecera, líneas e impuestos (solo la guardan la clasificación y los campos extra); Azure la trae en cada campo (azure/shared/types/business-partner-portal-azure-analyze-result.types.ts:22). El paso 2 necesita que el puerto la devuelva.
 Consecuencia para esta tarea: su objetivo (Claude como OCR del paso 1) desaparece. No se hace merge. El código reutilizable para el paso 2 (constructor de la petición, esquema de respuesta, resolvedor de ANTHROPIC_API_KEY, modo lote, job aplazado con DelayedError) queda en el commit 86f9803e1 de la rama local task/T-271. Filas sembradas por esta rama en la BD de desarrollo: businessPartnerPortal.anthropicInvoiceOcr.model y .batchMode.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-15 11:27
+---
+Bloqueada por decisión del propietario (2026-10-15): el paso 1 de la extracción es siempre Azure DI, así que el objetivo de esta tarea (Claude como OCR del paso 1) desaparece. No se fusiona. Su cierre lo hace T-278 (#5). La rama task/T-271 (commit 86f9803e1) está en origin solo para copiar ficheros concretos en T-276, nunca para fusionarla. Las claves de key-value que sembró en la BD de desarrollo (businessPartnerPortal.anthropicInvoiceOcr.model y .batchMode) ya están borradas; si se arranca el backend desde su worktree, la semilla las vuelve a crear.
+---
+<!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 11:27'
+updated_date: '2026-10-15 11:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,7 +46,7 @@ LISTAS — sin dependencias abiertas
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de IAG7
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-271 [In Progress] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
+  T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-273 [In Progress] - Devolver la confianza de cada campo en el resultado del OCR del paso 1
   T-274 [To Do] - Crear el diccionario de campos de extracción con un contexto por campo
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
