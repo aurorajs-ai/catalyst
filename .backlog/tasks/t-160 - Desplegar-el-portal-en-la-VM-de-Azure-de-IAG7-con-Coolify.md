@@ -4,11 +4,11 @@ title: Desplegar con Coolify cualquier aplicación creada con catalyst new
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-15 11:33'
+updated_date: '2026-10-15 19:34'
 labels:
-  - 'tier:medium'
+  - 'tier:complex'
   - 'lane:frontier'
-  - 'path:direct'
+  - 'path:sdd'
   - 'mode:supervised'
   - 'bc:infra'
 milestone: m-28
@@ -64,5 +64,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-10-15 11:33
 ---
 2026-10-15: vuelve a In Progress. No era huérfana: la trabaja una sesión interactiva viva en el worktree .claude/worktrees/T-160 (rama task/T-160), con el cambio OpenSpec add-coolify-server-provisioning en la fase 9.3 (judgment-day).
+---
+
+created: 2026-10-15 19:34
+---
+2026-10-15: dividida en tres subtareas, una por entrega (decisión del propietario): 1) servidor + Coolify + auditoría, 2) aplicaciones vía la API de Coolify, 3) copias de seguridad. Etiquetas corregidas a tier:complex y path:sdd (cambio OpenSpec add-coolify-server-provisioning). Cada PR hija va a task/T-160; la PR de T-160 lleva las tres a main.
 ---
 <!-- COMMENTS:END -->
