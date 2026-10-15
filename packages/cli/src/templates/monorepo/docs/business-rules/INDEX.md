@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **216**
-  - Activas: 177
+- Reglas totales: **217**
+  - Activas: 178
   - Derogadas: 39
   - Propuestas: 0
 - Archivos: 33
@@ -66,6 +66,7 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-020` | La suma de las líneas debe igualar el subtotal, y el subtotal más la aportación de cada fila del desglose (impuesto signo(base) × |cuota|, retención −signo(base) × |cuota|) debe igualar el total, dentro de la tolerancia de la sociedad | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-021` | Borrar una factura borra también su documento de proveedor enlazado, en la misma transacción, y su fichero solo después de confirmar | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-022` | Borrar una factura borra también sus líneas, los impuestos de esas líneas, su desglose de impuestos y sus trazas, en la misma transacción | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-023` | `extractedData` guarda junto a cada valor extraído la confianza del OCR por campo (de 0 a 1), copiada tal cual, y `null` cuando el OCR no la dio, no leyó el valor o el valor lo calcula el mapeo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `informational` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
