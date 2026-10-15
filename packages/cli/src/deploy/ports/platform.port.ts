@@ -10,6 +10,12 @@ export interface PlatformItem {
   description: string;
 }
 
+/** What the run asks for beyond the declared state: an action, not a declaration. */
+export interface EnsureOptions {
+  /** Run the full `apt upgrade: dist` besides the security updates; it can upgrade Docker and restart every container. */
+  fullUpgrade: boolean;
+}
+
 export interface PlatformResult {
   changed: PlatformItem[];
 }
@@ -29,10 +35,11 @@ export interface PlatformAudit {
  * result or an error message.
  *
  * `ensurePlatform` rejects when the target is unsupported, another run holds
- * the server, or the server cannot reach the declared state. `auditPlatform`
+ * the server, or the server cannot reach the declared state. It applies only
+ * the security updates unless `options.fullUpgrade` is set. `auditPlatform`
  * changes nothing on the layer it evaluates.
  */
 export interface PlatformPort {
   auditPlatform(target: CoolifyServerTarget): Promise<PlatformAudit>;
-  ensurePlatform(target: CoolifyServerTarget): Promise<PlatformResult>;
+  ensurePlatform(target: CoolifyServerTarget, options?: EnsureOptions): Promise<PlatformResult>;
 }

@@ -1,8 +1,41 @@
-- name: Upgrade installed packages
+# Writes the package index, so it never runs in check mode: the audit reads the index the daily
+# update keeps fresh.
+- name: Refresh the package index
   ansible.builtin.apt:
-    upgrade: dist
     update_cache: true
     cache_valid_time: 3600
+  when: not ansible_check_mode
+
+# The default run applies what unattended-upgrades applies: the Ubuntu -security origin of this
+# release. Reading the plan with `apt-get -s` keeps check mode free of writes and makes the audit
+# and the run judge the same packages (phased updates and holds included). A simulation prints
+# `Inst <pkg> [<old>] (<new> <origin>[, <origin>...] [<arch>])`; the origin list holds every
+# archive that carries the candidate version.
+- name: Find the pending security updates
+  ansible.builtin.shell: |
+    set -o pipefail
+    codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+    apt-get -s dist-upgrade | awk -v codename="$codename" '$1 == "Inst" && $0 ~ ("Ubuntu:[^/]*/" codename "-security[],[:space:]]") { print $2 }'
+  args:
+    executable: /bin/bash
+  register: pending_security_updates
+  check_mode: false
+  changed_when: false
+
+- name: Apply the pending security updates
+  ansible.builtin.apt:
+    name: "{{ pending_security_updates.stdout_lines }}"
+    state: latest
+    only_upgrade: true
+  when: not (full_upgrade | bool) and pending_security_updates.stdout_lines | length > 0
+
+# An upgrade of every package can upgrade docker-ce, whose postinst restarts the Docker daemon,
+# Coolify and every application. It is an action of the run (`provision --full-upgrade`), never
+# part of the declared state.
+- name: Upgrade all installed packages
+  ansible.builtin.apt:
+    upgrade: dist
+  when: full_upgrade | bool
 
 - name: Install unattended-upgrades
   ansible.builtin.apt:

@@ -6,6 +6,8 @@ import type {
   CoolifyServerTarget,
   ResolvedDeployment,
 } from '../../deploy/domain/deployment-resolver.js';
+import type { LoggerPort } from '../../deploy/ports/logger.port.js';
+import type { EnsureOptions } from '../../deploy/ports/platform.port.js';
 
 import { loadConfig } from '../../deploy/domain/config.js';
 import { loadCredentials } from '../../deploy/domain/credentials.js';
@@ -52,6 +54,11 @@ export default class Provision extends Command {
         'Global FTP password (fallback). Per-env: DEV_FTP_PASSWORD, PROD_FTP_PASSWORD, etc.',
       env: 'FTP_PASSWORD',
     }),
+    'full-upgrade': Flags.boolean({
+      default: false,
+      description:
+        'Coolify only: besides the security updates, upgrade every installed package. This can upgrade Docker, which restarts Coolify and every application on the server.',
+    }),
     'plesk-ssh-user': Flags.string({
       default: 'root',
       description: 'SSH user for Plesk server commands',
@@ -79,6 +86,16 @@ export default class Provision extends Command {
     }),
   };
 
+  protected createService(): { logger: LoggerPort; service: ProvisionService } {
+    const secrets = readCoolifySecrets();
+    const ports = createCoolifyAdapters(secrets);
+    const service = new ProvisionService(ports, {
+      adminPasswordSet: Boolean(secrets.adminPassword),
+    });
+
+    return { logger: ports.logger, service };
+  }
+
   public async run(): Promise<void> {
     const { flags } = await this.parse(Provision);
 
@@ -87,8 +104,14 @@ export default class Provision extends Command {
 
     const deployment = this.resolveDeployment(config, environments);
     if (deployment.provider === 'coolify') {
-      await this.provisionCoolify(deployment.servers);
+      await this.provisionCoolify(deployment.servers, {
+        fullUpgrade: flags['full-upgrade'],
+      });
       return;
+    }
+
+    if (flags['full-upgrade']) {
+      this.error('--full-upgrade applies only to deployment.provider coolify.');
     }
 
     const envFtpPasswords = scanEnvPasswords(environments, 'FTP_PASSWORD');
@@ -151,17 +174,17 @@ export default class Provision extends Command {
       }
     }
   }
-  private async provisionCoolify(servers: CoolifyServerTarget[]): Promise<void> {
-    const secrets = readCoolifySecrets();
-    const ports = createCoolifyAdapters(secrets);
-    const service = new ProvisionService(ports, {
-      adminPasswordSet: Boolean(secrets.adminPassword),
-    });
+
+  private async provisionCoolify(
+    servers: CoolifyServerTarget[],
+    options: EnsureOptions,
+  ): Promise<void> {
+    const { logger, service } = this.createService();
 
     try {
-      await service.provision(servers);
+      await service.provision(servers, options);
     } catch (error) {
-      ports.logger.logError('Coolify provisioning failed', error);
+      logger.logError('Coolify provisioning failed', error);
       this.error((error as Error).message);
     }
   }

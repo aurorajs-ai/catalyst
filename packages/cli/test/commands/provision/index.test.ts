@@ -1,8 +1,17 @@
+import { Config } from '@oclif/core';
 import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+import type { CoolifyServerTarget } from '../../../src/deploy/domain/deployment-resolver.js';
+import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
+import type { EnsureOptions, PlatformPort } from '../../../src/deploy/ports/platform.port.js';
+import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
+
+import Provision from '../../../src/commands/provision/index.js';
+import { ProvisionService } from '../../../src/deploy/services/provision.service.js';
 
 const PLESK_ENV_VARS = ['IONOS_API_KEY', 'PLESK_API_KEY', 'PLESK_HOST'];
 
@@ -19,6 +28,121 @@ describe('provision', () => {
     expect(stdout).to.contain('--plesk-ssh-user');
     expect(stdout).to.contain('--env');
     expect(stdout).to.contain('--target');
+  });
+
+  it('documents --full-upgrade with its Docker restart warning', async () => {
+    const { stdout } = await runCommand('provision --help');
+
+    expect(stdout).to.contain('--full-upgrade');
+    expect(stdout).to.match(/Docker[\s\S]*restart/i);
+  });
+
+  describe('--full-upgrade', () => {
+    const silentSpinner: Spinner = { fail() {}, succeed() {}, warn() {} };
+    const silentLogger: LoggerPort = {
+      error() {},
+      header() {},
+      info() {},
+      logError() {},
+      logFilePath: '/dev/null',
+      step: () => silentSpinner,
+      success() {},
+      warn() {},
+    };
+    const unusedShell: RemoteShellPort = {
+      async run() {
+        throw new Error('unused');
+      },
+      async upload() {
+        throw new Error('unused');
+      },
+    };
+
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = mkdtempSync(join(tmpdir(), 'provision-full-upgrade-'));
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function configWith(provider: string): string {
+      const keyPath = join(tempDir, 'project.pem');
+      writeFileSync(keyPath, '-----BEGIN OPENSSH PRIVATE KEY-----\n', 'utf8');
+      const path = join(tempDir, 'aurora.yaml');
+      writeFileSync(
+        path,
+        [
+          'project: { name: demo, repo: org/demo }',
+          `server: { host: 203.0.113.10, plan: Default, ssh: { user: root, private_key: ${keyPath} } }`,
+          'deployment:',
+          `  provider: ${provider}`,
+          '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
+          '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+          'environments:',
+          '  prod: { back: { dns_zone: demo.com, domain: api.demo.com } }',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      return path;
+    }
+
+    /** Runs the real command with a platform that records the options of each ensure. */
+    async function provisionWith(args: string[]): Promise<Array<EnsureOptions | undefined>> {
+      const received: Array<EnsureOptions | undefined> = [];
+      const platform: PlatformPort = {
+        async auditPlatform() {
+          throw new Error('provision must not audit');
+        },
+        async ensurePlatform(_target: CoolifyServerTarget, options?: EnsureOptions) {
+          received.push(options);
+          return { changed: [] };
+        },
+      };
+
+      class TestProvision extends Provision {
+        protected override createService(): { logger: LoggerPort; service: ProvisionService } {
+          return {
+            logger: silentLogger,
+            service: new ProvisionService(
+              { logger: silentLogger, platform, remoteShell: unusedShell },
+              { adminPasswordSet: false },
+            ),
+          };
+        }
+      }
+
+      const config = await Config.load({ root: process.cwd() });
+      await new TestProvision(['--config', configWith('coolify'), ...args], config).run();
+      return received;
+    }
+
+    it('applies only the security updates by default', async () => {
+      const received = await provisionWith([]);
+
+      expect(received).to.deep.equal([{ fullUpgrade: false }]);
+    });
+
+    it('asks for the full upgrade when the flag is set', async () => {
+      const received = await provisionWith(['--full-upgrade']);
+
+      expect(received).to.deep.equal([{ fullUpgrade: true }]);
+    });
+
+    it('is rejected for a provider that is not coolify', async () => {
+      const { error } = await runCommand([
+        'provision',
+        '--config',
+        configWith('plesk'),
+        '--full-upgrade',
+      ]);
+
+      expect(error?.message).to.contain('--full-upgrade');
+      expect(error?.message).to.contain('coolify');
+    });
   });
 
   it('does not require --ftp-password globally (can be per-env)', async () => {

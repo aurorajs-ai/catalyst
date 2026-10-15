@@ -2,7 +2,7 @@ import type { DnsLookup } from '../domain/admin-email-domain.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { TcpProbe } from '../domain/port-probe.js';
 import type { LoggerPort } from '../ports/logger.port.js';
-import type { PlatformItem, PlatformPort } from '../ports/platform.port.js';
+import type { EnsureOptions, PlatformItem, PlatformPort } from '../ports/platform.port.js';
 import type { RemoteShellPort } from '../ports/remote-shell.port.js';
 
 import { assertAdminEmailDomain } from '../domain/admin-email-domain.js';
@@ -76,8 +76,12 @@ export class ProvisionService {
     };
   }
 
-  async provision(targets: CoolifyServerTarget[]): Promise<void> {
+  async provision(
+    targets: CoolifyServerTarget[],
+    options?: EnsureOptions,
+  ): Promise<void> {
     const { logger, platform } = this.ports;
+    const ensureOptions = options ?? { fullUpgrade: false };
 
     if (this.options.adminPasswordSet) {
       await this.checkAdminEmails(targets);
@@ -87,7 +91,7 @@ export class ProvisionService {
       logger.header(`Provision ${server.host}`);
 
       // eslint-disable-next-line no-await-in-loop
-      const result = await this.inServer(server, () => platform.ensurePlatform(server));
+      const result = await this.inServer(server, () => platform.ensurePlatform(server, ensureOptions));
       logger.success(
         `${server.host}: ${result.changed.length} item(s) changed${result.changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
       );

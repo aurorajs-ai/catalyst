@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type {
+  EnsureOptions,
   PlatformAudit,
   PlatformItem,
   PlatformPort,
@@ -103,11 +104,14 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   }
 
   async auditPlatform(target: CoolifyServerTarget): Promise<PlatformAudit> {
-    return { drifted: await this.execute(target, 'audit') };
+    return { drifted: await this.execute(target, 'audit', { fullUpgrade: false }) };
   }
 
-  async ensurePlatform(target: CoolifyServerTarget): Promise<PlatformResult> {
-    return { changed: await this.execute(target, 'ensure') };
+  async ensurePlatform(
+    target: CoolifyServerTarget,
+    options?: EnsureOptions,
+  ): Promise<PlatformResult> {
+    return { changed: await this.execute(target, 'ensure', options ?? { fullUpgrade: false }) };
   }
 
   private assertBusy(
@@ -220,6 +224,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   private async execute(
     target: CoolifyServerTarget,
     mode: Mode,
+    options: EnsureOptions,
   ): Promise<PlatformItem[]> {
     const remote = toRemoteTarget(target);
     const sudoMode = await this.preflight(target, remote);
@@ -246,6 +251,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
       return await this.runPlaybook(target, remote, privilege, {
         adminPasswordRequired,
+        fullUpgrade: options.fullUpgrade,
         mode,
         remoteBundle,
       });
@@ -339,9 +345,14 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     target: CoolifyServerTarget,
     remote: RemoteTarget,
     privilege: Privilege,
-    run: { adminPasswordRequired: boolean; mode: Mode; remoteBundle: string },
+    run: {
+      adminPasswordRequired: boolean;
+      fullUpgrade: boolean;
+      mode: Mode;
+      remoteBundle: string;
+    },
   ): Promise<PlatformItem[]> {
-    const { adminPasswordRequired, mode, remoteBundle } = run;
+    const { adminPasswordRequired, fullUpgrade, mode, remoteBundle } = run;
     const verb = mode === 'audit' ? 'Auditing' : 'Provisioning';
     const spinner = this.logger.step(`${verb} ${target.host}`);
 
@@ -361,7 +372,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
         '-i',
         'localhost,',
         '-e',
-        JSON.stringify(buildPlaybookVars(target)),
+        JSON.stringify(buildPlaybookVars(target, { fullUpgrade })),
         ...(mode === 'audit' ? ['--check', '--diff'] : []),
         `${remoteBundle}/site.yml`,
       ],

@@ -48,6 +48,20 @@ function tasksOf(...parts: string[]): Array<Record<string, unknown>> {
   return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
 }
 
+function packageTasks(): Array<Record<string, unknown>> {
+  const file = join(resolveBundleDir(), 'roles', 'packages', 'tasks', 'main.yml');
+  return parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>;
+}
+
+function packageTask(name: string): Record<string, unknown> {
+  const task = packageTasks().find((candidate) => candidate.name === name);
+  if (task === undefined) {
+    throw new Error(`task "${name}" not found`);
+  }
+
+  return task;
+}
+
 function taskNamed(name: string): Record<string, unknown> {
   const task = tasksOf('main.yml').find((candidate) => candidate.name === name);
   if (task === undefined) {
@@ -99,8 +113,14 @@ describe('playbook vars', () => {
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
         docker_address_pool: '172.30.0.0/16',
+        full_upgrade: false,
         ssh_port: 2222,
       });
+    });
+
+    it('carries the full upgrade request of the run, which is an action and not a declaration', () => {
+      expect(buildPlaybookVars(TARGET, { fullUpgrade: true }).full_upgrade).to.equal(true);
+      expect(buildPlaybookVars(TARGET, { fullUpgrade: false }).full_upgrade).to.equal(false);
     });
 
     it('keeps a disabled reboot window as the boolean false', () => {
@@ -234,6 +254,87 @@ describe('playbook vars', () => {
 
       expect(create).to.be.greaterThan(-1);
       expect(create).to.be.lessThan(names.indexOf('Write the SSH hardening drop-in'));
+    });
+  });
+
+  describe('package upgrades', () => {
+    // The default run applies only what unattended-upgrades applies (the -security origin), and
+    // only `--full-upgrade` runs `apt upgrade: dist`, which can upgrade Docker and restart every
+    // container. The audit runs in check mode with `full_upgrade: false`.
+    const PENDING = 'Find the pending security updates';
+
+    it('runs the distribution upgrade only when full_upgrade is true', () => {
+      const upgrades = packageTasks().filter((task) => {
+        const apt = task['ansible.builtin.apt'] as Record<string, unknown> | undefined;
+        return apt?.upgrade !== undefined;
+      });
+
+      expect(upgrades).to.have.length(1);
+      expect((upgrades[0]['ansible.builtin.apt'] as Record<string, unknown>).upgrade).to.equal(
+        'dist',
+      );
+      expect(upgrades[0].when).to.equal('full_upgrade | bool');
+    });
+
+    it('upgrades only the packages with a pending -security update, and only upgrades', () => {
+      const apply = packageTask('Apply the pending security updates');
+      const apt = apply['ansible.builtin.apt'] as Record<string, unknown>;
+
+      expect(apt.only_upgrade).to.equal(true);
+      expect(apt.state).to.equal('latest');
+      expect(String(apt.name)).to.include('pending_security_updates');
+      expect(apply.when).to.include('pending_security_updates');
+      expect(apply.when).to.include('not (full_upgrade | bool)');
+    });
+
+    it('reads the pending updates without writing: a simulation, even in check mode', () => {
+      const pending = packageTask(PENDING);
+      const script = String(pending['ansible.builtin.shell']);
+
+      expect(pending.check_mode).to.equal(false);
+      expect(pending.changed_when).to.equal(false);
+      expect(script).to.include('apt-get -s dist-upgrade');
+      expect(script).to.not.match(/apt-get (update|install|upgrade|dist-upgrade -y)/);
+    });
+
+    it('refreshes the index only when it may write', () => {
+      const refresh = packageTask('Refresh the package index');
+
+      expect(refresh.when).to.equal('not ansible_check_mode');
+    });
+
+    // Runs the task's own filter over a simulated `apt-get -s dist-upgrade` output.
+    it('selects the Ubuntu -security origin of the running release, and nothing else', () => {
+      const shell = String(packageTask(PENDING)['ansible.builtin.shell']);
+      const dir = mkdtempSync(join(tmpdir(), 'apt-sim-'));
+      const fixture = join(dir, 'simulation.txt');
+      writeFileSync(
+        fixture,
+        [
+          'Inst curl [8.5.0-2ubuntu10.15] (8.5.0-2ubuntu10.16 Ubuntu:24.04/noble-security [arm64])',
+          'Inst apparmor [4.0.1-0ubuntu0.24.04.8] (4.0.1-0ubuntu0.24.04.9 Ubuntu:24.04/noble-updates [arm64])',
+          'Inst dracut-install [060+5-1ubuntu3.3] (060+5-1ubuntu3.4 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [arm64])',
+          'Inst docker-ce [5:27.0.0] (5:27.1.0 Docker:noble/stable [arm64])',
+          'Inst esm-pkg [1] (2 UbuntuESM:24.04/noble-infra-security [arm64])',
+          'Inst other-release [1] (2 Ubuntu:22.04/jammy-security [arm64])',
+          'Remv removed-pkg [1]',
+          '',
+        ].join('\n'),
+      );
+      const script = shell
+        .replace('. /etc/os-release && echo "$VERSION_CODENAME"', 'echo noble')
+        .replace('apt-get -s dist-upgrade', `cat ${fixture}`);
+      const result = spawnSync('bash', ['-c', script], { encoding: 'utf8' });
+      rmSync(dir, { force: true, recursive: true });
+
+      expect(result.status, result.stderr).to.equal(0);
+      expect(result.stdout.trim().split('\n')).to.deep.equal(['curl', 'dracut-install']);
+    });
+
+    it('fails the task when the simulation fails, instead of reading an empty list', () => {
+      const script = String(packageTask(PENDING)['ansible.builtin.shell']);
+
+      expect(script).to.match(/^set -o pipefail\n/);
     });
   });
 
