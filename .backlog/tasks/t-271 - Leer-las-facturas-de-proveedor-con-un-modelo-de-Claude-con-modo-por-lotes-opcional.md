@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-14 22:09'
-updated_date: '2026-10-14 22:22'
+updated_date: '2026-10-15 08:33'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -63,3 +63,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-15 — Diseño acordado con el propietario para la extracción en dos pasos (afecta a T-270 y T-167; T-270 no está en esta copia del tablero, trasladar cuando llegue):
+- Paso 1 (obligatorio, siempre síncrono): extracción estándar completa (Azure DI, Haiku o Sonnet; lo decide la medición 6.1). Lee también el CIF; la identificación del proveedor sigue siendo la búsqueda del CIF en el maestro (F7). Sin modo lote.
+- Paso 2 (opcional, después de la identificación y siempre antes del motor de reglas): modelo con contexto del proveedor; admite modo lote. Un cliente sin paso 2 conecta un adaptador que no hace nada en el punto de composición. Corre solo si el perfil efectivo del proveedor tiene al menos un campo (obligatorio o no).
+- Conciliación: en los campos que lee, el valor del paso 2 sustituye al del paso 1; el valor del paso 1 queda en la trazabilidad y el campo se marca como discrepante.
+- Discrepancias (opción A): el portal publica en el motor de reglas un campo calculado por cada campo que el paso 2 puede leer (p. ej. DISCREPANCY_CF_LOCATOR), generado desde el diccionario como hoy los campos personalizados de cabecera. Un campo es sensible cuando alguien escribe una regla para él. Hueco medido: hoy el motor solo registra campos personalizados de cabecera, no de línea; el localizador es de línea.
+- Diccionario gestionable en el portal: campos fijos y dinámicos de cabecera y línea, con un texto de contexto; un campo dinámico nuevo aparece con el texto vacío.
+- Perfil de extracción: plantilla global, plantilla por sociedad y perfil por proveedor. Herencia al leer (no se copia): manda el nivel más concreto campo a campo (añadir campo, marcar obligatorio) y el contexto se suma (diccionario + plantillas + proveedor).
+- Valores admitidos por campo y perfil: se construye la funcionalidad completa aunque hoy no se use (decisión del propietario, uso estimado 80 %).
+- Con esto el localizador y el código de agencia de ACME pasan a ser datos de perfil, no código de @app/acme (revierte la decisión del 2026-09-18).
+<!-- SECTION:NOTES:END -->
