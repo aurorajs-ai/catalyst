@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-15 19:22'
+updated_date: '2026-10-15 19:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,7 +47,7 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-274 [To Do] - Crear el diccionario de campos de extracción con un contexto por campo
+  T-274 [In Progress] - Crear el diccionario de campos de extracción con un contexto por campo
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
 EN ESPERA
