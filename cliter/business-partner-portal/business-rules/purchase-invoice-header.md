@@ -1455,6 +1455,7 @@ guardado manual ──► evaluación del motor (sola); si libera BLOCKED_WITHOU
 - **BR-BPP-SUPPLIER-DOCUMENT-005** — `ocrData` es la extracción cruda de escritura única; `extractedData` es otra columna, estructurada.
 - **BR-BPP-SUPPLIER-DOCUMENT-013** — la extracción copia los mismos valores a la factura y escribe esta instantánea.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-018** — la derivación de la revisión lee de la instantánea el total leído y las filas leídas del desglose, y solo para avisar.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-023** — cada fila de la instantánea lleva además la confianza del OCR por campo.
 
 ---
 
@@ -1864,3 +1865,66 @@ Las tablas hijas de la factura (líneas, impuestos de línea, desglose de impues
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-021** — borra además el documento de proveedor enlazado y su fichero; comparte el servicio y la transacción.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-016** — la acción `DELETE` del motor de reglas.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-023 — `extractedData` guarda junto a cada valor extraído la confianza del OCR por campo (de 0 a 1), copiada tal cual, y `null` cuando el OCR no la dio, no leyó el valor o el valor lo calcula el mapeo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `informational`                                                        |
+| Origen    | openspec/changes/archive/2026-10-15-add-bpp-ocr-field-confidence/proposal.md (Backlog T-273) |
+| Trigger en | business-partner-portal/supplier-document (la extracción crea la factura, BR-BPP-SUPPLIER-DOCUMENT-013) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (`extractedData`) |
+
+### Enunciado
+
+Cada fila de `extractedData` —la cabecera, cada línea, cada impuesto de línea y cada fila del desglose— lleva un objeto hermano `confidence` con una clave por cada valor de la fila: la confianza del OCR (de 0 a 1) copiada sin redondear, o `null` cuando el OCR no la dio, no leyó el valor o el valor lo calcula o lo deduce el mapeo. Las filas de la factura que se insertan no la llevan: solo la instantánea la guarda, para que el paso 2 de la extracción la lea.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | El OCR lee un campo con confianza | La clave de Aurora correspondiente lleva esa confianza, sin redondear |
+| 2 | El OCR no da confianza, o no lee el valor | `null` |
+| 3 | Columnas de dirección | Comparten la confianza única de la dirección; una columna `null`, o un país que no es un código alfa-2, lleva `null` |
+| 4 | Divisa | La confianza de la fuente usada (`CurrencyCode`, o `InvoiceTotal` cuando se usa como respaldo) |
+| 5 | Subtotal de línea calculado (cantidad × precio) | `null`; si el importe impreso lo sustituye, la confianza del importe |
+| 6 | Total de línea | La confianza del importe en `AS_READ` y `UNMATCHED`; `null` si la lectura con impuestos incluidos lo convirtió (BR-BPP-SUPPLIER-DOCUMENT-018) |
+| 7 | Porcentaje de un impuesto de línea | La confianza del tipo de la línea; `null` si se dedujo |
+| 8 | Desglose deducido (BR-BPP-SUPPLIER-DOCUMENT-016) | Porcentaje y base `null`; la cuota conserva su confianza |
+| 9 | Base imponible del desglose leída de Azure | Siempre `null`: Azure no envía la base |
+| 10 | Constantes y claves ajenas (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, descuentos) | `null` |
+| 11 | Filas que se insertan en la factura (cabecera, líneas, impuestos, desglose) | No llevan la clave `confidence` |
+| 12 | Factura con instantánea anterior a esta regla | `extractedData` no tiene `confidence`; quien lo lea debe contemplarlo |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts:13` — el tipo de confianza se deriva de las claves de cada entidad (cabecera, línea, impuesto)
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.ts:75` — copia la confianza de cada campo con `readConfidence`, `null` si falta o si no hay valor
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:201` — confianza de la cabecera por clave de Aurora
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:265` — confianza de cada línea y de sus impuestos
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:298` — confianza del desglose, `null` en porcentaje y base deducidos
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:310` — la instantánea se construye con objetos nuevos; las filas de la factura no cambian
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'businessPartnerPortalAzureMapInvoiceResult' > 'field confidence' > 'copies the confidence of each header field unrounded, with one for the whole address'`
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'businessPartnerPortalAzureMapInvoiceResult' > 'field confidence' > 'takes the currency confidence from InvoiceTotal when the value falls back to it'`
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'businessPartnerPortalAzureMapInvoiceResult' > 'field confidence' > 'gives a null confidence to a field with content but no confidence'`
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'businessPartnerPortalAzureMapInvoiceResult' > 'field confidence' > 'copies the confidence of each tax field and keeps the taxable amount null'`
+- `backend/src/@app/business-partner-portal/azure/shared/functions/business-partner-portal-azure-map-invoice-result.function.spec.ts:'businessPartnerPortalAzureMapInvoiceResult' > 'field confidence' > 'gives each line and each tax its own confidence'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'field confidence' > 'stores the header confidence per Aurora key, with the address columns taking the one of the address'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'field confidence' > 'positions' > 'gives the position total no confidence when the tax-inclusive reading converted it'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'field confidence' > 'tax breakdowns' > 'gives the deduced percentage and base no confidence and keeps the one of the amount'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'field confidence' > 'gives each position and each breakdown the confidence of its own source'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.spec.ts:'businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice' > 'field confidence' > 'leaves the invoice rows without a confidence key: they are inserted as they are'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-017** — la instantánea que esta regla amplía con la confianza por campo.
+- **BR-BPP-SUPPLIER-DOCUMENT-016** — la deducción del desglose: porcentaje y base deducidos llevan confianza `null`.
+- **BR-BPP-SUPPLIER-DOCUMENT-018** — la conciliación de importes de línea: un total convertido lleva confianza `null`.
+
+---

@@ -8,6 +8,12 @@ export interface BusinessPartnerPortalInvoiceOcrClassification {
   confidence: number;
 }
 
+// One key per value field of the entity, so a value field added without its confidence does not
+// compile. 0..1 as the provider gives it; null when the provider gave none.
+export type BusinessPartnerPortalInvoiceOcrConfidence<TEntity> = {
+  [TKey in Exclude<keyof TEntity, 'confidence'>]: number | null;
+};
+
 // Each value is the text the provider read: the country is NOT converted to any code here.
 export interface BusinessPartnerPortalInvoiceOcrAddress {
   addressLine1: string | null;
@@ -32,6 +38,7 @@ export interface BusinessPartnerPortalInvoiceOcrHeader {
   subtotal: number | null;
   totalTax: number | null;
   total: number | null;
+  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrHeader>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrLine {
@@ -40,12 +47,14 @@ export interface BusinessPartnerPortalInvoiceOcrLine {
   unitPrice: number | null;
   amount: number | null;
   taxRate: number | null;
+  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrLine>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrTax {
   rate: number | null;
   taxableAmount: number | null;
   taxAmount: number | null;
+  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrTax>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrExtraField {
