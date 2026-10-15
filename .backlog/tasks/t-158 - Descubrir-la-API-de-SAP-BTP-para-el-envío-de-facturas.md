@@ -1,10 +1,10 @@
 ---
 id: T-158
 title: Descubrir la API de SAP BTP para el envío de facturas
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-14 07:44'
+updated_date: '2026-10-15 07:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,3 +53,12 @@ Test command: pnpm --filter aurora-back test sap-integration
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28 (sesión de T-124): según el equipo de SAP de IAG7, su SAP deduce el indicador de impuesto con la sociedad y el porcentaje. De las respuestas de este spike depende activar legalEntity.sendWithUnmatchedTaxes en IAG7 (T-211) y el contenido por impuesto del envío (T-159). En SAP cada indicador es soportado o repercutido (T007A-MWART), y las retenciones son otra estructura (T059P/T059Z).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-15 07:48
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-158/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
