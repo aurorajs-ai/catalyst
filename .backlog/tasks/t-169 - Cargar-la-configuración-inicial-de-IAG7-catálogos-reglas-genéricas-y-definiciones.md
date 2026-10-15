@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-14 10:24'
+updated_date: '2026-10-15 11:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +15,6 @@ labels:
   - 'bc:iag7'
 milestone: m-20
 dependencies:
-  - T-167
   - T-124
   - T-135
   - T-136

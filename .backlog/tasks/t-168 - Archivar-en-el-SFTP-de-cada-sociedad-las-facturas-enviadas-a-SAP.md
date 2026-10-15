@@ -4,7 +4,7 @@ title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-21 17:23'
+updated_date: '2026-10-15 11:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +13,6 @@ labels:
   - 'bc:iag7'
 milestone: m-20
 dependencies:
-  - T-167
   - T-159
   - T-141
   - T-132

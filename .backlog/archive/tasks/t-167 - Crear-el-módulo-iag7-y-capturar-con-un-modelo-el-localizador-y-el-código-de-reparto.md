@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-10-14 10:24'
+updated_date: '2026-10-15 11:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,4 +70,6 @@ Files to touch:
 - El PRD (F5) no dice qué pasa sin localizador. Decisión: el localizador es obligatorio; sin él la factura va a IN_REVIEW por la vía existente (error del listener). El criterio #5 anterior («no bloquea la factura») queda sustituido.
 
 2026-10-14 — Cambio de planes del cliente: el localizador es optativo; el código de agencia es obligatorio solo para ciertos proveedores y lo exige una regla del motor configurada en T-169, no el manejador. Un fallo del modelo se reintenta en un job: el portal necesita un paso de extensión asíncrono genérico, que se hace en T-270 (OpenSpec add-portal-async-invoice-extension). T-167 vuelve a To Do y depende de T-270; el criterio #5 queda sustituido.
+
+2026-10-15 — Archivada por decisión del propietario: la sustituye la extracción en dos pasos de doc-12 (T-273..T-277). El localizador y el código de agencia pasan a ser datos del perfil de extracción del proveedor, y el paso 2 (T-276) reemplaza al paso de extensión. Las decisiones de esta tarea que siguen vigentes están en las notas de T-275, T-276 y T-278.
 <!-- SECTION:NOTES:END -->
