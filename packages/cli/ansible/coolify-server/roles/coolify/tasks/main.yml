@@ -52,10 +52,11 @@
     base = '/data/coolify'
     source = base + '/source'
     path = source + '/.env'
+    # Docker Compose interpolates `$NAME` in .env and reads `$$` as a literal `$`.
     wanted = {
-        'ROOT_USERNAME': os.environ['ROOT_USERNAME'],
-        'ROOT_USER_EMAIL': os.environ['ROOT_USER_EMAIL'],
-        'ROOT_USER_PASSWORD': os.environ['CATALYST_COOLIFY_ADMIN_PASSWORD'],
+        'ROOT_USERNAME': os.environ['ROOT_USERNAME'].replace('$', '$$'),
+        'ROOT_USER_EMAIL': os.environ['ROOT_USER_EMAIL'].replace('$', '$$'),
+        'ROOT_USER_PASSWORD': os.environ['CATALYST_COOLIFY_ADMIN_PASSWORD'].replace('$', '$$'),
     }
     # The installer sets the owner and mode of /data/coolify only when it creates it.
     if not os.path.isdir(base):

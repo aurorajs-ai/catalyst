@@ -1,5 +1,6 @@
 /* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdtempSync,
@@ -65,6 +66,25 @@ function flattenTasks(tasks: Array<Record<string, unknown>>): Array<Record<strin
 
     return [task, ...flattenTasks(nested)];
   });
+}
+
+/** Runs the admin writer's own Python against a temporary data directory with a fake environment. */
+function runWriter(dir: string, password: string): { env: string; stdout: string } {
+  const shell = String(taskNamed(WRITE_ADMIN_VALUES)['ansible.builtin.shell']);
+  const script = /<<'PY'\n([\S\s]*?)\nPY/.exec(shell)?.[1] ?? '';
+  const result = spawnSync('python3', ['-'], {
+    encoding: 'utf8',
+    env: {
+      CATALYST_COOLIFY_ADMIN_PASSWORD: password,
+      PATH: process.env.PATH,
+      ROOT_USER_EMAIL: 'ops@avvale.com',
+      ROOT_USERNAME: 'admin',
+    },
+    input: script.replaceAll('/data/coolify', dir),
+  });
+
+  expect(result.status, result.stderr).to.equal(0);
+  return { env: readFileSync(join(dir, 'source', '.env'), 'utf8'), stdout: result.stdout };
 }
 
 const WRITE_ADMIN_VALUES = "Write the admin values Coolify's installer keeps from the first run";
@@ -261,6 +281,23 @@ describe('playbook vars', () => {
       // `/data` itself does not exist on a fresh server, so `os.mkdir` would fail
       expect(script).to.include('os.makedirs(base)');
       expect(script).to.include('os.makedirs(source');
+    });
+
+    // Docker Compose interpolates `$NAME` in .env, so a `$` must be written as `$$` to reach the
+    // container intact.
+    it('escapes $ in every value it writes and stays idempotent', () => {
+      const dir = mkdtempSync(join(tmpdir(), 'coolify-data-'));
+      const password = String.raw`Ab1&|\$Qz|x$`;
+
+      const first = runWriter(dir, password);
+      const second = runWriter(dir, password);
+      rmSync(dir, { force: true, recursive: true });
+
+      expect(first.stdout).to.include('changed');
+      expect(first.env.split('\n')).to.include(String.raw`ROOT_USER_PASSWORD=Ab1&|\$$Qz|x$$`);
+      expect(first.env.split('\n')).to.include('ROOT_USERNAME=admin');
+      expect(second.stdout).to.equal('');
+      expect(second.env).to.equal(first.env);
     });
 
     it('keeps the secret out of the installer: no ROOT_* variable reaches install.sh', () => {
