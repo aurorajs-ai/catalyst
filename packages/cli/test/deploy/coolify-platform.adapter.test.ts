@@ -298,8 +298,19 @@ describe('CoolifyPlatformAdapter', () => {
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
         docker_address_pool: '172.30.0.0/16',
+        full_upgrade: false,
         ssh_port: 22,
       });
+    });
+
+    it('passes the full upgrade request of the run to the playbook', async () => {
+      const shell = new FakeRemoteShell();
+
+      await build(shell).ensurePlatform(TARGET, { fullUpgrade: true });
+
+      const { argv } = shell.callOf('playbook');
+      const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
+      expect(vars.full_upgrade).to.equal(true);
     });
 
     it('reports the changed items by area', async () => {
@@ -560,6 +571,16 @@ describe('CoolifyPlatformAdapter', () => {
   });
 
   describe('auditPlatform', () => {
+    it('judges the default declared state: the full upgrade is never requested', async () => {
+      const shell = new FakeRemoteShell();
+
+      await build(shell).auditPlatform(TARGET);
+
+      const { argv } = shell.callOf('playbook');
+      const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
+      expect(vars.full_upgrade).to.equal(false);
+    });
+
     it('never runs the bootstrap', async () => {
       const shell = new FakeRemoteShell();
 

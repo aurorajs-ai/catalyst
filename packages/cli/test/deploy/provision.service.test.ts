@@ -5,6 +5,7 @@ import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-res
 import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
+  EnsureOptions,
   PlatformAudit,
   PlatformPort,
   PlatformResult,
@@ -37,6 +38,7 @@ class FakePlatform implements PlatformPort {
   readonly audited: string[] = [];
   auditResults = new Map<string, PlatformAudit>();
   readonly ensured: string[] = [];
+  readonly ensureOptions: Array<EnsureOptions | undefined> = [];
   ensureResults = new Map<string, PlatformResult>();
   failures = new Map<string, Error>();
 
@@ -50,8 +52,12 @@ class FakePlatform implements PlatformPort {
     return this.auditResults.get(server.host) ?? { drifted: [] };
   }
 
-  async ensurePlatform(server: CoolifyServerTarget): Promise<PlatformResult> {
+  async ensurePlatform(
+    server: CoolifyServerTarget,
+    options?: EnsureOptions,
+  ): Promise<PlatformResult> {
     this.ensured.push(server.host);
+    this.ensureOptions.push(options);
     const failure = this.failures.get(server.host);
     if (failure) {
       throw failure;
@@ -168,6 +174,24 @@ describe('ProvisionService', () => {
       await service.provision([target('203.0.113.10'), target('203.0.113.11')]);
 
       expect(platform.ensured).to.deep.equal(['203.0.113.10', '203.0.113.11']);
+    });
+
+    it('does not ask for the full upgrade unless the run requests it', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([target('203.0.113.10')]);
+      await service.provision([target('203.0.113.10')], { fullUpgrade: true });
+
+      expect(platform.ensureOptions).to.deep.equal([{ fullUpgrade: false }, { fullUpgrade: true }]);
+    });
+
+    it('never passes the full upgrade to the audit', async () => {
+      const { platform, service } = arrange();
+
+      await service.audit([target('203.0.113.10')]);
+
+      expect(platform.ensureOptions).to.deep.equal([]);
+      expect(platform.audited).to.deep.equal(['203.0.113.10']);
     });
 
     it('opens a fresh connection after the SSH configuration changed', async () => {

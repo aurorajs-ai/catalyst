@@ -15,10 +15,15 @@ export interface PlaybookVars {
   coolify_admin_username: string;
   coolify_version: string;
   docker_address_pool: string;
+  /** An action of the run (`provision --full-upgrade`), not a declaration of `aurora.yaml`. */
+  full_upgrade: boolean;
   ssh_port: number;
 }
 
-export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
+export function buildPlaybookVars(
+  target: CoolifyServerTarget,
+  options: { fullUpgrade?: boolean } = {},
+): PlaybookVars {
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
     automatic_reboot: target.automaticReboot,
@@ -26,6 +31,7 @@ export function buildPlaybookVars(target: CoolifyServerTarget): PlaybookVars {
     coolify_admin_username: target.admin.username,
     coolify_version: target.coolifyVersion,
     docker_address_pool: target.dockerAddressPool,
+    full_upgrade: options.fullUpgrade ?? false,
     ssh_port: target.port,
   };
   /* eslint-enable camelcase */
