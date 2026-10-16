@@ -48,6 +48,7 @@ import { AutomationStateMachineTransitionRoleFieldSchema } from '@app/automation
 import { AutomationStateMachineTransitionFieldSchema } from '@app/automation/state-machine-transition/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app/business-partner-portal/business-partner-legal-entity/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalExtractionFieldFieldSchema } from '@app/business-partner-portal/extraction-field/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerAddressFieldSchema } from '@app/business-partner-portal/partner-address/domain/index.js';
@@ -244,4 +245,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
     BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueFieldSchema,
   BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
     BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueFieldSchema,
+  BusinessPartnerPortalExtractionField: BusinessPartnerPortalExtractionFieldFieldSchema,
 };

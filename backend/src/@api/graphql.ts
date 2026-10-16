@@ -29,6 +29,16 @@ export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     OTHER = "OTHER"
 }
 
+export enum BusinessPartnerPortalExtractionFieldScopeEnum {
+    HEADER = "HEADER",
+    LINE = "LINE"
+}
+
+export enum BusinessPartnerPortalExtractionFieldOriginEnum {
+    FIXED = "FIXED",
+    CUSTOM = "CUSTOM"
+}
+
 export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
     DUPLICATE_INVOICE = "DUPLICATE_INVOICE",
     BLOCKED_WITHOUT_SUPPLIER = "BLOCKED_WITHOUT_SUPPLIER",
@@ -809,6 +819,24 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     phoneSanitized?: Nullable<GraphQLString>;
     legalEntityIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalCreateExtractionFieldInput {
+    id: string;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: GraphQLString;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionFieldByIdInput {
+    id: string;
+    context?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionFieldsInput {
+    id?: Nullable<string>;
+    context?: Nullable<GraphQLString>;
 }
 
 export interface BusinessPartnerPortalCreateLegalEntityContactInput {
@@ -3646,6 +3674,10 @@ export interface IQuery {
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     businessPartnerPortalPaginateBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindExtractionField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
+    businessPartnerPortalFindExtractionFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
+    businessPartnerPortalGetExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField>[] | Promise<Nullable<BusinessPartnerPortalExtractionField>[]>;
+    businessPartnerPortalPaginateExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindLegalEntityContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalFindLegalEntityContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalGetLegalEntityContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
@@ -4008,6 +4040,7 @@ export interface IMutation {
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
+    businessPartnerPortalUpdateExtractionFieldById(payload: BusinessPartnerPortalUpdateExtractionFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
     businessPartnerPortalCreateLegalEntityContact(payload: BusinessPartnerPortalCreateLegalEntityContactInput): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalUpdateLegalEntityContactById(payload: BusinessPartnerPortalUpdateLegalEntityContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalUpdateLegalEntityContacts(payload: BusinessPartnerPortalUpdateLegalEntityContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
@@ -4608,6 +4641,18 @@ export interface BusinessPartnerPortalBusinessPartner {
     partnerPaymentMethods?: Nullable<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
     legalEntities?: Nullable<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     meta?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalExtractionField {
+    id: string;
+    rowId: GraphQLInt;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: GraphQLString;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
