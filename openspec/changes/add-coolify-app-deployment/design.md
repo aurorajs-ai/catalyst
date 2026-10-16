@@ -316,7 +316,7 @@ The adapter is tested with a fake `RemoteShellPort` and a fake `CiCdPort`: call 
 - [Coolify API facts were read, not run] → Measurement tasks M1–M5 run before the dependent code, and the fixtures come from real responses.
 - [Tinker token creation is not a public Coolify interface and may change across versions] → Coolify's version is pinned (delivery 1). A bump is a reviewed YAML edit, and the measurement is repeated then. The failure is visible (no token, so the run fails).
 - [The moving environment tag means the image that runs is not the sha in Coolify's view] → The sha tag is pushed too, and the workflow log ties each deploy to its sha.
-- [GitHub holds a key that logs in to the server] → `restrict` plus a forced command, a non-root account without Docker, a two-word allowlist, and a token limited to deploying. The worst case of a leaked key is a redeploy of the current image of one environment. Rotation means deleting the secret and running `provision`.
+- [GitHub holds a key that logs in to the server] → `restrict` plus a forced command, a non-root account without Docker, a two-word allowlist, and a `deploy`/`read` token that stays on the server. The worst case of a leaked key is a redeploy of the current image of one environment, because the forced command sends only `POST /deploy`. M2 measured that the `deploy` ability also allows `restart` and `stop` of an application; only a process that reads the token file (root or the deploy account) can use them. Coolify has no narrower ability. Rotation means deleting the secret and running `provision`.
 - [A shared GitHub runner IP banned by fail2ban after someone else's failures] → It blocks deployments for `bantime` (10 min). This is accepted, measured in M7, and documented. Widening `ignoreip` to GitHub's ranges was rejected, because they also host attackers.
 - [SSH restricted at the provider (VPN)] → The runners cannot connect. This is the known limit in the proposal and the guide.
 - [Let's Encrypt needs public DNS and inbound 80, and the GitHub runner needs a reachable server] → Neither can be measured on Multipass. Both need the public server of Q2. Case 3 needs no owned domain; case 1 with IONOS is measured only if the owner supplies a zone (optional evidence).
@@ -357,7 +357,22 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - a PATCH with the deploy token is refused;
   - a redeploy of a docker image application re-pulls a moved tag.
 
-  Partial observation from task 1.7 (2026-10-16, VM `t1602`; M2 itself stays open for task 1.6): a token with `["deploy"]` gets `200` on `POST /deploy?uuid=<u>&force=true` (deployment queued) and `403` on `GET /deployments/<uuid>`. With `["deploy","read"]` both answer `200`. A refused PATCH and the re-pull of a moved tag are not measured yet.
+  **[ANSWERED 2026-10-16, task 1.6]** VM `t1602`, the private-image application `prod-m4probe` of M4 (`ghcr.io/avvale/aurora-catalyst-test/probe:m4`), tokens created with tinker (`currentTeam` 0) and revoked by id after use. Fixtures `m2-*` in the scratchpad.
+
+  | Call | `["deploy"]` | `["deploy","read"]` |
+  | --- | --- | --- |
+  | `POST /deploy?uuid=<u>&force=true` | `200`, deployment queued | `200`, deployment queued |
+  | `GET /deployments/{uuid}` | `403 {"message":"Missing required permissions: read"}` | `200` (`status`, no `logs` field) |
+  | `GET /deployments/applications/{uuid}` | `403` | `200` |
+  | `GET /applications/{uuid}` | `403` | `200` |
+  | `GET /applications/{uuid}/envs` | `403` | `200` (`[]` for this application) |
+  | `PATCH /applications/{uuid}` | `403 {"message":"Missing required permissions: write"}` | `403`, same message |
+  | `POST /applications/{uuid}/restart` | `200 "Restart request queued."` | `200` |
+  | `POST /applications/{uuid}/stop` | `200 "Application stopping request queued."` | `200` |
+
+  - `deploy` also grants restart and stop. The forced command never sends them (decision 11 allowlist), but the server-held token could.
+  - **Moved tag:** a second `m4-probe` run pushed `probe:m4` to a new digest (revision `cc7127e…`, image `sha256:71a2f0b7…`, from `911788a…`, `sha256:14b4aa37…`). With a `["deploy","read"]` token, `POST /deploy?uuid=<u>` **without** `force` re-pulled it: `finished`, and the new container served the new revision. `force=true` then redeployed the same digest. The moving environment tag of decision 9 works without a tag-PATCH token.
+  - The 1.7 observation stands: the deploy script needs `read` to poll, so `["deploy","read"]` (decision 5) is confirmed.
 - **M3. Resources.** Measure:
   - the create/list/PATCH bodies and responses for projects, environments, PostgreSQL (with a given password), Redis, docker image applications (domains, `ports_exposes`, health check, `autogenerate_domain`);
   - the env bulk upsert and read with `root`, and the delete;
@@ -393,6 +408,27 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - a fine-grained token is refused;
   - Coolify's pull of a private image uses `/root/.docker/config.json`;
   - Coolify's registry route (`api.php:197`) as an alternative.
+
+  **[ANSWERED 2026-10-16, task 1.6, except the fine-grained token]** VM `t1602`. Private test repository `avvale/aurora-catalyst-test`, branch `scratch/m4`: workflow `m4-probe` built `probe/Dockerfile` (`nginx:1.27-alpine` plus a `revision.txt` holding the commit sha) for `linux/amd64,linux/arm64` with buildx and pushed it with the workflow's `GITHUB_TOKEN` (`packages: write`) as `ghcr.io/avvale/aurora-catalyst-test/probe:m4` and `:<sha>`. The package is private: the VM's anonymous `docker pull` → `unauthorized`, and an anonymous token request to `ghcr.io/token` → `401`. The classic PAT (`read:packages` only) is read from its file inside the command that uses it and reaches the server on stdin only.
+  - **`--username`:** `docker login ghcr.io --username <u> --password-stdin` with the classic PAT answers `Login Succeeded`, and a `docker pull` of the private image then succeeds, for `avvale` (the owner in `project.repo`), `carlospalacin` (the PAT's user) and `catalyst-arbitrary-x`. GHCR authenticates the token and ignores the username. The adapter's rule, the lowercased owner of `project.repo`, therefore works. A wrong token with `avvale` → `denied: denied`.
+  - **Fine-grained token: not measured** (none available).
+  - **Where Coolify's pull reads the credential.** Coolify's host record is `localhost`, `host.docker.internal`, user `root`, port 22. A deployment pulls inside the `coollabsio/coolify-helper:1.0.17` container (`docker exec <helper> bash -c 'docker compose … pull'`), not with the host's `docker` client:
+    - with no `/root/.docker/config.json` on the host, the helper starts with only `-v /root/.docker/buildx:/root/.docker/buildx -v /var/run/docker.sock:…`, and the pull fails: `Error error from registry: unauthorized`, "Deployment failed";
+    - after a root login, the helper starts with `-v /root/.docker/config.json:/root/.docker/config.json:ro`, and the same deployment pulls the private image (`Image ghcr.io/avvale/aurora-catalyst-test/probe:m4 Pulled`, status `finished`, container serving the expected revision).
+    The credential must live in **root's** `/root/.docker/config.json` on the host, with no credential store: the login writes it `0600 root`, `auths: ['ghcr.io']`, `credsStore: None`. Docker warns that the token is stored unencrypted.
+  - **The built adapter's registry step** (`CoolifyApplicationAdapter.ensureRegistryCredential`, driven by a scratch script against the built `dist`, user `ubuntu` with sudo):
+    - with `CATALYST_GHCR_TOKEN` unset and no stored credential: `sudo -n grep -q "ghcr.io" /root/.docker/config.json` exits 2, and the step throws `192.168.252.20 has no ghcr.io credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`;
+    - with the variable set from the file in the same command: one remote call, `["sudo","-n","docker","login","ghcr.io","--username","avvale","--password-stdin"]`, with the token only on stdin → `Login Succeeded`. A `ps -eo args` sampler ran during it on the laptop (400 samples, 21 showing the `docker login` ssh line) and on the VM (4387 samples, 363 showing `docker login`); both found 0 matches of the token;
+    - unset again, with the credential stored: the `grep` exits 0 and the step passes.
+  - **Coolify's registry route** (`api.php:197`) was not needed and is not measured: the host login is enough.
+  - **arm64 images for the Multipass VM (group 10).** `t1602` is arm64, and `ubuntu-latest` builds amd64. Scratch workflow `m4-arch` built the task 1.5 project (`catalyst new` + `add identity`, draft Dockerfiles, unpacked from an archive) for `linux/arm64` only. Duration of the build-and-push step:
+
+    | Image | `ubuntu-24.04-arm` (native) | `ubuntu-latest` + QEMU |
+    | --- | --- | --- |
+    | backend | 1 min 24 s | 5 min 27 s |
+    | frontend | 56 s | 9 min 36 s |
+
+    The arm runner was available to this private repository. Both native images (`backend:arm64-native`, `frontend:arm64-native`) pull on the VM with the root credential, `Architecture arm64`. The product workflow is unchanged; this is a test-setup choice only.
 - **M5. Images.** On a fresh `catalyst new` + `catalyst add identity` project, measure:
   - `pnpm deploy --prod` under pnpm 12;
   - the `.graphql` files needed at runtime;
