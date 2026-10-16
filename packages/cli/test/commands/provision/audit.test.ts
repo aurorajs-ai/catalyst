@@ -80,6 +80,9 @@ describe('provision audit', () => {
       async ensurePlatform() {
         throw new Error('The audit must not provision');
       },
+      async readDeployKeys() {
+        return [];
+      },
     };
     const probe: TcpProbe = async (_host, port) => options.open.includes(port);
 

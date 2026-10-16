@@ -105,6 +105,20 @@ function runWriter(dir: string, password: string): { env: string; stdout: string
 const WRITE_ADMIN_VALUES = "Write the admin values Coolify's installer keeps from the first run";
 const INSTALL_COOLIFY = 'Install or upgrade Coolify at the declared version';
 
+const roleDir = (): string => join(resolveBundleDir(), 'roles', 'deploy');
+const deployTasks = (): Array<Record<string, unknown>> =>
+  parse(readFileSync(join(roleDir(), 'tasks', 'main.yml'), 'utf8')) as Array<
+    Record<string, unknown>
+  >;
+const deployTask = (name: string): Record<string, unknown> => {
+  const task = deployTasks().find((candidate) => candidate.name === name);
+  if (task === undefined) {
+    throw new Error(`task "${name}" not found`);
+  }
+
+  return task;
+};
+
 describe('playbook vars', () => {
   describe('buildPlaybookVars', () => {
     it('maps the declarations to the playbook variables, and nothing else', () => {
@@ -113,6 +127,7 @@ describe('playbook vars', () => {
         coolify_admin_email: 'ops@avvale.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
+        deploy_keys: [],
         docker_address_pool: '172.30.0.0/16',
         full_upgrade: false,
         ssh_port: 2222,
@@ -428,6 +443,170 @@ describe('playbook vars', () => {
       expect(position('Install or upgrade Coolify at the declared version')).to.be.greaterThan(
         position('Apply the firewall rules for Docker-published ports'),
       );
+    });
+  });
+
+  describe('deploy keys', () => {
+    const PROD = {
+      environment: 'prod',
+      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod',
+    };
+    const DEV = {
+      environment: 'dev',
+      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-dev',
+    };
+
+    it('carries the environment and the public line of each key, sorted by environment', () => {
+      const vars = buildPlaybookVars(TARGET, { deployKeys: [PROD, DEV] });
+
+      expect(vars.deploy_keys).to.deep.equal([
+        { environment: 'dev', public_key: DEV.publicKey },
+        { environment: 'prod', public_key: PROD.publicKey },
+      ]);
+    });
+
+    it('holds no private material and no field but the two', () => {
+      const vars = buildPlaybookVars(TARGET, { deployKeys: [PROD] });
+
+      expect(Object.keys(vars.deploy_keys[0])).to.deep.equal(['environment', 'public_key']);
+      expect(JSON.stringify(vars)).to.not.match(/PRIVATE KEY|openssh-key-v1/i);
+    });
+
+    for (const [label, entry] of [
+      ['an environment that is not a valid name', { ...PROD, environment: 'Prod;x' }],
+      [
+        'a line with a newline, which would add an authorized_keys line',
+        { ...PROD, publicKey: `${PROD.publicKey}\nssh-ed25519 AAAA evil` },
+      ],
+      [
+        'a line carrying authorized_keys options',
+        { ...PROD, publicKey: `command="id" ${PROD.publicKey}` },
+      ],
+      ['a comment of another environment', { ...PROD, publicKey: DEV.publicKey }],
+      ['a key that is not ed25519', { ...PROD, publicKey: 'ssh-rsa AAAA catalyst-deploy-prod' }],
+    ] as const) {
+      it(`rejects ${label}`, () => {
+        expect(() => buildPlaybookVars(TARGET, { deployKeys: [entry] })).to.throw('deploy key');
+      });
+    }
+
+    it('rejects two keys for the same environment', () => {
+      expect(() => buildPlaybookVars(TARGET, { deployKeys: [PROD, PROD] })).to.throw('prod');
+    });
+  });
+
+  describe('Coolify API flag', () => {
+    it('reads the flag without swallowing a missing column', () => {
+      const read = tasksOf('facts.yml').find((task) => task.name === 'Read the Coolify API flag');
+
+      expect(read).to.not.equal(undefined);
+      expect(read!.check_mode).to.equal(false);
+      expect(JSON.stringify(read)).to.include('select is_api_enabled from instance_settings');
+    });
+
+    it('holds the flag at true once the facts are fresh, and reports it in check mode', () => {
+      const names = tasksOf('main.yml').map((task) => task.name);
+      const enable = taskNamed('Enable the Coolify API');
+      const report = taskNamed('Report the disabled Coolify API');
+
+      expect(names.indexOf('Enable the Coolify API')).to.be.greaterThan(
+        names.indexOf('Read the Coolify facts again after the install'),
+      );
+      expect(String(enable['ansible.builtin.shell'])).to.include(
+        'update instance_settings set is_api_enabled = true',
+      );
+      expect(enable.when).to.include('not ansible_check_mode');
+      expect(enable.when).to.include('coolify_api_disabled');
+      expect(enable.changed_when).to.equal(true);
+      expect(report.when).to.include('ansible_check_mode');
+      expect(report.when).to.include('coolify_api_disabled');
+      expect(report.changed_when).to.equal(true);
+    });
+
+    it('treats only an explicit false as disabled, so a not-installed Coolify is left alone', () => {
+      const facts = tasksOf('facts.yml').find((task) => task.name === 'Derive the Coolify facts');
+      const derived = (facts!['ansible.builtin.set_fact'] as Record<string, string>).coolify_api_disabled;
+
+      expect(derived).to.include("== 'f'");
+    });
+  });
+
+  describe('deploy role', () => {
+    it('runs after the coolify role and carries the deploy tag', () => {
+      const site = parse(readFileSync(join(resolveBundleDir(), 'site.yml'), 'utf8')) as Array<{
+        roles: Array<{ role: string; tags: string[] }>;
+      }>;
+      const roles = site[0].roles.map((role) => role.role);
+
+      expect(roles.indexOf('deploy')).to.equal(roles.indexOf('coolify') + 1);
+      expect(site[0].roles.find((role) => role.role === 'deploy')!.tags).to.deep.equal(['deploy']);
+    });
+
+    it('creates a system account with a locked password, /bin/sh, no sudo and no docker group', () => {
+      const user = deployTask('Create the deploy account')['ansible.builtin.user'] as Record<
+        string,
+        unknown
+      >;
+
+      expect(user).to.deep.include({
+        create_home: false,
+        home: '/var/lib/catalyst-deploy',
+        name: 'catalyst-deploy',
+        password_lock: true,
+        shell: '/bin/sh',
+        system: true,
+      });
+      expect(user).to.not.have.any.keys('groups', 'append');
+      expect(JSON.stringify(deployTasks())).to.not.match(/sudoers|"docker"/);
+    });
+
+    it('keeps the home at 0700 and owns the entries file as root', () => {
+      const home = deployTask('Create the deploy home')['ansible.builtin.file'] as Record<string, unknown>;
+      const ssh = deployTask('Create the deploy .ssh directory')['ansible.builtin.file'] as Record<string, unknown>;
+      const keys = deployTask('Write the deploy authorized_keys')['ansible.builtin.copy'] as Record<string, unknown>;
+
+      expect(home).to.deep.include({ group: 'catalyst-deploy', mode: '0700', owner: 'catalyst-deploy' });
+      expect(ssh).to.deep.include({ group: 'root', mode: '0755', owner: 'root' });
+      expect(keys).to.deep.include({
+        dest: '/var/lib/catalyst-deploy/.ssh/authorized_keys',
+        group: 'root',
+        mode: '0644',
+        owner: 'root',
+      });
+    });
+
+    it('writes exactly the deploy_keys entries with the restriction options', () => {
+      const keys = deployTask('Write the deploy authorized_keys')['ansible.builtin.copy'] as Record<string, string>;
+
+      expect(keys.content).to.include('for entry in deploy_keys');
+      expect(keys.content).to.include(
+        'restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.environment }}" {{ entry.public_key }}',
+      );
+    });
+
+    it('installs the script as root, 0755, from the role files', () => {
+      const script = deployTask('Install the deploy script')['ansible.builtin.copy'] as Record<string, unknown>;
+
+      expect(script).to.deep.include({
+        dest: '/usr/local/lib/catalyst/catalyst-deploy',
+        group: 'root',
+        mode: '0755',
+        owner: 'root',
+        src: 'catalyst-deploy',
+      });
+      expect(existsSync(join(roleDir(), 'files', 'catalyst-deploy'))).to.equal(true);
+    });
+
+    it('keeps the forced-command script valid POSIX sh and passing its harness', () => {
+      const script = join(roleDir(), 'files', 'catalyst-deploy');
+      const syntax = spawnSync('sh', ['-n', script], { encoding: 'utf8' });
+      const harness = spawnSync('sh', [join(roleDir(), 'tests', 'catalyst-deploy.test.sh')], {
+        encoding: 'utf8',
+      });
+
+      expect(syntax.status, syntax.stderr).to.equal(0);
+      expect(harness.status, harness.stdout + harness.stderr).to.equal(0);
+      expect(harness.stdout).to.include('all checks passed');
     });
   });
 });

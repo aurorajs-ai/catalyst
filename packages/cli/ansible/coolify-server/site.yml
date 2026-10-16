@@ -15,3 +15,4 @@
     - { role: fail2ban, tags: [fail2ban] }
     - { role: firewall, tags: [firewall] }
     - { role: coolify, tags: [coolify] }
+    - { role: deploy, tags: [deploy] }

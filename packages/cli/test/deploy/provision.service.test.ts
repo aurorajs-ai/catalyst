@@ -1,10 +1,12 @@
 import { expect } from 'chai';
 
 import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.js';
+import type { DeployKeyEntry } from '../../src/deploy/domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
 import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
+  AuditOptions,
   EnsureOptions,
   PlatformAudit,
   PlatformPort,
@@ -17,7 +19,7 @@ import type {
   RemoteUploadOptions,
 } from '../../src/deploy/ports/remote-shell.port.js';
 
-import { ProvisionService } from '../../src/deploy/services/provision.service.js';
+import { ProvisionService, type ProvisionServiceOptions } from '../../src/deploy/services/provision.service.js';
 
 function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
   return {
@@ -35,15 +37,25 @@ function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
 
 const NO_RECORD = Object.assign(new Error('queryMx ENODATA'), { code: 'ENODATA' });
 
+const events: string[] = [];
+
 class FakePlatform implements PlatformPort {
   readonly audited: string[] = [];
+  readonly auditOptions: Array<AuditOptions | undefined> = [];
   auditResults = new Map<string, PlatformAudit>();
   readonly ensured: string[] = [];
   readonly ensureOptions: Array<EnsureOptions | undefined> = [];
   ensureResults = new Map<string, PlatformResult>();
   failures = new Map<string, Error>();
+  /** What each server's entries file holds, by host. */
+  serverKeys = new Map<string, DeployKeyEntry[]>();
 
-  async auditPlatform(server: CoolifyServerTarget): Promise<PlatformAudit> {
+  async auditPlatform(
+    server: CoolifyServerTarget,
+    options?: AuditOptions,
+  ): Promise<PlatformAudit> {
+    events.push('audit');
+    this.auditOptions.push(options);
     this.audited.push(server.host);
     const failure = this.failures.get(server.host);
     if (failure) {
@@ -57,6 +69,7 @@ class FakePlatform implements PlatformPort {
     server: CoolifyServerTarget,
     options?: EnsureOptions,
   ): Promise<PlatformResult> {
+    events.push('ensure');
     this.ensured.push(server.host);
     this.ensureOptions.push(options);
     const failure = this.failures.get(server.host);
@@ -65,6 +78,11 @@ class FakePlatform implements PlatformPort {
     }
 
     return this.ensureResults.get(server.host) ?? { changed: [] };
+  }
+
+  async readDeployKeys(server: CoolifyServerTarget): Promise<DeployKeyEntry[]> {
+    events.push('read keys');
+    return this.serverKeys.get(server.host) ?? [];
   }
 }
 
@@ -138,8 +156,14 @@ interface Setup {
 }
 
 function arrange(
-  options: { adminPasswordSet?: boolean; dns?: DnsLookup; open?: number[] } = {},
+  options: {
+    adminPasswordSet?: boolean;
+    chooseDeployKeys?: ProvisionServiceOptions['chooseDeployKeys'];
+    dns?: DnsLookup;
+    open?: number[];
+  } = {},
 ): Setup {
+  events.length = 0;
   const platform = new FakePlatform();
   const shell = new FakeRemoteShell();
   const logger = new RecordingLogger();
@@ -149,12 +173,18 @@ function arrange(
     { logger, platform, remoteShell: shell },
     {
       adminPasswordSet: options.adminPasswordSet ?? false,
+      chooseDeployKeys: options.chooseDeployKeys,
       dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.avvale.com', priority: 10 }] }),
       tcpProbe: probe,
     },
   );
 
   return { logger, platform, service, shell };
+}
+
+/** The post-SSH-change access probes: `true` is the only command of that check. */
+function accessChecks(shell: FakeRemoteShell): RemoteRunOptions[] {
+  return shell.runs.filter((run) => run.argv[0] === 'true');
 }
 
 async function rejection(promise: Promise<unknown>): Promise<string> {
@@ -167,7 +197,73 @@ async function rejection(promise: Promise<unknown>): Promise<string> {
   throw new Error('Expected the promise to reject');
 }
 
+const PROD_KEY: DeployKeyEntry = {
+  environment: 'prod',
+  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod',
+};
+const DEV_KEY: DeployKeyEntry = {
+  environment: 'dev',
+  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-dev',
+};
+
 describe('ProvisionService', () => {
+  describe('deploy keys', () => {
+    const HOST = '203.0.113.10';
+
+    it('reads the entries of the server before it ensures the platform', async () => {
+      const { platform, service } = arrange();
+      platform.serverKeys.set(HOST, [PROD_KEY]);
+
+      await service.provision([target(HOST)]);
+
+      expect(events.slice(0, 2)).to.deep.equal(['read keys', 'ensure']);
+    });
+
+    it('keeps the entries it read when nothing chooses otherwise', async () => {
+      const { platform, service } = arrange();
+      platform.serverKeys.set(HOST, [PROD_KEY, DEV_KEY]);
+
+      await service.provision([target(HOST)]);
+
+      expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([PROD_KEY, DEV_KEY]);
+    });
+
+    it('passes the chosen kept keys plus rotated candidates to ensurePlatform', async () => {
+      const candidate: DeployKeyEntry = { ...DEV_KEY, publicKey: DEV_KEY.publicKey.replace('AAAAA', 'BBBBB') };
+      const seen: DeployKeyEntry[][] = [];
+      const { platform, service } = arrange({
+        chooseDeployKeys(_server, current) {
+          seen.push(current);
+          return [...current.filter((entry) => entry.environment === 'prod'), candidate];
+        },
+      });
+      platform.serverKeys.set(HOST, [PROD_KEY, DEV_KEY]);
+
+      await service.provision([target(HOST)]);
+
+      expect(seen).to.deep.equal([[PROD_KEY, DEV_KEY]]);
+      expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([PROD_KEY, candidate]);
+    });
+
+    it('gives a server that holds no entries an empty list', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([target(HOST)]);
+
+      expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([]);
+    });
+
+    it('hands the audit the keys read from the server, never chosen ones', async () => {
+      const { platform, service } = arrange({ chooseDeployKeys: () => [] });
+      platform.serverKeys.set(HOST, [PROD_KEY]);
+
+      await service.audit([target(HOST)]);
+
+      expect(events.slice(0, 2)).to.deep.equal(['read keys', 'audit']);
+      expect(platform.auditOptions[0]?.deployKeys).to.deep.equal([PROD_KEY]);
+    });
+  });
+
   describe('provision', () => {
     it('ensures the platform once per target, in order', async () => {
       const { platform, service } = arrange();
@@ -183,7 +279,10 @@ describe('ProvisionService', () => {
       await service.provision([target('203.0.113.10')]);
       await service.provision([target('203.0.113.10')], { fullUpgrade: true });
 
-      expect(platform.ensureOptions).to.deep.equal([{ fullUpgrade: false }, { fullUpgrade: true }]);
+      expect(platform.ensureOptions).to.deep.equal([
+        { deployKeys: [], fullUpgrade: false },
+        { deployKeys: [], fullUpgrade: true },
+      ]);
     });
 
     it('never passes the full upgrade to the audit', async () => {
@@ -203,9 +302,9 @@ describe('ProvisionService', () => {
 
       await service.provision([target('203.0.113.10')]);
 
-      expect(shell.runs).to.have.length(1);
-      expect(shell.runs[0].argv).to.deep.equal(['true']);
-      expect(shell.runs[0].target.host).to.equal('203.0.113.10');
+      const checks = accessChecks(shell);
+      expect(checks).to.have.length(1);
+      expect(checks[0].target.host).to.equal('203.0.113.10');
     });
 
     it('does not re-check access when the SSH configuration did not change', async () => {
@@ -216,7 +315,7 @@ describe('ProvisionService', () => {
 
       await service.provision([target('203.0.113.10')]);
 
-      expect(shell.runs).to.deep.equal([]);
+      expect(accessChecks(shell)).to.deep.equal([]);
     });
 
     it('fails, naming the server, when access cannot be confirmed after an SSH change', async () => {

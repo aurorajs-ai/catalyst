@@ -1,4 +1,5 @@
 import type { DnsLookup } from '../domain/admin-email-domain.js';
+import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { TcpProbe } from '../domain/port-probe.js';
 import type { LoggerPort } from '../ports/logger.port.js';
@@ -20,6 +21,14 @@ export interface ProvisionPorts {
 export interface ProvisionServiceOptions {
   /** True when `CATALYST_COOLIFY_ADMIN_PASSWORD` is set: the admin email domain is then checked. */
   adminPasswordSet: boolean;
+  /**
+   * Picks the deploy keys a server must hold after `provision`, given the entries it holds now:
+   * the kept ones plus the rotated candidates. Without it every current entry is kept.
+   */
+  chooseDeployKeys?: (
+    server: CoolifyServerTarget,
+    current: DeployKeyEntry[],
+  ) => DeployKeyEntry[];
   /** Defaults to `node:dns/promises`. */
   dnsLookup?: DnsLookup;
   /** Defaults to a `node:net` connection. */
@@ -53,7 +62,9 @@ export class ProvisionService {
       logger.header(`Audit ${server.host}`);
 
       // eslint-disable-next-line no-await-in-loop
-      const audit = await this.inServer(server, () => platform.auditPlatform(server));
+      const audit = await this.inServer(server, async () =>
+        platform.auditPlatform(server, { deployKeys: await platform.readDeployKeys(server) }),
+      );
       // eslint-disable-next-line no-await-in-loop
       const violations = await probePorts(server.host, server.port, this.options.tcpProbe ?? tcpProbe);
 
@@ -91,7 +102,12 @@ export class ProvisionService {
       logger.header(`Provision ${server.host}`);
 
       // eslint-disable-next-line no-await-in-loop
-      const result = await this.inServer(server, () => platform.ensurePlatform(server, ensureOptions));
+      const result = await this.inServer(server, async () => {
+        const current = await platform.readDeployKeys(server);
+        const deployKeys = this.options.chooseDeployKeys?.(server, current) ?? current;
+
+        return platform.ensurePlatform(server, { ...ensureOptions, deployKeys });
+      });
       logger.success(
         `${server.host}: ${result.changed.length} item(s) changed${result.changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
       );

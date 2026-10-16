@@ -86,6 +86,7 @@ type CallKind =
   | 'mktemp'
   | 'playbook'
   | 'preflight'
+  | 'read-keys'
   | 'root-user'
   | 'upload'
   | 'venv-check';
@@ -99,6 +100,7 @@ interface Call {
 interface FakeOptions {
   bootstrapBusy?: boolean;
   failBootstrap?: boolean;
+  keysFile?: Partial<RemoteRunResult>;
   playbook?: Partial<RemoteRunResult>;
   preflight?: string;
   rootUser?: string;
@@ -118,6 +120,10 @@ function classify(argv: string[]): CallKind {
 
   if (text.includes(ROOT_USER_PROBE_SCRIPT)) {
     return 'root-user';
+  }
+
+  if (argv.includes('cat')) {
+    return 'read-keys';
   }
 
   if (argv[0] === 'mktemp') {
@@ -186,6 +192,10 @@ class FakeRemoteShell implements RemoteShellPort {
 
       case 'preflight': {
         return ok(this.options.preflight ?? probeOutput());
+      }
+
+      case 'read-keys': {
+        return { ...ok(), ...this.options.keysFile };
       }
 
       case 'root-user': {
@@ -298,10 +308,26 @@ describe('CoolifyPlatformAdapter', () => {
         coolify_admin_email: 'ops@avvale.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
+        deploy_keys: [],
         docker_address_pool: '172.30.0.0/16',
         full_upgrade: false,
         ssh_port: 22,
       });
+    });
+
+    it('passes the deploy keys of the run to the playbook as public entries', async () => {
+      const shell = new FakeRemoteShell();
+      const publicKey =
+        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+
+      await build(shell).ensurePlatform(TARGET, {
+        deployKeys: [{ environment: 'prod', publicKey }],
+        fullUpgrade: false,
+      });
+
+      const { argv } = shell.callOf('playbook');
+      const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
+      expect(vars.deploy_keys).to.deep.equal([{ environment: 'prod', public_key: publicKey }]);
     });
 
     it('passes the full upgrade request of the run to the playbook', async () => {
@@ -571,6 +597,45 @@ describe('CoolifyPlatformAdapter', () => {
     });
   });
 
+  describe('readDeployKeys', () => {
+    const ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
+    const publicKey =
+      'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+
+    it('reads the root-owned entries file with the privilege of the SSH user, after the preflight', async () => {
+      const shell = new FakeRemoteShell({
+        keysFile: {
+          stdout: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy prod" ${publicKey}\nssh-rsa AAAA hand-added\n`,
+        },
+      });
+
+      const keys = await build(shell).readDeployKeys(TARGET);
+
+      expect(keys).to.deep.equal([{ environment: 'prod', publicKey }]);
+      expect(shell.kinds()).to.deep.equal(['preflight', 'read-keys']);
+      expect(shell.callOf('read-keys').argv).to.deep.equal(['sudo', '-n', 'cat', ENTRIES_FILE]);
+    });
+
+    it('feeds the sudo password on stdin only when sudo asks for one', async () => {
+      const shell = new FakeRemoteShell({ preflight: probeOutput({ sudo: 'rc=1\nsudo: a password is required\n' }) });
+
+      await build(shell, { sudoPassword: SUDO_PASSWORD }).readDeployKeys(TARGET);
+
+      const call = shell.callOf('read-keys');
+      expect(call.argv).to.deep.equal(['sudo', '-S', '-p', '', 'cat', ENTRIES_FILE]);
+      expect(call.stdin).to.equal(`${SUDO_PASSWORD}\n`);
+      expect(call.argv.join(' ')).to.not.include(SUDO_PASSWORD);
+    });
+
+    it('counts an unreadable file as no entries', async () => {
+      const shell = new FakeRemoteShell({
+        keysFile: { exitCode: 1, stderr: 'cat: No such file or directory' },
+      });
+
+      expect(await build(shell).readDeployKeys(TARGET)).to.deep.equal([]);
+    });
+  });
+
   describe('auditPlatform', () => {
     it('judges the default declared state: the full upgrade is never requested', async () => {
       const shell = new FakeRemoteShell();
@@ -580,6 +645,19 @@ describe('CoolifyPlatformAdapter', () => {
       const { argv } = shell.callOf('playbook');
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
       expect(vars.full_upgrade).to.equal(false);
+    });
+
+    it('judges the keys it is given, as the entries of the deploy account', async () => {
+      const shell = new FakeRemoteShell();
+      const publicKey =
+        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+
+      await build(shell).auditPlatform(TARGET, { deployKeys: [{ environment: 'prod', publicKey }] });
+
+      const { argv } = shell.callOf('playbook');
+      const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
+      expect(vars.deploy_keys).to.deep.equal([{ environment: 'prod', public_key: publicKey }]);
+      expect(argv).to.include('--check');
     });
 
     it('never runs the bootstrap', async () => {

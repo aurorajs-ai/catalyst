@@ -1,0 +1,126 @@
+#!/bin/sh
+# Runs roles/deploy/files/catalyst-deploy against a fake `curl` and `sleep` on the PATH.
+# The fake curl records its argv and stdin; the script's state directory is a temp directory.
+# Exit code 0 when every case passes. Usage: sh catalyst-deploy.test.sh
+set -u
+
+here=$(cd "$(dirname "$0")" && pwd)
+script_src="$here/../files/catalyst-deploy"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+mkdir -p "$work/bin" "$work/state"
+TOKEN='tok-SECRET-0123456789'
+printf '%s\n' "$TOKEN" > "$work/state/prod.token"
+printf 'BACKEND_UUID=backenduuid1\nFRONTEND_UUID=frontenduuid2\n' > "$work/state/prod.apps"
+
+# The script keeps its state in a fixed server path; point the copy under test at the temp directory.
+sed "s|/var/lib/catalyst-deploy|$work/state|g" "$script_src" > "$work/script"
+
+cat > "$work/bin/sleep" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+
+# Fake curl: logs argv (one arg per line) and stdin, answers per URL from the case's variables.
+# FAKE_DEPLOY_CODE: HTTP code of POST /deploy. FAKE_STATUSES: space-separated statuses, one per poll
+# (the last one repeats). FAKE_STATUS_CODE: HTTP code of GET /deployments.
+cat > "$work/bin/curl" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$@" >> "$FAKE_LOG/argv"
+cat > "$FAKE_LOG/stdin.last"
+cat "$FAKE_LOG/stdin.last" >> "$FAKE_LOG/stdin"
+for arg in "$@"; do url=$arg; done
+case "$url" in
+  *"/deploy?uuid="*)
+    printf '{"deployments":[{"deployment_uuid":"dep-1"}]}\n%s' "${FAKE_DEPLOY_CODE:-200}"
+    ;;
+  *"/deployments/dep-1")
+    n=$(cat "$FAKE_LOG/polls" 2>/dev/null || echo 0)
+    n=$((n + 1))
+    echo "$n" > "$FAKE_LOG/polls"
+    st=$(echo "$FAKE_STATUSES" | cut -d' ' -f"$n")
+    [ -n "$st" ] || st=$(echo "$FAKE_STATUSES" | awk '{print $NF}')
+    printf '{"status":"%s","logs":"SENSITIVE-LOG-BODY"}\n%s' "$st" "${FAKE_STATUS_CODE:-200}"
+    ;;
+  *) printf 'unexpected url\n404' ;;
+esac
+EOF
+chmod +x "$work/bin/sleep" "$work/bin/curl"
+
+failures=0
+log="$work/log"
+
+# run_case <name> <expected exit> <env name> <original command> [VAR=value ...]
+run_case() {
+  name=$1 expected=$2 envname=$3 original=$4
+  shift 4
+  rm -rf "$log" && mkdir -p "$log"
+  : > "$log/out"
+  (
+    for assignment in "$@"; do export "${assignment?}"; done
+    FAKE_LOG="$log" PATH="$work/bin:$PATH" SSH_ORIGINAL_COMMAND="$original" \
+      sh "$work/script" "$envname" > "$log/out" 2> "$log/err"
+  )
+  code=$?
+  if [ "$code" != "$expected" ]; then
+    echo "FAIL $name: exit $code, expected $expected"
+    failures=$((failures + 1))
+    return 1
+  fi
+  echo "ok   $name"
+}
+
+expect() { # <description> <condition command...>
+  desc=$1
+  shift
+  if ! "$@"; then
+    echo "FAIL $desc"
+    failures=$((failures + 1))
+  fi
+}
+
+no_curl_call() { [ ! -e "$log/argv" ]; }
+has_line() { grep -qxF -- "$1" "$log/argv"; }
+no_token_in() { ! grep -qF -- "$TOKEN" "$1" 2> /dev/null; }
+
+run_case "unknown word exits 2" 2 prod "backend; id" && expect "unknown word: no curl call" no_curl_call
+run_case "extra word exits 2" 2 prod "backend extra" && expect "extra word: no curl call" no_curl_call
+run_case "empty command exits 2" 2 prod "" && expect "empty command: no curl call" no_curl_call
+run_case "scp request exits 2" 2 prod "scp -t /tmp" && expect "scp: no curl call" no_curl_call
+run_case "invalid environment exits 2" 2 'Prod;x' backend && expect "invalid environment: no curl call" no_curl_call
+run_case "leading digit environment exits 2" 2 1prod backend && expect "digit environment: no curl call" no_curl_call
+run_case "empty environment exits 2" 2 '' backend && expect "empty environment: no curl call" no_curl_call
+
+run_case "backend finished exits 0" 0 prod backend FAKE_STATUSES="queued in_progress finished" &&
+  {
+    expect "backend posts to /deploy with its uuid and force" has_line "http://localhost:8000/api/v1/deploy?uuid=backenduuid1&force=true"
+    expect "backend polls the deployment" has_line "http://localhost:8000/api/v1/deployments/dep-1"
+    expect "token is in curl stdin" grep -qF -- "Authorization: Bearer $TOKEN" "$log/stdin"
+    expect "token is not in curl argv" no_token_in "$log/argv"
+    expect "token is not printed" no_token_in "$log/out"
+    expect "response body is not printed" no_token_in "$log/out"
+    expect "polled three times" test "$(cat "$log/polls")" = 3
+  }
+
+run_case "frontend uses the frontend uuid" 0 prod frontend FAKE_STATUSES="finished" &&
+  expect "frontend posts its own uuid" has_line "http://localhost:8000/api/v1/deploy?uuid=frontenduuid2&force=true"
+
+run_case "failed status exits 1" 1 prod backend FAKE_STATUSES="in_progress failed"
+run_case "cancelled status exits 1" 1 prod backend FAKE_STATUSES="cancelled-by-user"
+run_case "timeout exits 1" 1 prod backend FAKE_STATUSES="in_progress" &&
+  expect "timeout is reported" grep -q timeout "$log/err"
+run_case "HTTP error on deploy exits 1" 1 prod backend FAKE_DEPLOY_CODE=500 FAKE_STATUSES="finished" &&
+  expect "no poll after a failed request" test ! -e "$log/polls"
+run_case "HTTP error on poll exits 1" 1 prod backend FAKE_STATUS_CODE=401 FAKE_STATUSES="finished"
+run_case "missing app file exits 1" 1 staging backend FAKE_STATUSES="finished" &&
+  expect "missing app file: no curl call" no_curl_call
+run_case "response body never reaches output" 1 prod backend FAKE_STATUSES="failed" &&
+  expect "log body not printed" sh -c "! grep -q SENSITIVE-LOG-BODY '$log/out' '$log/err'"
+
+if [ "$failures" -gt 0 ]; then
+  echo "$failures check(s) failed"
+  exit 1
+fi
+
+echo "all checks passed"

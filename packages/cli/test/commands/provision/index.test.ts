@@ -101,6 +101,9 @@ describe('provision', () => {
           received.push(options);
           return { changed: [] };
         },
+        async readDeployKeys() {
+          return [];
+        },
       };
 
       class TestProvision extends Provision {
@@ -123,13 +126,13 @@ describe('provision', () => {
     it('applies only the security updates by default', async () => {
       const received = await provisionWith([]);
 
-      expect(received).to.deep.equal([{ fullUpgrade: false }]);
+      expect(received).to.deep.equal([{ deployKeys: [], fullUpgrade: false }]);
     });
 
     it('asks for the full upgrade when the flag is set', async () => {
       const received = await provisionWith(['--full-upgrade']);
 
-      expect(received).to.deep.equal([{ fullUpgrade: true }]);
+      expect(received).to.deep.equal([{ deployKeys: [], fullUpgrade: true }]);
     });
 
     it('is rejected for a provider that is not coolify', async () => {

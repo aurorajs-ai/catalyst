@@ -1,3 +1,4 @@
+import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 
 /** The role whose changes alter how the developer reaches the server. */
@@ -12,8 +13,15 @@ export interface PlatformItem {
 
 /** What the run asks for beyond the declared state: an action, not a declaration. */
 export interface EnsureOptions {
+  /** Public keys the deploy account must accept, exactly these. Absent means none. */
+  deployKeys?: DeployKeyEntry[];
   /** Run the full `apt upgrade: dist` besides the security updates; it can upgrade Docker and restart every container. */
   fullUpgrade: boolean;
+}
+
+export interface AuditOptions {
+  /** The keys read from the server: the audit judges the entry options and extra lines, not the key material. */
+  deployKeys?: DeployKeyEntry[];
 }
 
 export interface PlatformResult {
@@ -40,6 +48,8 @@ export interface PlatformAudit {
  * changes nothing on the layer it evaluates.
  */
 export interface PlatformPort {
-  auditPlatform(target: CoolifyServerTarget): Promise<PlatformAudit>;
+  auditPlatform(target: CoolifyServerTarget, options?: AuditOptions): Promise<PlatformAudit>;
   ensurePlatform(target: CoolifyServerTarget, options?: EnsureOptions): Promise<PlatformResult>;
+  /** The deploy keys the server holds now; none when it was never provisioned. */
+  readDeployKeys(target: CoolifyServerTarget): Promise<DeployKeyEntry[]>;
 }
