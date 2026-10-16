@@ -176,7 +176,7 @@
 
 ## 9. Documentation and skill pointer
 
-- [ ] 9.1 Write the "Deploy to Coolify" guide in `packages/cli/README.md`, following the spec's guide requirement:
+- [x] 9.1 Write the "Deploy to Coolify" guide in `packages/cli/README.md`, following the spec's guide requirement:
   - prerequisites, including `.sops.yaml` and `age-keygen`, which the scaffold lacks;
   - the inline `aurora.yaml` block;
   - the env vars `CATALYST_GHCR_TOKEN`, `SOPS_AGE_KEY_FILE` and the delivery-1 ones;
@@ -189,10 +189,10 @@
   - the VPN known limit.
 
   Verify that every command in it is run in task 10.5
-- [ ] 9.2 Write `src/templates/pipeline/README.md`: what a set is, the layout rule, what belongs in a set and what does not, how to add one. Verify that `catalyst pipeline` does not copy it (covered by an 8.1 assertion)
-- [ ] 9.3 Update the "Provision Module" and "Deploy Module" sections of `packages/cli/CLAUDE.md` (the application layer, `ApplicationPort`, the curl transport, the secret contract, `CATALYST_GHCR_TOKEN`, the pipeline sets) and `packages/cli/ansible/README.md` (API enabled; the `deploy` role: account, what the forced command accepts, the server-held token, rotation, the VPN limit), in present state only. Verify that the paths they cite exist
-- [ ] 9.4 Point the `catalyst pipeline` and `catalyst provision` lines of `.claude/skills/catalyst-cli/SKILL.md` to the guide and the pipeline README. Regenerate the monorepo mirror with the packager and run `catalyst-update-skill-registry`. Verify that the mirror drift check and the registry are clean
-- [ ] 9.5 Update `packages/cli/notes/2026-06-18-coolify-multitarget-brainstorm.md`: delivery 2 status, the superseded "Dockerfile application with base directory" idea (D1/D3), and a pointer to this change. Regenerate the oclif docs (`oclif readme --multi`). Verify that `docs/pipeline.md` and `docs/provision.md` reflect the new descriptions
+- [x] 9.2 Write `src/templates/pipeline/README.md`: what a set is, the layout rule, what belongs in a set and what does not, how to add one. Verify that `catalyst pipeline` does not copy it (covered by an 8.1 assertion)
+- [x] 9.3 Update the "Provision Module" and "Deploy Module" sections of `packages/cli/CLAUDE.md` (the application layer, `ApplicationPort`, the curl transport, the secret contract, `CATALYST_GHCR_TOKEN`, the pipeline sets) and `packages/cli/ansible/README.md` (API enabled; the `deploy` role: account, what the forced command accepts, the server-held token, rotation, the VPN limit), in present state only. Verify that the paths they cite exist
+- [x] 9.4 Point the `catalyst pipeline` and `catalyst provision` lines of `.claude/skills/catalyst-cli/SKILL.md` to the guide and the pipeline README. Regenerate the monorepo mirror with the packager and run `catalyst-update-skill-registry`. Verify that the mirror drift check and the registry are clean
+- [x] 9.5 Update `packages/cli/notes/2026-06-18-coolify-multitarget-brainstorm.md`: delivery 2 status, the superseded "Dockerfile application with base directory" idea (D1/D3), and a pointer to this change. Regenerate the oclif docs (`oclif readme --multi`). Verify that `docs/pipeline.md` and `docs/provision.md` reflect the new descriptions
 
 ## 10. Real-server verification
 

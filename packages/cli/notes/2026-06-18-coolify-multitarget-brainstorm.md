@@ -1,7 +1,10 @@
 # Brainstorm — Deploy multi-target (Coolify, Plesk y otros)
 
-> Estado: **entrega 1 especificada e implementada** en `openspec/changes/add-coolify-server-provisioning/`;
-> las entregas 2 y 3 están pendientes. Esta nota es la exploración original.
+> Estado: **entrega 1 implementada** (`openspec/changes/add-coolify-server-provisioning/`, archivada);
+> **entrega 2 especificada e implementada** en `openspec/changes/add-coolify-app-deployment/` (API de
+> Coolify activada, capa de aplicación, cuenta de despliegue, conjunto `github/coolify` de
+> `catalyst pipeline`); la entrega 3 (copias de seguridad) está pendiente. Esta nota es la
+> exploración original.
 > Fecha de la sesión: 2026-06-18 / 2026-06-19.
 > Proyecto afectado: `aurora-catalyst-cli`.
 > Este documento es autocontenido: una sesión futura (u otra persona) puede retomar en frío leyendo solo esto.
@@ -61,7 +64,8 @@ Deps relevantes: `@oclif/core`, `@inquirer/select`, `ora`, `chalk`, `yaml`, `dot
 Razón **operativa**: visibilidad para el desarrollador. Con acceso a GitHub ve correr los
 despliegues y puede relanzarlos; es el mismo flujo que con cualquier otra plataforma.
 → Modelo: **GH Actions corre el pipeline (tests incluidos) y al final dispara el deploy en
-Coolify** vía su deploy-hook. No se pierde el gate de tests ni la visibilidad. Coolify pasa a
+Coolify**. (Entrega 2: el disparo es una llamada SSH a un comando forzado de una cuenta
+dedicada, no un deploy-hook; ver `add-coolify-app-deployment`, decisión 11.) No se pierde el gate de tests ni la visibilidad. Coolify pasa a
 ser el "publicador".
 
 ### D2 — Multi-target es el principio rector
@@ -72,6 +76,11 @@ Plesk: es **otro adaptador** detrás del mismo puerto, con la puerta abierta a
 implementación nueva.
 
 ### D3 — Build pack: Dockerfile generado por el CLI, dos apps Coolify por entorno
+> Superado en la entrega 2: Coolify no construye. Los Dockerfiles son archivos planos del conjunto
+> `github/coolify` (`catalyst pipeline`), GitHub Actions construye y publica las imágenes en GHCR, y
+> Coolify solo ejecuta dos aplicaciones de imagen Docker por entorno. La idea de «aplicación
+> Dockerfile con base directory» no se implementa (`add-coolify-app-deployment`, decisiones 3 y 8).
+
 Coolify soporta Nixpacks / Dockerfile / Compose y tiene *base directory* por aplicación
 (un repo respalda varias apps apuntando a `backend/` y `frontend/`).
 - **Nixpacks descartado**: su autodetección adivina, y en un monorepo pnpm con dos apps es
@@ -201,5 +210,6 @@ Las dos están decididas y especificadas en `openspec/changes/add-coolify-server
 
 ## 9. Próximo paso
 
-La entrega 1 sigue `openspec/changes/add-coolify-server-provisioning/`. Las entregas 2 (arranque
-de la API y capa de aplicación) y 3 (copias de seguridad) son cambios OpenSpec separados.
+La entrega 1 sigue `openspec/changes/add-coolify-server-provisioning/` y la entrega 2 (arranque de la
+API y capa de aplicación) `openspec/changes/add-coolify-app-deployment/`. La entrega 3 (copias de
+seguridad) es un cambio OpenSpec separado.
