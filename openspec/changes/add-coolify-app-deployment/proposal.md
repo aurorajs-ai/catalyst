@@ -132,6 +132,18 @@ Each item below changes the shape of `packages/cli`. Each item records the owner
 4. **Documentation**: `packages/cli/ansible/README.md` (the deploy account, what the forced command accepts, rotation, the VPN limit), the JSDoc of the key-pair builder, the guide in `packages/cli/README.md`, and a pointer from `.claude/skills/catalyst-cli/SKILL.md`.
 5. **Consent: GIVEN (owner, 2026-10-16).**
 
+### A5. Scaffold dotfiles stored without the dot, and the scaffold check installs the packed CLI
+1. **Reason**: `npm pack` of `packages/cli` does not include `src/templates/monorepo/.gitignore`, `src/templates/monorepo/.npmrc`, `src/templates/backend/application/.gitignore` or `src/templates/frontend/application/.gitignore`. They exist in the repository, but `npm pack --dry-run --ignore-scripts` after `pnpm cli:build` lists none of them, because npm always excludes those names. So `catalyst new` from an npm-installed CLI creates a project with no `.gitignore` and no `.npmrc`, and `git add -A` commits `backend/.env`, `.keys/age.txt` and the OAuth key files. `.github/workflows/scaffold-build-check.yml` never saw it: it runs the CLI from `dist` (`node packages/cli/bin/run.js`). An earlier defect of the same class (an undeclared `typescript` import) was also invisible to it.
+2. **Conflicts checked**:
+   - **`files` in `package.json`**: cannot fix it, because npm excludes the names anyway.
+   - **Generating the content in code**: it would duplicate the files outside the mirror, which the packager and the drift check guard.
+   - **The scaffold mirror and the drift check**: reused. The mirror stores the four files as `gitignore` and `npmrc`, written by `scripts/packager` through one declared table, and the drift check keeps them fresh.
+   - **`scaffold-build-check.yml`**: extended, not replaced. It installs the packed tarball, so the next defect of this class fails there.
+   - The decision: one two-entry table on each side (`SCAFFOLD_DOTFILES` in `scripts/packager/lib/scaffold-dotfiles.mjs`, and the restore table of `copyDirRecursive` in `handler-utils.ts`), plus the packed install in the workflow.
+3. **Impact**: the mirror changes shape: four files lose their dot. The monorepo's own `.husky/_/` (husky output, hidden until now by the mirror's own `.gitignore`) is excluded in `copyMonorepo()`. Every copy of a scaffold template goes through `copyDirRecursive`, so `catalyst new` and `catalyst add` share the restore. The workflow gains one step (pack and install, about a minute) and one assertion step. A future dotfile npm excludes is one more entry in both tables.
+4. **Documentation**: the "Scaffold dotfiles" section of `packages/cli/CLAUDE.md` (the packager has no README of its own), the JSDoc of both tables, and the header of `scaffold-build-check.yml`.
+5. **Consent: GIVEN (owner, 2026-10-16).**
+
 ### Extensions that are not new artifacts
 - The Ansible `coolify` role (delivery 1, A4) gains the task that holds `instance_settings.is_api_enabled = true`. It follows the existing auto-update pattern (`roles/coolify/tasks/main.yml:150-163`), so `provision audit` reports a disabled API as drift without new audit code.
 - `GithubCiCdAdapter.setSecrets` passes values on standard input (fix where the defect is born).
