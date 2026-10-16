@@ -1,8 +1,10 @@
 import { basename } from 'node:path';
 
+import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type {
+  AuditOptions,
   EnsureOptions,
   PlatformAudit,
   PlatformItem,
@@ -17,6 +19,7 @@ import type {
 
 import { assertCoolifyAdminPassword } from '../domain/admin-password.js';
 import { parseAnsibleRecap, splitTaskName } from '../domain/ansible-recap.js';
+import { parseDeployKeyEntries } from '../domain/deploy-key.js';
 import {
   buildPlaybookVars,
   readRequirementsHash,
@@ -37,6 +40,8 @@ const LOCK_BUSY_EXIT = 75;
 /** Both the bootstrap and the playbook hold this lock, so two runs never overlap on a server. */
 const LOCK_COMMAND = ['flock', '-n', '-E', String(LOCK_BUSY_EXIT), LOCK_FILE];
 const VENV_ROOT = '/opt/catalyst/ansible';
+/** Inside the deploy account's 0700 home: only root reads it. */
+const DEPLOY_ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
 const ADMIN_PASSWORD_ENV_VAR = 'CATALYST_COOLIFY_ADMIN_PASSWORD';
 
 const PROBE_TIMEOUT_MS = 60_000;
@@ -103,15 +108,42 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     this.secrets = options.secrets;
   }
 
-  async auditPlatform(target: CoolifyServerTarget): Promise<PlatformAudit> {
-    return { drifted: await this.execute(target, 'audit', { fullUpgrade: false }) };
+  async auditPlatform(
+    target: CoolifyServerTarget,
+    options?: AuditOptions,
+  ): Promise<PlatformAudit> {
+    return {
+      drifted: await this.execute(target, 'audit', {
+        deployKeys: options?.deployKeys ?? [],
+        fullUpgrade: false,
+      }),
+    };
   }
 
   async ensurePlatform(
     target: CoolifyServerTarget,
     options?: EnsureOptions,
   ): Promise<PlatformResult> {
-    return { changed: await this.execute(target, 'ensure', options ?? { fullUpgrade: false }) };
+    return {
+      changed: await this.execute(target, 'ensure', {
+        deployKeys: options?.deployKeys ?? [],
+        fullUpgrade: options?.fullUpgrade ?? false,
+      }),
+    };
+  }
+
+  /** An unreadable file is a server that was never provisioned: no entries yet. */
+  async readDeployKeys(target: CoolifyServerTarget): Promise<DeployKeyEntry[]> {
+    const remote = toRemoteTarget(target);
+    const privilege = this.privilegeFor(await this.preflight(target, remote));
+    const result = await this.remoteShell.run({
+      argv: [...privilege.prefix, 'cat', DEPLOY_ENTRIES_FILE],
+      stdin: privilege.stdinHead || undefined,
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+
+    return result.exitCode === 0 ? parseDeployKeyEntries(result.stdout) : [];
   }
 
   private assertBusy(
@@ -224,7 +256,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   private async execute(
     target: CoolifyServerTarget,
     mode: Mode,
-    options: EnsureOptions,
+    options: { deployKeys: DeployKeyEntry[]; fullUpgrade: boolean },
   ): Promise<PlatformItem[]> {
     const remote = toRemoteTarget(target);
     const sudoMode = await this.preflight(target, remote);
@@ -251,6 +283,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
       return await this.runPlaybook(target, remote, privilege, {
         adminPasswordRequired,
+        deployKeys: options.deployKeys,
         fullUpgrade: options.fullUpgrade,
         mode,
         remoteBundle,
@@ -347,12 +380,13 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     privilege: Privilege,
     run: {
       adminPasswordRequired: boolean;
+      deployKeys: DeployKeyEntry[];
       fullUpgrade: boolean;
       mode: Mode;
       remoteBundle: string;
     },
   ): Promise<PlatformItem[]> {
-    const { adminPasswordRequired, fullUpgrade, mode, remoteBundle } = run;
+    const { adminPasswordRequired, deployKeys, fullUpgrade, mode, remoteBundle } = run;
     const verb = mode === 'audit' ? 'Auditing' : 'Provisioning';
     const spinner = this.logger.step(`${verb} ${target.host}`);
 
@@ -372,7 +406,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
         '-i',
         'localhost,',
         '-e',
-        JSON.stringify(buildPlaybookVars(target, { fullUpgrade })),
+        JSON.stringify(buildPlaybookVars(target, { deployKeys, fullUpgrade })),
         ...(mode === 'audit' ? ['--check', '--diff'] : []),
         `${remoteBundle}/site.yml`,
       ],

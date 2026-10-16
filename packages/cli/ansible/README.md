@@ -10,7 +10,7 @@ the npm package (`package.json#files`).
 Belongs here: everything that is an internal detail of one CLI release and must be tested as a
 whole.
 
-- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`).
+- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`, `deploy`).
 - The pins: `requirements.txt` (`ansible-core`), `requirements.yml` (collections) and
   `vars/pins.yml` (`ufw-docker` tag and checksum, supported releases, resource minimums).
 - `run-playbook.sh` (secrets wrapper) and `bootstrap.sh` (creates the Ansible virtualenv).

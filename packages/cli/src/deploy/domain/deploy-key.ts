@@ -139,6 +139,42 @@ export function fingerprintOfPublicKeyLine(line: string): string {
   return fingerprintOfBlob(Buffer.from(base64, 'base64'));
 }
 
+/** A deploy key as the server holds it: the environment it opens, and its public line. */
+export interface DeployKeyEntry {
+  environment: string;
+  /** `ssh-ed25519 <base64> catalyst-deploy-<environment>`, with no options and no newline. */
+  publicKey: string;
+}
+
+const ENVIRONMENT_NAME = /^[a-z][\da-z-]*$/;
+const PUBLIC_LINE = /^ssh-ed25519 [\d+/A-Za-z]+={0,2} catalyst-deploy-([a-z][\da-z-]*)$/;
+const ENTRY_LINE =
+  /^restrict,command="\/usr\/local\/lib\/catalyst\/catalyst-deploy ([a-z][\da-z-]*)" (ssh-ed25519 \S+ catalyst-deploy-\1)$/;
+
+/** Throws unless the entry is safe to write as an `authorized_keys` line. */
+export function assertDeployKeyEntry(entry: DeployKeyEntry): void {
+  if (
+    !ENVIRONMENT_NAME.test(entry.environment) ||
+    PUBLIC_LINE.exec(entry.publicKey)?.[1] !== entry.environment
+  ) {
+    throw new Error(
+      `The deploy key of "${entry.environment}" is not valid: expected "ssh-ed25519 <key> catalyst-deploy-${entry.environment}".`,
+    );
+  }
+}
+
+/**
+ * The entries the CLI wrote to the deploy account's `authorized_keys`. Any
+ * other line is not an entry: the playbook removes it (and the audit reports
+ * it), so it is never carried over.
+ */
+export function parseDeployKeyEntries(text: string): DeployKeyEntry[] {
+  return text.split('\n').flatMap((line) => {
+    const match = ENTRY_LINE.exec(line.trim());
+    return match ? [{ environment: match[1], publicKey: match[2] }] : [];
+  });
+}
+
 /**
  * A key is kept only when the server entry, the GitHub secret and the recorded
  * fingerprint all agree. The secret cannot be read back, so the fingerprint

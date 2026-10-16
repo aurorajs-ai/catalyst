@@ -79,28 +79,28 @@
 
 ## 5. Server layer: API enabled and deploy account
 
-- [ ] 5.1 Extend `ansible/coolify-server/roles/coolify/tasks/{facts,main}.yml` with the `is_api_enabled` fact, the change task and the check-mode report, following the auto-update triple. Verify that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
-- [ ] 5.2 Write `roles/deploy/files/catalyst-deploy` (POSIX `sh`, design decision 11) and a test harness `ansible/coolify-server/roles/deploy/tests/catalyst-deploy.test.sh`. The harness runs the script with a fake `curl` on the PATH that records its argv and stdin, and fake token/apps files in a temp directory. Cover:
+- [x] 5.1 Extend `ansible/coolify-server/roles/coolify/tasks/{facts,main}.yml` with the `is_api_enabled` fact, the change task and the check-mode report, following the auto-update triple. Verify that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
+- [x] 5.2 Write `roles/deploy/files/catalyst-deploy` (POSIX `sh`, design decision 11) and a test harness `ansible/coolify-server/roles/deploy/tests/catalyst-deploy.test.sh`. The harness runs the script with a fake `curl` on the PATH that records its argv and stdin, and fake token/apps files in a temp directory. Cover:
   - an unknown or extra word exits 2 with no `curl` call;
   - an invalid `$1` exits 2;
   - `backend` posts to `/deploy?uuid=<BACKEND_UUID>&force=true` and polls;
   - `finished` exits 0, while `failed`, a timeout and an HTTP error exit 1;
   - the token is never in `curl`'s argv and is in its stdin config.
   Write the harness first and see it fail against an empty script. Verify that it passes and that `sh -n` and `shellcheck` are clean
-- [ ] 5.3 RED: in `test/deploy/playbook-vars.test.ts`, add the `deploy_keys` variable (environment name + public line, no private material) and assert that no secret field is present. Verify that the tests fail
-- [ ] 5.4 GREEN: extend `src/deploy/domain/playbook-vars.ts`, and write `roles/deploy/tasks/main.yml` (tagged `deploy`, run after `coolify` in `site.yml`):
+- [x] 5.3 RED: in `test/deploy/playbook-vars.test.ts`, add the `deploy_keys` variable (environment name + public line, no private material) and assert that no secret field is present. Verify that the tests fail
+- [x] 5.4 GREEN: extend `src/deploy/domain/playbook-vars.ts`, and write `roles/deploy/tasks/main.yml` (tagged `deploy`, run after `coolify` in `site.yml`):
   - the account (system, locked password, `/bin/sh`, home `/var/lib/catalyst-deploy` `0700`, no sudo, not in `docker`);
   - the script installed `0755 root:root` in `/usr/local/lib/catalyst/`;
   - `.ssh/authorized_keys` owned by root, holding exactly the `deploy_keys` entries as `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <env>" <key> catalyst-deploy-<env>`;
   - a check-mode report for any other line.
   Verify that the 5.3 tests pass and that `ansible-playbook --syntax-check site.yml` passes
-- [ ] 5.5 RED: in `test/deploy/coolify-platform.adapter.test.ts` and `provision.service.test.ts`, assert:
+- [x] 5.5 RED: in `test/deploy/coolify-platform.adapter.test.ts` and `provision.service.test.ts`, assert:
   - the service reads the current deploy entries before `ensurePlatform`;
   - `ensurePlatform` receives the kept public keys plus the rotated candidates;
   - `auditPlatform` receives the keys read from the server;
   - an unreadable entry file on a never-provisioned server counts as "no entries".
   Verify that the tests fail
-- [ ] 5.6 GREEN: implement the read of the deploy entries (a `RemoteShellPort.run` of `cat` on the root-owned file) and the vars wiring. Verify that the 5.5 tests pass and the delivery-1 adapter tests stay green
+- [x] 5.6 GREEN: implement the read of the deploy entries (a `RemoteShellPort.run` of `cat` on the root-owned file) and the vars wiring. Verify that the 5.5 tests pass and the delivery-1 adapter tests stay green
 
 ## 6. Application port, curl transport and Coolify adapter
 

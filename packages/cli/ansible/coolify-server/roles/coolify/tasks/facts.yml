@@ -43,6 +43,16 @@
   check_mode: false
   changed_when: false
 
+# No error swallowing past the container check: a missing column (a Coolify schema change) must surface.
+- name: Read the Coolify API flag
+  ansible.builtin.shell: |
+    if docker inspect coolify-db > /dev/null 2>&1; then
+      docker exec coolify-db psql -U coolify -d coolify -tAc "select is_api_enabled from instance_settings"
+    fi
+  register: coolify_api_flag
+  check_mode: false
+  changed_when: false
+
 # No error swallowing: a missing row or column (a Coolify schema change) must surface.
 - name: Read the Coolify host server port
   ansible.builtin.shell: |
@@ -66,6 +76,8 @@
     coolify_installed_version: "{{ (coolify_image.stdout | trim).split(':')[-1] if (coolify_image.stdout | trim) else '' }}"
     coolify_root_user_present: "{{ (coolify_root_user.stdout | trim) == '1' }}"
     coolify_auto_update_enabled: "{{ (coolify_auto_update.stdout | trim) == 't' }}"
+    # Only an explicit false: a Coolify that is not installed yet prints nothing and is left alone.
+    coolify_api_disabled: "{{ (coolify_api_flag.stdout | trim) == 'f' }}"
     coolify_server_port: "{{ coolify_server_port_read.stdout | trim }}"
     coolify_registration_enabled: "{{ (coolify_registration.stdout | trim) == 't' }}"
     docker_configured_pool: >-
