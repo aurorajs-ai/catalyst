@@ -1,10 +1,10 @@
 ---
 id: T-274
 title: Crear el diccionario de campos de extracción con un contexto por campo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 10:59'
-updated_date: '2026-10-16 10:04'
+updated_date: '2026-10-16 10:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -79,3 +79,12 @@ Verificación: 98 ficheros / 1421 tests del BC en verde, app.e2e verde, builds d
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #457
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-16 10:34
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

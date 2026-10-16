@@ -1,10 +1,10 @@
 ---
 id: T-158
 title: Descubrir el contrato de la app de BTP de ACME para el envío de facturas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-16 07:58'
+updated_date: '2026-10-16 10:34'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -87,5 +87,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-10-15 11:33
 ---
 2026-10-15: sesión interactiva viva en el worktree .claude/worktrees/T-158 (rama task/T-158). El destino del envío pasa a ser una app propia de ACME en BTP (POST /travel/invoice, OAuth2 client credentials contra XSUAA), no la API OData de S/4.
+---
+
+created: 2026-10-16 10:34
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

@@ -3,10 +3,10 @@ id: T-275
 title: >-
   Crear los perfiles de extracción global, por sociedad y por proveedor, con
   herencia al leer
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-15 11:16'
+updated_date: '2026-10-16 10:36'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
