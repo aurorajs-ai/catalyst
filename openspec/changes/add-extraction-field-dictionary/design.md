@@ -51,7 +51,7 @@ like `legal-entity`). `front.detailMode: dialog` (one editable field), `front.di
 | Property | Type | Flags | Why |
 | --- | --- | --- | --- |
 | `id`, `rowId` | `id`, `bigint` | `rowId` unique, `indexName: bpp_extraction_field_row_id` | Mandatory fields. |
-| `scope` | `enum [HEADER, LINE]` | `nullable: false`, `createOnly: true`, `index: unique`, `indexName: bpp_extraction_field_scope_code`, `indexFields: [scope, code]` | Composite unique `(scope, code)`, same shape as `cliter/tools/procedure.aurora.yaml:30-36`. |
+| `scope` | `enum [HEADER, LINE]` | `nullable: false`, `createOnly: true`, `index: unique`, `indexName: bpp_extraction_field_scope_origin_code`, `indexFields: [scope, origin, code]` | Composite unique `(scope, origin, code)`, same shape as `cliter/tools/procedure.aurora.yaml:30-36`. A FIXED and a CUSTOM row with the same code are two different fields (D5). |
 | `code` | `varchar(64)` | `nullable: false`, `createOnly: true` | 64 = length of a definition `key`. |
 | `origin` | `enum [FIXED, CUSTOM]` | `nullable: false`, `createOnly: true` | Tells the reconciliation which rows it owns. |
 | `context` | `text` | `nullable: true` | The only editable column. `NULL` = no context yet. |
@@ -152,13 +152,15 @@ JSDoc cites BR-TOOLS-CUSTOM-FIELD-001 (code = immutable key) and BR-TOOLS-CUSTOM
 decided by the group's `entityTypes`). The new BR-BPP-EXTRACTION-FIELD rules are cited once
 `/business-rules:promote` assigns their ids.
 
-A custom `key` equal to a FIXED code of the same scope hits the unique index on every run and fails
-the reconciliation visibly (log naming the duplicate). It is not filtered out: the cause is the
-definition, and fixing it there is the only repair (golden rule 2).
+A FIXED field and a CUSTOM field live in different namespaces: a fixed value is an invoice column, a
+custom value lives in the custom field store (and its discrepancies carry the `CF_` prefix). So a
+custom `key` equal to a FIXED code of the same scope is not a conflict: the unique index is
+`(scope, origin, code)` and the reconciliation creates the CUSTOM row beside the FIXED one. There is
+no special case for it in the code.
 
 ### D6. Concurrency — no lock
 
-The boot run and an event run, or two event runs, can overlap. The unique `(scope, code)` index
+The boot run and an event run, or two event runs, can overlap. The unique `(scope, origin, code)` index
 decides: the run that inserts second fails with a unique violation, its transaction rolls back, the
 listener logs it, and the next trigger (any definition or group event, or the next boot) completes
 the set. A stale delete is safe to repeat: the generated delete-many service returns without writing
@@ -181,12 +183,14 @@ them is an optimisation nobody needs.
 ```ts
 BusinessPartnerPortalExtractionFieldContextService.main(
   scope: BusinessPartnerPortalExtractionFieldScopeEnum,
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum,
   codes: string[],
 ): Promise<Map<string, string | null>>
 ```
 
-One `get` with `where: { scope: { eq: scope }, code: { in: codes } }`; returns `code → context` for
-the rows found. A code with no row is absent from the map: no error, no invented context. A missing
+One `get` with `where: { scope: { eq: scope }, origin: { eq: origin }, code: { in: codes } }`;
+returns `code → context` for the rows found. `origin` is part of the key because a FIXED and a CUSTOM
+row may share a code. A code with no row is absent from the map: no error, no invented context. A missing
 custom row is already a logged reconciliation failure; T-276 treats "absent" and `null` alike (no
 context). Empty `codes` → empty map without a query.
 
@@ -196,9 +200,9 @@ context). Empty `codes` → empty map without a query.
 | --- | --- |
 | `fixed.seeder.spec.ts` | the gate stops filtering by `origin = FIXED` (a CUSTOM row must not skip the seed); a FIXED row present still writes; the rows are written outside the transaction or in more than one batch. |
 | `fixed-seed.data.spec.ts` | a code is added to or dropped from the exact HEADER (16) and LINE (4) lists; an excluded code (`discountAmount`, `paidAmount`, `legalEntityId`, `positionNumber`, `discountPercent`, line `subtotal`) appears; ids are not unique literals. |
-| `custom-reconciler.service.spec.ts` (port mocked as an object literal) | a missing definition is not created, or is created with the wrong scope (`POSITION` must map to `LINE`) / origin / non-null context; a stale CUSTOM row is not deleted; a FIXED row is deleted; a run already in sync writes anything; a key on both entity types yields fewer than two rows; writes leave the transaction. |
+| `custom-reconciler.service.spec.ts` (port mocked as an object literal) | a missing definition is not created, or is created with the wrong scope (`POSITION` must map to `LINE`) / origin / non-null context; a stale CUSTOM row is not deleted; a FIXED row is deleted; a run already in sync writes anything; a key on both entity types yields fewer than two rows; a custom key equal to a FIXED code is skipped or touches the FIXED row; writes leave the transaction. |
 | `custom-field-changed.listener.spec.ts` (real `EventEmitterModule`) | any of the six event names is misspelled or missing (emit each, assert `main()` ran). |
-| `context.service.spec.ts` | the query stops filtering by scope; an unknown code appears in the map; `null` context is altered. |
+| `context.service.spec.ts` | the query stops filtering by scope or origin; a FIXED and a CUSTOM row sharing a code are mixed up; an unknown code appears in the map; `null` context is altered. |
 
 Generated handlers and the frontend module are not TDD'd (`@aurora-catalyst-generated`).
 
@@ -223,8 +227,6 @@ Generated handlers and the frontend module are not TDD'd (`@aurora-catalyst-gene
 - [Two overlapping reconciliations: the losing run rolls back and a just-created custom field stays
   out until the next trigger] → Logged by the event loader; any later definition/group event or the
   next boot repairs it (D6).
-- [A custom key equal to a FIXED code blocks every reconciliation] → Visible log on each run; the
-  owner deletes or recreates the definition with another key (D5).
 - [A definition created inside a caller's still-open transaction emits before commit, so the run may
   not see it] → Not the case for any current writer (panel operations commit before the event);
   the next trigger repairs it.

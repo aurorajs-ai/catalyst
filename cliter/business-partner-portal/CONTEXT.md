@@ -30,7 +30,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `purchase-invoice-tax-breakdown` | BusinessPartnerPortalPurchaseInvoiceTaxBreakdown | Desglose de impuestos de la factura: una fila por impuesto con base y cuota. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD ACME: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), proveedor de correo del buzon (`mailboxProvider`: `MICROSOFT_365` o `IMAP`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxProvider`, `mailboxAddress` y `mailboxCredentials` estan completos, y el job de ingesta lo pone a `false` si el buzon rechaza las credenciales (ver *Ingesta de buzones*); el job omite las sociedades incompletas. La pantalla de detalle prueba la conexion del buzon con la configuracion guardada (`test-mailbox-connection`). Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
-| `extraction-field` | BusinessPartnerPortalExtractionField | Diccionario de extraccion: un registro por campo que la extraccion puede leer, identificado por `(scope, code)` (`HEADER`/`LINE`). Los campos de factura (`FIXED`) los siembra el sistema una vez; los campos personalizados (`CUSTOM`) se reconcilian con las definiciones activas de `tools`. Solo `context` es editable; sin alta ni baja desde API ni panel. |
+| `extraction-field` | BusinessPartnerPortalExtractionField | Diccionario de extraccion: un registro por campo que la extraccion puede leer, identificado por `(scope, origin, code)`. Los campos de factura (`FIXED`) los siembra el sistema una vez; los campos personalizados (`CUSTOM`) se reconcilian con las definiciones activas de `tools`. Solo `context` es editable; sin alta ni baja desde API ni panel. |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
 > (`purchase-invoice-header.aurora.yaml`, `purchase-invoice-position.aurora.yaml`), no
@@ -516,8 +516,8 @@ projection never touches the supplier data already copied into invoices.
 
 El diccionario de extraccion (`extraction-field`) lista los campos que la extraccion de facturas puede leer
 del documento y guarda, para cada uno, un `context`: texto libre que explica que es el campo y donde suele
-aparecer, para que la extraccion se lo diga al modelo. Cada registro se identifica por `(scope, code)`
-(indice unico `bpp_extraction_field_scope_code`).
+aparecer, para que la extraccion se lo diga al modelo. Cada registro se identifica por `(scope, origin, code)`
+(indice unico `bpp_extraction_field_scope_origin_code`).
 
 - `scope`: `HEADER` (cabecera de factura) o `LINE` (linea de factura).
 - `origin`: `FIXED` (campo de factura propio del portal) o `CUSTOM` (campo personalizado definido en `tools`).
@@ -539,16 +539,17 @@ en cabecera y linea produce dos filas, una por `scope`. Las filas `FIXED` no se 
   definicion aplica a la cabecera o a la linea).
 
 El borrado de una fila `CUSTOM` inactiva es el unico borrado del diccionario y lo hace la reconciliacion, no un
-usuario. Una clave personalizada igual a un codigo `FIXED` del mismo `scope` choca con el indice unico y falla
-de forma visible en cada ejecucion. Reglas del catalogo `tools` que respeta: `BR-TOOLS-CUSTOM-FIELD-001` y
+usuario. Una clave personalizada igual a un codigo `FIXED` del mismo `scope` no es un conflicto: son campos
+distintos (un valor fijo es una columna de la factura y uno personalizado vive en el almacen de campos
+personalizados) y el indice unico incluye `origin`. Reglas del catalogo `tools` que respeta: `BR-TOOLS-CUSTOM-FIELD-001` y
 `BR-TOOLS-CUSTOM-FIELD-004`.
 
 **Edicion desde el panel.** El listado no tiene boton de alta ni accion de borrado; el dialogo de edicion
 muestra `scope`, `code` y `origin` deshabilitados y deja editable solo `context`. La API tampoco expone alta,
 borrado ni cambio de `scope`, `code` u `origin`.
 
-**Consulta para la extraccion.** `BusinessPartnerPortalExtractionFieldContextService.main(scope, codes)` devuelve
-un `Map<code, context | null>` con los registros encontrados para ese `scope`: un codigo sin fila no aparece en el
+**Consulta para la extraccion.** `BusinessPartnerPortalExtractionFieldContextService.main(scope, origin, codes)` devuelve
+un `Map<code, context | null>` con los registros encontrados para ese `scope` y `origin`: un codigo sin fila no aparece en el
 mapa y un `context` nulo se devuelve tal cual, de modo que quien consulta trata ambos casos igual. Con una lista de
 codigos vacia devuelve un mapa vacio sin consultar.
 

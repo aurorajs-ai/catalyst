@@ -37,9 +37,9 @@ const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
  *
  * Runs at bootstrap and on every custom field definition or group event (see the listener). Writes
  * go through the generated handlers in ONE transaction. No lock, no retry: overlapping runs are
- * settled by the unique `(scope, code)` index, and a run that loses rolls back and is logged by
+ * settled by the unique `(scope, origin, code)` index, and a run that loses rolls back and is logged by
  * the event loader; the next trigger completes the set. A custom key equal to a FIXED code of the
- * same scope hits that index on every run and fails visibly.
+ * same scope is a different field (another origin), so it creates its own CUSTOM row.
  *
  * @rule BR-TOOLS-CUSTOM-FIELD-001
  * @rule BR-TOOLS-CUSTOM-FIELD-004
