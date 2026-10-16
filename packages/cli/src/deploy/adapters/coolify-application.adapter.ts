@@ -1,0 +1,560 @@
+/* eslint-disable no-await-in-loop -- the API calls are sequential on purpose: each one depends on the previous */
+import { randomBytes } from 'node:crypto';
+
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
+import type { Privilege } from '../domain/privilege.js';
+import type { ApplicationPort, ApplicationResult } from '../ports/application.port.js';
+import type { CiCdPort } from '../ports/cicd.port.js';
+import type { LoggerPort } from '../ports/logger.port.js';
+import type { PlatformItem } from '../ports/platform.port.js';
+import type { RemoteRunResult, RemoteShellPort, RemoteTarget } from '../ports/remote-shell.port.js';
+
+import {
+  applicationBody,
+  applicationName,
+  type ApplicationRole,
+  databaseResourceNames,
+  desiredVariables,
+  environmentBody,
+  postgresBody,
+  projectBody,
+  readPostgresPassword,
+  readRedisPassword,
+  redisBody,
+  storageBody,
+  UPLOAD_VOLUMES,
+} from '../domain/coolify-desired-state.js';
+import { diffApplication, diffVariables, type EnvRow } from '../domain/coolify-diff.js';
+import {
+  type AppUuids,
+  assertRevoked,
+  buildAppsFileRead,
+  buildAppsFileWrite,
+  buildDeployTokenCommand,
+  buildDeployTokenCountCommand,
+  buildReadFileCommand,
+  buildRevokeCommand,
+  buildSessionTokenCommand,
+  buildTokenFileCheck,
+  FILE_MISSING_EXIT,
+  parseAppsFile,
+  parseDeployTokenCount,
+  parseSessionToken,
+  readDeployTokenResult,
+} from '../domain/coolify-token.js';
+import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.js';
+import {
+  fingerprintOfPublicKeyLine,
+  parseDeployKeyEntries,
+  planDeployKey,
+} from '../domain/deploy-key.js';
+import { buildKnownHosts } from '../domain/known-hosts.js';
+import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.js';
+import { privilegeFor } from '../domain/privilege.js';
+
+const PROBE_TIMEOUT_MS = 60_000;
+const API_TIMEOUT_MS = 90_000;
+const LOGIN_TIMEOUT_MS = 120_000;
+const STDERR_LIMIT = 300;
+const ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
+const DOCKER_CONFIG = '/root/.docker/config.json';
+const REGISTRY = 'ghcr.io';
+
+export interface CoolifyApplicationSecrets {
+  /** The key pair candidate per environment: only a rotated environment uses it. */
+  deployKeys: Map<string, { fingerprint: string; privateKey: string }>;
+  /** `CATALYST_GHCR_TOKEN`: a classic token with `read:packages`. */
+  ghcrToken?: string;
+  oauth: { privateKey: string; publicKey: string };
+  /** The decrypted runtime variables per environment, already checked for CLI-owned keys. */
+  runtime: Map<string, Record<string, string>>;
+  sudoPassword?: string;
+}
+
+export interface CoolifyApplicationAdapterOptions {
+  cicd: CiCdPort;
+  logger: LoggerPort;
+  /** Defaults to 24 random bytes, base64url. */
+  randomPassword?: () => string;
+  remoteShell: RemoteShellPort;
+  secrets: CoolifyApplicationSecrets;
+}
+
+interface Named {
+  name: string;
+  uuid: string;
+}
+
+interface EnvironmentContents {
+  applications: Named[];
+  postgresqls: Named[];
+  redis: Named[];
+}
+
+/** What one `ensureApplications` call carries from step to step. */
+interface Run {
+  environment: CoolifyEnvironmentTarget;
+  items: PlatformItem[];
+  privilege: Privilege;
+  remote: RemoteTarget;
+  token: string;
+}
+
+function tail(text: string): string {
+  return text.trim().slice(-STDERR_LIMIT);
+}
+
+function githubPrefix(environment: string): string {
+  return environment.toUpperCase().replaceAll('-', '_');
+}
+
+function isDeployed(application: Record<string, unknown>): boolean {
+  return String(application.status).startsWith('running') || Boolean(application.last_online_at);
+}
+
+/**
+ * Creates and aligns the application layer of one Coolify environment over the
+ * API on the server (curl through `RemoteShellPort`, request on stdin).
+ *
+ * Secrets: the runtime variables, OAuth keys, registry token and deploy key
+ * candidates arrive through the constructor. The per-run Coolify token and
+ * every secret travel only on stdin, and nothing secret reaches a result, a
+ * log line or an error message: API errors carry the status, never the body.
+ */
+export class CoolifyApplicationAdapter implements ApplicationPort {
+  private readonly cicd: CiCdPort;
+  private readonly logger: LoggerPort;
+  private readonly randomPassword: () => string;
+  private readonly remoteShell: RemoteShellPort;
+  private readonly secrets: CoolifyApplicationSecrets;
+
+  constructor(options: CoolifyApplicationAdapterOptions) {
+    this.cicd = options.cicd;
+    this.logger = options.logger;
+    this.randomPassword = options.randomPassword ?? (() => randomBytes(24).toString('base64url'));
+    this.remoteShell = options.remoteShell;
+    this.secrets = options.secrets;
+  }
+
+  async ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult> {
+    const remote = target.server;
+    const privilege = await this.detectPrivilege(remote);
+    const spinner = this.logger.step(`Configuring the applications of ${target.name} on ${remote.host}`);
+    const token = await this.openSession(remote, privilege);
+    const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
+    let failure: unknown;
+    let configChangedOnDeployed = false;
+
+    try {
+      await this.ensureRegistryCredential(run);
+      const resources = await this.ensureResources(run);
+      configChangedOnDeployed = resources.configChanged;
+      await this.ensureDeployTrigger(run, resources.applications);
+      await this.ensureGithub(run);
+    } catch (error) {
+      failure = error;
+    }
+
+    try {
+      await this.closeSession(run, token.id);
+    } catch (error) {
+      if (failure === undefined) {
+        failure = error;
+      } else {
+        this.logger.warn(`The session token on ${remote.host} could not be revoked: ${(error as Error).message}`);
+      }
+    }
+
+    if (failure !== undefined) {
+      spinner.fail(`The applications of ${target.name} on ${remote.host} failed`);
+      throw failure;
+    }
+
+    spinner.succeed(`The applications of ${target.name} on ${remote.host} are ready`);
+
+    return { changed: run.items, configChangedOnDeployed };
+  }
+
+  private async api(run: Run, method: CurlMethod, path: string, body?: unknown): Promise<unknown> {
+    const result = await this.remoteShell.run({
+      argv: buildCurlArgv(path),
+      stdin: buildCurlConfig({ body, method, token: run.token }),
+      target: run.remote,
+      timeoutMs: API_TIMEOUT_MS,
+    });
+
+    if (result.exitCode !== 0) {
+      throw new Error(
+        `Coolify API ${method} ${path} failed on ${run.remote.host} (curl exit ${result.exitCode}): ${tail(result.stderr)}`,
+      );
+    }
+
+    const response = parseCurlResponse(result.stdout);
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(`Coolify API ${method} ${path} answered HTTP ${response.status}.`);
+    }
+
+    return response.body ? JSON.parse(response.body) : undefined;
+  }
+
+  private assertSuccess(result: RemoteRunResult, what: string, remote: RemoteTarget): void {
+    if (result.exitCode !== 0) {
+      throw new Error(`${what} failed on ${remote.host} (exit ${result.exitCode}): ${tail(result.stderr)}`);
+    }
+  }
+
+  private async closeSession(run: Run, id: string): Promise<void> {
+    const result = await this.privileged(run, buildRevokeCommand(id));
+    assertRevoked(result.stdout);
+  }
+
+  private async detectPrivilege(remote: RemoteTarget): Promise<Privilege> {
+    const result = await this.remoteShell.run({
+      argv: ['sh', '-c', PREFLIGHT_PROBE_SCRIPT],
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+    this.assertSuccess(result, 'The preflight probe', remote);
+
+    return privilegeFor(parsePreflight(result.stdout).sudo, this.secrets.sudoPassword);
+  }
+
+  private async ensureApplication(
+    run: Run,
+    role: ApplicationRole,
+    ids: { projectUuid: string; serverUuid: string },
+    existing: Named | undefined,
+  ): Promise<{ deployed: boolean; uuid: string }> {
+    const desired = applicationBody(role, run.environment, ids);
+    const name = applicationName(run.environment.name, role);
+
+    if (existing === undefined) {
+      const created = (await this.api(run, 'POST', 'applications/dockerimage', desired)) as { uuid: string };
+      run.items.push({ area: 'application', description: `created application ${name}` });
+      return { deployed: false, uuid: created.uuid };
+    }
+
+    const actual = (await this.api(run, 'GET', `applications/${existing.uuid}`)) as Record<string, unknown>;
+    const diff = diffApplication(desired, actual);
+
+    if (diff.fields.length > 0) {
+      await this.api(run, 'PATCH', `applications/${existing.uuid}`, diff.patch);
+      run.items.push({
+        area: 'application',
+        description: `updated application ${name}: ${diff.fields.join(', ')}`,
+      });
+    }
+
+    return { deployed: isDeployed(actual), uuid: existing.uuid };
+  }
+
+  private async ensureDatabases(
+    run: Run,
+    ids: { projectUuid: string; serverUuid: string },
+    contents: EnvironmentContents,
+  ): Promise<{ postgres?: { password: string; uuid: string }; redis?: { password: string; uuid: string } }> {
+    const { environment } = run;
+    const names = databaseResourceNames(environment.name);
+    const result: Awaited<ReturnType<CoolifyApplicationAdapter['ensureDatabases']>> = {};
+
+    if (environment.back.database) {
+      let uuid = contents.postgresqls.find((resource) => resource.name === names.postgres)?.uuid;
+      if (uuid === undefined) {
+        const created = (await this.api(
+          run,
+          'POST',
+          'databases/postgresql',
+          postgresBody(environment, ids, this.randomPassword()),
+        )) as { uuid: string };
+        uuid = created.uuid;
+        run.items.push({ area: 'database', description: `created database ${names.postgres}` });
+      }
+
+      const resource = (await this.api(run, 'GET', `databases/${uuid}`)) as { postgres_password?: string };
+      result.postgres = { password: readPostgresPassword(resource), uuid };
+    }
+
+    if (environment.back.redis) {
+      let uuid = contents.redis.find((resource) => resource.name === names.redis)?.uuid;
+      if (uuid === undefined) {
+        const created = (await this.api(
+          run,
+          'POST',
+          'databases/redis',
+          redisBody(environment, ids, this.randomPassword()),
+        )) as { uuid: string };
+        uuid = created.uuid;
+        run.items.push({ area: 'database', description: `created database ${names.redis}` });
+      }
+
+      const resource = (await this.api(run, 'GET', `databases/${uuid}`)) as { internal_db_url?: string };
+      result.redis = { password: readRedisPassword(resource), uuid };
+    }
+
+    return result;
+  }
+
+  private async ensureDeployTrigger(run: Run, uuids: AppUuids): Promise<void> {
+    const { environment } = run;
+
+    const wanted = buildAppsFileWrite(environment.name, uuids);
+    const current = await this.readFile(run, buildAppsFileRead(environment.name));
+    if (current === undefined || parseAppsFile(current) === undefined || current !== wanted.stdin) {
+      await this.privileged(run, wanted.argv, wanted.stdin, 'Writing the deploy apps file');
+      run.items.push({ area: 'trigger', description: `wrote the application uuids of ${environment.name}` });
+    }
+
+    const count = parseDeployTokenCount(
+      (await this.privileged(run, buildDeployTokenCountCommand(environment.name))).stdout,
+    );
+    const fileCheck = await this.privileged(run, buildTokenFileCheck(environment.name));
+    if (count === 0 || fileCheck.exitCode !== 0) {
+      const issued = await this.privileged(run, buildDeployTokenCommand(environment.name));
+      if (issued.exitCode !== 0 || !readDeployTokenResult(issued.stdout)) {
+        throw new Error(`The deploy token of ${environment.name} could not be stored on ${run.remote.host}.`);
+      }
+
+      run.items.push({ area: 'trigger', description: `issued the deploy token of ${environment.name}` });
+    }
+  }
+
+  private async ensureGithub(run: Run): Promise<void> {
+    const { environment, remote } = run;
+    const { repo } = environment.project;
+    const prefix = githubPrefix(environment.name);
+    const keyName = `${prefix}_DEPLOY_SSH_KEY`;
+    const fingerprintName = `${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`;
+
+    const entries = parseDeployKeyEntries((await this.readFile(run, buildReadFileCommand(ENTRIES_FILE))) ?? '');
+    const entry = entries.find((candidate) => candidate.environment === environment.name);
+    if (entry === undefined) {
+      throw new Error(`${remote.host} holds no deploy key for ${environment.name}.`);
+    }
+
+    const serverFingerprint = fingerprintOfPublicKeyLine(entry.publicKey);
+    const [secretNames, variables] = await Promise.all([
+      this.cicd.listSecretNames({ repo }),
+      this.cicd.listVariables({ repo }),
+    ]);
+
+    const hostKeys = await this.remoteShell.run({
+      argv: ['sh', '-c', 'cat /etc/ssh/ssh_host_*_key.pub'],
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+    this.assertSuccess(hostKeys, 'Reading the SSH host keys', remote);
+
+    const desired: Record<string, string> = {
+      [`${prefix}_DEPLOY_SSH_HOST`]: remote.host,
+      [`${prefix}_DEPLOY_SSH_KNOWN_HOSTS`]: buildKnownHosts({
+        host: remote.host,
+        hostKeys: [hostKeys.stdout],
+        port: remote.port,
+      }),
+      [`${prefix}_DEPLOY_SSH_PORT`]: String(remote.port),
+      [`${prefix}_FRONT_ENV_CONFIGURATION`]: environment.front.envConfiguration,
+    };
+    const differing = Object.fromEntries(Object.entries(desired).filter(([name, value]) => variables[name] !== value));
+
+    if (Object.keys(differing).length > 0) {
+      await this.cicd.setVariables({ repo, variables: differing });
+      for (const name of Object.keys(differing)) {
+        run.items.push({ area: 'github', description: `set variable ${name}` });
+      }
+    }
+
+    const plan = planDeployKey({
+      fingerprintVariable: variables[fingerprintName],
+      secretExists: secretNames.includes(keyName),
+      serverEntryFingerprint: serverFingerprint,
+    });
+    if (plan === 'keep') {
+      return;
+    }
+
+    const candidate = this.secrets.deployKeys.get(environment.name);
+    if (candidate?.fingerprint !== serverFingerprint) {
+      throw new Error(
+        `${remote.host} holds a deploy key for ${environment.name} that GitHub does not, and it is not the one generated for this run.`,
+      );
+    }
+
+    // The fingerprint is the commit marker: it is written last, after the secret.
+    await this.cicd.setSecrets({ repo, secrets: { [keyName]: candidate.privateKey } });
+    await this.cicd.setVariables({ repo, variables: { [fingerprintName]: candidate.fingerprint } });
+    run.items.push(
+      { area: 'github', description: `set secret ${keyName}` },
+      { area: 'github', description: `set variable ${fingerprintName}` },
+    );
+  }
+
+  private async ensureRegistryCredential(run: Run): Promise<void> {
+    const { ghcrToken } = this.secrets;
+
+    if (ghcrToken) {
+      const owner = run.environment.project.repo.split('/')[0].toLowerCase();
+      const result = await this.privileged(
+        run,
+        ['docker', 'login', REGISTRY, '--username', owner, '--password-stdin'],
+        `${ghcrToken}\n`,
+        undefined,
+        LOGIN_TIMEOUT_MS,
+      );
+      this.assertSuccess(result, `docker login ${REGISTRY}`, run.remote);
+
+      return;
+    }
+
+    const stored = await this.privileged(run, ['grep', '-q', `"${REGISTRY}"`, DOCKER_CONFIG]);
+    if (stored.exitCode !== 0) {
+      throw new Error(
+        `${run.remote.host} has no ${REGISTRY} credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`,
+      );
+    }
+  }
+
+  /** Returns the application uuids, and whether the variables of an already deployed application changed. */
+  private async ensureResources(run: Run): Promise<{ applications: AppUuids; configChanged: boolean }> {
+    const { environment } = run;
+    const servers = (await this.api(run, 'GET', 'servers')) as Array<{ is_coolify_host?: boolean; uuid: string }>;
+    const server = servers.find((candidate) => candidate.is_coolify_host) ?? servers[0];
+    if (!server) {
+      throw new Error(`Coolify on ${run.remote.host} has no server.`);
+    }
+
+    const projects = (await this.api(run, 'GET', 'projects')) as Named[];
+    let projectUuid = projects.find((project) => project.name === environment.project.name)?.uuid;
+    if (projectUuid === undefined) {
+      const created = (await this.api(run, 'POST', 'projects', projectBody(environment))) as { uuid: string };
+      projectUuid = created.uuid;
+      run.items.push({ area: 'project', description: `created project ${environment.project.name}` });
+    }
+
+    const environments = (await this.api(run, 'GET', `projects/${projectUuid}/environments`)) as Named[];
+    if (!environments.some((candidate) => candidate.name === environment.name)) {
+      await this.api(run, 'POST', `projects/${projectUuid}/environments`, environmentBody(environment));
+      run.items.push({ area: 'environment', description: `created environment ${environment.name}` });
+    }
+
+    const contents = (await this.api(run, 'GET', `projects/${projectUuid}/${environment.name}`)) as EnvironmentContents;
+    const ids = { projectUuid, serverUuid: server.uuid };
+    const databases = await this.ensureDatabases(run, ids, contents);
+
+    const backend = await this.ensureApplication(
+      run,
+      'backend',
+      ids,
+      contents.applications.find((app) => app.name === applicationName(environment.name, 'backend')),
+    );
+    const frontend = await this.ensureApplication(
+      run,
+      'frontend',
+      ids,
+      contents.applications.find((app) => app.name === applicationName(environment.name, 'frontend')),
+    );
+
+    await this.ensureStorages(run, backend.uuid);
+    const configChanged = await this.ensureVariables(run, backend, databases);
+
+    return { applications: { backend: backend.uuid, frontend: frontend.uuid }, configChanged };
+  }
+
+  private async ensureStorages(run: Run, applicationUuid: string): Promise<void> {
+    const storages = (await this.api(run, 'GET', `applications/${applicationUuid}/storages`)) as {
+      persistent_storages: Array<{ mount_path: string }>;
+    };
+
+    for (const volume of UPLOAD_VOLUMES) {
+      if (!storages.persistent_storages.some((storage) => storage.mount_path === volume.mountPath)) {
+        await this.api(run, 'POST', `applications/${applicationUuid}/storages`, storageBody(volume));
+        run.items.push({ area: 'storage', description: `created volume ${volume.name} at ${volume.mountPath}` });
+      }
+    }
+  }
+
+  private async ensureVariables(
+    run: Run,
+    backend: { deployed: boolean; uuid: string },
+    databases: Awaited<ReturnType<CoolifyApplicationAdapter['ensureDatabases']>>,
+  ): Promise<boolean> {
+    const { environment } = run;
+    const decrypted = this.secrets.runtime.get(environment.name);
+    if (decrypted === undefined) {
+      throw new Error(`No runtime configuration was read for the environment ${environment.name}.`);
+    }
+
+    const desired = desiredVariables({
+      decrypted,
+      oauth: this.secrets.oauth,
+      postgres: databases.postgres,
+      redis: databases.redis,
+      target: environment,
+    });
+    const rows = (await this.api(run, 'GET', `applications/${backend.uuid}/envs`)) as EnvRow[];
+    const diff = diffVariables(desired, rows);
+
+    if (diff.upserts.length > 0) {
+      await this.api(run, 'PATCH', `applications/${backend.uuid}/envs/bulk`, { data: diff.upserts });
+    }
+
+    for (const removal of diff.removals) {
+      for (const uuid of removal.uuids) {
+        await this.api(run, 'DELETE', `applications/${backend.uuid}/envs/${uuid}`);
+      }
+    }
+
+    run.items.push(...diff.items);
+
+    return backend.deployed && diff.items.length > 0;
+  }
+
+  private async openSession(
+    remote: RemoteTarget,
+    privilege: Privilege,
+  ): Promise<{ id: string; token: string }> {
+    const name = `catalyst-provision-${randomBytes(6).toString('hex')}`;
+    const result = await this.remoteShell.run({
+      argv: [...privilege.prefix, ...buildSessionTokenCommand(name)],
+      stdin: privilege.stdinHead || undefined,
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+
+    return parseSessionToken(result.stdout);
+  }
+
+  /** Runs a command as root. `what` turns a non-zero exit into an error; without it the caller reads the exit code. */
+  private async privileged(
+    run: Run,
+    argv: string[],
+    stdin?: string,
+    what?: string,
+    timeoutMs = PROBE_TIMEOUT_MS,
+  ): Promise<RemoteRunResult> {
+    const result = await this.remoteShell.run({
+      argv: [...run.privilege.prefix, ...argv],
+      stdin: stdin === undefined && !run.privilege.stdinHead ? undefined : `${run.privilege.stdinHead}${stdin ?? ''}`,
+      target: run.remote,
+      timeoutMs,
+    });
+
+    if (what) {
+      this.assertSuccess(result, what, run.remote);
+    }
+
+    return result;
+  }
+
+  /** The content of a root-readable file, or `undefined` when it does not exist. */
+  private async readFile(run: Run, argv: string[]): Promise<string | undefined> {
+    const result = await this.privileged(run, argv);
+
+    if (result.exitCode === FILE_MISSING_EXIT) {
+      return undefined;
+    }
+
+    this.assertSuccess(result, `Reading ${argv.at(-1)}`, run.remote);
+
+    return result.stdout;
+  }
+}

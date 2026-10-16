@@ -148,13 +148,18 @@ export function buildAppsFileWrite(
   };
 }
 
-/** Exit code 3: the file does not exist yet. */
-export const APPS_FILE_MISSING_EXIT = 3;
+/** Exit code of the read script when the file does not exist. */
+export const FILE_MISSING_EXIT = 3;
+
+/** Reads one file through a fixed script, the path being its argument. A missing file exits 3. */
+export function buildReadFileCommand(path: string): string[] {
+  return ['sh', '-c', READ_FILE_SCRIPT, 'sh', path];
+}
 
 export function buildAppsFileRead(environment: string): string[] {
   assertEnvironment(environment);
 
-  return ['sh', '-c', READ_FILE_SCRIPT, 'sh', `${STATE_DIR}/${environment}.apps`];
+  return buildReadFileCommand(`${STATE_DIR}/${environment}.apps`);
 }
 
 export function parseAppsFile(content: string): AppUuids | undefined {
