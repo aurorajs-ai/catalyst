@@ -156,5 +156,5 @@
   "SapPullSources": "Fuentes de extracción SAP",
   "SapPullRecords": "Registros extraídos de SAP",
   "PartnerAddresses": "Direcciones de partners",
-  "ExtractionFields": "ExtractionFields"
+  "ExtractionFields": "Diccionario de extracción"
 }
