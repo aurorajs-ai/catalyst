@@ -472,7 +472,12 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - **`StrictModes yes`** (`sshd -T`) accepts the root-owned `.ssh` and `authorized_keys` under the account's `0700` home.
   - **`localhost:8000` from the account** with the firewall active: `ssh … catalyst-deploy@vm frontend` → `deployment … queued`, `status: in_progress`, `status: finished`, exit 0 in 10 s; `backend` → exit 0 in 15 s.
   - **Token never in argv:** during a `backend` deploy, a logging `curl` wrapper placed first on the PATH recorded all 5 invocations (`curl --silent --show-error --max-time 30 --config - --write-out \n%{http_code} http://localhost:8000/api/v1/deploy?uuid=<u>&force=true` and `…/deployments/<uuid>`): 0 matches of the token. A continuous `ps -eo args` sampler (4587 samples, 44 of them showing curl) also found 0 matches.
-  - **Pending:** `ssh-add -` on `ubuntu-latest` through a scratch workflow (needs GitHub; the VM result above is the same OpenSSH 9.6p1 package Ubuntu 24.04 ships, but the runner image is not measured), and the two runner points (task 1.8).
+  - **[ANSWERED 2026-10-17, task 1.8] From real GitHub-hosted runners**, on the owner's server (`194.164.160.215`, Ubuntu 26.04.1 amd64), provisioned by this change's `provision`. The runs used the product workflow from `catalyst pipeline` (coolify set) in `avvale/aurora-catalyst-test`, through its `deploy-frontend` job: the first run, then reruns of that job.
+    - **`ssh-add -` on `ubuntu-latest`** (`Image: ubuntu-24.04`, provisioner `20261012.601`) accepted the `openssh-key-v1` private half from the secret, read on stdin: `Identity added: (stdin) (catalyst-deploy-prod)`.
+    - **Consecutive deploys:** the first run plus 10 consecutive job reruns all succeeded, each with `StrictHostKeyChecking=yes` against `PROD_DEPLOY_SSH_KNOWN_HOSTS`. Each printed `deployment … queued`, `status: in_progress`, `status: finished`. A rerun takes 1 min 40 s to 1 min 57 s (image build, push and deploy).
+    - Coolify's queue holds 11 `finished` deployments, and sshd logged 11 `Accepted publickey for catalyst-deploy` from 11 distinct runner addresses (Azure ranges `20.x`, `74.x`, `128.x`, `135.x`).
+    - **fail2ban:** none of the 11 runner addresses was ever banned (`fail2ban-client status sshd`, and the fail2ban journal for the window), and there are 0 failed authentications for `catalyst-deploy`. The jail meanwhile counted 17 failures and banned 3 unrelated internet hosts.
+    - **Changed host key:** I replaced the variable with another host's key for the same address. The deploy step failed with `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` and `Host key for 194.164.160.215 has changed and you have requested strict checking.`, and the job failed. With the original value restored, the next rerun succeeded.
 - **M8. Generated domain (case 3).** On Q2's public server, for a docker-image application created without `domains`, measure:
   - which create parameter or field makes Coolify 4.4.6 generate the domain;
   - the exact shape and scheme of the generated domain;
@@ -482,6 +487,18 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   Until recorded, case 3 asserts only that Coolify generates a domain and the CLI prints it.
 
   Partial observation from task 10.1 (2026-10-16, private VM `t1602`; M8 stays open for task 1.9): with no `domain` declared, the CLI printed `http://<app uuid>.81.33.67.187.sslip.io` for both applications. `81.33.67.187` is the public address of the network the VM reaches the internet through, not the VM's own `192.168.252.20`, so the URL routes only from the VM itself (curl with that `Host` header to `127.0.0.1`). The scheme is `http`. Two `provision` runs and one deployment left both domains unchanged.
+
+  **[ANSWERED 2026-10-17, task 1.9]** The owner's public server, with applications created by the CLI from a declaration with no `domain`.
+  - **Parameter:** the create body carries `autogenerate_domain: true` and no `domains` (`coolify-desired-state.ts`). `GET /applications/{uuid}` has no `autogenerate_domain` field.
+  - **Shape and scheme:** `http://<application uuid>.<server public IPv4>.sslip.io`, for example `http://42lnyckv1xc6jjpr0iszfvfa.194.164.160.215.sslip.io`. The scheme is `http`.
+  - **Field:** `fqdn` of `GET /applications/{uuid}`, which the CLI prints.
+  - **Stability:** the value was identical after:
+    - an unrelated `PATCH {"description":…}` of both applications (`200`);
+    - the first deployment, then 12 more deployments of the frontend;
+    - two more `provision` runs;
+    - a server reboot.
+  - **Let's Encrypt: no certificate.** The container's Traefik labels define only an `http` router (`entryPoints = http`) for that host, and no `https` router or certificate resolver. `http://…sslip.io/` answers `200`. `https://…sslip.io/` serves `CN=TRAEFIK DEFAULT CERT` (curl exit 60, certificate not trusted).
+  - Case 3 therefore yields stable public URLs over plain HTTP only. Decision 3b's condition (a stable domain) holds, so task 6.6 stands. The guide's case-3 note and its `https://` examples do not describe this.
 
 - **Real-server verification (tasks 10.1–10.4) [MEASURED 2026-10-16].**
   - **Setup.**
@@ -546,6 +563,35 @@ Measurements. They are deferrable, because each one is a task scheduled before t
       3. **A stale provisional note.** The registry-token prerequisite still says the accepted `--username` "is not yet recorded (task 1.6)"; M4 recorded that any username works.
       4. **The pipeline step wording.** "choose github → coolify": `github` is the only CI platform, so `catalyst pipeline` asks only for the hosting platform.
     - **AC1, reboot:** after `multipass restart t1602`, SSH answered in 25 s. Backend, frontend, PostgreSQL and Redis were all healthy at 38 s, with no action. The backend log showed `App [main:0] online` and `Nest application successfully started` again, `/api/health` answered 200, and `provision audit` exited 0 with `No drift`.
+- **Public-server run, task 10.5 [PARTIAL 2026-10-17: the backend half is blocked by a scaffold defect].**
+  - **Setup.**
+    - The owner's fresh server `194.164.160.215` (Ubuntu 26.04 amd64, root, port 22) and the repository `avvale/aurora-catalyst-test`, whose `main` held a README.
+    - The CLI was packed from this branch and installed from the tarball. The guide's `npm install -g @aurorajs.dev/catalyst-cli` would install the stale published 2.0.0, so the guide needs the next release.
+    - I followed the guide from an empty directory: `catalyst new app`, `catalyst add identity`, `pnpm db:generate --name init`, the age key and `backend/.sops.yaml`, a `backend/.env.prod` holding only the guide's table, the guide's `aurora.yaml` (`back.redis: true`, no domain), `catalyst pipeline` (coolify), `env encrypt`, commit and push, `provision`, the case-3 URLs, `env encrypt`, commit, `provision`, then `catalyst deploy --env prod`.
+  - **Scaffold dotfiles:** the scaffold had `.gitignore`, `backend/.gitignore`, `frontend/.gitignore` and `.npmrc`. The first project commit holds all 4.
+  - **AC3:**
+    - `git log --all --name-only` holds no `.env`, `.env.<env>`, `age.txt`, `*.key` or `.keys/` path.
+    - The commit history, the console outputs, the laptop `ps` samples (about 1.46 M lines over 4 runs), the server `ps` sample, the shims' argv logs and the full workflow log were checked against these secrets: the mailer password, an OAuth private key line, the GHCR token, the Coolify admin password, and the PostgreSQL and Redis passwords. 0 occurrences.
+  - **First `provision`:** exit 0 in 114 s, 23 server items and 39 application items. GitHub:
+    - the variables `PROD_DEPLOY_SSH_HOST` and `PROD_DEPLOY_SSH_KNOWN_HOSTS` were rewritten for the new server;
+    - `PROD_DEPLOY_SSH_PORT` (22) and `PROD_FRONT_ENV_CONFIGURATION` (`prod`) already held the declared values from the VM run, so they were left alone;
+    - the secret `PROD_DEPLOY_SSH_KEY` existed but no server entry did, so the key rotated: secret, then fingerprint;
+    - a new deploy token was issued.
+  - **Second `provision`**, after the case-3 URLs: exactly `variable APP_CORS_ORIGIN updated`. No "applies at the next deploy" line, since nothing had deployed yet.
+  - **`catalyst deploy --env prod`:** pushed `main → environments/prod`, and the product workflow started.
+    - `deploy-frontend` succeeded: amd64 image build, GHCR push, `ssh-add -`, the forced command, `finished`. The frontend answers `200` at its public URL `http://42lnyckv1xc6jjpr0iszfvfa.194.164.160.215.sslip.io/`.
+    - **`deploy-backend` failed at "Unit testing", so no backend image was built or deployed**: `Test Files 3 failed | 211 passed`, `Tests 7 failed | 2496 passed`. The three failing specs come from the scaffold:
+      - `src/@aurora/modules/health/app-version.provider.spec.ts` (5 tests): it writes a fixture to `/private/tmp/fake-package.json`, a macOS-only path (`ENOENT` on the Linux runner);
+      - `src/@aurora/modules/pdf/pdfmake/pdfmake-renderer.service.spec.ts` (1 test): it references the asset `pdf/bipdrive-logo.jpg`, which the scaffold does not ship. That file name also names a product (AC4);
+      - `src/@aurora/modules/authentication/authentication.module.spec.ts` (1 test, `aurora-hub` mode): `OAUTH_APPLICATION_CODE is required`, a value the developer's untracked `backend/.env` provides locally.
+  - **Not yet measured, because the backend never deployed:** AC2 (PM2 and Nest lines, `/api/health` through the public URL), the `identity` login, a deployment whose health check fails, and AC1 with the backend. AC1 was measured for everything else: a reboot brought back the frontend, PostgreSQL, Redis, Coolify and the mail sink by themselves (all healthy at 33 s), and the audit was clean.
+  - **Guide defects found (AC5):**
+    1. **The install line installs the stale 2.0.0.** It needs the next release.
+    2. **"Commands, in order" assumes a git repository with a remote.** `catalyst new` creates neither, so `git init -b main` and `git remote add origin <repo>` are missing before `git add -A`.
+    3. **The guide asks for "a working mailer" and gives no test option.** I ran `axllent/mailpit` by hand on the `coolify` network, with `MAILER_HOST=<its name>`.
+    4. **"copy the URLs into `environment.api`" is imprecise.** `environment.api` is an object with `graphql` and `rest`, which need the backend URL plus `/graphql` and `/api`.
+    5. **"Commands, in order" is linear.** Case 3 needs `provision` → URLs → `env encrypt` → commit → `provision` → `deploy`; that order lives only in "Domains and DNS".
+    6. **Case 3 is plain HTTP** (M8), while the guide's examples and its `APP_CORS_ORIGIN` row use `https://`.
 - **M9. Ubuntu 26.04 LTS (`resolute`) [ANSWERED 2026-10-16 for Multipass arm64; amd64 pending on the owner's server, task 1.8].** Delivery 1 measured every link of the server layer on 22.04 and 24.04 only. The run happens first on a Multipass 26.04 VM (arm64), then on the owner's amd64 server during task 1.8. Measure:
   - the `get.docker.com` installer on 26.04, and the Docker version it installs;
   - Coolify 4.4.6 `install.sh` on 26.04, including its own OS check;
@@ -570,3 +616,27 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - **Second `provision` and `provision audit`: PASS.** Second `provision`: `0 item(s) changed` on both VMs (11 s on port 22). Every audit on a declared-state server exited 0 ("No drift") in 13-16 s.
   - **Reboot recovery: PASS.** VM 1 (`multipass restart`): all five containers `Up (healthy)` 59 s after boot; `ssh.socket`, `ufw`, `fail2ban`, `docker` active; `ufw show added`, the `DOCKER-USER` rules and `sshd -T` unchanged; audit exit 0; the dashboard `/login` 200 through the tunnel. VM 2 (`systemctl reboot` over 2222): the same.
   - **Outcome.** Docker's installer and Coolify 4.4.6 accept 26.04 and no link needed a bundle change. 26.04 is added to the supported releases (tasks 5.7 and 5.8). The amd64 run on the owner's server stays in task 1.8.
+
+  **[MEASURED 2026-10-17, task 1.8, amd64 part] Every link passes on the owner's server too.**
+  - **The server:** `194.164.160.215`, Ubuntu 26.04.1 LTS x86_64, kernel 7.0.0-38, 12 CPU, 24 GB, OpenSSH 10.2p1. It was fresh: `ufw` inactive, no Docker, no fail2ban.
+  - **The CLI:** packed from this branch, the shipped release list, no scratch build. `root` was the user.
+  - **Before any provision**, delivery 1's shadowed-security comparison:
+    - full simulation 2 packages (`resolute-updates` only), the role's filter 0, the `unattended-upgrade` dry-run 0;
+    - the security-only simulation 1, `systemd-timesyncd`, which is not installed (`chrony` is), the same artifact as on Multipass.
+    - **Shadowed security versions: 0.**
+  - **First `provision`:** exit 0 in 114 s. 23 server items, Docker and Coolify included:
+    - `docker-ce 5:29.9.1-1~ubuntu.26.04~resolute`;
+    - the Coolify containers `coolify:4.4.6`, `postgres:15-alpine`, `redis:7-alpine`, `traefik:v3.7`, `sentinel:1.0.2`, all healthy;
+    - `is_registration_enabled=f`, `is_auto_update_enabled=f`, `is_api_enabled=t`, root user `carlos.rodriguez@avvale.com`, `servers.port` 22;
+    - the virtualenv: `ansible [core 2.17.14]` on Python 3.14.4.
+    A laptop probe of 8000, 6001 and 6002 during it saw 0 successful connections.
+  - **Firewall:**
+    - `ufw show added` held exactly `ufw allow 22/tcp`; default deny incoming, allow outgoing, deny routed;
+    - `DOCKER-USER` started with the two conntrack `RETURN` rules for 443 and 80, under `iptables v1.8.11 (nf_tables)`;
+    - laptop probes: 22, 80 (`404`) and 443 (`503`) open; 8000, 6001, 6002, 8080, 5432 and 6379 closed. The provider firewall let 22, 80 and 443 through;
+    - the tunnel served `/login` `200`, and a password login got `Permission denied (publickey)`.
+  - **SSH and unattended upgrades:** `sshd -T` read `permitrootlogin prohibit-password`, `passwordauthentication no` and `kbdinteractiveauthentication no`; `ssh.socket` was enabled. `20auto-upgrades` and `52catalyst-unattended-upgrades` were present with the timers enabled. After the provision, the filter and the dry-run selected 0.
+  - **fail2ban:** 1.1.0, `port = 22`, `banaction = nftables`, journal matches `_SYSTEMD_UNIT=ssh.service + _COMM=sshd`. Within the hour it had counted 17 real internet failures and banned 3 hosts.
+  - **Second `provision`:** 0 server items. A third, after the reboot: 0 and 0.
+  - **Audit:** after the reboot, exit 0, `No drift`.
+  - **Reboot recovery:** after `systemctl reboot`, SSH answered at 22 s, and all 9 containers were healthy at 33 s: Coolify's five, PostgreSQL, Redis, the frontend and the mail sink. `ufw`, `fail2ban`, `docker` and `ssh.socket` were active, the `DOCKER-USER` rules were present, and the frontend's public URL answered `200`.
