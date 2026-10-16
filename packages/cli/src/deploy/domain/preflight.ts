@@ -1,4 +1,4 @@
-const SUPPORTED_RELEASES = ['22.04', '24.04'];
+const SUPPORTED_RELEASES = ['22.04', '24.04', '26.04'];
 const MIN_CPU = 2;
 /** A 2 GB machine reports about 1.9 GB after the kernel and firmware reserve. */
 const MIN_MEMORY_MB = 1750;
