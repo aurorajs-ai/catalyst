@@ -52,16 +52,16 @@
 
 ## 3. Local inputs (secrets read before any remote action)
 
-- [ ] 3.1 RED: in `test/deploy/sops.test.ts`, add tests for `decryptToString`: the argv has no `--output`, `SOPS_AGE_KEY_FILE` is passed in the child env, stdout is returned, the `SOPS_AGE_KEY_FILE` → `<back.dir>/.keys/age.txt` resolution, and the error naming both locations when neither exists. Verify that the tests fail
-- [ ] 3.2 GREEN: implement `decryptToString` in `src/deploy/domain/sops.ts`, leaving `executeSops` unchanged. Verify that the 3.1 tests pass and the existing sops tests stay green
-- [ ] 3.3 RED: create `test/deploy/runtime-config.test.ts` for the runtime-configuration builder:
+- [x] 3.1 RED: in `test/deploy/sops.test.ts`, add tests for `decryptToString`: the argv has no `--output`, `SOPS_AGE_KEY_FILE` is passed in the child env, stdout is returned, the `SOPS_AGE_KEY_FILE` → `<back.dir>/.keys/age.txt` resolution, and the error naming both locations when neither exists. Verify that the tests fail
+- [x] 3.2 GREEN: implement `decryptToString` in `src/deploy/domain/sops.ts`, leaving `executeSops` unchanged. Verify that the 3.1 tests pass and the existing sops tests stay green
+- [x] 3.3 RED: create `test/deploy/runtime-config.test.ts` for the runtime-configuration builder:
   - the union of decrypted and CLI-owned keys;
   - each collision (an OAuth content key always; `DATABASE_*` only with `back.database`; `REDIS_*` only with `back.redis: true`) as an error naming the key and the file;
   - an external database allowed without the declaration.
 
   Verify that the tests fail
-- [ ] 3.4 GREEN: implement `src/deploy/domain/runtime-config.ts`, and extract the OAuth read-or-generate logic from `plan-resolver.ts` into a shared function used by both providers. Verify that the 3.3 tests pass and the Plesk `plan-resolver` tests stay green
-- [ ] 3.5 RED: create `test/deploy/deploy-key.test.ts`. Cover:
+- [x] 3.4 GREEN: implement `src/deploy/domain/runtime-config.ts`, and extract the OAuth read-or-generate logic from `plan-resolver.ts` into a shared function used by both providers. Verify that the 3.3 tests pass and the Plesk `plan-resolver` tests stay green
+- [x] 3.5 RED: create `test/deploy/deploy-key.test.ts`. Cover:
   - the in-memory ed25519 pair serialized as unencrypted `openssh-key-v1` (1.7 result). The suite does not shell out to `ssh-keygen` today, so this is a fixture comparison: a committed fixture captured once with `ssh-keygen -y` and `-lf`, where a fixed seed must produce byte-equal private and public files and the same fingerprint;
   - the OpenSSH public line with comment `catalyst-deploy-<env>`;
   - the `SHA256:` fingerprint, checked against `ssh-keygen -lf` output for a fixture key;
@@ -70,7 +70,7 @@
   - nothing written to disk (no fs write in the module).
 
   Verify that the tests fail
-- [ ] 3.6 GREEN: implement `src/deploy/domain/deploy-key.ts` and `known-hosts.ts`. Verify that the 3.5 tests pass
+- [x] 3.6 GREEN: implement `src/deploy/domain/deploy-key.ts` and `known-hosts.ts`. Verify that the 3.5 tests pass
 
 ## 4. GitHub adapter secret delivery
 
