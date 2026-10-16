@@ -19,7 +19,7 @@ import {
 } from '../lib/bc-pruning.mjs';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { ImportDriver } from '../lib/import-driver.mjs';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/backend/application';
@@ -65,7 +65,7 @@ async function copyApplication() {
   );
 
   for (const file of files) {
-    await fse.copy(`backend/${file}`, `${PUBLISH}/${file}`);
+    await fse.copy(`backend/${file}`, `${PUBLISH}/${mirrorPath(file)}`);
   }
   console.log(`✓ Copied ${files.length} application files`);
 
