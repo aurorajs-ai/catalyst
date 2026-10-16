@@ -346,7 +346,10 @@ describe('provision', () => {
         config: configWith({ dns: true, domain: true }),
       });
 
-      expect(error?.message).to.contain('IONOS_API_KEY');
+      expect(error?.message).to.equal(
+        'Missing environment variables: IONOS_API_KEY\nExport it in your shell before running provision.',
+      );
+      expect(error?.message).to.not.contain('.env');
       expect(spies.platformCalls).to.deep.equal([]);
       expect(spies.remoteCalls).to.deep.equal([]);
     });

@@ -63,6 +63,8 @@ function unescapeCurl(value: string): string {
 class FakeServer implements RemoteShellPort {
   readonly api: ApiCall[] = [];
   readonly calls: Array<{ argv: string[]; kind: string; stdin?: string }> = [];
+  /** The deployments of each application, as `GET /deployments/applications/{uuid}` lists them. */
+  readonly deployments = new Map<string, Array<{ status: string }>>();
   deployTokenCount = 0;
   failOn: ((call: ApiCall) => boolean) | undefined;
   readonly files = new Map<string, string>();
@@ -276,6 +278,11 @@ class FakeServer implements RemoteShellPort {
       return [201, { uuid }];
     }
 
+    if (method === 'GET' && parts[0] === 'deployments' && parts[1] === 'applications') {
+      const list = this.deployments.get(parts[2]) ?? [];
+      return [200, { count: list.length, deployments: list }];
+    }
+
     if (parts[0] === 'applications' && parts.length === 2) {
       const app = this.resources.get(parts[1])!;
       if (method === 'PATCH') {
@@ -464,6 +471,10 @@ async function rejection(promise: Promise<unknown>): Promise<string> {
   }
 
   throw new Error('Expected the promise to reject');
+}
+
+function backendOf(server: FakeServer): Record<string, unknown> {
+  return [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
 }
 
 describe('CoolifyApplicationAdapter', () => {
@@ -827,17 +838,17 @@ describe('CoolifyApplicationAdapter', () => {
   });
 
   describe('configuration of a deployed application', () => {
-    it('is flagged when the variables of a deployed backend change', async () => {
+    const CHANGED = { ...DECRYPTED, APP_CORS_ORIGIN: 'https://other.example.test' };
+
+    it('is flagged when the variables of a backend with a finished deployment change', async () => {
       const rig = arrange();
       await rig.adapter.ensureApplications(makeTarget());
-      const backend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
-      backend.status = 'running:healthy';
+      rig.server.deployments.set(backendOf(rig.server).uuid as string, [{ status: 'finished' }]);
 
-      const result = await rig.adapter.ensureApplications(makeTarget());
-      expect(result.configChangedOnDeployed).to.equal(false);
+      const unchanged = await rig.adapter.ensureApplications(makeTarget());
+      expect(unchanged.configChangedOnDeployed).to.equal(false);
 
-      const changed = arrange({ decrypted: { ...DECRYPTED, APP_CORS_ORIGIN: 'https://other.example.test' }, server: rig.server });
-      const second = await changed.adapter.ensureApplications(makeTarget());
+      const second = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
 
       expect(second.configChangedOnDeployed).to.equal(true);
       expect(
@@ -845,14 +856,36 @@ describe('CoolifyApplicationAdapter', () => {
       ).to.deep.equal(['variable APP_CORS_ORIGIN updated']);
     });
 
-    it('is not flagged for a backend that was never deployed', async () => {
+    it('is not flagged for a backend that was never deployed, whatever last_online_at says', async () => {
       const rig = arrange();
       await rig.adapter.ensureApplications(makeTarget());
-      const changed = arrange({ decrypted: { ...DECRYPTED, APP_CORS_ORIGIN: 'https://other.example.test' }, server: rig.server });
+      // The shape measured on a real server: exited, never deployed, and a last_online_at set by Coolify.
+      Object.assign(backendOf(rig.server), { last_online_at: '2026-10-16 08:29:43', status: 'exited' });
 
-      const result = await changed.adapter.ensureApplications(makeTarget());
+      const result = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
+
+      expect(result.changed.some((item) => item.description === 'variable APP_CORS_ORIGIN updated')).to.equal(true);
+      expect(result.configChangedOnDeployed).to.equal(false);
+    });
+
+    it('is not flagged when every deployment of the backend failed', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.server.deployments.set(backendOf(rig.server).uuid as string, [{ status: 'failed' }]);
+
+      const result = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
 
       expect(result.configChangedOnDeployed).to.equal(false);
+    });
+
+    it('asks for the deployments only when a variable changed', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.server.api.length = 0;
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.server.api.some((call) => call.path.startsWith('deployments/'))).to.equal(false);
     });
   });
 
