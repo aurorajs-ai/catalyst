@@ -46,7 +46,7 @@ export class GithubCiCdAdapter implements CiCdPort {
     repo: string;
     secrets: Record<string, string>;
   }): Promise<void> {
-    const spinner = this.logger.step('Configurando GitHub secrets...');
+    const spinner = this.logger.step('Setting GitHub secrets...');
 
     for (const [name, value] of Object.entries(params.secrets)) {
       // gh reads the value from stdin when --body is absent: it never reaches argv.
@@ -55,7 +55,7 @@ export class GithubCiCdAdapter implements CiCdPort {
     }
 
     spinner.succeed(
-      `${Object.keys(params.secrets).length} secrets configurados en ${params.repo}`,
+      `${Object.keys(params.secrets).length} secret(s) set in ${params.repo}`,
     );
   }
 
@@ -63,7 +63,7 @@ export class GithubCiCdAdapter implements CiCdPort {
     repo: string;
     variables: Record<string, string>;
   }): Promise<void> {
-    const spinner = this.logger.step('Configurando GitHub variables...');
+    const spinner = this.logger.step('Setting GitHub variables...');
 
     for (const [name, value] of Object.entries(params.variables)) {
       this.gh(['variable', 'set', name, '--repo', params.repo, '--body', value]);
@@ -71,7 +71,7 @@ export class GithubCiCdAdapter implements CiCdPort {
     }
 
     spinner.succeed(
-      `${Object.keys(params.variables).length} variables configuradas en ${params.repo}`,
+      `${Object.keys(params.variables).length} variable(s) set in ${params.repo}`,
     );
   }
 
@@ -80,7 +80,7 @@ export class GithubCiCdAdapter implements CiCdPort {
       this.gh(['auth', 'status']);
     } catch {
       throw new Error(
-        'No estás autenticado en GitHub CLI.\nEjecuta: gh auth login',
+        'You are not authenticated in GitHub CLI.\nRun: gh auth login',
       );
     }
   }

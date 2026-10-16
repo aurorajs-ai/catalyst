@@ -132,7 +132,7 @@ export function readCoolifyAppSecrets(
   const ionosApiKey = io.env.IONOS_API_KEY;
   if (!ionosApiKey) {
     throw new Error(
-      'Missing environment variables: IONOS_API_KEY\nSet them in your shell or in a .env file.',
+      'Missing environment variables: IONOS_API_KEY\nExport it in your shell before running provision.',
     );
   }
 

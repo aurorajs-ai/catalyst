@@ -106,10 +106,6 @@ function tail(text: string): string {
   return text.trim().slice(-STDERR_LIMIT);
 }
 
-function isDeployed(application: Record<string, unknown>): boolean {
-  return String(application.status).startsWith('running') || Boolean(application.last_online_at);
-}
-
 /**
  * Creates and aligns the application layer of one Coolify environment over the
  * API on the server (curl through `RemoteShellPort`, request on stdin).
@@ -224,7 +220,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     role: ApplicationRole,
     ids: { projectUuid: string; serverUuid: string },
     existing: Named | undefined,
-  ): Promise<{ deployed: boolean; url: string; uuid: string }> {
+  ): Promise<{ created: boolean; url: string; uuid: string }> {
     const desired = applicationBody(role, run.environment, ids);
     const name = applicationName(run.environment.name, role);
     const declared = (role === 'backend' ? run.environment.back : run.environment.front).domain;
@@ -237,7 +233,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
         ? `https://${declared}`
         : await this.readFqdn(run, created.uuid);
 
-      return { deployed: false, url, uuid: created.uuid };
+      return { created: true, url, uuid: created.uuid };
     }
 
     const actual = (await this.api(run, 'GET', `applications/${existing.uuid}`)) as Record<string, unknown>;
@@ -252,7 +248,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     }
 
     return {
-      deployed: isDeployed(actual),
+      created: false,
       url: declared ? `https://${declared}` : String(actual.fqdn ?? ''),
       uuid: existing.uuid,
     };
@@ -488,7 +484,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
   private async ensureVariables(
     run: Run,
-    backend: { deployed: boolean; uuid: string },
+    backend: { created: boolean; uuid: string },
     databases: Awaited<ReturnType<CoolifyApplicationAdapter['ensureDatabases']>>,
   ): Promise<boolean> {
     const { environment } = run;
@@ -524,7 +520,24 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     run.items.push(...diff.items);
 
-    return backend.deployed && diff.items.length > 0;
+    if (diff.items.length === 0 || backend.created) {
+      return false;
+    }
+
+    return this.hasFinishedDeployment(run, backend.uuid);
+  }
+
+  /**
+   * An application counts as deployed once one of its deployments finished. `status` and
+   * `last_online_at` do not prove it: Coolify sets `last_online_at` on an application that was
+   * never deployed.
+   */
+  private async hasFinishedDeployment(run: Run, uuid: string): Promise<boolean> {
+    const result = (await this.api(run, 'GET', `deployments/applications/${uuid}`)) as {
+      deployments: Array<{ status: string }>;
+    };
+
+    return result.deployments.some((deployment) => deployment.status === 'finished');
   }
 
   private async openSession(

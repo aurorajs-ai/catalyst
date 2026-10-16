@@ -23,7 +23,12 @@ function makeLogger(infos: string[] = []): LoggerPort {
     },
     logError() {},
     logFilePath: '/dev/null',
-    step: () => silentSpinner,
+    step(text) {
+      infos.push(text);
+      return { ...silentSpinner, succeed(message) {
+          infos.push(message);
+        } };
+    },
     success() {},
     warn() {},
   };
@@ -113,6 +118,26 @@ describe('GithubCiCdAdapter', () => {
       }
 
       expect(message).to.equal('gh CLI error: HTTP 403: Resource not accessible');
+    });
+  });
+
+  describe('log lines', () => {
+    it('are English, name the secrets and variables and count them', async () => {
+      const infos: string[] = [];
+      const adapter = new GithubCiCdAdapter(makeLogger(infos), recordingRunner([]));
+
+      await adapter.setSecrets({ repo: 'org/repo', secrets: { A: '1', B: '2' } });
+      await adapter.setVariables({ repo: 'org/repo', variables: { X: 'v' } });
+
+      expect(infos).to.deep.equal([
+        'Setting GitHub secrets...',
+        '  Secret: A',
+        '  Secret: B',
+        '2 secret(s) set in org/repo',
+        'Setting GitHub variables...',
+        '  Variable: X',
+        '1 variable(s) set in org/repo',
+      ]);
     });
   });
 
@@ -217,7 +242,7 @@ describe('GithubCiCdAdapter', () => {
         message = (error as Error).message;
       }
 
-      expect(message).to.include('gh auth login');
+      expect(message).to.equal('You are not authenticated in GitHub CLI.\nRun: gh auth login');
     });
   });
 });
