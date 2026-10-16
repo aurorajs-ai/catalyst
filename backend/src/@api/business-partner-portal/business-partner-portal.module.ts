@@ -13,6 +13,8 @@ import {
 // generated BusinessPartnerPortalServices array because it orchestrates
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
+// Extraction field dictionary: FIXED seeder, CUSTOM reconciler + its listener, context lookup.
+import { BusinessPartnerPortalExtractionFieldSharedProviders } from '@app/business-partner-portal/extraction-field/shared/index.js';
 import {
   BusinessPartnerPortalIamProvisioningService,
   BusinessPartnerPortalNoticeNotificationService,
@@ -202,6 +204,7 @@ import {
     BusinessPartnerPortalNoticeNotificationService,
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
+    ...BusinessPartnerPortalExtractionFieldSharedProviders,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
     // Single reception service (persists + enqueues) and the worker of the extraction queue.
     BusinessPartnerPortalSupplierDocumentReceptionService,
