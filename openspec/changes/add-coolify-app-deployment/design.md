@@ -593,6 +593,42 @@ Measurements. They are deferrable, because each one is a task scheduled before t
     4. **"copy the URLs into `environment.api`" is imprecise.** `environment.api` is an object with `graphql` and `rest`, which need the backend URL plus `/graphql` and `/api`.
     5. **"Commands, in order" is linear.** Case 3 needs `provision` → URLs → `env encrypt` → commit → `provision` → `deploy`; that order lives only in "Domains and DNS".
     6. **Case 3 is plain HTTP** (M8), while the guide's examples and its `APP_CORS_ORIGIN` row use `https://`.
+  - **Re-run [MEASURED 2026-10-17, after 8fcc465fc and 3fc00daac]. The deployment works end to end; AC5 still lists two guide gaps, so 10.5 stays open.**
+    - **Setup.**
+      - A new `npm pack` of this branch, installed from the tarball.
+      - A new project, built following only the updated guide: `catalyst new`, `add identity`, `git init -b main`, `db:generate`, the age key and `.sops.yaml`, a `backend/.env.prod` with exactly the guide's table and its "A mailer for testing" block, `catalyst pipeline` (coolify), `env encrypt`, commit, `git remote add origin git@github.com:…`, `git push -u origin main`, `provision`, then "Case 3: the URLs come second" (both URLs written, `env encrypt`, commit and push, `provision`), then `catalyst deploy --env prod`.
+      - The server layer had already been provisioned by the first run, so the first-run server evidence (23 items, 114 s) comes from it. This run's `provision` reported 0 server items, and its application layer reused the existing resources by name (same uuids, so the same URLs) and updated 8 variables.
+      - The mailer is `docker run -d --name mailpit --restart unless-stopped --network coolify axllent/mailpit`, with the guide's five `MAILER_*` values (port 1025, `MAILER_SECURE=false`, `MAILER_IGNORE_TLS=true`, no user, no password, no `MAILER_FROM`). It works: the backend boots and initializes its mailer modules.
+    - **Two steps came from the test repository's history, not from the guide:**
+      - its `main` already had commits, so the new tree went on top as one normal commit (`fetch`, mixed `reset origin/main`, `add -A`; no force push);
+      - the old `environments/prod` branch made `catalyst deploy` fail as non-fast-forward (`Updates were rejected because the remote contains work that you do not have locally`). I deleted that branch once, and the deploy then pushed.
+    - **The whole workflow ran green** from GitHub-hosted runners:
+      - `deploy-backend` "Unit testing": `Test Files 214 passed (214)`, `Tests 2503 passed (2503)`;
+      - both halves loaded the key with `ssh-add -` and reached `status: finished`;
+      - the 5 runner addresses of this run were never banned by fail2ban.
+    - **AC2:**
+      - the backend log shows `PM2 log: Launching in no daemon mode`, `App [main:0] starting in -fork mode-`, `App [main:0] online`, then `LOG [NestApplication] Nest application successfully started`;
+      - `GET http://<backend uuid>.194.164.160.215.sslip.io/api/health` from the laptop → `200 {"status":"ok",…}`; Coolify shows both applications `running:healthy`;
+      - the frontend answers `200` at `/` and at the SPA route `/sign-in`, and a CORS preflight from the frontend origin gets `Access-Control-Allow-Origin` with that origin;
+      - the app's `REDIS_PASSWORD` gets `PONG`; the OAuth key files are `0600 node`, and the PM2 and Node processes hold 0 key-content variables;
+      - port 8000 is closed from outside, and the dashboard is reachable only through the tunnel.
+    - **A failing health check fails the run.** I removed `LOGGER_ERROR_LOG_PATH` from the encrypted file, ran `provision`, then committed a backend change and ran `catalyst deploy`.
+      - The deploy step printed `status: failed` and `Process completed with exit code 1`, and the run's conclusion was `failure`.
+      - Coolify kept the previous container: it stayed healthy, and the public `/api/health` kept answering `200`.
+      - After I restored the value, the next run was green.
+    - **Identity login: it succeeded only with two variables the guide does not name.**
+      - With only the guide's variables, `iam_user` held 0 rows. The bootstrap seeders do not run under `NODE_ENV=production` unless `BOOTSTRAP_SEED=true` (`bootstrap-gate.ts`).
+      - With `BOOTSTRAP_SEED=true`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` added, the seeders created the OAuth application, the Administrator role (133 permissions), the account and the user.
+      - `POST /api/o-auth/sign-in` then answered `500`; the backend logged `token issuance disabled while OAUTH_STRATEGY=none`.
+      - With `OAUTH_STRATEGY=local-provider` added, `POST /api/o-auth/sign-in` through the public backend URL, with the frontend's `Origin` and the same body the frontend's adapter sends, answered `204` and set the `hub_session` cookie. A wrong password got `403`.
+    - **Product defect found (AC3):** `IamBootstrapSeeder` writes the admin password in clear to the container's stdout: `IamBootstrapSeeder done — admin login ready: <email> / <password>`. Docker and Coolify keep that log. The container that logged it was replaced by the next deployment, and the seeders skip non-empty tables, so the current container's log no longer holds it.
+    - **AC1:** after `systemctl reboot`, SSH answered at 21 s, and all 11 containers were healthy at 33 s: Coolify's five, PostgreSQL, Redis, the backend, the frontend and two mail sinks. The backend log showed `App [main:0] online` and `Nest application successfully started` again. The public `/api/health` answered `200`, the frontend `200`. The audit exited 0 with `No drift`, and a `provision` reported 0 and 0 items.
+    - **AC3:**
+      - The new project's history (`git log --all`) holds no `.env`, `.env.<env>`, `age.txt`, `*.key` or `.keys/` path. The remote `main` tree holds `.gitignore`, `backend/.gitignore`, `frontend/.gitignore` and `.npmrc`.
+      - Checked against an OAuth private key line, the GHCR token, the Coolify admin password, the PostgreSQL, Redis and bootstrap-admin passwords, with 0 occurrences: the history content, every console output (7 runs), about 1.46 M laptop `ps` lines, the server `ps` sample, the shims' argv logs, the logs of every `environments/prod` workflow run (12 848 lines) and the current backend container log.
+    - **Guide gaps that remain (AC5):**
+      1. The guide names no way to create the first user. Under `NODE_ENV=production` it needs `BOOTSTRAP_SEED=true`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, at least for the first deployment.
+      2. The guide's variable table lacks `OAUTH_STRATEGY`. Its default `none` refuses every sign-in (`500`), and `identity` needs `local-provider`.
 - **M9. Ubuntu 26.04 LTS (`resolute`) [ANSWERED 2026-10-16 for Multipass arm64; amd64 pending on the owner's server, task 1.8].** Delivery 1 measured every link of the server layer on 22.04 and 24.04 only. The run happens first on a Multipass 26.04 VM (arm64), then on the owner's amd64 server during task 1.8. Measure:
   - the `get.docker.com` installer on 26.04, and the Docker version it installs;
   - Coolify 4.4.6 `install.sh` on 26.04, including its own OS check;
