@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-16 17:34'
-updated_date: '2026-10-16 21:31'
+updated_date: '2026-10-16 21:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,7 +47,7 @@ Files to touch:
 - [ ] #1 Existe au-string-list en @aurora como FormValueControl<string[]> (model + disabled/readonly/invalid), con una entrada mode dialog|inline, stories y test; reproduce el handoff design_handoff_string_list_field/ en los dos modos
 - [ ] #2 El componente no llama a Transloco: recibe translations: Partial<StringListTexts> con valores por defecto en inglés y funciones para los textos con plural o valores; el validador opcional devuelve el mensaje ya traducido por el consumidor
 - [ ] #3 En modo dialog, si ya hay otro diálogo abierto, el componente abre el suyo sin fondo: un clic fuera cierra solo la lista y no el diálogo de abajo, con test
-- [ ] #4 widget.type dialog-string-list e inline-string-list sobre type array con arrayOptions.type varchar generan el campo, con los textos de Aurora.StringList.* pasados por translations; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
+- [ ] #4 widget.type dialog-string-list e inline-string-list sobre type array con arrayOptions.type varchar generan el campo, con los textos del grupo raíz StringList.* (precedente PdfViewer.*) pasados por translations; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
 - [ ] #5 La tabla de widgets de catalyst-schema documenta cuándo usar cada widget string-list frente a un select (opciones dadas), y la spec frontend-module-generator recoge los escenarios
 - [ ] #6 El enum de widget.type de aurora-json-schema incluye dialog-string-list e inline-string-list
 - [ ] #7 El componente de automation (rules-engine-string-list-input) desaparece: el editor de definiciones (valores permitidos) y la celda (listas de emails, con la validación de email como validator) usan au-string-list, con sus tests adaptados y en verde
@@ -98,5 +98,10 @@ created: 2026-10-16 21:29
 created: 2026-10-16 21:31
 ---
 2026-10-16 — Vuelve a entrar la migración de automation por decisión del propietario (pasando por To Do). Se añade frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/ a Files to touch.
+---
+
+created: 2026-10-16 21:49
+---
+2026-10-16 — CA4 reescrito con el propietario (pasando por To Do): las claves van en el grupo raíz StringList.*, como PdfViewer.*; Aurora.NoResults no existe (la clave real es NoResults en la raíz).
 ---
 <!-- COMMENTS:END -->
