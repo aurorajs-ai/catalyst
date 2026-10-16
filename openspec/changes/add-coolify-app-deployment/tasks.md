@@ -74,8 +74,8 @@
 
 ## 4. GitHub adapter secret delivery
 
-- [ ] 4.1 RED: create `test/deploy/github-cicd.adapter.test.ts` with an injected runner. `setSecrets` passes the value only on stdin (never in argv); `setVariables` uses an argument array; `listSecretNames`/`listVariables` parse `gh … --json` output. Verify that the tests fail
-- [ ] 4.2 GREEN: change `src/deploy/adapters/github-cicd.adapter.ts` to `execFile` with argument arrays and stdin, and add the two list methods to `CiCdPort`. Verify that the 4.1 tests pass and the Plesk `DeployService` tests keep the same calls and order
+- [x] 4.1 RED: create `test/deploy/github-cicd.adapter.test.ts` with an injected runner. `setSecrets` passes the value only on stdin (never in argv); `setVariables` uses an argument array; `listSecretNames`/`listVariables` parse `gh … --json` output. Verify that the tests fail
+- [x] 4.2 GREEN: change `src/deploy/adapters/github-cicd.adapter.ts` to `execFile` with argument arrays and stdin, and add the two list methods to `CiCdPort`. Verify that the 4.1 tests pass and the Plesk `DeployService` tests keep the same calls and order
 
 ## 5. Server layer: API enabled and deploy account
 
