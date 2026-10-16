@@ -21,7 +21,7 @@ playbook, a molecule harness or provider code for another platform to this direc
 
 ## Prerequisites
 
-- Target: Ubuntu 22.04 or 24.04, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
+- Target: Ubuntu 22.04, 24.04 or 26.04 LTS, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
   stops the run before any change when a check fails.
 - The target needs outbound internet (apt, PyPI, Ansible Galaxy, `get.docker.com`, GitHub, the
   Coolify registry).

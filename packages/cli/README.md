@@ -265,7 +265,7 @@ What `provision` leaves on the server, per environment: a Coolify project and en
 
 ## Prerequisites
 
-- **A server**: Ubuntu 22.04 or 24.04 with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with a key. `provision` hardens it, installs Docker and Coolify at the pinned version, and keeps the Coolify dashboard closed (see `ansible/README.md`).
+- **A server**: Ubuntu 22.04, 24.04 or 26.04 LTS with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with a key. `provision` hardens it, installs Docker and Coolify at the pinned version, and keeps the Coolify dashboard closed (see `ansible/README.md`).
 - **A GitHub repository** for the project, holding the `project.repo` you declare. The workflow pushes the images to `ghcr.io/<owner>/<repo>/{backend,frontend}` (lowercased).
 - **On the laptop**: `gh` (logged in: `gh auth login`), `sops`, `age`, and the OpenSSH client.
 - **A registry token**: a *classic* personal access token with `read:packages`, exported as `CATALYST_GHCR_TOKEN`. Fine-grained tokens are not accepted by GHCR. The server logs in to `ghcr.io` with it so Coolify can pull the private images. GHCR ignores the username: the CLI passes the owner of `project.repo`, and any value works with the token.
