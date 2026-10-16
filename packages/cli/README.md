@@ -261,6 +261,8 @@ GitHub secrets and variables are prefixed with `ENV_TARGET_` (e.g., `DEV_BACK_SS
 
 This guide takes a project from `catalyst new` and `catalyst add identity` to a frontend and a backend running on a Coolify server that `catalyst provision` prepares. It uses the `coolify` provider; the Plesk flow is described in "Provision Setup" above.
 
+**CLI version.** The guide needs the release of the CLI that includes the `catalyst provision` application layer for the `coolify` provider. `catalyst --version` prints the installed release; the install line in "Usage" above installs the latest published one.
+
 What `provision` leaves on the server, per environment: a Coolify project and environment, PostgreSQL (if `back.database` is declared), Redis (if `back.redis: true`), the two applications (backend on port 3000, frontend on port 80), their variables, a persistent volume for uploads, and the deploy trigger. Your GitHub Actions workflow builds the images and starts each deployment; nothing else deploys.
 
 ## Prerequisites
@@ -365,17 +367,44 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 
 | Variable | Value |
 | --- | --- |
-| `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com` |
+| `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com`. In case 3 it is `http://`, see "Domains and DNS" |
 | `TRUST_PROXY` | `1` (Traefik is one hop) |
 | `DATABASE_MIGRATE_ON_BOOT` | `true` (migrations run at boot) |
 | `NODE_ENV` | `production` |
-| `MAILER_ENABLED` and the other `MAILER_*` settings | `identity` does not boot without a working mailer (`MAILER_SECURE=true` for port 465) |
+| `MAILER_ENABLED` and the other `MAILER_*` settings | `identity` does not boot without a working mailer (`MAILER_SECURE=true` for port 465). For a test, see "A mailer for testing" |
 | `LOGGER_ERROR_LOG_PATH`, `LOGGER_CONSOLE_LOG_PATH` | Under the image's log directory: `/app/backend/logs/error.log` and `/app/backend/logs/console.log`. The backend does not boot without them |
 | `APP_TIMEZONE`, `TZ` | Your time zone |
 
+### A mailer for testing
+
+For a throwaway deployment, run a mail sink on the server, on the `coolify` Docker network, so that the backend reaches it by name:
+
+```bash
+docker run -d --name mailpit --restart unless-stopped --network coolify axllent/mailpit
+```
+
+Then set in `backend/.env.prod`:
+
+```
+MAILER_ENABLED=true
+MAILER_HOST=mailpit
+MAILER_PORT=1025
+MAILER_SECURE=false
+MAILER_IGNORE_TLS=true
+```
+
+Mailpit accepts every message and delivers none. It is for testing only: use a real SMTP service in any environment whose users must receive mail.
+
 ## The frontend's backend URL
 
-`environment.api` in the frontend's environment file for the configuration of the environment (`frontend/src/environments/environment.prod.ts` for `prod`) must be the backend's absolute public URL, e.g. `https://api.my-domain.com`. It is fixed at build time, so the workflow never computes it.
+`environment.api` in the frontend's environment file for the configuration of the environment (`frontend/src/environments/environment.prod.ts` for `prod`) is an object with two absolute URLs, fixed at build time (the workflow never computes them):
+
+```ts
+api: {
+  graphql: 'https://api.my-domain.com/graphql',   // the backend's public URL + /graphql
+  rest: 'https://api.my-domain.com/api',          // the backend's public URL + /api
+},
+```
 
 ## Domains and DNS
 
@@ -383,28 +412,36 @@ The three cases are decided by what you declare:
 
 1. **`domain` and `deployment.dns.provider: ionos`.** `provision` upserts an `A` record `<domain>` → `server.host` in `dns_zone`, before it sets the domain on the application, so Traefik can obtain the Let's Encrypt certificate. Requires `IONOS_API_KEY`.
 2. **`domain`, no DNS provider.** You create the DNS records yourself; the CLI sets the domain on the application.
-3. **No `domain`.** Coolify generates the public domain. *Provisional until task 1.9 measures it: the shape of the generated domain, its stability across redeployments and whether a certificate is issued are not yet recorded.* The URLs exist only after the first `provision`, so the order is:
-   1. `catalyst provision`, which prints each application's public URL;
-   2. copy the URLs into `environment.api` of the frontend and into `APP_CORS_ORIGIN` of the encrypted file;
-   3. `catalyst env encrypt`, commit;
-   4. `catalyst provision` again, which applies the variable;
-   5. `catalyst deploy`.
+3. **No `domain`.** Coolify generates the public domain: `http://<application uuid>.<server public IPv4>.sslip.io`. It is stable across `provision` runs and redeployments, and it is served over **plain HTTP only**: Coolify defines no HTTPS router and no Let's Encrypt certificate for it, so `https://` on that host serves Traefik's untrusted default certificate. Case 3 therefore suits a test or an internal tool; HTTPS needs a declared domain (case 1 or 2). The URLs exist only after the first `provision`: follow "Case 3: the URLs come second" below.
 
-In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in those places before the first deploy.
+In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in `environment.api` (with `/graphql` and `/api`) and in `APP_CORS_ORIGIN` before the first deploy. In case 3 write the `http://` URLs that `provision` prints.
 
 ## Commands, in order
 
 ```bash
 catalyst new my-project && cd my-project && catalyst add identity   # once
+git init -b main               # `catalyst new` creates no repository
 pnpm db:generate --name init   # the backend's first migration, which the add identity banner requires
 # declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
 catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow)
 (cd backend && catalyst env encrypt --env prod --config ../aurora.yaml)
-git add -A && git commit -m "ci: add the Coolify pipeline" && git push origin main
+git add -A && git commit -m "ci: add the Coolify pipeline"
+git remote add origin git@github.com:my-org/my-project.git   # the repository declared in project.repo
+git push -u origin main
 export CATALYST_GHCR_TOKEN=ghp_...
 catalyst provision --env prod
 catalyst deploy --env prod  # pushes <source> to environments/prod; the workflow does the rest
 ```
+
+### Case 3: the URLs come second
+
+With a declared domain (cases 1 and 2) the commands above are the whole flow. With no `domain` the public URLs exist only after the applications do, so `provision` runs twice and the second run sits before the deploy:
+
+1. `catalyst provision --env prod`, which prints each application's public URL;
+2. write the backend URL into `environment.api` (`/graphql` and `/api` appended) and the frontend URL into `APP_CORS_ORIGIN` in `backend/.env.prod`, both `http://`;
+3. `catalyst env encrypt`, then commit and push;
+4. `catalyst provision --env prod` again, which applies the variable (`variable APP_CORS_ORIGIN updated`);
+5. `catalyst deploy --env prod`.
 
 `provision` is idempotent: run it again after any change to `aurora.yaml` or the encrypted file. A second run against an unchanged state reports zero changes. A changed variable of an application that was already deployed is reported with the line "applies at the next `catalyst deploy --env <env>`". `catalyst provision audit` compares the server with the declarations without changing anything.
 
