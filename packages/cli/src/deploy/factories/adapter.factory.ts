@@ -1,8 +1,19 @@
+import { join } from 'node:path';
+
+import type { DeployKeyPair } from '../domain/deploy-key.js';
+import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
 import type { DeployCredentials } from '../domain/model.js';
+import type { OauthKeys } from '../domain/oauth-keys.js';
+import type { CiCdPort } from '../ports/cicd.port.js';
+import type { LoggerPort } from '../ports/logger.port.js';
 import type { DeployPorts } from '../services/deploy.service.js';
-import type { ProvisionPorts } from '../services/provision.service.js';
+import type { DnsWiring, ProvisionPorts, ProvisionRun } from '../services/provision.service.js';
 
 import { CliLoggerAdapter } from '../adapters/cli-logger.adapter.js';
+import {
+  CoolifyApplicationAdapter,
+  type CoolifyApplicationSecrets,
+} from '../adapters/coolify-application.adapter.js';
 import {
   CoolifyPlatformAdapter,
   type CoolifyPlatformSecrets,
@@ -12,6 +23,10 @@ import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
 import { PleskHostingAdapter } from '../adapters/plesk-hosting.adapter.js';
 import { SshKeygenAdapter } from '../adapters/ssh-keygen.adapter.js';
+import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
+import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
+import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
+import { decryptToString, resolveAgeKeyFile } from '../domain/sops.js';
 
 export function createAdapters(credentials: DeployCredentials): DeployPorts {
   const logger = new CliLoggerAdapter();
@@ -43,5 +58,146 @@ export function createCoolifyAdapters(
     logger,
     platform: new CoolifyPlatformAdapter({ logger, remoteShell, secrets }),
     remoteShell,
+  };
+}
+
+type CoolifyDeployment = Extract<ResolvedDeployment, { provider: 'coolify' }>;
+
+/** Everything the application layer reads on the laptop. A `dnsProvider` of `ionos` always comes with its key. */
+export type CoolifyAppSecrets = {
+  /** One candidate pair per selected environment; only a rotated one is used. */
+  deployKeys: Map<string, DeployKeyPair>;
+  /** `CATALYST_GHCR_TOKEN`. */
+  ghcrToken?: string;
+  oauth: Map<string, OauthKeys>;
+  runtime: Map<string, Record<string, string>>;
+} & ({ dnsProvider: 'ionos'; ionosApiKey: string } | { dnsProvider?: undefined });
+
+/** The file system, sops and the environment, injectable so the local inputs can be tested. */
+export interface CoolifyInputsIo {
+  decrypt(file: string, keyFile: string): string;
+  env: NodeJS.ProcessEnv;
+  generateDeployKey(environment: string): DeployKeyPair;
+  readOauth(dir: string): OauthKeys;
+  resolveKeyFile(backDir: string): string;
+}
+
+export function defaultCoolifyInputsIo(): CoolifyInputsIo {
+  return {
+    decrypt: (file, keyFile) => decryptToString({ file, keyFile }),
+    env: process.env,
+    generateDeployKey,
+    readOauth: readOrGenerateOauthKeys,
+    resolveKeyFile: (backDir) => resolveAgeKeyFile({ backDir }),
+  };
+}
+
+/**
+ * Reads every local input of the application layer before any remote action: the decrypted
+ * runtime variables (rejecting keys the CLI owns), the OAuth keys, the registry token, one
+ * deploy key candidate per environment, and `IONOS_API_KEY` only when a DNS provider is declared.
+ */
+export function readCoolifyAppSecrets(
+  deployment: CoolifyDeployment,
+  io: CoolifyInputsIo = defaultCoolifyInputsIo(),
+): CoolifyAppSecrets {
+  const runtime = new Map<string, Record<string, string>>();
+  const oauth = new Map<string, OauthKeys>();
+  const deployKeys = new Map<string, DeployKeyPair>();
+
+  for (const server of deployment.servers) {
+    for (const environment of server.environments) {
+      const { back } = environment;
+      const file = join(back.dir, back.dotEnvEnc);
+
+      runtime.set(
+        environment.name,
+        parseRuntimeConfig({
+          content: io.decrypt(file, io.resolveKeyFile(back.dir)),
+          file,
+          owned: cliOwnedKeys({ database: Boolean(back.database), redis: back.redis }),
+        }),
+      );
+      oauth.set(environment.name, io.readOauth(back.dir));
+      deployKeys.set(environment.name, io.generateDeployKey(environment.name));
+    }
+  }
+
+  const common = { deployKeys, ghcrToken: io.env.CATALYST_GHCR_TOKEN || undefined, oauth, runtime };
+
+  if (deployment.dnsProvider !== 'ionos') {
+    return common;
+  }
+
+  const ionosApiKey = io.env.IONOS_API_KEY;
+  if (!ionosApiKey) {
+    throw new Error(
+      'Missing environment variables: IONOS_API_KEY\nSet them in your shell or in a .env file.',
+    );
+  }
+
+  return { ...common, dnsProvider: 'ionos', ionosApiKey };
+}
+
+export function createGithubCicd(logger: LoggerPort): CiCdPort {
+  return new GithubCiCdAdapter(logger);
+}
+
+/**
+ * Builds the application layer of a `provision` run. Everything that can fail locally (GitHub
+ * authentication, the repository's secret names and variables) is read here, before the service
+ * makes its first remote call.
+ */
+export async function createCoolifyRun(options: {
+  cicd: CiCdPort;
+  deployment: CoolifyDeployment;
+  fullUpgrade: boolean;
+  logger: LoggerPort;
+  platformSecrets: CoolifyPlatformSecrets;
+  remoteShell: ProvisionPorts['remoteShell'];
+  secrets: CoolifyAppSecrets;
+}): Promise<ProvisionRun> {
+  const { cicd, deployment, logger, secrets } = options;
+  const { repo } = deployment.servers[0].environments[0].project;
+
+  await cicd.verifyAuth();
+  const github = {
+    secrets: new Set(await cicd.listSecretNames({ repo })),
+    variables: await cicd.listVariables({ repo }),
+  };
+
+  const applicationSecrets: CoolifyApplicationSecrets = {
+    deployKeys: new Map(
+      [...secrets.deployKeys].map(([name, pair]) => [
+        name,
+        { fingerprint: pair.fingerprint, privateKey: pair.privateKey },
+      ]),
+    ),
+    ghcrToken: secrets.ghcrToken,
+    oauth: secrets.oauth,
+    runtime: secrets.runtime,
+    sudoPassword: options.platformSecrets.sudoPassword,
+  };
+  const dnsWiring: DnsWiring =
+    secrets.dnsProvider === 'ionos'
+      ? { dns: new IonosDnsAdapter({ apiKey: secrets.ionosApiKey }, logger), dnsProvider: 'ionos' }
+      : {};
+
+  return {
+    ...dnsWiring,
+    applications: new CoolifyApplicationAdapter({
+      cicd,
+      logger,
+      remoteShell: options.remoteShell,
+      secrets: applicationSecrets,
+    }),
+    chooseDeployKeys: (server, current) =>
+      chooseDeployKeys({
+        candidates: secrets.deployKeys,
+        current,
+        environments: server.environments.map((environment) => environment.name),
+        github,
+      }),
+    fullUpgrade: options.fullUpgrade,
   };
 }

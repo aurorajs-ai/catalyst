@@ -6,6 +6,11 @@ export interface ApplicationResult {
   changed: PlatformItem[];
   /** True when the variables of an application that had already been deployed changed: they apply at its next deployment. */
   configChangedOnDeployed: boolean;
+  /**
+   * Public URL of each application: `https://<domain>` when declared. When no domain is declared it is
+   * the value Coolify returns (PROVISIONAL until task 1.9 measures the generated domain).
+   */
+  urls: { backend: string; frontend: string };
 }
 
 /**

@@ -383,6 +383,7 @@ describe('resolveDeployment', () => {
       const result = resolveDeployment(makeConfig(), ['prod'], io);
 
       expect(result).to.deep.equal({
+        dnsProvider: undefined,
         provider: 'coolify',
         servers: [
           {
@@ -598,6 +599,15 @@ describe('resolveDeployment', () => {
       expect(environment.back.domain).to.equal('api.example.com');
       expect(environment.back.dnsZone).to.equal('example.com');
       expect(environment.front.domain).to.equal('app.example.com');
+    });
+
+    it('returns the declared dns provider next to the servers', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.dns = { provider: 'ionos' };
+
+      const result = resolveDeployment(makeConfig({ deployment }), ['prod'], io);
+
+      expect(result.provider === 'coolify' && result.dnsProvider).to.equal('ionos');
     });
 
     it('rejects a dns_zone when no dns provider is declared', () => {

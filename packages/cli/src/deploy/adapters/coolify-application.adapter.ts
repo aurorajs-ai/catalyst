@@ -45,6 +45,7 @@ import {
 import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.js';
 import {
   fingerprintOfPublicKeyLine,
+  githubEnvPrefix,
   parseDeployKeyEntries,
   planDeployKey,
 } from '../domain/deploy-key.js';
@@ -65,7 +66,8 @@ export interface CoolifyApplicationSecrets {
   deployKeys: Map<string, { fingerprint: string; privateKey: string }>;
   /** `CATALYST_GHCR_TOKEN`: a classic token with `read:packages`. */
   ghcrToken?: string;
-  oauth: { privateKey: string; publicKey: string };
+  /** The OAuth key pair per environment: each backend directory holds its own. */
+  oauth: Map<string, { privateKey: string; publicKey: string }>;
   /** The decrypted runtime variables per environment, already checked for CLI-owned keys. */
   runtime: Map<string, Record<string, string>>;
   sudoPassword?: string;
@@ -104,10 +106,6 @@ function tail(text: string): string {
   return text.trim().slice(-STDERR_LIMIT);
 }
 
-function githubPrefix(environment: string): string {
-  return environment.toUpperCase().replaceAll('-', '_');
-}
-
 function isDeployed(application: Record<string, unknown>): boolean {
   return String(application.status).startsWith('running') || Boolean(application.last_online_at);
 }
@@ -144,11 +142,13 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
     let failure: unknown;
     let configChangedOnDeployed = false;
+    let urls = { backend: '', frontend: '' };
 
     try {
       await this.ensureRegistryCredential(run);
       const resources = await this.ensureResources(run);
       configChangedOnDeployed = resources.configChanged;
+      urls = resources.urls;
       await this.ensureDeployTrigger(run, resources.applications);
       await this.ensureGithub(run);
     } catch (error) {
@@ -172,7 +172,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     spinner.succeed(`The applications of ${target.name} on ${remote.host} are ready`);
 
-    return { changed: run.items, configChangedOnDeployed };
+    return { changed: run.items, configChangedOnDeployed, urls };
   }
 
   private async api(run: Run, method: CurlMethod, path: string, body?: unknown): Promise<unknown> {
@@ -224,14 +224,20 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     role: ApplicationRole,
     ids: { projectUuid: string; serverUuid: string },
     existing: Named | undefined,
-  ): Promise<{ deployed: boolean; uuid: string }> {
+  ): Promise<{ deployed: boolean; url: string; uuid: string }> {
     const desired = applicationBody(role, run.environment, ids);
     const name = applicationName(run.environment.name, role);
+    const declared = (role === 'backend' ? run.environment.back : run.environment.front).domain;
 
     if (existing === undefined) {
       const created = (await this.api(run, 'POST', 'applications/dockerimage', desired)) as { uuid: string };
       run.items.push({ area: 'application', description: `created application ${name}` });
-      return { deployed: false, uuid: created.uuid };
+      // PROVISIONAL (task 1.9): without a declared domain the URL is whatever Coolify generated.
+      const url = declared
+        ? `https://${declared}`
+        : await this.readFqdn(run, created.uuid);
+
+      return { deployed: false, url, uuid: created.uuid };
     }
 
     const actual = (await this.api(run, 'GET', `applications/${existing.uuid}`)) as Record<string, unknown>;
@@ -245,7 +251,11 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       });
     }
 
-    return { deployed: isDeployed(actual), uuid: existing.uuid };
+    return {
+      deployed: isDeployed(actual),
+      url: declared ? `https://${declared}` : String(actual.fqdn ?? ''),
+      uuid: existing.uuid,
+    };
   }
 
   private async ensureDatabases(
@@ -321,7 +331,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
   private async ensureGithub(run: Run): Promise<void> {
     const { environment, remote } = run;
     const { repo } = environment.project;
-    const prefix = githubPrefix(environment.name);
+    const prefix = githubEnvPrefix(environment.name);
     const keyName = `${prefix}_DEPLOY_SSH_KEY`;
     const fingerprintName = `${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`;
 
@@ -414,7 +424,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
   }
 
   /** Returns the application uuids, and whether the variables of an already deployed application changed. */
-  private async ensureResources(run: Run): Promise<{ applications: AppUuids; configChanged: boolean }> {
+  private async ensureResources(run: Run): Promise<{ applications: AppUuids; configChanged: boolean; urls: { backend: string; frontend: string } }> {
     const { environment } = run;
     const servers = (await this.api(run, 'GET', 'servers')) as Array<{ is_coolify_host?: boolean; uuid: string }>;
     const server = servers.find((candidate) => candidate.is_coolify_host) ?? servers[0];
@@ -456,7 +466,11 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     await this.ensureStorages(run, backend.uuid);
     const configChanged = await this.ensureVariables(run, backend, databases);
 
-    return { applications: { backend: backend.uuid, frontend: frontend.uuid }, configChanged };
+    return {
+      applications: { backend: backend.uuid, frontend: frontend.uuid },
+      configChanged,
+      urls: { backend: backend.url, frontend: frontend.url },
+    };
   }
 
   private async ensureStorages(run: Run, applicationUuid: string): Promise<void> {
@@ -483,9 +497,14 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       throw new Error(`No runtime configuration was read for the environment ${environment.name}.`);
     }
 
+    const oauth = this.secrets.oauth.get(environment.name);
+    if (oauth === undefined) {
+      throw new Error(`No OAuth key pair was read for the environment ${environment.name}.`);
+    }
+
     const desired = desiredVariables({
       decrypted,
-      oauth: this.secrets.oauth,
+      oauth,
       postgres: databases.postgres,
       redis: databases.redis,
       target: environment,
@@ -556,5 +575,11 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     this.assertSuccess(result, `Reading ${argv.at(-1)}`, run.remote);
 
     return result.stdout;
+  }
+
+  private async readFqdn(run: Run, uuid: string): Promise<string> {
+    const application = (await this.api(run, 'GET', `applications/${uuid}`)) as { fqdn?: string };
+
+    return application.fqdn ?? '';
   }
 }

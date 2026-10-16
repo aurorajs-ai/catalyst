@@ -187,3 +187,48 @@ export function planDeployKey(state: DeployKeyState): 'keep' | 'rotate' {
     ? 'keep'
     : 'rotate';
 }
+
+/** GitHub secret and variable names allow no dash: `pre-prod` becomes `PRE_PROD`. */
+export function githubEnvPrefix(environment: string): string {
+  return environment.toUpperCase().replaceAll('-', '_');
+}
+
+/**
+ * The entries a server must hold after the run: for each environment of the
+ * run, its current entry when {@link planDeployKey} keeps it, else the
+ * candidate's public half. Entries of environments outside the run are carried
+ * over, since the playbook writes exactly the given entries.
+ */
+export function chooseDeployKeys(options: {
+  candidates: Map<string, { publicKey: string }>;
+  current: DeployKeyEntry[];
+  environments: string[];
+  github: { secrets: Set<string>; variables: Record<string, string> };
+}): DeployKeyEntry[] {
+  const { candidates, current, environments, github } = options;
+  const chosen = current.filter((entry) => !environments.includes(entry.environment));
+
+  for (const environment of environments) {
+    const prefix = githubEnvPrefix(environment);
+    const existing = current.find((entry) => entry.environment === environment);
+    const plan = planDeployKey({
+      fingerprintVariable: github.variables[`${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`],
+      secretExists: github.secrets.has(`${prefix}_DEPLOY_SSH_KEY`),
+      serverEntryFingerprint: existing && fingerprintOfPublicKeyLine(existing.publicKey),
+    });
+
+    if (plan === 'keep') {
+      chosen.push(existing!);
+      continue;
+    }
+
+    const candidate = candidates.get(environment);
+    if (candidate === undefined) {
+      throw new Error(`No deploy key was generated for the environment ${environment}.`);
+    }
+
+    chosen.push({ environment, publicKey: candidate.publicKey });
+  }
+
+  return chosen;
+}

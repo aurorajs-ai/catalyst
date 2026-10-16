@@ -138,7 +138,7 @@
 
 ## 7. Provision service and command
 
-- [ ] 7.1 RED: in `test/deploy/provision.service.test.ts`, cover:
+- [x] 7.1 RED: in `test/deploy/provision.service.test.ts`, cover:
   - `ensureApplications` called per environment after the `ensurePlatform` of its server;
   - with a fake `DnsPort`: case 1 calls `upsertRecord({ type: 'A', value: server.host, zone })` once per target with a `domain`, before `ensureApplications`; cases 2 and 3 never call it; `unchanged` is not a changed item;
   - each application's public URL printed (the 1.9 field in case 3);
@@ -148,9 +148,9 @@
   - local inputs failing before any remote call.
 
   Verify that the tests fail
-- [ ] 7.2 GREEN: change `src/deploy/services/provision.service.ts` and `createCoolifyAdapters()`/a `readCoolifyAppSecrets()` in `src/deploy/factories/adapter.factory.ts`, so that the composition root decrypts, reads the keys and the registry token, generates one candidate deploy pair per selected environment, and passes them to the adapter constructor. It builds `IonosDnsAdapter` (reading `IONOS_API_KEY`) only when `deployment.dns.provider: ionos` is declared, typed so that a missing wire is a compile error, and leaves `createAdapters` (Plesk) unchanged. Verify that the 7.1 tests pass and the delivery-1 service tests stay green
-- [ ] 7.3 RED: in `test/commands/provision/index.test.ts`, add the coolify cases: `gh` not authenticated fails before any remote action; a collision error exits non-zero with no adapter call; case 1 without `IONOS_API_KEY` exits non-zero naming it before any remote action; and case 2 never reads `IONOS_API_KEY`. Verify that the new cases fail and the Plesk cases keep their assertions
-- [ ] 7.4 GREEN: wire the command (`src/commands/provision/index.ts`), and update its description and examples. Verify that the 7.3 tests pass and `pnpm cli:test` (lint included) is green
+- [x] 7.2 GREEN: change `src/deploy/services/provision.service.ts` and `createCoolifyAdapters()`/a `readCoolifyAppSecrets()` in `src/deploy/factories/adapter.factory.ts`, so that the composition root decrypts, reads the keys and the registry token, generates one candidate deploy pair per selected environment, and passes them to the adapter constructor. It builds `IonosDnsAdapter` (reading `IONOS_API_KEY`) only when `deployment.dns.provider: ionos` is declared, typed so that a missing wire is a compile error, and leaves `createAdapters` (Plesk) unchanged. Verify that the 7.1 tests pass and the delivery-1 service tests stay green
+- [x] 7.3 RED: in `test/commands/provision/index.test.ts`, add the coolify cases: `gh` not authenticated fails before any remote action; a collision error exits non-zero with no adapter call; case 1 without `IONOS_API_KEY` exits non-zero naming it before any remote action; and case 2 never reads `IONOS_API_KEY`. Verify that the new cases fail and the Plesk cases keep their assertions
+- [x] 7.4 GREEN: wire the command (`src/commands/provision/index.ts`), and update its description and examples. Verify that the 7.3 tests pass and `pnpm cli:test` (lint included) is green
 
 ## 8. Pipeline command and the `github/coolify` template set
 
