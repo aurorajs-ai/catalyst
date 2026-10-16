@@ -1,11 +1,12 @@
 ---
 id: T-283
 title: >-
-  Generar un campo de lista de textos libres para los arrays varchar con un
-  widget string-list
+  Generar un gestor de listas de textos libres para los arrays varchar con los
+  widgets list-manager-dialog y list-manager-inline
 status: To Do
 assignee: []
 created_date: '2026-10-16 17:34'
+updated_date: '2026-10-16 21:14'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -25,9 +26,9 @@ ordinal: 155001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el YAML declara arrays de varchar (16 propiedades en cliter/) pero el formulario generado no los pinta (`packages/cli/src/generator/domain/property-filters.ts:600` solo admite arrays de enum). T-275 necesita editar `admittedValues` en tres formularios generados.
-Evidencia: el control ya existe en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts` (160 líneas, con test), pero vive en automation, usa values/valuesChange y valida emails. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
-Hecho cuando: un `widget.type: string-list` sobre un array varchar genera un campo editable con un componente `au-string-list-input` de @aurora, extraído del de automation, que pasa a usarlo.
-Fuera del monorepo: añadir `string-list` al enum de `widget.type` en `aurora-json-schema/aurora-2.0.json` (commit propio en ese repositorio).
+Evidencia: el control ya existe en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts` (160 líneas, con test), pero vive en automation, usa values/valuesChange y valida emails. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Diseño del propietario (Claude design): `design_handoff_string_list_field/` en la raíz del checkout principal (README, prototipo y 9 capturas). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
+Hecho cuando: `widget.type: list-manager-dialog` o `list-manager-inline` sobre un array varchar genera el campo con el componente `au-list-manager` de @aurora, que implementa el diseño del handoff, y automation lo usa en lugar de su componente propio.
+Fuera del monorepo: añadir los dos valores al enum de `widget.type` en `aurora-json-schema/aurora-2.0.json` (commit propio en ese repositorio).
 
 Test command: pnpm --dir packages/cli test
 
@@ -36,17 +37,19 @@ Files to touch:
 - packages/cli/test/
 - frontend/src/@aurora/components/
 - frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/
+- frontend/public/i18n/
 - .claude/skills/catalyst-schema/front-presentation.md
 - openspec/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe `au-string-list-input` en @aurora con `model<string[]>` (cumple FormValueControl), stories y test; su usabilidad sigue el diseño acordado con el propietario
-- [ ] #2 El componente de automation desaparece y automation usa `au-string-list-input`, con la validación de email como validador opcional, sin cambio de comportamiento y con sus tests en verde
-- [ ] #3 `widget.type: string-list` sobre `type: array` con `arrayOptions.type: varchar` genera el campo en el formulario; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
-- [ ] #4 La tabla de widgets de catalyst-schema documenta cuándo usar string-list (texto libre) frente a un select (opciones dadas), y la spec frontend-module-generator recoge el escenario
-- [ ] #5 El enum de widget.type de aurora-json-schema incluye string-list
+- [ ] #1 Existe `au-list-manager` en @aurora como `FormValueControl<string[]>` (model + disabled/readonly/invalid), con una entrada `mode` dialog|inline, stories y test; reproduce el handoff `design_handoff_string_list_field/`
+- [ ] #2 El componente no llama a Transloco: recibe `translations: Partial<ListManagerTexts>` con valores por defecto en inglés y funciones para los textos con plural o valores; el validador opcional devuelve el mensaje ya traducido por el consumidor
+- [ ] #3 El componente de automation desaparece y automation usa `au-list-manager`, con la validación de email como validador, sin cambio de comportamiento y con sus tests en verde
+- [ ] #4 `widget.type: list-manager-dialog` y `list-manager-inline` sobre `type: array` con `arrayOptions.type: varchar` generan el campo, con los textos de `Aurora.ListManager.*` pasados por `translations`; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
+- [ ] #5 La tabla de widgets de catalyst-schema documenta cuándo usar cada list-manager frente a un select (opciones dadas), y la spec frontend-module-generator recoge los escenarios
+- [ ] #6 El enum de widget.type de aurora-json-schema incluye list-manager-dialog y list-manager-inline
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,3 +59,22 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisiones del propietario (sesión de T-275, 2026-10-16):
+- Dos tipos de widget, `list-manager-dialog` y `list-manager-inline`, sobre el mismo componente con una entrada `mode`; sin clave `widget.mode` en el YAML.
+- Textos: patrón 1 (el consumidor pasa los textos). Entrada `translations` con funciones para plurales e interpolación; sin Transloco en el componente y sin InjectionToken. El idioma cambia en caliente (`site-header.ts:303`), y el patrón 1 lo sigue sin código extra.
+- Iconos: Lucide vía `@ng-icons/lucide`, como el resto de Aurora.
+
+Adaptaciones medidas del handoff a Aurora:
+- Signal Forms (`[formField]`, FormValueControl como `color-picker`), no ControlValueAccessor.
+- La variante `success` de `hlmBadge` que cita el handoff no existe (`frontend/libs/ui/badge/src/lib/hlm-badge.ts`).
+- Disponibles sin instalar: hlmKbd, hlmInputGroup, hlmTextarea, hlmDialog, @angular/cdk 22.2 (cdkDropList en uso), --font-mono.
+
+Pendiente de medir en la exploración:
+- Diálogo dentro de diálogo: los formularios de perfil de T-275 son embeds en diálogo y el propietario prefiere `list-manager-dialog`. Comprobar con una story que Escape cierra solo el de arriba, que el foco vuelve al disparador y que un clic fuera no cierra el de abajo.
+- Si la plantilla de Angular admite funciones flecha para construir `translations`; si no, el formulario generado crea el objeto en la clase.
+- El handoff está sin versionar en el checkout principal: moverlo a la rama de T-283.
+<!-- SECTION:NOTES:END -->
