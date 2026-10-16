@@ -42,8 +42,8 @@
 ## 8. Frontend
 
 - [x] 8.1 Add en/es i18n for the dictionary fields, enum values (`HEADER`, `LINE`, `FIXED`, `CUSTOM`) and module title under the generated i18n files; verify no missing-key warning in the browser console
-- [ ] 8.2 Confirm the `business-partner-portal.navigation.ts` entry (kept in 3.4) points to the module; verify the sidebar shows it and the list loads
-- [ ] 8.3 Verify in the running panel that the dialog edits only `context` (`scope`, `code`, `origin` disabled) and that no create or delete control is shown; save a context and reload to confirm it persists
+- [x] 8.2 Confirm the `business-partner-portal.navigation.ts` entry (kept in 3.4) points to the module; verify the sidebar shows it and the list loads
+- [x] 8.3 Verify in the running panel that the dialog edits only `context` (`scope`, `code`, `origin` disabled) and that no create or delete control is shown; save a context and reload to confirm it persists
 
 ## 9. Documentation and conventions
 
