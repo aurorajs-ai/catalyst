@@ -9,6 +9,11 @@ import {
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalDrizzleExtractionFieldRepository,
+  BusinessPartnerPortalExtractionFieldHandlers,
+  BusinessPartnerPortalExtractionFieldServices,
+} from './extraction-field/index.js';
+import {
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
   BusinessPartnerPortalLegalEntityContactHandlers,
   BusinessPartnerPortalLegalEntityContactServices,
@@ -90,6 +95,7 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownHandlers,
   ...BusinessPartnerPortalPurchaseInvoiceTraceHandlers,
   ...BusinessPartnerPortalPartnerAddressHandlers,
+  ...BusinessPartnerPortalExtractionFieldHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalBusinessPartnerServices,
@@ -106,6 +112,7 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownServices,
   ...BusinessPartnerPortalPurchaseInvoiceTraceServices,
   ...BusinessPartnerPortalPartnerAddressServices,
+  ...BusinessPartnerPortalExtractionFieldServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
@@ -124,4 +131,5 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePartnerAddressRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValueRepository,
+  BusinessPartnerPortalDrizzleExtractionFieldRepository,
 ];

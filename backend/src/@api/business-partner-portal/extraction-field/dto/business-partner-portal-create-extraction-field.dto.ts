@@ -1,0 +1,46 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalExtractionFieldOriginEnum,
+  BusinessPartnerPortalExtractionFieldScopeEnum,
+} from '@api/graphql.js';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class BusinessPartnerPortalCreateExtractionFieldDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier of the dictionary entry. UUID v4 format, generated automatically on creation. Seeded fixed fields use deterministic uuidv5 ids.',
+  })
+  id: string;
+
+  @ApiProperty({
+    enum: BusinessPartnerPortalExtractionFieldScopeEnum,
+    description:
+      'Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with code it is unique, so the same code may appear once under each scope. Fixed at creation (createOnly).',
+  })
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope. Fixed at creation (createOnly).',
+  })
+  code: string;
+
+  @ApiProperty({
+    enum: BusinessPartnerPortalExtractionFieldOriginEnum,
+    description:
+      'Where the entry comes from. FIXED: a field the extraction reads from the document, seeded once at boot. CUSTOM: a field derived from an active custom field definition, kept in sync by the reconciliation. Tells the reconciliation which rows it owns. Fixed at creation (createOnly).',
+  })
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Administrator-written text that tells a model what the field is and where it usually appears in the document. NULL means no context has been written yet. The only column editable after creation.',
+  })
+  context?: string;
+}

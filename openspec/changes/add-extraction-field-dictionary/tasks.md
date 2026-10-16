@@ -1,19 +1,19 @@
 ## 1. Worktree setup
 
-- [ ] 1.1 In the `T-274` worktree run `bash scripts/worktree-link.sh` and `pnpm install`, then `pnpm cli:build` (the global `catalyst` runs `packages/cli/dist/`); verify `node packages/cli/bin/run.js --version` prints a version and `backend/.env` exists
+- [x] 1.1 In the `T-274` worktree run `bash scripts/worktree-link.sh` and `pnpm install`, then `pnpm cli:build` (the global `catalyst` runs `packages/cli/dist/`); verify `node packages/cli/bin/run.js --version` prints a version and `backend/.env` exists
 
 ## 2. Schema (YAML first)
 
-- [ ] 2.1 Create `cliter/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, code)` named `bpp_extraction_field_scope_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
-- [ ] 2.2 Declare `excludedOperations` per D1 (`count`, `create`, `deleteById`, `getRaw`, `max`, `min`, `sum`, `update`, `updateAndIncrement`, `upsert` everywhere; `createBatch` and `delete` in `api` and `ui` only) and verify by reading `packages/cli/src/generator/domain/excluded-operations.ts` that every entry parses in its layer-qualified form
+- [x] 2.1 Create `cliter/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, code)` named `bpp_extraction_field_scope_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
+- [x] 2.2 Declare `excludedOperations` per D1 (`count`, `create`, `deleteById`, `getRaw`, `max`, `min`, `sum`, `update`, `updateAndIncrement`, `upsert` everywhere; `createBatch` and `delete` in `api` and `ui` only) and verify by reading `packages/cli/src/generator/domain/excluded-operations.ts` that every entry parses in its layer-qualified form
 
 ## 3. Generation
 
-- [ ] 3.1 Run `node packages/cli/bin/run.js generate back module --name=business-partner-portal/extraction-field`; verify `backend/src/@app/business-partner-portal/extraction-field/` exists with `createBatch` and `delete` handlers and no `create`/`update`/`upsert` handler
-- [ ] 3.2 Run `node packages/cli/bin/run.js generate front module --name=business-partner-portal/extraction-field`; verify the list and dialog exist under `frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/`
-- [ ] 3.3 Run `catalyst origin list --json` and reconcile each `.origin` file one at a time (`catalyst origin diff <path>`, never a directory), keeping only hunks that exist because of this change; verify `catalyst origin list` is empty
-- [ ] 3.4 In `business-partner-portal.seed.ts`, `business-partner-portal.navigation.ts` and `business-partner-portal-icons.providers.ts` keep only the extraction-field hunks and revert the rest (design D10); verify with `git diff` that no other module entry changed and the permission names in the seed are unique
-- [ ] 3.5 Run `pnpm db:generate --name add-extraction-field-dictionary`; review `migration.sql` (one table, the two named indexes, `scope`/`origin` as `varchar`, no `pgEnum`/`CHECK`) and verify `pnpm db:check` exits 0
+- [x] 3.1 Run `node packages/cli/bin/run.js generate back module --name=business-partner-portal/extraction-field`; verify `backend/src/@app/business-partner-portal/extraction-field/` exists with `createBatch` and `delete` handlers and no `create`/`update`/`upsert` handler
+- [x] 3.2 Run `node packages/cli/bin/run.js generate front module --name=business-partner-portal/extraction-field`; verify the list and dialog exist under `frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/`
+- [x] 3.3 Run `catalyst origin list --json` and reconcile each `.origin` file one at a time (`catalyst origin diff <path>`, never a directory), keeping only hunks that exist because of this change; verify `catalyst origin list` is empty
+- [x] 3.4 In `business-partner-portal.seed.ts`, `business-partner-portal.navigation.ts` and `business-partner-portal-icons.providers.ts` keep only the extraction-field hunks and revert the rest (design D10); verify with `git diff` that no other module entry changed and the permission names in the seed are unique
+- [x] 3.5 Run `pnpm db:generate --name add-extraction-field-dictionary`; review `migration.sql` (one table, the two named indexes, `scope`/`origin` as `varchar`, no `pgEnum`/`CHECK`) and verify `pnpm db:check` exits 0
 
 ## 4. Fixed seed data and seeder
 

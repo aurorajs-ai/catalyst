@@ -4,6 +4,7 @@
  */
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalExtractionFieldTable } from '@app/business-partner-portal/extraction-field/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalPartnerAddressTable } from '@app/business-partner-portal/partner-address/index.js';
@@ -46,6 +47,7 @@ export const businessPartnerPortalSchema = {
     businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable,
   businessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
     businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable,
+  businessPartnerPortalExtractionField: businessPartnerPortalExtractionFieldTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -207,4 +209,5 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
   businessPartnerPortalPurchaseInvoicePositionCustomFieldValue: {
     purchaseInvoicePosition: r.one.businessPartnerPortalPurchaseInvoicePosition(),
   },
+  businessPartnerPortalExtractionField: {},
 }));

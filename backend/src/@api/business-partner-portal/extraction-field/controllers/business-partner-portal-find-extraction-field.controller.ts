@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ */
+import { BusinessPartnerPortalExtractionFieldDto } from '@api/business-partner-portal/extraction-field/index.js';
+import { BusinessPartnerPortalFindExtractionFieldHandler } from '@app/business-partner-portal/extraction-field/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[business-partner-portal] extraction-field')
+@Controller('business-partner-portal/extraction-field/find')
+@Auth('businessPartnerPortal.extractionField.get')
+export class BusinessPartnerPortalFindExtractionFieldController {
+  constructor(private readonly handler: BusinessPartnerPortalFindExtractionFieldHandler) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Find extraction-field according to query' })
+  @ApiOkResponse({
+    description: 'The record has been successfully created.',
+    type: BusinessPartnerPortalExtractionFieldDto,
+  })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+  async main(
+    @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ) {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
