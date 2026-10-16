@@ -3,6 +3,7 @@ id: doc-12
 title: PRD — Extracción de facturas en dos pasos (portal de proveedores)
 type: specification
 created_date: '2026-10-15 10:59'
+updated_date: '2026-10-16 16:34'
 ---
 # PRD — Extracción de facturas en dos pasos
 
@@ -34,7 +35,7 @@ Motor de reglas
 3. **Conciliación.** En los campos que lee, el valor del paso 2 sustituye al del paso 1. El valor del paso 1 queda en la trazabilidad y el campo se marca como discrepante cuando los dos valores difieren.
 4. **Discrepancias en el motor de reglas.** El portal publica un campo calculado por cada campo que el paso 2 puede leer (por ejemplo `DISCREPANCY_CF_LOCATOR`), generado desde el diccionario. Un campo es sensible cuando alguien escribe una regla para él; sin regla, la discrepancia solo queda en la trazabilidad. Los campos de línea se publican en la forma «alguna línea…».
 5. **Diccionario de campos.** Gestionable en el portal: los campos fijos de cabecera y línea y los campos personalizados, cada uno con un texto de contexto para el prompt. Un campo personalizado nuevo aparece con el texto vacío.
-6. **Perfiles de extracción.** Plantilla global, plantilla por sociedad y perfil por proveedor. Cada nivel declara campos (obligatorios o no), un contexto propio y valores admitidos. Herencia al leer, sin copia: manda el nivel más concreto campo a campo, y el contexto se suma (diccionario + global + sociedad + proveedor).
+6. **Perfiles de extracción.** Plantilla global, plantilla por sociedad y perfil por proveedor. Cada nivel declara campos (obligatorios o no), un contexto propio y valores admitidos. Herencia al leer, sin copia: manda el nivel más concreto campo a campo con la fila entera (obligatorio, contexto y valores admitidos); los contextos de distintos niveles no se suman, porque dos ubicaciones se contradicen. El contexto del diccionario va siempre aparte: describe qué es el campo, no dónde está. Al crear una fila en un nivel más concreto, el panel la rellena con el valor del nivel superior como guía. Si un campo obligatorio queda sin valor tras el paso 2, la factura pasa a revisión (T-276). Decidido con el propietario el 2026-10-16.
 7. **Valores admitidos.** Se construye la funcionalidad completa aunque hoy no se use (decisión del propietario, uso estimado del 80 %). Queda para más adelante decidir si la validación va en el perfil, en el motor de reglas o en los dos.
 8. **ACME.** El localizador y el código de agencia pasan a ser datos de perfil, no código de `@app/acme`. Revierte la decisión del 2026-09-18.
 
