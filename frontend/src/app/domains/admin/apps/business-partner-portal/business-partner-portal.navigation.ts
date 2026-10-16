@@ -70,6 +70,13 @@ export const businessPartnerPortalNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'ExtractionFields',
+        translation: 'navigation.ExtractionFields',
+        url: '/business-partner-portal/extraction-field',
+        icon: 'lucideBookText',
+        permission: 'businessPartnerPortal.extractionField.access',
+      },
     ],
   },
 ];

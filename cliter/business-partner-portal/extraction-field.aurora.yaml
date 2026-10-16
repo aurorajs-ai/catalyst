@@ -1,0 +1,103 @@
+version: 0.0.1
+boundedContextName: business-partner-portal
+moduleName: extraction-field
+moduleNames: extraction-fields
+aggregateName: BusinessPartnerPortalExtractionField
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideBookText
+  solidIcon: lucideBookText
+  detailMode: dialog
+  displayField: code
+description: |
+  Dictionary of the fields the supplier invoice extraction reads, header and line, each with an administrator-written context that tells a model what the field is and where it usually appears. Rows are never created or deleted from the API or the panel: the fixed fields are seeded once at boot and the custom-field rows are reconciled against the active custom field definitions. The only client-editable column is context. Related modules: purchase-invoice-header and purchase-invoice-position (the aggregates whose fields it describes).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the dictionary entry. UUID v4 format, generated automatically on creation. Seeded fixed fields use deterministic uuidv5 ids.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: bpp_extraction_field_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and optimized queries.
+  - name: scope
+    type: enum
+    enumOptions:
+      - HEADER
+      - LINE
+    nullable: false
+    createOnly: true
+    index: unique
+    indexName: bpp_extraction_field_scope_origin_code
+    indexFields:
+      - scope
+      - origin
+      - code
+    description: |
+      Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with origin and code it is unique, so the same code may appear once under each scope and origin. Fixed at creation (createOnly).
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    createOnly: true
+    description: |
+      Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope and origin: a FIXED and a CUSTOM entry may share a code, because they are different fields (a fixed value is an invoice column, a custom value lives in the custom field store). Fixed at creation (createOnly).
+  - name: origin
+    type: enum
+    enumOptions:
+      - FIXED
+      - CUSTOM
+    nullable: false
+    createOnly: true
+    description: |
+      Where the entry comes from. FIXED: a field the extraction reads from the document, seeded once at boot. CUSTOM: a field derived from an active custom field definition, kept in sync by the reconciliation. Tells the reconciliation which rows it owns. Fixed at creation (createOnly).
+  - name: context
+    type: text
+    nullable: true
+    description: |
+      Administrator-written text that tells a model what the field is and where it usually appears in the document. NULL means no context has been written yet. The only column editable after creation.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the entry was created. Automatically set on record creation.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification of the entry. Automatically updated on any field change.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Mandatory framework field. Rows of this dictionary are deleted for real by the reconciliation, never marked.
+excludedOperations:
+  - count
+  - create
+  - operation: createBatch
+    layers:
+      - api
+      - ui
+  - operation: delete
+    layers:
+      - api
+      - ui
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert
+excludedFiles:
+  - src/@api/business-partner-portal/extraction-field/controllers/business-partner-portal-delete-extraction-field-by-id.controller.ts
+  - src/@api/business-partner-portal/extraction-field/resolvers/business-partner-portal-delete-extraction-field-by-id.resolver.ts

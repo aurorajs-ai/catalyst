@@ -522,5 +522,21 @@
     "PartnerAddressDetails": "Detalle de la dirección",
     "PartnerAddressDetailsDescription": "Completa la información de la dirección.",
     "NoPartnerAddressesFound": "No se encontraron direcciones."
+  },
+  "extraction-field": {
+    "RowId": "ID de fila",
+    "Scope": "Ámbito",
+    "Code": "Código",
+    "Origin": "Origen",
+    "Context": "Contexto",
+    "Scope.HEADER": "Cabecera",
+    "Scope.LINE": "Línea",
+    "Origin.FIXED": "Fijo",
+    "Origin.CUSTOM": "Personalizado",
+    "Title": "Diccionario de extracción",
+    "ExtractionField": "Campo de extracción",
+    "ExtractionFieldDetails": "Detalle del campo de extracción",
+    "ExtractionFieldDetailsDescription": "Edita el contexto que guía la extracción de este campo.",
+    "NoExtractionFieldsFound": "No se encontraron campos de extracción."
   }
 }

@@ -155,5 +155,6 @@
   "RulesEngineActionTypes": "Rules engine action types",
   "SapPullSources": "SAP pull sources",
   "SapPullRecords": "SAP pull records",
-  "PartnerAddresses": "Partner addresses"
+  "PartnerAddresses": "Partner addresses",
+  "ExtractionFields": "Extraction dictionary"
 }

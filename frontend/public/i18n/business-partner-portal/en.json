@@ -522,5 +522,21 @@
     "PartnerAddressDetails": "Address details",
     "PartnerAddressDetailsDescription": "Fill in the address information.",
     "NoPartnerAddressesFound": "No addresses found."
+  },
+  "extraction-field": {
+    "RowId": "Row ID",
+    "Scope": "Scope",
+    "Code": "Code",
+    "Origin": "Origin",
+    "Context": "Context",
+    "Scope.HEADER": "Header",
+    "Scope.LINE": "Line",
+    "Origin.FIXED": "Fixed",
+    "Origin.CUSTOM": "Custom",
+    "Title": "Extraction dictionary",
+    "ExtractionField": "Extraction field",
+    "ExtractionFieldDetails": "Extraction field details",
+    "ExtractionFieldDetailsDescription": "Edit the context that guides the extraction of this field.",
+    "NoExtractionFieldsFound": "No extraction fields found."
   }
 }

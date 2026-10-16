@@ -8,6 +8,7 @@ import {
   businessPartnerListResolver,
   businessPartnerNewResolver,
 } from './business-partner/data-access';
+import { extractionFieldListResolver } from './extraction-field/data-access';
 import { legalEntityContactListResolver } from './legal-entity-contact/data-access';
 import {
   legalEntityDetailResolver,
@@ -141,5 +142,10 @@ export const businessPartnerPortalRoutes: Routes = [
       import('./partner-payment-method/features/partner-payment-method-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: partnerPaymentMethodDetailResolver },
+  },
+  {
+    path: 'extraction-field',
+    loadComponent: () => import('./extraction-field/features/extraction-field-list.component'),
+    resolve: { pagination: extractionFieldListResolver },
   },
 ];
