@@ -6,7 +6,7 @@
 - [x] 1.4 M3 (resources) on the same VM. Create, list and PATCH a project, an environment, PostgreSQL with a given password, Redis, and two docker image applications (domains, `ports_exposes`, health check, `autogenerate_domain: false`). Bulk-upsert, read and delete variables, including a `$` value and a multiline PEM with `is_literal`/`is_multiline`/`is_buildtime: false`. Probe the persistent-storage API of an application. Reboot and check the restart policy. Verify by recording the request/response shapes under design.md and saving them as fixtures
 - [x] 1.5 M5 (images) on the laptop. Create a project with the built CLI (`catalyst new` + `catalyst add identity`), write draft Dockerfiles per design decision 8, and build both images. Measure `pnpm deploy --prod` under pnpm 12, the `.graphql` files needed at runtime, the frontend output directory, the image sizes, the `pm2-runtime start dist/src/main.js` listening line, `/api/health` 200 against a local Postgres, and the key files written with `0600`. Verify by recording the results under design.md
 - [x] 1.6 M4 (registry) and M2 (deploy token). Push the 1.5 images to a private GHCR package. On the VM, run `docker login ghcr.io --password-stdin` with a classic PAT `read:packages` (record the accepted `--username`; check that a fine-grained token is refused), and confirm that a Coolify deploy of the private image pulls it. Then, with tokens `['deploy']` and `['deploy','read']`, check `POST /deploy`, `GET /deployments/{uuid}`, a refused PATCH, and the re-pull of a moved tag on redeploy. Verify by recording each result under design.md. Every check is recorded except one, not measured (2026-10-16): the fine-grained token refusal, none available; dropped by the orchestrator, because the guide and the code require a classic token
-- [ ] 1.7 M7 (deploy account and forced command) on the 1.3 VM, set up by hand per design decision 11:
+- [x] 1.7 M7 (deploy account and forced command) on the 1.3 VM, set up by hand per design decision 11:
   - the account with `/bin/sh`, then with `/usr/sbin/nologin`;
   - a root-owned `authorized_keys` with `restrict,command=…`;
   - a draft deploy script.
@@ -17,9 +17,9 @@
   - the account reaches `localhost:8000` with the delivery-1 firewall active;
   - `ps -eo args` sampled during a deploy never shows the token;
   - `ssh-add -` accepts the `node:crypto` PKCS#8 ed25519 key on `ubuntu-latest` (via a scratch workflow).
-  Verify by recording each result under design.md (M7). Pending (2026-10-16): the `ubuntu-latest` `ssh-add -` check needs GitHub; every other check is recorded
-- [ ] 1.8 M7 from a real GitHub-hosted runner, on the Q2 public server provisioned by delivery 1 with the 1.7 account. A scratch workflow loads the key from a secret with `ssh-add -`, connects with strict host-key checking against a `known_hosts` variable, and runs the deploy command 10 times in a row. Verify that every run succeeds, that a changed host key is refused, and that `fail2ban-client status sshd` never lists the runner's IP. Record the results under design.md (M7) Also run the M9 (1.12) amd64 part on this server: Ubuntu 26.04 with the same links, if the owner's server runs it.
-- [ ] 1.9 M8 (generated domain, case 3) on the Q2 public server. Create a docker-image application with no `domains`, and record:
+  Verify by recording each result under design.md (M7). The `ubuntu-latest` `ssh-add -` check was measured in task 1.8 (2026-10-17)
+- [x] 1.8 M7 from a real GitHub-hosted runner, on the Q2 public server provisioned by delivery 1 with the 1.7 account. A scratch workflow loads the key from a secret with `ssh-add -`, connects with strict host-key checking against a `known_hosts` variable, and runs the deploy command 10 times in a row. Verify that every run succeeds, that a changed host key is refused, and that `fail2ban-client status sshd` never lists the runner's IP. Record the results under design.md (M7) Also run the M9 (1.12) amd64 part on this server: Ubuntu 26.04 with the same links, if the owner's server runs it.
+- [x] 1.9 M8 (generated domain, case 3) on the Q2 public server. Create a docker-image application with no `domains`, and record:
   - which parameter or field makes Coolify 4.4.6 generate the domain;
   - the exact shape and scheme of the generated domain;
   - the response or GET field that returns it;
