@@ -4,7 +4,7 @@ title: Crear el diccionario de campos de extracción con un contexto por campo
 status: In Progress
 assignee: []
 created_date: '2026-10-15 10:59'
-updated_date: '2026-10-16 09:50'
+updated_date: '2026-10-16 10:04'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,4 +67,15 @@ Evidencia de los criterios de aceptación (rama task/T-274, cambio OpenSpec add-
 - CA4: comprobado en el navegador: menú Portal de Partners → Diccionario de extracción, el diálogo solo edita el contexto y el valor se conserva al recargar; la API solo expone updateById con id y context.
 - CA5: context.service.ts main(scope, origin, codes); test context.service.spec.ts (5).
 Verificación: 98 ficheros / 1421 tests del BC en verde, app.e2e verde, builds de back y front, db:check y br:validate limpios, conformidad con la especificación, /security-review y judgment-day (dos jueces) aprobados.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con mode:supervised; SDD interactivo con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #457
 <!-- SECTION:NOTES:END -->
