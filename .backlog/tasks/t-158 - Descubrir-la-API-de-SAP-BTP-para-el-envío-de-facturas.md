@@ -4,7 +4,7 @@ title: Descubrir el contrato de la app de BTP de ACME para el envío de facturas
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-16 07:49'
+updated_date: '2026-10-16 07:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,6 +15,7 @@ milestone: m-19
 dependencies: []
 documentation:
   - PRD del portal
+  - contrato de la app de BTP
 priority: high
 type: spike
 ordinal: 36001
@@ -32,22 +33,22 @@ Test command: no aplica; el spike entrega un documento, sin código.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El documento fija el contrato de POST /travel/invoice: obtención del token, forma del cuerpo (array de InvoiceDTO), formato del acuse (qué devuelve content) y formato de los errores (código HTTP y lstMessage)
-- [ ] #2 Incluye una llamada real de creación de factura contra el entorno QAS de ACME, con su petición y su respuesta, sin credenciales en el documento
-- [ ] #3 Asigna a cada campo de InvoiceDTO, InvoicePositionDTO, InvoiceTaxDTO e InvoicePositionTaxDTO su origen en el portal (cabecera, línea, impuesto, sociedad, proveedor o campo personalizado del perfil), o lo marca como sin origen
-- [ ] #4 Fija de dónde sale el glAccount de cada línea, que el portal no tiene hoy
-- [ ] #5 Responde, con una llamada de prueba por caso, qué hace la app cuando un impuesto llega sin taxCode (solo taxPercent): (a) un 0 % exento, intracomunitario, con inversión del sujeto pasivo o de importación; (b) una retención de IRPF, que el contrato no modela; (c) un recargo de equivalencia junto a un IVA en la misma línea
-- [ ] #6 Fija si la app compara los importes o los recalcula, y qué hace con una reference repetida del mismo proveedor, porque de eso depende la idempotencia de T-159
-- [ ] #7 Fija cómo viaja una factura consolidada bajo el proveedor español asociado (supplierNumber y supplierDocument)
-- [ ] #8 Dice qué parte del envío es del producto (puerto en business-partner-portal, cola, estados y acuse) y qué parte es del adaptador de @app/acme (token, traducción a InvoiceDTO y lectura de StandardResponse)
+- [x] #1 El documento fija el contrato de POST /travel/invoice: obtención del token, forma del cuerpo (array de InvoiceDTO), formato del acuse (qué devuelve content) y formato de los errores (código HTTP y lstMessage)
+- [x] #2 Incluye una llamada real de creación de factura contra el entorno QAS de ACME, con su petición y su respuesta, sin credenciales en el documento
+- [x] #3 Asigna a cada campo de InvoiceDTO, InvoicePositionDTO, InvoiceTaxDTO e InvoicePositionTaxDTO su origen en el portal (cabecera, línea, impuesto, sociedad, proveedor o campo personalizado del perfil), o lo marca como sin origen
+- [x] #4 Fija de dónde sale el glAccount de cada línea, que el portal no tiene hoy
+- [x] #5 Responde, con una llamada de prueba por caso, qué hace la app cuando un impuesto llega sin taxCode (solo taxPercent): (a) un 0 % exento, intracomunitario, con inversión del sujeto pasivo o de importación; (b) una retención de IRPF, que el contrato no modela; (c) un recargo de equivalencia junto a un IVA en la misma línea
+- [x] #6 Fija si la app compara los importes o los recalcula, y qué hace con una reference repetida del mismo proveedor, porque de eso depende la idempotencia de T-159
+- [x] #7 Fija cómo viaja una factura consolidada bajo el proveedor español asociado (supplierNumber y supplierDocument)
+- [x] #8 Dice qué parte del envío es del producto (puerto en business-partner-portal, cola, estados y acuse) y qué parte es del adaptador de @app/acme (token, traducción a InvoiceDTO y lectura de StandardResponse)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -60,6 +61,19 @@ Test command: no aplica; el spike entrega un documento, sin código.
 2026-10-16: siete sondas reales contra QAS, todas 200 (token XSUAA 200, scope uaa.resource, 3599 s). Acuse = array con un UUID de BTP; lstMessage null si va bien. La reference repetida devuelve el mismo id (actualiza). BTP no valida en la llamada: acepta un IRPF como -15 % y un total descuadrado. Borrador del documento en contrato de la app de BTP (rama task/T-158). Pendiente del desarrollador de BTP: taxCode asignado a 0 %, recargo e IRPF; cuándo detecta el descuadre; clave del upsert; consulta de estado; campo del id para el PDF. Los criterios #5 y #6 esperan esas respuestas.
 
 Corrección a la nota del 2026-10-15: el código de agencia NO va a InvoiceDTO.clientId. El desarrollador de BTP confirma que no usa clientId ni clientDocument; el código de agencia solo sirve en el portal para reenviar la factura por email. El localizador sí va a InvoicePositionDTO.assignment.
+
+Evidencia de los criterios (doc-13, PR #456): #1 secciones Entorno y autenticación, Petición, Respuesta y Errores; #2 sonda 01 con petición y respuesta completas, sin credenciales; #3 tablas de origen de cada campo de cabecera y línea; #4 glAccount no se envía, BTP la determina (respuesta del desarrollador, 2026-10-15); #5 sondas 03, 04 y 05 aceptadas, el taxCode lo asigna BTP al bajar a SAP y sin código la factura no baja; el IRPF no está contemplado; #6 BTP no compara importes al recibir (sonda 07), valida después en un job; clave reference + proveedor + año, reenvío = actualización (sonda 02); #7 sección Proveedor, sociedad y consolidación; #8 tabla de división producto / @app/acme. DoD #1 y #2 no aplican: solo documentación, fuera de PRETTIER_WORKSPACES.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — llamadas reales al BTP de QAS de ACME con credenciales del cliente y respuestas de su desarrollador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #456
 <!-- SECTION:NOTES:END -->
 
 ## Comments
