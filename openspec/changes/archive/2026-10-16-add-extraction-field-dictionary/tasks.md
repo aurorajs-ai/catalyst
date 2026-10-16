@@ -62,4 +62,4 @@
 
 ## 11. Closing
 
-- [ ] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `BR-BPP-EXTRACTION-FIELD` rules, then add their `@rule` citations to the reconciler, seeder and data JSDoc and run `pnpm br:validate`
+- [x] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the three new `BR-BPP-EXTRACTION-FIELD` rules, then add their `@rule` citations to the reconciler, seeder and data JSDoc and run `pnpm br:validate`
