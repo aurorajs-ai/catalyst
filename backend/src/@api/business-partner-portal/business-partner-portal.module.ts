@@ -8,13 +8,13 @@ import {
   BusinessPartnerPortalServices,
 } from '@app/business-partner-portal/index.js';
 /* #region customizations */
+// Extraction field dictionary: FIXED seeder, CUSTOM reconciler + its listener, context lookup.
+import { BusinessPartnerPortalExtractionFieldSharedProviders } from '@app/business-partner-portal/extraction-field/shared/index.js';
 // MANUALLY MAINTAINED (add-bpp-iam-provisioning, task 3.4) — registered
 // directly here (HR-MODULES-001: no parallel module). Not part of the
 // generated BusinessPartnerPortalServices array because it orchestrates
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
-// Extraction field dictionary: FIXED seeder, CUSTOM reconciler + its listener, context lookup.
-import { BusinessPartnerPortalExtractionFieldSharedProviders } from '@app/business-partner-portal/extraction-field/shared/index.js';
 import {
   BusinessPartnerPortalIamProvisioningService,
   BusinessPartnerPortalNoticeNotificationService,

@@ -56,9 +56,9 @@
 - [x] 10.2 Run Prettier on the hand-written files of the diff only (not `cliter/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
 - [x] 10.3 Run `pnpm --filter aurora-back build` and `pnpm --filter aurora-front build`; verify both succeed
 - [x] 10.4 Run `pnpm db:check` and `pnpm br:validate`; verify exit 0 (no drift, no warnings)
-- [ ] 10.5 SPEC CONFORMITY: in FRESH context, not the implementer, a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-extraction-field-dictionary/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; send any partial or missing item back to implementation before the next gate
-- [ ] 10.6 SECURITY REVIEW: run `/security-review` over the diff in FRESH context (new permissions in `business-partner-portal.seed.ts` and new `@Auth`-protected GraphQL/REST endpoints); fix confirmed findings before 10.7
-- [ ] 10.7 FINAL VERIFICATION: run `judgment-day` (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) in FRESH context, not the implementer; the judges review test quality (would each new test fail if the logic broke); only then open the PR to `main`
+- [x] 10.5 SPEC CONFORMITY: in FRESH context, not the implementer, a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-extraction-field-dictionary/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; send any partial or missing item back to implementation before the next gate
+- [x] 10.6 SECURITY REVIEW: run `/security-review` over the diff in FRESH context (new permissions in `business-partner-portal.seed.ts` and new `@Auth`-protected GraphQL/REST endpoints); fix confirmed findings before 10.7
+- [x] 10.7 FINAL VERIFICATION: run `judgment-day` (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) in FRESH context, not the implementer; the judges review test quality (would each new test fail if the logic broke); only then open the PR to `main`
 
 ## 11. Closing
 
