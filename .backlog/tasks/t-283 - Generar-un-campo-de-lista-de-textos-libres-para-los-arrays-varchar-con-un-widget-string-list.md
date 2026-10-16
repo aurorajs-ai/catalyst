@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-16 17:34'
-updated_date: '2026-10-16 21:29'
+updated_date: '2026-10-16 21:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ ordinal: 155001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el YAML declara arrays de varchar (16 propiedades en cliter/) pero el formulario generado no los pinta (`packages/cli/src/generator/domain/property-filters.ts:600` solo admite arrays de enum). T-275 necesita editar `admittedValues` en tres formularios generados.
 Evidencia: hay un control parecido en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts`, pero vive en automation y usa values/valuesChange. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Diseño del propietario (Claude design): `design_handoff_string_list_field/` en la raíz del checkout principal (README, prototipo y 9 capturas). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
-Hecho cuando: `widget.type: dialog-string-list` o `inline-string-list` sobre un array varchar genera el campo con el componente `au-string-list` de @aurora, que implementa el diseño del handoff en sus dos modos.
+Hecho cuando: `widget.type: dialog-string-list` o `inline-string-list` sobre un array varchar genera el campo con el componente `au-string-list` de @aurora, que implementa el diseño del handoff en sus dos modos, y automation lo usa en lugar de su componente propio.
 Fuera del monorepo: añadir los dos valores al enum de `widget.type` en `aurora-json-schema/aurora-2.0.json` (commit propio en ese repositorio).
 
 Test command: pnpm --dir packages/cli test
@@ -36,6 +36,7 @@ Files to touch:
 - packages/cli/src/
 - packages/cli/test/
 - frontend/src/@aurora/components/
+- frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/
 - frontend/public/i18n/
 - .claude/skills/catalyst-schema/front-presentation.md
 - openspec/
@@ -49,6 +50,7 @@ Files to touch:
 - [ ] #4 widget.type dialog-string-list e inline-string-list sobre type array con arrayOptions.type varchar generan el campo, con los textos de Aurora.StringList.* pasados por translations; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
 - [ ] #5 La tabla de widgets de catalyst-schema documenta cuándo usar cada widget string-list frente a un select (opciones dadas), y la spec frontend-module-generator recoge los escenarios
 - [ ] #6 El enum de widget.type de aurora-json-schema incluye dialog-string-list e inline-string-list
+- [ ] #7 El componente de automation (rules-engine-string-list-input) desaparece: el editor de definiciones (valores permitidos) y la celda (listas de emails, con la validación de email como validator) usan au-string-list, con sus tests adaptados y en verde
 <!-- AC:END -->
 
 ## Definition of Done
@@ -79,6 +81,10 @@ Pendiente de medir en la exploración:
 - El handoff está sin versionar en el checkout principal: moverlo a la rama de T-283.
 
 2026-10-16 — Alcance acordado con el propietario: los dos modos y los dos widgets quedan hechos. Fuera de alcance, para evaluar después: la migración de automation a au-string-list (su componente propio se queda) y el uso en otros campos varchar[]. Medido (brain-dialog.mjs:277-284): con dos hlm-dialog apilados, un clic en el fondo del de arriba cierra los dos, porque _isNested solo reconoce posiciones conectadas; de ahí el criterio #3. Escape, foco y aria-hidden funcionan bien apilados. Las plantillas de Angular 22.2 admiten funciones flecha de una expresión (compiler.mjs:18289). Storybook no está instalado: la prueba en navegador va en una página real.
+
+2026-10-16 — El propietario incluye la migración de automation en T-283 (criterio #7). Los dos usos están en rules-engine-definition-detail.page.ts, sin diálogo ni popover alrededor: rules-engine-definition-editor.component.ts:364 (valores permitidos) y rules-engine-definition-cell.component.ts:165 (EMAIL_LIST, validateEmail).
+
+2026-10-16 — Modo en automation: dialog en los dos usos (valores permitidos de una columna y celda EMAIL_LIST de la tabla de decisión), decisión del propietario. Inline haría crecer las filas de la tabla hasta 320 px.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -87,5 +93,10 @@ Pendiente de medir en la exploración:
 created: 2026-10-16 21:29
 ---
 2026-10-16 — Criterios reescritos con el propietario (pasando por To Do): sale la migración de automation y entra la protección del cierre doble de diálogos apilados.
+---
+
+created: 2026-10-16 21:31
+---
+2026-10-16 — Vuelve a entrar la migración de automation por decisión del propietario (pasando por To Do). Se añade frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/ a Files to touch.
 ---
 <!-- COMMENTS:END -->
