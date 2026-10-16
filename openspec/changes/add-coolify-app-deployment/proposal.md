@@ -13,7 +13,7 @@ Delivery 1 (`cli-server-provisioning`) leaves every server hardened with Coolify
     - without one, the URL is the domain Coolify generates (sslip.io). Its API field, shape and certificate are unmeasured (design M8);
   - the DNS A record of each declared `domain`, pointing to the server host, only when `deployment.dns.provider: ionos` is declared. The record goes through the existing `DnsPort`/`IonosDnsAdapter`. Without that declaration the CLI never touches DNS, and the developer owns the records;
   - a persistent volume for the backend's uploaded files (`public/`, `private/`);
-  - the backend's runtime configuration, decrypted from `backend/.env.<env>.enc` on the developer's laptop and stored in Coolify's encrypted store. The values derived from the resources (`DATABASE_*`, `REDIS_*`) are set by the CLI. A key that the CLI sets and the encrypted file also declares is an error;
+  - the backend's runtime configuration, decrypted from `backend/.env.<env>.enc` on the developer's laptop and stored in Coolify. Coolify encrypts the values in its database, and also writes them in clear to a root-only file on the server at each deploy. The values derived from the resources (`DATABASE_*`, `REDIS_*`) are set by the CLI. A key that the CLI sets and the encrypted file also declares is an error;
   - the deploy trigger. A Coolify token that can only deploy is stored on the server and never leaves it. A per-environment SSH deploy key goes to GitHub as a secret, together with the server's host key and the other variables the workflow reads;
   - the registry credential the server uses to pull the private images.
   A second run with the same declarations changes nothing.
