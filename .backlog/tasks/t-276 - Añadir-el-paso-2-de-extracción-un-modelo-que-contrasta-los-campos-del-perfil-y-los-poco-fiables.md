@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-15 11:26'
+updated_date: '2026-10-16 16:33'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -59,6 +59,7 @@ Files to touch:
 - [ ] #5 El adaptador de Anthropic admite modo lote con una clave de key-value; en modo lote el job se aplaza sin registrar un fallo y recoge el resultado en pasadas posteriores, con tests
 - [ ] #6 Un fallo del modelo se reintenta con espera creciente; agotados los intentos, la factura queda en un estado de revisión y puede reprocesar solo el paso 2
 - [ ] #7 ANTHROPIC_API_KEY se lee del .env cifrado con SOPS y sin ella el backend no arranca mientras el adaptador de Anthropic esté conectado
+- [ ] #8 Si un campo que el perfil efectivo declara obligatorio queda sin valor tras el paso 2, la factura pasa a un estado de revisión para que el administrador lo complete a mano, con tests
 <!-- AC:END -->
 
 ## Definition of Done
@@ -80,3 +81,12 @@ Files to touch:
 5. El job recibe solo el id y arma el contexto desde lo guardado en cada intento (documento original, supplier_document.ocrData, purchase_invoice_header.extractedData, cabecera y líneas actuales): al reprocesar, el resultado en memoria ya no existe.
 Diseño completo (válido salvo el orden respecto a la identificación): rama task/T-270, openspec/changes/add-portal-async-invoice-extension/proposal.md.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-16 16:33
+---
+2026-10-16 — Criterio #8 añadido en la sesión de T-275: el propietario asigna aquí la salida a revisión por «obligatorio y ausente» (caso IAG7: código de agencia obligatorio solo para ciertos proveedores). T-275 devuelve isRequired en el perfil efectivo.
+---
+<!-- COMMENTS:END -->

@@ -4,7 +4,7 @@ title: Corregir en packages/cli/CLAUDE.md el estado de grid-elements-manager
 status: In Progress
 assignee: []
 created_date: '2026-10-16 16:22'
-updated_date: '2026-10-16 16:28'
+updated_date: '2026-10-16 16:33'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -34,13 +34,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La entrada de grid-elements-manager en packages/cli/CLAUDE.md describe lo que el generador emite hoy (validación SPEC-15, requisito de front.embedSupport en el hijo, rejilla en el detalle en modo view, aviso en modo dialog), con file:line del generador como evidencia
+- [x] #1 La entrada de grid-elements-manager en packages/cli/CLAUDE.md describe lo que el generador emite hoy (validación SPEC-15, requisito de front.embedSupport en el hijo, rejilla en el detalle en modo view, aviso en modo dialog), con file:line del generador como evidencia
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+PR #458. Evidencia: front.handler.ts:285/:624/:655/:663, cross-schema-resolver.ts:71, detail.component.ts.eta:35/:463, property-filters.ts:624. Tests CLI: 3662 passing. Prettier: la línea cambiada no tiene avisos (39 preexistentes).
+<!-- SECTION:NOTES:END -->
