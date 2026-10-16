@@ -4,7 +4,7 @@ title: Descubrir el contrato de la app de BTP de IAG7 para el envío de facturas
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-15 11:36'
+updated_date: '2026-10-16 07:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,6 +56,10 @@ Test command: no aplica; el spike entrega un documento, sin código.
 2026-09-28 (sesión de T-124): según el equipo de SAP de IAG7, su SAP deduce el indicador de impuesto con la sociedad y el porcentaje. De las respuestas de este spike depende activar legalEntity.sendWithUnmatchedTaxes en IAG7 (T-211) y el contenido por impuesto del envío (T-159). En SAP cada indicador es soportado o repercutido (T007A-MWART), y las retenciones son otra estructura (T059P/T059Z).
 
 2026-10-15: el destino cambia de S/4 a la app de BTP de IAG7. El SapClient ya no participa en el envío: el host y la autenticación son otros. La pregunta de T-211 sigue viva con otra forma: activar sendWithUnmatchedTaxes en IAG7 depende de qué hace la app con un impuesto sin taxCode (criterio #5). El localizador y el código de agencia, que extrae el paso 2 (T-276), van a InvoicePositionDTO.assignment y a InvoiceDTO.clientId.
+
+2026-10-16: siete sondas reales contra QAS, todas 200 (token XSUAA 200, scope uaa.resource, 3599 s). Acuse = array con un UUID de BTP; lstMessage null si va bien. La reference repetida devuelve el mismo id (actualiza). BTP no valida en la llamada: acepta un IRPF como -15 % y un total descuadrado. Borrador del documento en .backlog/docs/iag7/Contrato_App_BTP_Envio_Facturas_IAG7.md (rama task/T-158). Pendiente del desarrollador de BTP: taxCode asignado a 0 %, recargo e IRPF; cuándo detecta el descuadre; clave del upsert; consulta de estado; campo del id para el PDF. Los criterios #5 y #6 esperan esas respuestas.
+
+Corrección a la nota del 2026-10-15: el código de agencia NO va a InvoiceDTO.clientId. El desarrollador de BTP confirma que no usa clientId ni clientDocument; el código de agencia solo sirve en el portal para reenviar la factura por email. El localizador sí va a InvoicePositionDTO.assignment.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
