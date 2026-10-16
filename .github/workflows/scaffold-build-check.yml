@@ -11,7 +11,8 @@
 #     but the identity one; production-planning then contributes its cube to the same registry.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
-# The CLI under test is the one built from this commit, never a published version; its stdin is
+# The CLI under test is the one built from this commit and installed from its own `npm pack`
+# tarball, never a published version nor `dist` run in place; its stdin is
 # closed (`< /dev/null`) so a prompt opened by mistake fails the step instead of hanging it.
 # The scaffold carries no lockfile, so its install resolves against npm: a broken upstream release
 # turns this job red, which is the same thing a consumer would hit.
@@ -67,8 +68,27 @@ jobs:
       - name: Build the CLI
         run: pnpm cli:build
 
+      # `npm pack` drops some files whatever `files` says, so a check that runs the CLI from `dist`
+      # cannot see what a user's install lacks. The tarball is built after `cli:build`, with
+      # `--ignore-scripts` (the `prepack` build already ran) and the manifest `prepack` would write.
+      - name: Install the packed CLI the way a user does
+        working-directory: packages/cli
+        run: |
+          pnpm exec oclif manifest
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+          npm install --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/pack/"*.tgz
+          echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
+
       - name: Assemble the project with catalyst new
-        run: node packages/cli/bin/run.js new "$RUNNER_TEMP/app" < /dev/null
+        run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
+
+      - name: Check the dotfiles npm leaves out of a tarball
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          for f in .gitignore .npmrc backend/.gitignore frontend/.gitignore; do
+            test -f "$f" || { echo "::error::$f is missing from the project"; exit 1; }
+          done
 
       - name: Build the backend of catalyst new
         working-directory: ${{ runner.temp }}/app
@@ -80,7 +100,7 @@ jobs:
 
       - name: Install the identity package with catalyst add
         working-directory: ${{ runner.temp }}/app
-        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add identity < /dev/null
+        run: $CATALYST_BIN add identity < /dev/null
 
       - name: Build the backend with identity installed
         working-directory: ${{ runner.temp }}/app
@@ -92,7 +112,7 @@ jobs:
 
       - name: Install the reporting package with catalyst add
         working-directory: ${{ runner.temp }}/app
-        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add reporting < /dev/null
+        run: $CATALYST_BIN add reporting < /dev/null
 
       - name: Build the backend with reporting installed
         working-directory: ${{ runner.temp }}/app
@@ -108,7 +128,7 @@ jobs:
 
       - name: Install the production-planning package with catalyst add
         working-directory: ${{ runner.temp }}/app
-        run: node "$GITHUB_WORKSPACE/packages/cli/bin/run.js" add production-planning < /dev/null
+        run: $CATALYST_BIN add production-planning < /dev/null
 
       - name: Build the backend with production-planning installed
         working-directory: ${{ runner.temp }}/app
