@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-16 17:40'
+updated_date: '2026-10-16 21:20'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,7 +49,7 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-283 [To Do] - Generar un campo de lista de textos libres para los arrays varchar con un widget string-list
+  T-283 [To Do] - Generar un editor de listas de textos libres para los arrays varchar con los widgets dialog-string-list e inline-string-list
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-160.3 [To Do] - Programar y probar con el CLI las copias de seguridad de una aplicación desplegada en Coolify  espera a: T-160.2
