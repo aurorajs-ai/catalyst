@@ -47,3 +47,14 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Hand-added deploy key
 - **WHEN** someone appended a key line without the forced command to the deploy account's `authorized_keys`, or removed `restrict` from an entry
 - **THEN** `catalyst provision audit` reports the deploy-account item as drift and exits non-zero without changing the server, and a following `catalyst provision` restores exactly the declared entries
+
+### Requirement: Target preflight
+Before changing anything, provisioning SHALL verify that the target runs a supported Ubuntu LTS release (22.04, 24.04 or 26.04) and has at least 2 CPU, 2 GB RAM and 10 GB free disk. When a check fails, provisioning MUST stop with no change made on the server.
+
+#### Scenario: Unsupported release
+- **WHEN** the target runs Ubuntu 25.10
+- **THEN** provisioning stops before any change, and the error names the detected release and the supported ones
+
+#### Scenario: Ubuntu 26.04 accepted
+- **WHEN** the target runs Ubuntu 26.04 LTS and meets the resource minimums
+- **THEN** the preflight passes, and provisioning applies the server layer

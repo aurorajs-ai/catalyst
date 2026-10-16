@@ -28,6 +28,7 @@
   Verify by recording each result under design.md (M8). If the domain is not stable, stop and ask the owner before task 6.6 (design decision 3b)
 - [ ] 1.10 (Optional evidence, only if the owner supplies an IONOS zone and API key.) Run `IonosDnsAdapter.upsertRecord` for an A record in that zone twice. Verify `created`, then `unchanged`, and record the result under design.md
 - [x] 1.11 Domain change on the 1.3 VM. PATCH an existing docker-image application's `domains` to a new value, deploy it, and check whether the Traefik labels (`docker inspect`) and the proxy route follow the new domain. Verify by recording the result under design.md (M3 addendum). If they do not follow, apply design decision 3's port rule to domains in task 6.6
+- [ ] 1.12 M9 (Ubuntu 26.04), first on a Multipass VM (`multipass launch 26.04`, listed as `26.04 resolute,lts`, arm64), then on the owner's amd64 server during 1.8. Run delivery 1's `provision`, a second `provision`, `provision audit` and a reboot, with the CLI's release check bypassed only in a scratch build, never committed. Measure each link of design M9. Verify by recording every result under design.md (M9). If Docker's installer or Coolify 4.4.6 refuses 26.04, stop and ask the owner before tasks 5.7 and 5.8
 
 ## 2. Declarations (config and resolver)
 
@@ -101,6 +102,8 @@
   - an unreadable entry file on a never-provisioned server counts as "no entries".
   Verify that the tests fail
 - [x] 5.6 GREEN: implement the read of the deploy entries (a `RemoteShellPort.run` of `cat` on the root-owned file) and the vars wiring. Verify that the 5.5 tests pass and the delivery-1 adapter tests stay green
+- [ ] 5.7 RED: in `test/deploy/preflight.test.ts`, add a 26.04 probe that is accepted and a 25.10 probe that is refused, with an error naming 25.10 and listing 22.04, 24.04 and 26.04. Verify that the 26.04 case fails
+- [ ] 5.8 GREEN (only after 1.12 passes): add `26.04` to `SUPPORTED_RELEASES` in `src/deploy/domain/preflight.ts` and to `supported_ubuntu_releases` in `ansible/coolify-server/vars/pins.yml`. Update the target line in `ansible/README.md`, the guide's prerequisites in `packages/cli/README.md` and any release list in `packages/cli/CLAUDE.md`. Verify that the 5.7 tests pass and that `ansible-playbook --syntax-check site.yml` passes
 
 ## 6. Application port, curl transport and Coolify adapter
 
@@ -196,14 +199,16 @@
 
 ## 10. Real-server verification
 
-- [ ] 10.1 On a Multipass VM provisioned by delivery 1, with a `catalyst new` + `catalyst add identity` project declaring `back.redis: true`, run `catalyst provision` (built CLI). Verify that:
+The public-server runs (1.8, 1.9, 10.5) use the owner's Ubuntu 26.04 amd64 server; the Multipass runs keep 24.04 unless stated.
+
+- [x] 10.1 On a Multipass VM provisioned by delivery 1, with a `catalyst new` + `catalyst add identity` project declaring `back.redis: true`, run `catalyst provision` (built CLI). Verify that:
   - it exits zero;
   - the Coolify resources of spec "Provision creates the application layer" exist;
   - the deploy account, its entry and the `0400` token file exist;
   - the GitHub secret and variables are set;
   - the session token no longer authenticates afterwards.
-- [ ] 10.2 Run `catalyst provision` again. Verify zero changed items for both layers, no new deploy token or key, no GitHub secret or variable rewritten, and no container restart (start times unchanged). Then delete `<ENV>_DEPLOY_SSH_KEY` and run again. Verify that the key rotates and the old private key no longer logs in. Then append an unrestricted key line by hand. Verify that `provision audit` reports it and `provision` removes it. Then change one encrypted value. Verify that exactly one variable is reported, along with the "applies at the next deploy" line
-- [ ] 10.3 Negative checks:
+- [x] 10.2 Run `catalyst provision` again. Verify zero changed items for both layers, no new deploy token or key, no GitHub secret or variable rewritten, and no container restart (start times unchanged). Then delete `<ENV>_DEPLOY_SSH_KEY` and run again. Verify that the key rotates and the old private key no longer logs in. Then append an unrestricted key line by hand. Verify that `provision audit` reports it and `provision` removes it. Then change one encrypted value. Verify that exactly one variable is reported, along with the "applies at the next deploy" line
+- [x] 10.3 Negative checks:
   - a `DATABASE_HOST` in the encrypted file;
   - a missing age key;
   - `CATALYST_GHCR_TOKEN` unset on a fresh VM;
@@ -214,7 +219,7 @@
   - an environment without `back.redis` (no Redis, no `REDIS_*`).
 
   Verify that each fails before any remote action, or behaves per its scenario. During a full run, sample `ps -eo args` on the laptop and the VM and `grep` `aurora-deploy.log` and the console output for every secret value. Verify that there are 0 occurrences (AC3)
-- [ ] 10.4 Deploy the 1.5 images to the VM through the forced command (`ssh -i <deploy key> catalyst-deploy@vm backend` and `frontend`). Verify the AC2 evidence: the backend log shows PM2's `App [main:0] online` followed by `[NestApplication] Nest application successfully started` (the scaffold prints no port line), `/api/health` answers 200, and Coolify's health check passes. Also verify that the generated Redis password authenticates: the backend connects, or `redis-cli AUTH` with the app's `REDIS_PASSWORD` succeeds. Reboot the VM. Verify that frontend, backend, PostgreSQL and Redis run again by themselves and that `provision audit` is clean (AC1). Record the times in design.md
+- [x] 10.4 Deploy the 1.5 images to the VM through the forced command (`ssh -i <deploy key> catalyst-deploy@vm backend` and `frontend`). Verify the AC2 evidence: the backend log shows PM2's `App [main:0] online` followed by `[NestApplication] Nest application successfully started` (the scaffold prints no port line), `/api/health` answers 200, and Coolify's health check passes. Also verify that the generated Redis password authenticates: the backend connects, or `redis-cli AUTH` with the app's `REDIS_PASSWORD` succeeds. Reboot the VM. Verify that frontend, backend, PostgreSQL and Redis run again by themselves and that `provision audit` is clean (AC1). Record the times in design.md
 - [ ] 10.5 On the Q2 public server, with no declared domain (case 3, so no owned domain is needed) and a throwaway GitHub repository, following only the 9.1 guide from an empty directory: `catalyst new`, `catalyst add identity`, `catalyst pipeline` (coolify), `catalyst env encrypt`, `catalyst provision`, `catalyst deploy --env <env>`. Verify that:
   - the workflow run succeeds from a GitHub-hosted runner, and the runner's IP is not banned by fail2ban;
   - the frontend loads at its printed public URL (with a certificate if 1.9 showed one);
