@@ -6,17 +6,22 @@ Keeps a dictionary of the fields that the invoice extraction reads, header and l
 
 ### Requirement: The dictionary is declared in the module schema
 
-The `business-partner-portal` bounded context SHALL declare, in its Aurora YAML, an extraction field dictionary whose entries have a `scope` (`HEADER` or `LINE`), a `code`, an `origin` (`FIXED` or `CUSTOM`) and a `context` (free text, empty by default). The pair (`scope`, `code`) SHALL be unique: the same `code` MAY appear once under each scope, never twice under the same scope.
+The `business-partner-portal` bounded context SHALL declare, in its Aurora YAML, an extraction field dictionary whose entries have a `scope` (`HEADER` or `LINE`), a `code`, an `origin` (`FIXED` or `CUSTOM`) and a `context` (free text, empty by default). The triple (`scope`, `origin`, `code`) SHALL be unique: the same `code` MAY appear once under each scope and origin, never twice under the same scope and origin. A `FIXED` and a `CUSTOM` entry with the same `scope` and `code` are two different fields, because a fixed value is an invoice column and a custom value lives in the custom field store.
 
 #### Scenario: The same code under both scopes
 
 - **WHEN** the dictionary holds the row (`HEADER`, `subtotal`) and a row (`LINE`, `subtotal`) is inserted
 - **THEN** the insert succeeds
 
-#### Scenario: A duplicate (scope, code) is rejected
+#### Scenario: The same code under FIXED and CUSTOM is allowed
 
-- **WHEN** the dictionary holds the row (`HEADER`, `supplierTin`) and another row (`HEADER`, `supplierTin`) is inserted
-- **THEN** the insert is rejected by the uniqueness of (`scope`, `code`)
+- **WHEN** the dictionary holds the row (`HEADER`, `FIXED`, `invoiceDate`) and a row (`HEADER`, `CUSTOM`, `invoiceDate`) is inserted
+- **THEN** the insert succeeds
+
+#### Scenario: A duplicate (scope, origin, code) is rejected
+
+- **WHEN** the dictionary holds the row (`HEADER`, `FIXED`, `supplierTin`) and another row (`HEADER`, `FIXED`, `supplierTin`) is inserted
+- **THEN** the insert is rejected by the uniqueness of (`scope`, `origin`, `code`)
 
 ### Requirement: The fixed fields are seeded with an empty context
 
@@ -145,22 +150,27 @@ The admin panel SHALL let an administrator list the dictionary and edit the `con
 
 ### Requirement: The context of a set of fields can be looked up
 
-The system SHALL provide a lookup that, given a scope and a set of codes, returns the context of each of those fields in that scope. A code without a row SHALL be omitted from the result, without error. An empty set of codes SHALL return an empty result.
+The system SHALL provide a lookup that, given a scope, an origin and a set of codes, returns the context of each of those fields in that scope and origin. A code without a row SHALL be omitted from the result, without error. An empty set of codes SHALL return an empty result.
 
 #### Scenario: Known codes
 
-- **WHEN** the lookup is called for scope `HEADER` and the codes `supplierTin` and `dueDate`
+- **WHEN** the lookup is called for scope `HEADER`, origin `FIXED` and the codes `supplierTin` and `dueDate`
 - **THEN** it returns the context of each of those two fields, which is empty when none has been written
 
 #### Scenario: Unknown code
 
-- **WHEN** the lookup is called for scope `LINE` and the codes `description` and `doesNotExist`
+- **WHEN** the lookup is called for scope `LINE`, origin `FIXED` and the codes `description` and `doesNotExist`
 - **THEN** the result contains `description` and does not contain `doesNotExist`
 
 #### Scenario: Scope separation
 
 - **WHEN** the lookup is called for scope `LINE` and a code that exists only under `HEADER`
 - **THEN** that code is omitted from the result
+
+#### Scenario: Origin separation
+
+- **WHEN** the dictionary holds (`HEADER`, `FIXED`, `invoiceDate`) and (`HEADER`, `CUSTOM`, `invoiceDate`) and the lookup is called for scope `HEADER`, origin `CUSTOM` and the code `invoiceDate`
+- **THEN** the result holds only the context of the `CUSTOM` row
 
 #### Scenario: Empty input
 

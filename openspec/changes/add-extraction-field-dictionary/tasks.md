@@ -4,7 +4,7 @@
 
 ## 2. Schema (YAML first)
 
-- [x] 2.1 Create `cliter/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, code)` named `bpp_extraction_field_scope_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
+- [x] 2.1 Create `cliter/business-partner-portal/extraction-field.aurora.yaml` per design D1: aggregate `BusinessPartnerPortalExtractionField`, `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, `front.detailMode: dialog`, `front.displayField: code`; properties `id`, `rowId` (index `bpp_extraction_field_row_id`), `scope` and `origin` (enums, `nullable: false`, `createOnly: true`), `code` (`varchar(64)`, `createOnly: true`), `context` (`text`, nullable), `createdAt`/`updatedAt`/`deletedAt`; composite unique `(scope, origin, code)` named `bpp_extraction_field_scope_origin_code`; verify the file validates against the Aurora schema (`catalyst-schema` skill)
 - [x] 2.2 Declare `excludedOperations` per D1 (`count`, `create`, `deleteById`, `getRaw`, `max`, `min`, `sum`, `update`, `updateAndIncrement`, `upsert` everywhere; `createBatch` and `delete` in `api` and `ui` only) and verify by reading `packages/cli/src/generator/domain/excluded-operations.ts` that every entry parses in its layer-qualified form
 
 ## 3. Generation
@@ -32,7 +32,7 @@
 ## 6. Context lookup
 
 - [x] 6.1 Write the failing test `context.service.spec.ts`: query filters by scope and `code in codes`, an unknown code is absent from the map, a `null` context is returned unchanged, empty `codes` returns an empty map without querying; verify it fails
-- [x] 6.2 Implement `business-partner-portal-extraction-field-context.service.ts` (`main(scope, codes): Promise<Map<string, string | null>>`, D8); verify 6.1 passes
+- [x] 6.2 Implement `business-partner-portal-extraction-field-context.service.ts` (`main(scope, origin, codes): Promise<Map<string, string | null>>`, D8); verify 6.1 passes
 
 ## 7. Wiring
 
@@ -52,10 +52,10 @@
 
 ## 10. Verification
 
-- [ ] 10.1 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/extraction-field/` and verify all new specs pass; then run `src/@app/business-partner-portal/` to check no regression
-- [ ] 10.2 Run Prettier on the hand-written files of the diff only (not `cliter/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
-- [ ] 10.3 Run `pnpm --filter aurora-back build` and `pnpm --filter aurora-front build`; verify both succeed
-- [ ] 10.4 Run `pnpm db:check` and `pnpm br:validate`; verify exit 0 (no drift, no warnings)
+- [x] 10.1 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/extraction-field/` and verify all new specs pass; then run `src/@app/business-partner-portal/` to check no regression
+- [x] 10.2 Run Prettier on the hand-written files of the diff only (not `cliter/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
+- [x] 10.3 Run `pnpm --filter aurora-back build` and `pnpm --filter aurora-front build`; verify both succeed
+- [x] 10.4 Run `pnpm db:check` and `pnpm br:validate`; verify exit 0 (no drift, no warnings)
 - [ ] 10.5 SPEC CONFORMITY: in FRESH context, not the implementer, a read-only verifier walks every requirement and scenario of `specs/business-partner-portal-extraction-field-dictionary/spec.md`, classifies each as implemented, partial or missing with file:line and covering test; send any partial or missing item back to implementation before the next gate
 - [ ] 10.6 SECURITY REVIEW: run `/security-review` over the diff in FRESH context (new permissions in `business-partner-portal.seed.ts` and new `@Auth`-protected GraphQL/REST endpoints); fix confirmed findings before 10.7
 - [ ] 10.7 FINAL VERIFICATION: run `judgment-day` (two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge) in FRESH context, not the implementer; the judges review test quality (would each new test fail if the logic broke); only then open the PR to `main`

@@ -19,6 +19,6 @@ export const businessPartnerPortalExtractionFieldTable = pgTable(
   },
   (table) => [
     uniqueIndex('bpp_extraction_field_row_id').on(table.rowId),
-    uniqueIndex('bpp_extraction_field_scope_code').on(table.scope, table.code),
+    uniqueIndex('bpp_extraction_field_scope_origin_code').on(table.scope, table.origin, table.code),
   ],
 );

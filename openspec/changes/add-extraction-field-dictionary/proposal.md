@@ -4,7 +4,7 @@ Step 2 of the invoice extraction (T-276) asks a model to read specific fields, a
 
 ## What Changes
 
-- New aggregate `BusinessPartnerPortalExtractionField` in the business-partner-portal BC, declared in `cliter/business-partner-portal/extraction-field.aurora.yaml` and generated for backend and frontend. Columns: `scope` (`HEADER` | `LINE`), `code`, `origin` (`FIXED` | `CUSTOM`), `context` (text, empty by default). `(scope, code)` is unique.
+- New aggregate `BusinessPartnerPortalExtractionField` in the business-partner-portal BC, declared in `cliter/business-partner-portal/extraction-field.aurora.yaml` and generated for backend and frontend. Columns: `scope` (`HEADER` | `LINE`), `code`, `origin` (`FIXED` | `CUSTOM`), `context` (text, empty by default). `(scope, origin, code)` is unique.
 - The `code` of a fixed field is its Aurora (persisted) name, the one written into the invoice and read by the rules engine: `supplierTin`, `positionTotal`, and so on. The `code` of a custom field is the `key` of its definition.
 - A seeder inserts the fixed header and line fields with an empty context, in one transaction with literal ids, only when the dictionary has no `FIXED` row. Only fields that the mapping reads from the document are seeded; values that the pipeline computes or resolves (`discountAmount`, `paidAmount`, `legalEntityId`) are left out.
 - A reconciliation makes the `CUSTOM` rows match the active custom field definitions of the header and line entity types (`listActiveDefinitions` on the existing `@bridges/tools/custom-field` reader port). It creates each missing row with an empty context and deletes each row whose definition is no longer active. It is idempotent.

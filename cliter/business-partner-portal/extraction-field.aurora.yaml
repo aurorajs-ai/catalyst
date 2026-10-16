@@ -36,19 +36,20 @@ aggregateProperties:
     nullable: false
     createOnly: true
     index: unique
-    indexName: bpp_extraction_field_scope_code
+    indexName: bpp_extraction_field_scope_origin_code
     indexFields:
       - scope
+      - origin
       - code
     description: |
-      Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with code it is unique, so the same code may appear once under each scope. Fixed at creation (createOnly).
+      Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with origin and code it is unique, so the same code may appear once under each scope and origin. Fixed at creation (createOnly).
   - name: code
     type: varchar
     maxLength: 64
     nullable: false
     createOnly: true
     description: |
-      Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope. Fixed at creation (createOnly).
+      Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope and origin: a FIXED and a CUSTOM entry may share a code, because they are different fields (a fixed value is an invoice column, a custom value lives in the custom field store). Fixed at creation (createOnly).
   - name: origin
     type: enum
     enumOptions:

@@ -196,6 +196,20 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
     expect(remove.main.mock.calls[0][0]).toEqual({ where: { id: { in: ['stale-id'] } } });
   });
 
+  it('creates a CUSTOM row whose key equals a FIXED code of the same scope and leaves the FIXED row alone', async () => {
+    const { service, create, remove } = await build(
+      { [HEADER_ENTITY_TYPE]: [definition('invoiceDate')] },
+      [row('fixed-1', 'HEADER', 'invoiceDate', 'FIXED', 'fixed context')],
+    );
+
+    await service.main();
+
+    expect(create.main.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ scope: 'HEADER', code: 'invoiceDate', origin: 'CUSTOM' }),
+    ]);
+    expect(remove.main).not.toHaveBeenCalled();
+  });
+
   it('writes nothing and opens no transaction when the rows already match, keeping any context', async () => {
     const { service, create, remove, db } = await build(
       {
