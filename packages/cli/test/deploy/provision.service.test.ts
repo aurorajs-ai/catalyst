@@ -2,8 +2,14 @@ import { expect } from 'chai';
 
 import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.js';
 import type { DeployKeyEntry } from '../../src/deploy/domain/deploy-key.js';
-import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type {
+  CoolifyEnvironmentTarget,
+  CoolifyServerTarget,
+} from '../../src/deploy/domain/deployment-resolver.js';
+import type { DnsRecordResult, DnsRecordType } from '../../src/deploy/domain/model.js';
 import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
+import type { ApplicationPort, ApplicationResult } from '../../src/deploy/ports/application.port.js';
+import type { DnsPort } from '../../src/deploy/ports/dns.port.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
   AuditOptions,
@@ -19,7 +25,7 @@ import type {
   RemoteUploadOptions,
 } from '../../src/deploy/ports/remote-shell.port.js';
 
-import { ProvisionService, type ProvisionServiceOptions } from '../../src/deploy/services/provision.service.js';
+import { type ProvisionRun, ProvisionService } from '../../src/deploy/services/provision.service.js';
 
 function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
   return {
@@ -38,6 +44,54 @@ function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
 const NO_RECORD = Object.assign(new Error('queryMx ENODATA'), { code: 'ENODATA' });
 
 const events: string[] = [];
+
+class FakeApplications implements ApplicationPort {
+  readonly ensured: Array<{ environment: string; host: string }> = [];
+  failures = new Map<string, Error>();
+  results = new Map<string, ApplicationResult>();
+
+  async ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult> {
+    events.push(`apps ${target.name}`);
+    this.ensured.push({ environment: target.name, host: target.server.host });
+    const failure = this.failures.get(target.name);
+    if (failure) {
+      throw failure;
+    }
+
+    return (
+      this.results.get(target.name) ?? {
+        changed: [],
+        configChangedOnDeployed: false,
+        urls: { backend: `https://api.${target.name}.test`, frontend: `https://app.${target.name}.test` },
+      }
+    );
+  }
+}
+
+class FakeDns implements DnsPort {
+  actions = new Map<string, DnsRecordResult['action']>();
+  readonly calls: Array<{ domain: string; type: string; value: string; zone: string }> = [];
+
+  async upsertRecord(params: { domain: string; type: DnsRecordType; value: string; zone: string }): Promise<DnsRecordResult> {
+    events.push(`dns ${params.domain}`);
+    this.calls.push(params);
+
+    return { action: this.actions.get(params.domain) ?? 'created', domain: params.domain, recordType: params.type, value: params.value };
+  }
+}
+
+const applications = new FakeApplications();
+const dns = new FakeDns();
+
+/** The run of a default provision: keeps every current entry, no DNS provider, no changes. */
+function runOf(overrides: Partial<ProvisionRun> & { dns?: DnsPort; dnsProvider?: 'ionos' } = {}): ProvisionRun {
+  return {
+    applications,
+    chooseDeployKeys: (_server, current) => current,
+    fullUpgrade: false,
+    ...overrides,
+  } as ProvisionRun;
+}
 
 class FakePlatform implements PlatformPort {
   readonly audited: string[] = [];
@@ -103,6 +157,7 @@ const silentSpinner: Spinner = { fail() {}, succeed() {}, warn() {} };
 class RecordingLogger implements LoggerPort {
   readonly infos: string[] = [];
   readonly logFilePath = '/dev/null';
+  readonly successes: string[] = [];
   readonly warnings: string[] = [];
 
   error(): void {}
@@ -116,7 +171,9 @@ class RecordingLogger implements LoggerPort {
     return silentSpinner;
   }
 
-  success(): void {}
+  success(message: string): void {
+    this.successes.push(message);
+  }
   warn(message: string): void {
     this.warnings.push(message);
   }
@@ -158,12 +215,16 @@ interface Setup {
 function arrange(
   options: {
     adminPasswordSet?: boolean;
-    chooseDeployKeys?: ProvisionServiceOptions['chooseDeployKeys'];
     dns?: DnsLookup;
     open?: number[];
   } = {},
 ): Setup {
   events.length = 0;
+  applications.ensured.length = 0;
+  applications.failures.clear();
+  applications.results.clear();
+  dns.calls.length = 0;
+  dns.actions.clear();
   const platform = new FakePlatform();
   const shell = new FakeRemoteShell();
   const logger = new RecordingLogger();
@@ -173,7 +234,6 @@ function arrange(
     { logger, platform, remoteShell: shell },
     {
       adminPasswordSet: options.adminPasswordSet ?? false,
-      chooseDeployKeys: options.chooseDeployKeys,
       dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.avvale.com', priority: 10 }] }),
       tcpProbe: probe,
     },
@@ -206,7 +266,206 @@ const DEV_KEY: DeployKeyEntry = {
   publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-dev',
 };
 
+function envTarget(
+  name: string,
+  host: string,
+  domains: { back?: string; front?: string; zone?: string } = {},
+): CoolifyEnvironmentTarget {
+  return {
+    back: {
+      database: undefined,
+      dir: 'backend',
+      dnsZone: domains.zone,
+      domain: domains.back,
+      dotEnvEnc: `.env.${name}.enc`,
+      image: 'ghcr.io/o/p/backend',
+      redis: false,
+    },
+    front: {
+      dnsZone: domains.zone,
+      domain: domains.front,
+      envConfiguration: name,
+      image: 'ghcr.io/o/p/frontend',
+    },
+    name,
+    project: { name: 'p', repo: 'o/p' },
+    server: { host, port: 22, privateKeyPath: '/k', user: 'root' },
+    source: 'main',
+  };
+}
+
+function withEnvironments(host: string, environments: CoolifyEnvironmentTarget[]): CoolifyServerTarget {
+  return { ...target(host), environments };
+}
+
 describe('ProvisionService', () => {
+  describe('application layer', () => {
+    const HOST = '203.0.113.10';
+
+    it('ensures the applications of each environment after the platform of its server, in order', async () => {
+      const { service } = arrange();
+
+      await service.provision(
+        [withEnvironments(HOST, [envTarget('dev', HOST), envTarget('prod', HOST)])],
+        runOf(),
+      );
+
+      expect(events.filter((event) => event === 'ensure' || event.startsWith('apps'))).to.deep.equal([
+        'ensure',
+        'apps dev',
+        'apps prod',
+      ]);
+    });
+
+    it('runs the whole layer of a server before the next server', async () => {
+      const { service } = arrange();
+
+      await service.provision(
+        [
+          withEnvironments('203.0.113.10', [envTarget('dev', '203.0.113.10')]),
+          withEnvironments('203.0.113.11', [envTarget('prod', '203.0.113.11')]),
+        ],
+        runOf(),
+      );
+
+      expect(events.filter((event) => event === 'ensure' || event.startsWith('apps'))).to.deep.equal([
+        'ensure',
+        'apps dev',
+        'ensure',
+        'apps prod',
+      ]);
+    });
+
+    it('prints the public URL of each application', async () => {
+      const { logger, service } = arrange();
+
+      await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
+
+      const output = logger.infos.join('\n');
+      expect(output).to.include('prod backend: https://api.prod.test');
+      expect(output).to.include('prod frontend: https://app.prod.test');
+    });
+
+    it('stops at a failing environment, naming the environment and the server', async () => {
+      const { service } = arrange();
+      applications.failures.set('dev', new Error('the API refused'));
+
+      const message = await rejection(
+        service.provision(
+          [withEnvironments(HOST, [envTarget('dev', HOST), envTarget('prod', HOST)])],
+          runOf(),
+        ),
+      );
+
+      expect(message).to.include(HOST);
+      expect(message).to.include('environment dev');
+      expect(message).to.include('the API refused');
+      expect(applications.ensured.map((entry) => entry.environment)).to.deep.equal(['dev']);
+    });
+
+    it('summarizes the changed items per layer', async () => {
+      const { logger, platform, service } = arrange();
+      platform.ensureResults.set(HOST, { changed: [{ area: 'firewall', description: 'Allow routed HTTP' }] });
+      applications.results.set('prod', {
+        changed: [{ area: 'application', description: 'created application prod-backend' }],
+        configChangedOnDeployed: false,
+        urls: { backend: 'https://b', frontend: 'https://f' },
+      });
+      const lines = logger.successes;
+
+      await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
+
+      expect(lines.some((line) => line.includes('1 item(s) changed') && line.includes('firewall'))).to.equal(true);
+      expect(
+        lines.some((line) => line.includes('prod: 1 application item(s) changed') && line.includes('created application prod-backend')),
+      ).to.equal(true);
+    });
+
+    it('prints the "applies at the next deploy" line only when a deployed configuration changed', async () => {
+      const { logger, service } = arrange();
+      applications.results.set('prod', {
+        changed: [{ area: 'application', description: 'variable X updated' }],
+        configChangedOnDeployed: true,
+        urls: { backend: 'https://b', frontend: 'https://f' },
+      });
+
+      await service.provision(
+        [withEnvironments(HOST, [envTarget('dev', HOST), envTarget('prod', HOST)])],
+        runOf(),
+      );
+
+      const output = logger.infos.join('\n');
+      expect(output).to.include('catalyst deploy --env prod');
+      expect(output).to.not.include('catalyst deploy --env dev');
+    });
+
+    describe('DNS', () => {
+      it('case 1: upserts one A record per target with a domain, before ensureApplications', async () => {
+        const { service } = arrange();
+        const env = envTarget('prod', HOST, { back: 'api.example.com', front: 'app.example.com', zone: 'example.com' });
+
+        await service.provision([withEnvironments(HOST, [env])], runOf({ dns, dnsProvider: 'ionos' }));
+
+        expect(dns.calls).to.deep.equal([
+          { domain: 'api.example.com', type: 'A', value: HOST, zone: 'example.com' },
+          { domain: 'app.example.com', type: 'A', value: HOST, zone: 'example.com' },
+        ]);
+        expect(events.filter((event) => event.startsWith('dns') || event.startsWith('apps'))).to.deep.equal([
+          'dns api.example.com',
+          'dns app.example.com',
+          'apps prod',
+        ]);
+      });
+
+      it('case 1: calls the DNS port only for a target that declares a domain', async () => {
+        const { service } = arrange();
+
+        await service.provision(
+          [withEnvironments(HOST, [envTarget('prod', HOST, { back: 'api.example.com', zone: 'example.com' })])],
+          runOf({ dns, dnsProvider: 'ionos' }),
+        );
+
+        expect(dns.calls.map((call) => call.domain)).to.deep.equal(['api.example.com']);
+      });
+
+      it('does not count an unchanged record as a changed item', async () => {
+        const { logger, service } = arrange();
+        dns.actions.set('api.example.com', 'unchanged');
+        const lines = logger.successes;
+
+        await service.provision(
+          [withEnvironments(HOST, [envTarget('prod', HOST, { back: 'api.example.com', zone: 'example.com' })])],
+          runOf({ dns, dnsProvider: 'ionos' }),
+        );
+
+        expect(lines.join('\n')).to.include('0 application item(s) changed');
+      });
+
+      it('reports a created record as a changed item', async () => {
+        const { logger, service } = arrange();
+        const lines = logger.successes;
+
+        await service.provision(
+          [withEnvironments(HOST, [envTarget('prod', HOST, { back: 'api.example.com', zone: 'example.com' })])],
+          runOf({ dns, dnsProvider: 'ionos' }),
+        );
+
+        expect(lines.join('\n')).to.include('dns: created A record api.example.com');
+      });
+
+      it('cases 2 and 3: never call a DNS port, because none is wired', async () => {
+        const { service } = arrange();
+
+        await service.provision(
+          [withEnvironments(HOST, [envTarget('prod', HOST, { back: 'api.example.com', front: 'app.example.com' })])],
+          runOf(),
+        );
+
+        expect(dns.calls).to.deep.equal([]);
+      });
+    });
+  });
+
   describe('deploy keys', () => {
     const HOST = '203.0.113.10';
 
@@ -214,7 +473,7 @@ describe('ProvisionService', () => {
       const { platform, service } = arrange();
       platform.serverKeys.set(HOST, [PROD_KEY]);
 
-      await service.provision([target(HOST)]);
+      await service.provision([target(HOST)], runOf());
 
       expect(events.slice(0, 2)).to.deep.equal(['read keys', 'ensure']);
     });
@@ -223,7 +482,7 @@ describe('ProvisionService', () => {
       const { platform, service } = arrange();
       platform.serverKeys.set(HOST, [PROD_KEY, DEV_KEY]);
 
-      await service.provision([target(HOST)]);
+      await service.provision([target(HOST)], runOf());
 
       expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([PROD_KEY, DEV_KEY]);
     });
@@ -231,15 +490,18 @@ describe('ProvisionService', () => {
     it('passes the chosen kept keys plus rotated candidates to ensurePlatform', async () => {
       const candidate: DeployKeyEntry = { ...DEV_KEY, publicKey: DEV_KEY.publicKey.replace('AAAAA', 'BBBBB') };
       const seen: DeployKeyEntry[][] = [];
-      const { platform, service } = arrange({
-        chooseDeployKeys(_server, current) {
-          seen.push(current);
-          return [...current.filter((entry) => entry.environment === 'prod'), candidate];
-        },
-      });
+      const { platform, service } = arrange();
       platform.serverKeys.set(HOST, [PROD_KEY, DEV_KEY]);
 
-      await service.provision([target(HOST)]);
+      await service.provision(
+        [target(HOST)],
+        runOf({
+          chooseDeployKeys(_server, current) {
+            seen.push(current);
+            return [...current.filter((entry) => entry.environment === 'prod'), candidate];
+          },
+        }),
+      );
 
       expect(seen).to.deep.equal([[PROD_KEY, DEV_KEY]]);
       expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([PROD_KEY, candidate]);
@@ -248,13 +510,13 @@ describe('ProvisionService', () => {
     it('gives a server that holds no entries an empty list', async () => {
       const { platform, service } = arrange();
 
-      await service.provision([target(HOST)]);
+      await service.provision([target(HOST)], runOf());
 
       expect(platform.ensureOptions[0]?.deployKeys).to.deep.equal([]);
     });
 
     it('hands the audit the keys read from the server, never chosen ones', async () => {
-      const { platform, service } = arrange({ chooseDeployKeys: () => [] });
+      const { platform, service } = arrange();
       platform.serverKeys.set(HOST, [PROD_KEY]);
 
       await service.audit([target(HOST)]);
@@ -268,7 +530,7 @@ describe('ProvisionService', () => {
     it('ensures the platform once per target, in order', async () => {
       const { platform, service } = arrange();
 
-      await service.provision([target('203.0.113.10'), target('203.0.113.11')]);
+      await service.provision([target('203.0.113.10'), target('203.0.113.11')], runOf());
 
       expect(platform.ensured).to.deep.equal(['203.0.113.10', '203.0.113.11']);
     });
@@ -276,8 +538,8 @@ describe('ProvisionService', () => {
     it('does not ask for the full upgrade unless the run requests it', async () => {
       const { platform, service } = arrange();
 
-      await service.provision([target('203.0.113.10')]);
-      await service.provision([target('203.0.113.10')], { fullUpgrade: true });
+      await service.provision([target('203.0.113.10')], runOf());
+      await service.provision([target('203.0.113.10')], runOf({ fullUpgrade: true }));
 
       expect(platform.ensureOptions).to.deep.equal([
         { deployKeys: [], fullUpgrade: false },
@@ -300,7 +562,7 @@ describe('ProvisionService', () => {
         changed: [{ area: 'ssh', description: 'Write the SSH hardening drop-in' }],
       });
 
-      await service.provision([target('203.0.113.10')]);
+      await service.provision([target('203.0.113.10')], runOf());
 
       const checks = accessChecks(shell);
       expect(checks).to.have.length(1);
@@ -313,7 +575,7 @@ describe('ProvisionService', () => {
         changed: [{ area: 'firewall', description: 'Allow routed HTTP' }],
       });
 
-      await service.provision([target('203.0.113.10')]);
+      await service.provision([target('203.0.113.10')], runOf());
 
       expect(accessChecks(shell)).to.deep.equal([]);
     });
@@ -325,7 +587,7 @@ describe('ProvisionService', () => {
       });
       shell.result = { exitCode: 255, stderr: 'Permission denied', stdout: '' };
 
-      const message = await rejection(service.provision([target('203.0.113.10')]));
+      const message = await rejection(service.provision([target('203.0.113.10')], runOf()));
 
       expect(message).to.include('203.0.113.10');
     });
@@ -333,7 +595,7 @@ describe('ProvisionService', () => {
     it('prints the tunnel command of every server after all succeeded', async () => {
       const { logger, service } = arrange();
 
-      await service.provision([target('203.0.113.10'), target('203.0.113.11')]);
+      await service.provision([target('203.0.113.10'), target('203.0.113.11')], runOf());
 
       const output = logger.infos.join('\n');
       expect(output).to.include('root@203.0.113.10');
@@ -346,11 +608,10 @@ describe('ProvisionService', () => {
       platform.failures.set('203.0.113.11', new Error('the playbook failed'));
 
       const message = await rejection(
-        service.provision([
-          target('203.0.113.10'),
-          target('203.0.113.11'),
-          target('203.0.113.12'),
-        ]),
+        service.provision(
+          [target('203.0.113.10'), target('203.0.113.11'), target('203.0.113.12')],
+          runOf(),
+        ),
       );
 
       expect(message).to.include('203.0.113.11');
@@ -367,7 +628,7 @@ describe('ProvisionService', () => {
         });
 
         const message = await rejection(
-          service.provision([target('203.0.113.10', 'ops@example.com')]),
+          service.provision([target('203.0.113.10', 'ops@example.com')], runOf()),
         );
 
         expect(message).to.include('deployment.coolify.admin.email');
@@ -383,7 +644,7 @@ describe('ProvisionService', () => {
         });
 
         const message = await rejection(
-          service.provision([target('203.0.113.10', 'ops@nowhere.invalid')]),
+          service.provision([target('203.0.113.10', 'ops@nowhere.invalid')], runOf()),
         );
 
         expect(message).to.include('deployment.coolify.admin.email');
@@ -394,7 +655,7 @@ describe('ProvisionService', () => {
       it('accepts a domain with an MX record', async () => {
         const { platform, service } = arrange({ adminPasswordSet: true });
 
-        await service.provision([target('203.0.113.10')]);
+        await service.provision([target('203.0.113.10')], runOf());
 
         expect(platform.ensured).to.deep.equal(['203.0.113.10']);
       });
@@ -405,7 +666,7 @@ describe('ProvisionService', () => {
           dns: lookupOf({ a: ['192.0.2.1'] }),
         });
 
-        await service.provision([target('203.0.113.10')]);
+        await service.provision([target('203.0.113.10')], runOf());
       });
 
       it('accepts a domain that only has an AAAA record', async () => {
@@ -414,14 +675,14 @@ describe('ProvisionService', () => {
           dns: lookupOf({ aaaa: ['2001:db8::1'] }),
         });
 
-        await service.provision([target('203.0.113.10')]);
+        await service.provision([target('203.0.113.10')], runOf());
       });
 
       it('does not look anything up when the admin password is not set', async () => {
         const dns = lookupOf({});
         const { platform, service } = arrange({ adminPasswordSet: false, dns });
 
-        await service.provision([target('203.0.113.10', 'ops@example.com')]);
+        await service.provision([target('203.0.113.10', 'ops@example.com')], runOf());
 
         expect(dns.calls).to.equal(0);
         expect(platform.ensured).to.deep.equal(['203.0.113.10']);

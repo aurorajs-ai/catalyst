@@ -1,9 +1,14 @@
 import type { DnsLookup } from '../domain/admin-email-domain.js';
 import type { DeployKeyEntry } from '../domain/deploy-key.js';
-import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
+import type {
+  CoolifyEnvironmentTarget,
+  CoolifyServerTarget,
+} from '../domain/deployment-resolver.js';
 import type { TcpProbe } from '../domain/port-probe.js';
+import type { ApplicationPort } from '../ports/application.port.js';
+import type { DnsPort } from '../ports/dns.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
-import type { EnsureOptions, PlatformItem, PlatformPort } from '../ports/platform.port.js';
+import type { PlatformItem, PlatformPort } from '../ports/platform.port.js';
 import type { RemoteShellPort } from '../ports/remote-shell.port.js';
 
 import { assertAdminEmailDomain } from '../domain/admin-email-domain.js';
@@ -21,19 +26,29 @@ export interface ProvisionPorts {
 export interface ProvisionServiceOptions {
   /** True when `CATALYST_COOLIFY_ADMIN_PASSWORD` is set: the admin email domain is then checked. */
   adminPasswordSet: boolean;
-  /**
-   * Picks the deploy keys a server must hold after `provision`, given the entries it holds now:
-   * the kept ones plus the rotated candidates. Without it every current entry is kept.
-   */
-  chooseDeployKeys?: (
-    server: CoolifyServerTarget,
-    current: DeployKeyEntry[],
-  ) => DeployKeyEntry[];
   /** Defaults to `node:dns/promises`. */
   dnsLookup?: DnsLookup;
   /** Defaults to a `node:net` connection. */
   tcpProbe?: TcpProbe;
 }
+
+/**
+ * DNS is wired only for a declared provider: a `dns` port exists exactly when `dnsProvider` is
+ * `ionos`, so a target with a zone and no port is a type error, not a silent skip.
+ */
+export type DnsWiring = { dns: DnsPort; dnsProvider: 'ionos' } | { dns?: undefined; dnsProvider?: undefined };
+
+/** What one `provision` run needs beyond the server layer: the application layer and its inputs. */
+export type ProvisionRun = DnsWiring & {
+  applications: ApplicationPort;
+  /**
+   * Picks the deploy keys a server must hold after the run, given the entries it holds now: the
+   * kept ones plus the rotated candidates. Required: nothing is kept by default.
+   */
+  chooseDeployKeys: (server: CoolifyServerTarget, current: DeployKeyEntry[]) => DeployKeyEntry[];
+  /** Run the full `apt upgrade: dist` besides the security updates. */
+  fullUpgrade: boolean;
+};
 
 export interface ServerAudit {
   drifted: PlatformItem[];
@@ -87,16 +102,14 @@ export class ProvisionService {
     };
   }
 
-  async provision(
-    targets: CoolifyServerTarget[],
-    options?: EnsureOptions,
-  ): Promise<void> {
+  async provision(targets: CoolifyServerTarget[], run: ProvisionRun): Promise<void> {
     const { logger, platform } = this.ports;
-    const ensureOptions = options ?? { fullUpgrade: false };
 
     if (this.options.adminPasswordSet) {
       await this.checkAdminEmails(targets);
     }
+
+    const deployCommands: string[] = [];
 
     for (const server of targets) {
       logger.header(`Provision ${server.host}`);
@@ -104,9 +117,9 @@ export class ProvisionService {
       // eslint-disable-next-line no-await-in-loop
       const result = await this.inServer(server, async () => {
         const current = await platform.readDeployKeys(server);
-        const deployKeys = this.options.chooseDeployKeys?.(server, current) ?? current;
+        const deployKeys = run.chooseDeployKeys(server, current);
 
-        return platform.ensurePlatform(server, { ...ensureOptions, deployKeys });
+        return platform.ensurePlatform(server, { deployKeys, fullUpgrade: run.fullUpgrade });
       });
       logger.success(
         `${server.host}: ${result.changed.length} item(s) changed${result.changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
@@ -116,6 +129,22 @@ export class ProvisionService {
         // eslint-disable-next-line no-await-in-loop
         await this.inServer(server, () => this.confirmAccess(server));
       }
+
+      for (const environment of server.environments) {
+        // eslint-disable-next-line no-await-in-loop
+        const applied = await this.inEnvironment(server, environment, () =>
+          this.provisionEnvironment(server, environment, run),
+        );
+        if (applied) {
+          deployCommands.push(environment.name);
+        }
+      }
+    }
+
+    for (const environment of deployCommands) {
+      logger.info(
+        `Configuration changed: it applies at the next "catalyst deploy --env ${environment}".`,
+      );
     }
 
     for (const server of targets) {
@@ -149,6 +178,19 @@ export class ProvisionService {
     }
   }
 
+  /** A failing environment stops the run, naming the environment and its server. */
+  private async inEnvironment<T>(
+    server: CoolifyServerTarget,
+    environment: CoolifyEnvironmentTarget,
+    action: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await action();
+    } catch (error) {
+      throw new Error(`${server.host}: environment ${environment.name} failed: ${(error as Error).message}`);
+    }
+  }
+
   /** Names the server in any failure, so a multi-server run says where it stopped. */
   private async inServer<T>(
     server: CoolifyServerTarget,
@@ -162,5 +204,45 @@ export class ProvisionService {
         message.includes(server.host) ? message : `${server.host}: ${message}`,
       );
     }
+  }
+
+  /** Returns whether the variables of an already deployed application changed. */
+  private async provisionEnvironment(
+    server: CoolifyServerTarget,
+    environment: CoolifyEnvironmentTarget,
+    run: ProvisionRun,
+  ): Promise<boolean> {
+    const { logger } = this.ports;
+    const changed: PlatformItem[] = [];
+
+    // The record must exist before Traefik asks Let's Encrypt for the certificate.
+    if (run.dnsProvider === 'ionos') {
+      for (const side of [environment.back, environment.front]) {
+        if (side.domain) {
+          // eslint-disable-next-line no-await-in-loop
+          const record = await run.dns.upsertRecord({
+            domain: side.domain,
+            type: 'A',
+            value: server.host,
+            zone: side.dnsZone as string,
+          });
+          if (record.action !== 'unchanged') {
+            changed.push({ area: 'dns', description: `${record.action} A record ${record.domain} -> ${server.host}` });
+          }
+        }
+      }
+    }
+
+    const result = await run.applications.ensureApplications(environment);
+    changed.push(...result.changed);
+
+    logger.success(
+      `${server.host}/${environment.name}: ${changed.length} application item(s) changed${changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
+    );
+    logger.info(
+      `${environment.name} backend: ${result.urls.backend}\n${environment.name} frontend: ${result.urls.frontend}`,
+    );
+
+    return result.configChangedOnDeployed;
   }
 }

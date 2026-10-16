@@ -2,13 +2,13 @@ import 'dotenv/config';
 import { Command, Flags } from '@oclif/core';
 
 import type { AuroraConfig } from '../../deploy/domain/config.js';
-import type {
-  CoolifyServerTarget,
-  ResolvedDeployment,
-} from '../../deploy/domain/deployment-resolver.js';
+import type { ResolvedDeployment } from '../../deploy/domain/deployment-resolver.js';
+import type { CiCdPort } from '../../deploy/ports/cicd.port.js';
 import type { LoggerPort } from '../../deploy/ports/logger.port.js';
-import type { EnsureOptions } from '../../deploy/ports/platform.port.js';
+import type { RemoteShellPort } from '../../deploy/ports/remote-shell.port.js';
+import type { ProvisionRun } from '../../deploy/services/provision.service.js';
 
+import { OpenSshRemoteShellAdapter } from '../../deploy/adapters/openssh-remote-shell.adapter.js';
 import { loadConfig } from '../../deploy/domain/config.js';
 import { loadCredentials } from '../../deploy/domain/credentials.js';
 import { resolveDeployment } from '../../deploy/domain/deployment-resolver.js';
@@ -18,8 +18,13 @@ import {
 } from '../../deploy/domain/plan-builder.js';
 import { resolvePlanFiles } from '../../deploy/domain/plan-resolver.js';
 import {
+  type CoolifyInputsIo,
   createAdapters,
   createCoolifyAdapters,
+  createCoolifyRun,
+  createGithubCicd,
+  defaultCoolifyInputsIo,
+  readCoolifyAppSecrets,
   readCoolifySecrets,
 } from '../../deploy/factories/adapter.factory.js';
 import { DeployService } from '../../deploy/services/deploy.service.js';
@@ -27,13 +32,14 @@ import { ProvisionService } from '../../deploy/services/provision.service.js';
 
 export default class Provision extends Command {
   static override description =
-    'Provision Aurora project infrastructure (DNS + Hosting + CI/CD secrets).';
+    'Provision Aurora project infrastructure. Plesk: DNS, hosting and CI/CD secrets. Coolify: the server layer and the application layer (project, PostgreSQL and Redis if declared, both applications, their variables, the deploy trigger and its GitHub secret and variables).';
   static override examples = [
     '<%= config.bin %> provision --ftp-password s3cret',
     '<%= config.bin %> provision --env dev --target back',
     '<%= config.bin %> provision --skip-dns --skip-cicd',
     'FTP_PASSWORD=x aurora provision          # global password for all envs',
     'DEV_FTP_PASSWORD=x PROD_FTP_PASSWORD=y aurora provision  # per-env passwords',
+    'CATALYST_GHCR_TOKEN=ghp_x <%= config.bin %> provision --env prod   # Coolify: servers and applications',
   ];
   static override flags = {
     config: Flags.string({
@@ -86,6 +92,15 @@ export default class Provision extends Command {
     }),
   };
 
+  /** The GitHub side of the deploy trigger. */
+  protected createCicd(logger: LoggerPort): CiCdPort {
+    return createGithubCicd(logger);
+  }
+
+  protected createRemoteShell(): RemoteShellPort {
+    return new OpenSshRemoteShellAdapter();
+  }
+
   protected createService(): { logger: LoggerPort; service: ProvisionService } {
     const secrets = readCoolifySecrets();
     const ports = createCoolifyAdapters(secrets);
@@ -96,6 +111,30 @@ export default class Provision extends Command {
     return { logger: ports.logger, service };
   }
 
+  protected inputsIo(): CoolifyInputsIo {
+    return defaultCoolifyInputsIo();
+  }
+
+  /**
+   * Reads every local input and builds the application layer. It runs before the service makes
+   * its first remote call, so a missing file, key, token or GitHub login stops the run untouched.
+   */
+  protected async prepareRun(
+    deployment: Extract<ResolvedDeployment, { provider: 'coolify' }>,
+    logger: LoggerPort,
+    fullUpgrade: boolean,
+  ): Promise<ProvisionRun> {
+    return createCoolifyRun({
+      cicd: this.createCicd(logger),
+      deployment,
+      fullUpgrade,
+      logger,
+      platformSecrets: readCoolifySecrets(),
+      remoteShell: this.createRemoteShell(),
+      secrets: readCoolifyAppSecrets(deployment, this.inputsIo()),
+    });
+  }
+
   public async run(): Promise<void> {
     const { flags } = await this.parse(Provision);
 
@@ -104,9 +143,7 @@ export default class Provision extends Command {
 
     const deployment = this.resolveDeployment(config, environments);
     if (deployment.provider === 'coolify') {
-      await this.provisionCoolify(deployment.servers, {
-        fullUpgrade: flags['full-upgrade'],
-      });
+      await this.provisionCoolify(deployment, flags['full-upgrade']);
       return;
     }
 
@@ -176,13 +213,14 @@ export default class Provision extends Command {
   }
 
   private async provisionCoolify(
-    servers: CoolifyServerTarget[],
-    options: EnsureOptions,
+    deployment: Extract<ResolvedDeployment, { provider: 'coolify' }>,
+    fullUpgrade: boolean,
   ): Promise<void> {
     const { logger, service } = this.createService();
 
     try {
-      await service.provision(servers, options);
+      const run = await this.prepareRun(deployment, logger, fullUpgrade);
+      await service.provision(deployment.servers, run);
     } catch (error) {
       logger.logError('Coolify provisioning failed', error);
       this.error((error as Error).message);

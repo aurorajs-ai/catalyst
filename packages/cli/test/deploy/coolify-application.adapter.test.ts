@@ -434,7 +434,7 @@ function arrange(
       ['prod', { fingerprint: CANDIDATE.fingerprint, privateKey: CANDIDATE.privateKey }],
     ]),
     ghcrToken: 'ghcrToken' in options ? options.ghcrToken : GHCR_TOKEN,
-    oauth: { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC },
+    oauth: new Map([['prod', { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC }]]),
     runtime: new Map([['prod', options.decrypted ?? DECRYPTED]]),
     sudoPassword: SUDO_PASSWORD,
   };
@@ -853,6 +853,32 @@ describe('CoolifyApplicationAdapter', () => {
       const result = await changed.adapter.ensureApplications(makeTarget());
 
       expect(result.configChangedOnDeployed).to.equal(false);
+    });
+  });
+
+  describe('public URLs', () => {
+    it('are https://<domain> when the domains are declared', async () => {
+      const { adapter } = arrange();
+
+      const result = await adapter.ensureApplications(makeTarget());
+
+      expect(result.urls).to.deep.equal({
+        backend: 'https://api.example.test',
+        frontend: 'https://app.example.test',
+      });
+    });
+
+    it('are what Coolify returns when no domain is declared (provisional until 1.9)', async () => {
+      const { adapter } = arrange();
+      const target = makeTarget();
+      target.back.domain = undefined;
+      target.front.domain = undefined;
+
+      const first = await adapter.ensureApplications(target);
+      const second = await adapter.ensureApplications(target);
+
+      expect(first.urls).to.deep.equal({ backend: 'https://generated.example', frontend: 'https://generated.example' });
+      expect(second.urls).to.deep.equal(first.urls);
     });
   });
 

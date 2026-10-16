@@ -85,7 +85,7 @@ export interface CoolifyServerTarget {
 }
 
 export type ResolvedDeployment =
-  | { provider: 'coolify'; servers: CoolifyServerTarget[] }
+  | { dnsProvider: 'ionos' | undefined; provider: 'coolify'; servers: CoolifyServerTarget[] }
   | { provider: 'plesk' };
 
 /** Side effects of the resolver, injectable so tests need no real key files. */
@@ -493,5 +493,9 @@ export function resolveDeployment(
     );
   }
 
-  return { provider: 'coolify', servers: [...servers.values()] };
+  return {
+    dnsProvider: config.deployment!.dns?.provider as 'ionos' | undefined,
+    provider: 'coolify',
+    servers: [...servers.values()],
+  };
 }
