@@ -1,0 +1,27 @@
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
+import type { PlatformItem } from './platform.port.js';
+
+export interface ApplicationResult {
+  /** Everything the run created or changed, by layer area. Labels carry names, never values. */
+  changed: PlatformItem[];
+  /** True when the variables of an application that had already been deployed changed: they apply at its next deployment. */
+  configChangedOnDeployed: boolean;
+}
+
+/**
+ * Port for the application layer of one environment: the project, its
+ * databases, the two applications, their variables and the deploy trigger.
+ * It speaks intent, so how a platform (Coolify) is driven stays in the adapter.
+ *
+ * Secret contract: every secret (decrypted runtime variables, OAuth keys,
+ * registry token, deploy keys) comes in through the adapter's constructor,
+ * never through this method, and no secret is ever part of a result, a log
+ * line or an error message.
+ *
+ * `ensureApplications` is idempotent: a second run against an unchanged state
+ * reports no change and writes nothing. It never deletes a resource. It rejects
+ * when a resource cannot reach the declared state.
+ */
+export interface ApplicationPort {
+  ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult>;
+}

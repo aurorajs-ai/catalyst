@@ -27,7 +27,7 @@
   - whether Let's Encrypt issues a certificate for it.
   Verify by recording each result under design.md (M8). If the domain is not stable, stop and ask the owner before task 6.6 (design decision 3b)
 - [ ] 1.10 (Optional evidence, only if the owner supplies an IONOS zone and API key.) Run `IonosDnsAdapter.upsertRecord` for an A record in that zone twice. Verify `created`, then `unchanged`, and record the result under design.md
-- [ ] 1.11 Domain change on the 1.3 VM. PATCH an existing docker-image application's `domains` to a new value, deploy it, and check whether the Traefik labels (`docker inspect`) and the proxy route follow the new domain. Verify by recording the result under design.md (M3 addendum). If they do not follow, apply design decision 3's port rule to domains in task 6.6
+- [x] 1.11 Domain change on the 1.3 VM. PATCH an existing docker-image application's `domains` to a new value, deploy it, and check whether the Traefik labels (`docker inspect`) and the proxy route follow the new domain. Verify by recording the result under design.md (M3 addendum). If they do not follow, apply design decision 3's port rule to domains in task 6.6
 
 ## 2. Declarations (config and resolver)
 
@@ -104,12 +104,12 @@
 
 ## 6. Application port, curl transport and Coolify adapter
 
-- [ ] 6.1 Create `src/deploy/ports/application.port.ts` (`ensureApplications`, `ApplicationResult`) with the JSDoc secret contract. Verify that it compiles in the test run
-- [ ] 6.2 RED: create `test/deploy/curl-config.test.ts`. Escape `\`, `"` and newlines; handle a multiline PEM and a `$`; build the argv from constants plus a validated path; reject a path with shell metacharacters; parse the status code from the last line. Verify that the tests fail
-- [ ] 6.3 GREEN: implement `src/deploy/domain/curl-config.ts`. Verify that the 6.2 tests pass
-- [ ] 6.4 RED: create `test/deploy/coolify-token.test.ts` for the tinker command builders: create the session token (`currentTeam` 0, ability `root`), with success only when the last stdout line is `TOKEN=…` (an exit 0 without it is a failure), create the deploy token (abilities `['deploy','read']`) as one server-side pipe ending in `test -s <file> && echo CATALYST_OK`, with success only on that marker, built into `install -m 0400 -o catalyst-deploy … /var/lib/catalyst-deploy/<env>.token`, whose stdout is empty, and revoke by id. Parse the plain session token from stdout, and verify that no argv holds a token and that the deploy-token command returns no token. Verify that the tests fail
-- [ ] 6.5 GREEN: implement `src/deploy/domain/coolify-token.ts`. Verify that the 6.4 tests pass
-- [ ] 6.6 RED: create `test/deploy/coolify-desired-state.test.ts` from the M3 fixtures. Cover:
+- [x] 6.1 Create `src/deploy/ports/application.port.ts` (`ensureApplications`, `ApplicationResult`) with the JSDoc secret contract. Verify that it compiles in the test run
+- [x] 6.2 RED: create `test/deploy/curl-config.test.ts`. Escape `\`, `"` and newlines; handle a multiline PEM and a `$`; build the argv from constants plus a validated path; reject a path with shell metacharacters; parse the status code from the last line. Verify that the tests fail
+- [x] 6.3 GREEN: implement `src/deploy/domain/curl-config.ts`. Verify that the 6.2 tests pass
+- [x] 6.4 RED: create `test/deploy/coolify-token.test.ts` for the tinker command builders: create the session token (`currentTeam` 0, ability `root`), with success only when the last stdout line is `TOKEN=…` (an exit 0 without it is a failure), create the deploy token (abilities `['deploy','read']`) as one server-side pipe ending in `test -s <file> && echo CATALYST_OK`, with success only on that marker, built into `install -m 0400 -o catalyst-deploy … /var/lib/catalyst-deploy/<env>.token`, whose stdout is empty, and revoke by id. Parse the plain session token from stdout, and verify that no argv holds a token and that the deploy-token command returns no token. Verify that the tests fail
+- [x] 6.5 GREEN: implement `src/deploy/domain/coolify-token.ts`. Verify that the 6.4 tests pass
+- [x] 6.6 RED: create `test/deploy/coolify-desired-state.test.ts` from the M3 fixtures. Cover:
   - the request bodies for the project, environment, PostgreSQL (generated password only on create), the declared Redis, both applications (image `:<env>`; `https://<domain>` with `autogenerate_domain: false` when declared, and the 1.9 generation parameter when not; ports, health checks, `instant_deploy: false`) and the uploads volume;
   - the diff:
     - reads `fqdn` against the desired `domains`, and only `is_preview: false` variable rows;
@@ -121,7 +121,7 @@
   - no bounded-context name and no secret in any item label.
 
   Verify that the tests fail
-- [ ] 6.7 GREEN: implement `src/deploy/domain/coolify-desired-state.ts` and `coolify-diff.ts`. Verify that the 6.6 tests pass
+- [x] 6.7 GREEN: implement `src/deploy/domain/coolify-desired-state.ts` and `coolify-diff.ts`. Verify that the 6.6 tests pass
 - [ ] 6.8 RED: create `test/deploy/coolify-application.adapter.test.ts` with a fake `RemoteShellPort` and a fake `CiCdPort`. Assert:
   - the call order of design decision 3;
   - the session token is revoked on success and when any step throws;

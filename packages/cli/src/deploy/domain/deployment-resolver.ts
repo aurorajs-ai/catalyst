@@ -59,7 +59,16 @@ export interface CoolifyEnvironmentTarget {
   front: CoolifyFrontTarget;
   name: string;
   project: { name: string; repo: string };
+  /** The server that hosts the environment: where the application layer connects. */
+  server: ServerAddress;
   source: string;
+}
+
+export interface ServerAddress {
+  host: string;
+  port: number;
+  privateKeyPath: string;
+  user: string;
 }
 
 export interface CoolifyServerTarget {
@@ -283,6 +292,7 @@ function resolveEnvironment(
   config: AuroraConfig,
   envName: string,
   env: EnvironmentConfig,
+  server: ServerAddress | undefined,
   errors: string[],
 ): CoolifyEnvironmentTarget | undefined {
   const before = errors.length;
@@ -329,7 +339,7 @@ function resolveEnvironment(
     }
   }
 
-  if (errors.length > before || !back || !front) {
+  if (errors.length > before || !back || !front || !server) {
     return undefined;
   }
 
@@ -353,6 +363,7 @@ function resolveEnvironment(
     },
     name: envName,
     project: { name: config.project.name, repo: config.project.repo },
+    server,
     source: env.source,
   };
 }
@@ -450,7 +461,7 @@ export function resolveDeployment(
       errors,
     );
 
-    const environment = resolveEnvironment(config, envName, env, errors);
+    const environment = resolveEnvironment(config, envName, env, resolved, errors);
 
     if (!resolved) {
       continue;

@@ -409,6 +409,12 @@ describe('resolveDeployment', () => {
                 },
                 name: 'prod',
                 project: { name: 'p', repo: 'o/p' },
+                server: {
+                  host: '203.0.113.10',
+                  port: 22,
+                  privateKeyPath: KEY,
+                  user: 'root',
+                },
                 source: 'main',
               },
             ],
@@ -749,6 +755,22 @@ describe('resolveDeployment', () => {
       expect(
         servers.map((entry) => entry.environments.map((env) => env.name)),
       ).to.deep.equal([['dev', 'qa'], ['prod']]);
+    });
+
+    it('gives each environment the address of its own server', () => {
+      const other = makeServer({ host: '198.51.100.7' });
+      const environments = environmentsOf(
+        resolveDeployment(
+          makeConfig({ envs: { dev: makeServer(), prod: other } }),
+          ['dev', 'prod'],
+          io,
+        ),
+      );
+
+      expect(environments.map((env) => env.server.host)).to.deep.equal([
+        '203.0.113.10',
+        '198.51.100.7',
+      ]);
     });
 
     it('only validates the selected environments', () => {
