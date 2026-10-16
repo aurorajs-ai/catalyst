@@ -1,0 +1,872 @@
+/* eslint-disable camelcase -- Coolify API field names are snake_case */
+import { expect } from 'chai';
+
+import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+import type {
+  RemoteRunOptions,
+  RemoteRunResult,
+  RemoteShellPort,
+  RemoteUploadOptions,
+} from '../../src/deploy/ports/remote-shell.port.js';
+
+import {
+  CoolifyApplicationAdapter,
+  type CoolifyApplicationSecrets,
+} from '../../src/deploy/adapters/coolify-application.adapter.js';
+import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
+import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
+
+const SESSION_TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
+const GHCR_TOKEN = 'ghp_RegistryTokenSecretValue0123456789';
+const SUDO_PASSWORD = 'Sudo-Secret-Value-1!';
+const PG_PASSWORD = 'GENERATED-PG-SECRET';
+const REDIS_PASSWORD = 'GENERATED-REDIS-SECRET';
+const PEM_PRIVATE = '-----BEGIN RSA PRIVATE KEY-----\nOAUTH-PRIVATE-SECRET\n-----END RSA PRIVATE KEY-----\n';
+const PEM_PUBLIC = '-----BEGIN RSA PUBLIC KEY-----\nOAUTH-PUBLIC\n-----END RSA PUBLIC KEY-----\n';
+const DECRYPTED = { APP_CORS_ORIGIN: 'https://app.example.test', MAILER_SECRET: 'MAILER-SECRET-VALUE' };
+
+const CANDIDATE = deployKeyFromSeed(Buffer.alloc(32, 1), 'prod');
+const OLD_KEY = deployKeyFromSeed(Buffer.alloc(32, 2), 'prod');
+const entryLine = (publicKey: string): string =>
+  `restrict,command="/usr/local/lib/catalyst/catalyst-deploy prod" ${publicKey}\n`;
+const HOST_KEYS = 'ssh-ed25519 AAAAhostkey root@srv\nssh-rsa AAAArsa root@srv\n';
+
+interface ApiCall {
+  body: Record<string, unknown> | undefined;
+  method: string;
+  path: string;
+}
+
+interface Row {
+  is_buildtime: boolean;
+  is_literal: boolean;
+  is_multiline: boolean;
+  is_preview: boolean;
+  is_runtime: boolean;
+  key: string;
+  uuid: string;
+  value: string;
+}
+
+function ok(stdout = ''): RemoteRunResult {
+  return { exitCode: 0, stderr: '', stdout };
+}
+
+function unescapeCurl(value: string): string {
+  const map: Record<string, string> = { '"': '"', '\\': '\\', n: '\n', r: '\r', t: '\t' };
+  return value.replaceAll(/\\(.)/g, (_match, char: string) => map[char] ?? char);
+}
+
+/** A server that answers like the Coolify host: shell commands, and the API behind curl. */
+class FakeServer implements RemoteShellPort {
+  readonly api: ApiCall[] = [];
+  readonly calls: Array<{ argv: string[]; kind: string; stdin?: string }> = [];
+  deployTokenCount = 0;
+  failOn: ((call: ApiCall) => boolean) | undefined;
+  readonly files = new Map<string, string>();
+  ghcrConfig = false;
+  readonly resources = new Map<string, Record<string, unknown>>();
+  revoked: string[] = [];
+  readonly rows = new Map<string, Row[]>();
+  readonly storages = new Map<string, Array<Record<string, string>>>();
+  readonly tokenFiles = new Set<string>();
+  private counter = 0;
+  private readonly environments: Array<{ name: string; projectUuid: string; uuid: string }> = [];
+  private readonly projects: Array<{ name: string; uuid: string }> = [];
+
+  /** Mutating API calls, the ones a second run must not make. */
+  get writes(): ApiCall[] {
+    return this.api.filter((call) => call.method !== 'GET');
+  }
+
+  kinds(): string[] {
+    return this.calls.map((call) => call.kind);
+  }
+
+  async run(options: RemoteRunOptions): Promise<RemoteRunResult> {
+    const { argv, stdin } = options;
+    const kind = this.classify(argv);
+    this.calls.push({ argv, kind, stdin });
+
+    switch (kind) {
+      case 'api': {
+        return this.handleApi(argv, stdin ?? '');
+      }
+
+      case 'deploy-token': {
+        this.deployTokenCount = 1;
+        this.tokenFiles.add('/var/lib/catalyst-deploy/prod.token');
+        return ok('CATALYST_OK\n');
+      }
+
+      case 'grep': {
+        return { exitCode: this.ghcrConfig ? 0 : 1, stderr: '', stdout: '' };
+      }
+
+      case 'host-keys': {
+        return ok(HOST_KEYS);
+      }
+
+      case 'install': {
+        this.files.set(argv.at(-1)!, stdin ?? '');
+        return ok();
+      }
+
+      case 'preflight': {
+        return ok(
+          '[os-release]\nID=ubuntu\nVERSION_ID="24.04"\n[nproc]\n2\n[meminfo]\nMemTotal: 4015148 kB\n[df]\nFilesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda1 30298176 4879136 25402656 17% /\n[id]\n0\n[sudo]\nrc=0\n',
+        );
+      }
+
+      case 'read-file': {
+        const content = this.files.get(argv.at(-1)!);
+        return content === undefined ? { exitCode: 3, stderr: '', stdout: '' } : ok(content);
+      }
+
+      case 'revoke': {
+        this.revoked.push('42');
+        return ok('1\n');
+      }
+
+      case 'session-token': {
+        return ok(`TOKEN=${SESSION_TOKEN}\n`);
+      }
+
+      case 'token-count': {
+        return ok(`${this.deployTokenCount}\n`);
+      }
+
+      case 'token-file': {
+        return { exitCode: this.tokenFiles.has(argv.at(-1)!) ? 0 : 1, stderr: '', stdout: '' };
+      }
+
+      default: {
+        // docker login
+        return ok();
+      }
+    }
+  }
+
+  async upload(_options: RemoteUploadOptions): Promise<void> {}
+
+  private classify(argv: string[]): string {
+    const text = argv.join(' ');
+    if (argv[0] === 'curl') return 'api';
+    if (text.includes(PREFLIGHT_PROBE_SCRIPT)) return 'preflight';
+    if (text.includes('createToken("catalyst-provision')) return 'session-token';
+    if (text.includes('["deploy","read"]')) return 'deploy-token';
+    if (text.includes('->count()')) return 'token-count';
+    if (text.includes('->delete();')) return 'revoke';
+    if (argv.includes('login')) return 'login';
+    if (argv.includes('grep')) return 'grep';
+    if (argv.includes('install')) return 'install';
+    if (argv.includes('test')) return 'token-file';
+    if (text.includes('ssh_host_')) return 'host-keys';
+    if (argv.includes('sh') && text.includes('cat -- "$1"')) return 'read-file';
+    throw new Error(`Unexpected remote command: ${text.slice(0, 200)}`);
+  }
+
+  private handleApi(argv: string[], stdin: string): RemoteRunResult {
+    const url = argv.at(-1)!;
+    const path = url.slice(url.indexOf('/api/v1/') + '/api/v1/'.length);
+    const method = /^request = "(\w+)"$/m.exec(stdin)![1];
+    const data = /^data = "(.*)"$/m.exec(stdin)?.[1];
+    const body = data === undefined ? undefined : (JSON.parse(unescapeCurl(data)) as Record<string, unknown>);
+    const call: ApiCall = { body, method, path };
+    this.api.push(call);
+
+    if (this.failOn?.(call)) {
+      return ok('{"message":"BODY-WITH-SECRET-DATA"}\n500');
+    }
+
+    const [status, payload] = this.route(call);
+    return ok(`${JSON.stringify(payload)}\n${status}`);
+  }
+
+  private nextUuid(prefix: string): string {
+    this.counter += 1;
+    return `${prefix}${String(this.counter).padStart(4, '0')}`;
+  }
+
+  private route(call: ApiCall): [number, unknown] {
+    const { body, method, path } = call;
+    const parts = path.split('?')[0].split('/');
+
+    if (method === 'GET' && path === 'servers') {
+      return [200, [{ is_coolify_host: true, uuid: 'serveruuid' }]];
+    }
+
+    if (path === 'projects') {
+      if (method === 'GET') return [200, this.projects];
+      const project = { name: String(body!.name), uuid: this.nextUuid('proj') };
+      this.projects.push(project);
+      return [201, { uuid: project.uuid }];
+    }
+
+    if (parts[0] === 'projects' && parts[2] === 'environments') {
+      if (method === 'GET') {
+        return [200, this.environments.filter((env) => env.projectUuid === parts[1])];
+      }
+
+      const env = { name: String(body!.name), projectUuid: parts[1], uuid: this.nextUuid('env') };
+      this.environments.push(env);
+      return [201, { uuid: env.uuid }];
+    }
+
+    if (parts[0] === 'projects' && parts.length === 3) {
+      const listOf = (kind: string): unknown[] =>
+        [...this.resources.values()].filter((resource) => resource.kind === kind);
+      return [
+        200,
+        {
+          applications: listOf('application'),
+          name: parts[2],
+          postgresqls: listOf('postgresql'),
+          redis: listOf('redis'),
+        },
+      ];
+    }
+
+    if (method === 'POST' && path === 'databases/postgresql') {
+      const uuid = this.nextUuid('pg');
+      this.resources.set(uuid, {
+        kind: 'postgresql',
+        name: body!.name,
+        postgres_db: body!.postgres_db,
+        postgres_password: body!.postgres_password,
+        postgres_user: body!.postgres_user,
+        uuid,
+      });
+      return [201, { uuid }];
+    }
+
+    if (method === 'POST' && path === 'databases/redis') {
+      const uuid = this.nextUuid('redis');
+      this.resources.set(uuid, {
+        internal_db_url: `redis://default:${String(body!.redis_password)}@${uuid}:6379/0`,
+        kind: 'redis',
+        name: body!.name,
+        uuid,
+      });
+      return [201, { uuid }];
+    }
+
+    if (method === 'GET' && parts[0] === 'databases') {
+      return [200, this.resources.get(parts[1])];
+    }
+
+    if (method === 'POST' && path === 'applications/dockerimage') {
+      const uuid = this.nextUuid('app');
+      this.resources.set(uuid, {
+        docker_registry_image_name: body!.docker_registry_image_name,
+        docker_registry_image_tag: body!.docker_registry_image_tag,
+        fqdn: body!.domains ?? 'https://generated.example',
+        health_check_enabled: body!.health_check_enabled,
+        health_check_path: body!.health_check_path,
+        health_check_port: body!.health_check_port,
+        kind: 'application',
+        last_online_at: null,
+        name: body!.name,
+        ports_exposes: body!.ports_exposes,
+        status: 'exited',
+        uuid,
+      });
+      return [201, { uuid }];
+    }
+
+    if (parts[0] === 'applications' && parts.length === 2) {
+      const app = this.resources.get(parts[1])!;
+      if (method === 'PATCH') {
+        const { domains, ...rest } = body!;
+        Object.assign(app, rest, domains === undefined ? {} : { fqdn: domains });
+        return [200, { uuid: parts[1] }];
+      }
+
+      return [200, app];
+    }
+
+    if (parts[0] === 'applications' && parts[2] === 'storages') {
+      const list = this.storages.get(parts[1]) ?? [];
+      if (method === 'POST') {
+        list.push({ mount_path: String(body!.mount_path), name: `${parts[1]}-${String(body!.name)}` });
+        this.storages.set(parts[1], list);
+        return [201, {}];
+      }
+
+      return [200, { file_storages: [], persistent_storages: list }];
+    }
+
+    if (parts[0] === 'applications' && parts[2] === 'envs') {
+      const rows = this.rows.get(parts[1]) ?? [];
+      this.rows.set(parts[1], rows);
+
+      if (method === 'GET') return [200, rows];
+
+      if (method === 'DELETE') {
+        this.rows.set(parts[1], rows.filter((row) => row.uuid !== parts[3]));
+        return [200, { message: 'Environment variable deleted.' }];
+      }
+
+      for (const item of (body!.data as Array<Omit<Row, 'is_preview' | 'uuid'>>)) {
+        for (const preview of [false, true]) {
+          const existing = rows.find((row) => row.key === item.key && row.is_preview === preview);
+          const next = { ...item, is_preview: preview, value: item.value.replace(/\n+$/, '') };
+          if (existing) Object.assign(existing, next);
+          else rows.push({ ...next, uuid: this.nextUuid('row') });
+        }
+      }
+
+      return [201, []];
+    }
+
+    throw new Error(`Unexpected API call: ${method} ${path}`);
+  }
+}
+
+class FakeCiCd implements CiCdPort {
+  readonly calls: Array<{ kind: string; payload: unknown }> = [];
+  secrets = new Set<string>();
+  variables: Record<string, string> = {};
+
+  async listSecretNames(): Promise<string[]> {
+    return [...this.secrets];
+  }
+
+  async listVariables(): Promise<Record<string, string>> {
+    return { ...this.variables };
+  }
+
+  async setSecrets(params: { repo: string; secrets: Record<string, string> }): Promise<void> {
+    this.calls.push({ kind: 'setSecrets', payload: params });
+    for (const name of Object.keys(params.secrets)) this.secrets.add(name);
+  }
+
+  async setVariables(params: { repo: string; variables: Record<string, string> }): Promise<void> {
+    this.calls.push({ kind: 'setVariables', payload: params });
+    Object.assign(this.variables, params.variables);
+  }
+
+  async verifyAuth(): Promise<void> {}
+}
+
+class RecordingLogger implements LoggerPort {
+  readonly lines: string[] = [];
+  readonly logFilePath = '/dev/null';
+
+  error(message: string): void {
+    this.lines.push(message);
+  }
+
+  header(title: string): void {
+    this.lines.push(title);
+  }
+
+  info(message: string): void {
+    this.lines.push(message);
+  }
+
+  logError(): void {}
+
+  step(text: string): Spinner {
+    this.lines.push(text);
+    return {
+      fail: (message) => this.lines.push(message),
+      succeed: (message) => this.lines.push(message),
+      warn: (message) => this.lines.push(message),
+    };
+  }
+
+  success(message: string): void {
+    this.lines.push(message);
+  }
+
+  warn(message: string): void {
+    this.lines.push(message);
+  }
+}
+
+function makeTarget(): CoolifyEnvironmentTarget {
+  return {
+    back: {
+      database: { name: 'prod_db', type: 'postgresql', user: 'prod_user' },
+      dir: 'backend',
+      dnsZone: undefined,
+      domain: 'api.example.test',
+      dotEnvEnc: '.env.prod.enc',
+      image: 'ghcr.io/example-org/example/backend',
+      redis: true,
+    },
+    front: {
+      dnsZone: undefined,
+      domain: 'app.example.test',
+      envConfiguration: 'prod',
+      image: 'ghcr.io/example-org/example/frontend',
+    },
+    name: 'prod',
+    project: { name: 'example', repo: 'example-org/example' },
+    server: { host: '203.0.113.10', port: 2222, privateKeyPath: '/k', user: 'ops' },
+    source: 'main',
+  };
+}
+
+interface Rig {
+  adapter: CoolifyApplicationAdapter;
+  cicd: FakeCiCd;
+  logger: RecordingLogger;
+  server: FakeServer;
+}
+
+function arrange(
+  options: {
+    decrypted?: Record<string, string>;
+    ghcrToken?: string | undefined;
+    server?: FakeServer;
+  } = {},
+): Rig {
+  const server = options.server ?? new FakeServer();
+  const cicd = new FakeCiCd();
+  const logger = new RecordingLogger();
+  let passwords = 0;
+  const secrets: CoolifyApplicationSecrets = {
+    deployKeys: new Map([
+      ['prod', { fingerprint: CANDIDATE.fingerprint, privateKey: CANDIDATE.privateKey }],
+    ]),
+    ghcrToken: 'ghcrToken' in options ? options.ghcrToken : GHCR_TOKEN,
+    oauth: { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC },
+    runtime: new Map([['prod', options.decrypted ?? DECRYPTED]]),
+    sudoPassword: SUDO_PASSWORD,
+  };
+  const adapter = new CoolifyApplicationAdapter({
+    cicd,
+    logger,
+    randomPassword: () => ['', PG_PASSWORD, REDIS_PASSWORD][++passwords] ?? 'EXTRA',
+    remoteShell: server,
+    secrets,
+  });
+
+  // The platform step wrote the candidate as the server's entry (a rotation).
+  server.files.set('/var/lib/catalyst-deploy/.ssh/authorized_keys', entryLine(CANDIDATE.publicKey));
+
+  return { adapter, cicd, logger, server };
+}
+
+function everything(rig: Rig): string {
+  return JSON.stringify([rig.cicd.calls, rig.logger.lines]);
+}
+
+async function rejection(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (error) {
+    return (error as Error).message;
+  }
+
+  throw new Error('Expected the promise to reject');
+}
+
+describe('CoolifyApplicationAdapter', () => {
+  it('follows the order of the design: session, registry, project, databases, applications, variables, trigger, revoke', async () => {
+    const { adapter, server } = arrange();
+
+    await adapter.ensureApplications(makeTarget());
+
+    const at = (needle: (call: (typeof server.calls)[number]) => boolean): number =>
+      server.calls.findIndex((call) => needle(call));
+    const api = (method: string, path: RegExp) => (call: (typeof server.calls)[number]) =>
+      call.kind === 'api' &&
+      path.test(call.argv.at(-1)!) &&
+      method === /request = "(\w+)"/.exec(call.stdin ?? '')?.[1];
+    const order = [
+      at((call) => call.kind === 'preflight'),
+      at((call) => call.kind === 'session-token'),
+      at((call) => call.kind === 'login'),
+      at(api('POST', /\/projects$/)),
+      at(api('POST', /\/databases\/postgresql$/)),
+      at(api('POST', /\/databases\/redis$/)),
+      at(api('POST', /\/applications\/dockerimage$/)),
+      at(api('PATCH', /\/envs\/bulk$/)),
+      at((call) => call.kind === 'deploy-token'),
+      at((call) => call.kind === 'revoke'),
+    ];
+
+    expect(order.every((index) => index >= 0), JSON.stringify(order)).to.equal(true);
+    expect([...order].sort((a, b) => a - b)).to.deep.equal(order);
+  });
+
+  it('creates the resources from the declarations and reports them by name', async () => {
+    const { adapter, server } = arrange();
+
+    const result = await adapter.ensureApplications(makeTarget());
+
+    const names = [...server.resources.values()].map((resource) => resource.name);
+    expect(names).to.have.members(['prod-postgres', 'prod-redis', 'prod-backend', 'prod-frontend']);
+    expect(result.changed.map((item) => item.description)).to.include.members([
+      'created project example',
+      'created environment prod',
+      'created database prod-postgres',
+      'created database prod-redis',
+      'created application prod-backend',
+      'created application prod-frontend',
+    ]);
+    expect(result.configChangedOnDeployed).to.equal(false);
+  });
+
+  it('sends the generated database passwords only in the create bodies', async () => {
+    const { adapter, server } = arrange();
+
+    await adapter.ensureApplications(makeTarget());
+
+    const pg = server.api.find((call) => call.path === 'databases/postgresql')!;
+    const redis = server.api.find((call) => call.path === 'databases/redis')!;
+    expect(pg.body!.postgres_password).to.equal(PG_PASSWORD);
+    expect(redis.body!.redis_password).to.equal(REDIS_PASSWORD);
+    const backendId = [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!.uuid as string;
+    const rows = server.rows.get(backendId)!.filter((row) => !row.is_preview);
+    expect(rows.find((row) => row.key === 'DATABASE_PASSWORD')!.value).to.equal(PG_PASSWORD);
+    expect(rows.find((row) => row.key === 'REDIS_PASSWORD')!.value).to.equal(REDIS_PASSWORD);
+  });
+
+  it('leaves the backend holding exactly the union of the decrypted and derived variables', async () => {
+    const { adapter, server } = arrange();
+
+    await adapter.ensureApplications(makeTarget());
+
+    const backendId = [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!.uuid as string;
+    const keys = server.rows.get(backendId)!.filter((row) => !row.is_preview).map((row) => row.key);
+    expect(keys).to.have.members([
+      'APP_CORS_ORIGIN',
+      'MAILER_SECRET',
+      'OAUTH_PRIVATE_KEY',
+      'OAUTH_PUBLIC_KEY',
+      'DATABASE_HOST',
+      'DATABASE_PASSWORD',
+      'DATABASE_PORT',
+      'DATABASE_SCHEMA',
+      'DATABASE_USER',
+      'REDIS_HOST',
+      'REDIS_PASSWORD',
+      'REDIS_PORT',
+    ]);
+  });
+
+  describe('session token', () => {
+    it('is revoked once the run succeeded', async () => {
+      const { adapter, server } = arrange();
+
+      await adapter.ensureApplications(makeTarget());
+
+      expect(server.kinds().filter((kind) => kind === 'revoke')).to.have.length(1);
+      expect(server.kinds().at(-1)).to.equal('revoke');
+    });
+
+    it('is revoked when a step throws, and the error carries no response body', async () => {
+      const { adapter, logger, server } = arrange();
+      server.failOn = (call) => call.path === 'projects' && call.method === 'POST';
+
+      const message = await rejection(adapter.ensureApplications(makeTarget()));
+
+      expect(server.kinds()).to.include('revoke');
+      expect(message).to.include('POST projects');
+      expect(message).to.not.include('BODY-WITH-SECRET-DATA');
+      expect(logger.lines.join('\n')).to.not.include('BODY-WITH-SECRET-DATA');
+    });
+
+    it('is never in an argument list', async () => {
+      const { adapter, server } = arrange();
+
+      await adapter.ensureApplications(makeTarget());
+
+      for (const call of server.calls) {
+        expect(call.argv.join(' '), call.kind).to.not.include('SessionTokenSecret');
+      }
+    });
+
+    it('fails the run when the revoke does not report one deleted row', async () => {
+      const rig = arrange();
+      const original = rig.server.run.bind(rig.server);
+      rig.server.run = async (options) => {
+        const result = await original(options);
+        return options.argv.join(' ').includes('where("id"') ? ok('0\n') : result;
+      };
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('revoke');
+    });
+  });
+
+  describe('registry credential', () => {
+    it('logs in with the token on stdin and never in argv', async () => {
+      const { adapter, server } = arrange();
+
+      await adapter.ensureApplications(makeTarget());
+
+      const login = server.calls.find((call) => call.kind === 'login')!;
+      expect(login.argv).to.include('--password-stdin');
+      expect(login.argv.join(' ')).to.not.include(GHCR_TOKEN);
+      expect(login.stdin).to.include(GHCR_TOKEN);
+      expect(server.calls.filter((call) => call.argv.join(' ').includes(GHCR_TOKEN))).to.deep.equal([]);
+    });
+
+    it('does not log in without the token when the server already has a ghcr.io credential', async () => {
+      const { adapter, server } = arrange({ ghcrToken: undefined });
+      server.ghcrConfig = true;
+
+      await adapter.ensureApplications(makeTarget());
+
+      expect(server.kinds()).to.not.include('login');
+    });
+
+    it('names CATALYST_GHCR_TOKEN when there is neither the token nor a stored credential', async () => {
+      const { adapter, server } = arrange({ ghcrToken: undefined });
+
+      const message = await rejection(adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('CATALYST_GHCR_TOKEN');
+      expect(server.kinds()).to.include('revoke');
+    });
+  });
+
+  describe('deploy trigger', () => {
+    it('issues a deploy token only when the Coolify token or its server file is missing', async () => {
+      const { adapter, server } = arrange();
+
+      await adapter.ensureApplications(makeTarget());
+      await adapter.ensureApplications(makeTarget());
+
+      expect(server.kinds().filter((kind) => kind === 'deploy-token')).to.have.length(1);
+
+      server.deployTokenCount = 0;
+      await adapter.ensureApplications(makeTarget());
+      expect(server.kinds().filter((kind) => kind === 'deploy-token')).to.have.length(2);
+
+      server.tokenFiles.clear();
+      await adapter.ensureApplications(makeTarget());
+      expect(server.kinds().filter((kind) => kind === 'deploy-token')).to.have.length(3);
+    });
+
+    it('fails when the deploy token pipe does not report its marker', async () => {
+      const rig = arrange();
+      const original = rig.server.run.bind(rig.server);
+      rig.server.run = async (options) =>
+        options.argv.join(' ').includes('["deploy","read"]') ? ok('') : original(options);
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('deploy token');
+    });
+
+    it('writes the apps file only when it differs, with the uuids of the applications', async () => {
+      const { adapter, server } = arrange();
+
+      await adapter.ensureApplications(makeTarget());
+      const first = server.calls.filter((call) => call.kind === 'install');
+      await adapter.ensureApplications(makeTarget());
+      const second = server.calls.filter((call) => call.kind === 'install');
+
+      expect(first).to.have.length(1);
+      expect(first[0].argv.at(-1)).to.equal('/var/lib/catalyst-deploy/prod.apps');
+      expect(first[0].stdin).to.match(/^BACKEND_UUID=app\d+\nFRONTEND_UUID=app\d+\n$/);
+      expect(second).to.have.length(1);
+    });
+
+    it('never puts any token in a CiCdPort call or in a log line', async () => {
+      const rig = arrange();
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      for (const token of [SESSION_TOKEN, '42|SessionTokenSecret', GHCR_TOKEN, SUDO_PASSWORD]) {
+        expect(everything(rig), token).to.not.include(token);
+      }
+    });
+  });
+
+  describe('GitHub secret and variables', () => {
+    it('sends a rotated candidate private key only to setSecrets, then sets the fingerprint', async () => {
+      const rig = arrange();
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      const secrets = rig.cicd.calls.filter((call) => call.kind === 'setSecrets');
+      expect(secrets).to.have.length(1);
+      expect((secrets[0].payload as { secrets: Record<string, string> }).secrets).to.deep.equal({
+        PROD_DEPLOY_SSH_KEY: CANDIDATE.privateKey,
+      });
+      const withKey = rig.cicd.calls.filter((call) => JSON.stringify(call.payload).includes('OPENSSH PRIVATE KEY'));
+      expect(withKey.map((call) => call.kind)).to.deep.equal(['setSecrets']);
+      const fingerprintCall = rig.cicd.calls.findIndex(
+        (call) => call.kind === 'setVariables' && JSON.stringify(call.payload).includes('PROD_DEPLOY_SSH_KEY_FINGERPRINT'),
+      );
+      expect(fingerprintCall).to.be.greaterThan(rig.cicd.calls.findIndex((call) => call.kind === 'setSecrets'));
+      expect(rig.cicd.variables.PROD_DEPLOY_SSH_KEY_FINGERPRINT).to.equal(CANDIDATE.fingerprint);
+      expect(rig.logger.lines.join('\n')).to.not.include('OPENSSH PRIVATE KEY');
+    });
+
+    it('keeps the key when the server entry is not the candidate', async () => {
+      const rig = arrange();
+      rig.server.files.set('/var/lib/catalyst-deploy/.ssh/authorized_keys', entryLine(OLD_KEY.publicKey));
+      rig.cicd.secrets.add('PROD_DEPLOY_SSH_KEY');
+      rig.cicd.variables.PROD_DEPLOY_SSH_KEY_FINGERPRINT = OLD_KEY.fingerprint;
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.calls.filter((call) => call.kind === 'setSecrets')).to.deep.equal([]);
+      expect(JSON.stringify(rig.cicd.calls)).to.not.include('PROD_DEPLOY_SSH_KEY_FINGERPRINT');
+      expect(JSON.stringify(rig.cicd.calls)).to.not.include(CANDIDATE.fingerprint);
+    });
+
+    it('fails when the server has no entry for the environment', async () => {
+      const rig = arrange();
+      rig.server.files.delete('/var/lib/catalyst-deploy/.ssh/authorized_keys');
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('prod');
+      expect(message).to.include('deploy key');
+    });
+
+    it('sets the host, port, known_hosts and front configuration variables', async () => {
+      const rig = arrange();
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.cicd.variables).to.deep.include({
+        PROD_DEPLOY_SSH_HOST: '203.0.113.10',
+        PROD_DEPLOY_SSH_KNOWN_HOSTS:
+          '[203.0.113.10]:2222 ssh-ed25519 AAAAhostkey\n[203.0.113.10]:2222 ssh-rsa AAAArsa',
+        PROD_DEPLOY_SSH_PORT: '2222',
+        PROD_FRONT_ENV_CONFIGURATION: 'prod',
+      });
+    });
+
+    it('sets a variable only when it differs', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.cicd.calls.length = 0;
+      rig.cicd.variables.PROD_DEPLOY_SSH_PORT = '22';
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      const variableCalls = rig.cicd.calls.filter((call) => call.kind === 'setVariables');
+      expect(variableCalls).to.have.length(1);
+      expect((variableCalls[0].payload as { variables: Record<string, string> }).variables).to.deep.equal({
+        PROD_DEPLOY_SSH_PORT: '2222',
+      });
+    });
+  });
+
+  describe('idempotence', () => {
+    it('reports zero items and writes nothing on a second run against the applied state', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const writesBefore = rig.server.writes.length;
+      rig.cicd.calls.length = 0;
+      const installsBefore = rig.server.calls.filter((call) => call.kind === 'install').length;
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(result.changed).to.deep.equal([]);
+      expect(result.configChangedOnDeployed).to.equal(false);
+      expect(rig.server.writes).to.have.length(writesBefore);
+      expect(rig.cicd.calls).to.deep.equal([]);
+      expect(rig.server.calls.filter((call) => call.kind === 'install')).to.have.length(installsBefore);
+    });
+
+    it('re-reads a database password from the resource instead of generating a new one', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(rig.server.api.filter((call) => call.path.startsWith('databases/') && call.method === 'POST')).to.have.length(2);
+    });
+
+    it('removes a variable added by hand and reports it', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const backendId = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-backend')!.uuid as string;
+      const template = rig.server.rows.get(backendId)![0];
+      rig.server.rows.get(backendId)!.push(
+        { ...template, key: 'DEBUG', uuid: 'hand-1', value: '1' },
+        { ...template, is_preview: true, key: 'DEBUG', uuid: 'hand-2', value: '1' },
+      );
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      expect(result.changed.map((item) => item.description)).to.deep.equal(['variable DEBUG removed']);
+      expect(rig.server.rows.get(backendId)!.some((row) => row.key === 'DEBUG')).to.equal(false);
+    });
+
+    it('PATCHes a drifted application field, and a domain change', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const target = makeTarget();
+      target.front.domain = 'new.example.test';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.changed.map((item) => item.description)).to.deep.equal([
+        'updated application prod-frontend: domains',
+      ]);
+    });
+
+    it('stops with the remedy when a port differs on an existing application', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const backend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
+      backend.ports_exposes = '8080';
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('prod-backend');
+      expect(message).to.match(/delete the application/i);
+      expect(rig.server.kinds().at(-1)).to.equal('revoke');
+    });
+  });
+
+  describe('configuration of a deployed application', () => {
+    it('is flagged when the variables of a deployed backend change', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const backend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
+      backend.status = 'running:healthy';
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+      expect(result.configChangedOnDeployed).to.equal(false);
+
+      const changed = arrange({ decrypted: { ...DECRYPTED, APP_CORS_ORIGIN: 'https://other.example.test' }, server: rig.server });
+      const second = await changed.adapter.ensureApplications(makeTarget());
+
+      expect(second.configChangedOnDeployed).to.equal(true);
+      expect(
+        second.changed.filter((item) => item.area === 'application').map((item) => item.description),
+      ).to.deep.equal(['variable APP_CORS_ORIGIN updated']);
+    });
+
+    it('is not flagged for a backend that was never deployed', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const changed = arrange({ decrypted: { ...DECRYPTED, APP_CORS_ORIGIN: 'https://other.example.test' }, server: rig.server });
+
+      const result = await changed.adapter.ensureApplications(makeTarget());
+
+      expect(result.configChangedOnDeployed).to.equal(false);
+    });
+  });
+
+  describe('labels', () => {
+    it('carry no bounded-context name and no secret', async () => {
+      const rig = arrange();
+
+      const result = await rig.adapter.ensureApplications(makeTarget());
+
+      const labels = result.changed.map((item) => `${item.area} ${item.description}`).join('\n');
+      expect(labels).to.not.match(/iam|common|reporting|production-planning/i);
+      for (const secret of [PG_PASSWORD, REDIS_PASSWORD, PEM_PRIVATE, 'MAILER-SECRET-VALUE']) {
+        expect(labels).to.not.include(secret);
+      }
+    });
+  });
+});

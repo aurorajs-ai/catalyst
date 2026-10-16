@@ -122,7 +122,7 @@
 
   Verify that the tests fail
 - [x] 6.7 GREEN: implement `src/deploy/domain/coolify-desired-state.ts` and `coolify-diff.ts`. Verify that the 6.6 tests pass
-- [ ] 6.8 RED: create `test/deploy/coolify-application.adapter.test.ts` with a fake `RemoteShellPort` and a fake `CiCdPort`. Assert:
+- [x] 6.8 RED: create `test/deploy/coolify-application.adapter.test.ts` with a fake `RemoteShellPort` and a fake `CiCdPort`. Assert:
   - the call order of design decision 3;
   - the session token is revoked on success and when any step throws;
   - `docker login` runs only with `CATALYST_GHCR_TOKEN`, with the token on stdin; without the variable and with no `ghcr.io` credential, the error names it;
@@ -134,7 +134,7 @@
   - `configChangedOnDeployed` is set when a deployed application's variables change.
 
   Verify that the tests fail
-- [ ] 6.9 GREEN: implement `src/deploy/adapters/coolify-application.adapter.ts`. Verify that the 6.8 tests pass
+- [x] 6.9 GREEN: implement `src/deploy/adapters/coolify-application.adapter.ts`. Verify that the 6.8 tests pass
 
 ## 7. Provision service and command
 
