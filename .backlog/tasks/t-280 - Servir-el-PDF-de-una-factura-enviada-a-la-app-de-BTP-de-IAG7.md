@@ -4,7 +4,7 @@ title: Servir el PDF de una factura enviada a la app de BTP de IAG7
 status: To Do
 assignee: []
 created_date: '2026-10-15 18:48'
-updated_date: '2026-10-15 18:48'
+updated_date: '2026-10-16 08:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,7 +46,7 @@ Files to touch:
 - [ ] #3 Una factura inexistente o sin documento responde 404, con tests
 - [ ] #4 La respuesta nunca expone una URL firmada que caduque guardada en la factura: el fichero se lee o se firma en el momento de cada petición
 - [ ] #5 /security-review pasa sobre el diff y sus hallazgos confirmados están corregidos
-- [ ] #6 El endpoint identifica la factura con el mismo id que el documento de T-158 acuerda enviar a la app de BTP
+- [ ] #6 El endpoint localiza la factura por purchase-invoice-header.id, el valor que el envío de T-159 pone en InvoiceDTO.internalId
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,3 +56,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-16: el desarrollador de BTP añadió InvoiceDTO.internalId (string, «Id interno para la descarga»), comprobado en /v3/api-docs. Con él forma la URL del PDF. Recogido en doc-13 (PR #456).
+<!-- SECTION:NOTES:END -->
