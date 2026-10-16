@@ -1,8 +1,9 @@
-import { generateKeyPairSync } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { DeploymentPlan } from './model.js';
+
+import { readOrGenerateOauthKeys } from './oauth-keys.js';
 
 export interface ResolveResult {
   keysGenerated: boolean;
@@ -27,24 +28,11 @@ export function resolvePlanFiles(plan: DeploymentPlan): ResolveResult {
   }
 
   if (plan.target === 'back') {
-    const privPath = join(plan.dir, 'oauth-private.key');
-    const pubPath = join(plan.dir, 'oauth-public.key');
+    const oauth = readOrGenerateOauthKeys(plan.dir);
 
-    if (!existsSync(privPath) || !existsSync(pubPath)) {
-      const { privateKey, publicKey } = generateKeyPairSync('rsa', {
-        modulusLength: 2048,
-        privateKeyEncoding: { format: 'pem', type: 'pkcs1' },
-        publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
-      });
-
-      mkdirSync(plan.dir, { recursive: true });
-      writeFileSync(privPath, privateKey);
-      writeFileSync(pubPath, publicKey);
-      keysGenerated = true;
-    }
-
-    plan.oauthPrivateKey = readFileSync(privPath, 'utf8');
-    plan.oauthPublicKey = readFileSync(pubPath, 'utf8');
+    keysGenerated = oauth.generated;
+    plan.oauthPrivateKey = oauth.privateKey;
+    plan.oauthPublicKey = oauth.publicKey;
 
     if (plan.dotEnvEnc) {
       const dotEnvPath = join(plan.dir, plan.dotEnvEnc);

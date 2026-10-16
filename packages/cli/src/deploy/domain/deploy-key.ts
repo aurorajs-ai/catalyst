@@ -1,0 +1,153 @@
+import {
+  createHash,
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPairSync,
+} from 'node:crypto';
+
+const KEY_TYPE = 'ssh-ed25519';
+const AUTH_MAGIC = Buffer.from('openssh-key-v1\0', 'latin1');
+const PKCS8_ED25519_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
+const SEED_LENGTH = 32;
+const PEM_LINE_LENGTH = 70;
+const CIPHER_BLOCK_SIZE = 8;
+
+/** A deploy key pair. Held in memory only: nothing here touches the disk. */
+export interface DeployKeyPair {
+  /** `SHA256:<base64>`, as `ssh-keygen -lf` prints it. */
+  fingerprint: string;
+  /** Unencrypted `openssh-key-v1` block, the format `ssh-add -` accepts. */
+  privateKey: string;
+  /** One `authorized_keys` line: `ssh-ed25519 <base64> catalyst-deploy-<env>`. */
+  publicKey: string;
+}
+
+/** What decides whether a deploy key survives a `provision` run. */
+export interface DeployKeyState {
+  /** The GitHub variable `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`. */
+  fingerprintVariable: string | undefined;
+  /** Whether the GitHub secret `<ENV>_DEPLOY_SSH_KEY` exists (it cannot be read back). */
+  secretExists: boolean;
+  /** Fingerprint of the entry on the server, when it has one. */
+  serverEntryFingerprint: string | undefined;
+}
+
+function sshString(data: Buffer | string): Buffer {
+  const bytes = typeof data === 'string' ? Buffer.from(data, 'latin1') : data;
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(bytes.length);
+  return Buffer.concat([length, bytes]);
+}
+
+function sshUint32(value: number): Buffer {
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32BE(value);
+  return bytes;
+}
+
+function publicKeyBlob(publicKey: Buffer): Buffer {
+  return Buffer.concat([sshString(KEY_TYPE), sshString(publicKey)]);
+}
+
+function fingerprintOfBlob(blob: Buffer): string {
+  return `SHA256:${createHash('sha256').update(blob).digest('base64').replace(/=+$/, '')}`;
+}
+
+function publicKeyFromSeed(seed: Buffer): Buffer {
+  const privateKey = createPrivateKey({
+    format: 'der',
+    key: Buffer.concat([PKCS8_ED25519_PREFIX, seed]),
+    type: 'pkcs8',
+  });
+  const { x } = createPublicKey(privateKey).export({ format: 'jwk' });
+
+  return Buffer.from(x!, 'base64url');
+}
+
+function serializePrivateKey(
+  seed: Buffer,
+  publicKey: Buffer,
+  comment: string,
+): string {
+  // The two check integers only detect a wrong passphrase; with no cipher any
+  // equal pair works, and deriving it keeps the output reproducible.
+  const check = publicKey.readUInt32BE(0);
+  let section = Buffer.concat([
+    sshUint32(check),
+    sshUint32(check),
+    sshString(KEY_TYPE),
+    sshString(publicKey),
+    sshString(Buffer.concat([seed, publicKey])),
+    sshString(comment),
+  ]);
+
+  const padding: number[] = [];
+  while ((section.length + padding.length) % CIPHER_BLOCK_SIZE !== 0) {
+    padding.push(padding.length + 1);
+  }
+
+  section = Buffer.concat([section, Buffer.from(padding)]);
+
+  const body = Buffer.concat([
+    AUTH_MAGIC,
+    sshString('none'),
+    sshString('none'),
+    sshString(''),
+    sshUint32(1),
+    sshString(publicKeyBlob(publicKey)),
+    sshString(section),
+  ]).toString('base64');
+
+  const lines = body.match(new RegExp(`.{1,${PEM_LINE_LENGTH}}`, 'g')) ?? [];
+
+  return `-----BEGIN OPENSSH PRIVATE KEY-----\n${lines.join('\n')}\n-----END OPENSSH PRIVATE KEY-----\n`;
+}
+
+/** Derives the whole pair from a 32-byte ed25519 seed. Pure, so it can be checked against `ssh-keygen`. */
+export function deployKeyFromSeed(seed: Buffer, environment: string): DeployKeyPair {
+  if (seed.length !== SEED_LENGTH) {
+    throw new Error(`An ed25519 seed is ${SEED_LENGTH} bytes, got ${seed.length}.`);
+  }
+
+  const comment = `catalyst-deploy-${environment}`;
+  const publicKey = publicKeyFromSeed(seed);
+  const blob = publicKeyBlob(publicKey);
+
+  return {
+    fingerprint: fingerprintOfBlob(blob),
+    privateKey: serializePrivateKey(seed, publicKey, comment),
+    publicKey: `${KEY_TYPE} ${blob.toString('base64')} ${comment}`,
+  };
+}
+
+/** Generates a fresh pair for `environment`, in memory. */
+export function generateDeployKey(environment: string): DeployKeyPair {
+  const { privateKey } = generateKeyPairSync('ed25519');
+  const { d } = privateKey.export({ format: 'jwk' });
+
+  return deployKeyFromSeed(Buffer.from(d!, 'base64url'), environment);
+}
+
+/** The fingerprint of an OpenSSH public key line, ignoring its comment. */
+export function fingerprintOfPublicKeyLine(line: string): string {
+  const [type, base64] = line.trim().split(/\s+/);
+
+  if (type !== KEY_TYPE || !base64) {
+    throw new Error(`Expected an ${KEY_TYPE} public key line, got "${type ?? ''}".`);
+  }
+
+  return fingerprintOfBlob(Buffer.from(base64, 'base64'));
+}
+
+/**
+ * A key is kept only when the server entry, the GitHub secret and the recorded
+ * fingerprint all agree. The secret cannot be read back, so the fingerprint
+ * variable (written last) is the proof that GitHub holds this key.
+ */
+export function planDeployKey(state: DeployKeyState): 'keep' | 'rotate' {
+  return state.serverEntryFingerprint !== undefined &&
+    state.secretExists &&
+    state.fingerprintVariable === state.serverEntryFingerprint
+    ? 'keep'
+    : 'rotate';
+}
