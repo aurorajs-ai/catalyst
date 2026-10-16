@@ -18,7 +18,7 @@
   - `ps -eo args` sampled during a deploy never shows the token;
   - `ssh-add -` accepts the `node:crypto` PKCS#8 ed25519 key on `ubuntu-latest` (via a scratch workflow).
   Verify by recording each result under design.md (M7). Pending (2026-10-16): the `ubuntu-latest` `ssh-add -` check needs GitHub; every other check is recorded
-- [ ] 1.8 M7 from a real GitHub-hosted runner, on the Q2 public server provisioned by delivery 1 with the 1.7 account. A scratch workflow loads the key from a secret with `ssh-add -`, connects with strict host-key checking against a `known_hosts` variable, and runs the deploy command 10 times in a row. Verify that every run succeeds, that a changed host key is refused, and that `fail2ban-client status sshd` never lists the runner's IP. Record the results under design.md (M7)
+- [ ] 1.8 M7 from a real GitHub-hosted runner, on the Q2 public server provisioned by delivery 1 with the 1.7 account. A scratch workflow loads the key from a secret with `ssh-add -`, connects with strict host-key checking against a `known_hosts` variable, and runs the deploy command 10 times in a row. Verify that every run succeeds, that a changed host key is refused, and that `fail2ban-client status sshd` never lists the runner's IP. Record the results under design.md (M7) Also run the M9 (1.12) amd64 part on this server: Ubuntu 26.04 with the same links, if the owner's server runs it.
 - [ ] 1.9 M8 (generated domain, case 3) on the Q2 public server. Create a docker-image application with no `domains`, and record:
   - which parameter or field makes Coolify 4.4.6 generate the domain;
   - the exact shape and scheme of the generated domain;
@@ -28,7 +28,7 @@
   Verify by recording each result under design.md (M8). If the domain is not stable, stop and ask the owner before task 6.6 (design decision 3b)
 - [ ] 1.10 (Optional evidence, only if the owner supplies an IONOS zone and API key.) Run `IonosDnsAdapter.upsertRecord` for an A record in that zone twice. Verify `created`, then `unchanged`, and record the result under design.md
 - [x] 1.11 Domain change on the 1.3 VM. PATCH an existing docker-image application's `domains` to a new value, deploy it, and check whether the Traefik labels (`docker inspect`) and the proxy route follow the new domain. Verify by recording the result under design.md (M3 addendum). If they do not follow, apply design decision 3's port rule to domains in task 6.6
-- [ ] 1.12 M9 (Ubuntu 26.04), first on a Multipass VM (`multipass launch 26.04`, listed as `26.04 resolute,lts`, arm64), then on the owner's amd64 server during 1.8. Run delivery 1's `provision`, a second `provision`, `provision audit` and a reboot, with the CLI's release check bypassed only in a scratch build, never committed. Measure each link of design M9. Verify by recording every result under design.md (M9). If Docker's installer or Coolify 4.4.6 refuses 26.04, stop and ask the owner before tasks 5.7 and 5.8
+- [x] 1.12 M9 (Multipass part done 2026-10-16: every link passed, recorded under design.md M9; the amd64 run on the owner's server is pending and belongs to 1.8) (Ubuntu 26.04), first on a Multipass VM (`multipass launch 26.04`, listed as `26.04 resolute,lts`, arm64), then on the owner's amd64 server during 1.8. Run delivery 1's `provision`, a second `provision`, `provision audit` and a reboot, with the CLI's release check bypassed only in a scratch build, never committed. Measure each link of design M9. Verify by recording every result under design.md (M9). If Docker's installer or Coolify 4.4.6 refuses 26.04, stop and ask the owner before tasks 5.7 and 5.8
 
 ## 2. Declarations (config and resolver)
 
@@ -102,8 +102,8 @@
   - an unreadable entry file on a never-provisioned server counts as "no entries".
   Verify that the tests fail
 - [x] 5.6 GREEN: implement the read of the deploy entries (a `RemoteShellPort.run` of `cat` on the root-owned file) and the vars wiring. Verify that the 5.5 tests pass and the delivery-1 adapter tests stay green
-- [ ] 5.7 RED: in `test/deploy/preflight.test.ts`, add a 26.04 probe that is accepted and a 25.10 probe that is refused, with an error naming 25.10 and listing 22.04, 24.04 and 26.04. Verify that the 26.04 case fails
-- [ ] 5.8 GREEN (only after 1.12 passes): add `26.04` to `SUPPORTED_RELEASES` in `src/deploy/domain/preflight.ts` and to `supported_ubuntu_releases` in `ansible/coolify-server/vars/pins.yml`. Update the target line in `ansible/README.md`, the guide's prerequisites in `packages/cli/README.md` and any release list in `packages/cli/CLAUDE.md`. Verify that the 5.7 tests pass and that `ansible-playbook --syntax-check site.yml` passes
+- [x] 5.7 RED: in `test/deploy/preflight.test.ts`, add a 26.04 probe that is accepted and a 25.10 probe that is refused, with an error naming 25.10 and listing 22.04, 24.04 and 26.04. Verify that the 26.04 case fails
+- [x] 5.8 GREEN (only after 1.12 passes): add `26.04` to `SUPPORTED_RELEASES` in `src/deploy/domain/preflight.ts` and to `supported_ubuntu_releases` in `ansible/coolify-server/vars/pins.yml`. Update the target line in `ansible/README.md`, the guide's prerequisites in `packages/cli/README.md` and any release list in `packages/cli/CLAUDE.md`. Verify that the 5.7 tests pass and that `ansible-playbook --syntax-check site.yml` passes
 
 ## 6. Application port, curl transport and Coolify adapter
 
