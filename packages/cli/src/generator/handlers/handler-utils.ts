@@ -20,6 +20,16 @@ export const logger: FileLogger = console;
 const SKIP_COPY = new Set(['coverage', 'dist', 'node_modules']);
 
 /**
+ * `npm pack` drops `.gitignore` and `.npmrc` from a tarball whatever `files` says, so the template
+ * mirror stores them undotted and the copy restores the dot. Mirrors
+ * `scripts/packager/lib/scaffold-dotfiles.mjs`.
+ */
+const SCAFFOLD_DOTFILES = new Map([
+  ['gitignore', '.gitignore'],
+  ['npmrc', '.npmrc'],
+]);
+
+/**
  * Recursively copies `src` into `dest`.
  *
  * @param src   - Source directory.
@@ -43,7 +53,10 @@ export function copyDirRecursive(
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (SKIP_COPY.has(entry.name)) continue;
     const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
+    const destPath = path.join(
+      dest,
+      SCAFFOLD_DOTFILES.get(entry.name) ?? entry.name,
+    );
 
     if (entry.isDirectory()) {
       const childSkipped = copyDirRecursive(srcPath, destPath, force);

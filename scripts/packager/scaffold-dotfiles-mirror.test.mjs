@@ -1,0 +1,39 @@
+/**
+ * The committed mirror stores the scaffold dotfiles undotted (`npm pack` drops `.gitignore` and
+ * `.npmrc` from a tarball) with the content of the source file. Inspects the real mirror, like
+ * `monorepo-mirror-artifacts.test.mjs`. Runner: `pnpm test:packager`.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+const TEMPLATES = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates');
+
+// [mirror directory, source directory, dotfile]
+const CASES = [
+  ['monorepo', '.', '.gitignore'],
+  ['monorepo', '.', '.npmrc'],
+  ['backend/application', 'backend', '.gitignore'],
+  ['frontend/application', 'frontend', '.gitignore'],
+];
+
+describe('scaffold dotfiles in the mirror', () => {
+  for (const [mirrorDir, sourceDir, dotfile] of CASES) {
+    const undotted = dotfile.slice(1);
+
+    it(`${mirrorDir} holds ${undotted} with the content of ${path.join(sourceDir, dotfile)}`, () => {
+      const mirrored = path.join(TEMPLATES, mirrorDir, undotted);
+      assert.equal(fs.existsSync(mirrored), true, `${mirrored} is missing`);
+      assert.equal(
+        fs.readFileSync(mirrored, 'utf8'),
+        fs.readFileSync(path.join(REPO_ROOT, sourceDir, dotfile), 'utf8'),
+      );
+    });
+
+    it(`${mirrorDir} does not hold ${dotfile}`, () => {
+      assert.equal(fs.existsSync(path.join(TEMPLATES, mirrorDir, dotfile)), false);
+    });
+  }
+});
