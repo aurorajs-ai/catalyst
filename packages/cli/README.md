@@ -38,6 +38,9 @@ A new CLI generated with oclif
 * [Provision only frontend (all environments)](#provision-only-frontend-all-environments)
 * [Skip DNS and CI/CD (applies to all plans)](#skip-dns-and-cicd-applies-to-all-plans)
 * [Pass passwords inline (overrides .env)](#pass-passwords-inline-overrides-env)
+* [Deploy to Coolify](#deploy-to-coolify)
+* [edit .env.prod, then:](#edit-envprod-then)
+* [declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod](#declare-aurorayaml-create-the-age-key-and-sopsyaml-write-backendenvprod)
 <!-- tocstop -->
 
 # Usage
@@ -71,7 +74,7 @@ USAGE
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
-* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow from templates (interactive).
+* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow and its supporting files from templates (interactive).
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
@@ -253,3 +256,168 @@ catalyst provision --ftp-password s3cret --db-password dbpass
 ```
 
 GitHub secrets and variables are prefixed with `ENV_TARGET_` (e.g., `DEV_BACK_SSH_PRIVATE_KEY`, `PROD_FRONT_SERVER_HOST`).
+
+# Deploy to Coolify
+
+This guide takes a project from `catalyst new` and `catalyst add identity` to a frontend and a backend running on a Coolify server that `catalyst provision` prepares. It uses the `coolify` provider; the Plesk flow is described in "Provision Setup" above.
+
+What `provision` leaves on the server, per environment: a Coolify project and environment, PostgreSQL (if `back.database` is declared), Redis (if `back.redis: true`), the two applications (backend on port 3000, frontend on port 80), their variables, a persistent volume for uploads, and the deploy trigger. Your GitHub Actions workflow builds the images and starts each deployment; nothing else deploys.
+
+## Prerequisites
+
+- **A server**: Ubuntu 22.04 or 24.04 with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with a key. `provision` hardens it, installs Docker and Coolify at the pinned version, and keeps the Coolify dashboard closed (see `ansible/README.md`).
+- **A GitHub repository** for the project, holding the `project.repo` you declare. The workflow pushes the images to `ghcr.io/<owner>/<repo>/{backend,frontend}` (lowercased).
+- **On the laptop**: `gh` (logged in: `gh auth login`), `sops`, `age`, and the OpenSSH client.
+- **A registry token**: a *classic* personal access token with `read:packages`, exported as `CATALYST_GHCR_TOKEN`. Fine-grained tokens are not accepted by GHCR. The server logs in to `ghcr.io` with it so Coolify can pull the private images. *Provisional: the `--username` the CLI passes is the owner of `project.repo`; the accepted username is not yet recorded (task 1.6).*
+- **Domains (optional)**: see "Domains and DNS" below.
+- **An age key and `.sops.yaml`.** The scaffold ships neither. The runtime variables of the backend live encrypted in the repository and are decrypted on your laptop by `provision`:
+
+  ```bash
+  mkdir -p backend/.keys
+  age-keygen -o backend/.keys/age.txt      # prints the public key (age1...)
+  ```
+
+  Create `backend/.sops.yaml` with that public key as the recipient:
+
+  ```yaml
+  creation_rules:
+    - age: age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  ```
+
+  `backend/.keys/` is gitignored. Keep a copy of the private key outside the repository: without it nobody can decrypt the file.
+
+## Known limit: SSH must reach the server from GitHub
+
+The workflow connects to the server over SSH from a GitHub-hosted runner, so the server's SSH port must be reachable from the internet. Restricting SSH to a VPN or to fixed addresses at the provider breaks deployments. The key it uses can only start a deployment (see "The deploy trigger").
+
+## `aurora.yaml`
+
+Every key the Coolify provider reads, in one file:
+
+```yaml
+project:
+  name: my-project               # name of the Coolify project
+  repo: my-org/my-project         # GitHub repository: images and deploy secrets
+
+deployment:
+  provider: coolify
+  dns:                            # optional: without it the CLI never touches DNS
+    provider: ionos
+  host:
+    automatic_reboot: "04:00"     # HH:MM server time, or false
+    docker_address_pool: 172.30.0.0/16
+  coolify:
+    version: "4.4.6"              # exact version, never "latest"
+    admin:
+      username: admin
+      email: ops@my-domain.com
+
+server:
+  host: 203.0.113.10              # also where GitHub connects; an IPv4 address with dns.provider
+  ssh:
+    user: root
+    private_key: ~/.ssh/project.pem   # an OpenSSH key
+    port: 22                      # optional, default 22
+
+environments:                     # names match ^[a-z][a-z0-9-]*$
+  prod:
+    source: main                  # branch pushed to environments/prod by `catalyst deploy`
+    back:                         # back and front are both required
+      domain: api.my-domain.com   # optional: absent = Coolify generates a domain
+      dns_zone: my-domain.com     # only with deployment.dns.provider, one per domain
+      dir: backend                # optional, default "backend"
+      dot_env_enc: .env.prod.enc  # optional, default .env.<env>.enc, relative to dir
+      database: { type: postgresql, name: prod_db, user: prod_user }   # absent = no database
+      redis: true                 # optional, absent = no Redis
+    front:
+      domain: app.my-domain.com
+      dns_zone: my-domain.com
+      env_configuration: prod     # Angular configuration, default = the environment name
+```
+
+A resource is created only when its declaration exists: the CLI never reads the installed packages or the git remote to decide. `back.database.type` must be `postgresql`. A `dns_zone` without `deployment.dns.provider` is an error. Every problem is reported in one message before any remote action. Each environment may override `server:`; environments that share a host and port share one server.
+
+## Environment variables the CLI reads
+
+| Variable | Needed when |
+| --- | --- |
+| `CATALYST_GHCR_TOKEN` | The server has no `ghcr.io` credential yet (always on a fresh server) |
+| `SOPS_AGE_KEY_FILE` | Your age key is not at `<back.dir>/.keys/age.txt` |
+| `IONOS_API_KEY` | `deployment.dns.provider: ionos` is declared (read only then) |
+| `CATALYST_SUDO_PASSWORD` | The SSH user is not root and its sudo asks for a password |
+| `CATALYST_COOLIFY_ADMIN_PASSWORD` | The Coolify admin account does not exist yet |
+
+They are never written to `aurora.yaml`, a file or a log. `gh` must be authenticated; its token is `gh`'s own.
+
+## The encrypted file
+
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from, or generated into, `<back.dir>/oauth-{private,public}.key`), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+
+Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
+
+Put these in `backend/.env.prod` and encrypt it (from `backend/`):
+
+```bash
+cd backend
+# edit .env.prod, then:
+catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc; commit it, never .env.prod
+```
+
+| Variable | Value |
+| --- | --- |
+| `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com` |
+| `TRUST_PROXY` | `1` (Traefik is one hop) |
+| `DATABASE_MIGRATE_ON_BOOT` | `true` (migrations run at boot) |
+| `NODE_ENV` | `production` |
+| `MAILER_ENABLED` and the other `MAILER_*` settings | `identity` does not boot without a working mailer (`MAILER_SECURE=true` for port 465) |
+| `LOGGER_ERROR_LOG_PATH`, `LOGGER_CONSOLE_LOG_PATH` | Under the image's log directory: `/app/backend/logs/error.log` and `/app/backend/logs/console.log`. The backend does not boot without them |
+| `APP_TIMEZONE`, `TZ` | Your time zone |
+
+## The frontend's backend URL
+
+`environment.api` in the frontend's environment file for the configuration of the environment (`frontend/src/environments/environment.prod.ts` for `prod`) must be the backend's absolute public URL, e.g. `https://api.my-domain.com`. It is fixed at build time, so the workflow never computes it.
+
+## Domains and DNS
+
+The three cases are decided by what you declare:
+
+1. **`domain` and `deployment.dns.provider: ionos`.** `provision` upserts an `A` record `<domain>` → `server.host` in `dns_zone`, before it sets the domain on the application, so Traefik can obtain the Let's Encrypt certificate. Requires `IONOS_API_KEY`.
+2. **`domain`, no DNS provider.** You create the DNS records yourself; the CLI sets the domain on the application.
+3. **No `domain`.** Coolify generates the public domain. *Provisional until task 1.9 measures it: the shape of the generated domain, its stability across redeployments and whether a certificate is issued are not yet recorded.* The URLs exist only after the first `provision`, so the order is:
+   1. `catalyst provision`, which prints each application's public URL;
+   2. copy the URLs into `environment.api` of the frontend and into `APP_CORS_ORIGIN` of the encrypted file;
+   3. `catalyst env encrypt`, commit;
+   4. `catalyst provision` again, which applies the variable;
+   5. `catalyst deploy`.
+
+In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in those places before the first deploy.
+
+## Commands, in order
+
+```bash
+catalyst new my-project && cd my-project && catalyst add identity   # once
+# declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
+catalyst pipeline          # choose github → coolify: Dockerfiles + .github/workflows/deploy.yml
+(cd backend && catalyst env encrypt --env prod --config ../aurora.yaml)
+git add -A && git commit -m "ci: add the Coolify pipeline" && git push origin main
+export CATALYST_GHCR_TOKEN=ghp_...
+catalyst provision --env prod
+catalyst deploy --env prod  # pushes <source> to environments/prod; the workflow does the rest
+```
+
+`provision` is idempotent: run it again after any change to `aurora.yaml` or the encrypted file. A second run against an unchanged state reports zero changes. A changed variable of an application that was already deployed is reported with the line "applies at the next `catalyst deploy --env <env>`". `catalyst provision audit` compares the server with the declarations without changing anything.
+
+## The deploy trigger
+
+`provision` creates a `catalyst-deploy` account on the server. Its only entry per environment is a restricted key (`restrict,command=…`): any connection runs one forced command that accepts exactly `backend` or `frontend`, starts the Coolify deployment of that application and waits for its result. It has no shell, no forwarding, no sudo and no Docker access. The Coolify token it uses lives on the server (`0400`), never in GitHub.
+
+GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` and `<ENV>_FRONT_ENV_CONFIGURATION`. The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
+
+**Rotating the deploy key**: delete the GitHub secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`. A new key pair is generated in memory, the server's entry is replaced (the old key stops working at once) and the new private half is written to GitHub.
+
+## Security notes
+
+- The decrypted variables exist only in the memory of the CLI and, encrypted, in Coolify's database. Coolify also writes them **in clear to `/data/coolify/applications/<uuid>/.env`** at each deployment (readable by root and Coolify only), and `docker inspect` shows them.
+- The OAuth key contents reach the container as variables; the image's entrypoint writes them to `0600` files and removes them from the environment before the backend starts, so the backend process never holds them.
+- The age key and the OAuth key files stay on your laptop (gitignored).
+- Nothing secret is placed in an argument list, a log or an error message: values travel on standard input.

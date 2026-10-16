@@ -8,12 +8,13 @@ Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 
 ## `catalyst provision`
 
-Provision Aurora project infrastructure (DNS + Hosting + CI/CD secrets).
+Provision Aurora project infrastructure. Plesk: DNS, hosting and CI/CD secrets. Coolify: the server layer and the application layer (project, PostgreSQL and Redis if declared, both applications, their variables, the deploy trigger and its GitHub secret and variables).
 
 ```
 USAGE
-  $ catalyst provision [-c <value>] [--db-password <value>] [--env <value>] [--full-upgrade] [--ftp-password
-    <value>] [--plesk-ssh-user <value>] [--skip-cicd] [--skip-dns] [--skip-hosting] [--skip-ssh] [--target back|front]
+  $ catalyst provision [-c <value>] [--db-password <value>] [--env <value>] [--ftp-password <value>]
+    [--full-upgrade] [--plesk-ssh-user <value>] [--skip-cicd] [--skip-dns] [--skip-hosting] [--skip-ssh] [--target
+    back|front]
 
 FLAGS
   -c, --config=<value>          [default: ./aurora.yaml] Path to aurora.yaml config file
@@ -33,7 +34,9 @@ FLAGS
                                 <options: back|front>
 
 DESCRIPTION
-  Provision Aurora project infrastructure (DNS + Hosting + CI/CD secrets).
+  Provision Aurora project infrastructure. Plesk: DNS, hosting and CI/CD secrets. Coolify: the server layer and the
+  application layer (project, PostgreSQL and Redis if declared, both applications, their variables, the deploy trigger
+  and its GitHub secret and variables).
 
 EXAMPLES
   $ catalyst provision --ftp-password s3cret
@@ -45,6 +48,8 @@ EXAMPLES
   FTP_PASSWORD=x aurora provision          # global password for all envs
 
   DEV_FTP_PASSWORD=x PROD_FTP_PASSWORD=y aurora provision  # per-env passwords
+
+  CATALYST_GHCR_TOKEN=ghp_x catalyst provision --env prod   # Coolify: servers and applications
 ```
 
 _See code: [src/commands/provision/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/provision/index.ts)_
