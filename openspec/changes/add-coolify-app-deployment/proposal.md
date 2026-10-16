@@ -26,6 +26,7 @@ Delivery 1 (`cli-server-provisioning`) leaves every server hardened with Coolify
 - **The backend container starts with PM2** (`pm2-runtime start dist/src/main.js`).
 - **Secrets never travel in clear text through argv or logs.** This includes the existing GitHub adapter: it currently passes secret values to `gh` as an argument (`adapters/github-cicd.adapter.ts:16-18`). After this change it writes them to `gh`'s standard input. The Plesk path keeps the same operations and output.
 - **A deployment guide** in `packages/cli/README.md` takes a `catalyst new` + `catalyst add identity` application to a running deployment. It is the documentation that acceptance criterion 5 is measured against.
+- **The server layer accepts Ubuntu 26.04 LTS** (`resolute`), besides 22.04 and 24.04, once every link of measurement M9 passes. The owner's public test server runs 26.04 (amd64).
 - `catalyst deploy` is unchanged. It still pushes `<source>:environments/<env>`, and that push starts the workflow.
 
 ### Acceptance criteria and their wording
@@ -135,6 +136,7 @@ Each item below changes the shape of `packages/cli`. Each item records the owner
 - The Ansible `coolify` role (delivery 1, A4) gains the task that holds `instance_settings.is_api_enabled = true`. It follows the existing auto-update pattern (`roles/coolify/tasks/main.yml:150-163`), so `provision audit` reports a disabled API as drift without new audit code.
 - `GithubCiCdAdapter.setSecrets` passes values on standard input (fix where the defect is born).
 - `domain/sops.ts` gains a decrypt-to-memory runner.
+- Ubuntu 26.04 is one more value in two existing lists: `SUPPORTED_RELEASES` (`src/deploy/domain/preflight.ts:1`) and `supported_ubuntu_releases` (`ansible/coolify-server/vars/pins.yml:2`). It changes no shape, so it is not a new artifact.
 
 ## Business rules affected
 
@@ -149,6 +151,7 @@ No other active rule has a `byPath` pattern that matches `packages/cli/**`. `HR-
 ## Impact
 
 - **Code**: `packages/cli/src/deploy/` (`domain/config.ts`, `domain/deployment-resolver.ts`, `domain/sops.ts`, new domain modules for the desired Coolify state, the runtime configuration, the curl request builder and the token lifecycle, the new `ports/application.port.ts`, the new `adapters/coolify-application.adapter.ts`, `adapters/github-cicd.adapter.ts`, `factories/adapter.factory.ts`, `services/provision.service.ts`), `src/commands/provision/index.ts`, `src/commands/pipeline/index.ts`, `src/templates/pipeline/**`, `ansible/coolify-server/roles/coolify/`, the new `ansible/coolify-server/roles/deploy/` with its script, `domain/playbook-vars.ts`, a new deploy-key builder in the domain, and `aurora.example.yaml`.
+- **Supported releases**: the server layer accepts Ubuntu 22.04, 24.04 and 26.04, the last only after M9. The changes are in `preflight.ts`, `vars/pins.yml`, `ansible/README.md`, the guide and their tests.
 - **Tests**: new mocha suites under `packages/cli/test/deploy/` and `test/commands/pipeline/`. The existing suites stay green.
 - **Runtime dependencies**: on the laptop, `sops` and `gh` (authenticated). On the server, `curl` (already used by Coolify's installer). The project also needs a GitHub repository whose Actions can push to GHCR. A domain is optional. When one is declared, its DNS record comes from IONOS (`IONOS_API_KEY`) if `deployment.dns.provider: ionos` is declared, and from the developer otherwise.
 - **Security surface**: secrets (SOPS values, OAuth keys, Coolify tokens, the registry credential), a new CI-held SSH credential with a forced command, a new server account, a public HTTPS endpoint per application, and the Coolify API on localhost. `/security-review` is mandatory before the verification gate.

@@ -478,3 +478,80 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - whether it stays the same across redeploys and PATCHes of unrelated fields;
   - whether Let's Encrypt issues a certificate for it.
   Until recorded, case 3 asserts only that Coolify generates a domain and the CLI prints it.
+
+  Partial observation from task 10.1 (2026-10-16, private VM `t1602`; M8 stays open for task 1.9): with no `domain` declared, the CLI printed `http://<app uuid>.203.0.113.20.sslip.io` for both applications. `203.0.113.20` is the public address of the network the VM reaches the internet through, not the VM's own `192.168.252.20`, so the URL routes only from the VM itself (curl with that `Host` header to `127.0.0.1`). The scheme is `http`. Two `provision` runs and one deployment left both domains unchanged.
+
+- **Real-server verification (tasks 10.1–10.4) [MEASURED 2026-10-16].**
+  - **Setup.**
+    - VM `t1602`, the delivery-1 server already provisioned. The test repository is `avvale/aurora-catalyst-test`.
+    - The CLI was built from this branch, packed (`oclif manifest`, `npm pack --ignore-scripts`) and installed from the tarball into a scratch prefix outside the repository. `catalyst add identity` ran from it without the earlier `typescript` import failure.
+    - Project `g10`: `catalyst new g10app`, `catalyst add identity`, `pnpm db:generate --name init`, `catalyst pipeline` (github → coolify), age key, `backend/.sops.yaml` and `backend/.env.prod`, encrypted with `catalyst env encrypt`.
+    - `aurora.yaml` declares `prod` with `back.database` (postgresql) and `back.redis: true`, and no domain (case 3). The SSH user is `ubuntu` with passwordless sudo.
+    - A mail sink (`axllent/mailpit`) runs on the VM's `coolify` network, because `identity` needs a mailer.
+    - The images were built natively for arm64 with the set's own Dockerfiles. A scratch workflow `g10-images` on `ubuntu-24.04-arm` pushed `ghcr.io/avvale/aurora-catalyst-test/{backend,frontend}:prod` (backend 1 min 28 s, frontend 52 s).
+  - **10.1, first `provision --env prod`** (run with `CATALYST_GHCR_TOKEN` set): exit 0 in 23 s.
+    - Server layer: 2 items (`packages: Refresh the package index`, `deploy: Write the deploy authorized_keys`).
+    - Application layer: 51 items.
+      - Created: project `g10`, environment `prod` (next to Coolify's automatic `production`), `prod-postgres`, `prod-redis`, `prod-backend` (`backend:prod`, port 3000, health check `/api/health`) and `prod-frontend` (`frontend:prod`, port 80, `/`). The backend also got the `/app/backend/public` and `/app/backend/private` volumes.
+      - 36 variables, each with its preview copy: 26 from the file, the 2 OAuth keys, 5 `DATABASE_*` and 3 `REDIS_*`.
+      - The trigger's apps file.
+      - GitHub: the variables `PROD_DEPLOY_SSH_{HOST,PORT,KNOWN_HOSTS}` and `PROD_FRONT_ENV_CONFIGURATION`, then the secret `PROD_DEPLOY_SSH_KEY`, then `PROD_DEPLOY_SSH_KEY_FINGERPRINT` last. It equals the server entry's `ssh-keygen -lf` fingerprint.
+    - The known-hosts lines are unbracketed for port 22.
+    - The deploy account: `/bin/sh`, home `0700`, `.ssh` and `authorized_keys` root-owned, one `restrict,command=…` entry, the `prod.token` and `prod.apps` files `0400 catalyst-deploy`.
+    - The deploy token is the existing `catalyst-deploy-prod` (`["deploy","read"]`, from task 1.7): its name and file both existed, so it was kept.
+    - After the run, `personal_access_tokens` holds no `catalyst-provision-*` row, so the session token was revoked.
+  - **10.2, second run (no token variable):** 0 server items, 0 application items.
+    - GitHub calls: `auth status` and the list calls only, no `set`.
+    - Every container start time is unchanged, and the token table and the key fingerprint are unchanged.
+    - **Rotation:** I deleted the secret `PROD_DEPLOY_SSH_KEY` and ran `provision`.
+      - Result: 1 server item (`deploy: Write the deploy authorized_keys`) and 2 application items (`set secret`, then `set variable …FINGERPRINT`).
+      - The old private key now gets `Permission denied (publickey)`, and the new one reaches the forced command. The server and GitHub fingerprints match.
+    - **A hand-added unrestricted key:** it logged in with a shell (`uid=999(catalyst-deploy)`).
+      - `provision audit` reported `drift in deploy: Write the deploy authorized_keys` and exited non-zero.
+      - `provision` removed the line (1 item), and the key then got `Permission denied`. A second audit reported `No drift`.
+    - **One encrypted value changed** (`APP_CORS_ORIGIN`, the case-3 frontend URL; later `MAILER_FROM` after the deployment): exactly `1 application item(s) changed` (`variable … updated`), plus `Configuration changed: it applies at the next "catalyst deploy --env prod".`
+      - The line also appeared before the first deployment, while both applications were still `exited`.
+      - Container start times stayed unchanged.
+  - **10.3, negative checks.**
+    - **Stopped before any remote call:** cases a, b, d, e, f and g below all exit 2, with 0 `ssh`, `scp` and `gh` invocations each (logging shims on the PATH).
+      - (a) `DATABASE_HOST` in the file → `backend/.env.prod.enc declares DATABASE_HOST, which the CLI sets itself for this environment. Remove it from the file.`
+      - (b) no age key → `Age key not found. Set SOPS_AGE_KEY_FILE, or place the key at backend/.keys/age.txt.`
+      - (d) `mysql` → `… is not supported by the coolify provider. Accepted value: postgresql.`
+      - (e) `cloudflare` → `deployment.dns.provider "cloudflare" is not valid. Accepted values: ionos.`
+      - (f) case 1 without `IONOS_API_KEY` → `Missing environment variables: IONOS_API_KEY` (followed by `Set them in your shell or in a .env file.`)
+      - (g) `dns_zone` without a provider → the exact message of decision 1.
+    - **(c) No `ghcr.io` credential and the variable unset** (root's `config.json` moved aside to recreate a fresh VM): the server layer ran (0 items), then `environment prod failed: 192.168.252.20 has no ghcr.io credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`, exit 2. The applications table count was unchanged (7 → 7).
+    - **(h) An environment `stage` without `back.redis`:** `stage-postgres` and the two applications were created, with no Redis and no `REDIS_*` among its 33 variables. The `prod` deploy entry was kept beside the new `stage` one.
+    - **AC3:** I sampled `ps -eo args` every 50 ms on the laptop during every run (7 runs, about 960 000 lines) and on the VM during the first run (381 samples). Together with every console output, `aurora-deploy.log` and the shims' argv logs, they were checked against these secrets:
+      - the mailer password;
+      - an OAuth private key line;
+      - both deploy private keys;
+      - the GHCR token;
+      - the PostgreSQL and Redis passwords.
+
+      0 occurrences.
+  - **10.4, deployment through the forced command:**
+    - `ssh -i <prod deploy key> catalyst-deploy@vm backend` → `queued`, `in_progress`, `finished`, exit 0 in 20 s. `frontend` → exit 0 in 16 s.
+    - **AC2:** the backend log shows `PM2 log: Launching in no daemon mode`, `App [main:0] starting in -fork mode-`, `App [main:0] online`, then `LOG [NestApplication] Nest application successfully started`.
+    - Health and status:
+      - `/api/health` → `200 {"status":"ok",…}` inside the container and through Traefik (`Host:` of the generated domain); the frontend → `200`;
+      - Coolify shows both applications as `running:healthy`, with restart policy `unless-stopped`.
+    - Redis: the application's `REDIS_PASSWORD` authenticates (`PONG` from `redis-cli` with `REDISCLI_AUTH`). `REDIS_HOST` and `DATABASE_HOST` are the resource uuids.
+    - Key files: `.keys/oauth-*.key` are `-rw------- node`, and the PM2 and Node processes hold 0 `OAUTH_P*_KEY` variables. The logs land in `/app/backend/logs/`.
+    - **Guide and packaging defects found** (evidence for AC5; I fixed them only in the scratch project):
+      1. **The packed CLI scaffolds no `.gitignore` and no `.npmrc`.** `npm pack` drops the `.gitignore` files under `templates/{monorepo,backend/application,frontend/application}` and the root `.npmrc`, so the installed CLI's `catalyst new` leaves none at the root, in `backend/` or in `frontend/`. The guide's `git add -A` would then commit `backend/.env`, `backend/.env.prod`, `backend/.keys/age.txt` and `backend/oauth-*.key`. A CLI run from the repository's `dist` does write them (task 1.5). I copied the three `.gitignore` files from the templates. The missing `.npmrc` (`shamefully-hoist`) did not break the image builds.
+      2. **"Commands, in order" omits `pnpm db:generate --name init`.** The `add identity` banner requires it, and the backend's first migration comes from it.
+      3. **A stale provisional note.** The registry-token prerequisite still says the accepted `--username` "is not yet recorded (task 1.6)"; M4 recorded that any username works.
+      4. **The pipeline step wording.** "choose github → coolify": `github` is the only CI platform, so `catalyst pipeline` asks only for the hosting platform.
+    - **AC1, reboot:** after `multipass restart t1602`, SSH answered in 25 s. Backend, frontend, PostgreSQL and Redis were all healthy at 38 s, with no action. The backend log showed `App [main:0] online` and `Nest application successfully started` again, `/api/health` answered 200, and `provision audit` exited 0 with `No drift`.
+- **M9. Ubuntu 26.04 LTS (`resolute`).** Delivery 1 measured every link of the server layer on 22.04 and 24.04 only. The run happens first on a Multipass 26.04 VM (arm64), then on the owner's amd64 server during task 1.8. Measure:
+  - the `get.docker.com` installer on 26.04, and the Docker version it installs;
+  - Coolify 4.4.6 `install.sh` on 26.04, including its own OS check;
+  - the pinned `ansible-core` virtualenv on the 26.04 system Python, and the collection's `requires_ansible`;
+  - the `ufw` and `ufw-docker` rules: the declared set only, and the conntrack block for 80/443;
+  - `fail2ban` with the `sshd` jail on the declared port;
+  - `unattended-upgrades` and the security-only upgrade filter (`apt-get -s dist-upgrade` with the `resolute-security` origin), including delivery 1's shadowed-security-version comparison;
+  - the SSH hardening: the `sshd_config.d` drop-in, `sshd -t`, and whether 26.04's socket-activated `ssh.socket` changes the reload handler or the declared port;
+  - reboot recovery: SSH, Coolify, the firewall rules and a clean `provision audit` afterwards.
+
+  **Decision rule:** 26.04 is added to `SUPPORTED_RELEASES` and `supported_ubuntu_releases` only when every link passes. If Docker's installer or Coolify 4.4.6 refuses 26.04, stop and ask the owner. Any other failing link is fixed in the bundle and measured again.
