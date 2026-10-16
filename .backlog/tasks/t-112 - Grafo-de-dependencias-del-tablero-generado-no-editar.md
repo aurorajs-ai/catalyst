@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-16 16:40'
+updated_date: '2026-10-16 17:05'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -50,7 +50,6 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-282 [In Progress] - Corregir en packages/cli/CLAUDE.md el estado de grid-elements-manager
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-160.3 [To Do] - Programar y probar con el CLI las copias de seguridad de una aplicación desplegada en Coolify  espera a: T-160.2
