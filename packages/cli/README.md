@@ -268,7 +268,7 @@ What `provision` leaves on the server, per environment: a Coolify project and en
 - **A server**: Ubuntu 22.04 or 24.04 with at least 2 CPU, 2 GB RAM and 10 GB free disk, reachable over SSH with a key. `provision` hardens it, installs Docker and Coolify at the pinned version, and keeps the Coolify dashboard closed (see `ansible/README.md`).
 - **A GitHub repository** for the project, holding the `project.repo` you declare. The workflow pushes the images to `ghcr.io/<owner>/<repo>/{backend,frontend}` (lowercased).
 - **On the laptop**: `gh` (logged in: `gh auth login`), `sops`, `age`, and the OpenSSH client.
-- **A registry token**: a *classic* personal access token with `read:packages`, exported as `CATALYST_GHCR_TOKEN`. Fine-grained tokens are not accepted by GHCR. The server logs in to `ghcr.io` with it so Coolify can pull the private images. *Provisional: the `--username` the CLI passes is the owner of `project.repo`; the accepted username is not yet recorded (task 1.6).*
+- **A registry token**: a *classic* personal access token with `read:packages`, exported as `CATALYST_GHCR_TOKEN`. Fine-grained tokens are not accepted by GHCR. The server logs in to `ghcr.io` with it so Coolify can pull the private images. GHCR ignores the username: the CLI passes the owner of `project.repo`, and any value works with the token.
 - **Domains (optional)**: see "Domains and DNS" below.
 - **An age key and `.sops.yaml`.** The scaffold ships neither. The runtime variables of the backend live encrypted in the repository and are decrypted on your laptop by `provision`:
 
@@ -396,8 +396,9 @@ In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in t
 
 ```bash
 catalyst new my-project && cd my-project && catalyst add identity   # once
+pnpm db:generate --name init   # the backend's first migration, which the add identity banner requires
 # declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
-catalyst pipeline          # choose github → coolify: Dockerfiles + .github/workflows/deploy.yml
+catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow)
 (cd backend && catalyst env encrypt --env prod --config ../aurora.yaml)
 git add -A && git commit -m "ci: add the Coolify pipeline" && git push origin main
 export CATALYST_GHCR_TOKEN=ghp_...
