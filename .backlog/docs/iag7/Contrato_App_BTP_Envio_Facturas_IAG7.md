@@ -109,6 +109,7 @@ Cabecera (`InvoiceDTO`):
 
 | Campo | Origen en el portal |
 | --- | --- |
+| `internalId` | `purchase-invoice-header.id`, para formar la URL de descarga del PDF (T-280) |
 | `invoiceDate` | `purchase-invoice-header.invoiceDate` |
 | `reference` | `purchase-invoice-header.supplierInvoiceNumber` |
 | `supplierNumber` | `business-partner.externalId` del proveedor (o del proveedor español asociado) |
@@ -149,7 +150,7 @@ BTP no guarda los PDF (no tiene DMS ni object store). Pide un servicio del porta
 
 - T-279 añade el grant *client credentials* al endpoint de token de `o-auth`.
 - T-280 añade el endpoint de descarga, protegido con `@Auth` y un permiso propio.
-- El contrato no tiene todavía un campo para nuestro id: el desarrollador de BTP lo va a crear. Su nombre se acuerda con él antes de T-280.
+- Nuestro id viaja en `InvoiceDTO.internalId` (`string`, «Id interno para la descarga»), que BTP añadió al contrato el 2026-10-16. Lleva `purchase-invoice-header.id`, el mismo id con el que el endpoint de T-280 localiza la factura.
 
 ## División entre producto y `@app/iag7`
 
@@ -220,7 +221,6 @@ Respuesta:
 
 ## Pendiente con el desarrollador de BTP
 
-- El nombre del campo nuevo que llevará el id de nuestra factura, para formar la URL del PDF (T-280).
 - Los campos para enviar una retención de IRPF, si IAG7 recibe facturas con retención.
 
 Las siete facturas de prueba se pueden borrar en BTP.
