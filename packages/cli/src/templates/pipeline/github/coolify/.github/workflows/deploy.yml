@@ -1,0 +1,185 @@
+name: Deploy monorepo for Coolify
+
+# Builds the images of the half that changed, pushes them to GHCR as <image>:<sha> and
+# <image>:<env>, and asks the server to redeploy the application over SSH. The key can only run
+# the forced command of the deploy account: it starts a deployment and waits for its result.
+on:
+  push:
+    branches:
+      - "environments/**"
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      env_name: ${{ steps.extract.outputs.env_name }}
+      env_prefix: ${{ steps.extract.outputs.env_prefix }}
+      image: ${{ steps.extract.outputs.image }}
+    steps:
+      - name: Extract environment from branch
+        id: extract
+        run: |
+          ENV_NAME="${GITHUB_REF_NAME#environments/}"
+          # GitHub names allow no dash: pre-prod becomes PRE_PROD_
+          ENV_PREFIX="$(echo "$ENV_NAME" | tr '[:lower:]-' '[:upper:]_')_"
+          # GHCR requires a lowercase repository path
+          IMAGE="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          {
+            echo "env_name=$ENV_NAME"
+            echo "env_prefix=$ENV_PREFIX"
+            echo "image=$IMAGE"
+          } >> "$GITHUB_OUTPUT"
+
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          NULL_SHA="0000000000000000000000000000000000000000"
+
+          # New branch → deploy everything
+          if [ "$BEFORE" = "$NULL_SHA" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "First push — deploying all"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only "$BEFORE" "$AFTER")
+          BACK=$(echo "$CHANGED" | grep -c '^backend/' || true)
+          FRONT=$(echo "$CHANGED" | grep -c '^frontend/' || true)
+
+          echo "backend=$( [ "$BACK" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+          echo "frontend=$( [ "$FRONT" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+
+  deploy-backend:
+    needs: [resolve, changes]
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.resolve.outputs.image }}/backend
+      ENV_NAME: ${{ needs.resolve.outputs.env_name }}
+      DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit testing
+        run: pnpm --filter aurora-back test
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:${{ env.ENV_NAME }}
+
+      # Last step: the job's result is the exit code of the deployment.
+      - name: Deploy the backend
+        run: |
+          set -euo pipefail
+          eval "$(ssh-agent -s)" > /dev/null
+          trap 'ssh-agent -k > /dev/null' EXIT
+          # The key travels on stdin: no key file is written on the runner.
+          printf '%s\n' "$DEPLOY_SSH_KEY" | ssh-add -
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o BatchMode=yes \
+            -p "$DEPLOY_PORT" "catalyst-deploy@$DEPLOY_HOST" backend
+
+  deploy-frontend:
+    needs: [resolve, changes]
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.resolve.outputs.image }}/frontend
+      ENV_NAME: ${{ needs.resolve.outputs.env_name }}
+      FRONT_ENV_CONFIGURATION: ${{ vars[format('{0}FRONT_ENV_CONFIGURATION', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
+      DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          build-args: |
+            CONFIGURATION=${{ env.FRONT_ENV_CONFIGURATION }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:${{ env.ENV_NAME }}
+
+      # Last step: the job's result is the exit code of the deployment.
+      - name: Deploy the frontend
+        run: |
+          set -euo pipefail
+          eval "$(ssh-agent -s)" > /dev/null
+          trap 'ssh-agent -k > /dev/null' EXIT
+          # The key travels on stdin: no key file is written on the runner.
+          printf '%s\n' "$DEPLOY_SSH_KEY" | ssh-add -
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o BatchMode=yes \
+            -p "$DEPLOY_PORT" "catalyst-deploy@$DEPLOY_HOST" frontend

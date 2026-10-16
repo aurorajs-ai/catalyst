@@ -7,22 +7,36 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const templatesDir = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-  'src',
-  'templates',
-  'pipeline',
-);
+/**
+ * The pipeline sets, beside the compiled module: `dist/templates/pipeline` once built and
+ * installed (the build copies `src/templates` there), `src/templates/pipeline` under ts-node.
+ */
+export function getPipelineTemplatesDir(): string {
+  return resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    '..',
+    '..',
+    'templates',
+    'pipeline',
+  );
+}
+
+/** Every file under `dir`, dotfiles included, as paths relative to `dir`. */
+function listFiles(dir: string, base = dir): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? listFiles(path, base) : [relative(base, path)];
+    })
+    .sort();
+}
 
 export default class Pipeline extends Command {
   static override description =
-    'Generate a deploy workflow from templates (interactive).';
+    'Generate a deploy workflow and its supporting files from templates (interactive).';
   static override examples = [
     '<%= config.bin %> pipeline',
     '<%= config.bin %> pipeline --force',
@@ -31,7 +45,7 @@ export default class Pipeline extends Command {
     force: Flags.boolean({
       char: 'f',
       default: false,
-      description: 'Overwrite existing workflow file',
+      description: 'Overwrite existing files of the set',
     }),
   };
 
@@ -41,25 +55,30 @@ export default class Pipeline extends Command {
     const from = await this.selectFrom();
     const to = await this.selectTo(from);
 
-    const templatePath = resolve(templatesDir, from, to, 'deploy.yml');
-    if (!existsSync(templatePath)) {
-      this.error(`Template not found: ${templatePath}`);
+    const setDir = resolve(getPipelineTemplatesDir(), from, to);
+    if (!existsSync(setDir)) {
+      this.error(`Template set not found: ${setDir}`);
     }
 
-    const outputPath = resolve('.github/workflows/deploy.yml');
+    const files = listFiles(setDir);
+    const existing = files.filter((file) => existsSync(resolve(file)));
 
-    if (existsSync(outputPath) && !flags.force) {
-      this.error(`${outputPath} already exists. Use --force to overwrite.`);
+    if (existing.length > 0 && !flags.force) {
+      this.error(
+        `These files already exist and nothing was written:\n${existing.map((file) => `  - ${file}`).join('\n')}\nUse --force to overwrite.`,
+      );
     }
 
-    const content = readFileSync(templatePath, 'utf8');
-    mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, content, 'utf8');
-    this.log(`Workflow generated: ${outputPath}`);
+    for (const file of files) {
+      const output = resolve(file);
+      mkdirSync(dirname(output), { recursive: true });
+      writeFileSync(output, readFileSync(join(setDir, file), 'utf8'), 'utf8');
+      this.log(`Generated: ${file}`);
+    }
   }
 
-  private async selectFrom(): Promise<string> {
-    const choices = readdirSync(templatesDir, { withFileTypes: true })
+  protected async selectFrom(): Promise<string> {
+    const choices = readdirSync(getPipelineTemplatesDir(), { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => ({ name: d.name, value: d.name }));
 
@@ -71,8 +90,8 @@ export default class Pipeline extends Command {
     });
   }
 
-  private async selectTo(from: string): Promise<string> {
-    const fromDir = resolve(templatesDir, from);
+  protected async selectTo(from: string): Promise<string> {
+    const fromDir = resolve(getPipelineTemplatesDir(), from);
     const choices = readdirSync(fromDir, { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => ({ name: d.name, value: d.name }));
