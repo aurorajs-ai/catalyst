@@ -4,7 +4,7 @@ title: Corregir en packages/cli/CLAUDE.md el estado de grid-elements-manager
 status: In Progress
 assignee: []
 created_date: '2026-10-16 16:22'
-updated_date: '2026-10-16 16:33'
+updated_date: '2026-10-16 16:54'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,4 +49,15 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 PR #458. Evidencia: front.handler.ts:285/:624/:655/:663, cross-schema-resolver.ts:71, detail.component.ts.eta:35/:463, property-filters.ts:624. Tests CLI: 3662 passing. Prettier: la línea cambiada no tiene avisos (39 preexistentes).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea Minor de documentación con etiqueta mode:supervised
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #458
 <!-- SECTION:NOTES:END -->
