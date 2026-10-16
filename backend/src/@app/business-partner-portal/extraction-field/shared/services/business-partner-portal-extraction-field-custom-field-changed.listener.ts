@@ -12,6 +12,8 @@ import { BusinessPartnerPortalExtractionFieldCustomReconcilerService } from './b
  * Subscribes to the `tools` event names as strings (one decorator per name: an array registers a
  * single name). Fire-and-forget: the event loader logs a failure and never reaches the `tools`
  * operation, so there is no `try/catch` here.
+ *
+ * @rule BR-BPP-EXTRACTION-FIELD-002
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionFieldCustomFieldChangedListener {

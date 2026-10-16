@@ -43,6 +43,8 @@ const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
  *
  * @rule BR-TOOLS-CUSTOM-FIELD-001
  * @rule BR-TOOLS-CUSTOM-FIELD-004
+ * @rule BR-BPP-EXTRACTION-FIELD-001
+ * @rule BR-BPP-EXTRACTION-FIELD-002
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionFieldCustomReconcilerService implements OnApplicationBootstrap {

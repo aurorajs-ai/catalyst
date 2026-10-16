@@ -27,6 +27,8 @@ interface BusinessPartnerPortalTransactionalConnection {
  *
  * The 20 rows go in ONE `createBatch` inside ONE Drizzle transaction, so a failure leaves no
  * `FIXED` row and the next boot retries cleanly. A failure propagates and fails the boot.
+ *
+ * @rule BR-BPP-EXTRACTION-FIELD-003
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionFieldFixedSeeder implements OnApplicationBootstrap {

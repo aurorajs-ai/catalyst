@@ -12,6 +12,8 @@
  * Every id is a FIXED LITERAL: `uuidv5` of `businessPartnerPortal.extractionField.<SCOPE>.<code>`
  * under the project namespace `3eb6ecd7-2f06-4d41-934c-3f813c96982a`, the convention of the
  * payment-method catalog seed. Computed once with a throwaway script and pasted here.
+ *
+ * @rule BR-BPP-EXTRACTION-FIELD-001
  */
 import {
   BusinessPartnerPortalExtractionFieldOriginEnum,
