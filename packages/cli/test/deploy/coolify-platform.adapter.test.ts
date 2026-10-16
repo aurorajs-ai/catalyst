@@ -122,7 +122,7 @@ function classify(argv: string[]): CallKind {
     return 'root-user';
   }
 
-  if (argv.includes('cat')) {
+  if (argv.at(-1) === '/var/lib/catalyst-deploy/.ssh/authorized_keys') {
     return 'read-keys';
   }
 
@@ -613,7 +613,9 @@ describe('CoolifyPlatformAdapter', () => {
 
       expect(keys).to.deep.equal([{ environment: 'prod', publicKey }]);
       expect(shell.kinds()).to.deep.equal(['preflight', 'read-keys']);
-      expect(shell.callOf('read-keys').argv).to.deep.equal(['sudo', '-n', 'cat', ENTRIES_FILE]);
+      const { argv } = shell.callOf('read-keys');
+      expect(argv.slice(0, 4)).to.deep.equal(['sudo', '-n', 'sh', '-c']);
+      expect(argv.slice(5)).to.deep.equal(['sh', ENTRIES_FILE]);
     });
 
     it('feeds the sudo password on stdin only when sudo asks for one', async () => {
@@ -622,17 +624,42 @@ describe('CoolifyPlatformAdapter', () => {
       await build(shell, { sudoPassword: SUDO_PASSWORD }).readDeployKeys(TARGET);
 
       const call = shell.callOf('read-keys');
-      expect(call.argv).to.deep.equal(['sudo', '-S', '-p', '', 'cat', ENTRIES_FILE]);
+      expect(call.argv.slice(0, 6)).to.deep.equal(['sudo', '-S', '-p', '', 'sh', '-c']);
+      expect(call.argv.at(-1)).to.equal(ENTRIES_FILE);
       expect(call.stdin).to.equal(`${SUDO_PASSWORD}\n`);
       expect(call.argv.join(' ')).to.not.include(SUDO_PASSWORD);
     });
 
-    it('counts an unreadable file as no entries', async () => {
-      const shell = new FakeRemoteShell({
-        keysFile: { exitCode: 1, stderr: 'cat: No such file or directory' },
-      });
+    it('counts a missing file (the distinct exit code) as no entries', async () => {
+      const shell = new FakeRemoteShell({ keysFile: { exitCode: 3 } });
 
       expect(await build(shell).readDeployKeys(TARGET)).to.deep.equal([]);
+    });
+
+    it('fails, naming the host and the file, when the file cannot be read', async () => {
+      const shell = new FakeRemoteShell({
+        keysFile: { exitCode: 1, stderr: 'cat: /var/lib/catalyst-deploy/.ssh/authorized_keys: Permission denied' },
+      });
+
+      const message = await rejection(build(shell).readDeployKeys(TARGET));
+
+      expect(message).to.include(TARGET.host);
+      expect(message).to.include(ENTRIES_FILE);
+      expect(message).to.include('Permission denied');
+    });
+
+    it('fails on a wrong sudo password instead of reading no entries, without leaking it', async () => {
+      const shell = new FakeRemoteShell({
+        keysFile: { exitCode: 1, stderr: 'sudo: 1 incorrect password attempt' },
+        preflight: probeOutput({ sudo: 'rc=1\nsudo: a password is required\n' }),
+      });
+
+      const message = await rejection(
+        build(shell, { sudoPassword: SUDO_PASSWORD }).readDeployKeys(TARGET),
+      );
+
+      expect(message).to.include('incorrect password');
+      expect(message).to.not.include(SUDO_PASSWORD);
     });
   });
 
