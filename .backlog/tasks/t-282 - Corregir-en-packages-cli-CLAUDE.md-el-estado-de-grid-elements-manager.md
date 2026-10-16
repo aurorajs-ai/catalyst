@@ -1,0 +1,45 @@
+---
+id: T-282
+title: Corregir en packages/cli/CLAUDE.md el estado de grid-elements-manager
+status: To Do
+assignee: []
+created_date: '2026-10-16 16:22'
+labels:
+  - 'tier:minor'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:cli'
+dependencies: []
+references:
+  - T-275
+priority: low
+type: docs
+ordinal: 154001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: packages/cli/CLAUDE.md:250 dice que `grid-elements-manager` está desactivado en codegen y que el dispatch salta el campo. Es falso: el generador lo emite (validación en `front.handler.ts:283`, parcial `grid-elements-manager.eta`, render en `__module_name__-detail.component.ts.eta:35` y `:463`). Una IA que lee ese fichero concluye que la rejilla hija hay que hacerla a mano.
+Evidencia: el soporte existe desde `eed32678fd` (2026-04-30, SPEC-15); la línea entró en el monorepo ya desactualizada con `fbd501f826` (2026-07-29). En la sesión de T-275 (2026-10-16) la línea produjo una afirmación falsa al diseñar los perfiles de extracción.
+Hecho cuando: la línea describe lo que hace hoy el generador con `grid-elements-manager`, medido contra el código.
+
+Test command: pnpm --dir packages/cli test
+
+Files to touch:
+- packages/cli/CLAUDE.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 La entrada de grid-elements-manager en packages/cli/CLAUDE.md describe lo que el generador emite hoy (validación SPEC-15, requisito de front.embedSupport en el hijo, rejilla en el detalle en modo view, aviso en modo dialog), con file:line del generador como evidencia
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
