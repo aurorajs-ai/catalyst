@@ -524,7 +524,7 @@
     "NoPartnerAddressesFound": "No addresses found."
   },
   "extraction-field": {
-    "RowId": "RowId",
+    "RowId": "Row ID",
     "Scope": "Scope",
     "Code": "Code",
     "Origin": "Origin",
@@ -533,10 +533,10 @@
     "Scope.LINE": "Line",
     "Origin.FIXED": "Fixed",
     "Origin.CUSTOM": "Custom",
-    "Title": "ExtractionFields",
-    "ExtractionField": "ExtractionField",
-    "ExtractionFieldDetails": "ExtractionField details",
-    "ExtractionFieldDetailsDescription": "Fill in the extraction field information.",
+    "Title": "Extraction dictionary",
+    "ExtractionField": "Extraction field",
+    "ExtractionFieldDetails": "Extraction field details",
+    "ExtractionFieldDetailsDescription": "Edit the context that guides the extraction of this field.",
     "NoExtractionFieldsFound": "No extraction fields found."
   }
 }

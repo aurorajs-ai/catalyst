@@ -978,6 +978,14 @@ export type BusinessPartnerPortalCreateBusinessPartnerLegalEntityInput = {
   legalEntityId: Scalars['ID']['input'];
 };
 
+export type BusinessPartnerPortalCreateExtractionFieldInput = {
+  code: Scalars['GraphQLString']['input'];
+  context?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+};
+
 export type BusinessPartnerPortalCreateLegalEntityContactInput = {
   email: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
@@ -1216,6 +1224,38 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
+
+export type BusinessPartnerPortalExtractionField = {
+  __typename?: 'BusinessPartnerPortalExtractionField';
+  /** Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope. Fixed at creation (createOnly). */
+  code: Scalars['GraphQLString']['output'];
+  /** Administrator-written text that tells a model what the field is and where it usually appears in the document. NULL means no context has been written yet. The only column editable after creation. */
+  context?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the entry was created. Automatically set on record creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Mandatory framework field. Rows of this dictionary are deleted for real by the reconciliation, never marked. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the dictionary entry. UUID v4 format, generated automatically on creation. Seeded fixed fields use deterministic uuidv5 ids. */
+  id: Scalars['ID']['output'];
+  /** Where the entry comes from. FIXED: a field the extraction reads from the document, seeded once at boot. CUSTOM: a field derived from an active custom field definition, kept in sync by the reconciliation. Tells the reconciliation which rows it owns. Fixed at creation (createOnly). */
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  /** Auto-incrementing sequential identifier. Used for internal ordering and optimized queries. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with code it is unique, so the same code may appear once under each scope. Fixed at creation (createOnly). */
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+  /** Timestamp of the last modification of the entry. Automatically updated on any field change. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalExtractionFieldOriginEnum {
+  CUSTOM = 'CUSTOM',
+  FIXED = 'FIXED',
+}
+
+export enum BusinessPartnerPortalExtractionFieldScopeEnum {
+  HEADER = 'HEADER',
+  LINE = 'LINE',
+}
 
 /**
  * Payload of the force-duplicate operation: the invoice that sits in the duplicate state and is
@@ -2238,6 +2278,16 @@ export type BusinessPartnerPortalUpdateBusinessPartnersInput = {
 export type BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput = {
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateExtractionFieldByIdInput = {
+  context?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalUpdateExtractionFieldsInput = {
+  context?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
@@ -4635,6 +4685,7 @@ export type Mutation = {
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
   businessPartnerPortalUpdateByIdPartnerAddressTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUpdateExtractionFieldById?: Maybe<BusinessPartnerPortalExtractionField>;
   businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalUpdateLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalUpdateLegalEntityContacts: Array<
@@ -5228,6 +5279,11 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesArgs
 export type MutationBusinessPartnerPortalUpdateByIdPartnerAddressTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput;
+};
+
+export type MutationBusinessPartnerPortalUpdateExtractionFieldByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateExtractionFieldByIdInput;
 };
 
 export type MutationBusinessPartnerPortalUpdateLegalEntityByIdArgs = {
@@ -7932,6 +7988,8 @@ export type Query = {
     Maybe<BusinessPartnerPortalPartnerAddress>
   >;
   businessPartnerPortalFindByIdSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalFindExtractionField?: Maybe<BusinessPartnerPortalExtractionField>;
+  businessPartnerPortalFindExtractionFieldById?: Maybe<BusinessPartnerPortalExtractionField>;
   businessPartnerPortalFindLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
@@ -7960,6 +8018,7 @@ export type Query = {
   businessPartnerPortalGetBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
+  businessPartnerPortalGetExtractionFields: Array<Maybe<BusinessPartnerPortalExtractionField>>;
   businessPartnerPortalGetLegalEntities: Array<Maybe<BusinessPartnerPortalLegalEntity>>;
   businessPartnerPortalGetLegalEntityContacts: Array<
     Maybe<BusinessPartnerPortalLegalEntityContact>
@@ -7988,6 +8047,7 @@ export type Query = {
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
+  businessPartnerPortalPaginateExtractionFields: Pagination;
   businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
   businessPartnerPortalPaginatePartnerAddressTenant: Array<
@@ -8670,6 +8730,16 @@ export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryBusinessPartnerPortalFindExtractionFieldArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalFindExtractionFieldByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryBusinessPartnerPortalFindLegalEntityArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8800,6 +8870,11 @@ export type QueryBusinessPartnerPortalGetBusinessPartnersLegalEntitiesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryBusinessPartnerPortalGetExtractionFieldsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryBusinessPartnerPortalGetLegalEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8866,6 +8941,11 @@ export type QueryBusinessPartnerPortalPaginateBusinessPartnersArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginateBusinessPartnersLegalEntitiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalPaginateExtractionFieldsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -14880,6 +14960,106 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = {
       isActive: boolean;
       meta?: any | null;
     } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalExtractionFieldFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalExtractionField';
+  rowId: number;
+  scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+  code: string;
+  origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+  context?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type BusinessPartnerPortalPaginateExtractionFieldsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalPaginateExtractionFieldsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type BusinessPartnerPortalGetExtractionFieldsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalGetExtractionFieldsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalExtractionField';
+    id: string;
+    rowId: number;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: string;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type BusinessPartnerPortalFindExtractionFieldByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindExtractionFieldByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalExtractionField';
+    id: string;
+    rowId: number;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: string;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalFindExtractionFieldQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindExtractionFieldQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalExtractionField';
+    id: string;
+    rowId: number;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: string;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalUpdateExtractionFieldByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateExtractionFieldByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalUpdateExtractionFieldByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateExtractionFieldById?: {
+    __typename?: 'BusinessPartnerPortalExtractionField';
+    rowId: number;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: string;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
   } | null;
 };
 

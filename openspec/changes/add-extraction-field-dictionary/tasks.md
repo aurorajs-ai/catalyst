@@ -41,14 +41,14 @@
 
 ## 8. Frontend
 
-- [ ] 8.1 Add en/es i18n for the dictionary fields, enum values (`HEADER`, `LINE`, `FIXED`, `CUSTOM`) and module title under the generated i18n files; verify no missing-key warning in the browser console
+- [x] 8.1 Add en/es i18n for the dictionary fields, enum values (`HEADER`, `LINE`, `FIXED`, `CUSTOM`) and module title under the generated i18n files; verify no missing-key warning in the browser console
 - [ ] 8.2 Confirm the `business-partner-portal.navigation.ts` entry (kept in 3.4) points to the module; verify the sidebar shows it and the list loads
 - [ ] 8.3 Verify in the running panel that the dialog edits only `context` (`scope`, `code`, `origin` disabled) and that no create or delete control is shown; save a context and reload to confirm it persists
 
 ## 9. Documentation and conventions
 
-- [ ] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Spanish prose): a row in the Modules table and a section on the dictionary (content, seed, reconciliation and its triggers, context editing, lookup); verify with `git diff` that no other section changed
-- [ ] 9.2 Check that every implementation task above that implements an active rule carries its `@rule` JSDoc (5.2 cites the two tools rules; the three new BR-BPP-EXTRACTION-FIELD rules are cited after promote assigns ids); verify with `grep -rn "@rule" backend/src/@app/business-partner-portal/extraction-field/`
+- [x] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Spanish prose): a row in the Modules table and a section on the dictionary (content, seed, reconciliation and its triggers, context editing, lookup); verify with `git diff` that no other section changed
+- [x] 9.2 Check that every implementation task above that implements an active rule carries its `@rule` JSDoc (5.2 cites the two tools rules; the three new BR-BPP-EXTRACTION-FIELD rules are cited after promote assigns ids); verify with `grep -rn "@rule" backend/src/@app/business-partner-portal/extraction-field/`
 
 ## 10. Verification
 

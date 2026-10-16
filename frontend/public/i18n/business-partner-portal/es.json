@@ -524,19 +524,19 @@
     "NoPartnerAddressesFound": "No se encontraron direcciones."
   },
   "extraction-field": {
-    "RowId": "RowId",
-    "Scope": "Scope",
-    "Code": "Code",
-    "Origin": "Origin",
-    "Context": "Context",
-    "Scope.HEADER": "Header",
-    "Scope.LINE": "Line",
-    "Origin.FIXED": "Fixed",
-    "Origin.CUSTOM": "Custom",
-    "Title": "ExtractionFields",
-    "ExtractionField": "ExtractionField",
-    "ExtractionFieldDetails": "ExtractionField details",
-    "ExtractionFieldDetailsDescription": "Fill in the extraction field information.",
-    "NoExtractionFieldsFound": "No se encontraron extraction fields."
+    "RowId": "ID de fila",
+    "Scope": "Ámbito",
+    "Code": "Código",
+    "Origin": "Origen",
+    "Context": "Contexto",
+    "Scope.HEADER": "Cabecera",
+    "Scope.LINE": "Línea",
+    "Origin.FIXED": "Fijo",
+    "Origin.CUSTOM": "Personalizado",
+    "Title": "Diccionario de extracción",
+    "ExtractionField": "Campo de extracción",
+    "ExtractionFieldDetails": "Detalle del campo de extracción",
+    "ExtractionFieldDetailsDescription": "Edita el contexto que guía la extracción de este campo.",
+    "NoExtractionFieldsFound": "No se encontraron campos de extracción."
   }
 }
