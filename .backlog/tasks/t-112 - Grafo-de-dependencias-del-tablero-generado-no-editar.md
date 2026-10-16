@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-16 17:05'
+updated_date: '2026-10-16 17:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,10 +46,10 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-275 [In Progress] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
+  T-283 [To Do] - Generar un campo de lista de textos libres para los arrays varchar con un widget string-list
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-160.3 [To Do] - Programar y probar con el CLI las copias de seguridad de una aplicación desplegada en Coolify  espera a: T-160.2
@@ -57,11 +57,12 @@ EN ESPERA
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
-  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
+  T-275 [In Progress] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-283
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME  espera a: T-279
   T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.2, T-160.3
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
-  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-276
+  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de ACME  espera a: T-159, T-160, T-168, T-169, T-256
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
+  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-276
 <!-- SECTION:DESCRIPTION:END -->
