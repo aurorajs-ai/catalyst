@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-16 17:34'
-updated_date: '2026-10-16 21:16'
+updated_date: '2026-10-16 21:29'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -26,8 +26,8 @@ ordinal: 155001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el YAML declara arrays de varchar (16 propiedades en cliter/) pero el formulario generado no los pinta (`packages/cli/src/generator/domain/property-filters.ts:600` solo admite arrays de enum). T-275 necesita editar `admittedValues` en tres formularios generados.
-Evidencia: el control ya existe en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts` (160 líneas, con test), pero vive en automation, usa values/valuesChange y valida emails. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Diseño del propietario (Claude design): `design_handoff_string_list_field/` en la raíz del checkout principal (README, prototipo y 9 capturas). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
-Hecho cuando: `widget.type: dialog-string-list` o `inline-string-list` sobre un array varchar genera el campo con el componente `au-string-list` de @aurora, que implementa el diseño del handoff, y automation lo usa en lugar de su componente propio.
+Evidencia: hay un control parecido en `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/rules-engine-string-list-input.component.ts`, pero vive en automation y usa values/valuesChange. Precedente de forma: `color-picker` (componente @aurora con model, parcial `color-picker-field.eta`, valor en `WidgetType`, enum del JSON Schema). Diseño del propietario (Claude design): `design_handoff_string_list_field/` en la raíz del checkout principal (README, prototipo y 9 capturas). Consentimiento del propietario a la puerta de artefactos arquitectónicos en la sesión de T-275 (2026-10-16).
+Hecho cuando: `widget.type: dialog-string-list` o `inline-string-list` sobre un array varchar genera el campo con el componente `au-string-list` de @aurora, que implementa el diseño del handoff en sus dos modos.
 Fuera del monorepo: añadir los dos valores al enum de `widget.type` en `aurora-json-schema/aurora-2.0.json` (commit propio en ese repositorio).
 
 Test command: pnpm --dir packages/cli test
@@ -36,7 +36,6 @@ Files to touch:
 - packages/cli/src/
 - packages/cli/test/
 - frontend/src/@aurora/components/
-- frontend/src/app/domains/admin/apps/automation/rules-engine-definition/ui/
 - frontend/public/i18n/
 - .claude/skills/catalyst-schema/front-presentation.md
 - openspec/
@@ -44,10 +43,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe `au-string-list` en @aurora como `FormValueControl<string[]>` (model + disabled/readonly/invalid), con una entrada `mode` dialog|inline, stories y test; reproduce el handoff `design_handoff_string_list_field/`
-- [ ] #2 El componente no llama a Transloco: recibe `translations: Partial<StringListTexts>` con valores por defecto en inglés y funciones para los textos con plural o valores; el validador opcional devuelve el mensaje ya traducido por el consumidor
-- [ ] #3 El componente de automation desaparece y automation usa `au-string-list`, con la validación de email como validador, sin cambio de comportamiento y con sus tests en verde
-- [ ] #4 `widget.type: dialog-string-list` e `inline-string-list` sobre `type: array` con `arrayOptions.type: varchar` generan el campo, con los textos de `Aurora.StringList.*` pasados por `translations`; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
+- [ ] #1 Existe au-string-list en @aurora como FormValueControl<string[]> (model + disabled/readonly/invalid), con una entrada mode dialog|inline, stories y test; reproduce el handoff design_handoff_string_list_field/ en los dos modos
+- [ ] #2 El componente no llama a Transloco: recibe translations: Partial<StringListTexts> con valores por defecto en inglés y funciones para los textos con plural o valores; el validador opcional devuelve el mensaje ya traducido por el consumidor
+- [ ] #3 En modo dialog, si ya hay otro diálogo abierto, el componente abre el suyo sin fondo: un clic fuera cierra solo la lista y no el diálogo de abajo, con test
+- [ ] #4 widget.type dialog-string-list e inline-string-list sobre type array con arrayOptions.type varchar generan el campo, con los textos de Aurora.StringList.* pasados por translations; sobre cualquier otro tipo la generación falla antes de escribir ficheros, con tests del generador
 - [ ] #5 La tabla de widgets de catalyst-schema documenta cuándo usar cada widget string-list frente a un select (opciones dadas), y la spec frontend-module-generator recoge los escenarios
 - [ ] #6 El enum de widget.type de aurora-json-schema incluye dialog-string-list e inline-string-list
 <!-- AC:END -->
@@ -78,4 +77,15 @@ Pendiente de medir en la exploración:
 - Diálogo dentro de diálogo: los formularios de perfil de T-275 son embeds en diálogo y el propietario prefiere `dialog-string-list`. Comprobar con una story que Escape cierra solo el de arriba, que el foco vuelve al disparador y que un clic fuera no cierra el de abajo.
 - Si la plantilla de Angular admite funciones flecha para construir `translations`; si no, el formulario generado crea el objeto en la clase.
 - El handoff está sin versionar en el checkout principal: moverlo a la rama de T-283.
+
+2026-10-16 — Alcance acordado con el propietario: los dos modos y los dos widgets quedan hechos. Fuera de alcance, para evaluar después: la migración de automation a au-string-list (su componente propio se queda) y el uso en otros campos varchar[]. Medido (brain-dialog.mjs:277-284): con dos hlm-dialog apilados, un clic en el fondo del de arriba cierra los dos, porque _isNested solo reconoce posiciones conectadas; de ahí el criterio #3. Escape, foco y aria-hidden funcionan bien apilados. Las plantillas de Angular 22.2 admiten funciones flecha de una expresión (compiler.mjs:18289). Storybook no está instalado: la prueba en navegador va en una página real.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-16 21:29
+---
+2026-10-16 — Criterios reescritos con el propietario (pasando por To Do): sale la migración de automation y entra la protección del cierre doble de diálogos apilados.
+---
+<!-- COMMENTS:END -->
