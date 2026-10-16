@@ -21,6 +21,7 @@ const TARGET: CoolifyServerTarget = {
   automaticReboot: '04:00',
   coolifyVersion: '4.4.6',
   dockerAddressPool: '172.30.0.0/16',
+  environments: [],
   host: '203.0.113.10',
   port: 22,
   privateKeyPath: '/home/dev/.ssh/project.pem',

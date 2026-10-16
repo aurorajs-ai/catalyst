@@ -82,7 +82,7 @@ describe('provision', () => {
           '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
           '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
           'environments:',
-          '  prod: { back: { dns_zone: demo.com, domain: api.demo.com } }',
+          '  prod: { back: { domain: api.demo.com }, front: { domain: app.demo.com } }',
           '',
         ].join('\n'),
         'utf8',

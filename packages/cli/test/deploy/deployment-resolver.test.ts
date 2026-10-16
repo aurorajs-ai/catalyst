@@ -4,6 +4,7 @@ import type {
   AuroraConfig,
   EnvironmentConfig,
   ServerConfig,
+  TargetConfig,
 } from '../../src/deploy/domain/config.js';
 
 import {
@@ -21,6 +22,10 @@ function makeIo(files: Record<string, string> = {}): DeploymentResolverIo {
     homeDir: '/home/dev',
     readKeyHead: (path) => files[path],
   };
+}
+
+function target(overrides: Partial<TargetConfig> = {}): TargetConfig {
+  return { dnsRecordType: 'A', ...overrides };
 }
 
 function makeServer(overrides: Partial<ServerConfig> = {}): ServerConfig {
@@ -47,6 +52,8 @@ function makeConfig(
   options: {
     deployment?: AuroraConfig['deployment'];
     envs?: Record<string, ServerConfig>;
+    overrides?: Record<string, Partial<EnvironmentConfig>>;
+    project?: AuroraConfig['project'];
     server?: ServerConfig;
   } = {},
 ): AuroraConfig {
@@ -55,13 +62,19 @@ function makeConfig(
   for (const [name, envServer] of Object.entries(
     options.envs ?? { prod: server },
   )) {
-    environments.set(name, { server: envServer, source: 'main' });
+    environments.set(name, {
+      back: target(),
+      front: target(),
+      server: envServer,
+      source: 'main',
+      ...options.overrides?.[name],
+    });
   }
 
   return {
     deployment: options.deployment ?? validCoolifyDeployment(),
     environments,
-    project: { name: 'p', repo: 'o/p' },
+    project: options.project ?? { name: 'p', repo: 'o/p' },
     server,
   };
 }
@@ -82,6 +95,18 @@ function coolifyServers(result: ResolvedDeployment) {
   }
 
   return result.servers;
+}
+
+function withTargets(
+  back: Partial<TargetConfig>,
+  front: Partial<TargetConfig>,
+  envName = 'prod',
+) {
+  return { [envName]: { back: target(back), front: target(front) } };
+}
+
+function environmentsOf(result: ResolvedDeployment) {
+  return coolifyServers(result).flatMap((server) => server.environments);
 }
 
 describe('resolveDeployment', () => {
@@ -365,6 +390,28 @@ describe('resolveDeployment', () => {
             automaticReboot: '04:00',
             coolifyVersion: '4.4.6',
             dockerAddressPool: '172.30.0.0/16',
+            environments: [
+              {
+                back: {
+                  database: undefined,
+                  dir: 'backend',
+                  dnsZone: undefined,
+                  domain: undefined,
+                  dotEnvEnc: '.env.prod.enc',
+                  image: 'ghcr.io/o/p/backend',
+                  redis: false,
+                },
+                front: {
+                  dnsZone: undefined,
+                  domain: undefined,
+                  envConfiguration: 'prod',
+                  image: 'ghcr.io/o/p/frontend',
+                },
+                name: 'prod',
+                project: { name: 'p', repo: 'o/p' },
+                source: 'main',
+              },
+            ],
             host: '203.0.113.10',
             port: 22,
             privateKeyPath: KEY,
@@ -446,6 +493,288 @@ describe('resolveDeployment', () => {
       );
 
       expect(servers).to.have.length(1);
+    });
+  });
+
+  describe('application declarations', () => {
+    it('reports a missing back and front and an invalid environment name in one error', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            envs: { dev: makeServer(), 'Prod_1': makeServer() },
+            overrides: { dev: { back: undefined, front: undefined } },
+          }),
+          ['dev', 'Prod_1'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('environments.dev.back');
+      expect(message).to.include('environments.dev.front');
+      expect(message).to.include('Prod_1');
+      expect(message).to.include('^[a-z][a-z0-9-]*$');
+    });
+
+    it('accepts a missing domain on both targets', () => {
+      const environments = environmentsOf(
+        resolveDeployment(makeConfig(), ['prod'], io),
+      );
+
+      expect(environments[0].back.domain).to.equal(undefined);
+      expect(environments[0].front.domain).to.equal(undefined);
+    });
+
+    it('rejects an unknown dns provider naming the key and ionos', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.dns = { provider: 'cloudflare' };
+
+      const message = errorOf(() =>
+        resolveDeployment(makeConfig({ deployment }), ['prod'], io),
+      );
+
+      expect(message).to.include('deployment.dns.provider');
+      expect(message).to.include('cloudflare');
+      expect(message).to.include('ionos');
+    });
+
+    it('reports a missing dns_zone and a non-IPv4 host together', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.dns = { provider: 'ionos' };
+
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            deployment,
+            overrides: withTargets(
+              { domain: 'api.example.com' },
+              { dnsZone: 'example.com', domain: 'app.example.com' },
+            ),
+            server: makeServer({ host: 'srv.example.com' }),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('environments.prod.back.dns_zone');
+      expect(message).to.not.include('environments.prod.front.dns_zone');
+      expect(message).to.include('server.host');
+      expect(message).to.include('IPv4');
+    });
+
+    it('does not require a dns_zone on a target without a domain', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.dns = { provider: 'ionos' };
+
+      expect(() =>
+        resolveDeployment(makeConfig({ deployment }), ['prod'], io),
+      ).to.not.throw();
+    });
+
+    it('accepts a declared domain with its zone under ionos', () => {
+      const deployment = validCoolifyDeployment();
+      deployment.dns = { provider: 'ionos' };
+
+      const [environment] = environmentsOf(
+        resolveDeployment(
+          makeConfig({
+            deployment,
+            overrides: withTargets(
+              { dnsZone: 'example.com', domain: 'api.example.com' },
+              { dnsZone: 'example.com', domain: 'app.example.com' },
+            ),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(environment.back.domain).to.equal('api.example.com');
+      expect(environment.back.dnsZone).to.equal('example.com');
+      expect(environment.front.domain).to.equal('app.example.com');
+    });
+
+    it('rejects a dns_zone when no dns provider is declared', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            overrides: withTargets({ dnsZone: 'example.com' }, {}),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include(
+        'environments.prod.back.dns_zone is declared, but deployment.dns.provider is not. Declare deployment.dns.provider, or remove dns_zone.',
+      );
+    });
+
+    it('rejects a mysql database naming postgresql', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            overrides: withTargets(
+              { database: { name: 'db', type: 'mysql', user: 'u' } },
+              {},
+            ),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('environments.prod.back.database.type');
+      expect(message).to.include('postgresql');
+    });
+
+    it('rejects a malformed database name and user', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            overrides: withTargets(
+              { database: { name: 'a-b', type: 'postgresql', user: 'u;x' } },
+              {},
+            ),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('environments.prod.back.database.name');
+      expect(message).to.include('environments.prod.back.database.user');
+    });
+
+    it('rejects a non-boolean redis', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({
+            overrides: withTargets(
+              { redis: 'yes' as unknown as boolean },
+              {},
+            ),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('environments.prod.back.redis');
+      expect(message).to.include('true or false');
+    });
+
+    for (const bad of ['repo', 'a/b/c', '/b', 'a/', 'a b/c', '']) {
+      it(`rejects project.repo "${bad}"`, () => {
+        const message = errorOf(() =>
+          resolveDeployment(
+            makeConfig({ project: { name: 'p', repo: bad } }),
+            ['prod'],
+            io,
+          ),
+        );
+
+        expect(message).to.include('project.repo');
+      });
+    }
+
+    it('rejects an empty project.name', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({ project: { name: '', repo: 'o/p' } }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(message).to.include('project.name');
+    });
+
+    it('lowercases the image names from project.repo', () => {
+      const [environment] = environmentsOf(
+        resolveDeployment(
+          makeConfig({ project: { name: 'p', repo: 'My-Org/My-Repo' } }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(environment.back.image).to.equal('ghcr.io/my-org/my-repo/backend');
+      expect(environment.front.image).to.equal('ghcr.io/my-org/my-repo/frontend');
+    });
+
+    it('carries the declared back and front values and applies only the documented defaults', () => {
+      const [environment] = environmentsOf(
+        resolveDeployment(
+          makeConfig({
+            overrides: withTargets(
+              {
+                database: { name: 'prod_db', type: 'postgresql', user: 'prod_user' },
+                dir: 'api',
+                dotEnvEnc: '.env.custom.enc',
+                redis: true,
+              },
+              { envConfiguration: 'production' },
+            ),
+          }),
+          ['prod'],
+          io,
+        ),
+      );
+
+      expect(environment.back).to.deep.include({
+        database: { name: 'prod_db', type: 'postgresql', user: 'prod_user' },
+        dir: 'api',
+        dotEnvEnc: '.env.custom.enc',
+        redis: true,
+      });
+      expect(environment.front.envConfiguration).to.equal('production');
+    });
+
+    it('groups one target per environment under its server, in declaration order', () => {
+      const server = makeServer();
+      const other = makeServer({ host: '198.51.100.7' });
+
+      const servers = coolifyServers(
+        resolveDeployment(
+          makeConfig({
+            envs: { dev: server, prod: other, qa: server },
+            server,
+          }),
+          ['dev', 'prod', 'qa'],
+          io,
+        ),
+      );
+
+      expect(
+        servers.map((entry) => entry.environments.map((env) => env.name)),
+      ).to.deep.equal([['dev', 'qa'], ['prod']]);
+    });
+
+    it('only validates the selected environments', () => {
+      const result = resolveDeployment(
+        makeConfig({
+          envs: { dev: makeServer(), prod: makeServer() },
+          overrides: { prod: { back: undefined, front: undefined } },
+        }),
+        ['dev'],
+        io,
+      );
+
+      expect(environmentsOf(result).map((env) => env.name)).to.deep.equal([
+        'dev',
+      ]);
+    });
+
+    it('leaves plesk untouched by the application validation', () => {
+      const config = makeConfig({
+        deployment: { dns: { provider: 'cloudflare' }, provider: 'plesk' },
+        overrides: { prod: { back: undefined, front: undefined } },
+      });
+
+      expect(resolveDeployment(config, ['prod'], io)).to.deep.equal({
+        provider: 'plesk',
+      });
     });
   });
 

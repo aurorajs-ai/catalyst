@@ -31,9 +31,9 @@
 
 ## 2. Declarations (config and resolver)
 
-- [ ] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment.dns.provider` and `back.redis` per environment, and that a file without them still loads. Verify with the scoped mocha run that they fail
-- [ ] 2.2 GREEN: extend the raw and typed interfaces in `src/deploy/domain/config.ts`. Verify that the 2.1 tests pass and the `sheets` and `deploy` command tests stay green
-- [ ] 2.3 RED: in `test/deploy/deployment-resolver.test.ts`, cover the application validation for `coolify`:
+- [x] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment.dns.provider` and `back.redis` per environment, and that a file without them still loads. Verify with the scoped mocha run that they fail
+- [x] 2.2 GREEN: extend the raw and typed interfaces in `src/deploy/domain/config.ts`. Verify that the 2.1 tests pass and the `sheets` and `deploy` command tests stay green
+- [x] 2.3 RED: in `test/deploy/deployment-resolver.test.ts`, cover the application validation for `coolify`:
   - missing `back`/`front` and an invalid environment name (`^[a-z][a-z0-9-]*$`), reported in one error;
   - `domain` optional on both targets;
   - an unknown `deployment.dns.provider`, rejected before any credential read, naming the key and `ionos`;
@@ -47,8 +47,8 @@
   - Plesk unaffected.
 
   Verify that the tests fail
-- [ ] 2.4 GREEN: implement the validation and `CoolifyEnvironmentTarget` in `src/deploy/domain/deployment-resolver.ts`. Verify that the 2.3 tests pass and the delivery-1 resolver tests stay green
-- [ ] 2.5 Update `aurora.example.yaml` with the commented Coolify application keys, including `deployment.dns.provider` and the optional `domain`/`dns_zone` semantics (design decision 1). Verify that a test loads the example through `loadConfig` + `resolveDeployment` without errors
+- [x] 2.4 GREEN: implement the validation and `CoolifyEnvironmentTarget` in `src/deploy/domain/deployment-resolver.ts`. Verify that the 2.3 tests pass and the delivery-1 resolver tests stay green
+- [x] 2.5 Update `aurora.example.yaml` with the commented Coolify application keys, including `deployment.dns.provider` and the optional `domain`/`dns_zone` semantics (design decision 1). Verify that a test loads the example through `loadConfig` + `resolveDeployment` without errors
 
 ## 3. Local inputs (secrets read before any remote action)
 
