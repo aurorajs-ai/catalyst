@@ -1,0 +1,18 @@
+{
+  "comment": null,
+  "is_buildpack_control": false,
+  "is_buildtime": false,
+  "is_coolify": false,
+  "is_literal": true,
+  "is_multiline": false,
+  "is_preview": false,
+  "is_really_required": false,
+  "is_required": false,
+  "is_runtime": true,
+  "is_shared": false,
+  "is_shown_once": false,
+  "key": "PLACEHOLDER_KEY",
+  "order": null,
+  "real_value": "'placeholder'",
+  "value": "placeholder"
+}

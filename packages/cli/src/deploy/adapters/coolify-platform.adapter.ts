@@ -33,6 +33,7 @@ import {
   ROOT_USER_PROBE_SCRIPT,
   type SudoMode,
 } from '../domain/preflight.js';
+import { type Privilege, privilegeFor } from '../domain/privilege.js';
 
 const LOCK_FILE = '/run/lock/catalyst-provision.lock';
 /** `flock -E`: a distinct exit code, so a busy lock is not confused with an ansible failure. */
@@ -69,13 +70,6 @@ export interface CoolifyPlatformAdapterOptions {
 }
 
 type Mode = 'audit' | 'ensure';
-
-interface Privilege {
-  /** Words that put a command in root context. */
-  prefix: string[];
-  /** The first stdin line `sudo -S` consumes, or an empty string. */
-  stdinHead: string;
-}
 
 function stderrTail(stderr: string): string {
   return stderr.trim().split('\n').slice(-STDERR_TAIL_LINES).join('\n');
@@ -352,22 +346,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   }
 
   private privilegeFor(sudoMode: SudoMode): Privilege {
-    switch (sudoMode) {
-      case 'password-required': {
-        return {
-          prefix: ['sudo', '-S', '-p', ''],
-          stdinHead: `${this.secrets.sudoPassword}\n`,
-        };
-      }
-
-      case 'passwordless': {
-        return { prefix: ['sudo', '-n'], stdinHead: '' };
-      }
-
-      default: {
-        return { prefix: [], stdinHead: '' };
-      }
-    }
+    return privilegeFor(sudoMode, this.secrets.sudoPassword);
   }
 
   private async rootUserIsAbsent(

@@ -1,0 +1,55 @@
+{
+  "file_storages": [
+    {
+      "chmod": null,
+      "chown": null,
+      "content": "probe-content",
+      "created_at": "2026-10-16T08:33:57.000000Z",
+      "fs_path": "/data/coolify/applications/bn6dpc0rtjvjnhq3cqndgimp/app/probe.txt",
+      "id": 1,
+      "is_based_on_git": false,
+      "is_binary": false,
+      "is_directory": false,
+      "is_host_file": false,
+      "is_preview_suffix_enabled": true,
+      "is_too_large": false,
+      "mount_path": "/app/probe.txt",
+      "resource_id": 1,
+      "resource_type": "App\\Models\\Application",
+      "updated_at": "2026-10-16T08:33:57.000000Z",
+      "uuid": "q2ak1uqbgru8zhb0cjvvmmzs"
+    }
+  ],
+  "persistent_storages": [
+    {
+      "container_id": null,
+      "created_at": "2026-10-16T08:33:57.000000Z",
+      "host_path": null,
+      "id": 3,
+      "ignores_compose_driver_options": false,
+      "is_preview_suffix_enabled": true,
+      "mount_path": "/app/backend/public",
+      "name": "bn6dpc0rtjvjnhq3cqndgimp-uploads-public",
+      "resource_id": 1,
+      "resource_type": "App\\Models\\Application",
+      "standalone_sqlite_id": null,
+      "updated_at": "2026-10-16T08:33:57.000000Z",
+      "uuid": "p0c6oxoc4gukhx2ffxzlfbgv"
+    },
+    {
+      "container_id": null,
+      "created_at": "2026-10-16T08:33:57.000000Z",
+      "host_path": null,
+      "id": 4,
+      "ignores_compose_driver_options": false,
+      "is_preview_suffix_enabled": true,
+      "mount_path": "/app/backend/private",
+      "name": "bn6dpc0rtjvjnhq3cqndgimp-uploads-private",
+      "resource_id": 1,
+      "resource_type": "App\\Models\\Application",
+      "standalone_sqlite_id": null,
+      "updated_at": "2026-10-16T08:33:57.000000Z",
+      "uuid": "93cftqyzwaepefhmqfn2y8od"
+    }
+  ]
+}
