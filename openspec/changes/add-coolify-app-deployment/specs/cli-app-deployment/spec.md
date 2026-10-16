@@ -50,9 +50,9 @@ Every missing or malformed declaration MUST be reported, all of them in one erro
 For each application, `catalyst provision` SHALL apply exactly one of three cases, chosen only by the declarations:
 1. **`domain` declared, and `deployment.dns.provider: ionos` declared.** The CLI upserts the A record `<domain>` → `server.host` in `dns_zone` through the DNS provider, before it sets the domain on the application. The application's public URL is `https://<domain>`. `IONOS_API_KEY` is required only in this case. When it is missing, the command stops before any remote action, naming the variable.
 2. **`domain` declared, no DNS provider.** The CLI sets the domain on the application and makes no DNS call. The developer owns the record. The public URL is `https://<domain>`.
-3. **No `domain`.** The CLI asks Coolify to generate the application's domain, and the public URL is the one Coolify assigns.
+3. **No `domain`.** The CLI asks Coolify to generate the application's domain, and the public URL is the one Coolify assigns. It is served over plain HTTP: Coolify issues no certificate for a generated domain, so HTTPS needs a declared domain.
 
-At the end of the run, the CLI prints each application's public URL. The URL of a `domain` is served with a TLS certificate from Let's Encrypt. A second run with unchanged declarations makes no DNS change and reports none.
+At the end of the run, the CLI prints each application's public URL. The URL of a declared `domain` is served with a TLS certificate from Let's Encrypt. A second run with unchanged declarations makes no DNS change and reports none.
 
 #### Scenario: Domain with IONOS
 - **WHEN** `back.domain` is `api.example.com`, `back.dns_zone` is `example.com`, `deployment.dns.provider` is `ionos`, `server.host` is `203.0.113.10` and `IONOS_API_KEY` is set
@@ -253,8 +253,9 @@ The files of the `github/coolify` template set, and the resources and variables 
 - every environment variable the CLI reads;
 - the backend variables the developer must put in the encrypted file, including `APP_CORS_ORIGIN`, `TRUST_PROXY`, the mailer settings that `identity` requires, and `LOGGER_ERROR_LOG_PATH`/`LOGGER_CONSOLE_LOG_PATH` with values under the image's log directory;
 - the security notes: Coolify writes the runtime variables in clear to a root-only file on the server at each deployment;
-- the frontend environment file that holds the backend's absolute public URL. Without a declared domain, the guide shows how to copy the generated URLs printed by the first `provision` into that file and into `APP_CORS_ORIGIN`, then run `env encrypt` and `provision` again before the first `deploy`;
-- the commands in order: `pipeline`, `env encrypt`, `provision`, `deploy`.
+- the frontend environment file that holds the backend's absolute public URL. `environment.api` is an object with `graphql` and `rest` (the backend URL plus `/graphql` and `/api`). Without a declared domain, the guide shows how to copy the generated `http://` URLs printed by the first `provision` into that file and into `APP_CORS_ORIGIN`, then run `env encrypt`, commit and `provision` again before the first `deploy`, and states that this case serves HTTP only;
+- the commands in order, including the repository and its remote: `pipeline`, `env encrypt`, `provision`, `deploy`;
+- a mail sink for testing, marked as for testing only.
 
 #### Scenario: Following the guide
 - **WHEN** a developer creates a project with `catalyst new` and `catalyst add identity` and follows only the guide against a provisioned server

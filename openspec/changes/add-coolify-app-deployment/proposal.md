@@ -10,7 +10,7 @@ Delivery 1 (`cli-server-provisioning`) leaves every server hardened with Coolify
   - a Redis database only when the environment declares `back.redis: true`;
   - a backend application and a frontend application of type "docker image". They pull `ghcr.io/<project.repo>/backend` and `…/frontend` (lowercase), have a health check, and restart by themselves after a server reboot. Each one is served through Coolify's proxy at its *public URL*:
     - with a declared `domain`, the URL is `https://<domain>`, with a Let's Encrypt certificate;
-    - without one, the URL is the domain Coolify generates (sslip.io). Its API field, shape and certificate are unmeasured (design M8);
+    - without one, the URL is the `http://` domain Coolify generates (sslip.io), with no certificate (design M8);
   - the DNS A record of each declared `domain`, pointing to the server host, only when `deployment.dns.provider: ionos` is declared. The record goes through the existing `DnsPort`/`IonosDnsAdapter`. Without that declaration the CLI never touches DNS, and the developer owns the records;
   - a persistent volume for the backend's uploaded files (`public/`, `private/`);
   - the backend's runtime configuration, decrypted from `backend/.env.<env>.enc` on the developer's laptop and stored in Coolify. Coolify encrypts the values in its database, and also writes them in clear to a root-only file on the server at each deploy. The values derived from the resources (`DATABASE_*`, `REDIS_*`) are set by the CLI. A key that the CLI sets and the encrypted file also declares is an error;
