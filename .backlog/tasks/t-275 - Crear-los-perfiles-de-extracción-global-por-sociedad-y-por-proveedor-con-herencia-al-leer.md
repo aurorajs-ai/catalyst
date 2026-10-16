@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-16 16:33'
+updated_date: '2026-10-16 17:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ labels:
 milestone: m-15
 dependencies:
   - T-274
+  - T-283
 documentation:
   - >-
     .backlog/docs/doc-12 -
@@ -72,5 +73,10 @@ Files to touch:
 created: 2026-10-16 16:33
 ---
 2026-10-16 — CA2 reescrito con el propietario durante la exploración: la fila más concreta reemplaza a las demás entera; el contexto ya no se suma entre niveles, porque dos contextos de ubicación se contradicen («arriba a la derecha» frente a «abajo a la izquierda»). El contexto del diccionario va aparte porque describe qué es el campo, no dónde está. Edición tras In Progress autorizada por el propietario: tarea supervisada, sin snapshot del despachador.
+---
+
+created: 2026-10-16 17:34
+---
+2026-10-16 — Depende de T-283: admittedValues necesita el widget string-list generado (consentimiento del propietario a la puerta de artefactos arquitectónicos). Edición hecha pasando por To Do.
 ---
 <!-- COMMENTS:END -->
