@@ -1,9 +1,10 @@
 ---
 id: T-282
 title: Corregir en packages/cli/CLAUDE.md el estado de grid-elements-manager
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-16 16:22'
+updated_date: '2026-10-16 16:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
