@@ -154,15 +154,15 @@
 
 ## 8. Pipeline command and the `github/coolify` template set
 
-- [ ] 8.1 RED: create `test/commands/pipeline/index.test.ts`:
+- [x] 8.1 RED: create `test/commands/pipeline/index.test.ts`:
   - `github/coolify` writes the five files;
   - an existing destination makes the command write nothing and name every existing file;
   - `--force` overwrites;
   - templates resolve from `dist/templates/pipeline`.
 
   Verify that the tests fail
-- [ ] 8.2 GREEN: move the Plesk file to `src/templates/pipeline/github/plesk/.github/workflows/deploy.yml`, and change `src/commands/pipeline/index.ts` to the folder-copy rule and the `dist` path. Verify that the 8.1 copy-rule and overwrite tests pass
-- [ ] 8.3 Write `src/templates/pipeline/github/coolify/`:
+- [x] 8.2 GREEN: move the Plesk file to `src/templates/pipeline/github/plesk/.github/workflows/deploy.yml`, and change `src/commands/pipeline/index.ts` to the folder-copy rule and the `dist` path. Verify that the 8.1 copy-rule and overwrite tests pass
+- [x] 8.3 Write `src/templates/pipeline/github/coolify/`:
   - `backend/Dockerfile` and `frontend/Dockerfile` with their `Dockerfile.dockerignore`, from the 1.5 measurements:
     - pinned bases and PM2;
     - in the backend runtime, `curl` pinned via `apt-get install --no-install-recommends`, with `/bin/sh` kept;
@@ -172,7 +172,7 @@
   - `.github/workflows/deploy.yml` (design decision 9): image push `:<sha>` and `:<env>`; last step `ssh-agent` + `ssh-add -` from the secret, `known_hosts` from the variable, `StrictHostKeyChecking=yes`, `BatchMode=yes`, `catalyst-deploy@host backend|frontend`.
 
   Verify that the 8.1 coolify test passes, and that `pnpm cli:build` followed by `npm pack --dry-run --ignore-scripts` in `packages/cli` lists `dist/templates/pipeline/github/coolify/.github/workflows/deploy.yml` and both Dockerfiles
-- [ ] 8.4 Search the template set for every bounded-context name in `backend/src/@app/*` and for `aurora-catalyst`. Verify that there is no match (AC4)
+- [x] 8.4 Search the template set for every bounded-context name in `backend/src/@app/*` and for `aurora-catalyst`. Verify that there is no match (AC4)
 
 ## 9. Documentation and skill pointer
 
