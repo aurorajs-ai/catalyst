@@ -99,7 +99,7 @@ The backend's runtime configuration SHALL be the union of two disjoint sets of v
 - the variables of the SOPS-encrypted file `<back.dir>/<back.dot_env_enc>` (defaults `backend` and `.env.<env>.enc`), decrypted on the machine that runs the CLI with the age key from `SOPS_AGE_KEY_FILE`, or `<back.dir>/.keys/age.txt` when that variable is unset;
 - the variables that the CLI derives: `OAUTH_PRIVATE_KEY` and `OAUTH_PUBLIC_KEY` (the key contents) always; `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_SCHEMA` when `back.database` is declared; and `REDIS_HOST`, `REDIS_PORT` and `REDIS_PASSWORD` when `back.redis: true` is declared.
 
-When the decrypted file declares a variable that the CLI derives for that environment, provisioning MUST stop before any remote action. The error MUST name the variable and the encrypted file. The variables MUST be stored in Coolify's encrypted variable store, and the application MUST hold exactly that union: a variable added by other means is removed. When the configuration of an application that has already been deployed changes, the command MUST state that the new values apply at the next deployment. The encrypted file and the age key MUST be read before any remote action, so that a missing file or key fails the run before the server changes.
+When the decrypted file declares a variable that the CLI derives for that environment, provisioning MUST stop before any remote action. The error MUST name the variable and the encrypted file. The variables MUST be stored as the application's Coolify variables, and the application MUST hold exactly that union. Coolify encrypts them in its database, and itself writes them in clear to a root-only file on the server at each deployment. A variable added by other means is removed. When the configuration of an application that has already been deployed changes, the command MUST state that the new values apply at the next deployment. The encrypted file and the age key MUST be read before any remote action, so that a missing file or key fails the run before the server changes.
 
 #### Scenario: Variable owned by a declared resource
 - **WHEN** `back.database` is declared and `backend/.env.prod.enc` contains `DATABASE_HOST=localhost`
@@ -232,11 +232,11 @@ The `github/coolify` workflow SHALL run on a push to `environments/<env>`. For e
 - **THEN** the deploy step reaches the server on its declared SSH port, the deployment finishes, and the runner's address is not banned by the server's `fail2ban`
 
 ### Requirement: Backend container starts under PM2
-The backend image SHALL start the compiled backend with PM2's container runtime: `pm2-runtime start dist/src/main.js`, from the backend's directory, on the port the application declares. The container MUST print the backend's listening line in its log, and `GET /api/health` MUST answer 200. The image MUST contain the backend's `package.json` and every `.graphql` schema file that the backend loads at runtime.
+The backend image SHALL start the compiled backend with PM2's container runtime: `pm2-runtime start dist/src/main.js`, from the backend's directory, on the port the application declares. The container MUST log PM2's `online` line for the application and the backend's `Nest application successfully started` line, and `GET /api/health` MUST answer 200. Coolify's health check runs inside the container, so the image MUST contain a shell and an HTTP client. The image MUST contain the backend's `package.json` and every `.graphql` schema file that the backend loads at runtime.
 
 #### Scenario: Container start
 - **WHEN** the backend application of a `catalyst new` + `catalyst add identity` project is deployed
-- **THEN** the container log shows PM2 starting `dist/src/main.js`, followed by the backend's listening line, and the health check passes
+- **THEN** the container log shows PM2's `App [main:0] online` followed by `[NestApplication] Nest application successfully started`, `GET /api/health` answers 200, and Coolify's health check passes
 
 ### Requirement: Deployment artifacts are product-agnostic
 The files of the `github/coolify` template set, and the resources and variables that `catalyst provision` creates, SHALL name no bounded context or product module. They may refer only to the framework's own names (`backend`, `frontend`, `aurora-back`, `aurora-front`) and to the values declared in `aurora.yaml`.
@@ -251,7 +251,8 @@ The files of the `github/coolify` template set, and the resources and variables 
 - the known limit: the server's SSH port must be reachable from GitHub-hosted runners, so restricting SSH to a VPN at the provider breaks deployments;
 - every `aurora.yaml` key that the Coolify provider reads, shown inline in the guide;
 - every environment variable the CLI reads;
-- the backend variables the developer must put in the encrypted file (including `APP_CORS_ORIGIN`, `TRUST_PROXY` and the mailer settings that `identity` requires);
+- the backend variables the developer must put in the encrypted file, including `APP_CORS_ORIGIN`, `TRUST_PROXY`, the mailer settings that `identity` requires, and `LOGGER_ERROR_LOG_PATH`/`LOGGER_CONSOLE_LOG_PATH` with values under the image's log directory;
+- the security notes: Coolify writes the runtime variables in clear to a root-only file on the server at each deployment;
 - the frontend environment file that holds the backend's absolute public URL. Without a declared domain, the guide shows how to copy the generated URLs printed by the first `provision` into that file and into `APP_CORS_ORIGIN`, then run `env encrypt` and `provision` again before the first `deploy`;
 - the commands in order: `pipeline`, `env encrypt`, `provision`, `deploy`.
 

@@ -1,10 +1,10 @@
 ## 1. Setup and measurements (before any dependent code)
 
-- [ ] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify the existing suites are green before any change, and record the baseline in the task log
+- [x] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify the existing suites are green before any change, and record the baseline in the task log (2026-10-16 baseline: 3918 passing, 0 failing; lint 0 errors, 109 warnings)
 - [ ] 1.2 Resolve owner question Q2 (public server, domain and GitHub repository for the end-to-end run; Q1 is decided, option b). Verify that it is recorded as [DECIDED] under design.md Open Questions
-- [ ] 1.3 M1 (API session) on a Multipass Ubuntu 24.04 VM provisioned by the built CLI of delivery 1. Enable `is_api_enabled` through `psql`, create a token with tinker (`currentTeam` 0), call `GET /api/v1/teams/current` through `curl --config -` with the request on stdin over SSH, revoke the token by id, and time 30 sequential calls. Verify by recording each result under design.md Open Questions, and keep the raw responses as test fixtures outside the repository
-- [ ] 1.4 M3 (resources) on the same VM. Create, list and PATCH a project, an environment, PostgreSQL with a given password, Redis, and two docker image applications (domains, `ports_exposes`, health check, `autogenerate_domain: false`). Bulk-upsert, read and delete variables, including a `$` value and a multiline PEM with `is_literal`/`is_multiline`/`is_buildtime: false`. Probe the persistent-storage API of an application. Reboot and check the restart policy. Verify by recording the request/response shapes under design.md and saving them as fixtures
-- [ ] 1.5 M5 (images) on the laptop. Create a project with the built CLI (`catalyst new` + `catalyst add identity`), write draft Dockerfiles per design decision 8, and build both images. Measure `pnpm deploy --prod` under pnpm 12, the `.graphql` files needed at runtime, the frontend output directory, the image sizes, the `pm2-runtime start dist/src/main.js` listening line, `/api/health` 200 against a local Postgres, and the key files written with `0600`. Verify by recording the results under design.md
+- [x] 1.3 M1 (API session) on a Multipass Ubuntu 24.04 VM provisioned by the built CLI of delivery 1. Enable `is_api_enabled` through `psql`, create a token with tinker (`currentTeam` 0), call `GET /api/v1/teams/current` through `curl --config -` with the request on stdin over SSH, revoke the token by id, and time 30 sequential calls. Verify by recording each result under design.md Open Questions, and keep the raw responses as test fixtures outside the repository
+- [x] 1.4 M3 (resources) on the same VM. Create, list and PATCH a project, an environment, PostgreSQL with a given password, Redis, and two docker image applications (domains, `ports_exposes`, health check, `autogenerate_domain: false`). Bulk-upsert, read and delete variables, including a `$` value and a multiline PEM with `is_literal`/`is_multiline`/`is_buildtime: false`. Probe the persistent-storage API of an application. Reboot and check the restart policy. Verify by recording the request/response shapes under design.md and saving them as fixtures
+- [x] 1.5 M5 (images) on the laptop. Create a project with the built CLI (`catalyst new` + `catalyst add identity`), write draft Dockerfiles per design decision 8, and build both images. Measure `pnpm deploy --prod` under pnpm 12, the `.graphql` files needed at runtime, the frontend output directory, the image sizes, the `pm2-runtime start dist/src/main.js` listening line, `/api/health` 200 against a local Postgres, and the key files written with `0600`. Verify by recording the results under design.md
 - [ ] 1.6 M4 (registry) and M2 (deploy token). Push the 1.5 images to a private GHCR package. On the VM, run `docker login ghcr.io --password-stdin` with a classic PAT `read:packages` (record the accepted `--username`; check that a fine-grained token is refused), and confirm that a Coolify deploy of the private image pulls it. Then, with tokens `['deploy']` and `['deploy','read']`, check `POST /deploy`, `GET /deployments/{uuid}`, a refused PATCH, and the re-pull of a moved tag on redeploy. Verify by recording each result under design.md
 - [ ] 1.7 M7 (deploy account and forced command) on the 1.3 VM, set up by hand per design decision 11:
   - the account with `/bin/sh`, then with `/usr/sbin/nologin`;
@@ -17,7 +17,7 @@
   - the account reaches `localhost:8000` with the delivery-1 firewall active;
   - `ps -eo args` sampled during a deploy never shows the token;
   - `ssh-add -` accepts the `node:crypto` PKCS#8 ed25519 key on `ubuntu-latest` (via a scratch workflow).
-  Verify by recording each result under design.md (M7)
+  Verify by recording each result under design.md (M7). Pending (2026-10-16): the `ubuntu-latest` `ssh-add -` check needs GitHub; every other check is recorded
 - [ ] 1.8 M7 from a real GitHub-hosted runner, on the Q2 public server provisioned by delivery 1 with the 1.7 account. A scratch workflow loads the key from a secret with `ssh-add -`, connects with strict host-key checking against a `known_hosts` variable, and runs the deploy command 10 times in a row. Verify that every run succeeds, that a changed host key is refused, and that `fail2ban-client status sshd` never lists the runner's IP. Record the results under design.md (M7)
 - [ ] 1.9 M8 (generated domain, case 3) on the Q2 public server. Create a docker-image application with no `domains`, and record:
   - which parameter or field makes Coolify 4.4.6 generate the domain;
@@ -27,6 +27,7 @@
   - whether Let's Encrypt issues a certificate for it.
   Verify by recording each result under design.md (M8). If the domain is not stable, stop and ask the owner before task 6.6 (design decision 3b)
 - [ ] 1.10 (Optional evidence, only if the owner supplies an IONOS zone and API key.) Run `IonosDnsAdapter.upsertRecord` for an A record in that zone twice. Verify `created`, then `unchanged`, and record the result under design.md
+- [ ] 1.11 Domain change on the 1.3 VM. PATCH an existing docker-image application's `domains` to a new value, deploy it, and check whether the Traefik labels (`docker inspect`) and the proxy route follow the new domain. Verify by recording the result under design.md (M3 addendum). If they do not follow, apply design decision 3's port rule to domains in task 6.6
 
 ## 2. Declarations (config and resolver)
 
@@ -61,7 +62,7 @@
   Verify that the tests fail
 - [ ] 3.4 GREEN: implement `src/deploy/domain/runtime-config.ts`, and extract the OAuth read-or-generate logic from `plan-resolver.ts` into a shared function used by both providers. Verify that the 3.3 tests pass and the Plesk `plan-resolver` tests stay green
 - [ ] 3.5 RED: create `test/deploy/deploy-key.test.ts`. Cover:
-  - the in-memory ed25519 pair, with the private format chosen by the 1.7 result;
+  - the in-memory ed25519 pair serialized as unencrypted `openssh-key-v1` (1.7 result). The suite does not shell out to `ssh-keygen` today, so this is a fixture comparison: a committed fixture captured once with `ssh-keygen -y` and `-lf`, where a fixed seed must produce byte-equal private and public files and the same fingerprint;
   - the OpenSSH public line with comment `catalyst-deploy-<env>`;
   - the `SHA256:` fingerprint, checked against `ssh-keygen -lf` output for a fixture key;
   - the keep/rotate plan for every combination of server entry (present/absent), GitHub secret (present/absent) and fingerprint variable (equal/different/absent), where only all-present-and-equal keeps;
@@ -106,11 +107,17 @@
 - [ ] 6.1 Create `src/deploy/ports/application.port.ts` (`ensureApplications`, `ApplicationResult`) with the JSDoc secret contract. Verify that it compiles in the test run
 - [ ] 6.2 RED: create `test/deploy/curl-config.test.ts`. Escape `\`, `"` and newlines; handle a multiline PEM and a `$`; build the argv from constants plus a validated path; reject a path with shell metacharacters; parse the status code from the last line. Verify that the tests fail
 - [ ] 6.3 GREEN: implement `src/deploy/domain/curl-config.ts`. Verify that the 6.2 tests pass
-- [ ] 6.4 RED: create `test/deploy/coolify-token.test.ts` for the tinker command builders: create the session token (`currentTeam` 0, ability `root`), create the deploy token (abilities from M2) as one server-side pipe into `install -m 0400 -o catalyst-deploy … /var/lib/catalyst-deploy/<env>.token`, whose stdout is empty, and revoke by id. Parse the plain session token from stdout, and verify that no argv holds a token and that the deploy-token command returns no token. Verify that the tests fail
+- [ ] 6.4 RED: create `test/deploy/coolify-token.test.ts` for the tinker command builders: create the session token (`currentTeam` 0, ability `root`), with success only when the last stdout line is `TOKEN=…` (an exit 0 without it is a failure), create the deploy token (abilities `['deploy','read']`) as one server-side pipe ending in `test -s <file> && echo CATALYST_OK`, with success only on that marker, built into `install -m 0400 -o catalyst-deploy … /var/lib/catalyst-deploy/<env>.token`, whose stdout is empty, and revoke by id. Parse the plain session token from stdout, and verify that no argv holds a token and that the deploy-token command returns no token. Verify that the tests fail
 - [ ] 6.5 GREEN: implement `src/deploy/domain/coolify-token.ts`. Verify that the 6.4 tests pass
 - [ ] 6.6 RED: create `test/deploy/coolify-desired-state.test.ts` from the M3 fixtures. Cover:
   - the request bodies for the project, environment, PostgreSQL (generated password only on create), the declared Redis, both applications (image `:<env>`; `https://<domain>` with `autogenerate_domain: false` when declared, and the 1.9 generation parameter when not; ports, health checks, `instant_deploy: false`) and the uploads volume;
-  - the diff yields no change for an equal resource, a PATCH for one differing field, and deletion of an undeclared variable;
+  - the diff:
+    - reads `fqdn` against the desired `domains`, and only `is_preview: false` variable rows;
+    - yields no change for an equal resource (fixtures `m3-envs-get-*`), and a PATCH for one differing field;
+    - deletes both rows (both uuids) of an undeclared key;
+    - does not treat a trailing newline trimmed by Coolify as a difference;
+  - a differing `ports_exposes` is an error naming the application and the remedy, never a PATCH;
+  - database passwords are generated only on create and sent in the create body. On every run the desired `DATABASE_PASSWORD`/`REDIS_PASSWORD` are derived from the resource fixture (`postgres_password` from `m3-get-postgresql`; the password parsed from `internal_db_url` in `m3-get-redis`). A test asserts that an application variable differing from the resource is reported and PATCHed to the resource value, and that no code path reads the application's existing value as the source;
   - no bounded-context name and no secret in any item label.
 
   Verify that the tests fail
@@ -156,7 +163,12 @@
   Verify that the tests fail
 - [ ] 8.2 GREEN: move the Plesk file to `src/templates/pipeline/github/plesk/.github/workflows/deploy.yml`, and change `src/commands/pipeline/index.ts` to the folder-copy rule and the `dist` path. Verify that the 8.1 copy-rule and overwrite tests pass
 - [ ] 8.3 Write `src/templates/pipeline/github/coolify/`:
-  - `backend/Dockerfile` and `frontend/Dockerfile` with their `Dockerfile.dockerignore`, from the 1.5 measurements (pinned bases and PM2, inline entrypoint and nginx config);
+  - `backend/Dockerfile` and `frontend/Dockerfile` with their `Dockerfile.dockerignore`, from the 1.5 measurements:
+    - pinned bases and PM2;
+    - in the backend runtime, `curl` pinned via `apt-get install --no-install-recommends`, with `/bin/sh` kept;
+    - `/app/backend/logs/` owned by `node`;
+    - the inline entrypoint, writing each key with a final newline;
+    - the nginx config;
   - `.github/workflows/deploy.yml` (design decision 9): image push `:<sha>` and `:<env>`; last step `ssh-agent` + `ssh-add -` from the secret, `known_hosts` from the variable, `StrictHostKeyChecking=yes`, `BatchMode=yes`, `catalyst-deploy@host backend|frontend`.
 
   Verify that the 8.1 coolify test passes, and that `pnpm cli:build` followed by `npm pack --dry-run --ignore-scripts` in `packages/cli` lists `dist/templates/pipeline/github/coolify/.github/workflows/deploy.yml` and both Dockerfiles
@@ -168,7 +180,8 @@
   - prerequisites, including `.sops.yaml` and `age-keygen`, which the scaffold lacks;
   - the inline `aurora.yaml` block;
   - the env vars `CATALYST_GHCR_TOKEN`, `SOPS_AGE_KEY_FILE` and the delivery-1 ones;
-  - the encrypted-file variables;
+  - the encrypted-file variables, including `LOGGER_ERROR_LOG_PATH`/`LOGGER_CONSOLE_LOG_PATH` under `/app/backend/logs/`;
+  - the security notes: Coolify writes the runtime variables in clear to `/data/coolify/applications/<uuid>/.env`, readable by root and Coolify only;
   - the frontend environment file holding the backend's absolute public URL;
   - the three domain/DNS cases, including the case-3 order: `provision`, copy the printed URLs, `env encrypt`, `provision`, then `deploy`;
   - the command order;
@@ -201,7 +214,7 @@
   - an environment without `back.redis` (no Redis, no `REDIS_*`).
 
   Verify that each fails before any remote action, or behaves per its scenario. During a full run, sample `ps -eo args` on the laptop and the VM and `grep` `aurora-deploy.log` and the console output for every secret value. Verify that there are 0 occurrences (AC3)
-- [ ] 10.4 Deploy the 1.5 images to the VM through the forced command (`ssh -i <deploy key> catalyst-deploy@vm backend` and `frontend`). Verify that the backend log shows PM2 starting `dist/src/main.js` and the listening line (AC2) and that `/api/health` answers 200. Reboot the VM. Verify that frontend, backend, PostgreSQL and Redis run again by themselves and that `provision audit` is clean (AC1). Record the times in design.md
+- [ ] 10.4 Deploy the 1.5 images to the VM through the forced command (`ssh -i <deploy key> catalyst-deploy@vm backend` and `frontend`). Verify the AC2 evidence: the backend log shows PM2's `App [main:0] online` followed by `[NestApplication] Nest application successfully started` (the scaffold prints no port line), `/api/health` answers 200, and Coolify's health check passes. Also verify that the generated Redis password authenticates: the backend connects, or `redis-cli AUTH` with the app's `REDIS_PASSWORD` succeeds. Reboot the VM. Verify that frontend, backend, PostgreSQL and Redis run again by themselves and that `provision audit` is clean (AC1). Record the times in design.md
 - [ ] 10.5 On the Q2 public server, with no declared domain (case 3, so no owned domain is needed) and a throwaway GitHub repository, following only the 9.1 guide from an empty directory: `catalyst new`, `catalyst add identity`, `catalyst pipeline` (coolify), `catalyst env encrypt`, `catalyst provision`, `catalyst deploy --env <env>`. Verify that:
   - the workflow run succeeds from a GitHub-hosted runner, and the runner's IP is not banned by fail2ban;
   - the frontend loads at its printed public URL (with a certificate if 1.9 showed one);
