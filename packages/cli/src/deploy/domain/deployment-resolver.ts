@@ -5,9 +5,12 @@ import type {
   AuroraConfig,
   EnvironmentConfig,
   ServerConfig,
+  TargetConfig,
 } from './config.js';
+import type { DatabaseType } from './model.js';
 
 const PROVIDERS = ['plesk', 'coolify'] as const;
+const DNS_PROVIDERS = ['ionos'] as const;
 const DEFAULT_SSH_PORT = 22;
 const PUTTY_KEY_MARKER = 'PuTTY-User-Key-File';
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
@@ -20,13 +23,52 @@ const ADMIN_USERNAME = /^[\w.-]+$/;
 const SSH_USER = /^[_a-z][\d_a-z.-]*$/;
 const HOSTNAME_OR_IPV4 = /^[\dA-Za-z](?:[\dA-Za-z.-]*[\dA-Za-z])?$/;
 const IPV6 = /^[\dA-Fa-f]*:[\dA-Fa-f:]*$/;
+// Environment names reach the forced command, server file names and GitHub secret names.
+const ENVIRONMENT_NAME = /^[a-z][\da-z-]*$/;
+const DATABASE_IDENTIFIER = /^\w+$/;
+const REPO_SLUG = /^[\dA-Za-z][\dA-Za-z-]*\/[\w.-]+$/;
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTER = /[\u0000-\u001F\u007F]/;
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 const IPV4_CIDR = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/;
+
+export interface CoolifyBackTarget {
+  database?: { name: string; type: DatabaseType; user: string };
+  /** Directory of the backend project, holding the encrypted file and the OAuth keys. */
+  dir: string;
+  dnsZone?: string;
+  domain?: string;
+  /** Encrypted runtime-configuration file, relative to `dir`. */
+  dotEnvEnc: string;
+  /** `ghcr.io/<project.repo>/backend`, lowercased. */
+  image: string;
+  redis: boolean;
+}
+
+export interface CoolifyFrontTarget {
+  dnsZone?: string;
+  domain?: string;
+  envConfiguration: string;
+  /** `ghcr.io/<project.repo>/frontend`, lowercased. */
+  image: string;
+}
+
+/** One environment of a Coolify project: what the application layer provisions. */
+export interface CoolifyEnvironmentTarget {
+  back: CoolifyBackTarget;
+  front: CoolifyFrontTarget;
+  name: string;
+  project: { name: string; repo: string };
+  source: string;
+}
 
 export interface CoolifyServerTarget {
   admin: { email: string; username: string };
   automaticReboot: false | string;
   coolifyVersion: string;
   dockerAddressPool: string;
+  /** The environments hosted on this server, in declaration order. */
+  environments: CoolifyEnvironmentTarget[];
   host: string;
   port: number;
   privateKeyPath: string;
@@ -88,11 +130,25 @@ function suggestedPemPath(path: string): string {
   return path.endsWith('.ppk') ? `${path.slice(0, -4)}.pem` : `${path}.pem`;
 }
 
+function isIpv4(value: string): boolean {
+  const match = IPV4.exec(value);
+  return match !== null && match.slice(1).every((octet) => Number(octet) <= 255);
+}
+
 function validateDeployment(
   deployment: NonNullable<AuroraConfig['deployment']>,
   errors: string[],
 ): void {
-  const { coolify, host } = deployment;
+  const { coolify, dns, host } = deployment;
+
+  if (
+    dns?.provider !== undefined &&
+    !DNS_PROVIDERS.includes(dns.provider as (typeof DNS_PROVIDERS)[number])
+  ) {
+    errors.push(
+      `deployment.dns.provider "${dns.provider}" is not valid. Accepted values: ${DNS_PROVIDERS.join(', ')}.`,
+    );
+  }
 
   if (!coolify?.version) {
     errors.push('deployment.coolify.version is required (exact version, e.g. "4.4.6").');
@@ -166,6 +222,139 @@ function validateKey(
       `${prefix}.ssh.private_key: ${keyPath} is a PuTTY key; the OpenSSH client cannot read it. Convert it with: puttygen ${keyPath} -O private-openssh -o ${suggestedPemPath(keyPath)}`,
     );
   }
+}
+
+function validateProject(
+  project: AuroraConfig['project'],
+  errors: string[],
+): void {
+  if (!project.name || CONTROL_CHARACTER.test(project.name)) {
+    errors.push('project.name is required (a non-empty name without control characters).');
+  }
+
+  if (!REPO_SLUG.test(project.repo ?? '')) {
+    errors.push(
+      `project.repo "${project.repo ?? ''}" is not valid: an "owner/name" GitHub repository is required.`,
+    );
+  }
+}
+
+function validateDatabase(
+  database: NonNullable<TargetConfig['database']>,
+  prefix: string,
+  errors: string[],
+): void {
+  if (database.type !== 'postgresql') {
+    errors.push(
+      `${prefix}.database.type "${String(database.type)}" is not supported by the coolify provider. Accepted value: postgresql.`,
+    );
+  }
+
+  for (const key of ['name', 'user'] as const) {
+    if (!DATABASE_IDENTIFIER.test(database[key] ?? '')) {
+      errors.push(
+        `${prefix}.database.${key} "${database[key] ?? ''}" is not valid: letters, digits and "_" only.`,
+      );
+    }
+  }
+}
+
+/** Validates one target of one environment, and rejects a zone that no DNS provider will use. */
+function validateTarget(
+  target: TargetConfig,
+  prefix: string,
+  dnsDeclared: boolean,
+  errors: string[],
+): void {
+  if (!dnsDeclared && target.dnsZone !== undefined) {
+    errors.push(
+      `${prefix}.dns_zone is declared, but deployment.dns.provider is not. Declare deployment.dns.provider, or remove dns_zone.`,
+    );
+  }
+
+  if (dnsDeclared && target.domain && !target.dnsZone) {
+    errors.push(
+      `${prefix}.dns_zone is required: ${prefix}.domain is declared and deployment.dns.provider is set.`,
+    );
+  }
+}
+
+function resolveEnvironment(
+  config: AuroraConfig,
+  envName: string,
+  env: EnvironmentConfig,
+  errors: string[],
+): CoolifyEnvironmentTarget | undefined {
+  const before = errors.length;
+  const prefix = `environments.${envName}`;
+  const dnsDeclared = config.deployment?.dns?.provider !== undefined;
+  const { back, front } = env;
+
+  if (!ENVIRONMENT_NAME.test(envName)) {
+    errors.push(
+      `Environment name "${envName}" is not valid: it must match ^[a-z][a-z0-9-]*$.`,
+    );
+  }
+
+  if (!back) {
+    errors.push(`${prefix}.back is required.`);
+  }
+
+  if (!front) {
+    errors.push(`${prefix}.front is required.`);
+  }
+
+  if (back) {
+    validateTarget(back, `${prefix}.back`, dnsDeclared, errors);
+
+    if (back.database) {
+      validateDatabase(back.database, `${prefix}.back`, errors);
+    }
+
+    if (back.redis !== undefined && typeof back.redis !== 'boolean') {
+      errors.push(
+        `${prefix}.back.redis "${String(back.redis)}" is not valid: true or false is required.`,
+      );
+    }
+  }
+
+  if (front) {
+    validateTarget(front, `${prefix}.front`, dnsDeclared, errors);
+  }
+
+  if (dnsDeclared && !isIpv4(env.server.host ?? '')) {
+    const message = `${serverKeyPath(config, envName, env)}.host "${env.server.host}" is not valid with deployment.dns.provider: the DNS record is an A record, so an IPv4 address is required.`;
+    if (!errors.includes(message)) {
+      errors.push(message);
+    }
+  }
+
+  if (errors.length > before || !back || !front) {
+    return undefined;
+  }
+
+  const repo = config.project.repo.toLowerCase();
+
+  return {
+    back: {
+      database: back.database,
+      dir: back.dir ?? 'backend',
+      dnsZone: back.dnsZone,
+      domain: back.domain,
+      dotEnvEnc: back.dotEnvEnc ?? `.env.${envName}.enc`,
+      image: `ghcr.io/${repo}/backend`,
+      redis: back.redis ?? false,
+    },
+    front: {
+      dnsZone: front.dnsZone,
+      domain: front.domain,
+      envConfiguration: front.envConfiguration ?? envName,
+      image: `ghcr.io/${repo}/frontend`,
+    },
+    name: envName,
+    project: { name: config.project.name, repo: config.project.repo },
+    source: env.source,
+  };
 }
 
 function resolveServer(
@@ -247,6 +436,7 @@ export function resolveDeployment(
 
   const errors: string[] = [];
   validateDeployment(config.deployment!, errors);
+  validateProject(config.project, errors);
 
   const servers = new Map<string, CoolifyServerTarget>();
   const { coolify, host } = config.deployment!;
@@ -259,6 +449,8 @@ export function resolveDeployment(
       io,
       errors,
     );
+
+    const environment = resolveEnvironment(config, envName, env, errors);
 
     if (!resolved) {
       continue;
@@ -275,7 +467,12 @@ export function resolveDeployment(
         automaticReboot: host?.automaticReboot as false | string,
         coolifyVersion: coolify?.version ?? '',
         dockerAddressPool: host?.dockerAddressPool ?? '',
+        environments: [],
       });
+    }
+
+    if (environment) {
+      servers.get(key)!.environments.push(environment);
     }
   }
 

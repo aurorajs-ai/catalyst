@@ -25,6 +25,7 @@ function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
     automaticReboot: '04:00',
     coolifyVersion: '4.4.6',
     dockerAddressPool: '172.30.0.0/16',
+    environments: [],
     host,
     port: 22,
     privateKeyPath: '/home/dev/.ssh/project.pem',

@@ -204,6 +204,61 @@ environments:
     expect(env.back?.dnsRecordType).to.equal('A');
   });
 
+  it('parses deployment.dns.provider and back.redis per environment', () => {
+    const path = writeYaml(`
+project:
+  name: test-project
+  repo: org/repo
+deployment:
+  provider: coolify
+  dns:
+    provider: ionos
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  dev:
+    back:
+      redis: true
+  prod:
+    back:
+      redis: false
+      domain: api.test.com
+      dns_zone: test.com
+`);
+
+    const config = loadConfig(path);
+
+    expect(config.deployment?.dns?.provider).to.equal('ionos');
+    expect(config.environments.get('dev')!.back?.redis).to.equal(true);
+    expect(config.environments.get('prod')!.back?.redis).to.equal(false);
+  });
+
+  it('loads a file without deployment.dns, back.redis or domains', () => {
+    const path = writeYaml(`
+project:
+  name: test-project
+  repo: org/repo
+deployment:
+  provider: coolify
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  prod:
+    back: {}
+    front: {}
+`);
+
+    const config = loadConfig(path);
+    const env = config.environments.get('prod')!;
+
+    expect(config.deployment?.dns).to.equal(undefined);
+    expect(env.back?.redis).to.equal(undefined);
+    expect(env.back?.domain).to.equal(undefined);
+    expect(env.front?.dnsZone).to.equal(undefined);
+  });
+
   it('parses sheets section correctly', () => {
     const path = writeYaml(`
 project:
