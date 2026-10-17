@@ -448,32 +448,33 @@ describe('playbook vars', () => {
 
   describe('deploy keys', () => {
     const PROD = {
-      environment: 'prod',
-      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod',
+      identity: 'alpha.prod',
+      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-alpha.prod',
     };
     const DEV = {
-      environment: 'dev',
-      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-dev',
+      identity: 'alpha.dev',
+      publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-alpha.dev',
     };
 
-    it('carries the environment and the public line of each key, sorted by environment', () => {
+    it('carries the identity and the public line of each key, sorted by identity', () => {
       const vars = buildPlaybookVars(TARGET, { deployKeys: [PROD, DEV] });
 
       expect(vars.deploy_keys).to.deep.equal([
-        { environment: 'dev', public_key: DEV.publicKey },
-        { environment: 'prod', public_key: PROD.publicKey },
+        { identity: 'alpha.dev', public_key: DEV.publicKey },
+        { identity: 'alpha.prod', public_key: PROD.publicKey },
       ]);
     });
 
     it('holds no private material and no field but the two', () => {
       const vars = buildPlaybookVars(TARGET, { deployKeys: [PROD] });
 
-      expect(Object.keys(vars.deploy_keys[0])).to.deep.equal(['environment', 'public_key']);
+      expect(Object.keys(vars.deploy_keys[0])).to.deep.equal(['identity', 'public_key']);
       expect(JSON.stringify(vars)).to.not.match(/PRIVATE KEY|openssh-key-v1/i);
     });
 
     for (const [label, entry] of [
-      ['an environment that is not a valid name', { ...PROD, environment: 'Prod;x' }],
+      ['an identity that is not a valid name', { ...PROD, identity: 'alpha.Prod;x' }],
+      ['an identity with no project (the earlier environment-only shape)', { ...PROD, identity: 'prod' }],
       [
         'a line with a newline, which would add an authorized_keys line',
         { ...PROD, publicKey: `${PROD.publicKey}\nssh-ed25519 AAAA evil` },
@@ -482,16 +483,25 @@ describe('playbook vars', () => {
         'a line carrying authorized_keys options',
         { ...PROD, publicKey: `command="id" ${PROD.publicKey}` },
       ],
-      ['a comment of another environment', { ...PROD, publicKey: DEV.publicKey }],
-      ['a key that is not ed25519', { ...PROD, publicKey: 'ssh-rsa AAAA catalyst-deploy-prod' }],
+      ['a comment of another identity', { ...PROD, publicKey: DEV.publicKey }],
+      ['a key that is not ed25519', { ...PROD, publicKey: 'ssh-rsa AAAA catalyst-deploy-alpha.prod' }],
     ] as const) {
       it(`rejects ${label}`, () => {
         expect(() => buildPlaybookVars(TARGET, { deployKeys: [entry] })).to.throw('deploy key');
       });
     }
 
-    it('rejects two keys for the same environment', () => {
-      expect(() => buildPlaybookVars(TARGET, { deployKeys: [PROD, PROD] })).to.throw('prod');
+    it("accepts the same environment of two projects: the identities differ", () => {
+      const beta = { identity: 'beta.prod', publicKey: PROD.publicKey.replace('alpha.prod', 'beta.prod') };
+
+      expect(buildPlaybookVars(TARGET, { deployKeys: [PROD, beta] }).deploy_keys.map((key) => key.identity)).to.deep.equal([
+        'alpha.prod',
+        'beta.prod',
+      ]);
+    });
+
+    it('rejects two keys for the same identity', () => {
+      expect(() => buildPlaybookVars(TARGET, { deployKeys: [PROD, PROD] })).to.throw('alpha.prod');
     });
   });
 
@@ -580,7 +590,7 @@ describe('playbook vars', () => {
 
       expect(keys.content).to.include('for entry in deploy_keys');
       expect(keys.content).to.include(
-        'restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.environment }}" {{ entry.public_key }}',
+        'restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.identity }}" {{ entry.public_key }}',
       );
     });
 

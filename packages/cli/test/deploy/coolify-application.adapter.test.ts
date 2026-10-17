@@ -28,10 +28,10 @@ const PEM_PRIVATE = '-----BEGIN RSA PRIVATE KEY-----\nOAUTH-PRIVATE-SECRET\n----
 const PEM_PUBLIC = '-----BEGIN RSA PUBLIC KEY-----\nOAUTH-PUBLIC\n-----END RSA PUBLIC KEY-----\n';
 const DECRYPTED = { APP_CORS_ORIGIN: 'https://app.example.test', MAILER_SECRET: 'MAILER-SECRET-VALUE' };
 
-const CANDIDATE = deployKeyFromSeed(Buffer.alloc(32, 1), 'prod');
-const OLD_KEY = deployKeyFromSeed(Buffer.alloc(32, 2), 'prod');
+const CANDIDATE = deployKeyFromSeed(Buffer.alloc(32, 1), 'example.prod');
+const OLD_KEY = deployKeyFromSeed(Buffer.alloc(32, 2), 'example.prod');
 const entryLine = (publicKey: string): string =>
-  `restrict,command="/usr/local/lib/catalyst/catalyst-deploy prod" ${publicKey}\n`;
+  `restrict,command="/usr/local/lib/catalyst/catalyst-deploy example.prod" ${publicKey}\n`;
 const HOST_KEYS = 'ssh-ed25519 AAAAhostkey root@srv\nssh-rsa AAAArsa root@srv\n';
 
 interface ApiCall {
@@ -104,7 +104,7 @@ class FakeServer implements RemoteShellPort {
 
       case 'deploy-token': {
         this.deployTokenCount = 1;
-        this.tokenFiles.add('/var/lib/catalyst-deploy/prod.token');
+        this.tokenFiles.add('/var/lib/catalyst-deploy/example.prod.token');
         return ok('CATALYST_OK\n');
       }
 
@@ -685,9 +685,31 @@ describe('CoolifyApplicationAdapter', () => {
       const second = server.calls.filter((call) => call.kind === 'install');
 
       expect(first).to.have.length(1);
-      expect(first[0].argv.at(-1)).to.match(/mv -f \S+ \/var\/lib\/catalyst-deploy\/prod.apps$/);
+      expect(first[0].argv.at(-1)).to.match(/mv -f \S+ \/var\/lib\/catalyst-deploy\/example.prod.apps$/);
       expect(first[0].stdin).to.match(/^BACKEND_UUID=app\d+\nFRONTEND_UUID=app\d+\n$/);
       expect(second).to.have.length(1);
+    });
+
+    it("leaves another project's apps file, token file and entry alone, and works on its own identity", async () => {
+      const server = new FakeServer();
+      const betaKey = deployKeyFromSeed(Buffer.alloc(32, 9), 'beta.prod');
+      const betaEntry = `restrict,command="/usr/local/lib/catalyst/catalyst-deploy beta.prod" ${betaKey.publicKey}\n`;
+      const betaApps = 'BACKEND_UUID=betaback\nFRONTEND_UUID=betafront\n';
+      server.files.set('/var/lib/catalyst-deploy/beta.prod.apps', betaApps);
+      server.tokenFiles.add('/var/lib/catalyst-deploy/beta.prod.token');
+      const rig = arrange({ server });
+      server.files.set(
+        '/var/lib/catalyst-deploy/.ssh/authorized_keys',
+        `${betaEntry}${entryLine(CANDIDATE.publicKey)}`,
+      );
+
+      await rig.adapter.ensureApplications(makeTarget());
+
+      expect(server.files.get('/var/lib/catalyst-deploy/beta.prod.apps')).to.equal(betaApps);
+      expect(server.files.get('/var/lib/catalyst-deploy/example.prod.apps')).to.match(/^BACKEND_UUID=/);
+      const written = server.calls.map((call) => call.argv.join(' ')).filter((text) => text.includes('mv -f'));
+      expect(written.every((text) => !text.includes('beta.prod'))).to.equal(true);
+      expect(rig.cicd.variables.PROD_DEPLOY_SSH_KEY_FINGERPRINT).to.equal(CANDIDATE.fingerprint);
     });
 
     it('never puts any token in a CiCdPort call or in a log line', async () => {

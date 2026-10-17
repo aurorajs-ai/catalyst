@@ -41,6 +41,7 @@ import {
   readDeployTokenResult,
 } from '../domain/coolify-token.js';
 import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.js';
+import { deployIdentity } from '../domain/deploy-identity.js';
 import {
   fingerprintOfPublicKeyLine,
   githubEnvPrefix,
@@ -309,20 +310,21 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
   private async ensureDeployTrigger(run: Run, uuids: AppUuids): Promise<void> {
     const { environment } = run;
+    const identity = deployIdentity(environment.project.name, environment.name);
 
-    const wanted = buildAppsFileWrite(environment.name, uuids);
-    const current = await this.readFile(run, buildAppsFileRead(environment.name));
+    const wanted = buildAppsFileWrite(identity, uuids);
+    const current = await this.readFile(run, buildAppsFileRead(identity));
     if (current !== wanted.stdin) {
       await this.privileged(run, wanted.argv, wanted.stdin, 'Writing the deploy apps file');
       run.items.push({ area: 'trigger', description: `wrote the application uuids of ${environment.name}` });
     }
 
     const count = parseDeployTokenCount(
-      (await this.privileged(run, buildDeployTokenCountCommand(environment.name))).stdout,
+      (await this.privileged(run, buildDeployTokenCountCommand(identity))).stdout,
     );
-    const fileCheck = await this.privileged(run, buildTokenFileCheck(environment.name));
+    const fileCheck = await this.privileged(run, buildTokenFileCheck(identity));
     if (count === 0 || fileCheck.exitCode !== 0) {
-      const issued = await this.privileged(run, buildDeployTokenCommand(environment.name));
+      const issued = await this.privileged(run, buildDeployTokenCommand(identity));
       if (issued.exitCode !== 0 || !readDeployTokenResult(issued.stdout)) {
         throw new Error(`The deploy token of ${environment.name} could not be stored on ${run.remote.host}.`);
       }
@@ -333,15 +335,16 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
   private async ensureGithub(run: Run): Promise<void> {
     const { environment, remote } = run;
+    const identity = deployIdentity(environment.project.name, environment.name);
     const { repo } = environment.project;
     const prefix = githubEnvPrefix(environment.name);
     const keyName = `${prefix}_DEPLOY_SSH_KEY`;
     const fingerprintName = `${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`;
 
     const entries = parseDeployKeyEntries((await this.readFile(run, buildReadFileCommand(DEPLOY_AUTHORIZED_KEYS_FILE))) ?? '');
-    const entry = entries.find((candidate) => candidate.environment === environment.name);
+    const entry = entries.find((candidate) => candidate.identity === identity);
     if (entry === undefined) {
-      throw new Error(`${remote.host} holds no deploy key for ${environment.name}.`);
+      throw new Error(`${remote.host} holds no deploy key for ${identity}.`);
     }
 
     const serverFingerprint = fingerprintOfPublicKeyLine(entry.publicKey);
@@ -388,7 +391,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const candidate = this.secrets.deployKeys.get(environment.name);
     if (candidate?.fingerprint !== serverFingerprint) {
       throw new Error(
-        `${remote.host} holds a deploy key for ${environment.name} that GitHub does not, and it is not the one generated for this run.`,
+        `${remote.host} holds a deploy key for ${identity} that GitHub does not, and it is not the one generated for this run.`,
       );
     }
 

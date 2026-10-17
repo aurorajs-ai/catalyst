@@ -12,7 +12,7 @@ When `deployment.provider` is `coolify`, `catalyst provision` SHALL create appli
 - `back.redis: true`: a Redis database;
 - `project.repo`: the GitHub repository whose GHCR images the applications pull (`ghcr.io/<project.repo>/backend` and `ghcr.io/<project.repo>/frontend`, lowercased), and that holds the deploy trigger's secrets and variables.
 
-A resource whose declaration is absent MUST NOT be created, and the CLI MUST NOT read installed packages, the git remote or any other source to decide it. Each environment MUST declare `back` and `front`. `back.database.type` MUST be `postgresql`, and `back.redis`, when present, MUST be `true` or `false`. Environment names MUST match `^[a-z][a-z0-9-]*$`.
+A resource whose declaration is absent MUST NOT be created, and the CLI MUST NOT read installed packages, the git remote or any other source to decide it. Each environment MUST declare `back` and `front`. `back.database.type` MUST be `postgresql`, and `back.redis`, when present, MUST be `true` or `false`. Environment names and `project.name` MUST match `^[a-z][a-z0-9-]*$`: with a dot between them they form the deploy identity `<project>.<env>` (requirement "CI reaches the server through a restricted deploy key").
 
 When `deployment.dns.provider` is declared:
 - every target with a `domain` MUST also declare its `dns_zone`;
@@ -143,7 +143,7 @@ For each environment, provisioning SHALL ensure a Coolify token named after the 
 - **THEN** the API rejects the request
 
 ### Requirement: CI reaches the server through a restricted deploy key
-For each environment, provisioning SHALL ensure an SSH key pair whose private half is stored only as the GitHub secret `<ENV>_DEPLOY_SSH_KEY` in `project.repo`, and whose public half is the environment's entry in the deploy account's `authorized_keys`. The key pair MUST be generated in memory on the machine that runs the CLI. The private half MUST reach GitHub only through the standard input of `gh`, and MUST NOT be written to disk or to the repository. Provisioning SHALL also set these GitHub variables, where `<ENV>` is the environment name in uppercase with every `-` replaced by `_` (`qa-eu` gives `QA_EU`):
+For each environment, provisioning SHALL ensure an SSH key pair whose private half is stored only as the GitHub secret `<ENV>_DEPLOY_SSH_KEY` in `project.repo`, and whose public half is the entry of that project and environment, the deploy identity `<project>.<env>`, in the deploy account's `authorized_keys`. All server-side deploy state (the entry's comment and forced-command argument, the deploy token's name and file, and the application-uuid file) MUST be keyed by that identity, so two projects that share a server and an environment name never overwrite each other. Provisioning MUST keep every `authorized_keys` entry that is not its own project's untouched, and an entry of the earlier `<env>`-only format, which belongs to no project, is removed by the next provision and reported by the audit. The key pair MUST be generated in memory on the machine that runs the CLI. The private half MUST reach GitHub only through the standard input of `gh`, and MUST NOT be written to disk or to the repository. Provisioning SHALL also set these GitHub variables, where `<ENV>` is the environment name in uppercase with every `-` replaced by `_` (`qa-eu` gives `QA_EU`):
 - `<ENV>_DEPLOY_SSH_HOST` and `<ENV>_DEPLOY_SSH_PORT`: from the environment's server declaration;
 - `<ENV>_DEPLOY_SSH_KNOWN_HOSTS`: the server's host public keys, read over the CLI's authenticated SSH connection, as `known_hosts` lines;
 - `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`: the fingerprint of the public half;
@@ -151,7 +151,11 @@ For each environment, provisioning SHALL ensure an SSH key pair whose private ha
 
 A new key pair MUST be issued only when the server holds no entry for the environment, when the GitHub secret is missing, or when the fingerprint variable differs from the server entry. Issuing it MUST replace the environment's server entry, so the previous private key no longer logs in.
 
-The deploy command MUST NOT open a shell, allocate a terminal, forward ports or agents, or run any other command. It accepts exactly one word from the client, `backend` or `frontend`, and rejects anything else without contacting Coolify. It deploys that application of the environment fixed in its `authorized_keys` entry, waits for the deployment to end, prints its status, and exits zero only when the deployment finished.
+The deploy command MUST NOT open a shell, allocate a terminal, forward ports or agents, or run any other command. It accepts exactly one word from the client, `backend` or `frontend`, and rejects anything else without contacting Coolify. It deploys that application of the project and environment fixed in its `authorized_keys` entry, waits for the deployment to end, prints its status, and exits zero only when the deployment finished.
+
+#### Scenario: Two projects on one server
+- **WHEN** project `alpha` has been provisioned for environment `prod` on a server, and project `beta`, which also declares `prod`, is then provisioned on the same server
+- **THEN** the server holds both entries (`alpha.prod` and `beta.prod`), both token files and both apps files, `alpha`'s key still deploys `alpha`'s applications and `beta`'s key deploys `beta`'s, and neither run changed the other project's files, token or entry
 
 #### Scenario: Secret deleted on GitHub
 - **WHEN** `PROD_DEPLOY_SSH_KEY` was deleted from the repository and provisioning runs

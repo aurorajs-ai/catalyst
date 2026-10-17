@@ -5,6 +5,8 @@ import {
   generateKeyPairSync,
 } from 'node:crypto';
 
+import { deployIdentity, IDENTITY_PATTERN } from './deploy-identity.js';
+
 const KEY_TYPE = 'ssh-ed25519';
 const AUTH_MAGIC = Buffer.from('openssh-key-v1\0', 'latin1');
 const PKCS8_ED25519_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
@@ -18,7 +20,7 @@ export interface DeployKeyPair {
   fingerprint: string;
   /** Unencrypted `openssh-key-v1` block, the format `ssh-add -` accepts. */
   privateKey: string;
-  /** One `authorized_keys` line: `ssh-ed25519 <base64> catalyst-deploy-<env>`. */
+  /** One `authorized_keys` line: `ssh-ed25519 <base64> catalyst-deploy-<project>.<env>`. */
   publicKey: string;
 }
 
@@ -104,12 +106,12 @@ function serializePrivateKey(
 }
 
 /** Derives the whole pair from a 32-byte ed25519 seed. Pure, so it can be checked against `ssh-keygen`. */
-export function deployKeyFromSeed(seed: Buffer, environment: string): DeployKeyPair {
+export function deployKeyFromSeed(seed: Buffer, identity: string): DeployKeyPair {
   if (seed.length !== SEED_LENGTH) {
     throw new Error(`An ed25519 seed is ${SEED_LENGTH} bytes, got ${seed.length}.`);
   }
 
-  const comment = `catalyst-deploy-${environment}`;
+  const comment = `catalyst-deploy-${identity}`;
   const publicKey = publicKeyFromSeed(seed);
   const blob = publicKeyBlob(publicKey);
 
@@ -120,12 +122,12 @@ export function deployKeyFromSeed(seed: Buffer, environment: string): DeployKeyP
   };
 }
 
-/** Generates a fresh pair for `environment`, in memory. */
-export function generateDeployKey(environment: string): DeployKeyPair {
+/** Generates a fresh pair for the deploy identity `<project>.<env>`, in memory. */
+export function generateDeployKey(identity: string): DeployKeyPair {
   const { privateKey } = generateKeyPairSync('ed25519');
   const { d } = privateKey.export({ format: 'jwk' });
 
-  return deployKeyFromSeed(Buffer.from(d!, 'base64url'), environment);
+  return deployKeyFromSeed(Buffer.from(d!, 'base64url'), identity);
 }
 
 /** The fingerprint of an OpenSSH public key line, ignoring its comment. */
@@ -139,39 +141,37 @@ export function fingerprintOfPublicKeyLine(line: string): string {
   return fingerprintOfBlob(Buffer.from(base64, 'base64'));
 }
 
-/** A deploy key as the server holds it: the environment it opens, and its public line. */
+/** A deploy key as the server holds it: the identity `<project>.<env>` it opens, and its public line. */
 export interface DeployKeyEntry {
-  environment: string;
-  /** `ssh-ed25519 <base64> catalyst-deploy-<environment>`, with no options and no newline. */
+  identity: string;
+  /** `ssh-ed25519 <base64> catalyst-deploy-<identity>`, with no options and no newline. */
   publicKey: string;
 }
 
-const ENVIRONMENT_NAME = /^[a-z][\da-z-]*$/;
-const PUBLIC_LINE = /^ssh-ed25519 [\d+/A-Za-z]+={0,2} catalyst-deploy-([a-z][\da-z-]*)$/;
-const ENTRY_LINE =
-  /^restrict,command="\/usr\/local\/lib\/catalyst\/catalyst-deploy ([a-z][\da-z-]*)" (ssh-ed25519 \S+ catalyst-deploy-\1)$/;
+const PUBLIC_LINE = new RegExp(`^ssh-ed25519 [\\d+/A-Za-z]+={0,2} catalyst-deploy-(${IDENTITY_PATTERN})$`);
+const ENTRY_LINE = new RegExp(
+  `^restrict,command="\\/usr\\/local\\/lib\\/catalyst\\/catalyst-deploy (${IDENTITY_PATTERN})" (ssh-ed25519 \\S+ catalyst-deploy-\\1)$`,
+);
 
 /** Throws unless the entry is safe to write as an `authorized_keys` line. */
 export function assertDeployKeyEntry(entry: DeployKeyEntry): void {
-  if (
-    !ENVIRONMENT_NAME.test(entry.environment) ||
-    PUBLIC_LINE.exec(entry.publicKey)?.[1] !== entry.environment
-  ) {
+  if (PUBLIC_LINE.exec(entry.publicKey)?.[1] !== entry.identity) {
     throw new Error(
-      `The deploy key of "${entry.environment}" is not valid: expected "ssh-ed25519 <key> catalyst-deploy-${entry.environment}".`,
+      `The deploy key of "${entry.identity}" is not valid: expected "ssh-ed25519 <key> catalyst-deploy-${entry.identity}" with a <project>.<environment> identity.`,
     );
   }
 }
 
 /**
  * The entries the CLI wrote to the deploy account's `authorized_keys`. Any
- * other line is not an entry: the playbook removes it (and the audit reports
- * it), so it is never carried over.
+ * other line is not an entry, an old `<env>`-only one included: it belongs to
+ * no project, so the playbook removes it (and the audit reports it) and it is
+ * never carried over.
  */
 export function parseDeployKeyEntries(text: string): DeployKeyEntry[] {
   return text.split('\n').flatMap((line) => {
     const match = ENTRY_LINE.exec(line.trim());
-    return match ? [{ environment: match[1], publicKey: match[2] }] : [];
+    return match ? [{ identity: match[1], publicKey: match[2] }] : [];
   });
 }
 
@@ -195,22 +195,26 @@ export function githubEnvPrefix(environment: string): string {
 
 /**
  * The entries a server must hold after the run: for each environment of the
- * run, its current entry when {@link planDeployKey} keeps it, else the
- * candidate's public half. Entries of environments outside the run are carried
- * over, since the playbook writes exactly the given entries.
+ * run, this project's current entry when {@link planDeployKey} keeps it, else the
+ * candidate's public half. Every other entry (another project's, or one of this
+ * project's environments outside the run) is carried over untouched, since the
+ * playbook writes exactly the given entries.
  */
 export function chooseDeployKeys(options: {
   candidates: Map<string, { publicKey: string }>;
   current: DeployKeyEntry[];
   environments: string[];
   github: { secrets: Set<string>; variables: Record<string, string> };
+  project: string;
 }): DeployKeyEntry[] {
-  const { candidates, current, environments, github } = options;
-  const chosen = current.filter((entry) => !environments.includes(entry.environment));
+  const { candidates, current, environments, github, project } = options;
+  const identities = new Set(environments.map((environment) => deployIdentity(project, environment)));
+  const chosen = current.filter((entry) => !identities.has(entry.identity));
 
   for (const environment of environments) {
+    const identity = deployIdentity(project, environment);
     const prefix = githubEnvPrefix(environment);
-    const existing = current.find((entry) => entry.environment === environment);
+    const existing = current.find((entry) => entry.identity === identity);
     const plan = planDeployKey({
       fingerprintVariable: github.variables[`${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`],
       secretExists: github.secrets.has(`${prefix}_DEPLOY_SSH_KEY`),
@@ -227,7 +231,7 @@ export function chooseDeployKeys(options: {
       throw new Error(`No deploy key was generated for the environment ${environment}.`);
     }
 
-    chosen.push({ environment, publicKey: candidate.publicKey });
+    chosen.push({ identity, publicKey: candidate.publicKey });
   }
 
   return chosen;

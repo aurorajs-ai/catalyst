@@ -694,6 +694,32 @@ describe('resolveDeployment', () => {
       });
     }
 
+    for (const bad of ['My Project', 'Alpha', '1alpha', 'alpha.beta', 'alpha_beta']) {
+      it(`rejects project.name "${bad}": with the environment it forms the deploy identity, so it must match ^[a-z][a-z0-9-]*$`, () => {
+        const message = errorOf(() =>
+          resolveDeployment(makeConfig({ project: { name: bad, repo: 'o/p' } }), ['prod'], io),
+        );
+
+        expect(message).to.include('project.name');
+        expect(message).to.include('^[a-z][a-z0-9-]*$');
+      });
+    }
+
+    it('reports a bad project.name together with the other errors', () => {
+      const message = errorOf(() =>
+        resolveDeployment(makeConfig({ project: { name: 'My Project', repo: 'bad' } }), ['prod'], io),
+      );
+
+      expect(message).to.include('project.name');
+      expect(message).to.include('project.repo');
+    });
+
+    it('accepts a lowercase dashed project.name', () => {
+      expect(() =>
+        resolveDeployment(makeConfig({ project: { name: 'aurora-catalyst-test', repo: 'o/p' } }), ['prod'], io),
+      ).to.not.throw();
+    });
+
     it('rejects an empty project.name', () => {
       const message = errorOf(() =>
         resolveDeployment(

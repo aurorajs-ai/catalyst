@@ -23,6 +23,7 @@ import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
 import { PleskHostingAdapter } from '../adapters/plesk-hosting.adapter.js';
 import { SshKeygenAdapter } from '../adapters/ssh-keygen.adapter.js';
+import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
 import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
 import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
@@ -119,7 +120,7 @@ export function readCoolifyAppSecrets(
         }),
       );
       oauth.set(environment.name, io.readOauth(back.dir));
-      deployKeys.set(environment.name, io.generateDeployKey(environment.name));
+      deployKeys.set(environment.name, io.generateDeployKey(deployIdentity(environment.project.name, environment.name)));
     }
   }
 
@@ -201,6 +202,7 @@ export async function createCoolifyRun(options: {
         current,
         environments: server.environments.map((environment) => environment.name),
         github,
+        project: deployment.servers[0].environments[0].project.name,
       }),
     fullUpgrade: options.fullUpgrade,
   };

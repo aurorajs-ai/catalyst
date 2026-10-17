@@ -118,10 +118,10 @@ deployment:
   forced command through the login shell, so `nologin` would never run it), home
   `/var/lib/catalyst-deploy` (`0700`), no sudo entry and not in the `docker` group;
 - `/var/lib/catalyst-deploy/.ssh/authorized_keys`, owned by root, with exactly one line per
-  environment: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <env>" <public key>
-  catalyst-deploy-<env>`. `restrict` removes forwarding, agent, X11, PTY and `rc`; any other line is
+  project and environment: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <project>.<env>" <public key>
+  catalyst-deploy-<project>.<env>`. `restrict` removes forwarding, agent, X11, PTY and `rc`; any other line is
   drift in the audit and is removed by `provision`. The public keys arrive as the `deploy_keys`
-  variable (environment and public line, never private material); the audit receives the keys read
+  variable (identity `<project>.<env>` and public line, never private material); the audit receives the keys read
   from the server, so it judges the options and extra lines, not the key material;
 - `/usr/local/lib/catalyst/catalyst-deploy` (`0755 root`), the forced command. It accepts exactly
   `backend` or `frontend` (anything else exits 2 before reading any file), starts the Coolify
@@ -130,7 +130,7 @@ deployment:
   HTTP error. It prints statuses only, never a response body.
 
 The Coolify token it uses (`deploy` and `read` abilities) and the application uuids live in
-`/var/lib/catalyst-deploy/<env>.token` and `<env>.apps` (`0400`, owned by the account). They are
+`/var/lib/catalyst-deploy/<project>.<env>.token` and `<project>.<env>.apps` (`0400`, owned by the account). They are
 written by the application layer, not by this playbook, so the audit does not judge them. The
 script reads the token with the shell's `read` builtin and passes it to curl on stdin, so it never
 appears in an argument list.

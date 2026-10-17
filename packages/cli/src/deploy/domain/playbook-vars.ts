@@ -18,7 +18,7 @@ export interface PlaybookVars {
   coolify_admin_username: string;
   coolify_version: string;
   /** Public halves only: the `deploy` role writes exactly these `authorized_keys` entries. */
-  deploy_keys: Array<{ environment: string; public_key: string }>;
+  deploy_keys: Array<{ identity: string; public_key: string }>;
   docker_address_pool: string;
   /** An action of the run (`provision --full-upgrade`), not a declaration of `aurora.yaml`. */
   full_upgrade: boolean;
@@ -33,11 +33,11 @@ export function buildPlaybookVars(
   const seen = new Set<string>();
   for (const entry of deployKeys) {
     assertDeployKeyEntry(entry);
-    if (seen.has(entry.environment)) {
-      throw new Error(`Two deploy keys were given for "${entry.environment}".`);
+    if (seen.has(entry.identity)) {
+      throw new Error(`Two deploy keys were given for "${entry.identity}".`);
     }
 
-    seen.add(entry.environment);
+    seen.add(entry.identity);
   }
 
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
@@ -47,8 +47,8 @@ export function buildPlaybookVars(
     coolify_admin_username: target.admin.username,
     coolify_version: target.coolifyVersion,
     deploy_keys: [...deployKeys]
-      .sort((a, b) => a.environment.localeCompare(b.environment))
-      .map((entry) => ({ environment: entry.environment, public_key: entry.publicKey })),
+      .sort((a, b) => a.identity.localeCompare(b.identity))
+      .map((entry) => ({ identity: entry.identity, public_key: entry.publicKey })),
     docker_address_pool: target.dockerAddressPool,
     full_upgrade: options.fullUpgrade ?? false,
     ssh_port: target.port,

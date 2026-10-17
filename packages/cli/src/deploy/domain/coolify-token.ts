@@ -1,21 +1,15 @@
+import { assertIdentity } from './deploy-identity.js';
 import { buildReadFileCommand } from './remote-files.js';
 
 const STATE_DIR = '/var/lib/catalyst-deploy';
 const TINKER = ['docker', 'exec', 'coolify', 'php', 'artisan', 'tinker'];
 const SESSION_NAME = /^catalyst-provision-[\da-z]+$/;
-const ENVIRONMENT = /^[a-z][\da-z-]*$/;
 const NUMERIC_ID = /^\d+$/;
 const UUID = /^[\da-z]+$/;
 const TOKEN_LINE = /^TOKEN=(\d+)\|([\dA-Za-z]+)$/;
 const TOKEN_SHAPE = /\d+\|[\dA-Za-z]{16,}/g;
 const TEAM_SESSION = String.raw`session(["currentTeam" => App\Models\Team::find(0)]);`;
 const DEPLOY_OK_MARKER = 'CATALYST_OK';
-
-function assertEnvironment(environment: string): void {
-  if (!ENVIRONMENT.test(environment)) {
-    throw new Error(`The environment name "${environment}" is not a safe word.`);
-  }
-}
 
 function removeTokens(text: string): string {
   return text.replaceAll(TOKEN_SHAPE, '[token]');
@@ -71,7 +65,7 @@ export function assertRevoked(stdout: string): void {
  * `No such file or directory` when the destination exists and the source is `/dev/stdin`, so the
  * content goes to a NEW temp file and an atomic `mv -f` replaces the file: the deploy script never
  * sees it missing, and the command ends (and prints nothing) only if both steps succeeded.
- * Built from constants and the validated environment name only.
+ * Built from constants and the validated deploy identity (`<project>.<env>`) only.
  */
 function installFromStdin(file: string): string {
   return `install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${file}.tmp && mv -f ${file}.tmp ${file}`;
@@ -82,10 +76,10 @@ function installFromStdin(file: string): string {
  * token never travels back over SSH. The only stdout is the marker, and an
  * empty or missing file means the run failed.
  */
-export function buildDeployTokenCommand(environment: string): string[] {
-  assertEnvironment(environment);
-  const name = `catalyst-deploy-${environment}`;
-  const file = `${STATE_DIR}/${environment}.token`;
+export function buildDeployTokenCommand(identity: string): string[] {
+  assertIdentity(identity);
+  const name = `catalyst-deploy-${identity}`;
+  const file = `${STATE_DIR}/${identity}.token`;
   const php = `${TEAM_SESSION} $u = App\\Models\\User::find(0); $u->tokens()->where("name", "${name}")->delete(); $t = $u->createToken("${name}", ["deploy","read"]); echo "TOKEN=".$t->plainTextToken.PHP_EOL;`;
 
   return [
@@ -99,13 +93,13 @@ export function readDeployTokenResult(stdout: string): boolean {
   return stdout.trim() === DEPLOY_OK_MARKER;
 }
 
-export function buildDeployTokenCountCommand(environment: string): string[] {
-  assertEnvironment(environment);
+export function buildDeployTokenCountCommand(identity: string): string[] {
+  assertIdentity(identity);
 
   return [
     ...TINKER,
     '--execute',
-    `echo App\\Models\\User::find(0)->tokens()->where("name", "catalyst-deploy-${environment}")->count();`,
+    `echo App\\Models\\User::find(0)->tokens()->where("name", "catalyst-deploy-${identity}")->count();`,
   ];
 }
 
@@ -119,10 +113,10 @@ export function parseDeployTokenCount(stdout: string): number {
   return Number(text);
 }
 
-export function buildTokenFileCheck(environment: string): string[] {
-  assertEnvironment(environment);
+export function buildTokenFileCheck(identity: string): string[] {
+  assertIdentity(identity);
 
-  return ['test', '-s', `${STATE_DIR}/${environment}.token`];
+  return ['test', '-s', `${STATE_DIR}/${identity}.token`];
 }
 
 export interface AppUuids {
@@ -131,10 +125,10 @@ export interface AppUuids {
 }
 
 export function buildAppsFileWrite(
-  environment: string,
+  identity: string,
   uuids: AppUuids,
 ): { argv: string[]; stdin: string } {
-  assertEnvironment(environment);
+  assertIdentity(identity);
 
   for (const uuid of [uuids.backend, uuids.frontend]) {
     if (!UUID.test(uuid)) {
@@ -142,7 +136,7 @@ export function buildAppsFileWrite(
     }
   }
 
-  const file = `${STATE_DIR}/${environment}.apps`;
+  const file = `${STATE_DIR}/${identity}.apps`;
 
   return {
     // `rm -f` clears a temp file a killed run left behind: install onto an existing one fails.
@@ -151,9 +145,9 @@ export function buildAppsFileWrite(
   };
 }
 
-export function buildAppsFileRead(environment: string): string[] {
-  assertEnvironment(environment);
+export function buildAppsFileRead(identity: string): string[] {
+  assertIdentity(identity);
 
-  return buildReadFileCommand(`${STATE_DIR}/${environment}.apps`);
+  return buildReadFileCommand(`${STATE_DIR}/${identity}.apps`);
 }
 

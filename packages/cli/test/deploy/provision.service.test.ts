@@ -258,12 +258,12 @@ async function rejection(promise: Promise<unknown>): Promise<string> {
 }
 
 const PROD_KEY: DeployKeyEntry = {
-  environment: 'prod',
-  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod',
+  identity: 'alpha.prod',
+  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-alpha.prod',
 };
 const DEV_KEY: DeployKeyEntry = {
-  environment: 'dev',
-  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-dev',
+  identity: 'alpha.dev',
+  publicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA catalyst-deploy-alpha.dev',
 };
 
 function envTarget(
@@ -522,7 +522,7 @@ describe('ProvisionService', () => {
         runOf({
           chooseDeployKeys(_server, current) {
             seen.push(current);
-            return [...current.filter((entry) => entry.environment === 'prod'), candidate];
+            return [...current.filter((entry) => entry.identity === 'alpha.prod'), candidate];
           },
         }),
       );

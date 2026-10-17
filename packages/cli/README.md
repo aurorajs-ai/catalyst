@@ -298,7 +298,7 @@ Every key the Coolify provider reads, in one file:
 
 ```yaml
 project:
-  name: my-project               # name of the Coolify project
+  name: my-project               # name of the Coolify project; matches ^[a-z][a-z0-9-]*$
   repo: my-org/my-project         # GitHub repository: images and deploy secrets
 
 deployment:
@@ -453,7 +453,7 @@ With a declared domain (cases 1 and 2) the commands above are the whole flow. Wi
 
 ## The deploy trigger
 
-`provision` creates a `catalyst-deploy` account on the server. Its only entry per environment is a restricted key (`restrict,command=…`): any connection runs one forced command that accepts exactly `backend` or `frontend`, starts the Coolify deployment of that application and waits for its result. It has no shell, no forwarding, no sudo and no Docker access. The Coolify token it uses lives on the server (`0400`), never in GitHub.
+`provision` creates a `catalyst-deploy` account on the server. Its only entry per project and environment (the deploy identity `<project>.<env>`, so two projects on one server never overwrite each other) is a restricted key (`restrict,command=…`): any connection runs one forced command that accepts exactly `backend` or `frontend`, starts the Coolify deployment of that application and waits for its result. It has no shell, no forwarding, no sudo and no Docker access. The Coolify token it uses lives on the server (`0400`), never in GitHub. Provisioning a project leaves the entries, files and tokens of the other projects on that server untouched. An entry of the earlier environment-only format belongs to no project: the next `provision` removes it (the audit reports it until then), and the project that held it must run `provision` again to get a new key, since its old one stops logging in.
 
 GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` and `<ENV>_FRONT_ENV_CONFIGURATION`. The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
 

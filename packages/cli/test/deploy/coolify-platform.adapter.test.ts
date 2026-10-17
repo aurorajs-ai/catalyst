@@ -318,16 +318,16 @@ describe('CoolifyPlatformAdapter', () => {
     it('passes the deploy keys of the run to the playbook as public entries', async () => {
       const shell = new FakeRemoteShell();
       const publicKey =
-        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-alpha.prod';
 
       await build(shell).ensurePlatform(TARGET, {
-        deployKeys: [{ environment: 'prod', publicKey }],
+        deployKeys: [{ identity: 'alpha.prod', publicKey }],
         fullUpgrade: false,
       });
 
       const { argv } = shell.callOf('playbook');
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
-      expect(vars.deploy_keys).to.deep.equal([{ environment: 'prod', public_key: publicKey }]);
+      expect(vars.deploy_keys).to.deep.equal([{ identity: 'alpha.prod', public_key: publicKey }]);
     });
 
     it('passes the full upgrade request of the run to the playbook', async () => {
@@ -600,22 +600,40 @@ describe('CoolifyPlatformAdapter', () => {
   describe('readDeployKeys', () => {
     const ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
     const publicKey =
-      'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+      'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-alpha.prod';
 
     it('reads the root-owned entries file with the privilege of the SSH user, after the preflight', async () => {
       const shell = new FakeRemoteShell({
         keysFile: {
-          stdout: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy prod" ${publicKey}\nssh-rsa AAAA hand-added\n`,
+          stdout: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy alpha.prod" ${publicKey}\nssh-rsa AAAA hand-added\n`,
         },
       });
 
       const keys = await build(shell).readDeployKeys(TARGET);
 
-      expect(keys).to.deep.equal([{ environment: 'prod', publicKey }]);
+      expect(keys).to.deep.equal([{ identity: 'alpha.prod', publicKey }]);
       expect(shell.kinds()).to.deep.equal(['preflight', 'read-keys']);
       const { argv } = shell.callOf('read-keys');
       expect(argv.slice(0, 4)).to.deep.equal(['sudo', '-n', 'sh', '-c']);
       expect(argv.slice(5)).to.deep.equal(['sh', ENTRIES_FILE]);
+    });
+
+    it("reads every project's entries and none of the earlier environment-only format", async () => {
+      const beta = publicKey.replace('alpha.prod', 'beta.prod');
+      const oldFormat = publicKey.replace('alpha.prod', 'prod');
+      const shell = new FakeRemoteShell({
+        keysFile: {
+          stdout: [
+            `restrict,command="/usr/local/lib/catalyst/catalyst-deploy alpha.prod" ${publicKey}`,
+            `restrict,command="/usr/local/lib/catalyst/catalyst-deploy beta.prod" ${beta}`,
+            `restrict,command="/usr/local/lib/catalyst/catalyst-deploy prod" ${oldFormat}`,
+          ].join('\n'),
+        },
+      });
+
+      const keys = await build(shell).readDeployKeys(TARGET);
+
+      expect(keys.map((key) => key.identity)).to.deep.equal(['alpha.prod', 'beta.prod']);
     });
 
     it('feeds the sudo password on stdin only when sudo asks for one', async () => {
@@ -677,13 +695,13 @@ describe('CoolifyPlatformAdapter', () => {
     it('judges the keys it is given, as the entries of the deploy account', async () => {
       const shell = new FakeRemoteShell();
       const publicKey =
-        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-prod';
+        'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHm1Vi6P5lT5QHixEuipi6eQH4U65pW catalyst-deploy-alpha.prod';
 
-      await build(shell).auditPlatform(TARGET, { deployKeys: [{ environment: 'prod', publicKey }] });
+      await build(shell).auditPlatform(TARGET, { deployKeys: [{ identity: 'alpha.prod', publicKey }] });
 
       const { argv } = shell.callOf('playbook');
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
-      expect(vars.deploy_keys).to.deep.equal([{ environment: 'prod', public_key: publicKey }]);
+      expect(vars.deploy_keys).to.deep.equal([{ identity: 'alpha.prod', public_key: publicKey }]);
       expect(argv).to.include('--check');
     });
 
