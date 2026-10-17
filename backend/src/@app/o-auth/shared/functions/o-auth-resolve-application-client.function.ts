@@ -11,15 +11,15 @@ import {
 const logger = new Logger('oAuthResolveApplicationClient');
 
 /**
- * Phase 2 of client resolution (shared between `oAuthResolveApplicationClient` and
- * `oAuthResolveApplicationClientWithoutSecret`): selects the unique OAuthClient whose
+ * Phase 2 of client resolution (shared between `oAuthResolveApplicationClient`,
+ * `oAuthResolveApplicationClientWithoutSecret` and the client credentials grant): selects the unique OAuthClient whose
  * grantType matches the requested grant.
  *
  *   - 0 matches → UnauthorizedClientError.
  *   - >1 matches → server-side misconfiguration → InternalServerErrorException (never a
  *     heuristic pick).
  */
-const selectClientByGrantType = (
+export const oAuthSelectApplicationClient = (
   clients: (OAuthClient | null | undefined)[] | null | undefined,
   clientId: string,
   grantType: OAuthClientGrantTypeEnum,
@@ -87,7 +87,7 @@ export const oAuthResolveApplicationClient = async (
   args: OAuthClientIdentification & { grantType: OAuthClientGrantTypeEnum },
 ): Promise<OAuthClient> => {
   const application = await oAuthAuthenticateApplication(findApplication, args);
-  return selectClientByGrantType(application.clients, args.clientId, args.grantType);
+  return oAuthSelectApplicationClient(application.clients, args.clientId, args.grantType);
 };
 
 /**
@@ -114,5 +114,5 @@ export const oAuthResolveApplicationClientWithoutSecret = async (
   args: { clientId: string; grantType: OAuthClientGrantTypeEnum },
 ): Promise<OAuthClient> => {
   const application = await findApplicationByCode(findApplication, args.clientId);
-  return selectClientByGrantType(application.clients, args.clientId, args.grantType);
+  return oAuthSelectApplicationClient(application.clients, args.clientId, args.grantType);
 };

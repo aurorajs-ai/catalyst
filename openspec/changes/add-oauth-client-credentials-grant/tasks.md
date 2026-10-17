@@ -21,8 +21,8 @@ Acceptance criteria (T-279) → proving tasks:
 
 ## 2. Client selection helper (o-auth shared)
 
-- [ ] 2.1 RED: in `o-auth-resolve-application-client.function.spec.ts` add tests for an exported `oAuthSelectApplicationClient(clients, clientId, grantType)` — one match returns it, zero throws `UnauthorizedClientError`, two throw `InternalServerErrorException`. Verify: the new tests fail (export missing).
-- [ ] 2.2 GREEN: export the existing `selectClientByGrantType` as `oAuthSelectApplicationClient` (same body; the two resolve functions call it) and re-export it from `@app/o-auth/shared/index.ts`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/shared/` passes, existing resolve tests unchanged.
+- [x] 2.1 RED: in `o-auth-resolve-application-client.function.spec.ts` add tests for an exported `oAuthSelectApplicationClient(clients, clientId, grantType)` — one match returns it, zero throws `UnauthorizedClientError`, two throw `InternalServerErrorException`. Verify: the new tests fail (export missing).
+- [x] 2.2 GREEN: export the existing `selectClientByGrantType` as `oAuthSelectApplicationClient` (same body; the two resolve functions call it) and re-export it from `@app/o-auth/shared/index.ts`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/shared/` passes, existing resolve tests unchanged.
 
 ## 3. `ACCOUNT_LOADER` service-account lookup
 
