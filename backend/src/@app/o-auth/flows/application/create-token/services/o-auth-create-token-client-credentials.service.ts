@@ -56,9 +56,9 @@ export class OAuthCreateTokenClientCredentialsService {
    * SERVICE-account resolution invariant: the account is the single ACTIVE `IamAccount` of type
    * SERVICE bound to the resolved `CLIENT_CREDENTIALS` client. None (or deactivated before the
    * issuance load) is `unauthorized_client`; more than one is a server misconfiguration, so it
-   * fails closed with a 500 and never picks one. The rule has no identifier until
-   * `/business-rules:promote` assigns it.
+   * fails closed with a 500 and never picks one.
    *
+   * @rule BR-OAUTH-ACCESSTOKEN-007
    * @rule BR-OAUTH-APPLICATION-002
    * @rule BR-IAM-ACCOUNT-007
    * @rule BR-OAUTH-ACCESSTOKEN-006

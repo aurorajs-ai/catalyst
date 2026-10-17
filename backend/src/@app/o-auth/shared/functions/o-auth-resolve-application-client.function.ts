@@ -18,11 +18,13 @@ const logger = new Logger('oAuthResolveApplicationClient');
  * An inactive client is treated exactly as if it did not exist (the `isActive` contract of
  * `OAuthClient`): it is discarded BEFORE the candidates are counted, so a lone inactive client is
  * `UnauthorizedClientError` and an inactive one next to an active one never makes the pick
- * ambiguous. The rule has no identifier until `/business-rules:promote` assigns it.
+ * ambiguous.
  *
  *   - 0 active matches → UnauthorizedClientError.
  *   - >1 active matches → server-side misconfiguration → InternalServerErrorException (never a
  *     heuristic pick).
+ *
+ * @rule BR-OAUTH-CLIENT-001
  */
 export const oAuthSelectApplicationClient = (
   clients: (OAuthClient | null | undefined)[] | null | undefined,

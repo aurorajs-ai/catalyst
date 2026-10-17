@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-16T10:02:02.297Z",
-  "totalFiles": 34,
-  "totalRules": 220,
-  "activeRules": 181,
+  "generatedAt": "2026-10-17T22:07:21.803Z",
+  "totalFiles": 35,
+  "totalRules": 222,
+  "activeRules": 183,
   "derogatedRules": 39,
   "proposedRules": 0,
   "byId": {
@@ -10368,6 +10368,58 @@
       "severity": "blocking",
       "last_updated": "2026-10-02"
     },
+    "BR-OAUTH-ACCESSTOKEN-007": {
+      "id": "BR-OAUTH-ACCESSTOKEN-007",
+      "title": "El grant client_credentials emite el token para la única cuenta SERVICE activa del cliente",
+      "filePath": "cliter/o-auth/business-rules/access-token.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/access-token",
+        "o-auth/refresh-token"
+      ],
+      "paths": [
+        "cliter/o-auth/access-token.aurora.yaml",
+        "cliter/o-auth/refresh-token.aurora.yaml",
+        "backend/src/@app/o-auth/access-token/**",
+        "backend/src/@app/o-auth/refresh-token/**",
+        "backend/src/@api/o-auth/access-token/**",
+        "backend/src/@api/o-auth/refresh-token/**",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
+        "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
+        "backend/src/@config/drizzle/aurora-field-schemas.ts",
+        "scripts/contracts/masked-property-guard.test.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts",
+        "backend/src/@app/o-auth/flows/application/sign-in/**"
+      ],
+      "keywords": [
+        "masking",
+        "enmascarado",
+        "secret property type",
+        "tipo secret",
+        "token OAuth",
+        "OAuth token",
+        "lectura enmascarada",
+        "masked read",
+        "query-DSL aliasing",
+        "aggregation alias",
+        "iLike prefix oracle",
+        "oráculo de prefijo",
+        "residual exposure",
+        "exposición residual",
+        "masked-property-query-guard",
+        "guard de query",
+        "exención",
+        "exemption",
+        "unsafeAllowMaskedPropertyQuery",
+        "cuenta inactiva",
+        "inactive account"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-02"
+    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -10763,6 +10815,34 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-10-02"
+    },
+    "BR-OAUTH-CLIENT-001": {
+      "id": "BR-OAUTH-CLIENT-001",
+      "title": "Un cliente inactivo se trata como inexistente",
+      "filePath": "cliter/o-auth/business-rules/client.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/client"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/client/**",
+        "backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts"
+      ],
+      "keywords": [
+        "cliente inactivo",
+        "inactive client",
+        "isActive",
+        "grant type",
+        "selección de cliente",
+        "client selection"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-17"
     },
     "BR-OAUTH-CREDENTIAL-001": {
       "id": "BR-OAUTH-CREDENTIAL-001",
@@ -14281,6 +14361,7 @@
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
       "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003",
@@ -14290,6 +14371,7 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006",
+      "BR-OAUTH-CLIENT-001",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003",
@@ -14807,7 +14889,8 @@
       "BR-HUB-APP-014",
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-HUB-APP-017",
+      "BR-OAUTH-CLIENT-001"
     ],
     "o-auth/application-client": [
       "BR-HUB-APP-001",
@@ -14929,7 +15012,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "o-auth/refresh-token": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -14938,6 +15022,7 @@
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
       "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007",
       "BR-OAUTH-REFRESHTOKEN-001"
     ],
     "o-auth/authorization-code": [
@@ -20738,6 +20823,7 @@
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
       "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-APPLICATION-002",
       "BR-OAUTH-APPLICATION-003"
@@ -20763,7 +20849,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "tipo secret": [
       "BR-IAM-USER-001",
@@ -20786,7 +20873,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "secret type": [
       "BR-IAM-USER-001",
@@ -21317,7 +21405,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "secret property type": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21325,7 +21414,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "token oauth": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21333,7 +21423,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "oauth token": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21341,7 +21432,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "lectura enmascarada": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21349,7 +21441,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "query-dsl aliasing": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21357,7 +21450,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "aggregation alias": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21365,7 +21459,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "ilike prefix oracle": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21373,7 +21468,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "oráculo de prefijo": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21381,7 +21477,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "residual exposure": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21389,7 +21486,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "exposición residual": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21397,7 +21495,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "masked-property-query-guard": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21405,7 +21504,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "guard de query": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21413,7 +21513,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "exención": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21421,7 +21522,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "exemption": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21429,7 +21531,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "unsafeallowmaskedpropertyquery": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21437,7 +21540,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "cuenta inactiva": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21445,7 +21549,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "inactive account": [
       "BR-OAUTH-ACCESSTOKEN-001",
@@ -21453,7 +21558,8 @@
       "BR-OAUTH-ACCESSTOKEN-003",
       "BR-OAUTH-ACCESSTOKEN-004",
       "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-ACCESSTOKEN-006"
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007"
     ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001",
@@ -21682,6 +21788,24 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-AUTHCODE-006"
+    ],
+    "cliente inactivo": [
+      "BR-OAUTH-CLIENT-001"
+    ],
+    "inactive client": [
+      "BR-OAUTH-CLIENT-001"
+    ],
+    "isactive": [
+      "BR-OAUTH-CLIENT-001"
+    ],
+    "grant type": [
+      "BR-OAUTH-CLIENT-001"
+    ],
+    "selección de cliente": [
+      "BR-OAUTH-CLIENT-001"
+    ],
+    "client selection": [
+      "BR-OAUTH-CLIENT-001"
     ],
     "act claim": [
       "BR-OAUTH-CREDENTIAL-001",
@@ -26267,7 +26391,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26279,6 +26404,7 @@
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
         "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007",
         "BR-OAUTH-REFRESHTOKEN-001"
       ]
     },
@@ -26290,7 +26416,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26302,6 +26429,7 @@
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
         "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007",
         "BR-OAUTH-REFRESHTOKEN-001"
       ]
     },
@@ -26313,7 +26441,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26324,7 +26453,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26335,7 +26465,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26346,7 +26477,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26357,7 +26489,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26368,7 +26501,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26379,7 +26513,8 @@
         "BR-OAUTH-ACCESSTOKEN-003",
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-ACCESSTOKEN-006"
+        "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007"
       ]
     },
     {
@@ -26391,6 +26526,7 @@
         "BR-OAUTH-ACCESSTOKEN-004",
         "BR-OAUTH-ACCESSTOKEN-005",
         "BR-OAUTH-ACCESSTOKEN-006",
+        "BR-OAUTH-ACCESSTOKEN-007",
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002",
         "BR-OAUTH-HUBSESSION-003",
@@ -26571,6 +26707,40 @@
       ]
     },
     {
+      "pattern": "backend/src/@app/o-auth/client/**",
+      "ruleIds": [
+        "BR-OAUTH-CLIENT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts",
+      "ruleIds": [
+        "BR-OAUTH-CLIENT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/**",
+      "ruleIds": [
+        "BR-OAUTH-CLIENT-001",
+        "BR-OAUTH-REFRESHTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
+      "ruleIds": [
+        "BR-OAUTH-CLIENT-001",
+        "BR-OAUTH-HUBSESSION-001",
+        "BR-OAUTH-HUBSESSION-002",
+        "BR-OAUTH-HUBSESSION-003",
+        "BR-OAUTH-HUBSESSION-004",
+        "BR-OAUTH-HUBSESSION-005",
+        "BR-OAUTH-HUBSESSION-006",
+        "BR-OAUTH-HUBSESSION-007",
+        "BR-OAUTH-HUBSESSION-008",
+        "BR-OAUTH-HUBSESSION-009"
+      ]
+    },
+    {
       "pattern": "backend/src/@app/o-auth/credential/**",
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
@@ -26617,20 +26787,6 @@
     },
     {
       "pattern": "backend/src/@app/o-auth/flows/application/session/**",
-      "ruleIds": [
-        "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002",
-        "BR-OAUTH-HUBSESSION-003",
-        "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005",
-        "BR-OAUTH-HUBSESSION-006",
-        "BR-OAUTH-HUBSESSION-007",
-        "BR-OAUTH-HUBSESSION-008",
-        "BR-OAUTH-HUBSESSION-009"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002",
@@ -26739,12 +26895,6 @@
         "BR-OAUTH-HUBSESSION-007",
         "BR-OAUTH-HUBSESSION-008",
         "BR-OAUTH-HUBSESSION-009"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/create-token/**",
-      "ruleIds": [
-        "BR-OAUTH-REFRESHTOKEN-001"
       ]
     },
     {
