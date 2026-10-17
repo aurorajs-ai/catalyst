@@ -6,7 +6,7 @@ The system MUST expose a single token endpoint at `POST /api/o-auth/token` that 
 
 The endpoint SHALL support exactly three values of the `grant_type` body parameter: `refresh_token`, `authorization_code` and `client_credentials`. Any other value — `password` included — MUST be rejected with HTTP 400 and body `{ "error": "unsupported_grant_type" }`.
 
-An `OAuthClient` with `isActive = false` MUST be treated exactly as if it did not exist, in every grant: it is discarded before the application's clients are counted for the requested grant, so an application whose only client for that grant is inactive is refused as `unauthorized_client`, and an inactive client next to an active one of the same grant never makes the selection ambiguous. A refresh token whose issuing client is inactive is refused exactly like one whose issuing client does not belong to the authenticated application.
+An `OAuthClient` with `isActive = false` MUST be treated exactly as if it did not exist, in every grant: it is discarded before the application's clients are counted for the requested grant, so an application whose only client for that grant is inactive is refused as `unauthorized_client`, and an inactive client next to an active one of the same grant never makes the selection ambiguous. A refresh token whose issuing client is inactive is refused exactly like one whose issuing client does not belong to the authenticated application. The rule also reaches RP-initiated logout (`GET /o-auth/logout`), which resolves the application's `AUTHORIZATION_CODE` client: the hub session is still revoked and its cookie cleared before the refusal.
 
 #### Scenario: Endpoint mounted at /api/oauth/token
 
@@ -49,6 +49,13 @@ An `OAuthClient` with `isActive = false` MUST be treated exactly as if it did no
 - **WHEN** it sends `grant_type=authorization_code` with an otherwise valid code
 - **THEN** the response is HTTP 400 with body `{ "error": "unauthorized_client" }`, the same as an application with no such client
 - **AND** the code is not consumed and no token is issued
+
+#### Scenario: Inactive client is treated as nonexistent at logout
+
+- **GIVEN** an application whose only `AUTHORIZATION_CODE` client has `isActive = false` and a user holding a hub session
+- **WHEN** the user's browser requests `GET /o-auth/logout` for that application
+- **THEN** the hub session is revoked and the session cookie is cleared
+- **AND** the response is HTTP 400 with body `{ "error": "unauthorized_client" }` instead of the redirect, the same outcome as an unknown `client_id`
 
 #### Scenario: Inactive issuing client is treated as unknown for refresh_token
 
