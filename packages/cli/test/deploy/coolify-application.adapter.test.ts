@@ -17,6 +17,7 @@ import {
 import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
 import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
 import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
+import { findProductName } from './fixtures/product-context.js';
 
 const SESSION_TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
 const GHCR_TOKEN = 'ghp_RegistryTokenSecretValue0123456789';
@@ -264,7 +265,8 @@ class FakeServer implements RemoteShellPort {
       this.resources.set(uuid, {
         docker_registry_image_name: body!.docker_registry_image_name,
         docker_registry_image_tag: body!.docker_registry_image_tag,
-        fqdn: body!.domains ?? 'https://generated.example',
+        // The measured shape of a generated domain: plain HTTP, the application uuid, the server's public IPv4.
+        fqdn: body!.domains ?? `http://${uuid}.203.0.113.10.sslip.io`,
         health_check_enabled: body!.health_check_enabled,
         health_check_path: body!.health_check_path,
         health_check_port: body!.health_check_port,
@@ -901,7 +903,7 @@ describe('CoolifyApplicationAdapter', () => {
       });
     });
 
-    it('are what Coolify returns when no domain is declared (provisional until 1.9)', async () => {
+    it('are the http sslip.io domains Coolify generates when no domain is declared', async () => {
       const { adapter } = arrange();
       const target = makeTarget();
       target.back.domain = undefined;
@@ -910,7 +912,9 @@ describe('CoolifyApplicationAdapter', () => {
       const first = await adapter.ensureApplications(target);
       const second = await adapter.ensureApplications(target);
 
-      expect(first.urls).to.deep.equal({ backend: 'https://generated.example', frontend: 'https://generated.example' });
+      expect(first.urls.backend).to.match(/^http:\/\/[\w-]+\.203\.0\.113\.10\.sslip\.io$/);
+      expect(first.urls.frontend).to.match(/^http:\/\/[\w-]+\.203\.0\.113\.10\.sslip\.io$/);
+      expect(first.urls.frontend).to.not.equal(first.urls.backend);
       expect(second.urls).to.deep.equal(first.urls);
     });
   });
@@ -922,7 +926,7 @@ describe('CoolifyApplicationAdapter', () => {
       const result = await rig.adapter.ensureApplications(makeTarget());
 
       const labels = result.changed.map((item) => `${item.area} ${item.description}`).join('\n');
-      expect(labels).to.not.match(/iam|common|reporting|production-planning/i);
+      expect(findProductName(labels)).to.equal(undefined);
       for (const secret of [PG_PASSWORD, REDIS_PASSWORD, PEM_PRIVATE, 'MAILER-SECRET-VALUE']) {
         expect(labels).to.not.include(secret);
       }

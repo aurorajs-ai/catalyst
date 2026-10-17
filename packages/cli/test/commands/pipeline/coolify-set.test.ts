@@ -1,7 +1,9 @@
 /* eslint-disable no-template-curly-in-string -- the templates hold ${...} expressions literally */
 import { expect } from 'chai';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
 import { getPipelineTemplatesDir } from '../../../src/commands/pipeline/index.js';
@@ -151,6 +153,72 @@ describe('github/coolify pipeline set', () => {
       expect(text).to.contain("tr '[:lower:]-' '[:upper:]_'");
       expect(text).to.contain("format('{0}DEPLOY_SSH_KNOWN_HOSTS'");
       expect(text).to.contain("format('{0}FRONT_ENV_CONFIGURATION'");
+    });
+  });
+
+  describe('change detection', () => {
+    // Runs the workflow's own detection script against a real two-commit repository.
+    const script = workflow.jobs.changes.steps.find((step) => step.name === 'Detect changed paths')!.run!;
+    let repo: string;
+
+    beforeEach(() => {
+      repo = mkdtempSync(join(tmpdir(), 'coolify-changes-'));
+      const run = (...args: string[]): string => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+      run('init', '-q');
+      run('config', 'user.email', 'test@example.com');
+      run('config', 'user.name', 'test');
+      for (const file of ['backend/a.ts', 'frontend/a.ts', 'pnpm-lock.yaml', 'README.md', '.npmrc']) {
+        mkdirSync(dirname(join(repo, file)), { recursive: true });
+        writeFileSync(join(repo, file), 'v1');
+      }
+
+      run('add', '-A');
+      run('commit', '-q', '-m', 'base');
+    });
+
+    afterEach(() => {
+      rmSync(repo, { force: true, recursive: true });
+    });
+
+    function detect(changedFile: string): Record<string, string> {
+      const git = (...args: string[]): string => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+      const before = git('rev-parse', 'HEAD');
+      mkdirSync(dirname(join(repo, changedFile)), { recursive: true });
+      writeFileSync(join(repo, changedFile), 'v2');
+      git('add', '-A');
+      git('commit', '-q', '-m', 'change');
+      const output = join(repo, '..', `${basename(repo)}.out`);
+      writeFileSync(output, '');
+      execFileSync('bash', ['-c', script], {
+        cwd: repo,
+        env: { ...process.env, AFTER: git('rev-parse', 'HEAD'), BEFORE: before, GITHUB_OUTPUT: output },
+      });
+      const result = Object.fromEntries(
+        readFileSync(output, 'utf8')
+          .trim()
+          .split('\n')
+          .map((line) => line.split('=')),
+      );
+      rmSync(output, { force: true });
+      return result;
+    }
+
+    it('deploys only the backend for a backend change', () => {
+      expect(detect('backend/a.ts')).to.deep.equal({ backend: 'true', frontend: 'false' });
+    });
+
+    it('deploys only the frontend for a frontend change', () => {
+      expect(detect('frontend/a.ts')).to.deep.equal({ backend: 'false', frontend: 'true' });
+    });
+
+    for (const rootFile of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', '.npmrc']) {
+      it(`deploys both halves for a change to the root file ${rootFile}, which both images build from`, () => {
+        expect(detect(rootFile)).to.deep.equal({ backend: 'true', frontend: 'true' });
+      });
+    }
+
+    it('deploys neither half for a file no image builds from', () => {
+      expect(detect('README.md')).to.deep.equal({ backend: 'false', frontend: 'false' });
     });
   });
 });

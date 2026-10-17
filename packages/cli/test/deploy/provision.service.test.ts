@@ -453,15 +453,19 @@ describe('ProvisionService', () => {
         expect(lines.join('\n')).to.include('dns: created A record api.example.com');
       });
 
-      it('cases 2 and 3: never call a DNS port, because none is wired', async () => {
+      it('case 2: a run with no DNS wiring reaches the applications with no DNS step', async () => {
         const { service } = arrange();
 
+        // The run type carries no DNS port here. Were the service to reach for one it would throw,
+        // so the provision resolving with its events ('apps' only) is the assertion.
         await service.provision(
           [withEnvironments(HOST, [envTarget('prod', HOST, { back: 'api.example.com', front: 'app.example.com' })])],
           runOf(),
         );
 
-        expect(dns.calls).to.deep.equal([]);
+        expect(events.filter((event) => event.startsWith('dns') || event.startsWith('apps'))).to.deep.equal([
+          'apps prod',
+        ]);
       });
     });
   });

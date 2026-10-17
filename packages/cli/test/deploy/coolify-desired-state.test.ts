@@ -24,6 +24,7 @@ import {
   diffVariables,
   type EnvRow,
 } from '../../src/deploy/domain/coolify-diff.js';
+import { findProductName } from './fixtures/product-context.js';
 
 function fixture<T>(name: string): T {
   return JSON.parse(
@@ -368,7 +369,7 @@ describe('coolify desired state', () => {
 
       expect(labels).to.not.include(secret);
       expect(labels).to.not.include('stale-value');
-      expect(labels).to.not.match(/iam|common|reporting|production-planning/i);
+      expect(findProductName(labels)).to.equal(undefined);
     });
   });
 });

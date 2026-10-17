@@ -228,7 +228,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     if (existing === undefined) {
       const created = (await this.api(run, 'POST', 'applications/dockerimage', desired)) as { uuid: string };
       run.items.push({ area: 'application', description: `created application ${name}` });
-      // PROVISIONAL (task 1.9): without a declared domain the URL is whatever Coolify generated.
+      // Without a declared domain the URL is the generated one: `http://<uuid>.<ip>.sslip.io`.
       const url = declared
         ? `https://${declared}`
         : await this.readFqdn(run, created.uuid);
