@@ -235,8 +235,8 @@ The public-server runs (1.8, 1.9, 10.5) use the owner's Ubuntu 26.04 amd64 serve
 
 ## 11. Closing gates
 
-- [ ] 11.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-app-deployment/spec.md` and `specs/cli-server-provisioning/spec.md`, and classify each one as implemented, partial or missing, with file:line and the covering test or the task 10 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first)
-- [ ] 11.2 `/security-review` over the change's diff in fresh context. It covers:
+- [x] 11.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-app-deployment/spec.md` and `specs/cli-server-provisioning/spec.md`, and classify each one as implemented, partial or missing, with file:line and the covering test or the task 10 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first) Evidence (2026-10-17): 51 PRESENT, 7 PARTIAL, 0 ABSENT; the PARTIALs were fixed (126670435, d18145c75) or measured in the final server run (design.md "Final run [MEASURED]": case-2 TLS, JWKS, uploads, path filter, the final guide end to end).
+- [x] 11.2 `/security-review` over the change's diff in fresh context. It covers: Evidence (2026-10-17): one Low finding (the deploy key in the job env), fixed in 260f8ca4f with a test; every other secret path clean.
   - the token lifecycle and the server-held deploy token file;
   - the curl config on stdin;
   - the deploy account, the `authorized_keys` options and the forced-command script (argument allowlist, no token in argv);
@@ -246,5 +246,5 @@ The public-server runs (1.8, 1.9, 10.5) use the owner's Ubuntu 26.04 amd64 serve
   - the decrypted values in memory;
   - the entrypoint key files;
   - the workflow permissions. Verify that every confirmed finding is fixed and that `pnpm cli:test` is green afterwards
-- [ ] 11.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high`, since the diff touches `packages/`. Verify that every verified finding is fixed and that the re-judge is clean
-- [ ] 11.4 Tick the T-160.2 acceptance criteria with their evidence in the task log (criterion 1 with the text "PostgreSQL y, si el YAML lo declara, Redis", per D5), and open the PR to the parent branch `task/T-160`. Verify that `pnpm cli:test` is green on the final commit
+- [x] 11.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high`, since the diff touches `packages/`. Verify that every verified finding is fixed and that the re-judge is clean Evidence (2026-10-17): round 1 (two judges + /code-review high) found 5 real items, fixed in 8e7c9fc4e, 692bdafa4 and 95a02cade (with the owner's multi-project decision); rounds 2-4 re-judged the deltas (070e49087, ed0082fda); final verdict JUDGMENT: APPROVED. Theoretical items recorded as INFO: the JSON.parse fragment, duplicate hand-edited entries, the old env-only token and files after migration, child-env tests for the other three spawns.
+- [x] 11.4 Tick the T-160.2 acceptance criteria with their evidence in the task log (criterion 1 with the text "PostgreSQL y, si el YAML lo declara, Redis", per D5), and open the PR to the parent branch `task/T-160`. Verify that `pnpm cli:test` is green on the final commit Evidence: pnpm cli:test 4248 passing, 0 failing, 0 lint errors on ed0082fda.
