@@ -403,7 +403,7 @@ describe('ProvisionService', () => {
       expect(output).to.not.include('prod-frontend');
     });
 
-    it('says only a push that changes frontend/ applies a value built into the image, not a dashboard redeploy', async () => {
+    it('names env_configuration and says only a push applies it, with no dashboard remedy for that application', async () => {
       const { logger, service } = arrange();
       applications.results.set('prod', {
         appliesAtNextDeployment: ['backend', 'frontend'],
@@ -414,10 +414,16 @@ describe('ProvisionService', () => {
 
       await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
 
-      const line = logger.infos.find((message) => message.startsWith('Configuration changed'))!;
-      expect(line).to.include('prod-frontend');
-      expect(line).to.match(/prod-frontend[^.]*built into the image[^.]*only a push[^.]*frontend\//);
-      expect(line).to.match(/not a (Coolify )?dashboard redeploy/);
+      const lines = logger.infos.filter((message) => message.startsWith('Configuration changed'));
+      const frontend = lines.find((line) => line.includes('prod-frontend'))!;
+      expect(frontend).to.include('env_configuration');
+      expect(frontend).to.include('built into the image');
+      expect(frontend).to.include('only a push to environments/prod that changes frontend/');
+      expect(frontend).to.match(/not a (Coolify )?dashboard redeploy/);
+      expect(frontend).to.not.match(/or a redeploy from the Coolify dashboard/);
+      const backend = lines.find((line) => line.includes('prod-backend'))!;
+      expect(backend).to.include('Coolify dashboard');
+      expect(backend).to.not.include('prod-frontend');
     });
 
     it('names what applies the change: the next deployment of each application, not a deploy command', async () => {
