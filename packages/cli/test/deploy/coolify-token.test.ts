@@ -115,9 +115,19 @@ describe('coolify tokens', () => {
       expect(script).to.include('docker exec coolify php artisan tinker --execute');
       expect(script).to.include("| sed -n 's/^TOKEN=//p' |");
       expect(script).to.include(
-        'install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/prod.token',
+        'install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/prod.token.tmp',
       );
-      expect(script).to.match(/test -s \/var\/lib\/catalyst-deploy\/prod\.token && echo CATALYST_OK$/);
+    });
+
+    it('renames the temp file over the token, and prints the marker only after the rename succeeded', () => {
+      // uutils `install` (Ubuntu 26.04) fails on an existing destination: install onto a new
+      // file, then an atomic `mv -f`, so the deploy script never sees a missing token file.
+      const dir = '/var/lib/catalyst-deploy';
+
+      expect(script.startsWith(`rm -f ${dir}/prod.token.tmp; docker exec`)).to.equal(true);
+      expect(script.endsWith(
+        `${dir}/prod.token.tmp && mv -f ${dir}/prod.token.tmp ${dir}/prod.token && test -s ${dir}/prod.token && echo CATALYST_OK`,
+      )).to.equal(true);
     });
 
     it('revokes the older tokens of that name, then issues deploy and read', () => {
@@ -161,20 +171,15 @@ describe('coolify tokens', () => {
   describe('apps file', () => {
     const UUIDS = { backend: 'bn6dpc0rtjvjnhq3cqndgimp', frontend: 'rlh0s2xpwkxmknmybgn1gjny' };
 
-    it('is written from stdin at 0400 for the deploy account', () => {
+    it('is written from stdin at 0400 into a temp file, then renamed over the apps file', () => {
       const { argv, stdin } = buildAppsFileWrite('prod', UUIDS);
+      const dir = '/var/lib/catalyst-deploy';
 
-      expect(argv).to.deep.equal([
-        'install',
-        '-m',
-        '0400',
-        '-o',
-        'catalyst-deploy',
-        '-g',
-        'catalyst-deploy',
-        '/dev/stdin',
-        '/var/lib/catalyst-deploy/prod.apps',
-      ]);
+      expect(argv.slice(0, 2)).to.deep.equal(['sh', '-c']);
+      expect(argv).to.have.length(3);
+      expect(argv[2]).to.equal(
+        `rm -f ${dir}/prod.apps.tmp && install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${dir}/prod.apps.tmp && mv -f ${dir}/prod.apps.tmp ${dir}/prod.apps`,
+      );
       expect(stdin).to.equal(`BACKEND_UUID=${UUIDS.backend}\nFRONTEND_UUID=${UUIDS.frontend}\n`);
     });
 

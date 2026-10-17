@@ -68,6 +68,17 @@ export function assertRevoked(stdout: string): void {
 }
 
 /**
+ * Writes stdin to `file` at 0400 for the deploy account. uutils `install` (Ubuntu 26.04) fails with
+ * `No such file or directory` when the destination exists and the source is `/dev/stdin`, so the
+ * content goes to a NEW temp file and an atomic `mv -f` replaces the file: the deploy script never
+ * sees it missing, and the command ends (and prints nothing) only if both steps succeeded.
+ * Built from constants and the validated environment name only.
+ */
+function installFromStdin(file: string): string {
+  return `install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${file}.tmp && mv -f ${file}.tmp ${file}`;
+}
+
+/**
  * Issues the deploy token and stores it on the server in one pipe, so the
  * token never travels back over SSH. The only stdout is the marker, and an
  * empty or missing file means the run failed.
@@ -81,7 +92,7 @@ export function buildDeployTokenCommand(environment: string): string[] {
   return [
     'sh',
     '-c',
-    `docker exec coolify php artisan tinker --execute '${php}' | sed -n 's/^TOKEN=//p' | install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${file}; test -s ${file} && echo ${DEPLOY_OK_MARKER}`,
+    `rm -f ${file}.tmp; docker exec coolify php artisan tinker --execute '${php}' | sed -n 's/^TOKEN=//p' | ${installFromStdin(file)} && test -s ${file} && echo ${DEPLOY_OK_MARKER}`,
   ];
 }
 
@@ -132,18 +143,11 @@ export function buildAppsFileWrite(
     }
   }
 
+  const file = `${STATE_DIR}/${environment}.apps`;
+
   return {
-    argv: [
-      'install',
-      '-m',
-      '0400',
-      '-o',
-      'catalyst-deploy',
-      '-g',
-      'catalyst-deploy',
-      '/dev/stdin',
-      `${STATE_DIR}/${environment}.apps`,
-    ],
+    // `rm -f` clears a temp file a killed run left behind: install onto an existing one fails.
+    argv: ['sh', '-c', `rm -f ${file}.tmp && ${installFromStdin(file)}`],
     stdin: `BACKEND_UUID=${uuids.backend}\nFRONTEND_UUID=${uuids.frontend}\n`,
   };
 }
