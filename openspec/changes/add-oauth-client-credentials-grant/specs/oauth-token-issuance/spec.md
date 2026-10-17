@@ -55,7 +55,7 @@ An `OAuthClient` with `isActive = false` MUST be treated exactly as if it did no
 - **GIVEN** an application whose only `AUTHORIZATION_CODE` client has `isActive = false` and a user holding a hub session
 - **WHEN** the user's browser requests `GET /o-auth/logout` for that application
 - **THEN** the hub session is revoked and the session cookie is cleared
-- **AND** the response is HTTP 400 with body `{ "error": "unauthorized_client" }` instead of the redirect, the same outcome as an unknown `client_id`
+- **AND** the response is HTTP 400 with body `{ "error": "unauthorized_client" }` instead of the redirect, the same 400 status an unknown `client_id` gets (whose body is `invalid_request`)
 
 #### Scenario: Inactive issuing client is treated as unknown for refresh_token
 
