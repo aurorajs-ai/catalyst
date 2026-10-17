@@ -11,21 +11,29 @@ import {
 const logger = new Logger('oAuthResolveApplicationClient');
 
 /**
- * Phase 2 of client resolution (shared between `oAuthResolveApplicationClient` and
- * `oAuthResolveApplicationClientWithoutSecret`): selects the unique OAuthClient whose
- * grantType matches the requested grant.
+ * Phase 2 of client resolution (shared between `oAuthResolveApplicationClient`,
+ * `oAuthResolveApplicationClientWithoutSecret` and the client credentials grant): selects the
+ * unique OAuthClient whose grantType matches the requested grant.
  *
- *   - 0 matches → UnauthorizedClientError.
- *   - >1 matches → server-side misconfiguration → InternalServerErrorException (never a
+ * An inactive client is treated exactly as if it did not exist (the `isActive` contract of
+ * `OAuthClient`): it is discarded BEFORE the candidates are counted, so a lone inactive client is
+ * `UnauthorizedClientError` and an inactive one next to an active one never makes the pick
+ * ambiguous.
+ *
+ *   - 0 active matches → UnauthorizedClientError.
+ *   - >1 active matches → server-side misconfiguration → InternalServerErrorException (never a
  *     heuristic pick).
+ *
+ * @rule BR-OAUTH-CLIENT-001
  */
-const selectClientByGrantType = (
+export const oAuthSelectApplicationClient = (
   clients: (OAuthClient | null | undefined)[] | null | undefined,
   clientId: string,
   grantType: OAuthClientGrantTypeEnum,
 ): OAuthClient => {
   const matching = (clients ?? []).filter(
-    (client): client is OAuthClient => !!client && client.grantType === grantType,
+    (client): client is OAuthClient =>
+      !!client && client.isActive && client.grantType === grantType,
   );
 
   if (matching.length === 0) throw new UnauthorizedClientError();
@@ -87,7 +95,7 @@ export const oAuthResolveApplicationClient = async (
   args: OAuthClientIdentification & { grantType: OAuthClientGrantTypeEnum },
 ): Promise<OAuthClient> => {
   const application = await oAuthAuthenticateApplication(findApplication, args);
-  return selectClientByGrantType(application.clients, args.clientId, args.grantType);
+  return oAuthSelectApplicationClient(application.clients, args.clientId, args.grantType);
 };
 
 /**
@@ -114,5 +122,5 @@ export const oAuthResolveApplicationClientWithoutSecret = async (
   args: { clientId: string; grantType: OAuthClientGrantTypeEnum },
 ): Promise<OAuthClient> => {
   const application = await findApplicationByCode(findApplication, args.clientId);
-  return selectClientByGrantType(application.clients, args.clientId, args.grantType);
+  return oAuthSelectApplicationClient(application.clients, args.clientId, args.grantType);
 };
