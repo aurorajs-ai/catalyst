@@ -256,7 +256,7 @@ When the active `OAUTH_STRATEGY` disables token issuance, the grant MUST answer 
 - **WHEN** that endpoint is called with `Authorization: Bearer <access_token>`
 - **THEN** the request is processed and the principal is the SERVICE account
 - **AND** the same token is refused by the permissions guard, with HTTP 401 and body `{ statusCode: 403, error: 'Forbidden' }`, by an endpoint whose permission the account does not hold
-- **AND** this status is pre-existing `AuthorizationPermissionsGuard` behaviour outside this change; moving the guard to HTTP 403 is tracked as a separate task
+- **AND** this status is pre-existing `AuthorizationPermissionsGuard` behaviour outside this change; moving the guard to HTTP 403 is tracked as Backlog task T-285
 
 #### Scenario: Wrong secret and unknown client are indistinguishable
 
