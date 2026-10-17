@@ -33,7 +33,7 @@ function phpOf(argv: string[]): string {
 
 describe('coolify tokens', () => {
   describe('buildSessionTokenCommand', () => {
-    const argv = buildSessionTokenCommand(SESSION_NAME);
+    const argv = buildSessionTokenCommand(SESSION_NAME, ['root']);
 
     it('runs tinker in the coolify container, with the PHP as one argument', () => {
       expect(argv.slice(0, 6)).to.deep.equal([
@@ -56,7 +56,24 @@ describe('coolify tokens', () => {
     });
 
     it('rejects a name that could break out of the PHP string', () => {
-      expect(() => buildSessionTokenCommand('x"); system("id')).to.throw('name');
+      expect(() => buildSessionTokenCommand('x"); system("id', ['root'])).to.throw('name');
+    });
+
+    it('issues exactly the abilities it is given, in order', () => {
+      const php = phpOf(buildSessionTokenCommand(SESSION_NAME, ['deploy', 'write', 'read']));
+
+      expect(php).to.include(`createToken("${SESSION_NAME}", ["deploy","write","read"])`);
+      expect(php).to.not.include('root');
+    });
+
+    it('rejects an ability outside deploy, write, read and root', () => {
+      for (const ability of ['admin', 'read:sensitive', '*', 'deploy"]); system("id', '']) {
+        expect(() => buildSessionTokenCommand(SESSION_NAME, ['read', ability as never]), ability).to.throw('ability');
+      }
+    });
+
+    it('rejects an empty list of abilities', () => {
+      expect(() => buildSessionTokenCommand(SESSION_NAME, [])).to.throw('ability');
     });
   });
 
