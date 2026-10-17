@@ -1,0 +1,69 @@
+TDD IS ACTIVE for every hand-written task (red → green → refactor, `superpowers:test-driven-development`): write the failing test, see it fail, then implement. Unit runner: `pnpm --filter aurora-back test <path>` scoped to the file under test (the o-auth suite: `pnpm --filter aurora-back test src/@app/o-auth/`). Generated files (`@aurora-catalyst-generated`) are not TDD'd.
+
+Acceptance criteria (T-279) → proving tasks:
+
+| # | Criterion | Proved by |
+| - | --------- | --------- |
+| 1 | `grant_type=client_credentials` + Basic returns an access token | 4.1–4.2, 5.1–5.4, 6.1–6.2, 7.2 |
+| 2 | Token identifies a SERVICE account; guard and `@Auth` authorize it by its permissions | 3.1–3.4, 4.1–4.2, 7.2 (200 vs 403) |
+| 3 | No refresh token with this grant | 4.1–4.2, 7.2 |
+| 4 | Invalid credentials → 401 `invalid_client`, unknown client ≡ wrong secret | 4.1–4.2, 6.1–6.2, 7.2 |
+| 5 | Client without the CLIENT_CREDENTIALS grant → `unauthorized_client` | 2.1–2.2, 4.1–4.2, 7.2 |
+| 6 | `/security-review` passes and confirmed findings are fixed | 9.1 |
+
+## 1. Schema and generated code
+
+- [x] 1.1 In `cliter/o-auth/credential.aurora.yaml` append `CLIENT_CREDENTIALS` to `grantType.enumOptions`, and update the `grantType` description (add `CLIENT_CREDENTIALS = Client Credentials Grant (RFC 6749 §4.4), the token acts as the client's SERVICE account`) and the `refreshTokenId` description (null for `IMPERSONATION` and `CLIENT_CREDENTIALS`, no longer "future grant types"). Verify: `git diff cliter/o-auth/credential.aurora.yaml` shows only those three edits.
+- [x] 1.2 In `cliter/o-auth/access-token.aurora.yaml` replace the stale `accountId` description ("NULL for client_credentials grants…") with the present state: the account the token acts as — the SERVICE account for client credentials; the bearer guard rejects a row whose `accountId` differs from the JWT `sub`. Nullability unchanged. Verify: `git diff` shows only the description.
+- [x] 1.3 `pnpm cli:build`, then `catalyst generate back module --name=o-auth/credential --force` and `catalyst generate back module --name=o-auth/access-token --force`. Reconcile every `.origin` one file at a time (`catalyst origin diff <path>`, relevance first: keep only hunks caused by 1.1/1.2); revert `o-auth.seed.ts` and any other BC-scope file unless its diff belongs to this change. Verify: `catalyst origin list backend/` is empty, `grep -n CLIENT_CREDENTIALS backend/src/@api/graphql.ts` shows it in `OAuthCredentialGrantTypeEnum`, and `pnpm --filter aurora-back build` compiles.
+- [x] 1.4 Confirm no migration is needed: `o_auth_credential.grant_type` is `varchar` in `o-auth-drizzle-credential.schema.ts`. Verify: `pnpm db:check` exits 0.
+- [x] 1.5 Regenerate the frontend wire types with `pnpm front:graphql:types`. Verify: the `frontend/src/app/aurora.types.ts` diff contains only the new enum value and the changed descriptions (format-only noise is discarded).
+
+## 2. Client selection helper (o-auth shared)
+
+- [ ] 2.1 RED: in `o-auth-resolve-application-client.function.spec.ts` add tests for an exported `oAuthSelectApplicationClient(clients, clientId, grantType)` — one match returns it, zero throws `UnauthorizedClientError`, two throw `InternalServerErrorException`. Verify: the new tests fail (export missing).
+- [ ] 2.2 GREEN: export the existing `selectClientByGrantType` as `oAuthSelectApplicationClient` (same body; the two resolve functions call it) and re-export it from `@app/o-auth/shared/index.ts`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/shared/` passes, existing resolve tests unchanged.
+
+## 3. `ACCOUNT_LOADER` service-account lookup
+
+- [ ] 3.1 Add to `account-loader.port.ts` the type `ServiceAccountLookup` (`found` with `account` | `none` | `ambiguous` with `count`) and the method `loadServiceAccountByClientId(clientId, options?)` on `IAccountLoader`, documented per design D4 (the port reports, the consumer decides). Verify: `pnpm --filter aurora-back build` reports exactly the two implementations (`IamAccountLoaderAdapter`, `AnonymousAccountLoaderAdapter`) as missing the method — proof the contract reaches both; 3.3 and 3.4 make it compile.
+- [ ] 3.2 RED: in `iam-account-loader.adapter.spec.ts` add tests — the query uses `IamGetAccountsService` with `type = SERVICE`, `clientId`, `isActive = true` and `limit: 2`; zero rows → `{ kind: 'none' }` with no roles/tenants query; two rows → `{ kind: 'ambiguous', count: 2 }` with no `loadById`; one row → delegates to `loadById(id, options)` and returns `found` with the refreshed account; `loadById` returning `null` → `none`. Verify: the tests fail.
+- [ ] 3.3 GREEN: implement the method in `IamAccountLoaderAdapter` (inject `IamGetAccountsService`, already provided by `IamModule`; no wiring change). JSDoc cites `@rule BR-IAM-ACCOUNT-007` (the found branch reuses the issuance refresh). Verify: `pnpm --filter aurora-back test src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts` passes.
+- [ ] 3.4 RED → GREEN: in `anonymous-account-loader.adapter.spec.ts` add "answers none for any client"; implement `loadServiceAccountByClientId` returning `{ kind: 'none' }` with no `@app`/`@api` import. Verify: the spec passes and `pnpm --filter aurora-back build` compiles.
+
+## 4. Client credentials grant service
+
+- [ ] 4.1 RED: create `o-auth-create-token-client-credentials.service.spec.ts` covering design D9: happy path (signer `sub` = SERVICE id and `clientId` = application code with no `ttlSeconds`; access row `clientId` = CC client id and `accountId` = SERVICE id; credential row `CLIENT_CREDENTIALS`, `refreshTokenId: null`, truncated IP/User-Agent; `signRefresh` and the refresh-token write never called; response `{ access_token, token_type: 'Bearer', expires_in }` without a `refresh_token` key); lookup called with `{ refreshPermissions: true, refreshTenants: true }`; `NONE` application → `UnauthorizedClientError` and no lookup; no CC client → `UnauthorizedClientError`; lookup `none` → `UnauthorizedClientError`; `ambiguous` → `InternalServerErrorException`, nothing signed; `found` but inactive → `UnauthorizedClientError`, nothing signed or written; wrong secret / unknown application → `InvalidClientError`; `TokenIssuanceDisabledError` → `TokenIssuanceUnavailableError` (503), nothing written; any other signer error rethrown unchanged. Verify: the suite fails.
+- [ ] 4.2 GREEN: add `TokenIssuanceUnavailableError` (`flows/domain/errors/token-issuance-unavailable.error.ts`, 503, `error: 'token_issuance_unavailable'`, exported from the errors barrel), make `OAuthCreateTokenResponse.refresh_token` optional with its doc, add `OAuthCreateTokenClientCredentialsInput`, and implement `OAuthCreateTokenClientCredentialsService` per design D2/D3/D5/D6 (`oAuthAuthenticateApplication` → declared-method check → `oAuthSelectApplicationClient(…, CLIENT_CREDENTIALS)` → `accountLoader.loadServiceAccountByClientId` → sign → access row → credential row). JSDoc of `main()` cites `@rule BR-OAUTH-APPLICATION-002`, `@rule BR-IAM-ACCOUNT-007` and `@rule BR-OAUTH-ACCESSTOKEN-006`, and describes the SERVICE-account resolution invariant (identifier assigned at promote). Register it in `OAuthFlowsServices` and its export block in `@app/o-auth/flows/index.ts`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/` passes.
+
+## 5. Composite handler dispatch
+
+- [ ] 5.1 RED: in `o-auth-create-token.handler.spec.ts` add a `CLIENT_CREDENTIALS dispatch` block (calls the new service with `clientId`, `clientSecret`, `clientAuthMethod`, `ipAddress`, `userAgent` only; the other services are not called; an empty `clientId` is still `InvalidClientError` before dispatch) and change the UNSUPPORTED example from `client_credentials` to another grant string. Verify: the new block fails.
+- [ ] 5.2 GREEN: add `'CLIENT_CREDENTIALS'` to `OAuthCreateTokenInput.grantType` and the branch in `OAuthCreateTokenHandler`, injecting the new service; update the handler JSDoc (three grants). Verify: `pnpm --filter aurora-back test src/@app/o-auth/flows/application/create-token/` passes.
+
+## 6. Token controller
+
+- [ ] 6.1 RED: in `o-auth-create-token.controller.spec.ts` — `grant_type=client_credentials` maps to `CLIENT_CREDENTIALS` (replacing the case that expected `UNSUPPORTED` for it); a `scope` field is not forwarded; when the handler throws `InvalidClientError` for a Basic-identified request the response gets `WWW-Authenticate: Basic realm="o-auth"` and the error is rethrown; no header for a body-only identification or for a non-`invalid_client` error. Verify: the new tests fail.
+- [ ] 6.2 GREEN: extend `normalizeGrantType`; add `@Res({ passthrough: true })` and the `InvalidClientError` catch-set-rethrow of design D7; update the controller JSDoc. Verify: `pnpm --filter aurora-back test src/@api/o-auth/flows/controllers/o-auth-create-token.controller.spec.ts` passes.
+
+## 7. End-to-end evidence
+
+- [ ] 7.1 RED: create `backend/test/acceptance/o-auth/client-credentials.e2e-spec.ts` (sibling shape: `revocation-and-sessions.e2e-spec.ts`; `THROTTLE_OAUTH_TOKEN_LIMIT=1000`; raw-SQL fixtures cleaned in `afterAll`): a `CLIENT_SECRET_BASIC` application with a bcrypt-hashed secret, a `CLIENT_CREDENTIALS` client linked to it, a SERVICE `iam_account` with no user on that client whose ROLE holds `iam.tag.get` (the issuance recomputes `dPermissions` from roles; a raw `d_permissions` seed alone is overwritten). Apply order: write and run this suite right after section 3, before any code of sections 4–6, so it fails against today's `unsupported_grant_type`. Verify: the suite fails on the first token request with HTTP 400 `unsupported_grant_type`.
+- [ ] 7.2 GREEN: the suite passes with cases — token obtained (200, `token_type: Bearer`, `expires_in > 0`, no `refresh_token` key, no refresh row, access row `account_id` = SERVICE id, credential row `CLIENT_CREDENTIALS` with null `refresh_token_id`); the bearer calls `GET` on an `@Auth('iam.tag.get')` endpoint → 200, and an endpoint requiring a permission the account lacks → 403; wrong secret and unknown client → identical 401 bodies with `WWW-Authenticate` starting with `Basic`; application without a CC client → 400 `unauthorized_client`; `NONE` application → 400 `unauthorized_client`; client with no SERVICE account → 400 `unauthorized_client`; client with two SERVICE accounts → 500; no credential row for any refused attempt. Verify: `pnpm --filter aurora-back test:e2e test/acceptance/o-auth/client-credentials.e2e-spec.ts` passes (launched from the main session — sub-agents are denied the shared database).
+- [ ] 7.3 Regression: the whole o-auth unit suite and the existing o-auth e2e suites still pass. Verify: `pnpm --filter aurora-back test src/@app/o-auth/` and `pnpm --filter aurora-back test:e2e test/acceptance/o-auth/` are green.
+
+## 8. Documentation
+
+- [ ] 8.1 Update `cliter/o-auth/CONTEXT.md` to the present state: the Client Credentials Flow line (HTTP Basic, confidential applications only, the token acts as the single active SERVICE account of the `CLIENT_CREDENTIALS` client, no refresh token, `scope` ignored), and replace the stale "Expiration Config" note (lifetimes come from `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS`; the client's lifetime fields are not read by token issuance), plus a one-line operator note that the SERVICE account's permissions come from its roles. Verify: `grep -n "Expiration Config\|expiredAccessToken" cliter/o-auth/CONTEXT.md` returns nothing stale.
+
+## 9. Quality gates
+
+- [ ] 9.1 SPEC CONFORMITY (fresh context, NOT the implementer; read-only verifier with Read/Grep/Glob plus Bash for scoped tests only): walk every requirement and scenario of `specs/oauth-token-issuance/spec.md` and `specs/backend-authentication/spec.md` in this change and classify each as implemented / partial / missing with evidence (file:line and the covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 9.2. Verify: the verifier's table has no partial or missing row.
+- [ ] 9.2 SECURITY REVIEW (fresh context, NOT the implementer): run `/security-review` over the change's diff (client authentication, token issuance, `@Auth` authorization, new public grant). Fix every confirmed finding test-first and re-run the scoped tests. Verify: the report's confirmed findings are all fixed (acceptance criterion 6).
+- [ ] 9.3 FINAL VERIFICATION (fresh context, NOT the implementer): `judgment-day` with two blind judges (the change crosses an authorization boundary) → the orchestrator verifies every severe finding against the code → fix → one scoped re-judge. Judges must check test quality: each new test fails if the logic it covers is broken. Verify: the re-judge returns no open severe finding.
+
+## 10. After archive
+
+- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the declared actions: the new `o-auth/access-token` rule for SERVICE-account resolution (fill its body and Casos, set it `active`, then add its `@rule` citation to `OAuthCreateTokenClientCredentialsService.main()`), and the `extiende` case rows for BR-OAUTH-ACCESSTOKEN-006 and BR-IAM-ACCOUNT-007 (with `Implementa`/`Tests` pointers to the new service and specs). Verify: `pnpm br:generate && pnpm br:validate` exit 0.
+- [ ] 10.2 After 10.1 and before the first push of the PR, regenerate the packager mirror: `node scripts/packager/publish.mjs`, then `pnpm test:packager` and `pnpm cli:test` (the mirror commit touches `packages/cli/**`, including the template copy of `anonymous-account-loader.adapter.ts`). Commit the mirror in the same step as the push. Verify: `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo` is empty after the commit.
+- [ ] 10.3 Tick every acceptance criterion of T-279 with its evidence, then open the PR to `main`.

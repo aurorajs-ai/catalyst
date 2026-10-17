@@ -25,7 +25,7 @@ export class OAuthUpdateAccessTokenByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "ID of the account (user) associated with this token. NULL for client_credentials grants that don't represent a specific user. Used to link tokens to user identity.",
+      'ID of the account the token acts as: the SERVICE account for client credentials. The bearer guard rejects a row whose accountId differs from the JWT sub. Used to link tokens to account identity.',
   })
   accountId?: string;
 

@@ -27,7 +27,7 @@ export class OAuthCredentialDto {
   @ApiProperty({
     enum: OAuthCredentialGrantTypeEnum,
     description:
-      'OAuth2 grant type used in this issuance. PASSWORD = historical value of rows issued before the password grant was removed; no writer emits it any more and it is kept so those rows still serialize until retention purges them. REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type.',
+      "OAuth2 grant type used in this issuance. PASSWORD = historical value of rows issued before the password grant was removed; no writer emits it any more and it is kept so those rows still serialize until retention purges them. REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. CLIENT_CREDENTIALS = Client Credentials Grant (RFC 6749 §4.4), the token acts as the client's SERVICE account. Indexed for filtering audit queries by grant type.",
   })
   grantType: OAuthCredentialGrantTypeEnum;
 
@@ -77,7 +77,7 @@ export class OAuthCredentialDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Nullable because future grant types may issue access tokens without refresh tokens (e.g., Client Credentials Grant), and to allow degraded paths.',
+      'Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Null for IMPERSONATION and CLIENT_CREDENTIALS, which issue an access token without a refresh token, and to allow degraded paths.',
     example: 'f6899e77-2fe0-510b-81fa-1dc45bf17fc9',
   })
   refreshTokenId?: string;
@@ -85,7 +85,7 @@ export class OAuthCredentialDto {
   @ApiProperty({
     type: () => OAuthRefreshTokenDto,
     description:
-      'Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Nullable because future grant types may issue access tokens without refresh tokens (e.g., Client Credentials Grant), and to allow degraded paths.',
+      'Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Null for IMPERSONATION and CLIENT_CREDENTIALS, which issue an access token without a refresh token, and to allow degraded paths.',
   })
   refreshToken?: WrapperType<OAuthRefreshTokenDto>;
 
