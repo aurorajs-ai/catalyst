@@ -552,7 +552,7 @@ describe('OAuthLogoutController', () => {
     });
 
     it('still revokes the session and clears the cookie when the only client is inactive, then rejects with UnauthorizedClientError (no redirect)', async () => {
-      // An inactive client is treated as nonexistent: the resolver throws, exactly as for an
+      // An inactive client is treated as nonexistent: the resolver throws a 400, as it does for an
       // unknown client_id. The session is terminated before the resolution, so it is gone anyway.
       mockResolveClientWithoutSecret.mockRejectedValue(new UnauthorizedClientError());
       const res = makeRes();
