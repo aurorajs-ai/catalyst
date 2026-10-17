@@ -43,8 +43,8 @@ Acceptance criteria (T-279) → proving tasks:
 
 ## 6. Token controller
 
-- [ ] 6.1 RED: in `o-auth-create-token.controller.spec.ts` — `grant_type=client_credentials` maps to `CLIENT_CREDENTIALS` (replacing the case that expected `UNSUPPORTED` for it); a `scope` field is not forwarded; when the handler throws `InvalidClientError` for a Basic-identified request the response gets `WWW-Authenticate: Basic realm="o-auth"` and the error is rethrown; no header for a body-only identification or for a non-`invalid_client` error. Verify: the new tests fail.
-- [ ] 6.2 GREEN: extend `normalizeGrantType`; add `@Res({ passthrough: true })` and the `InvalidClientError` catch-set-rethrow of design D7; update the controller JSDoc. Verify: `pnpm --filter aurora-back test src/@api/o-auth/flows/controllers/o-auth-create-token.controller.spec.ts` passes.
+- [x] 6.1 RED: in `o-auth-create-token.controller.spec.ts` — `grant_type=client_credentials` maps to `CLIENT_CREDENTIALS` (replacing the case that expected `UNSUPPORTED` for it); a `scope` field is not forwarded; when the handler throws `InvalidClientError` for a Basic-identified request the response gets `WWW-Authenticate: Basic realm="o-auth"` and the error is rethrown; no header for a body-only identification or for a non-`invalid_client` error. Verify: the new tests fail.
+- [x] 6.2 GREEN: extend `normalizeGrantType`; add `@Res({ passthrough: true })` and the `InvalidClientError` catch-set-rethrow of design D7; update the controller JSDoc. Verify: `pnpm --filter aurora-back test src/@api/o-auth/flows/controllers/o-auth-create-token.controller.spec.ts` passes.
 
 ## 7. End-to-end evidence
 

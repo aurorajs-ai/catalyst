@@ -1,5 +1,5 @@
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows/index.js';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
+import { InvalidClientError, OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
 import { oAuthIdentifyClient } from '@app/o-auth/shared/index.js';
 import {
   Body,
@@ -8,11 +8,12 @@ import {
   Headers,
   Post,
   Req,
+  Res,
   UnsupportedMediaTypeException,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 
 const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_TOKEN_LIMIT ?? 5);
 const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000);
@@ -25,6 +26,8 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000
  *     application's declared `tokenEndpointAuthMethod`, checked downstream.
  *   - Normalizes the wire `grant_type` string to the canonical `OAuthCreateTokenInput.grantType`.
  *   - Extracts request metadata (ipAddress, userAgent) for audit logging.
+ *   - Renders `invalid_client` for a client that authenticated through the Authorization header
+ *     with the `WWW-Authenticate: Basic` challenge (RFC 6749 §5.2), for every grant.
  *
  * ALL business logic — client authentication, grant-field validation, dispatch —
  * lives in `OAuthCreateTokenHandler`. The controller passes empty strings for missing
@@ -49,6 +52,7 @@ export class OAuthCreateTokenController {
     @Headers('user-agent') userAgent: string | undefined,
     @Req() req: Request,
     @Body() body: Record<string, unknown>,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<OAuthCreateTokenResponse> {
     if (!contentType || !contentType.toLowerCase().includes('application/x-www-form-urlencoded')) {
       // Pure HTTP concern: the wire format requirement. NOT an RFC 6749 §5.2 OAuth error.
@@ -68,7 +72,16 @@ export class OAuthCreateTokenController {
       userAgent: userAgent ?? null,
     };
 
-    return this.handler.main(input);
+    try {
+      return await this.handler.main(input);
+    } catch (error) {
+      // RFC 6749 §5.2: the challenge belongs only to a request that tried HTTP authentication.
+      // RFC 7617 §2 requires the `realm` parameter.
+      if (error instanceof InvalidClientError && input.clientAuthMethod === 'basic') {
+        res.setHeader('WWW-Authenticate', 'Basic realm="o-auth"');
+      }
+      throw error;
+    }
   }
 }
 
@@ -80,5 +93,6 @@ export class OAuthCreateTokenController {
 function normalizeGrantType(raw: unknown): OAuthCreateTokenInput['grantType'] {
   if (raw === 'refresh_token') return 'REFRESH_TOKEN';
   if (raw === 'authorization_code') return 'AUTHORIZATION_CODE';
+  if (raw === 'client_credentials') return 'CLIENT_CREDENTIALS';
   return 'UNSUPPORTED';
 }
