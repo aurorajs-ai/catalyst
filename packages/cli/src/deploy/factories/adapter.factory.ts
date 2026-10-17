@@ -63,7 +63,7 @@ export function createCoolifyAdapters(
 
 type CoolifyDeployment = Extract<ResolvedDeployment, { provider: 'coolify' }>;
 
-/** Everything the application layer reads on the laptop. A `dnsProvider` of `ionos` always comes with its key. */
+/** Everything the application layer reads on the laptop. A `dnsProvider` of `ionos` always comes with its key, and exists only when a domain is declared. */
 export type CoolifyAppSecrets = {
   /** One candidate pair per selected environment; only a rotated one is used. */
   deployKeys: Map<string, DeployKeyPair>;
@@ -95,7 +95,7 @@ export function defaultCoolifyInputsIo(): CoolifyInputsIo {
 /**
  * Reads every local input of the application layer before any remote action: the decrypted
  * runtime variables (rejecting keys the CLI owns), the OAuth keys, the registry token, one
- * deploy key candidate per environment, and `IONOS_API_KEY` only when a DNS provider is declared.
+ * deploy key candidate per environment, and `IONOS_API_KEY` only when a DNS provider and at least one domain are declared.
  */
 export function readCoolifyAppSecrets(
   deployment: CoolifyDeployment,
@@ -125,7 +125,11 @@ export function readCoolifyAppSecrets(
 
   const common = { deployKeys, ghcrToken: io.env.CATALYST_GHCR_TOKEN || undefined, oauth, runtime };
 
-  if (deployment.dnsProvider !== 'ionos') {
+  // Case 1 only: a declared domain AND the provider. Without a domain no record is written.
+  const declaresDomain = deployment.servers.some((server) =>
+    server.environments.some((environment) => Boolean(environment.back.domain || environment.front.domain)),
+  );
+  if (deployment.dnsProvider !== 'ionos' || !declaresDomain) {
     return common;
   }
 

@@ -83,6 +83,8 @@ expect() { # <description> <condition command...>
 no_curl_call() { [ ! -e "$log/argv" ]; }
 has_line() { grep -qxF -- "$1" "$log/argv"; }
 no_token_in() { ! grep -qF -- "$TOKEN" "$1" 2> /dev/null; }
+# A distinctive string of the polled response body (see the fake curl), printed nowhere.
+no_body_in() { ! grep -qF -- "SENSITIVE-LOG-BODY" "$log/out" "$log/err"; }
 
 run_case "unknown word exits 2" 2 prod "backend; id" && expect "unknown word: no curl call" no_curl_call
 run_case "extra word exits 2" 2 prod "backend extra" && expect "extra word: no curl call" no_curl_call
@@ -99,7 +101,7 @@ run_case "backend finished exits 0" 0 prod backend FAKE_STATUSES="queued in_prog
     expect "token is in curl stdin" grep -qF -- "Authorization: Bearer $TOKEN" "$log/stdin"
     expect "token is not in curl argv" no_token_in "$log/argv"
     expect "token is not printed" no_token_in "$log/out"
-    expect "response body is not printed" no_token_in "$log/out"
+    expect "response body is not printed" no_body_in
     expect "polled three times" test "$(cat "$log/polls")" = 3
   }
 
@@ -116,7 +118,7 @@ run_case "HTTP error on poll exits 1" 1 prod backend FAKE_STATUS_CODE=401 FAKE_S
 run_case "missing app file exits 1" 1 staging backend FAKE_STATUSES="finished" &&
   expect "missing app file: no curl call" no_curl_call
 run_case "response body never reaches output" 1 prod backend FAKE_STATUSES="failed" &&
-  expect "log body not printed" sh -c "! grep -q SENSITIVE-LOG-BODY '$log/out' '$log/err'"
+  expect "log body not printed" no_body_in
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed"

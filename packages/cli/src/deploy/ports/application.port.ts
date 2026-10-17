@@ -8,7 +8,7 @@ export interface ApplicationResult {
   configChangedOnDeployed: boolean;
   /**
    * Public URL of each application: `https://<domain>` when declared. When no domain is declared it is
-   * the value Coolify returns (PROVISIONAL until task 1.9 measures the generated domain).
+   * the value Coolify returns: `http://<application uuid>.<server IPv4>.sslip.io`, plain HTTP.
    */
   urls: { backend: string; frontend: string };
 }

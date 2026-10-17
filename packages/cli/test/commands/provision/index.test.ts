@@ -374,6 +374,16 @@ describe('provision', () => {
       expect(spies.envReads).to.not.include('IONOS_API_KEY');
     });
 
+    it('a DNS provider with no declared domain never reads IONOS_API_KEY', async () => {
+      const { error, spies } = await provisionWith({
+        config: configWith({ dns: true }),
+        env: { IONOS_API_KEY: 'ionos-key' },
+      });
+
+      expect(error?.message).to.contain('stop after the local inputs');
+      expect(spies.envReads).to.not.include('IONOS_API_KEY');
+    });
+
     it('reads the GitHub state of the repository before the first remote call', async () => {
       const { spies } = await provisionWith({ config: configWith() });
 

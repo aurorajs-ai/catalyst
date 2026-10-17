@@ -26,7 +26,8 @@ export function readOrGenerateOauthKeys(dir: string): OauthKeys {
     });
 
     mkdirSync(dir, { recursive: true });
-    writeFileSync(privPath, privateKey);
+    // The private key is born readable by its owner only.
+    writeFileSync(privPath, privateKey, { mode: 0o600 });
     writeFileSync(pubPath, publicKey);
     generated = true;
   }

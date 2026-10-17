@@ -60,8 +60,10 @@ jobs:
           fi
 
           CHANGED=$(git diff --name-only "$BEFORE" "$AFTER")
-          BACK=$(echo "$CHANGED" | grep -c '^backend/' || true)
-          FRONT=$(echo "$CHANGED" | grep -c '^frontend/' || true)
+          # Both images build from the whole repository, so these root files change both
+          ROOT=$(echo "$CHANGED" | grep -Ec '^(pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|\.npmrc)$' || true)
+          BACK=$(( $(echo "$CHANGED" | grep -c '^backend/' || true) + ROOT ))
+          FRONT=$(( $(echo "$CHANGED" | grep -c '^frontend/' || true) + ROOT ))
 
           echo "backend=$( [ "$BACK" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
           echo "frontend=$( [ "$FRONT" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
