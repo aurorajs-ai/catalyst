@@ -1,9 +1,10 @@
 ---
 id: T-284
 title: 'Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17 20:37'
+updated_date: '2026-10-17 23:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
