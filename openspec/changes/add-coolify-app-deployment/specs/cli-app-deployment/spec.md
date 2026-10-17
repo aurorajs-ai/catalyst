@@ -143,7 +143,7 @@ For each environment, provisioning SHALL ensure a Coolify token named after the 
 - **THEN** the API rejects the request
 
 ### Requirement: CI reaches the server through a restricted deploy key
-For each environment, provisioning SHALL ensure an SSH key pair whose private half is stored only as the GitHub secret `<ENV>_DEPLOY_SSH_KEY` in `project.repo`, and whose public half is the environment's entry in the deploy account's `authorized_keys`. The key pair MUST be generated in memory on the machine that runs the CLI. The private half MUST reach GitHub only through the standard input of `gh`, and MUST NOT be written to disk or to the repository. Provisioning SHALL also set these GitHub variables, where `<ENV>` is the uppercase environment name:
+For each environment, provisioning SHALL ensure an SSH key pair whose private half is stored only as the GitHub secret `<ENV>_DEPLOY_SSH_KEY` in `project.repo`, and whose public half is the environment's entry in the deploy account's `authorized_keys`. The key pair MUST be generated in memory on the machine that runs the CLI. The private half MUST reach GitHub only through the standard input of `gh`, and MUST NOT be written to disk or to the repository. Provisioning SHALL also set these GitHub variables, where `<ENV>` is the environment name in uppercase with every `-` replaced by `_` (`qa-eu` gives `QA_EU`):
 - `<ENV>_DEPLOY_SSH_HOST` and `<ENV>_DEPLOY_SSH_PORT`: from the environment's server declaration;
 - `<ENV>_DEPLOY_SSH_KNOWN_HOSTS`: the server's host public keys, read over the CLI's authenticated SSH connection, as `known_hosts` lines;
 - `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`: the fingerprint of the public half;
@@ -184,6 +184,7 @@ The repository MUST contain them only encrypted (`.env.<env>.enc`). The clear-te
 - Docker's registry credential file on the server (root only);
 - Coolify's own database (root only);
 - the key files inside the backend container;
+- the developer's own OAuth key files `<back.dir>/oauth-{private,public}.key`, gitignored, which the application layer reads or generates; the private one has mode `0600`;
 - the deploy token file, readable only by the deploy account.
 
 #### Scenario: Secrets absent from argv and logs
