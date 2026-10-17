@@ -60,7 +60,7 @@
 
 ## 3. Local inputs (secrets read before any remote action)
 
-- [ ] 3.1 RED: create `test/deploy/backup-secrets.test.ts` for `readBackupSecrets` with an injected env and file reader:
+- [x] 3.1 RED: create `test/deploy/backup-secrets.test.ts` for `readBackupSecrets` with an injected env and file reader:
   - per type, exactly the declared variables are read, and the variables of other types are never read;
   - each missing variable fails, naming it and the type;
   - both SFTP variables set fails, naming both;
@@ -70,9 +70,9 @@
   - nothing is read when no selected environment declares `backups`.
 
   Verify that the tests fail
-- [ ] 3.2 GREEN: implement `readBackupSecrets` in `src/deploy/factories/adapter.factory.ts`, with its pure part in a domain module. Verify that the 3.1 tests pass
-- [ ] 3.3 RED: in `test/deploy/child-env.test.ts`, assert that `CATALYST_BACKUP_S3_ACCESS_KEY`, `CATALYST_BACKUP_S3_SECRET_KEY`, `CATALYST_BACKUP_AZURE_KEY`, `CATALYST_BACKUP_SFTP_PASSWORD`, `CATALYST_BACKUP_FTPS_PASSWORD` and `CATALYST_BACKUP_ENCRYPTION_PASSWORD` are absent from `childEnvironment()`. Verify that the tests fail
-- [ ] 3.4 GREEN: add them to `CLI_SECRET_ENV_VARS` in `src/deploy/domain/child-env.ts`. Verify that the 3.3 tests pass
+- [x] 3.2 GREEN: implement `readBackupSecrets` in `src/deploy/factories/adapter.factory.ts`, with its pure part in a domain module. Verify that the 3.1 tests pass
+- [x] 3.3 RED: in `test/deploy/child-env.test.ts`, assert that `CATALYST_BACKUP_S3_ACCESS_KEY`, `CATALYST_BACKUP_S3_SECRET_KEY`, `CATALYST_BACKUP_AZURE_KEY`, `CATALYST_BACKUP_SFTP_PASSWORD`, `CATALYST_BACKUP_FTPS_PASSWORD` and `CATALYST_BACKUP_ENCRYPTION_PASSWORD` are absent from `childEnvironment()`. Verify that the tests fail
+- [x] 3.4 GREEN: add them to `CLI_SECRET_ENV_VARS` in `src/deploy/domain/child-env.ts`. Verify that the 3.3 tests pass
 
 ## 4. Pure builders
 

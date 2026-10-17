@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.js';
 import type { DeployKeyPair } from '../domain/deploy-key.js';
 import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
 import type { DeployCredentials } from '../domain/model.js';
@@ -23,6 +25,7 @@ import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
 import { PleskHostingAdapter } from '../adapters/plesk-hosting.adapter.js';
 import { SshKeygenAdapter } from '../adapters/ssh-keygen.adapter.js';
+import { readDestinationSecrets } from '../domain/backup-secrets.js';
 import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
 import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
@@ -142,6 +145,28 @@ export function readCoolifyAppSecrets(
   }
 
   return { ...common, dnsProvider: 'ionos', ionosApiKey };
+}
+
+export type BackupInputsIo = BackupSecretsIo;
+
+export function defaultBackupInputsIo(): BackupInputsIo {
+  return { env: process.env, readFile: (path) => readFileSync(path, 'utf8') };
+}
+
+/**
+ * Reads the destination secrets of the backups before any remote action. It reads nothing, and
+ * returns `undefined`, when no selected environment declares `backups`.
+ */
+export function readBackupSecrets(
+  deployment: CoolifyDeployment,
+  io: BackupInputsIo = defaultBackupInputsIo(),
+): BackupDestinationSecrets | undefined {
+  const declaresBackups = deployment.servers.some((server) =>
+    server.environments.some((environment) => environment.backups !== undefined),
+  );
+
+  // `resolveDeployment` guarantees the destination whenever an environment declares backups.
+  return declaresBackups ? readDestinationSecrets(deployment.backupDestination!, io) : undefined;
 }
 
 export function createGithubCicd(logger: LoggerPort): CiCdPort {
