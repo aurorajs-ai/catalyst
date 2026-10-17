@@ -629,6 +629,26 @@ Measurements. They are deferrable, because each one is a task scheduled before t
     - **Guide gaps found (AC5), closed in 56ce078a6:** the run measured both settings working (sign-in 204 with `local-provider` and the bootstrap admin); the guide now documents them. The password log line found in the same run is fixed in 0df02532c.
       1. The guide names no way to create the first user. Under `NODE_ENV=production` it needs `BOOTSTRAP_SEED=true`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, at least for the first deployment.
       2. The guide's variable table lacks `OAUTH_STRATEGY`. Its default `none` refuses every sign-in (`500`), and `identity` needs `local-provider`.
+  - **Final run [STOPPED 2026-10-17 at the first `provision`, by a product defect on Ubuntu 26.04].**
+    - **Setup.**
+      - A new `npm pack` of `d18145c75`, and a new project built following only the final guide: `catalyst new`, `add identity`, `git init -b main`, `db:generate`, the age key and `.sops.yaml`, the guide's variable table (`OAUTH_STRATEGY=local-provider`, `BOOTSTRAP_*`, the test mailer), `catalyst pipeline`, `env encrypt`, commit, `remote add`, push.
+      - Case 2: `back.domain: api-final.203.0.113.10.sslip.io` and `front.domain: app-final.203.0.113.10.sslip.io`, no DNS provider, with the `https://` URLs written before the first deploy.
+      - A new `project.name` (`catalyst-final`), so that the first-user flow starts on an empty database. The previous project's database already holds an account, so the seeder would create nothing there.
+    - **What ran:**
+      - The server layer: 1 item, `packages: Refresh the package index`.
+      - The application layer created project `catalyst-final`, environment `prod`, `prod-postgres`, `prod-redis` and both applications, with `fqdn` `https://api-final…` and `https://app-final…` (case 2, accepted with no 409).
+      - It then failed with `environment prod failed: Writing the deploy apps file failed on 203.0.113.10 (exit 1): install: No such file or directory`, and the command exited 2.
+      - The session token was revoked anyway: only `catalyst-deploy-prod` remains in `personal_access_tokens`. No GitHub secret or variable was written.
+    - **Cause, reproduced by hand on the server.** Ubuntu 26.04's `install` is uutils coreutils 0.10.0 (`/usr/bin/install` → `/usr/lib/cargo/bin/coreutils/install`).
+      - `printf … | install -m 0400 /dev/stdin <new file>` → rc 0.
+      - The same over an **existing** file → rc 1, `install: No such file or directory`. `/dev/fd/0` fails the same way.
+      - A regular-file source over an existing file → rc 0. Removing the file first and then piping → rc 0.
+      - GNU's `gnuinstall` (package `gnu-coreutils`, installed) over an existing file with `/dev/stdin` → rc 0.
+
+      The first run on this server wrote `prod.apps` and `prod.token` while both were absent, so it passed. The re-run kept the same application uuids, so it never rewrote the file. This run has new uuids and is the first to rewrite it. The 26.04 Multipass run of M9 stubbed the application layer, so it never ran this command.
+    - **Impact:** every rewrite of `<env>.apps` on 26.04 fails, and so does a deploy-token write while its file still exists. Both go through the server-side `install … /dev/stdin <file>` command of `coolify-token.ts`.
+    - **Also seen:** the error path of `CliLoggerAdapter` still prints Spanish UI copy, `Revisa <path> para más detalles.`
+    - **Not measured** (they all come after the failed step): items 1–6 of the final run (sign-in with the bootstrap admin and the boot log without the password, Let's Encrypt on the case-2 domains, JWKS, uploads surviving a deploy, the path filter, the final idempotent `provision` and audit).
 - **M9. Ubuntu 26.04 LTS (`resolute`) [ANSWERED 2026-10-16 for Multipass arm64; amd64 pending on the owner's server, task 1.8].** Delivery 1 measured every link of the server layer on 22.04 and 24.04 only. The run happens first on a Multipass 26.04 VM (arm64), then on the owner's amd64 server during task 1.8. Measure:
   - the `get.docker.com` installer on 26.04, and the Docker version it installs;
   - Coolify 4.4.6 `install.sh` on 26.04, including its own OS check;
