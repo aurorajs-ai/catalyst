@@ -6,6 +6,7 @@ import {
   Controller,
   Header,
   Headers,
+  HttpCode,
   Post,
   Req,
   Res,
@@ -40,6 +41,8 @@ export class OAuthCreateTokenController {
   constructor(private readonly handler: OAuthCreateTokenHandler) {}
 
   @Post('token')
+  // RFC 6749 §5.1 — a successful token response is 200 OK, not Nest's default 201 for POST.
+  @HttpCode(200)
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: THROTTLE_LIMIT, ttl: THROTTLE_TTL_MS } })
   // RFC 6749 §5.1 — token responses must be served with no-store/no-cache headers so that
