@@ -22,7 +22,13 @@ export const OAuthCredentialFieldSchema: FieldSchema[] = [
     name: 'grantType',
     type: 'enum',
     nullable: false,
-    enumOptions: ['PASSWORD', 'REFRESH_TOKEN', 'AUTHORIZATION_CODE', 'IMPERSONATION'],
+    enumOptions: [
+      'PASSWORD',
+      'REFRESH_TOKEN',
+      'AUTHORIZATION_CODE',
+      'IMPERSONATION',
+      'CLIENT_CREDENTIALS',
+    ],
   },
   {
     name: 'accountId',
