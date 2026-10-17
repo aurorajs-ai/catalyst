@@ -54,7 +54,7 @@ Acceptance criteria (T-279) → proving tasks:
 
 ## 8. Documentation
 
-- [ ] 8.1 Update `cliter/o-auth/CONTEXT.md` to the present state: the Client Credentials Flow line (HTTP Basic, confidential applications only, the token acts as the single active SERVICE account of the `CLIENT_CREDENTIALS` client, no refresh token, `scope` ignored), and replace the stale "Expiration Config" note (lifetimes come from `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS`; the client's lifetime fields are not read by token issuance), plus a one-line operator note that the SERVICE account's permissions come from its roles. Verify: `grep -n "Expiration Config\|expiredAccessToken" cliter/o-auth/CONTEXT.md` returns nothing stale.
+- [x] 8.1 Update `cliter/o-auth/CONTEXT.md` to the present state: the Client Credentials Flow line (HTTP Basic, confidential applications only, the token acts as the single active SERVICE account of the `CLIENT_CREDENTIALS` client, no refresh token, `scope` ignored), and replace the stale "Expiration Config" note (lifetimes come from `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS`; the client's lifetime fields are not read by token issuance), plus a one-line operator note that the SERVICE account's permissions come from its roles. Verify: `grep -n "Expiration Config\|expiredAccessToken" cliter/o-auth/CONTEXT.md` returns nothing stale.
 
 ## 9. Quality gates
 
