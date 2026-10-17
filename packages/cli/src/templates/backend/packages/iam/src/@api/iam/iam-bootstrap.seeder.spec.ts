@@ -10,6 +10,7 @@
  * assert on bcrypt-hashed password shapes.
  */
 
+import { Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -388,6 +389,36 @@ describe('IamBootstrapSeeder', () => {
       expect(createRole.main).toHaveBeenCalledTimes(1);
       expect(createAccount.main).toHaveBeenCalledTimes(1);
       expect(createUser.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('never writes the admin password to a log line', async () => {
+      findAccount.main.mockResolvedValueOnce(null);
+      countAccount.main.mockResolvedValue(0);
+      findRole.main.mockResolvedValue(null);
+      createRole.main.mockResolvedValue(undefined);
+      findAccount.main.mockResolvedValueOnce(null);
+      createAccount.main.mockResolvedValue(undefined);
+      createUser.main.mockResolvedValue({ id: 'user-id' });
+      getPermissions.main.mockResolvedValue([{ id: 'p-1', name: 'perm.one' }]);
+      getPermissionsRoles.main.mockResolvedValue([]);
+      createPermissionsRoles.main.mockResolvedValue(undefined);
+      findRoleAccountById.main.mockResolvedValue(null);
+      createRoleAccount.main.mockResolvedValue(undefined);
+      findAccount.main.mockResolvedValueOnce({ id: BOOTSTRAP_ADMIN_ACCOUNT_ID, dPermissions: {} });
+      getRoles.main.mockResolvedValue([{ id: ROLE_ID, permissions: [{ name: 'perm.one' }] }]);
+      updateAccount.main.mockResolvedValue(undefined);
+      const logged: unknown[][] = [
+        vi.spyOn(Logger.prototype, 'log'),
+        vi.spyOn(Logger.prototype, 'warn'),
+        vi.spyOn(Logger.prototype, 'error'),
+        vi.spyOn(Logger.prototype, 'debug'),
+      ].map((spy) => spy.mock.calls);
+
+      await seeder.onApplicationBootstrap();
+
+      const password = (createUser.main.mock.calls[0][0] as { password: string }).password;
+      expect(password).toBeTruthy();
+      expect(JSON.stringify(logged)).not.toContain(password);
     });
 
     it('(b) initialized system: accounts count > 0 + bootstrap account ABSENT → early return, NO resurrection', async () => {

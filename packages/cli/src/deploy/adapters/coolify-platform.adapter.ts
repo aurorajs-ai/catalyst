@@ -1,8 +1,10 @@
 import { basename } from 'node:path';
 
+import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type {
+  AuditOptions,
   EnsureOptions,
   PlatformAudit,
   PlatformItem,
@@ -17,6 +19,7 @@ import type {
 
 import { assertCoolifyAdminPassword } from '../domain/admin-password.js';
 import { parseAnsibleRecap, splitTaskName } from '../domain/ansible-recap.js';
+import { parseDeployKeyEntries } from '../domain/deploy-key.js';
 import {
   buildPlaybookVars,
   readRequirementsHash,
@@ -30,6 +33,8 @@ import {
   ROOT_USER_PROBE_SCRIPT,
   type SudoMode,
 } from '../domain/preflight.js';
+import { type Privilege, privilegeFor } from '../domain/privilege.js';
+import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
 
 const LOCK_FILE = '/run/lock/catalyst-provision.lock';
 /** `flock -E`: a distinct exit code, so a busy lock is not confused with an ansible failure. */
@@ -61,13 +66,6 @@ export interface CoolifyPlatformAdapterOptions {
 }
 
 type Mode = 'audit' | 'ensure';
-
-interface Privilege {
-  /** Words that put a command in root context. */
-  prefix: string[];
-  /** The first stdin line `sudo -S` consumes, or an empty string. */
-  stdinHead: string;
-}
 
 function stderrTail(stderr: string): string {
   return stderr.trim().split('\n').slice(-STDERR_TAIL_LINES).join('\n');
@@ -103,15 +101,51 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     this.secrets = options.secrets;
   }
 
-  async auditPlatform(target: CoolifyServerTarget): Promise<PlatformAudit> {
-    return { drifted: await this.execute(target, 'audit', { fullUpgrade: false }) };
+  async auditPlatform(
+    target: CoolifyServerTarget,
+    options?: AuditOptions,
+  ): Promise<PlatformAudit> {
+    return {
+      drifted: await this.execute(target, 'audit', {
+        deployKeys: options?.deployKeys ?? [],
+        fullUpgrade: false,
+      }),
+    };
   }
 
   async ensurePlatform(
     target: CoolifyServerTarget,
     options?: EnsureOptions,
   ): Promise<PlatformResult> {
-    return { changed: await this.execute(target, 'ensure', options ?? { fullUpgrade: false }) };
+    return {
+      changed: await this.execute(target, 'ensure', {
+        deployKeys: options?.deployKeys ?? [],
+        fullUpgrade: options?.fullUpgrade ?? false,
+      }),
+    };
+  }
+
+  /**
+   * A missing file is a server that was never provisioned: no entries yet. Any other failure
+   * (wrong sudo password, permissions) throws, so it never reads as "rotate every key".
+   */
+  async readDeployKeys(target: CoolifyServerTarget): Promise<DeployKeyEntry[]> {
+    const remote = toRemoteTarget(target);
+    const privilege = this.privilegeFor(await this.preflight(target, remote));
+    const result = await this.remoteShell.run({
+      argv: [...privilege.prefix, ...buildReadFileCommand(DEPLOY_AUTHORIZED_KEYS_FILE)],
+      stdin: privilege.stdinHead || undefined,
+      target: remote,
+      timeoutMs: PROBE_TIMEOUT_MS,
+    });
+
+    if (result.exitCode === FILE_MISSING_EXIT) {
+      return [];
+    }
+
+    this.assertSuccess(result, `Reading ${DEPLOY_AUTHORIZED_KEYS_FILE}`, target);
+
+    return parseDeployKeyEntries(result.stdout);
   }
 
   private assertBusy(
@@ -224,7 +258,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   private async execute(
     target: CoolifyServerTarget,
     mode: Mode,
-    options: EnsureOptions,
+    options: { deployKeys: DeployKeyEntry[]; fullUpgrade: boolean },
   ): Promise<PlatformItem[]> {
     const remote = toRemoteTarget(target);
     const sudoMode = await this.preflight(target, remote);
@@ -251,6 +285,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
       return await this.runPlaybook(target, remote, privilege, {
         adminPasswordRequired,
+        deployKeys: options.deployKeys,
         fullUpgrade: options.fullUpgrade,
         mode,
         remoteBundle,
@@ -307,22 +342,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   }
 
   private privilegeFor(sudoMode: SudoMode): Privilege {
-    switch (sudoMode) {
-      case 'password-required': {
-        return {
-          prefix: ['sudo', '-S', '-p', ''],
-          stdinHead: `${this.secrets.sudoPassword}\n`,
-        };
-      }
-
-      case 'passwordless': {
-        return { prefix: ['sudo', '-n'], stdinHead: '' };
-      }
-
-      default: {
-        return { prefix: [], stdinHead: '' };
-      }
-    }
+    return privilegeFor(sudoMode, this.secrets.sudoPassword);
   }
 
   private async rootUserIsAbsent(
@@ -347,12 +367,13 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     privilege: Privilege,
     run: {
       adminPasswordRequired: boolean;
+      deployKeys: DeployKeyEntry[];
       fullUpgrade: boolean;
       mode: Mode;
       remoteBundle: string;
     },
   ): Promise<PlatformItem[]> {
-    const { adminPasswordRequired, fullUpgrade, mode, remoteBundle } = run;
+    const { adminPasswordRequired, deployKeys, fullUpgrade, mode, remoteBundle } = run;
     const verb = mode === 'audit' ? 'Auditing' : 'Provisioning';
     const spinner = this.logger.step(`${verb} ${target.host}`);
 
@@ -372,7 +393,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
         '-i',
         'localhost,',
         '-e',
-        JSON.stringify(buildPlaybookVars(target, { fullUpgrade })),
+        JSON.stringify(buildPlaybookVars(target, { deployKeys, fullUpgrade })),
         ...(mode === 'audit' ? ['--check', '--diff'] : []),
         `${remoteBundle}/site.yml`,
       ],

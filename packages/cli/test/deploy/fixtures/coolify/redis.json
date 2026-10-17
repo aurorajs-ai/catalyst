@@ -1,0 +1,8 @@
+{
+  "image": "redis:7.2",
+  "internal_db_url": "redis://default:PLACEHOLDER-REDIS-PASSWORD@redisuuid00000000000004:6379/0",
+  "is_public": false,
+  "name": "prod-redis",
+  "status": "running:healthy",
+  "uuid": "redisuuid00000000000004"
+}

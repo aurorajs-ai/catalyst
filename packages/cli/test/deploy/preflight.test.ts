@@ -17,6 +17,8 @@ interface ProbeOutput {
 }
 
 const UBUNTU_24 = 'ID=ubuntu\nVERSION_ID="24.04"\nPRETTY_NAME="Ubuntu 24.04.1 LTS"';
+const UBUNTU_26 = 'ID=ubuntu\nVERSION_ID="26.04"\nPRETTY_NAME="Ubuntu 26.04.1 LTS"';
+const UBUNTU_25_10 = 'ID=ubuntu\nVERSION_ID="25.10"\nPRETTY_NAME="Ubuntu 25.10"';
 const UBUNTU_22 = 'ID=ubuntu\nVERSION_ID="22.04"\nPRETTY_NAME="Ubuntu 22.04.5 LTS"';
 const UBUNTU_20 = 'ID=ubuntu\nVERSION_ID="20.04"\nPRETTY_NAME="Ubuntu 20.04.6 LTS"';
 const UBUNTU_23_10 = 'ID=ubuntu\nVERSION_ID="23.10"\nPRETTY_NAME="Ubuntu 23.10"';
@@ -96,9 +98,18 @@ describe('preflight', () => {
   });
 
   describe('checkPreflight', () => {
-    it('accepts Ubuntu 22.04 and 24.04', () => {
+    it('accepts Ubuntu 22.04, 24.04 and 26.04', () => {
       expect(problems({ osRelease: UBUNTU_22 })).to.deep.equal([]);
       expect(problems({ osRelease: UBUNTU_24 })).to.deep.equal([]);
+      expect(problems({ osRelease: UBUNTU_26 })).to.deep.equal([]);
+    });
+
+    it('rejects the interim release 25.10, naming it and listing the three supported releases', () => {
+      const [message, ...rest] = problems({ osRelease: UBUNTU_25_10 });
+
+      expect(rest).to.deep.equal([]);
+      expect(message).to.include('25.10');
+      expect(message).to.include('Ubuntu 22.04, 24.04, 26.04');
     });
 
     it('rejects 20.04 and 23.10, naming the detected and the supported releases', () => {
@@ -117,7 +128,7 @@ describe('preflight', () => {
       const [message] = problems({ osRelease: DEBIAN_12 });
 
       expect(message).to.include('debian 12');
-      expect(message).to.include('Ubuntu 22.04, 24.04');
+      expect(message).to.include('Ubuntu 22.04, 24.04, 26.04');
     });
 
     it('rejects fewer than 2 CPU, less than 2 GB of RAM and less than 10 GB of free disk', () => {

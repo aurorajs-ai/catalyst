@@ -19,7 +19,7 @@ export type PdfPageMargins = [number, number, number, number];
 
 /**
  * `images` maps a logical name a content node references (e.g. `{ image: 'logo' }`) to an asset
- * path RELATIVE to the backend's `assets/` folder (e.g. `pdf/company-logo.jpg`) — never a data URI
+ * path RELATIVE to the backend's `assets/` folder (e.g. `pdf/logo.png`) — never a data URI
  * and never an absolute path. Resolving that path to bytes at render time, and failing loudly when
  * it is missing, is the adapter's job (backend-pdf-rendering spec, "Document assets ship with the
  * build").

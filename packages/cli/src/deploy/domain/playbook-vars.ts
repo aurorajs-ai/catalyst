@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { DeployKeyEntry } from './deploy-key.js';
 import type { CoolifyServerTarget } from './deployment-resolver.js';
+
+import { assertDeployKeyEntry } from './deploy-key.js';
 
 /**
  * The declarations the playbook reads as extra vars. Secrets are not here: they
@@ -14,6 +17,8 @@ export interface PlaybookVars {
   coolify_admin_email: string;
   coolify_admin_username: string;
   coolify_version: string;
+  /** Public halves only: the `deploy` role writes exactly these `authorized_keys` entries. */
+  deploy_keys: Array<{ identity: string; public_key: string }>;
   docker_address_pool: string;
   /** An action of the run (`provision --full-upgrade`), not a declaration of `aurora.yaml`. */
   full_upgrade: boolean;
@@ -22,14 +27,28 @@ export interface PlaybookVars {
 
 export function buildPlaybookVars(
   target: CoolifyServerTarget,
-  options: { fullUpgrade?: boolean } = {},
+  options: { deployKeys?: DeployKeyEntry[]; fullUpgrade?: boolean } = {},
 ): PlaybookVars {
+  const deployKeys = options.deployKeys ?? [];
+  const seen = new Set<string>();
+  for (const entry of deployKeys) {
+    assertDeployKeyEntry(entry);
+    if (seen.has(entry.identity)) {
+      throw new Error(`Two deploy keys were given for "${entry.identity}".`);
+    }
+
+    seen.add(entry.identity);
+  }
+
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
     automatic_reboot: target.automaticReboot,
     coolify_admin_email: target.admin.email,
     coolify_admin_username: target.admin.username,
     coolify_version: target.coolifyVersion,
+    deploy_keys: [...deployKeys]
+      .sort((a, b) => a.identity.localeCompare(b.identity))
+      .map((entry) => ({ identity: entry.identity, public_key: entry.publicKey })),
     docker_address_pool: target.dockerAddressPool,
     full_upgrade: options.fullUpgrade ?? false,
     ssh_port: target.port,

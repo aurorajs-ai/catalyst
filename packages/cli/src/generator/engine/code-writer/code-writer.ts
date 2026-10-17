@@ -13,12 +13,12 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import {
   IndentationText,
+  NewLineKind,
   Node,
   Project,
   QuoteKind,
   SyntaxKind,
 } from 'ts-morph';
-import { NewLineKind } from 'typescript';
 
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
 import type {

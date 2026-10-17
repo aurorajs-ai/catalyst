@@ -62,7 +62,7 @@ describe('provision audit', () => {
         '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
         '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
         'environments:',
-        '  prod: {}',
+        '  prod: { back: {}, front: {} }',
         '',
       ].join('\n'),
       'utf8',
@@ -79,6 +79,9 @@ describe('provision audit', () => {
       auditPlatform: options.audit,
       async ensurePlatform() {
         throw new Error('The audit must not provision');
+      },
+      async readDeployKeys() {
+        return [];
       },
     };
     const probe: TcpProbe = async (_host, port) => options.open.includes(port);

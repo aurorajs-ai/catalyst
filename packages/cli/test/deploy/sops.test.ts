@@ -1,11 +1,14 @@
 import { expect } from 'chai';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  decryptToString,
   executeSops,
+  resolveAgeKeyFile,
   resolveSopsFiles,
+  type SopsOutputRunner,
   type SopsRunner,
 } from '../../src/deploy/domain/sops.js';
 
@@ -180,6 +183,139 @@ describe('sops', () => {
           runner: stderrRunner,
         }),
       ).to.throw('sops encrypt failed for .env.dev: age: decryption failed');
+    });
+  });
+
+  describe('decryptToString', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `sops-string-test-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function encryptedFile(): string {
+      const file = join(tempDir, '.env.prod.enc');
+      writeFileSync(file, 'encrypted-data');
+      return file;
+    }
+
+    it('decrypts to stdout with no --output and the key file in the child env', () => {
+      const file = encryptedFile();
+      let capturedArgs: string[] = [];
+      let capturedEnv: Record<string, string | undefined> = {};
+      const runner: SopsOutputRunner = (args, env) => {
+        capturedArgs = args;
+        capturedEnv = env;
+        return 'A=1\nB=2\n';
+      };
+
+      const output = decryptToString({
+        file,
+        keyFile: '/keys/age.txt',
+        runner,
+      });
+
+      expect(output).to.equal('A=1\nB=2\n');
+      expect(capturedArgs).to.deep.equal([
+        '--decrypt',
+        '--input-type',
+        'binary',
+        '--output-type',
+        'binary',
+        file,
+      ]);
+      expect(capturedArgs).to.not.include('--output');
+      expect(capturedEnv.SOPS_AGE_KEY_FILE).to.equal('/keys/age.txt');
+    });
+
+    it('writes nothing to disk', () => {
+      const file = encryptedFile();
+
+      decryptToString({ file, keyFile: '/keys/age.txt', runner: () => 'A=1' });
+
+      expect(readdirSync(tempDir)).to.deep.equal(['.env.prod.enc']);
+    });
+
+    it('names the file when it does not exist, without running sops', () => {
+      let called = false;
+
+      expect(() =>
+        decryptToString({
+          file: join(tempDir, 'missing.enc'),
+          keyFile: '/keys/age.txt',
+          runner() {
+            called = true;
+            return '';
+          },
+        }),
+      ).to.throw(/Encrypted file not found.*missing\.enc/);
+      expect(called).to.equal(false);
+    });
+
+    it('throws descriptive error when sops is not installed', () => {
+      expect(() =>
+        decryptToString({
+          file: encryptedFile(),
+          keyFile: '/keys/age.txt',
+          runner: enoentRunner as unknown as SopsOutputRunner,
+        }),
+      ).to.throw('sops is not installed');
+    });
+
+    it('wraps sops stderr on failure', () => {
+      const file = encryptedFile();
+
+      expect(() =>
+        decryptToString({
+          file,
+          keyFile: '/keys/age.txt',
+          runner: stderrRunner as unknown as SopsOutputRunner,
+        }),
+      ).to.throw(`sops decrypt failed for ${file}: age: decryption failed`);
+    });
+  });
+
+  describe('resolveAgeKeyFile', () => {
+    const present = new Set(['/env/age.txt', 'back/.keys/age.txt']);
+    const exists = (path: string) => present.has(path);
+
+    it('uses SOPS_AGE_KEY_FILE when it is set and exists', () => {
+      expect(
+        resolveAgeKeyFile({ backDir: 'back', env: { SOPS_AGE_KEY_FILE: '/env/age.txt' }, exists }),
+      ).to.equal('/env/age.txt');
+    });
+
+    it('falls back to <back.dir>/.keys/age.txt when the variable is unset', () => {
+      expect(resolveAgeKeyFile({ backDir: 'back', env: {}, exists })).to.equal(
+        'back/.keys/age.txt',
+      );
+    });
+
+    it('does not fall back when SOPS_AGE_KEY_FILE points to a missing file', () => {
+      expect(() =>
+        resolveAgeKeyFile({
+          backDir: 'back',
+          env: { SOPS_AGE_KEY_FILE: '/gone/age.txt' },
+          exists,
+        }),
+      ).to.throw('/gone/age.txt');
+    });
+
+    it('names both locations when neither exists', () => {
+      let message = '';
+      try {
+        resolveAgeKeyFile({ backDir: 'api', env: {}, exists });
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).to.include('SOPS_AGE_KEY_FILE');
+      expect(message).to.include('api/.keys/age.txt');
     });
   });
 });

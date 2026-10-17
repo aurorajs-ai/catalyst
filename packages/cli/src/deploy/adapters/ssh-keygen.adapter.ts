@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import type { SshKeyPair } from '../domain/model.js';
 import type { SshPort } from '../ports/ssh.port.js';
 
+import { childEnvironment } from '../domain/child-env.js';
+
 export class SshKeygenAdapter implements SshPort {
   async generateKeyPair(comment: string): Promise<SshKeyPair> {
     const tempDir = mkdtempSync(join(tmpdir(), 'deploy-key-'));
@@ -13,6 +15,7 @@ export class SshKeygenAdapter implements SshPort {
 
     try {
       execSync(`ssh-keygen -t ed25519 -C "${comment}" -f "${keyPath}" -N ""`, {
+        env: childEnvironment(),
         stdio: 'pipe',
       });
 
