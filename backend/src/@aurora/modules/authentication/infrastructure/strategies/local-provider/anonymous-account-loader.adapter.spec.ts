@@ -4,6 +4,7 @@
  * Scenarios from spec.md:
  *   - loadById() resolves to the object produced by createAnonymousAccount()
  *   - loadById() ignores its argument (any accountId yields the same result)
+ *   - loadServiceAccountByClientId() answers the none outcome for any client
  */
 
 import { Test } from '@nestjs/testing';
@@ -43,5 +44,14 @@ describe('AnonymousAccountLoaderAdapter', () => {
 
     expect(result1).not.toBe(result2); // different object references
     expect(result1).toEqual(result2); // same shape
+  });
+
+  it('answers none for any client — without IAM no SERVICE account exists', async () => {
+    await expect(adapter.loadServiceAccountByClientId('any-client')).resolves.toEqual({
+      kind: 'none',
+    });
+    await expect(
+      adapter.loadServiceAccountByClientId('', { refreshPermissions: true }),
+    ).resolves.toEqual({ kind: 'none' });
   });
 });
