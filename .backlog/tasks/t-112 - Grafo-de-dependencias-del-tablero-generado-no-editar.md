@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-17 21:30'
+updated_date: '2026-10-17 22:26'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,8 +48,10 @@ LISTAS — sin dependencias abiertas
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-275 [In Progress] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
-  T-279 [In Progress] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
+  T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
+  T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores
+  T-285 [To Do] - Responder 403 cuando a una cuenta autenticada le falta el permiso de un endpoint @Auth
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.3
@@ -58,9 +60,6 @@ EN ESPERA
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
   T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
-  T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME  espera a: T-279
-  T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores  espera a: T-279
-  T-285 [To Do] - Responder 403 cuando a una cuenta autenticada le falta el permiso de un endpoint @Auth  espera a: T-279
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
   T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-276
