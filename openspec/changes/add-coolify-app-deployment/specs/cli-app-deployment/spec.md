@@ -156,6 +156,7 @@ The deploy command MUST NOT open a shell, allocate a terminal, forward ports or 
 #### Scenario: Two projects on one server
 - **WHEN** project `alpha` has been provisioned for environment `prod` on a server, and project `beta`, which also declares `prod`, is then provisioned on the same server
 - **THEN** the server holds both entries (`alpha.prod` and `beta.prod`), both token files and both apps files, `alpha`'s key still deploys `alpha`'s applications and `beta`'s key deploys `beta`'s, and neither run changed the other project's files, token or entry
+- **AND** the server holds one `ghcr.io` credential, `/root/.docker/config.json`, shared by every project on it: a later provision with its own `CATALYST_GHCR_TOKEN` replaces it, so projects that share a server need a token that can read the packages of all of them
 
 #### Scenario: Secret deleted on GitHub
 - **WHEN** `PROD_DEPLOY_SSH_KEY` was deleted from the repository and provisioning runs

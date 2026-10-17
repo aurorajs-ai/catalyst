@@ -8,6 +8,12 @@ export interface ApplicationResult {
    * PATCHed field, a domain included) changed: it applies at the next deployment of each.
    */
   appliesAtNextDeployment: ApplicationRole[];
+  /**
+   * The subset of those whose change is baked into the image at build time (the frontend's
+   * `env_configuration`): only a push that changes the application's folder applies it, a
+   * redeploy from the Coolify dashboard does not.
+   */
+  appliesOnlyByPush: ApplicationRole[];
   /** Everything the run created or changed, by layer area. Labels carry names, never values. */
   changed: PlatformItem[];
   /**

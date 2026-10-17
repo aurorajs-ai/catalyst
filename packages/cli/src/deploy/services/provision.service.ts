@@ -110,7 +110,7 @@ export class ProvisionService {
       await this.checkAdminEmails(targets);
     }
 
-    const pending: Array<{ applications: string[]; environment: string }> = [];
+    const pending: Array<{ applications: string[]; environment: string; onlyByPush: string[] }> = [];
 
     for (const server of targets) {
       logger.header(`Provision ${server.host}`);
@@ -136,21 +136,26 @@ export class ProvisionService {
         const applying = await this.inEnvironment(server, environment, () =>
           this.provisionEnvironment(server, environment, run),
         );
-        if (applying.length > 0) {
+        if (applying.roles.length > 0) {
           pending.push({
-            applications: applying.map((role) => applicationName(environment.name, role)),
+            applications: applying.roles.map((role) => applicationName(environment.name, role)),
             environment: environment.name,
+            onlyByPush: applying.onlyByPush.map((role) => applicationName(environment.name, role)),
           });
         }
       }
     }
 
     // `provision` deploys nothing: the change waits for the next deployment of each application.
-    for (const { applications, environment } of pending) {
+    for (const { applications, environment, onlyByPush } of pending) {
+      const byPush =
+        onlyByPush.length > 0
+          ? ` For ${onlyByPush.join(' and ')} the value is built into the image, so only a push to environments/${environment} that changes frontend/ applies it, not a dashboard redeploy.`
+          : '';
       logger.info(
         `Configuration changed on ${applications.join(' and ')}: it applies at that application's next deployment, ` +
           `a push to environments/${environment} that changes its folder (backend/ or frontend/), ` +
-          'or a redeploy from the Coolify dashboard.',
+          `or a redeploy from the Coolify dashboard.${byPush}`,
       );
     }
 
@@ -218,7 +223,7 @@ export class ProvisionService {
     server: CoolifyServerTarget,
     environment: CoolifyEnvironmentTarget,
     run: ProvisionRun,
-  ): Promise<ApplicationRole[]> {
+  ): Promise<{ onlyByPush: ApplicationRole[]; roles: ApplicationRole[] }> {
     const { logger } = this.ports;
     const changed: PlatformItem[] = [];
 
@@ -250,6 +255,6 @@ export class ProvisionService {
       `${environment.name} backend: ${result.urls.backend}\n${environment.name} frontend: ${result.urls.frontend}`,
     );
 
-    return result.appliesAtNextDeployment;
+    return { onlyByPush: result.appliesOnlyByPush, roles: result.appliesAtNextDeployment };
   }
 }
