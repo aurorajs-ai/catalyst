@@ -1,10 +1,10 @@
 ---
 id: T-160
 title: Desplegar con Coolify cualquier aplicación creada con catalyst new
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-15 19:34'
+updated_date: '2026-10-17 08:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
