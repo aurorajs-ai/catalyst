@@ -59,7 +59,7 @@ Acceptance criteria (T-279) → proving tasks:
 ## 8b. Inactive client = nonexistent (security finding, design D11)
 
 - [x] 8b.1 RED → GREEN, tests first: in `o-auth-resolve-application-client.function.spec.ts` (inactive-only → `UnauthorizedClientError`; active + inactive → the active one with no 500; two active still 500), the client credentials, authorization-code and refresh service specs (inactive client → same error as no client / non-belonging issuing client, nothing consumed, rotated or written). Then `oAuthSelectApplicationClient` discards inactive clients before counting and the refresh binding check requires `isActive`. Existing spec fixtures gain `isActive: true`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/` passes.
-- [ ] 8b.2 Extend `backend/test/acceptance/o-auth/client-credentials.e2e-spec.ts` with an inactive-client case (active SERVICE account linked, 400 `unauthorized_client`, zero credential and access rows) and pin the denied-permission case to HTTP 401 plus its body. Verify: run from the main session.
+- [x] 8b.2 Extend `backend/test/acceptance/o-auth/client-credentials.e2e-spec.ts` with an inactive-client case (active SERVICE account linked, 400 `unauthorized_client`, zero credential and access rows) and pin the denied-permission case to HTTP 401 plus its body. Verify: run from the main session.
 
 ## 9. Quality gates
 
