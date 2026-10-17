@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
+import { childEnvironment } from './child-env.js';
+
 export type GitRunner = (args: string[]) => string;
 
 export interface TriggerResult {
@@ -11,7 +13,7 @@ export interface TriggerResult {
 }
 
 const defaultRunner: GitRunner = (args) =>
-  execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' });
+  execFileSync('git', args, { encoding: 'utf8', env: childEnvironment(), stdio: 'pipe' });
 
 export function triggerDeploy(options: {
   dryRun: boolean;
