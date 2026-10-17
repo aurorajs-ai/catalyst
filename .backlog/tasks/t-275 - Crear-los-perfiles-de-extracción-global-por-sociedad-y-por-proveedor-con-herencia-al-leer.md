@@ -3,10 +3,10 @@ id: T-275
 title: >-
   Crear los perfiles de extracción global, por sociedad y por proveedor, con
   herencia al leer
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-16 17:34'
+updated_date: '2026-10-17 17:40'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -78,5 +78,10 @@ created: 2026-10-16 16:33
 created: 2026-10-16 17:34
 ---
 2026-10-16 — Depende de T-283: admittedValues necesita el widget string-list generado (consentimiento del propietario a la puerta de artefactos arquitectónicos). Edición hecha pasando por To Do.
+---
+
+created: 2026-10-17 17:40
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-275/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->

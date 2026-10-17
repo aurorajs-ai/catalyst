@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-17 17:35'
+updated_date: '2026-10-17 17:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -57,7 +57,7 @@ EN ESPERA
   T-169 [To Do] - Cargar la configuración inicial de ACME: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
-  T-275 [In Progress] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-283
+  T-275 [Blocked] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-283
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME  espera a: T-279
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
