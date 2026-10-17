@@ -3,10 +3,10 @@ id: T-283
 title: >-
   Generar un editor de listas de textos libres para los arrays varchar con los
   widgets dialog-string-list e inline-string-list
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-16 17:34'
-updated_date: '2026-10-17 20:22'
+updated_date: '2026-10-17 21:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -128,5 +128,10 @@ created: 2026-10-16 21:49
 created: 2026-10-17 07:01
 ---
 2026-10-17: criterio 3 actualizado por decisión del propietario. La prueba en el navegador real mostró que abrir el diálogo apilado sin fondo no basta: un clic fuera cerraba los dos diálogos, porque Brain (1.5.0 y 1.8.0) no reconoce un diálogo centrado como anidado. El propietario eligió corregirlo en el origen con un parche de @spartan-ng/brain (pnpm patch, carpeta patches/), con consentimiento explícito de la puerta de artefactos.
+---
+
+created: 2026-10-17 21:02
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
