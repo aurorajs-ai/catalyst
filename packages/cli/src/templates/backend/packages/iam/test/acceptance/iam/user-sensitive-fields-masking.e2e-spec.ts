@@ -300,7 +300,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
     const res = await request(app.getHttpServer())
       .post(`/iam/user/find/${sentinelUserId}`)
       .set('Authorization', authHeader(tokenNoPerms))
-      .expect(401);
+      .expect(403);
 
     expect(res.body.statusCode).toBe(403);
     expect(res.body).not.toHaveProperty('twoFactorAuthenticationSecret');
