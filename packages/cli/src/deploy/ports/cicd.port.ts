@@ -6,10 +6,26 @@
  */
 export interface CiCdPort {
   /**
+   * Names of the repository secrets. Values are never readable, so a caller
+   * can only learn whether a secret exists.
+   *
+   * @param params.repo - `owner/name` slug of the target repository.
+   */
+  listSecretNames(params: { repo: string }): Promise<string[]>;
+
+  /**
+   * Repository variables as a name → value map.
+   *
+   * @param params.repo - `owner/name` slug of the target repository.
+   */
+  listVariables(params: { repo: string }): Promise<Record<string, string>>;
+
+  /**
    * Create or update encrypted repository secrets in bulk.
    *
    * @param params.repo - `owner/name` slug of the target repository.
    * @param params.secrets - Secret name → value map. Each entry is upserted.
+   *   Adapters MUST deliver each value out of band (stdin), never in an argument list.
    */
   setSecrets(params: {
     repo: string;

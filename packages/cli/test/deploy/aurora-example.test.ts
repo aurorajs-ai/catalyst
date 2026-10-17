@@ -68,8 +68,15 @@ describe('aurora.example.yaml', () => {
       '# ssh:',
     );
 
-    const result = resolveDeployment(loadFrom(text), ['dev'], io);
+    const config = loadFrom(
+      text.replace('# redis: true', 'redis: true'),
+    );
+    const result = resolveDeployment(config, ['dev'], io);
 
     expect(result.provider).to.equal('coolify');
+    expect(config.deployment?.dns?.provider).to.equal('ionos');
+    if (result.provider === 'coolify') {
+      expect(result.servers[0].environments[0].back.redis).to.equal(true);
+    }
   });
 });

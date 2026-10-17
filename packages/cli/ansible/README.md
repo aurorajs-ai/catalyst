@@ -10,7 +10,7 @@ the npm package (`package.json#files`).
 Belongs here: everything that is an internal detail of one CLI release and must be tested as a
 whole.
 
-- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`).
+- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`, `deploy`).
 - The pins: `requirements.txt` (`ansible-core`), `requirements.yml` (collections) and
   `vars/pins.yml` (`ufw-docker` tag and checksum, supported releases, resource minimums).
 - `run-playbook.sh` (secrets wrapper) and `bootstrap.sh` (creates the Ansible virtualenv).
@@ -21,7 +21,7 @@ playbook, a molecule harness or provider code for another platform to this direc
 
 ## Prerequisites
 
-- Target: Ubuntu 22.04 or 24.04, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
+- Target: Ubuntu 22.04, 24.04 or 26.04 LTS, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
   stops the run before any change when a check fails.
 - The target needs outbound internet (apt, PyPI, Ansible Galaxy, `get.docker.com`, GitHub, the
   Coolify registry).
@@ -104,6 +104,45 @@ Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
   server from the laptop: the declared SSH port must be open, 8000, 6001 and 6002 closed.
 - The automatic reboot restarts the containers (`restart: always`), about a minute of downtime at
   the declared hour. `false` leaves reboots to the owner.
+
+## API and deploy account
+
+The `coolify` role keeps Coolify's API enabled (`is_api_enabled`, held through `psql` like the
+auto-update flag; the audit reports it when off). `catalyst provision` uses that API from the server
+itself (`localhost:8000`, port 8000 stays closed) to create the application layer.
+
+The `deploy` role, tagged `deploy` and run after `coolify`, holds what CI uses to start a
+deployment:
+
+- the `catalyst-deploy` account: a system user with a locked password, shell `/bin/sh` (sshd runs a
+  forced command through the login shell, so `nologin` would never run it), home
+  `/var/lib/catalyst-deploy` (`0700`), no sudo entry and not in the `docker` group;
+- `/var/lib/catalyst-deploy/.ssh/authorized_keys`, owned by root, with exactly one line per
+  project and environment: `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <project>.<env>" <public key>
+  catalyst-deploy-<project>.<env>`. `restrict` removes forwarding, agent, X11, PTY and `rc`; any other line is
+  drift in the audit and is removed by `provision`. The public keys arrive as the `deploy_keys`
+  variable (identity `<project>.<env>` and public line, never private material); the audit receives the keys read
+  from the server, so it judges the options and extra lines, not the key material;
+- `/usr/local/lib/catalyst/catalyst-deploy` (`0755 root`), the forced command. It accepts exactly
+  `backend` or `frontend` (anything else exits 2 before reading any file), starts the Coolify
+  deployment of that application with `POST /deploy?uuid=<uuid>&force=true`, polls it until
+  `finished` (exit 0), and exits 1 on `failed`, `cancelled-by-user`, a timeout of 15 minutes or an
+  HTTP error. It prints statuses only, never a response body.
+
+The Coolify token it uses (`deploy` and `read` abilities) and the application uuids live in
+`/var/lib/catalyst-deploy/<project>.<env>.token` and `<project>.<env>.apps` (`0400`, owned by the account). They are
+written by the application layer, not by this playbook, so the audit does not judge them. The
+script reads the token with the shell's `read` builtin and passes it to curl on stdin, so it never
+appears in an argument list.
+
+Rotation: delete the GitHub secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`. The new
+public entry replaces the old one at once, which stops the old key from logging in.
+
+The script has a harness, `roles/deploy/tests/catalyst-deploy.test.sh`, that runs it against a fake
+`curl` and `sleep` (`sh roles/deploy/tests/catalyst-deploy.test.sh`; `pnpm cli:test` runs it).
+
+Known limit: GitHub-hosted runners connect over SSH, so the SSH port must be reachable from the
+internet; restricting it to a VPN at the provider breaks deployments.
 
 ## Dashboard access
 

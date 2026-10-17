@@ -223,18 +223,18 @@ catalyst sheets push --bc <bc>             # Push schemas to Google Sheets
 catalyst sheets diff --bc <bc>             # Compare YAML vs Sheet
 
 catalyst deploy --env <name>               # Trigger CI/CD pipeline
-catalyst provision --env <name>            # Provision per aurora.yaml `deployment.provider`: plesk = DNS + hosting + CI/CD secrets; coolify = server layer over SSH
+catalyst provision --env <name>            # Provision per aurora.yaml `deployment.provider`: plesk = DNS + hosting + CI/CD secrets; coolify = server layer over SSH + application layer (guide: `packages/cli/README.md`, "Deploy to Coolify")
 catalyst provision audit --env <name>      # Coolify only: read-only drift + port probe, non-zero on drift (never installs; run provision first)
 
 catalyst keys                              # Generate RSA private/public key pair
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
 catalyst add <package-name>                # Add an Aurora package
-catalyst pipeline                          # Generate a deploy workflow
+catalyst pipeline                          # Copy a pipeline set (workflow, Dockerfiles); sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
 catalyst ai setup                          # Sync AI provider config (CLAUDE.md/AGENTS.md)
 ```
 
 The full per-command surface is in `packages/cli/docs/<command>.md` (or `catalyst <command> --help`).
-For `provision` with `deployment.provider: coolify` (prerequisites, secrets, pins, recovery) read `packages/cli/ansible/README.md`.
+For `provision` with `deployment.provider: coolify`: the end-to-end deployment guide is "Deploy to Coolify" in `packages/cli/README.md`; the server layer (prerequisites, secrets, pins, deploy account, recovery) is in `packages/cli/ansible/README.md`.
 
 ---
 

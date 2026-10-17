@@ -94,6 +94,10 @@ describe('AuthenticationModule — none mode integration', () => {
     // Reproduces the production crash: a satellite app sets OAUTH_STRATEGY=aurora-hub and
     // provides no local RSA key files. The module MUST compile without ENOENT errors.
     process.env.OAUTH_STRATEGY = 'aurora-hub';
+    // The aurora-hub adapter refuses to boot without an application code; set it here so the
+    // test does not depend on the developer's untracked .env.
+    const previousApplicationCode = process.env.OAUTH_APPLICATION_CODE;
+    process.env.OAUTH_APPLICATION_CODE = 'test-application';
     // Point the key paths at guaranteed-missing files so this test stays discriminating even
     // in a dev env where ./.keys/ exists: reverting the dormant guard makes JwtSignerAdapter's
     // constructor readFileSync the private key → ENOENT, failing module compilation.
@@ -108,6 +112,11 @@ describe('AuthenticationModule — none mode integration', () => {
     delete process.env.OAUTH_STRATEGY;
     delete process.env.OAUTH_PRIVATE_KEY_PATH;
     delete process.env.OAUTH_PUBLIC_KEY_PATH;
+    if (previousApplicationCode === undefined) {
+      delete process.env.OAUTH_APPLICATION_CODE;
+    } else {
+      process.env.OAUTH_APPLICATION_CODE = previousApplicationCode;
+    }
   });
 
   it('AuthenticationModule imports: array does not include OAuthModule, IamModule, or any @api/* module', () => {

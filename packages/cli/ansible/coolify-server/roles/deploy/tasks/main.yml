@@ -1,0 +1,61 @@
+# The account CI connects as. Its only capability is the forced command in authorized_keys,
+# which starts a Coolify deployment (see files/catalyst-deploy). The Coolify tokens and the
+# <project>.<env>.apps files in its home are written by the application layer, not by this role.
+
+# A locked password (`!`) refuses password logins; /bin/sh is required because sshd runs a forced
+# command through the account's login shell, and nologin would never run it. No sudo, and no
+# docker group: Docker access is root-equivalent.
+- name: Create the deploy account
+  ansible.builtin.user:
+    name: catalyst-deploy
+    system: true
+    shell: /bin/sh
+    home: /var/lib/catalyst-deploy
+    create_home: false
+    password_lock: true
+
+- name: Create the deploy home
+  ansible.builtin.file:
+    path: /var/lib/catalyst-deploy
+    state: directory
+    owner: catalyst-deploy
+    group: catalyst-deploy
+    mode: '0700'
+
+# Owned by root so the account cannot rewrite its own entries; sshd's StrictModes accepts it.
+- name: Create the deploy .ssh directory
+  ansible.builtin.file:
+    path: /var/lib/catalyst-deploy/.ssh
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Exactly the given keys: any other line differs from this content, so the audit reports it and
+# a run removes it.
+- name: Write the deploy authorized_keys
+  ansible.builtin.copy:
+    dest: /var/lib/catalyst-deploy/.ssh/authorized_keys
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      {% for entry in deploy_keys %}
+      restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.identity }}" {{ entry.public_key }}
+      {% endfor %}
+
+- name: Create the catalyst script directory
+  ansible.builtin.file:
+    path: /usr/local/lib/catalyst
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the deploy script
+  ansible.builtin.copy:
+    src: catalyst-deploy
+    dest: /usr/local/lib/catalyst/catalyst-deploy
+    owner: root
+    group: root
+    mode: '0755'

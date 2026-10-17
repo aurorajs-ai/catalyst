@@ -8,11 +8,12 @@ interface RawTargetConfig {
   dir?: string;
   dns_record_type?: string;
   dns_value?: string;
-  dns_zone: string;
-  domain: string;
+  dns_zone?: string;
+  domain?: string;
   dot_env_enc?: string;
   env_configuration?: string;
   ftp_login?: string;
+  redis?: boolean;
   startup_file?: string;
 }
 
@@ -33,6 +34,7 @@ interface RawDeploymentConfig {
     admin?: { email?: string; username?: string };
     version?: string;
   };
+  dns?: { provider?: string };
   host?: {
     automatic_reboot?: boolean | string;
     docker_address_pool?: string;
@@ -70,11 +72,15 @@ export interface TargetConfig {
   dir?: string;
   dnsRecordType: DnsRecordType;
   dnsValue?: string;
-  dnsZone: string;
-  domain: string;
+  /** Plesk requires it; the Coolify provider only with `deployment.dns.provider`. */
+  dnsZone?: string;
+  /** Plesk requires it; optional for the Coolify provider (Coolify generates one). */
+  domain?: string;
   dotEnvEnc?: string;
   envConfiguration?: string;
   ftpLogin?: string;
+  /** Coolify only: `true` creates a Redis database. Not validated here. */
+  redis?: boolean;
   startupFile?: string;
 }
 
@@ -101,6 +107,10 @@ export interface CoolifyConfig {
   version?: string;
 }
 
+export interface DnsConfig {
+  provider?: string;
+}
+
 export interface HostConfig {
   automaticReboot?: boolean | string;
   dockerAddressPool?: string;
@@ -113,6 +123,8 @@ export interface HostConfig {
  */
 export interface DeploymentConfig {
   coolify?: CoolifyConfig;
+  /** Optional: without a DNS provider the CLI never touches DNS. */
+  dns?: DnsConfig;
   host?: HostConfig;
   provider?: string;
 }
@@ -167,6 +179,7 @@ function parseDeploymentConfig(raw: RawDeploymentConfig): DeploymentConfig {
       },
       version: raw.coolify.version,
     },
+    dns: raw.dns && { provider: raw.dns.provider },
     host: raw.host && {
       automaticReboot: raw.host.automatic_reboot,
       dockerAddressPool: raw.host.docker_address_pool,
@@ -185,6 +198,7 @@ function parseTargetConfig(raw: RawTargetConfig): TargetConfig {
     dotEnvEnc: raw.dot_env_enc,
     envConfiguration: raw.env_configuration,
     ftpLogin: raw.ftp_login,
+    redis: raw.redis,
     startupFile: raw.startup_file,
   };
 

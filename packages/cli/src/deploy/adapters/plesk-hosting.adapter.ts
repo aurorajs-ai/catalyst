@@ -8,6 +8,8 @@ import type {
 import type { HostingPort } from '../ports/hosting.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 
+import { childEnvironment } from '../domain/child-env.js';
+
 interface PleskDomain {
   hosting_type: string;
   id: number;
@@ -338,7 +340,7 @@ export class PleskHostingAdapter implements HostingPort {
       ? `-i ${this.credentials.sshKey} `
       : '';
     const cmd = `ssh ${keyFlag}-o StrictHostKeyChecking=no ${user}@${this.credentials.host} "${command}"`;
-    return execSync(cmd, { stdio: 'pipe' }).toString();
+    return execSync(cmd, { env: childEnvironment(), stdio: 'pipe' }).toString();
   }
 
   private async findDbServerId(type: DatabaseType): Promise<number> {

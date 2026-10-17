@@ -36,7 +36,16 @@ deployment:
 #     admin:
 #       username: admin
 #       email: ops@midominio.com
+#   dns:
+#     provider: ionos # optional. Declared: the CLI upserts an A record (server.host, which must be IPv4)
+#                     # for every back/front domain, and each domain needs its dns_zone.
+#                     # Absent: the CLI never touches DNS, and dns_zone must not be declared.
 # The admin password is not declared here: set CATALYST_COOLIFY_ADMIN_PASSWORD.
+
+# With Coolify, each environment's back and front are required, and:
+#   back.redis: true            optional; absent = no Redis
+#   back.domain / front.domain  optional; absent = Coolify generates the public domain
+#   back.database.type          must be postgresql
 
 server:
   host: 192.168.1.1 # IP or hostname (used for DNS, Plesk, CI/CD)
@@ -62,6 +71,7 @@ environments:
         type: postgresql # postgresql | mysql
         name: dev_db
         user: dev_user
+      # redis: true # Coolify only: also create a Redis database (default: none)
 
     front:
       domain: dev-app.midominio.com

@@ -1,0 +1,10 @@
+{
+  "image": "postgres:16-alpine",
+  "is_public": false,
+  "name": "prod-postgres",
+  "postgres_db": "prod_db",
+  "postgres_password": "PLACEHOLDER-PG-PASSWORD",
+  "postgres_user": "prod_user",
+  "status": "running:healthy",
+  "uuid": "postgresuuid000000000003"
+}

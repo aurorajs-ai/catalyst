@@ -1,0 +1,18 @@
+{
+  "build_pack": "dockerimage",
+  "docker_registry_image_name": "ghcr.io/example-org/example/backend",
+  "docker_registry_image_tag": "prod",
+  "fqdn": "https://api.example.test",
+  "health_check_enabled": true,
+  "health_check_host": "localhost",
+  "health_check_method": "GET",
+  "health_check_path": "/api/health",
+  "health_check_port": "3000",
+  "health_check_return_code": 200,
+  "health_check_scheme": "http",
+  "last_online_at": null,
+  "name": "prod-backend",
+  "ports_exposes": "3000",
+  "status": "exited",
+  "uuid": "backenduuid00000000000001"
+}
