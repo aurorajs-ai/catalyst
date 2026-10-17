@@ -149,8 +149,8 @@ function usedRemoteEntries(
 function renderSection(name: string, entries: Entries): string {
   for (const [key, value] of entries) {
     // Names the key, never the value: a rejected value can be a secret.
-    if (/[\n\r\]]/.test(value)) {
-      throw new Error(`The rclone value of "${key}" cannot hold a line break or "]".`);
+    if (['\n', '\r', '\0'].some((character) => value.includes(character))) {
+      throw new Error(`The rclone value of "${key}" cannot hold a line break or NUL.`);
     }
   }
 
