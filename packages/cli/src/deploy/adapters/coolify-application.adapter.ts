@@ -137,6 +137,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
     let failure: unknown;
     let appliesAtNextDeployment: ApplicationRole[] = [];
+    let appliesOnlyByPush: ApplicationRole[] = [];
     let urls = { backend: '', frontend: '' };
 
     try {
@@ -145,7 +146,14 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       appliesAtNextDeployment = resources.appliesAtNextDeployment;
       urls = resources.urls;
       await this.ensureDeployTrigger(run, resources.applications);
-      await this.ensureGithub(run);
+      const frontEnvConfigurationChanged = await this.ensureGithub(run);
+      // Baked into the image at build time: a deployed frontend only gets it from a new build.
+      if (frontEnvConfigurationChanged && (await this.hasFinishedDeployment(run, resources.applications.frontend))) {
+        appliesOnlyByPush = ['frontend'];
+        if (!appliesAtNextDeployment.includes('frontend')) {
+          appliesAtNextDeployment = [...appliesAtNextDeployment, 'frontend'];
+        }
+      }
     } catch (error) {
       failure = error;
     }
@@ -167,7 +175,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     spinner.succeed(`The applications of ${target.name} on ${remote.host} are ready`);
 
-    return { appliesAtNextDeployment, changed: run.items, urls };
+    return { appliesAtNextDeployment, appliesOnlyByPush, changed: run.items, urls };
   }
 
   private async api(run: Run, method: CurlMethod, path: string, body?: unknown): Promise<unknown> {
@@ -333,7 +341,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     }
   }
 
-  private async ensureGithub(run: Run): Promise<void> {
+  /** Returns whether `<ENV>_FRONT_ENV_CONFIGURATION` was rewritten (a different value than GitHub held). */
+  private async ensureGithub(run: Run): Promise<boolean> {
     const { environment, remote } = run;
     const identity = deployIdentity(environment.project.name, environment.name);
     const { repo } = environment.project;
@@ -379,13 +388,15 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       }
     }
 
+    const frontEnvConfigurationChanged = `${prefix}_FRONT_ENV_CONFIGURATION` in differing;
+
     const plan = planDeployKey({
       fingerprintVariable: variables[fingerprintName],
       secretExists: secretNames.includes(keyName),
       serverEntryFingerprint: serverFingerprint,
     });
     if (plan === 'keep') {
-      return;
+      return frontEnvConfigurationChanged;
     }
 
     const candidate = this.secrets.deployKeys.get(environment.name);
@@ -402,6 +413,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       { area: 'github', description: `set secret ${keyName}` },
       { area: 'github', description: `set variable ${fingerprintName}` },
     );
+
+    return frontEnvConfigurationChanged;
   }
 
   private async ensureRegistryCredential(run: Run): Promise<void> {
@@ -429,7 +442,10 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     }
   }
 
-  /** Returns the application uuids, and whether the variables of an already deployed application changed. */
+  /**
+   * Returns the application uuids and the already deployed applications whose configuration changed
+   * (variables, or any PATCHed field such as a domain).
+   */
   private async ensureResources(run: Run): Promise<{ applications: AppUuids; appliesAtNextDeployment: ApplicationRole[]; urls: { backend: string; frontend: string } }> {
     const { environment } = run;
     const servers = (await this.api(run, 'GET', 'servers')) as Array<{ is_coolify_host?: boolean; uuid: string }>;

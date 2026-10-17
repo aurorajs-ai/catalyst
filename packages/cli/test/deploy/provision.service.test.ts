@@ -61,6 +61,7 @@ class FakeApplications implements ApplicationPort {
     return (
       this.results.get(target.name) ?? {
         appliesAtNextDeployment: [],
+        appliesOnlyByPush: [],
         changed: [],
         urls: { backend: `https://api.${target.name}.test`, frontend: `https://app.${target.name}.test` },
       }
@@ -368,6 +369,7 @@ describe('ProvisionService', () => {
       platform.ensureResults.set(HOST, { changed: [{ area: 'firewall', description: 'Allow routed HTTP' }] });
       applications.results.set('prod', {
         appliesAtNextDeployment: [],
+        appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'created application prod-backend' }],
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
@@ -385,6 +387,7 @@ describe('ProvisionService', () => {
       const { logger, service } = arrange();
       applications.results.set('prod', {
         appliesAtNextDeployment: ['backend'],
+        appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'variable X updated' }],
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
@@ -400,10 +403,28 @@ describe('ProvisionService', () => {
       expect(output).to.not.include('prod-frontend');
     });
 
+    it('says only a push that changes frontend/ applies a value built into the image, not a dashboard redeploy', async () => {
+      const { logger, service } = arrange();
+      applications.results.set('prod', {
+        appliesAtNextDeployment: ['backend', 'frontend'],
+        appliesOnlyByPush: ['frontend'],
+        changed: [{ area: 'github', description: 'set variable PROD_FRONT_ENV_CONFIGURATION' }],
+        urls: { backend: 'https://b', frontend: 'https://f' },
+      });
+
+      await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
+
+      const line = logger.infos.find((message) => message.startsWith('Configuration changed'))!;
+      expect(line).to.include('prod-frontend');
+      expect(line).to.match(/prod-frontend[^.]*built into the image[^.]*only a push[^.]*frontend\//);
+      expect(line).to.match(/not a (Coolify )?dashboard redeploy/);
+    });
+
     it('names what applies the change: the next deployment of each application, not a deploy command', async () => {
       const { logger, service } = arrange();
       applications.results.set('prod', {
         appliesAtNextDeployment: ['backend', 'frontend'],
+        appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'updated application prod-frontend: domains' }],
         urls: { backend: 'https://b', frontend: 'https://f' },
       });

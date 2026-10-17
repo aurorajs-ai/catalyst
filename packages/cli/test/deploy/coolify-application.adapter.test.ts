@@ -857,15 +857,19 @@ describe('CoolifyApplicationAdapter', () => {
       ]);
     });
 
-    it('takes DATABASE_SCHEMA and DATABASE_USER from the existing resource when the declaration matches it', async () => {
+    it('writes DATABASE_SCHEMA and DATABASE_USER as the existing resource holds them', async () => {
+      // A declaration that differs from the resource is an error, so here the two agree and this
+      // asserts the variable equals the RESOURCE field; that the value is read from the resource
+      // rather than the declaration is pinned by the desired-state unit test (distinct values).
       const rig = arrange();
       await rig.adapter.ensureApplications(makeTarget());
+      const postgres = [...rig.server.resources.values()].find((resource) => resource.kind === 'postgresql')!;
       const backendId = backendOf(rig.server).uuid as string;
       const value = (key: string): string | undefined =>
         rig.server.rows.get(backendId)!.find((row) => row.key === key && !row.is_preview)?.value;
 
-      expect(value('DATABASE_SCHEMA')).to.equal('prod_db');
-      expect(value('DATABASE_USER')).to.equal('prod_user');
+      expect(value('DATABASE_SCHEMA')).to.equal(postgres.postgres_db);
+      expect(value('DATABASE_USER')).to.equal(postgres.postgres_user);
     });
 
     it('stops, naming the environment, both values and the remedy, when the declared database name or user differs from the resource', async () => {
@@ -930,6 +934,47 @@ describe('CoolifyApplicationAdapter', () => {
       const result = await rig.adapter.ensureApplications(target);
 
       expect(result.appliesAtNextDeployment).to.deep.equal(['frontend']);
+    });
+
+    it('is flagged for the backend when only its domain changes on a deployed backend', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.server.deployments.set(backendOf(rig.server).uuid as string, [{ status: 'finished' }]);
+      const target = makeTarget();
+      target.back.domain = 'api-new.example.test';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.changed.map((item) => item.description)).to.deep.equal(['updated application prod-backend: domains']);
+      expect(result.appliesAtNextDeployment).to.deep.equal(['backend']);
+      expect(result.appliesOnlyByPush).to.deep.equal([]);
+    });
+
+    it('flags a deployed frontend whose env_configuration changes, and says only a push applies it', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const frontend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-frontend')!;
+      rig.server.deployments.set(frontend.uuid as string, [{ status: 'finished' }]);
+      const target = makeTarget();
+      target.front.envConfiguration = 'qa';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(rig.cicd.variables.PROD_FRONT_ENV_CONFIGURATION).to.equal('qa');
+      expect(result.appliesAtNextDeployment).to.deep.equal(['frontend']);
+      expect(result.appliesOnlyByPush).to.deep.equal(['frontend']);
+    });
+
+    it('does not flag a frontend that was never deployed when its env_configuration changes', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const target = makeTarget();
+      target.front.envConfiguration = 'qa';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.appliesAtNextDeployment).to.deep.equal([]);
+      expect(result.appliesOnlyByPush).to.deep.equal([]);
     });
 
     it('is not flagged for a domain change on a frontend that was never deployed', async () => {

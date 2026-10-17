@@ -1,6 +1,6 @@
 # The account CI connects as. Its only capability is the forced command in authorized_keys,
 # which starts a Coolify deployment (see files/catalyst-deploy). The Coolify tokens and the
-# <env>.apps files in its home are written by the application layer, not by this role.
+# <project>.<env>.apps files in its home are written by the application layer, not by this role.
 
 # A locked password (`!`) refuses password logins; /bin/sh is required because sshd runs a forced
 # command through the account's login shell, and nologin would never run it. No sudo, and no
