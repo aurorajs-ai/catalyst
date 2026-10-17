@@ -3,9 +3,10 @@ id: T-285
 title: >-
   Responder 403 cuando a una cuenta autenticada le falta el permiso de un
   endpoint @Auth
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17 20:55'
+updated_date: '2026-10-17 22:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
