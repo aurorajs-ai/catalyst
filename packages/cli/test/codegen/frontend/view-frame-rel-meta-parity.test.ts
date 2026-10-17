@@ -41,12 +41,17 @@ const REL_FIELD_NAME = 'item';
 
 // Every widget both shell partials and the form component treat as
 // "relational" (RELATIONAL_TYPES in all three templates) — the full
-// WidgetType enum minus color-picker (no relation binding) and
-// grid-elements-manager (disabled at codegen, never reaches RELATIONAL_TYPES).
+// WidgetType enum minus color-picker and the two string-list widgets (no
+// relation binding) and grid-elements-manager (disabled at codegen, never
+// reaches RELATIONAL_TYPES).
+const NON_RELATIONAL_WIDGET_TYPES = new Set<WidgetType>([
+  WidgetType.COLOR_PICKER,
+  WidgetType.DIALOG_STRING_LIST,
+  WidgetType.GRID_ELEMENTS_MANAGER,
+  WidgetType.INLINE_STRING_LIST,
+]);
 const RELATIONAL_WIDGET_TYPES = Object.values(WidgetType).filter(
-  (widgetType) =>
-    widgetType !== WidgetType.COLOR_PICKER &&
-    widgetType !== WidgetType.GRID_ELEMENTS_MANAGER,
+  (widgetType) => !NON_RELATIONAL_WIDGET_TYPES.has(widgetType),
 );
 
 function relationshipProperty(

@@ -1,0 +1,23 @@
+boundedContextName: iam
+moduleName: string-list-bare
+moduleNames: string-list-bares
+aggregateName: IamStringListBare
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: tags
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar

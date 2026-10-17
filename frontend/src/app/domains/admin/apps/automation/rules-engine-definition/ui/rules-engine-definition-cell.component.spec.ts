@@ -1,7 +1,8 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AsyncSearchSelect } from '@aurora';
+import { AsyncSearchSelect, StringList } from '@aurora';
 import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
@@ -11,6 +12,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { Observable, of, Subject } from 'rxjs';
 import automationEn from '../../../../../../../../public/i18n/automation/en.json';
+import rootEn from '../../../../../../../../public/i18n/en.json';
 import {
   DRAFT_ISSUE,
   type DraftCell,
@@ -22,7 +24,6 @@ import {
   RulesEngineDefinitionCell,
   type RulesEngineOptionsLoader,
 } from './rules-engine-definition-cell.component';
-import { RulesEngineStringListInput } from './rules-engine-string-list-input.component';
 
 const catalog: RulesEngineCatalog = {
   fields: [
@@ -144,7 +145,10 @@ async function setup(options: SetupOptions): Promise<{
     imports: [
       RulesEngineDefinitionCell,
       TranslocoTestingModule.forRoot({
-        langs: { en: {}, 'automation/en': automationEn as unknown as Translation },
+        langs: {
+          en: rootEn as unknown as Translation,
+          'automation/en': automationEn as unknown as Translation,
+        },
         translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
       }),
     ],
@@ -179,6 +183,35 @@ function root(fixture: ComponentFixture<unknown>): HTMLElement {
 
 function inputs(fixture: ComponentFixture<unknown>): HTMLInputElement[] {
   return Array.from(root(fixture).querySelectorAll('input'));
+}
+
+/** The list dialog is portalled into the CDK overlay container, outside the fixture. */
+function overlayElement(): HTMLElement {
+  return TestBed.inject(OverlayContainer).getContainerElement();
+}
+
+function inDialog<T extends HTMLElement>(testId: string): T | null {
+  return overlayElement().querySelector<T>(`[data-testid="string-list-${testId}"]`);
+}
+
+async function openList(fixture: ComponentFixture<unknown>): Promise<void> {
+  (root(fixture).querySelector('[data-testid="string-list-trigger"]') as HTMLElement).click();
+  await settle(fixture);
+}
+
+/** Types into the dialog search box and presses Enter, like a user adding one value. */
+async function submitInDialog(fixture: ComponentFixture<unknown>, text: string): Promise<void> {
+  const input = inDialog<HTMLInputElement>('search')!;
+
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await settle(fixture);
+}
+
+async function applyDialog(fixture: ComponentFixture<unknown>): Promise<void> {
+  inDialog<HTMLButtonElement>('apply')!.click();
+  await settle(fixture);
 }
 
 function selectElement(fixture: ComponentFixture<unknown>): HTMLSelectElement {
@@ -480,18 +513,63 @@ describe('RulesEngineDefinitionCell', () => {
   describe('an action cell', () => {
     it('should type the recipients of FORWARD as an email list', async () => {
       const { fixture, emitted } = await setup({ column: action('a-forward') });
-      const list = fixture.debugElement.query(By.directive(RulesEngineStringListInput));
 
-      expect(list).not.toBeNull();
+      expect(fixture.debugElement.query(By.directive(StringList))).not.toBeNull();
 
-      typeInto(fixture, inputs(fixture)[0], 'not-an-email');
-      (root(fixture).querySelector('button[data-testid="add"]') as HTMLButtonElement).click();
+      await openList(fixture);
+      await submitInDialog(fixture, 'ops@example.com');
       expect(emitted).toEqual([]);
 
-      typeInto(fixture, inputs(fixture)[0], 'ops@example.com');
-      (root(fixture).querySelector('button[data-testid="add"]') as HTMLButtonElement).click();
+      await applyDialog(fixture);
 
       expect(emitted).toEqual([{ value: null, parameters: { recipients: ['ops@example.com'] } }]);
+    });
+
+    it('should reject an invalid email with the automation message and keep the text', async () => {
+      const { fixture, emitted } = await setup({ column: action('a-forward') });
+
+      await openList(fixture);
+      await submitInDialog(fixture, 'not-an-email');
+
+      expect(inDialog('error')!.textContent).toContain(
+        'not-an-email is not a valid email address.',
+      );
+      expect(inDialog<HTMLInputElement>('search')!.value).toBe('not-an-email');
+      expect(inDialog<HTMLButtonElement>('apply')!.disabled).toBe(true);
+      expect(emitted).toEqual([]);
+    });
+
+    it('should reject a duplicate email', async () => {
+      const { fixture, emitted } = await setup({
+        column: action('a-forward'),
+        cell: { value: null, parameters: { recipients: ['ops@example.com'] } },
+      });
+
+      await openList(fixture);
+      await submitInDialog(fixture, 'ops@example.com');
+
+      expect(inDialog('error')!.textContent).toContain('is already in the list');
+      expect(emitted).toEqual([]);
+    });
+
+    it('should open the email list view-only when the cell is disabled', async () => {
+      const { fixture } = await setup({ column: action('a-forward'), disabled: true });
+      const list = fixture.debugElement.query(By.directive(StringList)).componentInstance;
+
+      expect(list.disabled()).toBe(true);
+
+      await openList(fixture);
+
+      expect(inDialog('apply')).toBeNull();
+      expect(inDialog('bulk-toggle')).toBeNull();
+    });
+
+    it('should keep the email placeholder the old input showed', async () => {
+      const { fixture } = await setup({ column: action('a-forward') });
+
+      await openList(fixture);
+
+      expect(inDialog<HTMLInputElement>('search')!.placeholder).toBe('name@example.com');
     });
 
     it('should type the days of HOLD as a number, not as text', async () => {
