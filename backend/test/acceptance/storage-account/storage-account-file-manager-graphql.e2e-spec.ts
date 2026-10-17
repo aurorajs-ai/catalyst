@@ -363,6 +363,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
 
       expect(res.body.errors).toBeDefined();
       expect(res.body.errors[0].message).toContain('Forbidden');
+      expect(res.body.errors[0].extensions.code).toBe('FORBIDDEN');
     } finally {
       await scopedApp.close();
     }

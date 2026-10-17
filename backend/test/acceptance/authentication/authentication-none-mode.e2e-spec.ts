@@ -118,11 +118,9 @@ describe('Authentication none-mode (e2e)', () => {
     await request(app.getHttpServer()).get('/public').expect(200);
   });
 
-  it('GET /protected returns 401 with statusCode:403 in body (anonymous has no permissions)', async () => {
-    // AuthorizationPermissionsGuard throws UnauthorizedException (HTTP 401) with body statusCode:403.
-    // The HTTP status is 401 because NestJS maps UnauthorizedException → 401.
-    // The body carries statusCode:403 to signal permission denial vs. missing authentication.
-    const res = await request(app.getHttpServer()).get('/protected').expect(401);
+  it('GET /protected returns 403 with statusCode:403 in body (anonymous has no permissions)', async () => {
+    // The anonymous account is authenticated (none mode) but holds no permission.
+    const res = await request(app.getHttpServer()).get('/protected').expect(403);
     expect(res.body.statusCode).toBe(403);
   });
 });
