@@ -94,6 +94,7 @@ describe('o-auth — client credentials grant (e2e)', () => {
     method: 'CLIENT_SECRET_BASIC' | 'NONE';
     grantType: 'CLIENT_CREDENTIALS' | 'AUTHORIZATION_CODE';
     label: string;
+    clientIsActive?: boolean;
   }): Promise<Provisioned> => {
     const applicationId = randomUUID();
     const code = `e2e-cc-${options.label}-${RUN_KEY}`;
@@ -106,7 +107,7 @@ describe('o-auth — client credentials grant (e2e)', () => {
     `);
     await db.execute(sql`
       INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, created_at)
-      VALUES (${clientId}, ${options.grantType}, ${`E2E CC ${options.label} client`}, false, true, NOW())
+      VALUES (${clientId}, ${options.grantType}, ${`E2E CC ${options.label} client`}, false, ${options.clientIsActive ?? true}, NOW())
     `);
     await db.execute(sql`
       INSERT INTO o_auth_application_client (application_id, client_id)
@@ -327,6 +328,7 @@ describe('o-auth — client credentials grant (e2e)', () => {
       // The permissions guard throws an UnauthorizedException whose body says 403/Forbidden (the
       // HTTP status is 401). That body is what tells a missing permission apart from a bearer the
       // guard rejected (`invalid_token`), which proves the token was accepted AND authorized.
+      expect(res.status).toBe(401);
       expect(res.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
     });
   });
@@ -418,6 +420,23 @@ describe('o-auth — client credentials grant (e2e)', () => {
       expect(res.body.error).toBe('unauthorized_client');
       expect(await credentialRowsOf([inactiveId, userId])).toBe(0);
       expect(await accessRowsOf([lonely.clientId as string])).toBe(0);
+    });
+
+    it('treats an inactive CLIENT_CREDENTIALS client as nonexistent even with an active SERVICE account', async () => {
+      const dormant = await provisionApplication({
+        method: 'CLIENT_SECRET_BASIC',
+        grantType: 'CLIENT_CREDENTIALS',
+        label: 'inactiveclient',
+        clientIsActive: false,
+      });
+      const dormantServiceId = await insertServiceAccount(dormant.clientId as string);
+
+      const res = await clientCredentials(dormant.code);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('unauthorized_client');
+      expect(await credentialRowsOf([dormantServiceId])).toBe(0);
+      expect(await accessRowsOf([dormant.clientId as string])).toBe(0);
     });
 
     it('fails closed with a 500 when the client has two active SERVICE accounts', async () => {

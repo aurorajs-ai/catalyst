@@ -33,7 +33,7 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
-  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
+  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE', isActive: true }],
   ...overrides,
 });
 
@@ -89,7 +89,7 @@ describe('oAuthResolveApplicationClient', () => {
       vi
         .fn()
         .mockResolvedValue(
-          buildApplication({ clients: [{ id: 'x', grantType: 'REFRESH_TOKEN' }] }),
+          buildApplication({ clients: [{ id: 'x', grantType: 'REFRESH_TOKEN', isActive: true }] }),
         ),
     );
 
@@ -112,8 +112,8 @@ describe('oAuthResolveApplicationClient', () => {
       vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },
-            { id: 'cli-b', grantType: 'AUTHORIZATION_CODE' },
+            { id: 'cli-a', grantType: 'AUTHORIZATION_CODE', isActive: true },
+            { id: 'cli-b', grantType: 'AUTHORIZATION_CODE', isActive: true },
           ],
         }),
       ),
@@ -132,8 +132,8 @@ describe('oAuthResolveApplicationClient', () => {
       vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cli-auth', grantType: 'AUTHORIZATION_CODE' },
-            { id: 'cli-ref', grantType: 'REFRESH_TOKEN' },
+            { id: 'cli-auth', grantType: 'AUTHORIZATION_CODE', isActive: true },
+            { id: 'cli-ref', grantType: 'REFRESH_TOKEN', isActive: true },
           ],
         }),
       ),
@@ -158,7 +158,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
 
   const buildAppWithAuthCodeClient = (overrides: Record<string, unknown> = {}) =>
     buildApplication({
-      clients: [{ id: AUTH_CODE_CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
+      clients: [{ id: AUTH_CODE_CLIENT_ID, grantType: 'AUTHORIZATION_CODE', isActive: true }],
       ...overrides,
     });
 
@@ -248,7 +248,9 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
       vi
         .fn()
         .mockResolvedValue(
-          buildApplication({ clients: [{ id: 'cli-x', grantType: 'REFRESH_TOKEN' }] }),
+          buildApplication({
+            clients: [{ id: 'cli-x', grantType: 'REFRESH_TOKEN', isActive: true }],
+          }),
         ),
     );
 
@@ -263,8 +265,8 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
       vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },
-            { id: 'cli-b', grantType: 'AUTHORIZATION_CODE' },
+            { id: 'cli-a', grantType: 'AUTHORIZATION_CODE', isActive: true },
+            { id: 'cli-b', grantType: 'AUTHORIZATION_CODE', isActive: true },
           ],
         }),
       ),
@@ -282,8 +284,8 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
 describe('oAuthSelectApplicationClient', () => {
   it('returns the single client matching the grant type', () => {
     const clients = [
-      { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },
-      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS' },
+      { id: 'cli-a', grantType: 'AUTHORIZATION_CODE', isActive: true },
+      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS', isActive: true },
     ] as never;
 
     const client = oAuthSelectApplicationClient(
@@ -296,7 +298,7 @@ describe('oAuthSelectApplicationClient', () => {
   });
 
   it('throws UnauthorizedClientError when no client matches', () => {
-    const clients = [{ id: 'cli-a', grantType: 'AUTHORIZATION_CODE' }] as never;
+    const clients = [{ id: 'cli-a', grantType: 'AUTHORIZATION_CODE', isActive: true }] as never;
 
     expect(() =>
       oAuthSelectApplicationClient(
@@ -310,8 +312,8 @@ describe('oAuthSelectApplicationClient', () => {
   it('throws InternalServerErrorException when two clients match', () => {
     const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const clients = [
-      { id: 'cli-a', grantType: 'CLIENT_CREDENTIALS' },
-      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS' },
+      { id: 'cli-a', grantType: 'CLIENT_CREDENTIALS', isActive: true },
+      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS', isActive: true },
     ] as never;
 
     expect(() =>
@@ -322,5 +324,51 @@ describe('oAuthSelectApplicationClient', () => {
       ),
     ).toThrow(InternalServerErrorException);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('ambiguous configuration'));
+  });
+
+  it('treats an inactive client as nonexistent: only inactive candidates -> UnauthorizedClientError', () => {
+    const clients = [{ id: 'cli-a', grantType: 'CLIENT_CREDENTIALS', isActive: false }] as never;
+
+    expect(() =>
+      oAuthSelectApplicationClient(
+        clients,
+        APPLICATION_CODE,
+        OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
+      ),
+    ).toThrow(UnauthorizedClientError);
+  });
+
+  it('discards an inactive client before counting: one active plus one inactive selects the active one', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const clients = [
+      { id: 'cli-old', grantType: 'CLIENT_CREDENTIALS', isActive: false },
+      { id: 'cli-live', grantType: 'CLIENT_CREDENTIALS', isActive: true },
+    ] as never;
+
+    const client = oAuthSelectApplicationClient(
+      clients,
+      APPLICATION_CODE,
+      OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
+    );
+
+    expect(client.id).toBe('cli-live');
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('still fails with a 500 for two ACTIVE clients of the same grant', () => {
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const clients = [
+      { id: 'cli-a', grantType: 'AUTHORIZATION_CODE', isActive: true },
+      { id: 'cli-b', grantType: 'AUTHORIZATION_CODE', isActive: true },
+      { id: 'cli-c', grantType: 'AUTHORIZATION_CODE', isActive: false },
+    ] as never;
+
+    expect(() =>
+      oAuthSelectApplicationClient(
+        clients,
+        APPLICATION_CODE,
+        OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
+      ),
+    ).toThrow(InternalServerErrorException);
   });
 });

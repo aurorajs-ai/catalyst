@@ -12,11 +12,16 @@ const logger = new Logger('oAuthResolveApplicationClient');
 
 /**
  * Phase 2 of client resolution (shared between `oAuthResolveApplicationClient`,
- * `oAuthResolveApplicationClientWithoutSecret` and the client credentials grant): selects the unique OAuthClient whose
- * grantType matches the requested grant.
+ * `oAuthResolveApplicationClientWithoutSecret` and the client credentials grant): selects the
+ * unique OAuthClient whose grantType matches the requested grant.
  *
- *   - 0 matches → UnauthorizedClientError.
- *   - >1 matches → server-side misconfiguration → InternalServerErrorException (never a
+ * An inactive client is treated exactly as if it did not exist (the `isActive` contract of
+ * `OAuthClient`): it is discarded BEFORE the candidates are counted, so a lone inactive client is
+ * `UnauthorizedClientError` and an inactive one next to an active one never makes the pick
+ * ambiguous. The rule has no identifier until `/business-rules:promote` assigns it.
+ *
+ *   - 0 active matches → UnauthorizedClientError.
+ *   - >1 active matches → server-side misconfiguration → InternalServerErrorException (never a
  *     heuristic pick).
  */
 export const oAuthSelectApplicationClient = (
@@ -25,7 +30,8 @@ export const oAuthSelectApplicationClient = (
   grantType: OAuthClientGrantTypeEnum,
 ): OAuthClient => {
   const matching = (clients ?? []).filter(
-    (client): client is OAuthClient => !!client && client.grantType === grantType,
+    (client): client is OAuthClient =>
+      !!client && client.isActive && client.grantType === grantType,
   );
 
   if (matching.length === 0) throw new UnauthorizedClientError();
