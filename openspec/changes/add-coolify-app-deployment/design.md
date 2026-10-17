@@ -633,7 +633,51 @@ Measurements. They are deferrable, because each one is a task scheduled before t
     - **Guide gaps found (AC5), closed in 56ce078a6:** the run measured both settings working (sign-in 204 with `local-provider` and the bootstrap admin); the guide now documents them. The password log line found in the same run is fixed in 0df02532c.
       1. The guide names no way to create the first user. Under `NODE_ENV=production` it needs `BOOTSTRAP_SEED=true`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, at least for the first deployment.
       2. The guide's variable table lacks `OAUTH_STRATEGY`. Its default `none` refuses every sign-in (`500`), and `identity` needs `local-provider`.
-  - **Final run [STOPPED 2026-10-17 at the first `provision`, by a product defect on Ubuntu 26.04].**
+  - **Final run [MEASURED 2026-10-17 on `95a02cade`, after the 26.04 stop recorded below was fixed in f77a19913]. Items 1–8 pass.**
+    - **Setup.**
+      - The CLI: a new `npm pack` of `95a02cade`, installed from the tarball.
+      - The project: the same `catalyst-final` project as the stopped attempt (case 2: `api-final.194.164.160.215.sslip.io` and `app-final.194.164.160.215.sslip.io`, no DNS provider). `catalyst pipeline --force` took the HEAD set (with `concurrency`), committed on top of `main`.
+      - The project's Coolify resources from the stopped attempt were reused by name. The earlier project `aurora-catalyst-test` was left running beside them.
+    - **Resume `provision`:** exit 0.
+      - Server layer: 3 items (`packages: Refresh the package index`, `deploy: Write the deploy authorized_keys`, `deploy: Install the deploy script`).
+      - Application layer: 4 items (`trigger: wrote the application uuids of prod`, `trigger: issued the deploy token of prod`, `github: set secret PROD_DEPLOY_SSH_KEY`, `github: set variable PROD_DEPLOY_SSH_KEY_FINGERPRINT`).
+      - The server now holds `catalyst-final.prod.apps`, `catalyst-final.prod.token`, the Coolify token `catalyst-deploy-catalyst-final.prod` and the entry `restrict,command="/usr/local/lib/catalyst/catalyst-deploy catalyst-final.prod" … catalyst-deploy-catalyst-final.prod`. No temp file is left.
+      - The old env-only entry (`… catalyst-deploy prod`) is gone from `authorized_keys`. **The old `prod.apps`, `prod.token` and the Coolify token `catalyst-deploy-prod` remain**, and `provision audit` does not report them. Decision 11 promises only that the old entry is dropped.
+    - **1. Following the guide:** no step outside the guide, apart from the test-repository artefacts: the commit on top of `main`'s history, and `pipeline --force` to refresh a set copied by an older CLI.
+      - `catalyst deploy` pushed `environments/prod` fast-forward, and the whole workflow was green (backend and frontend).
+      - The boot log holds `IamBootstrapSeeder done — admin login ready: carlos.rodriguez@avvale.com`: 1 line with the email, **0 lines with the password**.
+      - `POST https://api-final…/api/o-auth/sign-in` with the bootstrap admin, the frontend's `Origin` and the body the frontend's adapter sends → `204` and a `hub_session` cookie. The cookie came without the `Secure` attribute over HTTPS; the guide names no `OAUTH_SESSION_COOKIE_SECURE`.
+    - **2. Case 2 with HTTPS: Let's Encrypt issued valid certificates.**
+      - `curl` without `-k`: `https://api-final…/api/health` → `200 {"status":"ok",…}` and `https://app-final…/` → `200`, verify result 0.
+      - Issuers: `C=US, O=Let's Encrypt, CN=YR2` (api, valid 2026-10-17 to 2027-01-15) and `CN=YR1` (app).
+      - `http://` → `302` to `https://`.
+      - CORS preflight from `https://app-final…`: `access-control-allow-origin` with that origin and `access-control-allow-credentials: true`.
+    - **3. JWKS:** `GET https://api-final…/.well-known/jwks.json` → `200`, one key (`RSA`, `RS256`, `use: sig`, `kid eb4ea07eaab36323`), whose `n` and `e` equal those of `backend/oauth-public.key`. On the laptop, `oauth-private.key` is `0600`.
+    - **4. Uploads survive a deployment.** The scaffold offers no simple anonymous upload endpoint, so I wrote a file into the mount with `docker exec` (`/app/backend/public/probe-upload.txt`, volume `<backend uuid>-uploads-public`). It was still there after two backend redeployments through the workflow (new containers `…T075824` and `…T080703`). The file is not served at `/probe-upload.txt` (`404`); `STORAGE_ACCOUNT_PUBLIC_PATH` is not in the guide, and serving uploads is not this item.
+    - **5. Path filter:**
+      - a `backend/`-only commit: `deploy-backend=success`, `deploy-frontend=skipped` (the frontend container unchanged);
+      - a `pnpm-lock.yaml`-only commit (a trailing newline): both jobs ran and succeeded (new frontend and backend containers).
+    - **8. Notice:** changing `front.domain` to `app2-final…` gave `updated application prod-frontend: domains` and `Configuration changed on prod-frontend: it applies at that application's next deployment, a push to environments/prod that changes its folder (backend/ or frontend/), or a redeploy from the Coolify dashboard.` Reverting printed the same pair.
+    - **6. Idempotence:** two more `provision` runs: `0 item(s) changed` and `0 application item(s) changed` both times. `provision audit` exited 0 with `No drift`.
+    - **7. Two projects on one server.** I ran `provision` for `aurora-catalyst-test` (its re-run directory, HEAD CLI) after `catalyst-final` was deployed.
+      - It reported 1 server item (`deploy: Write the deploy authorized_keys`) and 4 application items (apps file, a new token, the secret, then the fingerprint).
+      - **Coexistence:** the server holds both entries (`catalyst-deploy-aurora-catalyst-test.prod`, `catalyst-deploy-catalyst-final.prod`), both `.apps` files (each with its own project's uuids), both `.token` files and both Coolify tokens. `catalyst-final`'s files kept their timestamps.
+      - **Each key deploys only its own applications.** Both projects push to the same repository and environment, so their `PROD_*` GitHub settings collide (handled below). I used the forced command with each project's private half, captured by a laptop `gh` shim when `provision` wrote the secret:
+        - `catalyst-final`'s key with `frontend` → deployment `vjmtdip2m82gf84l3umzyvff` of `catalyst-final/prod-frontend`, `finished`;
+        - `aurora-catalyst-test`'s key → deployment `vtyspwt1ok72zplsz1qg4qqw` of `aurora-catalyst-test/prod-frontend`, `finished`.
+      - **The GitHub collision:** the second project's `provision` rotated `PROD_DEPLOY_SSH_KEY` and its fingerprint to its own key. A workflow run of `catalyst-final` would now fail at its deploy step, and its next `provision` would rotate them back. This comes from sharing one repository and environment between two projects in the test (the owner gave one throwaway repository and no other). It is not a server-side collision.
+      - **After:** `provision audit` from both projects exited 0 with `No drift`, and a second `provision` of `aurora-catalyst-test` reported 0 items.
+      - The old env-only entry was already gone after `catalyst-final`'s first `provision`, so the audit never had one to report. The old files and token remain (see above).
+    - **AC3:** 0 occurrences of 6 secrets (an OAuth private key line, the GHCR token, the Coolify admin password, the PostgreSQL, Redis and bootstrap-admin passwords) in:
+      - 8 console outputs and about 1.57 M laptop `ps` lines;
+      - the server `ps` sample;
+      - the shims' argv logs;
+      - every `environments/prod` workflow log (22 139 lines);
+      - the current backend container log;
+      - the git history.
+
+      The remote tree has the 4 dotfiles.
+  - **Final run, first attempt [STOPPED 2026-10-17 at the first `provision`, by a product defect on Ubuntu 26.04; fixed in f77a19913].**
     - **Setup.**
       - A new `npm pack` of `d18145c75`, and a new project built following only the final guide: `catalyst new`, `add identity`, `git init -b main`, `db:generate`, the age key and `.sops.yaml`, the guide's variable table (`OAUTH_STRATEGY=local-provider`, `BOOTSTRAP_*`, the test mailer), `catalyst pipeline`, `env encrypt`, commit, `remote add`, push.
       - Case 2: `back.domain: api-final.194.164.160.215.sslip.io` and `front.domain: app-final.194.164.160.215.sslip.io`, no DNS provider, with the `https://` URLs written before the first deploy.
