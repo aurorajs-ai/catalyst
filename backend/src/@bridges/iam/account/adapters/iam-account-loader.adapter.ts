@@ -1,5 +1,9 @@
-import { IamAccount, IamRole, IamTenant } from '@api/graphql.js';
-import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
+import { IamAccount, IamAccountTypeEnum, IamRole, IamTenant } from '@api/graphql.js';
+import {
+  IamFindAccountService,
+  IamGetAccountsService,
+  IamUpdateAccountByIdService,
+} from '@app/iam/account/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
@@ -14,6 +18,7 @@ import type {
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   type IAccountCacheInvalidator,
+  type ServiceAccountLookup,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -24,6 +29,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
 
   constructor(
     private readonly findAccount: IamFindAccountService,
+    private readonly getAccounts: IamGetAccountsService,
     private readonly updateAccountById: IamUpdateAccountByIdService,
     private readonly getRoles: IamGetRolesService,
     private readonly getTenants: IamGetTenantsService,
@@ -202,6 +208,35 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     // plain object before applying whichever refresh(es) actually changed something.
     const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
     return mapToAuthenticatedAccount({ ...plain, ...overrides });
+  }
+
+  /**
+   * SERVICE account of an OAuth client. `limit: 2` is enough to tell one from many; the cardinality
+   * policy (what to do with `none` / `ambiguous`) belongs to the consumer, this only reports.
+   * The single match goes through `loadById`, so the dPermissions/dTenants refresh, the
+   * change-only write and the cache eviction are the existing ones, not a second copy.
+   *
+   * @rule BR-IAM-ACCOUNT-007
+   */
+  async loadServiceAccountByClientId(
+    clientId: string,
+    options?: IAccountLoaderOptions,
+  ): Promise<ServiceAccountLookup> {
+    const accounts = await this.getAccounts.main({
+      where: {
+        type: { eq: IamAccountTypeEnum.SERVICE },
+        clientId: { eq: clientId },
+        isActive: { eq: true },
+      },
+      limit: 2,
+    } satisfies QueryStatement);
+
+    if (accounts.length === 0) return { kind: 'none' };
+    if (accounts.length > 1) return { kind: 'ambiguous', count: accounts.length };
+
+    // The row can be deleted between the lookup and this load.
+    const account = await this.loadById(accounts[0].id, options);
+    return account ? { kind: 'found', account } : { kind: 'none' };
   }
 
   /** Best-effort: a cache eviction failure must never fail token issuance. */
