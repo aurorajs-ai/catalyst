@@ -183,7 +183,8 @@ the permission of every part it changes; deleting a column also deletes its cell
 structure permission alone. A caller without a valid token SHALL be rejected with 401, and one
 lacking a required permission SHALL be rejected before any write: the save rejects a missing part
 permission with 403; an operation whose single permission is checked by the `@Auth` guard is
-rejected the way that guard rejects (GraphQL 403; REST HTTP 401 with body `statusCode: 403`).
+rejected the way that guard rejects: REST HTTP 403 with body `statusCode: 403`; GraphQL
+`originalError.statusCode` 403 and `extensions.code` `FORBIDDEN`.
 
 #### Scenario: Rows-only editor changes a row
 

@@ -372,8 +372,9 @@ Two patterns coexist, both real:
 
 For any e2e test of an `@Auth('<permission>')`-protected endpoint, the authenticated account MUST
 hold that permission in its `dPermissions.all`. `AuthorizationPermissionsGuard` reads
-`user.dPermissions.all` and compares via `Arr.intersects` — no match throws `UnauthorizedException`
-(`statusCode: 403`). See `catalyst-nestjs-primitives` for the convention.
+`user.dPermissions.all` and compares via `Arr.intersects` — no match throws `ForbiddenException`
+(HTTP 403; over GraphQL the response is 200 with `extensions.code: 'FORBIDDEN'` and
+`extensions.originalError.statusCode: 403`). See `catalyst-nestjs-primitives` for the convention.
 
 ## Anti-patterns
 

@@ -881,7 +881,7 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
 
       const res = await reset(withoutPermission, target.accountId);
 
-      expect([401, 403]).toContain(res.status);
+      expect(res.status).toBe(403);
       expect(res.body.statusCode).toBe(403);
       expect(await userRow(target.userId)).toEqual(before);
     });
