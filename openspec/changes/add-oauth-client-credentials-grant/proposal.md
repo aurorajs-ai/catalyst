@@ -41,6 +41,7 @@ None. The grant is one more variant of the existing token endpoint; a separate c
 ### Nuevas
 
 - en `o-auth/access-token` — El grant client_credentials emite el token para la única cuenta SERVICE activa vinculada al cliente CLIENT_CREDENTIALS: sin ninguna, `unauthorized_client`; con más de una, error 500 sin elegir.
+- en `o-auth/client` (prefijo BR-OAUTH-CLIENT, agregado nuevo) — Un cliente inactivo se trata como inexistente en todos los grants del endpoint de token: se descarta antes de contar candidatos, así que uno inactivo junto a uno activo del mismo grant no es ambiguo. Casos: (1) solo hay cliente inactivo para el grant → `unauthorized_client`, igual que sin cliente; (2) un cliente activo y otro inactivo del mismo grant → se elige el activo, sin error 500; (3) dos activos del mismo grant → error 500 sin elegir; (4) refresh_token con cliente emisor inactivo → `unauthorized_client`, igual que un cliente emisor que no pertenece a la aplicación, antes de rotar nada; (5) authorization_code con cliente inactivo → `unauthorized_client`, sin consumir el código.
 
 ## Harness rules applicable
 

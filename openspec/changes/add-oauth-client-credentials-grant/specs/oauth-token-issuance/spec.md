@@ -6,6 +6,8 @@ The system MUST expose a single token endpoint at `POST /api/o-auth/token` that 
 
 The endpoint SHALL support exactly three values of the `grant_type` body parameter: `refresh_token`, `authorization_code` and `client_credentials`. Any other value — `password` included — MUST be rejected with HTTP 400 and body `{ "error": "unsupported_grant_type" }`.
 
+An `OAuthClient` with `isActive = false` MUST be treated exactly as if it did not exist, in every grant: it is discarded before the application's clients are counted for the requested grant, so an application whose only client for that grant is inactive is refused as `unauthorized_client`, and an inactive client next to an active one of the same grant never makes the selection ambiguous. A refresh token whose issuing client is inactive is refused exactly like one whose issuing client does not belong to the authenticated application.
+
 #### Scenario: Endpoint mounted at /api/oauth/token
 
 - **WHEN** the application boots with `OAUTH_STRATEGY=local-provider`
@@ -40,6 +42,26 @@ The endpoint SHALL support exactly three values of the `grant_type` body paramet
 
 - **WHEN** a client authenticates successfully but the application has NO linked `OAuthClient` whose `grantType` matches the requested `grant_type`
 - **THEN** the response is HTTP 400 with body `{ "error": "unauthorized_client" }`
+
+#### Scenario: Inactive client is treated as nonexistent for authorization_code
+
+- **GIVEN** an authenticated application whose only `AUTHORIZATION_CODE` client has `isActive = false`
+- **WHEN** it sends `grant_type=authorization_code` with an otherwise valid code
+- **THEN** the response is HTTP 400 with body `{ "error": "unauthorized_client" }`, the same as an application with no such client
+- **AND** the code is not consumed and no token is issued
+
+#### Scenario: Inactive issuing client is treated as unknown for refresh_token
+
+- **GIVEN** a refresh token whose issuing client now has `isActive = false`
+- **WHEN** the authenticated application sends `grant_type=refresh_token` with it
+- **THEN** the response is HTTP 400 with body `{ "error": "unauthorized_client" }`, the same as for an issuing client that does not belong to the application
+- **AND** nothing is rotated or revoked and no token is issued
+
+#### Scenario: Inactive client next to an active one is not ambiguous
+
+- **GIVEN** an application with one active and one inactive client of the same grant
+- **WHEN** a request for that grant is processed
+- **THEN** the active client is selected and the response is not HTTP 500
 
 #### Scenario: Unknown grant_type rejected
 
@@ -204,7 +226,7 @@ The refresh behavior itself (recompute from current roles, write-only-if-changed
 
 ### Requirement: Client credentials grant issues an access token for the client's service account
 
-When `grant_type=client_credentials`, the endpoint SHALL authenticate the client as defined by "Client authentication follows the application's declared token endpoint auth method" and resolve the application's unique `OAuthClient` of grant type `CLIENT_CREDENTIALS` (zero → `unauthorized_client`; more than one → HTTP 500). Only confidential clients MAY use this grant (RFC 6749 §4.4): an application that declares `tokenEndpointAuthMethod = NONE` MUST be refused with HTTP 400 `unauthorized_client`, decided from the declared method, never from what the request carries. A `scope` parameter MUST be accepted and ignored. No other body parameter is required.
+When `grant_type=client_credentials`, the endpoint SHALL authenticate the client as defined by "Client authentication follows the application's declared token endpoint auth method" and resolve the application's unique `OAuthClient` of grant type `CLIENT_CREDENTIALS` (zero → `unauthorized_client`; more than one → HTTP 500). Only confidential clients MAY use this grant (RFC 6749 §4.4): an application that declares `tokenEndpointAuthMethod = NONE` MUST be refused with HTTP 400 `unauthorized_client`, decided from the declared method, never from what the request carries. An inactive `CLIENT_CREDENTIALS` client counts as absent. A `scope` parameter MUST be accepted and ignored. No other body parameter is required.
 
 The token SHALL act as the client's SERVICE account: the single `IamAccount` with `type = SERVICE`, `isActive = true` and `clientId` equal to the resolved `CLIENT_CREDENTIALS` client. The resolution MUST be reached through the cross-BC account loader port, never by o-auth reading IAM directly (HR-PORTS-001, HR-BRIDGES-003). When no such account exists the response MUST be HTTP 400 `unauthorized_client`; when more than one exists the response MUST be HTTP 500 and no account is picked (server misconfiguration). The resolved account MUST be loaded with the issuance refresh of `dPermissions` and `dTenants` (BR-IAM-ACCOUNT-007, BR-IAM-ACCOUNT-004), and an account that turns out missing or inactive at that load MUST receive no token, with the same `unauthorized_client` response (extends BR-OAUTH-ACCESSTOKEN-006).
 
@@ -233,7 +255,8 @@ When the active `OAUTH_STRATEGY` disables token issuance, the grant MUST answer 
 - **GIVEN** a client credentials token whose SERVICE account holds, through its roles, the permission an `@Auth`-protected endpoint requires
 - **WHEN** that endpoint is called with `Authorization: Bearer <access_token>`
 - **THEN** the request is processed and the principal is the SERVICE account
-- **AND** the same token is refused with HTTP 403 by an endpoint whose permission the account does not hold
+- **AND** the same token is refused by the permissions guard, with HTTP 401 and body `{ statusCode: 403, error: 'Forbidden' }`, by an endpoint whose permission the account does not hold
+- **AND** this status is pre-existing `AuthorizationPermissionsGuard` behaviour outside this change; moving the guard to HTTP 403 is tracked as a separate task
 
 #### Scenario: Wrong secret and unknown client are indistinguishable
 
@@ -245,6 +268,13 @@ When the active `OAUTH_STRATEGY` disables token issuance, the grant MUST answer 
 
 - **WHEN** a correctly authenticated application with no linked `OAuthClient` of grant type `CLIENT_CREDENTIALS` requests `grant_type=client_credentials`
 - **THEN** the response is HTTP 400 with `error: "unauthorized_client"`
+
+#### Scenario: Inactive client credentials client is refused
+
+- **GIVEN** an application whose only `CLIENT_CREDENTIALS` client has `isActive = false`, with an active SERVICE account linked to it
+- **WHEN** the application authenticates and requests `grant_type=client_credentials`
+- **THEN** the response is HTTP 400 with `error: "unauthorized_client"`
+- **AND** no token is signed and no access-token or credential row is written
 
 #### Scenario: Public client is refused
 
