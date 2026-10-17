@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-16 17:34'
-updated_date: '2026-10-17 20:18'
+updated_date: '2026-10-17 20:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -94,6 +94,17 @@ Pendiente de medir en la exploración:
 - #5: .claude/skills/catalyst-schema/front-presentation.md; spec delta frontend-module-generator.
 - #6: avvale/aurora-json-schema#10, fusionada el 2026-10-17.
 - #7: rules-engine-string-list-input borrado; editor y celda usan au-string-list; 283 tests de string-list y automation en verde.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex con parche de dependencia y cambios en la plantilla del generador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #461
 <!-- SECTION:NOTES:END -->
 
 ## Comments
