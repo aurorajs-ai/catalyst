@@ -11,7 +11,6 @@ import {
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
 // Sub-barrel imports, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/errors` and
 // `domain/ports` are both zero-side-effect (plain error classes; interfaces + Symbol tokens).
@@ -39,8 +38,8 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   secret: APPLICATION_SECRET,
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
   clients: [
-    { id: 'code-client-0000', grantType: 'AUTHORIZATION_CODE' },
-    { id: CC_CLIENT_ID, grantType: 'CLIENT_CREDENTIALS' },
+    { id: 'code-client-0000', grantType: 'AUTHORIZATION_CODE', isActive: true },
+    { id: CC_CLIENT_ID, grantType: 'CLIENT_CREDENTIALS', isActive: true },
   ],
   ...overrides,
 });
@@ -71,14 +70,12 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
   let accountLoader: { loadById: Mock; loadServiceAccountByClientId: Mock };
   let jwtSigner: { signAccess: Mock; signRefresh: Mock };
   let createAccessToken: { main: Mock };
-  let createRefreshToken: { main: Mock };
   let createCredential: { main: Mock };
 
   const expectNothingSignedOrWritten = () => {
     expect(jwtSigner.signAccess).not.toHaveBeenCalled();
     expect(jwtSigner.signRefresh).not.toHaveBeenCalled();
     expect(createAccessToken.main).not.toHaveBeenCalled();
-    expect(createRefreshToken.main).not.toHaveBeenCalled();
     expect(createCredential.main).not.toHaveBeenCalled();
   };
 
@@ -98,7 +95,6 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       signRefresh: vi.fn(),
     };
     createAccessToken = { main: vi.fn().mockResolvedValue(undefined) };
-    createRefreshToken = { main: vi.fn() };
     createCredential = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -108,7 +104,6 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
         { provide: OAuthCreateAccessTokenService, useValue: createAccessToken },
-        { provide: OAuthCreateRefreshTokenService, useValue: createRefreshToken },
         { provide: OAuthCreateCredentialService, useValue: createCredential },
       ],
     }).compile();
@@ -175,11 +170,10 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       );
     });
 
-    it('issues no refresh token: no refresh signing and no refresh row (RFC 6749 §4.4.3)', async () => {
+    it('issues no refresh token: no refresh signing (RFC 6749 §4.4.3)', async () => {
       await service.main(buildInput());
 
       expect(jwtSigner.signRefresh).not.toHaveBeenCalled();
-      expect(createRefreshToken.main).not.toHaveBeenCalled();
     });
 
     it('answers { access_token, token_type, expires_in } with no refresh_token key', async () => {
@@ -236,7 +230,20 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
     it('refuses an application without a CLIENT_CREDENTIALS client with unauthorized_client', async () => {
       findApplication.main.mockResolvedValue(
         buildApplication({
-          clients: [{ id: 'code-client-0000', grantType: 'AUTHORIZATION_CODE' }],
+          clients: [{ id: 'code-client-0000', grantType: 'AUTHORIZATION_CODE', isActive: true }],
+        }),
+      );
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
+
+      expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expectNothingSignedOrWritten();
+    });
+
+    it('treats an inactive CLIENT_CREDENTIALS client as nonexistent: unauthorized_client, nothing written', async () => {
+      findApplication.main.mockResolvedValue(
+        buildApplication({
+          clients: [{ id: CC_CLIENT_ID, grantType: 'CLIENT_CREDENTIALS', isActive: false }],
         }),
       );
 
@@ -251,8 +258,8 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       findApplication.main.mockResolvedValue(
         buildApplication({
           clients: [
-            { id: 'cc-a', grantType: 'CLIENT_CREDENTIALS' },
-            { id: 'cc-b', grantType: 'CLIENT_CREDENTIALS' },
+            { id: 'cc-a', grantType: 'CLIENT_CREDENTIALS', isActive: true },
+            { id: 'cc-b', grantType: 'CLIENT_CREDENTIALS', isActive: true },
           ],
         }),
       );
