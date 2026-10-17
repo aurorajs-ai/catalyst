@@ -113,7 +113,8 @@ class FakeServer implements RemoteShellPort {
       }
 
       case 'install': {
-        this.files.set(argv.at(-1)!, stdin ?? '');
+        // The apps file is written to a temp file and renamed: the file that ends up holding the content.
+        this.files.set(/mv -f \S+ (\S+)$/.exec(argv.at(-1)!)![1], stdin ?? '');
         return ok();
       }
 
@@ -164,7 +165,7 @@ class FakeServer implements RemoteShellPort {
     if (text.includes('->delete();')) return 'revoke';
     if (argv.includes('login')) return 'login';
     if (argv.includes('grep')) return 'grep';
-    if (argv.includes('install')) return 'install';
+    if (text.includes('/dev/stdin')) return 'install';
     if (argv.includes('test')) return 'token-file';
     if (text.includes('ssh_host_')) return 'host-keys';
     if (argv.includes('sh') && text.includes('cat -- "$1"')) return 'read-file';
@@ -680,7 +681,7 @@ describe('CoolifyApplicationAdapter', () => {
       const second = server.calls.filter((call) => call.kind === 'install');
 
       expect(first).to.have.length(1);
-      expect(first[0].argv.at(-1)).to.equal('/var/lib/catalyst-deploy/prod.apps');
+      expect(first[0].argv.at(-1)).to.match(/mv -f \S+ \/var\/lib\/catalyst-deploy\/prod.apps$/);
       expect(first[0].stdin).to.match(/^BACKEND_UUID=app\d+\nFRONTEND_UUID=app\d+\n$/);
       expect(second).to.have.length(1);
     });
