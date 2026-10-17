@@ -3,9 +3,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { childEnvironment } from '../domain/child-env.js';
 import type { SshKeyPair } from '../domain/model.js';
 import type { SshPort } from '../ports/ssh.port.js';
+
+import { childEnvironment } from '../domain/child-env.js';
 
 export class SshKeygenAdapter implements SshPort {
   async generateKeyPair(comment: string): Promise<SshKeyPair> {

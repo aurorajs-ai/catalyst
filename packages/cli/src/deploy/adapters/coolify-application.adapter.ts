@@ -17,8 +17,9 @@ import {
   desiredVariables,
   environmentBody,
   postgresBody,
+  type PostgresIdentity,
   projectBody,
-  readPostgresPassword,
+  readPostgres,
   readRedisPassword,
   redisBody,
   storageBody,
@@ -32,12 +33,9 @@ import {
   buildAppsFileWrite,
   buildDeployTokenCommand,
   buildDeployTokenCountCommand,
-  buildReadFileCommand,
   buildRevokeCommand,
   buildSessionTokenCommand,
   buildTokenFileCheck,
-  FILE_MISSING_EXIT,
-  parseAppsFile,
   parseDeployTokenCount,
   parseSessionToken,
   readDeployTokenResult,
@@ -52,12 +50,12 @@ import {
 import { buildKnownHosts } from '../domain/known-hosts.js';
 import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.js';
 import { privilegeFor } from '../domain/privilege.js';
+import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
 const API_TIMEOUT_MS = 90_000;
 const LOGIN_TIMEOUT_MS = 120_000;
 const STDERR_LIMIT = 300;
-const ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
 const DOCKER_CONFIG = '/root/.docker/config.json';
 const REGISTRY = 'ghcr.io';
 
@@ -137,13 +135,13 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const token = await this.openSession(remote, privilege);
     const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
     let failure: unknown;
-    let configChangedOnDeployed = false;
+    let appliesAtNextDeployment: ApplicationRole[] = [];
     let urls = { backend: '', frontend: '' };
 
     try {
       await this.ensureRegistryCredential(run);
       const resources = await this.ensureResources(run);
-      configChangedOnDeployed = resources.configChanged;
+      appliesAtNextDeployment = resources.appliesAtNextDeployment;
       urls = resources.urls;
       await this.ensureDeployTrigger(run, resources.applications);
       await this.ensureGithub(run);
@@ -168,7 +166,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     spinner.succeed(`The applications of ${target.name} on ${remote.host} are ready`);
 
-    return { changed: run.items, configChangedOnDeployed, urls };
+    return { appliesAtNextDeployment, changed: run.items, urls };
   }
 
   private async api(run: Run, method: CurlMethod, path: string, body?: unknown): Promise<unknown> {
@@ -220,7 +218,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     role: ApplicationRole,
     ids: { projectUuid: string; serverUuid: string },
     existing: Named | undefined,
-  ): Promise<{ created: boolean; url: string; uuid: string }> {
+  ): Promise<{ created: boolean; patched: boolean; url: string; uuid: string }> {
     const desired = applicationBody(role, run.environment, ids);
     const name = applicationName(run.environment.name, role);
     const declared = (role === 'backend' ? run.environment.back : run.environment.front).domain;
@@ -231,9 +229,9 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       // Without a declared domain the URL is the generated one: `http://<uuid>.<ip>.sslip.io`.
       const url = declared
         ? `https://${declared}`
-        : await this.readFqdn(run, created.uuid);
+        : await this.readFqdn(run, created.uuid, name);
 
-      return { created: true, url, uuid: created.uuid };
+      return { created: true, patched: false, url, uuid: created.uuid };
     }
 
     const actual = (await this.api(run, 'GET', `applications/${existing.uuid}`)) as Record<string, unknown>;
@@ -249,7 +247,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     return {
       created: false,
-      url: declared ? `https://${declared}` : String(actual.fqdn ?? ''),
+      patched: diff.fields.length > 0,
+      url: declared ? `https://${declared}` : requireFqdn(actual.fqdn, name),
       uuid: existing.uuid,
     };
   }
@@ -258,7 +257,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     run: Run,
     ids: { projectUuid: string; serverUuid: string },
     contents: EnvironmentContents,
-  ): Promise<{ postgres?: { password: string; uuid: string }; redis?: { password: string; uuid: string } }> {
+  ): Promise<{ postgres?: PostgresIdentity & { uuid: string }; redis?: { password: string; uuid: string } }> {
     const { environment } = run;
     const names = databaseResourceNames(environment.name);
     const result: Awaited<ReturnType<CoolifyApplicationAdapter['ensureDatabases']>> = {};
@@ -276,8 +275,16 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
         run.items.push({ area: 'database', description: `created database ${names.postgres}` });
       }
 
-      const resource = (await this.api(run, 'GET', `databases/${uuid}`)) as { postgres_password?: string };
-      result.postgres = { password: readPostgresPassword(resource), uuid };
+      const resource = (await this.api(run, 'GET', `databases/${uuid}`)) as Parameters<typeof readPostgres>[0];
+      const identity = readPostgres(resource);
+      const declared = environment.back.database;
+      if (identity.database !== declared.name || identity.user !== declared.user) {
+        throw new Error(
+          `The PostgreSQL resource ${names.postgres} of environment ${environment.name} has database "${identity.database}" and user "${identity.user}", but aurora.yaml declares database "${declared.name}" and user "${declared.user}". Coolify creates the database once and the CLI never changes it: declare the existing values, or delete the database ${names.postgres} in the Coolify dashboard (its data is lost), then run "catalyst provision" again.`,
+        );
+      }
+
+      result.postgres = { ...identity, uuid };
     }
 
     if (environment.back.redis) {
@@ -305,7 +312,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     const wanted = buildAppsFileWrite(environment.name, uuids);
     const current = await this.readFile(run, buildAppsFileRead(environment.name));
-    if (current === undefined || parseAppsFile(current) === undefined || current !== wanted.stdin) {
+    if (current !== wanted.stdin) {
       await this.privileged(run, wanted.argv, wanted.stdin, 'Writing the deploy apps file');
       run.items.push({ area: 'trigger', description: `wrote the application uuids of ${environment.name}` });
     }
@@ -331,7 +338,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const keyName = `${prefix}_DEPLOY_SSH_KEY`;
     const fingerprintName = `${prefix}_DEPLOY_SSH_KEY_FINGERPRINT`;
 
-    const entries = parseDeployKeyEntries((await this.readFile(run, buildReadFileCommand(ENTRIES_FILE))) ?? '');
+    const entries = parseDeployKeyEntries((await this.readFile(run, buildReadFileCommand(DEPLOY_AUTHORIZED_KEYS_FILE))) ?? '');
     const entry = entries.find((candidate) => candidate.environment === environment.name);
     if (entry === undefined) {
       throw new Error(`${remote.host} holds no deploy key for ${environment.name}.`);
@@ -420,12 +427,12 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
   }
 
   /** Returns the application uuids, and whether the variables of an already deployed application changed. */
-  private async ensureResources(run: Run): Promise<{ applications: AppUuids; configChanged: boolean; urls: { backend: string; frontend: string } }> {
+  private async ensureResources(run: Run): Promise<{ applications: AppUuids; appliesAtNextDeployment: ApplicationRole[]; urls: { backend: string; frontend: string } }> {
     const { environment } = run;
     const servers = (await this.api(run, 'GET', 'servers')) as Array<{ is_coolify_host?: boolean; uuid: string }>;
-    const server = servers.find((candidate) => candidate.is_coolify_host) ?? servers[0];
+    const server = servers.find((candidate) => candidate.is_coolify_host);
     if (!server) {
-      throw new Error(`Coolify on ${run.remote.host} has no server.`);
+      throw new Error(`Coolify on ${run.remote.host} reports no server that is the Coolify host.`);
     }
 
     const projects = (await this.api(run, 'GET', 'projects')) as Named[];
@@ -460,11 +467,21 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     );
 
     await this.ensureStorages(run, backend.uuid);
-    const configChanged = await this.ensureVariables(run, backend, databases);
+    const variablesChanged = await this.ensureVariables(run, backend, databases);
+
+    // Only an application that was already deployed has something waiting for its next deployment.
+    const appliesAtNextDeployment: ApplicationRole[] = [];
+    if (!backend.created && (backend.patched || variablesChanged) && (await this.hasFinishedDeployment(run, backend.uuid))) {
+      appliesAtNextDeployment.push('backend');
+    }
+
+    if (!frontend.created && frontend.patched && (await this.hasFinishedDeployment(run, frontend.uuid))) {
+      appliesAtNextDeployment.push('frontend');
+    }
 
     return {
       applications: { backend: backend.uuid, frontend: frontend.uuid },
-      configChanged,
+      appliesAtNextDeployment,
       urls: { backend: backend.url, frontend: frontend.url },
     };
   }
@@ -484,7 +501,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
   private async ensureVariables(
     run: Run,
-    backend: { created: boolean; uuid: string },
+    backend: { uuid: string },
     databases: Awaited<ReturnType<CoolifyApplicationAdapter['ensureDatabases']>>,
   ): Promise<boolean> {
     const { environment } = run;
@@ -520,11 +537,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     run.items.push(...diff.items);
 
-    if (diff.items.length === 0 || backend.created) {
-      return false;
-    }
-
-    return this.hasFinishedDeployment(run, backend.uuid);
+    return diff.items.length > 0;
   }
 
   /**
@@ -590,9 +603,18 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     return result.stdout;
   }
 
-  private async readFqdn(run: Run, uuid: string): Promise<string> {
+  private async readFqdn(run: Run, uuid: string, name: string): Promise<string> {
     const application = (await this.api(run, 'GET', `applications/${uuid}`)) as { fqdn?: string };
 
-    return application.fqdn ?? '';
+    return requireFqdn(application.fqdn, name);
   }
+}
+
+/** A generated domain is the application's public URL: no fqdn from Coolify means no URL to print or compile in. */
+function requireFqdn(fqdn: unknown, applicationName: string): string {
+  if (typeof fqdn !== 'string' || fqdn === '') {
+    throw new Error(`Coolify returned no fqdn for the application ${applicationName}, so it has no generated public URL.`);
+  }
+
+  return fqdn;
 }

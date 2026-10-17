@@ -70,9 +70,13 @@ class FakeServer implements RemoteShellPort {
   failOn: ((call: ApiCall) => boolean) | undefined;
   readonly files = new Map<string, string>();
   ghcrConfig = false;
+  /** Coolify answers without an `fqdn` for an application created with no domain. */
+  omitFqdn = false;
   readonly resources = new Map<string, Record<string, unknown>>();
   revoked: string[] = [];
   readonly rows = new Map<string, Row[]>();
+  /** `GET /servers`: only the host Coolify runs on has `is_coolify_host`. */
+  servers: Array<Record<string, unknown>> = [{ is_coolify_host: true, uuid: 'serveruuid' }];
   readonly storages = new Map<string, Array<Record<string, string>>>();
   readonly tokenFiles = new Set<string>();
   private counter = 0;
@@ -199,7 +203,7 @@ class FakeServer implements RemoteShellPort {
     const parts = path.split('?')[0].split('/');
 
     if (method === 'GET' && path === 'servers') {
-      return [200, [{ is_coolify_host: true, uuid: 'serveruuid' }]];
+      return [200, this.servers];
     }
 
     if (path === 'projects') {
@@ -267,7 +271,7 @@ class FakeServer implements RemoteShellPort {
         docker_registry_image_name: body!.docker_registry_image_name,
         docker_registry_image_tag: body!.docker_registry_image_tag,
         // The measured shape of a generated domain: plain HTTP, the application uuid, the server's public IPv4.
-        fqdn: body!.domains ?? `http://${uuid}.203.0.113.10.sslip.io`,
+        fqdn: this.omitFqdn ? undefined : body!.domains ?? `http://${uuid}.203.0.113.10.sslip.io`,
         health_check_enabled: body!.health_check_enabled,
         health_check_path: body!.health_check_path,
         health_check_port: body!.health_check_port,
@@ -524,7 +528,7 @@ describe('CoolifyApplicationAdapter', () => {
       'created application prod-backend',
       'created application prod-frontend',
     ]);
-    expect(result.configChangedOnDeployed).to.equal(false);
+    expect(result.appliesAtNextDeployment).to.deep.equal([]);
   });
 
   it('sends the generated database passwords only in the create bodies', async () => {
@@ -782,7 +786,7 @@ describe('CoolifyApplicationAdapter', () => {
       const result = await rig.adapter.ensureApplications(makeTarget());
 
       expect(result.changed).to.deep.equal([]);
-      expect(result.configChangedOnDeployed).to.equal(false);
+      expect(result.appliesAtNextDeployment).to.deep.equal([]);
       expect(rig.server.writes).to.have.length(writesBefore);
       expect(rig.cicd.calls).to.deep.equal([]);
       expect(rig.server.calls.filter((call) => call.kind === 'install')).to.have.length(installsBefore);
@@ -795,6 +799,11 @@ describe('CoolifyApplicationAdapter', () => {
       await rig.adapter.ensureApplications(makeTarget());
 
       expect(rig.server.api.filter((call) => call.path.startsWith('databases/') && call.method === 'POST')).to.have.length(2);
+      const postgres = [...rig.server.resources.values()].find((resource) => resource.kind === 'postgresql')!;
+      const password = rig.server.rows
+        .get(backendOf(rig.server).uuid as string)!
+        .find((row) => row.key === 'DATABASE_PASSWORD' && !row.is_preview)?.value;
+      expect(password).to.equal(postgres.postgres_password);
     });
 
     it('removes a variable added by hand and reports it', async () => {
@@ -826,6 +835,35 @@ describe('CoolifyApplicationAdapter', () => {
       ]);
     });
 
+    it('takes DATABASE_SCHEMA and DATABASE_USER from the existing resource when the declaration matches it', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const backendId = backendOf(rig.server).uuid as string;
+      const value = (key: string): string | undefined =>
+        rig.server.rows.get(backendId)!.find((row) => row.key === key && !row.is_preview)?.value;
+
+      expect(value('DATABASE_SCHEMA')).to.equal('prod_db');
+      expect(value('DATABASE_USER')).to.equal('prod_user');
+    });
+
+    it('stops, naming the environment, both values and the remedy, when the declared database name or user differs from the resource', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      rig.server.api.length = 0;
+      const target = makeTarget();
+      target.back.database = { name: 'other_db', type: 'postgresql', user: 'other_user' };
+
+      const message = await rejection(rig.adapter.ensureApplications(target));
+
+      expect(message).to.include('prod');
+      for (const value of ['prod_db', 'prod_user', 'other_db', 'other_user']) {
+        expect(message).to.include(value);
+      }
+
+      expect(message).to.match(/delete the database/i);
+      expect(rig.server.api.filter((call) => call.method !== 'GET')).to.deep.equal([]);
+    });
+
     it('stops with the remedy when a port differs on an existing application', async () => {
       const rig = arrange();
       await rig.adapter.ensureApplications(makeTarget());
@@ -849,14 +887,38 @@ describe('CoolifyApplicationAdapter', () => {
       rig.server.deployments.set(backendOf(rig.server).uuid as string, [{ status: 'finished' }]);
 
       const unchanged = await rig.adapter.ensureApplications(makeTarget());
-      expect(unchanged.configChangedOnDeployed).to.equal(false);
+      expect(unchanged.appliesAtNextDeployment).to.deep.equal([]);
 
       const second = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
 
-      expect(second.configChangedOnDeployed).to.equal(true);
+      expect(second.appliesAtNextDeployment).to.deep.equal(['backend']);
       expect(
         second.changed.filter((item) => item.area === 'application').map((item) => item.description),
       ).to.deep.equal(['variable APP_CORS_ORIGIN updated']);
+    });
+
+    it('is flagged, per application, when the domain of a deployed frontend changes', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const frontend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-frontend')!;
+      rig.server.deployments.set(frontend.uuid as string, [{ status: 'finished' }]);
+      const target = makeTarget();
+      target.front.domain = 'new.example.test';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.appliesAtNextDeployment).to.deep.equal(['frontend']);
+    });
+
+    it('is not flagged for a domain change on a frontend that was never deployed', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const target = makeTarget();
+      target.front.domain = 'new.example.test';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.appliesAtNextDeployment).to.deep.equal([]);
     });
 
     it('is not flagged for a backend that was never deployed, whatever last_online_at says', async () => {
@@ -868,7 +930,7 @@ describe('CoolifyApplicationAdapter', () => {
       const result = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
 
       expect(result.changed.some((item) => item.description === 'variable APP_CORS_ORIGIN updated')).to.equal(true);
-      expect(result.configChangedOnDeployed).to.equal(false);
+      expect(result.appliesAtNextDeployment).to.deep.equal([]);
     });
 
     it('is not flagged when every deployment of the backend failed', async () => {
@@ -878,7 +940,7 @@ describe('CoolifyApplicationAdapter', () => {
 
       const result = await arrange({ decrypted: CHANGED, server: rig.server }).adapter.ensureApplications(makeTarget());
 
-      expect(result.configChangedOnDeployed).to.equal(false);
+      expect(result.appliesAtNextDeployment).to.deep.equal([]);
     });
 
     it('asks for the deployments only when a variable changed', async () => {
@@ -889,6 +951,45 @@ describe('CoolifyApplicationAdapter', () => {
       await rig.adapter.ensureApplications(makeTarget());
 
       expect(rig.server.api.some((call) => call.path.startsWith('deployments/'))).to.equal(false);
+    });
+  });
+
+  describe('what Coolify must return', () => {
+    it('fails when no server is the Coolify host, instead of using the first one', async () => {
+      const rig = arrange();
+      rig.server.servers = [{ is_coolify_host: false, uuid: 'other-server' }];
+
+      const message = await rejection(rig.adapter.ensureApplications(makeTarget()));
+
+      expect(message).to.include('Coolify host');
+      expect(rig.server.api.filter((call) => call.method === 'POST')).to.deep.equal([]);
+    });
+
+    it('fails when a generated domain comes back with no fqdn (created application)', async () => {
+      const rig = arrange();
+      rig.server.omitFqdn = true;
+      const target = makeTarget();
+      target.back.domain = undefined;
+      target.front.domain = undefined;
+
+      const message = await rejection(rig.adapter.ensureApplications(target));
+
+      expect(message).to.include('prod-backend');
+      expect(message).to.include('fqdn');
+    });
+
+    it('fails when a generated domain comes back with no fqdn (existing application)', async () => {
+      const rig = arrange();
+      const target = makeTarget();
+      target.back.domain = undefined;
+      target.front.domain = undefined;
+      await rig.adapter.ensureApplications(target);
+      backendOf(rig.server).fqdn = undefined;
+
+      const message = await rejection(rig.adapter.ensureApplications(target));
+
+      expect(message).to.include('prod-backend');
+      expect(message).to.include('fqdn');
     });
   });
 

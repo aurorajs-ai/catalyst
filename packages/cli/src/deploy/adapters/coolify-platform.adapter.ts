@@ -34,6 +34,7 @@ import {
   type SudoMode,
 } from '../domain/preflight.js';
 import { type Privilege, privilegeFor } from '../domain/privilege.js';
+import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
 
 const LOCK_FILE = '/run/lock/catalyst-provision.lock';
 /** `flock -E`: a distinct exit code, so a busy lock is not confused with an ansible failure. */
@@ -41,11 +42,6 @@ const LOCK_BUSY_EXIT = 75;
 /** Both the bootstrap and the playbook hold this lock, so two runs never overlap on a server. */
 const LOCK_COMMAND = ['flock', '-n', '-E', String(LOCK_BUSY_EXIT), LOCK_FILE];
 const VENV_ROOT = '/opt/catalyst/ansible';
-/** Inside the deploy account's 0700 home: only root reads it. */
-const DEPLOY_ENTRIES_FILE = '/var/lib/catalyst-deploy/.ssh/authorized_keys';
-/** Fixed script, the path is its first argument: a missing file exits 3, which sudo and cat never use. */
-const READ_ENTRIES_SCRIPT = '[ -e "$1" ] || exit 3; cat -- "$1"';
-const MISSING_FILE_EXIT = 3;
 const ADMIN_PASSWORD_ENV_VAR = 'CATALYST_COOLIFY_ADMIN_PASSWORD';
 
 const PROBE_TIMEOUT_MS = 60_000;
@@ -137,17 +133,17 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     const remote = toRemoteTarget(target);
     const privilege = this.privilegeFor(await this.preflight(target, remote));
     const result = await this.remoteShell.run({
-      argv: [...privilege.prefix, 'sh', '-c', READ_ENTRIES_SCRIPT, 'sh', DEPLOY_ENTRIES_FILE],
+      argv: [...privilege.prefix, ...buildReadFileCommand(DEPLOY_AUTHORIZED_KEYS_FILE)],
       stdin: privilege.stdinHead || undefined,
       target: remote,
       timeoutMs: PROBE_TIMEOUT_MS,
     });
 
-    if (result.exitCode === MISSING_FILE_EXIT) {
+    if (result.exitCode === FILE_MISSING_EXIT) {
       return [];
     }
 
-    this.assertSuccess(result, `Reading ${DEPLOY_ENTRIES_FILE}`, target);
+    this.assertSuccess(result, `Reading ${DEPLOY_AUTHORIZED_KEYS_FILE}`, target);
 
     return parseDeployKeyEntries(result.stdout);
   }

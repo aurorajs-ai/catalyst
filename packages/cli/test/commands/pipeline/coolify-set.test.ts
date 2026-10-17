@@ -25,7 +25,10 @@ interface Job {
   steps: Step[];
 }
 
-const workflow = parse(read('.github/workflows/deploy.yml')) as { jobs: Record<string, Job> };
+const workflow = parse(read('.github/workflows/deploy.yml')) as {
+  concurrency?: { 'cancel-in-progress'?: boolean; group?: string };
+  jobs: Record<string, Job>;
+};
 
 describe('github/coolify pipeline set', () => {
   describe('backend Dockerfile', () => {
@@ -153,6 +156,17 @@ describe('github/coolify pipeline set', () => {
       expect(text).to.contain("tr '[:lower:]-' '[:upper:]_'");
       expect(text).to.contain("format('{0}DEPLOY_SSH_KNOWN_HOSTS'");
       expect(text).to.contain("format('{0}FRONT_ENV_CONFIGURATION'");
+    });
+  });
+
+  describe('concurrency', () => {
+    it('serializes the runs of one environment branch, so the moving :<env> tag ends on the newest push', () => {
+      expect(workflow.concurrency?.group).to.equal('deploy-${{ github.ref }}');
+    });
+
+    it('lets an in-flight run finish instead of cancelling it', () => {
+      // Cancelling would drop the changes of the cancelled push: the next run diffs only its own.
+      expect(workflow.concurrency?.['cancel-in-progress']).to.equal(false);
     });
   });
 

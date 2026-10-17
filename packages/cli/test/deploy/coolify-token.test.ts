@@ -9,7 +9,6 @@ import {
   buildRevokeCommand,
   buildSessionTokenCommand,
   buildTokenFileCheck,
-  parseAppsFile,
   parseDeployTokenCount,
   parseSessionToken,
   readDeployTokenResult,
@@ -197,9 +196,5 @@ describe('coolify tokens', () => {
       expect(argv.slice(3)).to.deep.equal(['sh', '/var/lib/catalyst-deploy/prod.apps']);
     });
 
-    it('parses the content back, and rejects a file that is not ours', () => {
-      expect(parseAppsFile(`BACKEND_UUID=${UUIDS.backend}\nFRONTEND_UUID=${UUIDS.frontend}\n`)).to.deep.equal(UUIDS);
-      expect(parseAppsFile('garbage')).to.equal(undefined);
-    });
   });
 });

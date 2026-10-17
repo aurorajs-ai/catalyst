@@ -12,6 +12,7 @@ import type { PlatformItem, PlatformPort } from '../ports/platform.port.js';
 import type { RemoteShellPort } from '../ports/remote-shell.port.js';
 
 import { assertAdminEmailDomain } from '../domain/admin-email-domain.js';
+import { applicationName, type ApplicationRole } from '../domain/coolify-desired-state.js';
 import { buildTunnelCommand, probePorts, tcpProbe } from '../domain/port-probe.js';
 import { SSH_AREA } from '../ports/platform.port.js';
 
@@ -109,7 +110,7 @@ export class ProvisionService {
       await this.checkAdminEmails(targets);
     }
 
-    const deployCommands: string[] = [];
+    const pending: Array<{ applications: string[]; environment: string }> = [];
 
     for (const server of targets) {
       logger.header(`Provision ${server.host}`);
@@ -132,18 +133,24 @@ export class ProvisionService {
 
       for (const environment of server.environments) {
         // eslint-disable-next-line no-await-in-loop
-        const applied = await this.inEnvironment(server, environment, () =>
+        const applying = await this.inEnvironment(server, environment, () =>
           this.provisionEnvironment(server, environment, run),
         );
-        if (applied) {
-          deployCommands.push(environment.name);
+        if (applying.length > 0) {
+          pending.push({
+            applications: applying.map((role) => applicationName(environment.name, role)),
+            environment: environment.name,
+          });
         }
       }
     }
 
-    for (const environment of deployCommands) {
+    // `provision` deploys nothing: the change waits for the next deployment of each application.
+    for (const { applications, environment } of pending) {
       logger.info(
-        `Configuration changed: it applies at the next "catalyst deploy --env ${environment}".`,
+        `Configuration changed on ${applications.join(' and ')}: it applies at that application's next deployment, ` +
+          `a push to environments/${environment} that changes its folder (backend/ or frontend/), ` +
+          'or a redeploy from the Coolify dashboard.',
       );
     }
 
@@ -206,12 +213,12 @@ export class ProvisionService {
     }
   }
 
-  /** Returns whether the variables of an already deployed application changed. */
+  /** Returns the applications, already deployed, whose configuration changed. */
   private async provisionEnvironment(
     server: CoolifyServerTarget,
     environment: CoolifyEnvironmentTarget,
     run: ProvisionRun,
-  ): Promise<boolean> {
+  ): Promise<ApplicationRole[]> {
     const { logger } = this.ports;
     const changed: PlatformItem[] = [];
 
@@ -243,6 +250,6 @@ export class ProvisionService {
       `${environment.name} backend: ${result.urls.backend}\n${environment.name} frontend: ${result.urls.frontend}`,
     );
 
-    return result.configChangedOnDeployed;
+    return result.appliesAtNextDeployment;
   }
 }

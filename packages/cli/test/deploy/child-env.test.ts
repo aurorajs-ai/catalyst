@@ -100,11 +100,18 @@ describe('the environment of the processes the CLI spawns', () => {
     writeFileSync(key, 'x');
     const seen: Array<Record<string, string | undefined>> = [];
 
-    decryptToString({ file: encrypted, keyFile: key, runner: (_args, env) => (seen.push(env), '') });
+    decryptToString({ file: encrypted, keyFile: key, runner(_args, env) {
+        seen.push(env);
+        return '';
+      },
+    });
     const previous = process.cwd();
     process.chdir(tempDir);
     try {
-      executeSops({ environment: 'prod', keyFile: key, operation: 'decrypt', runner: (_args, env) => void seen.push(env) });
+      executeSops({ environment: 'prod', keyFile: key, operation: 'decrypt', runner(_args, env) {
+          seen.push(env);
+        },
+      });
     } finally {
       process.chdir(previous);
     }

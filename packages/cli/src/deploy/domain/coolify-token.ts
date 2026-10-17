@@ -1,3 +1,5 @@
+import { buildReadFileCommand } from './remote-files.js';
+
 const STATE_DIR = '/var/lib/catalyst-deploy';
 const TINKER = ['docker', 'exec', 'coolify', 'php', 'artisan', 'tinker'];
 const SESSION_NAME = /^catalyst-provision-[\da-z]+$/;
@@ -8,9 +10,6 @@ const TOKEN_LINE = /^TOKEN=(\d+)\|([\dA-Za-z]+)$/;
 const TOKEN_SHAPE = /\d+\|[\dA-Za-z]{16,}/g;
 const TEAM_SESSION = String.raw`session(["currentTeam" => App\Models\Team::find(0)]);`;
 const DEPLOY_OK_MARKER = 'CATALYST_OK';
-
-/** Reads a file when it exists: a missing file exits 3, which `cat` and `sudo` never use. */
-const READ_FILE_SCRIPT = '[ -e "$1" ] || exit 3; cat -- "$1"';
 
 function assertEnvironment(environment: string): void {
   if (!ENVIRONMENT.test(environment)) {
@@ -152,22 +151,9 @@ export function buildAppsFileWrite(
   };
 }
 
-/** Exit code of the read script when the file does not exist. */
-export const FILE_MISSING_EXIT = 3;
-
-/** Reads one file through a fixed script, the path being its argument. A missing file exits 3. */
-export function buildReadFileCommand(path: string): string[] {
-  return ['sh', '-c', READ_FILE_SCRIPT, 'sh', path];
-}
-
 export function buildAppsFileRead(environment: string): string[] {
   assertEnvironment(environment);
 
   return buildReadFileCommand(`${STATE_DIR}/${environment}.apps`);
 }
 
-export function parseAppsFile(content: string): AppUuids | undefined {
-  const match = /^BACKEND_UUID=([\da-z]+)\nFRONTEND_UUID=([\da-z]+)\n?$/.exec(content);
-
-  return match ? { backend: match[1], frontend: match[2] } : undefined;
-}

@@ -48,11 +48,3 @@ export function parseRuntimeConfig(options: {
 
   return parsed;
 }
-
-/** The application's exact variable set: the decrypted file plus what the CLI derives. */
-export function buildRuntimeConfig(parts: {
-  decrypted: Record<string, string>;
-  derived: Record<string, string>;
-}): Record<string, string> {
-  return { ...parts.decrypted, ...parts.derived };
-}
