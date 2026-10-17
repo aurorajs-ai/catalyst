@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-17 18:00'
+updated_date: '2026-10-17 18:05'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,7 +47,7 @@ LISTAS — sin dependencias abiertas
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
-  T-279 [To Do] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
+  T-279 [In Progress] - Emitir tokens OAuth con el grant client credentials para integraciones de máquina a máquina
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-283 [In Progress] - Generar un editor de listas de textos libres para los arrays varchar con los widgets dialog-string-list e inline-string-list
 EN ESPERA
