@@ -249,7 +249,7 @@ describe('o-auth — client credentials grant (e2e)', () => {
     it('issues an access token with no refresh token and writes the audit rows', async () => {
       const res = await clientCredentials(confidential.code);
 
-      expect([200, 201]).toContain(res.status);
+      expect(res.status).toBe(200);
       expect(res.body.token_type).toBe('Bearer');
       expect(res.body.expires_in).toBeGreaterThan(0);
       expect(res.body.access_token).toEqual(expect.any(String));
@@ -294,7 +294,7 @@ describe('o-auth — client credentials grant (e2e)', () => {
     it('ignores a scope parameter', async () => {
       const res = await clientCredentials(confidential.code, SECRET, { scope: 'invoices:read' });
 
-      expect([200, 201]).toContain(res.status);
+      expect(res.status).toBe(200);
       expect(res.body).not.toHaveProperty('scope');
       const [, payload] = (res.body.access_token as string).split('.');
       const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
