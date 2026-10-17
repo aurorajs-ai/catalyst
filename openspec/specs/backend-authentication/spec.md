@@ -312,7 +312,7 @@ In `none` mode the system MUST allow requests through without any Bearer token b
 #### Scenario: Permission-gated endpoint is rejected anonymously
 
 - **WHEN** `OAUTH_STRATEGY=none` and a request hits an endpoint protected with `@Auth('some.permission')`
-- **THEN** the request is rejected by `AuthorizationPermissionsGuard` exactly as for any account lacking the permission — HTTP 401 with body `{ statusCode: 403, error: 'Forbidden' }` (the pre-existing guard behavior; `none` mode does not change it)
+- **THEN** the request is rejected by `AuthorizationPermissionsGuard` exactly as for any account lacking the permission — REST answers HTTP 403 with body `{ statusCode: 403, error: 'Forbidden' }`; over GraphQL `originalError.statusCode` is 403 and `extensions.code` is `FORBIDDEN` (`none` mode does not change it)
 
 #### Scenario: Passport is never invoked in none mode
 
