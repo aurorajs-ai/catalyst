@@ -83,7 +83,7 @@
   - every value on one line (a multiline PEM as `\n`, minified GCS JSON);
   - `pass`/`password` left in clear for the script;
   - no field of another type;
-  - a value with a newline or `]` that would break the INI is rejected.
+  - a value with a newline, carriage return or NUL, which would break its `key = value` line, is rejected (naming the key only); a `]` is allowed.
 
   Verify that the tests fail
 - [x] 4.2 GREEN: implement `src/deploy/domain/backup-rclone-config.ts`. Verify that the 4.1 tests pass

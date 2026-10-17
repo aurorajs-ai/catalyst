@@ -209,15 +209,15 @@ describe('renderRcloneConfig', () => {
       expect(message).to.not.include('root');
     });
 
-    it('rejects a declared value with a closing bracket', () => {
-      expect(errorOf(() => render({ ...azure, container: 'blobs]' }, credentials.azure))).to.include('remote');
+    it('renders a secret with a closing bracket: only a line break can break a key = value line', () => {
+      const secrets = { credentials: { password: 'pw]x[y', type: 'ftps' } } as BackupDestinationSecrets;
+
+      expect(render(ftps, secrets)['catalyst-shop-base'].pass).to.equal('pw]x[y');
     });
 
-    it('rejects a secret with a line break or a closing bracket, without echoing it', () => {
-      const withBracket = { credentials: { password: 'pw]SECRETISH', type: 'ftps' } } as BackupDestinationSecrets;
-      const withNewline = { credentials: { password: 'pw\nSECRETISH', type: 'ftps' } } as BackupDestinationSecrets;
-
-      for (const secrets of [withBracket, withNewline]) {
+    it('rejects a secret with a line break, a carriage return or NUL, without echoing it', () => {
+      for (const bad of ['pw\nSECRETISH', 'pw\rSECRETISH', 'pw\u0000SECRETISH']) {
+        const secrets = { credentials: { password: bad, type: 'ftps' } } as BackupDestinationSecrets;
         const message = errorOf(() => render(ftps, secrets));
 
         expect(message).to.include('pass');
