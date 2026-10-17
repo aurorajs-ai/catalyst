@@ -21,6 +21,7 @@ import { type OAuthFindApplicationPort } from './o-auth-authenticate-application
 import {
   oAuthResolveApplicationClient,
   oAuthResolveApplicationClientWithoutSecret,
+  oAuthSelectApplicationClient,
 } from './o-auth-resolve-application-client.function.js';
 
 const APPLICATION_CODE = 'aurora';
@@ -275,5 +276,51 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('ambiguous configuration'));
 
     errorSpy.mockRestore();
+  });
+});
+
+describe('oAuthSelectApplicationClient', () => {
+  it('returns the single client matching the grant type', () => {
+    const clients = [
+      { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },
+      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS' },
+    ] as never;
+
+    const client = oAuthSelectApplicationClient(
+      clients,
+      APPLICATION_CODE,
+      OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
+    );
+
+    expect(client.id).toBe('cli-b');
+  });
+
+  it('throws UnauthorizedClientError when no client matches', () => {
+    const clients = [{ id: 'cli-a', grantType: 'AUTHORIZATION_CODE' }] as never;
+
+    expect(() =>
+      oAuthSelectApplicationClient(
+        clients,
+        APPLICATION_CODE,
+        OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
+      ),
+    ).toThrow(UnauthorizedClientError);
+  });
+
+  it('throws InternalServerErrorException when two clients match', () => {
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const clients = [
+      { id: 'cli-a', grantType: 'CLIENT_CREDENTIALS' },
+      { id: 'cli-b', grantType: 'CLIENT_CREDENTIALS' },
+    ] as never;
+
+    expect(() =>
+      oAuthSelectApplicationClient(
+        clients,
+        APPLICATION_CODE,
+        OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
+      ),
+    ).toThrow(InternalServerErrorException);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('ambiguous configuration'));
   });
 });
