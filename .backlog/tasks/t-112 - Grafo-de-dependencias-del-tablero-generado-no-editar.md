@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-17 23:15'
+updated_date: '2026-10-17 23:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -50,7 +50,7 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-284 [In Progress] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores
+  T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.3
