@@ -56,6 +56,11 @@ Acceptance criteria (T-279) → proving tasks:
 
 - [x] 8.1 Update `cliter/o-auth/CONTEXT.md` to the present state: the Client Credentials Flow line (HTTP Basic, confidential applications only, the token acts as the single active SERVICE account of the `CLIENT_CREDENTIALS` client, no refresh token, `scope` ignored), and replace the stale "Expiration Config" note (lifetimes come from `JWT_ACCESS_TTL_SECONDS` / `JWT_REFRESH_TTL_SECONDS`; the client's lifetime fields are not read by token issuance), plus a one-line operator note that the SERVICE account's permissions come from its roles. Verify: `grep -n "Expiration Config\|expiredAccessToken" cliter/o-auth/CONTEXT.md` returns nothing stale.
 
+## 8b. Inactive client = nonexistent (security finding, design D11)
+
+- [x] 8b.1 RED → GREEN, tests first: in `o-auth-resolve-application-client.function.spec.ts` (inactive-only → `UnauthorizedClientError`; active + inactive → the active one with no 500; two active still 500), the client credentials, authorization-code and refresh service specs (inactive client → same error as no client / non-belonging issuing client, nothing consumed, rotated or written). Then `oAuthSelectApplicationClient` discards inactive clients before counting and the refresh binding check requires `isActive`. Existing spec fixtures gain `isActive: true`. Verify: `pnpm --filter aurora-back test src/@app/o-auth/` passes.
+- [ ] 8b.2 Extend `backend/test/acceptance/o-auth/client-credentials.e2e-spec.ts` with an inactive-client case (active SERVICE account linked, 400 `unauthorized_client`, zero credential and access rows) and pin the denied-permission case to HTTP 401 plus its body. Verify: run from the main session.
+
 ## 9. Quality gates
 
 - [ ] 9.1 SPEC CONFORMITY (fresh context, NOT the implementer; read-only verifier with Read/Grep/Glob plus Bash for scoped tests only): walk every requirement and scenario of `specs/oauth-token-issuance/spec.md` and `specs/backend-authentication/spec.md` in this change and classify each as implemented / partial / missing with evidence (file:line and the covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 9.2. Verify: the verifier's table has no partial or missing row.

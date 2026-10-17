@@ -136,6 +136,20 @@ Each new test must fail when the logic it covers is broken (e.g. the 403 asserti
 
 The new service's `main()` cites `@rule BR-IAM-ACCOUNT-007` (refresh at issuance) and `@rule BR-OAUTH-ACCESSTOKEN-006` (no token for an inactive account), and `@rule BR-OAUTH-APPLICATION-002` for the declared-method check. The SERVICE-account resolution rule has no identifier until `/business-rules:promote` assigns one; the service's JSDoc describes it and the promote follow-up adds the citation together with the catalog entry.
 
+### D11 — Inactive client = nonexistent
+
+`OAuthClient.isActive` is declared in `cliter/o-auth/client.aurora.yaml` as "Inactive clients are rejected in OAuth flows", yet no token flow read it: a deactivated client kept issuing tokens. The security review confirmed it as a finding and the owner decided that **an inactive client is treated exactly as if it did not exist**, for every grant of the token endpoint, not only this one.
+
+- `oAuthSelectApplicationClient` discards inactive clients BEFORE counting candidates: only inactive candidates → `UnauthorizedClientError` (as no client); one active plus one inactive for the same grant → the active one, never the ambiguous 500. This covers `client_credentials`, `authorization_code` (`/token` and `/authorize`, both go through it) and the grant→client resolution in general.
+- The refresh grant checks that the token's issuing client belongs to the authenticated application; an inactive issuing client counts as one that does not belong and reuses that branch's `UnauthorizedClientError`, before any rotation or revocation.
+- The check is `isActive` truthy, not `!== false`: a row that does not say it is active is not active.
+
+Measured on the dev database (2026-10-17): 409 `AUTHORIZATION_CODE` and 1 `CLIENT_CREDENTIALS` clients, all active; the seed, the bootstrap seeder and the HUB provisioner all create clients with `isActive: true`, so no existing flow regresses.
+
+The rule has no identifier until `/business-rules:promote` assigns one (declared in the proposal under `o-auth/client`).
+
+*Rejected:* a client-credentials-only check. The YAML contract names every OAuth flow, and leaving the other grants open would keep the finding alive.
+
 ## Risks / Trade-offs
 
 - [Two active SERVICE accounts on one client make the grant unusable for that client] → fail-closed 500 with an error log naming the client and the count; the operator deactivates one. Accepted instead of a constraint (YAGNI).
