@@ -1,0 +1,92 @@
+<%_
+  /* string-list-field.eta: <au-string-list> for a varchar[] with widget.type
+     dialog-string-list or inline-string-list. The component never imports
+     Transloco, so the texts are built here from the root StringList.* keys.
+
+     ONE key table drives the whole translations literal. Each entry becomes a
+     single-expression arrow function (Angular templates accept nothing else).
+     The output lands inside the host template: backtick literal, so it must
+     never contain a backtick, a dollar-brace pair or a trailing backslash
+     (eta Rule 4c): the arrow bodies use plain quotes only. */
+  /* The element column is varchar(maxLength), falling back to the varchar default (config.ts). */
+  const maxEntryLength = it.property.arrayOptions?.maxLength ?? it.config.DEFAULT_TYPE_LENGTH.varchar;
+  const mode = it.property.widget.type === it.widgetType.INLINE_STRING_LIST ? 'inline' : 'dialog';
+
+  /* kind plain: a fixed text. */
+  const PLAIN = [
+    ['emptyList', 'EmptyList'],
+    ['add', 'Add'],
+    ['view', 'View'],
+    ['description', 'Description'],
+    ['descriptionBulk', 'DescriptionBulk'],
+    ['searchPlaceholder', 'SearchPlaceholder'],
+    ['clearSearch', 'ClearSearch'],
+    ['bulkAdd', 'BulkAdd'],
+    ['bulkPlaceholder', 'BulkPlaceholder'],
+    ['bulkHint', 'BulkHint'],
+    ['back', 'Back'],
+    ['noMatches', 'NoMatches'],
+    ['inlineHint', 'InlineHint'],
+    ['show', 'Show'],
+    ['newBadge', 'NewBadge'],
+    ['remove', 'Remove'],
+    ['undo', 'Undo'],
+    ['restoreRemoved', 'RestoreRemoved'],
+    ['allDuplicates', 'AllDuplicates'],
+    ['noChanges', 'NoChanges'],
+    ['reordered', 'Reordered'],
+    ['cancel', 'Cancel'],
+    ['apply', 'Apply'],
+  ];
+  /* kind number: one key, receives the count as n. */
+  const NUMBER = [
+    ['previewMore', 'PreviewMore'],
+    ['bulkExisting', 'BulkExisting'],
+    ['addCount', 'AddCount'],
+    ['addMany', 'AddMany'],
+  ];
+  /* kind count: a One key when n is 1, an Other key otherwise. */
+  const COUNT = [
+    ['itemsInList', 'ItemsInList'],
+    ['bulkDetected', 'BulkDetected'],
+    ['itemCount', 'ItemCount'],
+    ['added', 'Added'],
+    ['duplicatesIgnored', 'DuplicatesIgnored'],
+    ['invalidIgnored', 'InvalidIgnored'],
+    ['addedCount', 'AddedCount'],
+    ['removedCount', 'RemovedCount'],
+  ];
+  /* kind value: receives the entry text as value. */
+  const VALUE = [
+    ['addValue', 'AddValue'],
+    ['removedValue', 'RemovedValue'],
+    ['duplicate', 'Duplicate'],
+    ['reorder', 'Reorder'],
+  ];
+
+  const k = (key) => "t('StringList." + key + "'";
+  const lines = [];
+  for (const [prop, key] of PLAIN) lines.push(prop + ': ' + k(key) + ')');
+  for (const [prop, key] of NUMBER) lines.push(prop + ': (n) => ' + k(key) + ', { n: n })');
+  for (const [prop, key] of COUNT) {
+    lines.push(prop + ': (n) => n === 1 ? ' + k(key + 'One') + ', { n: n }) : ' + k(key + 'Other') + ', { n: n })');
+  }
+  for (const [prop, key] of VALUE) lines.push(prop + ': (value) => ' + k(key) + ', { value: value })');
+  lines.push('matchCount: (matches, total) => matches === 1 ? ' + k('MatchCountOne') + ', { matches: matches, total: total }) : ' + k('MatchCountOther') + ', { matches: matches, total: total })');
+  lines.push('moved: (position, total) => ' + k('Moved') + ', { position: position, total: total })');
+  const entries = lines.map((line) => '      ' + line + ',');
+_%>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <au-string-list
+    inputId="<%= it.propCamel %>"
+    mode="<%= mode %>"
+    [formField]="signalForm.<%= it.propCamel %>"
+    [label]="t('<%= it.propLabel %>')"
+    [validator]="(value) => value.length > <%= maxEntryLength %> ? t('StringList.EntryTooLong', { max: <%= maxEntryLength %> }) : null"
+    [translations]="{
+<%~ entries.join('\n') %>
+    }"
+  />
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>

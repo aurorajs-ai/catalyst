@@ -12,7 +12,7 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
  * `CurrentAccountIamAdapter` (design D5).
  *
  * Operations (all idempotent):
- * 1. Add `import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account'`
+ * 1. Add `import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters'`
  *    — skipped when the import is already present.
  * 2. Find the object literal whose `provide` property text is `CurrentAccountService`
  *    and set its `useClass` initializer to `CurrentAccountIamAdapter`
@@ -30,7 +30,9 @@ export function swapCurrentAccountAdapter(
 
   const IAM_ADAPTER = 'CurrentAccountIamAdapter';
   const ANON_ADAPTER = 'AnonymousCurrentAccountAdapter';
-  const IAM_IMPORT_PATH = './domains/admin/apps/iam/account';
+  // The adapters barrel, never the module barrel: aurora.provider.ts is in the initial bundle, and
+  // the module barrel drags the IAM and OAuth screens (and every @aurora component) into it.
+  const IAM_IMPORT_PATH = './domains/admin/apps/iam/account/adapters';
 
   // ── 1. Add CurrentAccountIamAdapter import ────────────────────────────────
   const existingIamImport = sf
