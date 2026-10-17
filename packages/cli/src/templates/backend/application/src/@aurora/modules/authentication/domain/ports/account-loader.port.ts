@@ -95,9 +95,31 @@ export interface IAccountLoaderOptions {
   refreshTenants?: boolean | 'strict';
 }
 
+/**
+ * Outcome of looking up the SERVICE account of an OAuth client. A discriminated result, not a
+ * nullable or a throw: `null` could not tell `none` from `ambiguous`, and a thrown error would
+ * push the OAuth error taxonomy into the account supplier. The port only reports; the consumer
+ * decides how each outcome is refused.
+ */
+export type ServiceAccountLookup =
+  | { kind: 'found'; account: AuthenticatedAccount }
+  | { kind: 'none' }
+  | { kind: 'ambiguous'; count: number };
+
 export interface IAccountLoader {
   loadById(
     accountId: string,
     options?: IAccountLoaderOptions,
   ): Promise<AuthenticatedAccount | null>;
+
+  /**
+   * Looks up the single ACTIVE SERVICE account bound to `clientId` (an `OAuthClient` id).
+   * `found` carries the account loaded exactly as `loadById` would load it (`options` honored);
+   * `none` means no active SERVICE account (or it vanished before the load); `ambiguous`
+   * reports how many matched and loads none of them — the loader never picks one.
+   */
+  loadServiceAccountByClientId(
+    clientId: string,
+    options?: IAccountLoaderOptions,
+  ): Promise<ServiceAccountLookup>;
 }

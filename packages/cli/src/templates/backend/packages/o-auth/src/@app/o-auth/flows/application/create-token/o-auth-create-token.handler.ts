@@ -6,6 +6,7 @@ import {
 } from '../../domain/errors/index.js';
 import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '../../domain/flows.types.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenClientCredentialsService } from './services/o-auth-create-token-client-credentials.service.js';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 /**
@@ -17,22 +18,24 @@ import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-r
  *     application's declared `tokenEndpointAuthMethod` is decided by the services.
  *   - Grant-required field validation (RFC 6749 §5.2) → `invalid_request`.
  *   - Unsupported grant rejection (RFC 6749 §5.2) → `unsupported_grant_type`.
- *   - Dispatch between the REFRESH_TOKEN and AUTHORIZATION_CODE sub-services.
+ *   - Dispatch between the REFRESH_TOKEN, AUTHORIZATION_CODE and CLIENT_CREDENTIALS sub-services.
  *
  * The transport MUST NOT replicate ANY of this. It just extracts fields from the on-wire
  * format and passes them as-is. See skill `catalyst-handler-composer` →
  * "Composite handlers" section for the convention.
  *
  * Architecture: per Aurora's handler-vs-service split, the handler ORCHESTRATES and
- * VALIDATES; the services PERSIST. `OAuthCreateTokenRefreshService` and
- * `OAuthCreateTokenAuthorizationCodeService` are the variant-specific services that compose
- * the aggregate (access token + refresh token + credential audit row) and write to repos.
+ * VALIDATES; the services PERSIST. `OAuthCreateTokenRefreshService`,
+ * `OAuthCreateTokenAuthorizationCodeService` and `OAuthCreateTokenClientCredentialsService` are
+ * the variant-specific services that compose the aggregate (access token, refresh token except
+ * for client credentials, credential audit row) and write to repos.
  */
 @Injectable()
 export class OAuthCreateTokenHandler {
   constructor(
     private readonly refreshService: OAuthCreateTokenRefreshService,
     private readonly authCodeService: OAuthCreateTokenAuthorizationCodeService,
+    private readonly clientCredentialsService: OAuthCreateTokenClientCredentialsService,
   ) {}
 
   async main(input: OAuthCreateTokenInput): Promise<OAuthCreateTokenResponse> {
@@ -71,6 +74,17 @@ export class OAuthCreateTokenHandler {
         code,
         redirectUri,
         codeVerifier,
+        ipAddress: input.ipAddress,
+        userAgent: input.userAgent,
+      });
+    }
+
+    if (input.grantType === 'CLIENT_CREDENTIALS') {
+      // RFC 6749 §4.4.2 — no grant-specific parameter beyond the client; `scope` is not read.
+      return this.clientCredentialsService.main({
+        clientId: input.clientId,
+        clientSecret: input.clientSecret,
+        clientAuthMethod: input.clientAuthMethod,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
       });
