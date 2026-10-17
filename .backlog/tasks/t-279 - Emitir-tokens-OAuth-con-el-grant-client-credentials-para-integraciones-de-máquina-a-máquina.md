@@ -3,9 +3,10 @@ id: T-279
 title: >-
   Emitir tokens OAuth con el grant client credentials para integraciones de
   máquina a máquina
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 18:47'
+updated_date: '2026-10-17 18:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
