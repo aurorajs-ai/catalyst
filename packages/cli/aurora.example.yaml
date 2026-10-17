@@ -40,12 +40,30 @@ deployment:
 #     provider: ionos # optional. Declared: the CLI upserts an A record (server.host, which must be IPv4)
 #                     # for every back/front domain, and each domain needs its dns_zone.
 #                     # Absent: the CLI never touches DNS, and dns_zone must not be declared.
+#   backups: # optional: one off-server destination per project (see "Backups" in the README)
+#     destination:
+#       type: sftp # s3 | azure | gcs | sftp | ftps
+#       host: backups.midominio.com
+#       port: 22
+#       user: mi-proyecto
+#       host_key: "backups.midominio.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholderReplaceWithYourKey" # the ssh-keyscan line, verified once
+#       path: /copies
+#       encryption: false # optional: true encrypts every file with rclone crypt
 # The admin password is not declared here: set CATALYST_COOLIFY_ADMIN_PASSWORD.
 
 # With Coolify, each environment's back and front are required, and:
 #   back.redis: true            optional; absent = no Redis
 #   back.domain / front.domain  optional; absent = Coolify generates the public domain
 #   back.database.type          must be postgresql
+#
+# Destination fields and secrets by type, replacing the sftp destination above (the secrets are
+# read from the environment by "catalyst provision" only, never from this file):
+#   s3:    endpoint, bucket, region, path   CATALYST_BACKUP_S3_ACCESS_KEY + CATALYST_BACKUP_S3_SECRET_KEY
+#   azure: account, container, path         CATALYST_BACKUP_AZURE_KEY
+#   gcs:   bucket, path                     CATALYST_BACKUP_GCS_CREDENTIALS_FILE (service-account JSON path)
+#   sftp:  host, port, user, host_key, path CATALYST_BACKUP_SFTP_PASSWORD or CATALYST_BACKUP_SFTP_KEY_FILE
+#   ftps:  host, port, user, path           CATALYST_BACKUP_FTPS_PASSWORD
+#   encryption: true also needs CATALYST_BACKUP_ENCRYPTION_PASSWORD
 
 server:
   host: 192.168.1.1 # IP or hostname (used for DNS, Plesk, CI/CD)
@@ -72,6 +90,12 @@ environments:
         name: dev_db
         user: dev_user
       # redis: true # Coolify only: also create a Redis database (default: none)
+
+    # Coolify only: scheduled copies of this environment. Requires deployment.backups.destination.
+    # The copy holds the database when back.database is declared, and the uploads volumes always.
+    # backups:
+    #   schedule: "*-*-* 03:00:00" # systemd OnCalendar expression, server time
+    #   retention_days: 30
 
     front:
       domain: dev-app.midominio.com
