@@ -44,6 +44,9 @@ export class OAuthLogoutController {
     private readonly sessionService: OAuthHubSessionService,
   ) {}
 
+  /**
+   * @rule BR-OAUTH-CLIENT-001 — an inactive-only client is rejected after the session is revoked.
+   */
   @Get('logout')
   async main(
     @Query('client_id') clientId: string,

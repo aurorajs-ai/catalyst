@@ -11,6 +11,7 @@ export * from './invalid-code.error.js';
 export * from './invalid-grant.error.js';
 export * from './invalid-request.error.js';
 export * from './o-auth-second-factor-refusal.function.js';
+export * from './token-issuance-unavailable.error.js';
 export * from './two-factor-locked.error.js';
 export * from './unauthorized-client.error.js';
 export * from './unsupported-grant-type.error.js';
