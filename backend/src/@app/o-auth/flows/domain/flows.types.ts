@@ -83,7 +83,7 @@ export interface OAuthCreateTokenClientCredentialsInput extends OAuthClientIdent
  * `unsupported_grant_type`.
  */
 export interface OAuthCreateTokenInput extends OAuthClientIdentification {
-  grantType: 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'UNSUPPORTED';
+  grantType: 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'CLIENT_CREDENTIALS' | 'UNSUPPORTED';
   /** Raw on-wire grant string when `grantType === 'UNSUPPORTED'`; useful for telemetry. */
   rawGrantType?: string;
   /** Required when `grantType === 'REFRESH_TOKEN'`. */

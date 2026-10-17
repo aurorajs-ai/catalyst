@@ -38,8 +38,8 @@ Acceptance criteria (T-279) → proving tasks:
 
 ## 5. Composite handler dispatch
 
-- [ ] 5.1 RED: in `o-auth-create-token.handler.spec.ts` add a `CLIENT_CREDENTIALS dispatch` block (calls the new service with `clientId`, `clientSecret`, `clientAuthMethod`, `ipAddress`, `userAgent` only; the other services are not called; an empty `clientId` is still `InvalidClientError` before dispatch) and change the UNSUPPORTED example from `client_credentials` to another grant string. Verify: the new block fails.
-- [ ] 5.2 GREEN: add `'CLIENT_CREDENTIALS'` to `OAuthCreateTokenInput.grantType` and the branch in `OAuthCreateTokenHandler`, injecting the new service; update the handler JSDoc (three grants). Verify: `pnpm --filter aurora-back test src/@app/o-auth/flows/application/create-token/` passes.
+- [x] 5.1 RED: in `o-auth-create-token.handler.spec.ts` add a `CLIENT_CREDENTIALS dispatch` block (calls the new service with `clientId`, `clientSecret`, `clientAuthMethod`, `ipAddress`, `userAgent` only; the other services are not called; an empty `clientId` is still `InvalidClientError` before dispatch) and change the UNSUPPORTED example from `client_credentials` to another grant string. Verify: the new block fails.
+- [x] 5.2 GREEN: add `'CLIENT_CREDENTIALS'` to `OAuthCreateTokenInput.grantType` and the branch in `OAuthCreateTokenHandler`, injecting the new service; update the handler JSDoc (three grants). Verify: `pnpm --filter aurora-back test src/@app/o-auth/flows/application/create-token/` passes.
 
 ## 6. Token controller
 
