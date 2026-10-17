@@ -17,7 +17,8 @@ export interface OAuthCreateTokenResponse {
   access_token: string;
   token_type: 'Bearer';
   expires_in: number;
-  refresh_token: string;
+  /** Absent for `client_credentials`: RFC 6749 §4.4.3 says a refresh token SHOULD NOT be included. */
+  refresh_token?: string;
 }
 
 /**
@@ -50,6 +51,12 @@ export interface OAuthCreateTokenAuthorizationCodeInput extends OAuthClientIdent
   redirectUri: string;
   /** PKCE code verifier — raw random string whose S256 hash must match the stored code_challenge. */
   codeVerifier: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+/** Inputs the client-credentials grant sub-service receives: the client identification only. */
+export interface OAuthCreateTokenClientCredentialsInput extends OAuthClientIdentification {
   ipAddress: string | null;
   userAgent: string | null;
 }

@@ -50,8 +50,6 @@ describe('AnonymousAccountLoaderAdapter', () => {
     await expect(adapter.loadServiceAccountByClientId('any-client')).resolves.toEqual({
       kind: 'none',
     });
-    await expect(
-      adapter.loadServiceAccountByClientId('', { refreshPermissions: true }),
-    ).resolves.toEqual({ kind: 'none' });
+    await expect(adapter.loadServiceAccountByClientId('')).resolves.toEqual({ kind: 'none' });
   });
 });
