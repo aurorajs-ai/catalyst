@@ -106,7 +106,7 @@ describe('coolify tokens', () => {
   });
 
   describe('deploy token', () => {
-    const argv = buildDeployTokenCommand('prod');
+    const argv = buildDeployTokenCommand('alpha.prod');
     const script = phpOf(argv);
 
     it('is one server-side pipe: tinker, then sed, then install of /dev/stdin at 0400', () => {
@@ -114,7 +114,7 @@ describe('coolify tokens', () => {
       expect(script).to.include('docker exec coolify php artisan tinker --execute');
       expect(script).to.include("| sed -n 's/^TOKEN=//p' |");
       expect(script).to.include(
-        'install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/prod.token.tmp',
+        'install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/alpha.prod.token.tmp',
       );
     });
 
@@ -123,15 +123,15 @@ describe('coolify tokens', () => {
       // file, then an atomic `mv -f`, so the deploy script never sees a missing token file.
       const dir = '/var/lib/catalyst-deploy';
 
-      expect(script.startsWith(`rm -f ${dir}/prod.token.tmp; docker exec`)).to.equal(true);
+      expect(script.startsWith(`rm -f ${dir}/alpha.prod.token.tmp; docker exec`)).to.equal(true);
       expect(script.endsWith(
-        `${dir}/prod.token.tmp && mv -f ${dir}/prod.token.tmp ${dir}/prod.token && test -s ${dir}/prod.token && echo CATALYST_OK`,
+        `${dir}/alpha.prod.token.tmp && mv -f ${dir}/alpha.prod.token.tmp ${dir}/alpha.prod.token && test -s ${dir}/alpha.prod.token && echo CATALYST_OK`,
       )).to.equal(true);
     });
 
     it('revokes the older tokens of that name, then issues deploy and read', () => {
-      expect(script).to.include('->where("name", "catalyst-deploy-prod")->delete()');
-      expect(script).to.include('createToken("catalyst-deploy-prod", ["deploy","read"])');
+      expect(script).to.include('->where("name", "catalyst-deploy-alpha.prod")->delete()');
+      expect(script).to.include('createToken("catalyst-deploy-alpha.prod", ["deploy","read"])');
     });
 
     it('returns no token: its only stdout is the marker', () => {
@@ -145,24 +145,37 @@ describe('coolify tokens', () => {
       expect(argv.join(' ')).to.not.match(/\d+\|[A-Za-z0-9]{20,}/);
     });
 
-    it('rejects an environment name that is not a safe word', () => {
-      expect(() => buildDeployTokenCommand('prod; id')).to.throw('environment');
-      expect(() => buildDeployTokenCommand('Prod')).to.throw('environment');
+    it('rejects an identity that is not two safe names joined by one dot', () => {
+      for (const bad of ['alpha.prod; id', 'Alpha.prod', 'prod', 'alpha.prod.extra', 'alpha..prod', '.prod', 'alpha.']) {
+        expect(() => buildDeployTokenCommand(bad), bad).to.throw('identity');
+      }
+    });
+
+    it('keeps two projects with the same environment name apart: files and Coolify token name differ', () => {
+      const alpha = phpOf(buildDeployTokenCommand('alpha.prod'));
+      const beta = phpOf(buildDeployTokenCommand('beta.prod'));
+
+      expect(alpha).to.include('alpha.prod.token');
+      expect(alpha).to.not.include('beta.prod');
+      expect(beta).to.include('catalyst-deploy-beta.prod');
+      expect(beta).to.not.include('alpha.prod');
+      expect(buildAppsFileWrite('alpha.prod', { backend: 'a1', frontend: 'f1' }).argv[2]).to.not.include('beta');
+      expect(buildAppsFileRead('beta.prod')[4]).to.equal('/var/lib/catalyst-deploy/beta.prod.apps');
     });
 
     it('counts the tokens of that name, and parses the count', () => {
-      expect(phpOf(buildDeployTokenCountCommand('prod'))).to.equal(
-        String.raw`echo App\Models\User::find(0)->tokens()->where("name", "catalyst-deploy-prod")->count();`,
+      expect(phpOf(buildDeployTokenCountCommand('alpha.prod'))).to.equal(
+        String.raw`echo App\Models\User::find(0)->tokens()->where("name", "catalyst-deploy-alpha.prod")->count();`,
       );
       expect(parseDeployTokenCount('2\n')).to.equal(2);
       expect(() => parseDeployTokenCount('Exception')).to.throw('count');
     });
 
     it('checks that the token file is non-empty', () => {
-      expect(buildTokenFileCheck('prod')).to.deep.equal([
+      expect(buildTokenFileCheck('alpha.prod')).to.deep.equal([
         'test',
         '-s',
-        '/var/lib/catalyst-deploy/prod.token',
+        '/var/lib/catalyst-deploy/alpha.prod.token',
       ]);
     });
   });
@@ -171,29 +184,29 @@ describe('coolify tokens', () => {
     const UUIDS = { backend: 'bn6dpc0rtjvjnhq3cqndgimp', frontend: 'rlh0s2xpwkxmknmybgn1gjny' };
 
     it('is written from stdin at 0400 into a temp file, then renamed over the apps file', () => {
-      const { argv, stdin } = buildAppsFileWrite('prod', UUIDS);
+      const { argv, stdin } = buildAppsFileWrite('alpha.prod', UUIDS);
       const dir = '/var/lib/catalyst-deploy';
 
       expect(argv.slice(0, 2)).to.deep.equal(['sh', '-c']);
       expect(argv).to.have.length(3);
       expect(argv[2]).to.equal(
-        `rm -f ${dir}/prod.apps.tmp && install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${dir}/prod.apps.tmp && mv -f ${dir}/prod.apps.tmp ${dir}/prod.apps`,
+        `rm -f ${dir}/alpha.prod.apps.tmp && install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin ${dir}/alpha.prod.apps.tmp && mv -f ${dir}/alpha.prod.apps.tmp ${dir}/alpha.prod.apps`,
       );
       expect(stdin).to.equal(`BACKEND_UUID=${UUIDS.backend}\nFRONTEND_UUID=${UUIDS.frontend}\n`);
     });
 
     it('validates the uuids before they are written', () => {
-      expect(() => buildAppsFileWrite('prod', { ...UUIDS, backend: 'a b' })).to.throw('uuid');
-      expect(() => buildAppsFileWrite('prod', { ...UUIDS, frontend: 'x\nBACKEND_UUID=y' })).to.throw(
+      expect(() => buildAppsFileWrite('alpha.prod', { ...UUIDS, backend: 'a b' })).to.throw('uuid');
+      expect(() => buildAppsFileWrite('alpha.prod', { ...UUIDS, frontend: 'x\nBACKEND_UUID=y' })).to.throw(
         'uuid',
       );
     });
 
     it('reads the file through a fixed script with the path as an argument', () => {
-      const argv = buildAppsFileRead('prod');
+      const argv = buildAppsFileRead('alpha.prod');
 
       expect(argv.slice(0, 2)).to.deep.equal(['sh', '-c']);
-      expect(argv.slice(3)).to.deep.equal(['sh', '/var/lib/catalyst-deploy/prod.apps']);
+      expect(argv.slice(3)).to.deep.equal(['sh', '/var/lib/catalyst-deploy/alpha.prod.apps']);
     });
 
   });

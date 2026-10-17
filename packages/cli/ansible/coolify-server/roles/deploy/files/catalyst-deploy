@@ -1,19 +1,25 @@
 #!/bin/sh
 # Forced command of the catalyst-deploy account (see roles/deploy). Starts one Coolify deployment
-# and waits for it. $1 is the environment fixed by the authorized_keys entry; the client's request
+# and waits for it. $1 is the deploy identity <project>.<env> fixed by the authorized_keys entry; the client's request
 # arrives in SSH_ORIGINAL_COMMAND and must be exactly "backend" or "frontend".
 # Exit codes: 0 finished, 2 refused request, 1 anything else (failed, cancelled, timeout, HTTP error).
 set -u
 
-env_name=${1-}
-case "$env_name" in
-  '' | [!a-z]* | *[!a-z0-9-]*)
-    echo "catalyst-deploy: invalid environment" >&2
+identity=${1-}
+# <project>.<env>: two names, each ^[a-z][a-z0-9-]*$, joined by exactly one dot.
+case "$identity" in
+  '' | *[!a-z0-9.-]* | [!a-z]* | *.*.* | *. | *.[!a-z]*)
+    echo "catalyst-deploy: invalid deploy identity" >&2
+    exit 2
+    ;;
+  *.*) ;;
+  *)
+    echo "catalyst-deploy: invalid deploy identity" >&2
     exit 2
     ;;
 esac
 
-# An allowlist of two constants: the word only selects a line of <env>.apps, it is never interpolated.
+# An allowlist of two constants: the word only selects a line of <identity>.apps, it is never interpolated.
 case "${SSH_ORIGINAL_COMMAND-}" in
   backend) key=BACKEND_UUID ;;
   frontend) key=FRONTEND_UUID ;;
@@ -24,15 +30,15 @@ case "${SSH_ORIGINAL_COMMAND-}" in
 esac
 
 dir=/var/lib/catalyst-deploy
-uuid=$(sed -n "s/^$key=\([a-z0-9]*\)\$/\1/p" "$dir/$env_name.apps" 2> /dev/null)
+uuid=$(sed -n "s/^$key=\([a-z0-9]*\)\$/\1/p" "$dir/$identity.apps" 2> /dev/null)
 [ -n "$uuid" ] || {
-  echo "catalyst-deploy: no $key for $env_name" >&2
+  echo "catalyst-deploy: no $key for $identity" >&2
   exit 1
 }
 
 # `read` is a builtin and printf too: the token never reaches an argument list.
-IFS= read -r token < "$dir/$env_name.token" || {
-  echo "catalyst-deploy: cannot read the token of $env_name" >&2
+IFS= read -r token < "$dir/$identity.token" || {
+  echo "catalyst-deploy: cannot read the token of $identity" >&2
   exit 1
 }
 

@@ -64,7 +64,7 @@
 - [x] 3.4 GREEN: implement `src/deploy/domain/runtime-config.ts`, and extract the OAuth read-or-generate logic from `plan-resolver.ts` into a shared function used by both providers. Verify that the 3.3 tests pass and the Plesk `plan-resolver` tests stay green
 - [x] 3.5 RED: create `test/deploy/deploy-key.test.ts`. Cover:
   - the in-memory ed25519 pair serialized as unencrypted `openssh-key-v1` (1.7 result). The suite does not shell out to `ssh-keygen` today, so this is a fixture comparison: a committed fixture captured once with `ssh-keygen -y` and `-lf`, where a fixed seed must produce byte-equal private and public files and the same fingerprint;
-  - the OpenSSH public line with comment `catalyst-deploy-<env>`;
+  - the OpenSSH public line with comment `catalyst-deploy-<project>.<env>`;
   - the `SHA256:` fingerprint, checked against `ssh-keygen -lf` output for a fixture key;
   - the keep/rotate plan for every combination of server entry (present/absent), GitHub secret (present/absent) and fingerprint variable (equal/different/absent), where only all-present-and-equal keeps;
   - the `known_hosts` builder (`[host]:port` when the port is not 22);
@@ -92,7 +92,7 @@
 - [x] 5.4 GREEN: extend `src/deploy/domain/playbook-vars.ts`, and write `roles/deploy/tasks/main.yml` (tagged `deploy`, run after `coolify` in `site.yml`):
   - the account (system, locked password, `/bin/sh`, home `/var/lib/catalyst-deploy` `0700`, no sudo, not in `docker`);
   - the script installed `0755 root:root` in `/usr/local/lib/catalyst/`;
-  - `.ssh/authorized_keys` owned by root, holding exactly the `deploy_keys` entries as `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <env>" <key> catalyst-deploy-<env>`;
+  - `.ssh/authorized_keys` owned by root, holding exactly the `deploy_keys` entries as `restrict,command="/usr/local/lib/catalyst/catalyst-deploy <project>.<env>" <key> catalyst-deploy-<project>.<env>`;
   - a check-mode report for any other line.
   Verify that the 5.3 tests pass and that `ansible-playbook --syntax-check site.yml` passes
 - [x] 5.5 RED: in `test/deploy/coolify-platform.adapter.test.ts` and `provision.service.test.ts`, assert:
@@ -130,7 +130,7 @@
   - the session token is revoked on success and when any step throws;
   - `docker login` runs only with `CATALYST_GHCR_TOKEN`, with the token on stdin; without the variable and with no `ghcr.io` credential, the error names it;
   - a deploy token is issued only when the Coolify token or its server file is missing, older ones are revoked, and no token appears in any `CiCdPort` call or result;
-  - the `<env>.apps` file is written only when it differs, with validated uuids;
+  - the `<project>.<env>.apps` file is written only when it differs, with validated uuids;
   - for a rotated environment, the candidate private key reaches only `setSecrets` (`<ENV>_DEPLOY_SSH_KEY`), and `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` is set after it;
   - the host, port and `known_hosts` variables are set only when they differ;
   - a second run against the fixtures of an applied state reports zero items and calls no create, PATCH, `setSecrets` or `setVariables`;

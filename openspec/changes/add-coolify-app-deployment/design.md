@@ -62,8 +62,8 @@ environments:
   - `dns_zone` without a DNS provider is a validation error, raised with the provider check before any credential is read: `environments.prod.back.dns_zone is declared, but deployment.dns.provider is not. Declare deployment.dns.provider, or remove dns_zone.` Ignoring it would hide the mistake until the domain fails to resolve and Let's Encrypt fails (golden rule 2);
   - `back.database.type === 'postgresql'` when `back.database` is present, plus a valid `name`/`user` (letters, digits, `_`);
   - `back.redis` is boolean;
-  - environment names match `^[a-z][a-z0-9-]*$`, because they reach the forced command, the server's file names and the GitHub secret names;
-  - `project.name` and `project.repo` (`owner/name`) are valid.
+  - environment names and `project.name` match `^[a-z][a-z0-9-]*$`, because together they form the deploy identity `<project>.<env>` that reaches the forced command, the server's file names, the Coolify token name and the key comment (decision 5, "Deploy identity"); the GitHub secret names use the environment name only;
+  - `project.repo` (`owner/name`) is valid.
   It collects every error into the existing single error. It returns, per server, its environments as `CoolifyEnvironmentTarget`s. The image names are `ghcr.io/${project.repo.toLowerCase()}/backend|frontend`. GHCR requires lowercase, and the workflow lowercases `github.repository` the same way.
 - `dns_record_type` and `dns_value` stay Plesk-only keys, and the Coolify path does not read them. The Plesk path's DNS wiring (hard-wired IONOS) is unchanged.
 - **Alternatives:**
@@ -86,7 +86,7 @@ environments:
    - the new `deploy` role holds the deploy account, the script and the exact `authorized_keys` entries (decision 11).
    `provision audit` passes the keys it reads from the server, so it judges the restriction options, the extra lines and the script, never the key material.
 4. Per environment of that server: `ApplicationPort.ensureApplications(environmentTarget)`. Environments run in declaration order, and the first failure stops the command (spec).
-5. Summary: changed items per layer, plus the line "configuration changed: applies at the next `catalyst deploy --env <env>`" when an already-deployed application's variables changed.
+5. Summary: changed items per layer, plus a line that names each already-deployed application whose configuration changed (variables, or a PATCHed field such as its domain) and says it applies at that application's next deployment: a push to `environments/<env>` that changes its folder, or a redeploy from the Coolify dashboard. `provision` deploys nothing.
 
 ### 3. `ApplicationPort` and the Coolify application adapter
 - **Port** (`ports/application.port.ts`): `ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult>`, where `ApplicationResult = { changed: PlatformItem[]; configChangedOnDeployed: boolean }`. The JSDoc carries the delivery-1 secret contract: secrets come in through the constructor, and no secret is ever part of a result or an error.
@@ -150,16 +150,17 @@ A pure builder (`domain/curl-config.ts`) escapes `\` and `"` per curl's config s
 
 ### 5. Credentials and the deploy trigger
 - **Per-run token.** The run creates the token over SSH as a CLI constant (no secret in argv): `docker exec coolify php artisan tinker --execute '<php>'`. The PHP sets `session(['currentTeam' => Team::find(0)])` and calls `User::find(0)->createToken('catalyst-provision-<random>', ['root'])`, and the PHP prints `TOKEN=<plain token>` as its last line. **Success is judged by that stdout marker, never by the exit code:** tinker and ssh exit 0 even when the PHP throws (M1: a `QueryException` with exit 0). A run without the marker fails with the remote output's first line, with any token removed. Revocation prints the deleted row count, and anything but `1` is a failure. The run revokes the token in `finally` by its id, and a revoke failure is reported and fails the run. The session ability is `root`, because environment values are returned only to `read:sensitive`/`root`. M1 measures it, including `GET /api/v1/teams/current` with the token.
-- **Deploy token (never leaves the server).** Named `catalyst-deploy-<env>`, with abilities `['deploy','read']`. Measured: `['deploy']` gets `403` on `GET /deployments/{uuid}`, and `['deploy','read']` gets `200` on both calls (M2, partial). `read` excludes sensitive values.
-  - It is created and stored in one server-side command: the tinker output is piped into `install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/<env>.token`. The pipe is `tinker … | sed -n 's/^TOKEN=//p' | install …`, then `test -s <file> && echo CATALYST_OK`. When the PHP throws, the file is empty, the marker is missing, and the run fails. The command is built from constants and the validated environment name, and its only stdout is the marker. The token travels only inside the server's pipe, never back over SSH.
-  - Beside it, `<env>.apps` (`0400`, same owner) holds `BACKEND_UUID=<uuid>` and `FRONTEND_UUID=<uuid>`. The uuids are validated as `^[a-z0-9]+$` before they are written.
-  - A new token is issued when the Coolify token named `catalyst-deploy-<env>` or its file is missing. Every older token with that name is revoked first. The app file is rewritten only when it differs.
+- **Deploy identity.** The server-side deploy state is keyed by project AND environment, `<project>.<env>`, because one server can host several projects that each have a `prod` (measured on the owner's server: `aurora-catalyst-test` and `catalyst-final` overwrote each other's `prod` files, token and key). Both names match `^[a-z][a-z0-9-]*$`, so the dot cannot appear in either and the pair is unambiguous. The identity names the files (`<project>.<env>.apps`, `<project>.<env>.token`), the Coolify deploy token, the `authorized_keys` comment and the forced-command argument. The GitHub secret and variable names stay `<ENV>_DEPLOY_SSH_*`: they live in the project's own repository.
+- **Deploy token (never leaves the server).** Named `catalyst-deploy-<project>.<env>`, with abilities `['deploy','read']`. Measured: `['deploy']` gets `403` on `GET /deployments/{uuid}`, and `['deploy','read']` gets `200` on both calls (M2, partial). `read` excludes sensitive values.
+  - It is created and stored in one server-side command: the tinker output is piped into `install -m 0400 -o catalyst-deploy -g catalyst-deploy /dev/stdin /var/lib/catalyst-deploy/<project>.<env>.token.tmp`, then `mv -f` over `<project>.<env>.token` (uutils `install`, Ubuntu 26.04, fails on an existing destination from `/dev/stdin`; a new temp file works on both coreutils, and the rename is atomic). The pipe is `tinker … | sed -n 's/^TOKEN=//p' | install … && mv -f …`, then `test -s <file> && echo CATALYST_OK`, so the marker follows the rename. When the PHP throws, the file is empty, the marker is missing, and the run fails. The command is built from constants and the validated environment name, and its only stdout is the marker. The token travels only inside the server's pipe, never back over SSH.
+  - Beside it, `<project>.<env>.apps` (`0400`, same owner, written the same way) holds `BACKEND_UUID=<uuid>` and `FRONTEND_UUID=<uuid>`. The uuids are validated as `^[a-z0-9]+$` before they are written.
+  - A new token is issued when the Coolify token named `catalyst-deploy-<project>.<env>` or its file is missing. Every older token with that name is revoked first. The app file is rewritten only when it differs.
 - **Deploy key pair (CI → server).**
   - **Generation:** in memory on the laptop with `node:crypto` `generateKeyPairSync('ed25519')`. Pure functions then serialize the public half as an OpenSSH line and compute its `SHA256:` fingerprint.
   - **Private half format:** an unencrypted `openssh-key-v1` block, written by a small pure-JS serializer. Measured (M7): `ssh-add -` and `ssh-keygen -y` refuse the `node:crypto` PKCS#8 PEM on OpenSSH 10.3p1 and on 9.6p1 (the Ubuntu 24.04 package). The serialized block is accepted by both, and its fingerprint equals `ssh-keygen -lf`. The `ubuntu-latest` runner image is still checked in task 1.8.
   - **Why not the existing generator:** `SshKeygenAdapter` writes the private key to a temporary directory (`adapters/ssh-keygen.adapter.ts:11-24`), so it is not reused. The private half exists only in memory and in `gh secret set`'s stdin.
   - **Idempotence, given that a GitHub secret cannot be read back.** The fingerprint is stored as the GitHub variable `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`. A pair is kept when three things hold together:
-    - the server has an entry for `<env>`;
+    - the server has an entry for `<project>.<env>`;
     - the secret `<ENV>_DEPLOY_SSH_KEY` exists;
     - the variable equals the server entry's fingerprint.
     Otherwise the pair is rotated.
@@ -242,11 +243,14 @@ The owner rejected a Coolify instance domain, so the dashboard and API stay priv
   - **What the account is:** a system user with a locked password (`!`), so the global `PasswordAuthentication no` and the lock both refuse passwords. It has no sudo entry and is not in the `docker` group, since Docker access is root-equivalent. Its home is `/var/lib/catalyst-deploy` (`0700`).
   - **Why it still gets `/bin/sh`:** sshd runs a forced command through the account's login shell (`<shell> -c <command>`). With `/usr/sbin/nologin` the command never runs. M7 verifies both the failure with `nologin` and the success with `/bin/sh`.
   - **Interaction with the T-160.1 hardening:** key-only SSH applies to every account. There is no `AllowUsers` list (`roles/ssh/tasks/main.yml:17-20`), so no sshd change is needed. fail2ban's `sshd` jail on the declared port counts failed authentications only (`maxretry 5` in `findtime 10m`). A runner offering one correct key succeeds on its first attempt. M7 checks this from a real runner.
-- **`authorized_keys` entry, one per environment:**
+- **`authorized_keys` entry, one per project and environment:**
 
   ```
-  restrict,command="/usr/local/lib/catalyst/catalyst-deploy <env>" ssh-ed25519 AAAA… catalyst-deploy-<env>
+  restrict,command="/usr/local/lib/catalyst/catalyst-deploy <project>.<env>" ssh-ed25519 AAAA… catalyst-deploy-<project>.<env>
   ```
+
+  - **Several projects on one server.** The playbook writes exactly the entries it is given, so the CLI carries over every entry that is not the running project's (`chooseDeployKeys` keeps other projects' entries untouched) and keeps or rotates only its own. Provisioning project B therefore leaves project A's entry, files and token alone, and A still deploys its own applications.
+  - **Old format.** An entry of the earlier `<env>`-only shape (`command="… catalyst-deploy <env>"`, comment `catalyst-deploy-<env>`) belongs to no project: it is not parsed as an entry, so the next `provision` of any project on that server drops it, and `provision audit` reports it as an extra line until then. Consequence, stated plainly: the key of that old entry stops logging in, so the CI of the project that held it fails at its deploy step until that project runs `provision` again (which issues it a new key). No server in production holds such an entry; only the test server did.
 
   - `restrict` (OpenSSH ≥ 7.2; Ubuntu 22.04 ships 8.9) disables port, agent and X11 forwarding, PTY allocation and `~/.ssh/rc`. It also covers any restriction a future OpenSSH adds.
   - `command=` replaces whatever the client asks for. `scp` and `sftp` requests also arrive as the forced command, so they are rejected by the argument check below.
@@ -254,10 +258,10 @@ The owner rejected a Coolify instance domain, so the dashboard and API stay priv
   - The playbook writes exactly the given entries, and `--check` reports any other line as drift.
 - **The deploy script `catalyst-deploy`:**
   - It is shipped in the bundle (`roles/deploy/files/catalyst-deploy`), installed `0755 root:root` in `/usr/local/lib/catalyst/`, and written in POSIX `sh`.
-  - `$1` is the environment fixed by the entry. It is validated again as `^[a-z][a-z0-9-]*$`.
-  - `$SSH_ORIGINAL_COMMAND` must be exactly `backend` or `frontend`; anything else exits 2 before any file is read. The one free word is justified: the workflow deploys only the half that changed (decision 9). It is an allowlist of two constants, never interpolated, and it selects a line of `<env>.apps`.
+  - `$1` is the deploy identity fixed by the entry. It is validated again as two names joined by one dot, `^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`, and the script builds `<project>.<env>.apps` and `<project>.<env>.token` from it.
+  - `$SSH_ORIGINAL_COMMAND` must be exactly `backend` or `frontend`; anything else exits 2 before any file is read. The one free word is justified: the workflow deploys only the half that changed (decision 9). It is an allowlist of two constants, never interpolated, and it selects a line of `<project>.<env>.apps`.
   - **Image tag:** there is no tag argument. The application always pulls `:<env>`, and CI moves that tag (decision 9).
-  - It reads the token from `<env>.token` with the shell's `read`, a builtin, so the token never reaches an argument list. It writes the curl config to curl's stdin: `printf 'header = "Authorization: Bearer %s"\n' "$token" | curl --config - …` (`printf` is a `sh` builtin).
+  - It reads the token from `<project>.<env>.token` with the shell's `read`, a builtin, so the token never reaches an argument list. It writes the curl config to curl's stdin: `printf 'header = "Authorization: Bearer %s"\n' "$token" | curl --config - …` (`printf` is a `sh` builtin).
   - It calls `POST http://localhost:8000/api/v1/deploy?uuid=<uuid>&force=true` and parses `deployment_uuid` with `python3 -c` (the JSON travels on stdin; Python is present for Ansible). It then polls `GET /api/v1/deployments/<deployment_uuid>` every 5 s, up to a bounded timeout (15 min), and prints status transitions.
   - It exits 0 on `finished`, and 1 on `failed`, `cancelled-by-user`, a timeout or an HTTP error, after printing the status. It never prints the token or a response body that could carry values.
   - **Reaching port 8000:** a process on the host connecting to `localhost:8000` does not cross `DOCKER-USER`. Delivery 1 measured this for the SSH tunnel, as root. M7 measures it for `catalyst-deploy`.
@@ -276,7 +280,7 @@ The owner rejected a Coolify instance domain, so the dashboard and API stay priv
 | Age key | `SOPS_AGE_KEY_FILE` or `<back.dir>/.keys/age.txt` on the laptop (gitignored `/.keys`) | Path in the sops child's env (sops's documented input); content never read by the CLI | The developer |
 | OAuth key pair | `<back.dir>/oauth-*.key` on the laptop (gitignored `*.key`; the private key is written `0600`); Coolify store; key files inside the container (`umask 077`) | Memory → curl stdin; the entrypoint writes the files | The developer; Coolify root; the container user |
 | Per-run Coolify token (`root`) | CLI memory for one run; revoked in `finally` | Tinker stdout over SSH → curl stdin | The CLI process |
-| Deploy token (`deploy`[+`read`]) | `/var/lib/catalyst-deploy/<env>.token` (`0400 catalyst-deploy`); hashed in Coolify | Tinker stdout → `install /dev/stdin` in one server-side pipe; read by the deploy script with the `read` builtin → curl config on stdin | The deploy account (through the forced command); root |
+| Deploy token (`deploy`[+`read`]) | `/var/lib/catalyst-deploy/<project>.<env>.token` (`0400 catalyst-deploy`); hashed in Coolify | Tinker stdout → `install /dev/stdin` in one server-side pipe; read by the deploy script with the `read` builtin → curl config on stdin | The deploy account (through the forced command); root |
 | Private deploy key | GitHub secret `<ENV>_DEPLOY_SSH_KEY` only | `node:crypto` in laptop memory → `gh secret set` stdin; in CI → `ssh-add -` stdin | Workflow runs of the repository |
 | Database and Redis passwords | Coolify's database (resource) and app variables | `randomBytes` → curl stdin at creation; read back with the session token | Coolify root; the container |
 | Registry token (`read:packages`) | `CATALYST_GHCR_TOKEN` on the laptop; `/root/.docker/config.json` on the server (Docker's own clear store, root-only) | Env var → `docker login --password-stdin` over SSH | The developer; root on the server |

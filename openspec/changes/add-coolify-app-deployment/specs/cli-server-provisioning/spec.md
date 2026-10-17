@@ -10,7 +10,7 @@ For each distinct server of the selected environments, `catalyst provision` with
 - Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
 - Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled, the declared admin account created, and Coolify's record of its own host using the declared SSH port;
 - Coolify's REST API enabled, reachable only from the server itself (port 8000 stays closed from outside);
-- a deploy account `catalyst-deploy` with a locked password, no sudo rights and no membership in the `docker` group. Its `authorized_keys` hold exactly one entry per environment on the server, each carrying `restrict` and a forced command that runs the CLI-shipped deploy script for that environment. The deploy script itself is present, owned by root and not writable by the deploy account.
+- a deploy account `catalyst-deploy` with a locked password, no sudo rights and no membership in the `docker` group. Its `authorized_keys` hold exactly one entry per project and environment on the server (the deploy identity `<project>.<env>`, so projects that share a server do not collide), each carrying `restrict` and a forced command that runs the CLI-shipped deploy script for that identity. The deploy script itself is present, owned by root and not writable by the deploy account.
 
 #### Scenario: Fresh server
 - **WHEN** provisioning runs against a fresh Ubuntu 24.04 server
@@ -47,6 +47,14 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Hand-added deploy key
 - **WHEN** someone appended a key line without the forced command to the deploy account's `authorized_keys`, or removed `restrict` from an entry
 - **THEN** `catalyst provision audit` reports the deploy-account item as drift and exits non-zero without changing the server, and a following `catalyst provision` restores exactly the declared entries
+
+#### Scenario: Two projects on one server
+- **WHEN** project `alpha` was provisioned for `prod` on a server, and project `beta`, which also declares `prod`, is provisioned on the same server
+- **THEN** the deploy account's `authorized_keys` hold the entries `alpha.prod` and `beta.prod`, and provisioning `beta` changed nothing of `alpha`'s entry, token or files
+
+#### Scenario: Entry of the earlier environment-only format
+- **WHEN** the deploy account's `authorized_keys` hold an entry whose forced command and comment carry an environment name with no project
+- **THEN** `catalyst provision audit` reports it as drift, and the next `catalyst provision` of any project on that server removes it
 
 ### Requirement: Target preflight
 Before changing anything, provisioning SHALL verify that the target runs a supported Ubuntu LTS release (22.04, 24.04 or 26.04) and has at least 2 CPU, 2 GB RAM and 10 GB free disk. When a check fails, provisioning MUST stop with no change made on the server.

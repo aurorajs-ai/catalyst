@@ -9,6 +9,8 @@ import type {
 } from './config.js';
 import type { DatabaseType } from './model.js';
 
+import { isName } from './deploy-identity.js';
+
 const PROVIDERS = ['plesk', 'coolify'] as const;
 const DNS_PROVIDERS = ['ionos'] as const;
 const DEFAULT_SSH_PORT = 22;
@@ -27,8 +29,6 @@ const IPV6 = /^[\dA-Fa-f]*:[\dA-Fa-f:]*$/;
 const ENVIRONMENT_NAME = /^[a-z][\da-z-]*$/;
 const DATABASE_IDENTIFIER = /^\w+$/;
 const REPO_SLUG = /^[\dA-Za-z][\dA-Za-z-]*\/[\w.-]+$/;
-// eslint-disable-next-line no-control-regex
-const CONTROL_CHARACTER = /[\u0000-\u001F\u007F]/;
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 const IPV4_CIDR = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/;
 
@@ -237,8 +237,9 @@ function validateProject(
   project: AuroraConfig['project'],
   errors: string[],
 ): void {
-  if (!project.name || CONTROL_CHARACTER.test(project.name)) {
-    errors.push('project.name is required (a non-empty name without control characters).');
+  // With the environment it forms the deploy identity `<project>.<env>` (files, token, key comment).
+  if (!isName(project.name ?? '')) {
+    errors.push(`project.name "${project.name ?? ''}" is not valid: it must match ^[a-z][a-z0-9-]*$.`);
   }
 
   if (!REPO_SLUG.test(project.repo ?? '')) {

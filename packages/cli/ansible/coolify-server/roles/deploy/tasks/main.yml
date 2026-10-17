@@ -41,7 +41,7 @@
     mode: '0644'
     content: |
       {% for entry in deploy_keys %}
-      restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.environment }}" {{ entry.public_key }}
+      restrict,command="/usr/local/lib/catalyst/catalyst-deploy {{ entry.identity }}" {{ entry.public_key }}
       {% endfor %}
 
 - name: Create the catalyst script directory
