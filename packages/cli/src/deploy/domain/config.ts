@@ -29,7 +29,28 @@ interface RawServerConfig {
   ssh?: RawSshConfig;
 }
 
+interface RawBackupDestinationConfig {
+  account?: string;
+  bucket?: string;
+  container?: string;
+  encryption?: boolean;
+  endpoint?: string;
+  host?: string;
+  host_key?: string;
+  path?: string;
+  port?: number;
+  region?: string;
+  type?: string;
+  user?: string;
+}
+
+interface RawBackupsConfig {
+  retention_days?: number;
+  schedule?: string;
+}
+
 interface RawDeploymentConfig {
+  backups?: { destination?: RawBackupDestinationConfig };
   coolify?: {
     admin?: { email?: string; username?: string };
     version?: string;
@@ -44,6 +65,7 @@ interface RawDeploymentConfig {
 
 interface RawEnvironmentConfig {
   back?: RawTargetConfig;
+  backups?: null | RawBackupsConfig;
   front?: RawTargetConfig;
   server?: RawServerConfig;
   source?: string;
@@ -116,12 +138,36 @@ export interface HostConfig {
   dockerAddressPool?: string;
 }
 
+/** Unvalidated destination of the backups: `resolveDeployment` enforces the fields of each `type`. */
+export interface BackupDestinationConfig {
+  account?: string;
+  bucket?: string;
+  container?: string;
+  encryption?: boolean;
+  endpoint?: string;
+  host?: string;
+  /** `sftp` only: the `ssh-keyscan` line of the destination's host key. */
+  hostKey?: string;
+  path?: string;
+  port?: number;
+  region?: string;
+  type?: string;
+  user?: string;
+}
+
+export interface EnvironmentBackupsConfig {
+  retentionDays?: number;
+  /** A systemd calendar expression. */
+  schedule?: string;
+}
+
 /**
  * Unvalidated `deployment` section. Every key is optional here so commands that
  * do not provision (`sheets`, `deploy`, ...) load any file; `resolveDeployment`
  * enforces what `provision` requires.
  */
 export interface DeploymentConfig {
+  backups?: { destination?: BackupDestinationConfig };
   coolify?: CoolifyConfig;
   /** Optional: without a DNS provider the CLI never touches DNS. */
   dns?: DnsConfig;
@@ -131,6 +177,8 @@ export interface DeploymentConfig {
 
 export interface EnvironmentConfig {
   back?: TargetConfig;
+  /** Present when the environment declares `backups`, even an empty block. */
+  backups?: EnvironmentBackupsConfig;
   front?: TargetConfig;
   server: ServerConfig;
   source: string;
@@ -170,8 +218,28 @@ function parseServerConfig(raw: RawServerConfig): ServerConfig {
   return server;
 }
 
+function parseBackupDestination(raw: RawBackupDestinationConfig): BackupDestinationConfig {
+  return {
+    account: raw.account,
+    bucket: raw.bucket,
+    container: raw.container,
+    encryption: raw.encryption,
+    endpoint: raw.endpoint,
+    host: raw.host,
+    hostKey: raw.host_key,
+    path: raw.path,
+    port: raw.port,
+    region: raw.region,
+    type: raw.type,
+    user: raw.user,
+  };
+}
+
 function parseDeploymentConfig(raw: RawDeploymentConfig): DeploymentConfig {
   return {
+    backups: raw.backups && {
+      destination: raw.backups.destination && parseBackupDestination(raw.backups.destination),
+    },
     coolify: raw.coolify && {
       admin: raw.coolify.admin && {
         email: raw.coolify.admin.email,
@@ -266,6 +334,13 @@ export function loadConfig(configPath: string): AuroraConfig {
 
     if (rawEnv.back) {
       envConfig.back = parseTargetConfig(rawEnv.back);
+    }
+
+    if (rawEnv.backups !== undefined) {
+      envConfig.backups = {
+        retentionDays: rawEnv.backups?.retention_days,
+        schedule: rawEnv.backups?.schedule,
+      };
     }
 
     if (rawEnv.front) {

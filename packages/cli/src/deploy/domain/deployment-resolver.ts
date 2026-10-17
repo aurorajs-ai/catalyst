@@ -9,6 +9,13 @@ import type {
 } from './config.js';
 import type { DatabaseType } from './model.js';
 
+import {
+  type BackupDestination,
+  backupsUnderPlesk,
+  type EnvironmentBackups,
+  validateBackupDestination,
+  validateEnvironmentBackups,
+} from './backup-declaration.js';
 import { isName } from './deploy-identity.js';
 
 const PROVIDERS = ['plesk', 'coolify'] as const;
@@ -56,6 +63,8 @@ export interface CoolifyFrontTarget {
 /** One environment of a Coolify project: what the application layer provisions. */
 export interface CoolifyEnvironmentTarget {
   back: CoolifyBackTarget;
+  /** Present only when the environment declares `backups`. */
+  backups?: EnvironmentBackups;
   front: CoolifyFrontTarget;
   name: string;
   project: { name: string; repo: string };
@@ -85,7 +94,13 @@ export interface CoolifyServerTarget {
 }
 
 export type ResolvedDeployment =
-  | { dnsProvider: 'ionos' | undefined; provider: 'coolify'; servers: CoolifyServerTarget[] }
+  | {
+      /** Present only when `deployment.backups.destination` is declared. */
+      backupDestination?: BackupDestination;
+      dnsProvider: 'ionos' | undefined;
+      provider: 'coolify';
+      servers: CoolifyServerTarget[];
+    }
   | { provider: 'plesk' };
 
 /** Side effects of the resolver, injectable so tests need no real key files. */
@@ -340,6 +355,19 @@ function resolveEnvironment(
     }
   }
 
+  let backups: EnvironmentBackups | undefined;
+  if (env.backups !== undefined) {
+    backups = validateEnvironmentBackups(
+      env.backups,
+      {
+        database: Boolean(back?.database),
+        destinationDeclared: config.deployment?.backups?.destination !== undefined,
+        prefix,
+      },
+      errors,
+    );
+  }
+
   if (errors.length > before || !back || !front || !server) {
     return undefined;
   }
@@ -362,6 +390,7 @@ function resolveEnvironment(
       envConfiguration: front.envConfiguration ?? envName,
       image: `ghcr.io/${repo}/frontend`,
     },
+    ...(backups && { backups }),
     name: envName,
     project: { name: config.project.name, repo: config.project.repo },
     server,
@@ -443,11 +472,23 @@ export function resolveDeployment(
   }
 
   if (provider === 'plesk') {
+    const pleskErrors = backupsUnderPlesk(
+      config.deployment!,
+      envNames.map((name) => ({ backups: config.environments.get(name)?.backups, name })),
+    );
+    if (pleskErrors.length > 0) {
+      throw new Error(
+        `Invalid deployment configuration:\n${pleskErrors.map((error) => `  - ${error}`).join('\n')}`,
+      );
+    }
+
     return { provider: 'plesk' };
   }
 
   const errors: string[] = [];
   validateDeployment(config.deployment!, errors);
+  const declaredDestination = config.deployment!.backups?.destination;
+  const backupDestination = declaredDestination && validateBackupDestination(declaredDestination, errors);
   validateProject(config.project, errors);
 
   const servers = new Map<string, CoolifyServerTarget>();
@@ -495,6 +536,7 @@ export function resolveDeployment(
   }
 
   return {
+    ...(backupDestination && { backupDestination }),
     dnsProvider: config.deployment!.dns?.provider as 'ionos' | undefined,
     provider: 'coolify',
     servers: [...servers.values()],

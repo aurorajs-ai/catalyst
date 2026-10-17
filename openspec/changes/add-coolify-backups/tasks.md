@@ -41,9 +41,9 @@
 
 ## 2. Declarations (config and resolver)
 
-- [ ] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment.backups.destination` (every field of the five types, including the SFTP `host_key`, `path`, `encryption`) and `environments.<env>.backups` (`schedule`, `retention_days`), and that a file without them still loads. Verify with the scoped mocha run that they fail
-- [ ] 2.2 GREEN: extend the raw and typed interfaces in `src/deploy/domain/config.ts`. Verify that the 2.1 tests pass and the existing config tests stay green
-- [ ] 2.3 RED: in `test/deploy/deployment-resolver.test.ts`, cover:
+- [x] 2.1 RED: in `test/deploy/config.test.ts`, add tests that `loadConfig` parses `deployment.backups.destination` (every field of the five types, including the SFTP `host_key`, `path`, `encryption`) and `environments.<env>.backups` (`schedule`, `retention_days`), and that a file without them still loads. Verify with the scoped mocha run that they fail
+- [x] 2.2 GREEN: extend the raw and typed interfaces in `src/deploy/domain/config.ts`. Verify that the 2.1 tests pass and the existing config tests stay green
+- [x] 2.3 RED: in `test/deploy/deployment-resolver.test.ts`, cover:
   - an unknown `type`, rejected before any credential read, naming the key and the five values;
   - the missing fields of each type, `path`, a non-boolean `encryption`, a `port` outside 1-65535;
   - for `sftp`, a missing `host_key` (reported before any credential read, naming the key), a multi-line or malformed one, an unknown key type, and a host pattern that matches neither `host` (port 22) nor `[host]:port`;
@@ -55,8 +55,8 @@
   - `CoolifyEnvironmentTarget.backups` (with `contents` `db+files` or `files`) and the resolved `backupDestination` for a valid declaration.
 
   Verify that the tests fail
-- [ ] 2.4 GREEN: implement the validation in `src/deploy/domain/deployment-resolver.ts`. Verify that the 2.3 tests pass and the delivery-1 and delivery-2 resolver tests stay green
-- [ ] 2.5 Update `aurora.example.yaml` with a commented `deployment.backups` block (the five types, `encryption`) and an `environments.<env>.backups` example. Verify that `test/deploy/aurora-example.test.ts` loads it through `loadConfig` + `resolveDeployment` without errors
+- [x] 2.4 GREEN: implement the validation in `src/deploy/domain/deployment-resolver.ts`. Verify that the 2.3 tests pass and the delivery-1 and delivery-2 resolver tests stay green
+- [x] 2.5 Update `aurora.example.yaml` with a commented `deployment.backups` block (the five types, `encryption`) and an `environments.<env>.backups` example. Verify that `test/deploy/aurora-example.test.ts` loads it through `loadConfig` + `resolveDeployment` without errors
 
 ## 3. Local inputs (secrets read before any remote action)
 

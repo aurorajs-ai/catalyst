@@ -79,4 +79,25 @@ describe('aurora.example.yaml', () => {
       expect(result.servers[0].environments[0].back.redis).to.equal(true);
     }
   });
+
+  it('resolves its commented backups blocks once they are enabled', () => {
+    const shipped = readFileSync(EXAMPLE_PATH, 'utf8');
+    const withoutPlesk = shipped.replace(/^deployment:\n {2}provider: plesk\n/m, '');
+    const text = uncommentBlock(
+      uncommentBlock(uncommentBlock(withoutPlesk, '# deployment:'), '# ssh:'),
+      '# backups:',
+    );
+
+    const result = resolveDeployment(loadFrom(text), ['dev'], io);
+
+    expect(result.provider).to.equal('coolify');
+    if (result.provider === 'coolify') {
+      expect(result.backupDestination?.type).to.equal('sftp');
+      expect(result.servers[0].environments[0].backups).to.deep.equal({
+        contents: 'db+files',
+        retentionDays: 30,
+        schedule: '*-*-* 03:00:00',
+      });
+    }
+  });
 });

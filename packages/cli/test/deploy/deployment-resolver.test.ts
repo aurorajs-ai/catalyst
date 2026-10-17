@@ -2,6 +2,8 @@ import { expect } from 'chai';
 
 import type {
   AuroraConfig,
+  BackupDestinationConfig,
+  EnvironmentBackupsConfig,
   EnvironmentConfig,
   ServerConfig,
   TargetConfig,
@@ -79,6 +81,13 @@ function makeConfig(
   };
 }
 
+function pleskConfig(config: Partial<AuroraConfig['deployment']>, backups?: EnvironmentBackupsConfig): AuroraConfig {
+  return makeConfig({
+    deployment: { provider: 'plesk', ...config },
+    overrides: { prod: { backups } },
+  });
+}
+
 function errorOf(action: () => unknown): string {
   try {
     action();
@@ -111,6 +120,15 @@ function environmentsOf(result: ResolvedDeployment) {
 
 describe('resolveDeployment', () => {
   const io = makeIo({ [KEY]: OPENSSH_HEADER });
+
+  function resolveBackups(config: AuroraConfig) {
+    const result = resolveDeployment(config, ['prod'], io);
+    if (result.provider !== 'coolify') {
+      throw new Error('expected the coolify provider');
+    }
+
+    return result;
+  }
 
   describe('provider', () => {
     it('names the key and both accepted values when the provider is missing', () => {
@@ -832,6 +850,333 @@ describe('resolveDeployment', () => {
 
       expect(resolveDeployment(config, ['prod'], io)).to.deep.equal({
         provider: 'plesk',
+      });
+    });
+  });
+
+  describe('backups', () => {
+    const HOST_KEY = 'backups.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl';
+
+    const destinations: Record<string, BackupDestinationConfig> = {
+      azure: { account: 'acct', container: 'copies', path: 'shop', type: 'azure' },
+      ftps: { host: 'ftp.example.com', path: '/copies', port: 21, type: 'ftps', user: 'shop' },
+      gcs: { bucket: 'copies', path: 'shop', type: 'gcs' },
+      s3: { bucket: 'copies', endpoint: 'https://s3.example.com', path: 'shop', region: 'eu-west-1', type: 's3' },
+      sftp: {
+        host: 'backups.example.com',
+        hostKey: HOST_KEY,
+        path: '/copies',
+        port: 22,
+        type: 'sftp',
+        user: 'shop',
+      },
+    };
+
+    const schedule = { retentionDays: 30, schedule: '*-*-* 03:00:00' };
+
+    function backupsConfig(
+      options: {
+        backups?: EnvironmentBackupsConfig;
+        database?: boolean;
+        deployment?: Partial<NonNullable<AuroraConfig['deployment']>>;
+        destination?: BackupDestinationConfig;
+      } = {},
+    ): AuroraConfig {
+      const destination = 'destination' in options ? options.destination : destinations.s3;
+
+      return makeConfig({
+        deployment: {
+          ...validCoolifyDeployment(),
+          ...(destination && { backups: { destination } }),
+          ...options.deployment,
+        },
+        overrides: {
+          prod: {
+            back: target(
+              options.database ? { database: { name: 'prod_db', type: 'postgresql', user: 'prod_user' } } : {},
+            ),
+            backups: 'backups' in options ? options.backups : schedule,
+          },
+        },
+      });
+    }
+
+    const withKey = (hostKey?: string, extra: Partial<BackupDestinationConfig> = {}) =>
+      backupsConfig({ destination: { ...destinations.sftp, hostKey, ...extra } });
+
+    describe('the destination type', () => {
+      it('rejects an unknown type naming the key and the five accepted values', () => {
+        const message = errorOf(() =>
+          resolveBackups(backupsConfig({ destination: { ...destinations.s3, type: 'dropbox' } })),
+        );
+
+        expect(message).to.include('deployment.backups.destination.type "dropbox"');
+        for (const type of ['s3', 'azure', 'gcs', 'sftp', 'ftps']) {
+          expect(message).to.include(type);
+        }
+      });
+
+      it('requires the type and does not check fields of an unknown one', () => {
+        const message = errorOf(() => resolveBackups(backupsConfig({ destination: { path: '' } })));
+
+        expect(message).to.include('deployment.backups.destination.type is required');
+        expect(message).to.not.include('destination.path');
+      });
+
+      it('reports it together with the provider-level errors, in one error', () => {
+        const message = errorOf(() =>
+          resolveBackups(
+            backupsConfig({
+              deployment: { dns: { provider: 'cloudflare' } },
+              destination: { ...destinations.s3, type: 'dropbox' },
+            }),
+          ),
+        );
+
+        expect(message).to.include('deployment.dns.provider');
+        expect(message).to.include('deployment.backups.destination.type');
+      });
+    });
+
+    describe('the fields of each type', () => {
+      const required: Array<[string, string[]]> = [
+        ['s3', ['endpoint', 'bucket', 'region', 'path']],
+        ['azure', ['account', 'container', 'path']],
+        ['gcs', ['bucket', 'path']],
+        ['sftp', ['host', 'port', 'user', 'path']],
+        ['ftps', ['host', 'port', 'user', 'path']],
+      ];
+
+      for (const [type, fields] of required) {
+        for (const field of fields) {
+          it(`reports a missing ${type} ${field}`, () => {
+            const destination = { ...destinations[type], [field]: undefined };
+            const message = errorOf(() => resolveBackups(backupsConfig({ destination })));
+
+            expect(message).to.include(`deployment.backups.destination.${field}`);
+          });
+        }
+      }
+
+      it('does not require the fields of another type', () => {
+        expect(() => resolveBackups(backupsConfig({ destination: destinations.gcs }))).to.not.throw();
+      });
+
+      it('rejects a non-boolean encryption', () => {
+        const message = errorOf(() =>
+          resolveBackups(
+            backupsConfig({ destination: { ...destinations.s3, encryption: 'yes' as unknown as boolean } }),
+          ),
+        );
+
+        expect(message).to.include('deployment.backups.destination.encryption "yes"');
+      });
+
+      for (const port of [0, 65_536, 22.5, '22' as unknown as number]) {
+        it(`rejects the port ${String(port)}`, () => {
+          const message = errorOf(() =>
+            resolveBackups(backupsConfig({ destination: { ...destinations.ftps, port } })),
+          );
+
+          expect(message).to.include('deployment.backups.destination.port');
+        });
+      }
+
+      it('accepts the limits of the port range', () => {
+        for (const port of [1, 65_535]) {
+          expect(() =>
+            resolveBackups(backupsConfig({ destination: { ...destinations.ftps, port } })),
+          ).to.not.throw();
+        }
+      });
+    });
+
+    describe('the sftp host key', () => {
+      it('names host_key when it is missing', () => {
+        expect(errorOf(() => resolveBackups(withKey()))).to.include(
+          'deployment.backups.destination.host_key is required',
+        );
+      });
+
+      it('is not required for the other types', () => {
+        expect(() => resolveBackups(backupsConfig({ destination: destinations.ftps }))).to.not.throw();
+      });
+
+      it('accepts the line for port 22 and the bracketed line for another port', () => {
+        expect(() => resolveBackups(withKey(HOST_KEY))).to.not.throw();
+        expect(() =>
+          resolveBackups(withKey('[backups.example.com]:2222 ssh-ed25519 AAAAC3Nz', { port: 2222 })),
+        ).to.not.throw();
+      });
+
+      it('accepts every supported key type', () => {
+        for (const keyType of ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521', 'ssh-rsa']) {
+          expect(() => resolveBackups(withKey(`backups.example.com ${keyType} AAAAC3Nz+/=`))).to.not.throw();
+        }
+      });
+
+      const malformed: Array<[string, string, number]> = [
+        ['a multi-line value', `${HOST_KEY}\nother.example.com ssh-ed25519 AAAA`, 22],
+        ['a trailing newline', `${HOST_KEY}\n`, 22],
+        ['two fields', 'backups.example.com ssh-ed25519', 22],
+        ['a comment field', `${HOST_KEY} comment`, 22],
+        ['an unknown key type', 'backups.example.com ssh-dss AAAAB3NzaC1kc3M', 22],
+        ['a non-base64 key', 'backups.example.com ssh-ed25519 not*base64!', 22],
+        ['a host that is not the destination host', 'other.example.com ssh-ed25519 AAAAC3Nz', 22],
+        ['a bracketed host on port 22', '[backups.example.com]:22 ssh-ed25519 AAAAC3Nz', 22],
+        ['a plain host on another port', 'backups.example.com ssh-ed25519 AAAAC3Nz', 2222],
+        ['the wrong port', '[backups.example.com]:2200 ssh-ed25519 AAAAC3Nz', 2222],
+      ];
+
+      for (const [label, hostKey, port] of malformed) {
+        it(`rejects ${label}`, () => {
+          expect(errorOf(() => resolveBackups(withKey(hostKey, { port })))).to.include(
+            'deployment.backups.destination.host_key',
+          );
+        });
+      }
+
+      it('does not echo the key in the error', () => {
+        const message = errorOf(() => resolveBackups(withKey('backups.example.com ssh-dss AAAASECRETISH')));
+
+        expect(message).to.not.include('AAAASECRETISH');
+      });
+    });
+
+    describe('the environment declaration', () => {
+      it('rejects an empty schedule', () => {
+        for (const bad of ['', '   ', undefined]) {
+          expect(
+            errorOf(() => resolveBackups(backupsConfig({ backups: { ...schedule, schedule: bad } }))),
+          ).to.include('environments.prod.backups.schedule');
+        }
+      });
+
+      it('rejects a multi-line schedule and a control character', () => {
+        for (const bad of ['*-*-* 03:00:00\nExecStart=/bin/sh', 'daily\r', 'daily\u0000']) {
+          expect(
+            errorOf(() => resolveBackups(backupsConfig({ backups: { ...schedule, schedule: bad } }))),
+          ).to.include('environments.prod.backups.schedule');
+        }
+      });
+
+      for (const bad of [0, -3, 1.5, '30' as unknown as number, undefined]) {
+        it(`rejects retention_days ${String(bad)}`, () => {
+          expect(
+            errorOf(() => resolveBackups(backupsConfig({ backups: { ...schedule, retentionDays: bad } }))),
+          ).to.include('environments.prod.backups.retention_days');
+        });
+      }
+
+      it('requires a destination', () => {
+        const message = errorOf(() => resolveBackups(backupsConfig({ destination: undefined })));
+
+        expect(message).to.include('deployment.backups.destination');
+      });
+
+      it('names the keys of an empty declared block', () => {
+        const message = errorOf(() => resolveBackups(backupsConfig({ backups: {} })));
+
+        expect(message).to.include('environments.prod.backups.schedule');
+        expect(message).to.include('environments.prod.backups.retention_days');
+      });
+    });
+
+    describe('the plesk provider', () => {
+      it('rejects an environment backups declaration, naming the key and the coolify provider', () => {
+        const message = errorOf(() => resolveDeployment(pleskConfig({}, schedule), ['prod'], io));
+
+        expect(message).to.include('environments.prod.backups');
+        expect(message).to.include('coolify');
+      });
+
+      it('rejects a deployment.backups declaration', () => {
+        const message = errorOf(() =>
+          resolveDeployment(pleskConfig({ backups: { destination: destinations.s3 } }), ['prod'], io),
+        );
+
+        expect(message).to.include('deployment.backups');
+      });
+
+      it('ignores a backups block of an environment that is not selected', () => {
+        const config = makeConfig({
+          deployment: { provider: 'plesk' },
+          envs: { dev: makeServer(), prod: makeServer() },
+          overrides: { prod: { backups: schedule } },
+        });
+
+        expect(resolveDeployment(config, ['dev'], io)).to.deep.equal({ provider: 'plesk' });
+      });
+    });
+
+    describe('all errors at once', () => {
+      it('reports the destination, schedule and retention errors in one error', () => {
+        const message = errorOf(() =>
+          resolveBackups(
+            backupsConfig({
+              backups: { retentionDays: 0, schedule: '' },
+              destination: { ...destinations.s3, bucket: undefined },
+            }),
+          ),
+        );
+
+        expect(message).to.include('deployment.backups.destination.bucket');
+        expect(message).to.include('environments.prod.backups.schedule');
+        expect(message).to.include('environments.prod.backups.retention_days');
+        expect(message.split('\n').filter((line) => line.startsWith('  - '))).to.have.length(3);
+      });
+    });
+
+    describe('the resolved declaration', () => {
+      it('leaves an environment without a block with no backups, and the deployment without a destination', () => {
+        const result = resolveBackups(backupsConfig({ backups: undefined, destination: undefined }));
+
+        expect(environmentsOf(result)[0]).to.not.have.property('backups');
+        expect(result).to.not.have.property('backupDestination');
+      });
+
+      it('resolves contents db+files when the environment declares a database', () => {
+        const [environment] = environmentsOf(resolveBackups(backupsConfig({ database: true })));
+
+        expect(environment.backups).to.deep.equal({
+          contents: 'db+files',
+          retentionDays: 30,
+          schedule: '*-*-* 03:00:00',
+        });
+      });
+
+      it('accepts backups without a database, with contents files', () => {
+        const [environment] = environmentsOf(resolveBackups(backupsConfig({ database: false })));
+
+        expect(environment.backups?.contents).to.equal('files');
+      });
+
+      it('resolves the destination with encryption defaulting to false', () => {
+        const { backupDestination } = resolveBackups(backupsConfig({ destination: destinations.sftp }));
+
+        expect(backupDestination).to.deep.equal({
+          encryption: false,
+          host: 'backups.example.com',
+          hostKey: HOST_KEY,
+          path: '/copies',
+          port: 22,
+          type: 'sftp',
+          user: 'shop',
+        });
+      });
+
+      it('carries a declared encryption and only the fields of the type', () => {
+        const { backupDestination } = resolveBackups(
+          backupsConfig({ destination: { ...destinations.gcs, encryption: true, host: 'ignored.example.com' } }),
+        );
+
+        expect(backupDestination).to.deep.equal({ bucket: 'copies', encryption: true, path: 'shop', type: 'gcs' });
+      });
+
+      it('resolves a destination declared by a project where no selected environment uses it', () => {
+        const config = backupsConfig({ backups: undefined });
+
+        expect(resolveBackups(config).backupDestination?.type).to.equal('s3');
       });
     });
   });
