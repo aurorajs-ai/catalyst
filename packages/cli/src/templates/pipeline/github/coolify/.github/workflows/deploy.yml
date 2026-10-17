@@ -76,10 +76,6 @@ jobs:
     env:
       IMAGE: ${{ needs.resolve.outputs.image }}/backend
       ENV_NAME: ${{ needs.resolve.outputs.env_name }}
-      DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -121,6 +117,12 @@ jobs:
 
       # Last step: the job's result is the exit code of the deployment.
       - name: Deploy the backend
+        # Only this step reads the deploy key, so no other step or action of the job can.
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
         run: |
           set -euo pipefail
           eval "$(ssh-agent -s)" > /dev/null
@@ -142,10 +144,6 @@ jobs:
       IMAGE: ${{ needs.resolve.outputs.image }}/frontend
       ENV_NAME: ${{ needs.resolve.outputs.env_name }}
       FRONT_ENV_CONFIGURATION: ${{ vars[format('{0}FRONT_ENV_CONFIGURATION', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
-      DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -174,6 +172,12 @@ jobs:
 
       # Last step: the job's result is the exit code of the deployment.
       - name: Deploy the frontend
+        # Only this step reads the deploy key, so no other step or action of the job can.
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets[format('{0}DEPLOY_SSH_KEY', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_HOST: ${{ vars[format('{0}DEPLOY_SSH_HOST', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_PORT: ${{ vars[format('{0}DEPLOY_SSH_PORT', needs.resolve.outputs.env_prefix)] }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars[format('{0}DEPLOY_SSH_KNOWN_HOSTS', needs.resolve.outputs.env_prefix)] }}
         run: |
           set -euo pipefail
           eval "$(ssh-agent -s)" > /dev/null

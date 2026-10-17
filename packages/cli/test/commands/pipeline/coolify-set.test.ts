@@ -10,6 +10,7 @@ const SET = join(getPipelineTemplatesDir(), 'github', 'coolify');
 const read = (file: string): string => readFileSync(join(SET, file), 'utf8');
 
 interface Step {
+  env?: Record<string, string>;
   name?: string;
   run?: string;
   uses?: string;
@@ -110,6 +111,13 @@ describe('github/coolify pipeline set', () => {
           expect(script).to.contain(`printf '%s\\n' "$DEPLOY_SSH_KEY" | ssh-add -`);
           expect(script).to.not.match(/> *[^\s]*(id_|\.pem|\.key)/);
           expect(script).to.not.contain('ssh-keyscan');
+        });
+
+        it('exposes the deploy key to the deploy step only', () => {
+          const withKey = job.steps.filter((step) => step.env?.DEPLOY_SSH_KEY);
+
+          expect(job.env ?? {}).to.not.have.property('DEPLOY_SSH_KEY');
+          expect(withKey).to.deep.equal([job.steps.at(-1)]);
         });
 
         it('tags the image with the commit and the environment', () => {
