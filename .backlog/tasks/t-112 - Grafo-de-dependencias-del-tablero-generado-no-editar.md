@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-17 18:05'
+updated_date: '2026-10-17 20:45'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -59,6 +59,7 @@ EN ESPERA
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
   T-275 [Blocked] - Crear los perfiles de extracción global, por sociedad y por proveedor, con herencia al leer  espera a: T-283
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME  espera a: T-279
+  T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores  espera a: T-279
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst  espera a: T-160
   T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables  espera a: T-275
