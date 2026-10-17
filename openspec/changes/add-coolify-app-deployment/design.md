@@ -626,7 +626,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
     - **AC3:**
       - The new project's history (`git log --all`) holds no `.env`, `.env.<env>`, `age.txt`, `*.key` or `.keys/` path. The remote `main` tree holds `.gitignore`, `backend/.gitignore`, `frontend/.gitignore` and `.npmrc`.
       - Checked against an OAuth private key line, the GHCR token, the Coolify admin password, the PostgreSQL, Redis and bootstrap-admin passwords, with 0 occurrences: the history content, every console output (7 runs), about 1.46 M laptop `ps` lines, the server `ps` sample, the shims' argv logs, the logs of every `environments/prod` workflow run (12 848 lines) and the current backend container log.
-    - **Guide gaps that remain (AC5):**
+    - **Guide gaps found (AC5), closed in 56ce078a6:** the run measured both settings working (sign-in 204 with `local-provider` and the bootstrap admin); the guide now documents them. The password log line found in the same run is fixed in 0df02532c.
       1. The guide names no way to create the first user. Under `NODE_ENV=production` it needs `BOOTSTRAP_SEED=true`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, at least for the first deployment.
       2. The guide's variable table lacks `OAUTH_STRATEGY`. Its default `none` refuses every sign-in (`500`), and `identity` needs `local-provider`.
 - **M9. Ubuntu 26.04 LTS (`resolute`) [ANSWERED 2026-10-16 for Multipass arm64; amd64 pending on the owner's server, task 1.8].** Delivery 1 measured every link of the server layer on 22.04 and 24.04 only. The run happens first on a Multipass 26.04 VM (arm64), then on the owner's amd64 server during task 1.8. Measure:
