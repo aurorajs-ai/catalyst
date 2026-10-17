@@ -96,12 +96,12 @@ The schedule MUST be validated on the server with `systemd-analyze calendar` bef
 Each run of the job for an identity, scheduled or on demand, SHALL do these steps in order:
 1. dump the environment's database in PostgreSQL's custom format when `back.database` is declared, and archive each uploads volume, read without writing to it, into a temporary directory on the server;
 2. upload them to a new copy at the destination;
-3. verify the upload against the local files: by hash where the destination supports one, otherwise by size only, which detects truncation but not same-size corruption;
+3. verify the upload against the local files: by hash where the destination supports one, otherwise by downloading the copy once and comparing its bytes, without writing it to disk;
 4. write the copy's manifest, which records the copy's contents (`db+files` or `files`) and its files, and marks the copy complete;
 5. delete the temporary directory;
-6. delete, at the destination, the copies of this identity whose folder-name date is older than `retention_days`.
+6. delete, at the destination, the copies of this identity whose folder-name date is older than `retention_days`, choosing only among the folders listed at the destination in the same run.
 
-A file that changes or disappears while a volume is archived does not fail the run: the run logs a warning, and the copy holds the files that existed for the whole read. A successful run MUST write no error line to the journal. The temporary directory MUST be removed whether the run succeeds or fails. A failed run MUST exit non-zero, MUST write its failure to the server's journal, and MUST NOT leave a copy that `catalyst backup list` shows. Retention MUST decide the age from the copy's folder name, never from the destination's modification time, and MUST NOT delete a folder whose name does not match the copy layout. The database and the files are copied seconds apart, not as one atomic snapshot.
+A file that changes or disappears while a volume is archived does not fail the run: the run logs a warning, and the copy holds the files that existed for the whole read. A successful run MUST write no error line to the journal. The temporary directory MUST be removed whether the run succeeds or fails. A failed run MUST exit non-zero, MUST write its failure to the server's journal, and MUST NOT leave a copy that `catalyst backup list` shows. A run that fails before it starts uploading MUST NOT touch the destination. Retention MUST decide the age from the copy's folder name, never from the destination's modification time, and MUST NOT delete a folder whose name does not match the copy layout. The database and the files are copied seconds apart, not as one atomic snapshot.
 
 #### Scenario: Scheduled copy
 - **WHEN** the timer of `<project>.prod` fires
@@ -118,6 +118,14 @@ A file that changes or disappears while a volume is archived does not fail the r
 #### Scenario: Upload fails
 - **WHEN** the destination refuses the upload
 - **THEN** the run exits non-zero, the journal records the failure, the temporary directory no longer exists, and `catalyst backup list` does not show the partial copy
+
+#### Scenario: Successful run on a destination without hashes
+- **WHEN** the destination is an SFTP account without a shell, or FTPS, and a run succeeds
+- **THEN** the copy was verified byte by byte against the local files, nothing but the temporary directory was written on the server, and the journal holds no error line for the run
+
+#### Scenario: Failure before the upload
+- **WHEN** the database dump fails
+- **THEN** the run exits non-zero, the journal records the failure, the temporary directory no longer exists, and the destination was not contacted for any write or delete
 
 #### Scenario: Retention
 - **WHEN** `retention_days` is `7` and the destination holds copies of this identity dated 3, 8 and 30 days ago, plus a folder named `notes`
@@ -231,7 +239,7 @@ The backup script, the `backup` role, the unit names, the server paths and the d
 - the prominent note that a lost encryption password loses every encrypted copy;
 - that the database and the files are copied seconds apart, not as one atomic snapshot;
 - where failures are logged (the journal) and how to check the last copy (`provision audit`);
-- how copies are verified: by hash where the destination supports one, by size only otherwise (FTPS, SFTP without a shell), stated plainly as weaker, since it detects truncation but not same-size corruption.
+- how copies are verified: by hash where the destination supports one; otherwise (FTPS, SFTP without a shell) by downloading the copy once per run and comparing its bytes, which writes nothing to disk and costs a transfer equal to the copy's size.
 
 #### Scenario: Following the guide
 - **WHEN** a developer with a deployed environment follows only the "Backups" section

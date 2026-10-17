@@ -31,7 +31,7 @@
 
   Verify by recording under design.md M7
 - [x] 1.11 M8 (Ubuntu 26.04 uutils) on the 26.04 VM: `mv -f` over an existing file, `mktemp`, `od -An -tu1 -N` on `/dev/urandom`, `umask 077` creation, and `flock -n -E 75`. Verify by recording under design.md M8, and adjust design decision 5 when a command fails
-- [ ] 1.12 M10 (GNU tar helper image and quiet deletion) on the 24.04 VM. Choose a Debian-slim (or equivalent) image with GNU tar and pin its index digest, referenced as `<name>:<tag>@<digest>`. Then measure:
+- [x] 1.12 M10 (GNU tar helper image and quiet deletion) on the 24.04 VM. Choose a Debian-slim (or equivalent) image with GNU tar and pin its index digest, referenced as `<name>:<tag>@<digest>`. Then measure:
   - tar's exit code with the M4 writer loop (expected 1), without it (0), and on a fatal error (2 or above);
   - symlink and file owners and modes after an extraction as root;
   - that the pinned reference survives Coolify's docker cleanup;
@@ -114,10 +114,11 @@
   - the id: 10 symbols of the 31-symbol alphabet, bytes ≥ 248 discarded (fake `od` output);
   - the temp directory removed on success and on each failing step (dump, archive, copy, check), with exit 1, no manifest and a failure line on stderr;
   - retention at 3, 8 and 30 days plus a foreign folder;
-  - the verification method from `backend features`: `check --one-way` with a hash, `check --one-way --size-only` without one; with `ENCRYPTED=true`, `cryptcheck` with a base hash and `check --size-only` on the crypt remote without one;
+  - the verification method from `backend features`: `check --one-way` with a hash, `check --one-way --download` without one; with `ENCRYPTED=true`, `cryptcheck` with a base hash and `check --one-way --download` on the crypt remote without one; no `--size-only` in any argv;
   - GNU tar exit 1 → the run succeeds with a warning line; exit 2 → exit 1, temp removed, no manifest;
-  - retention and the failure cleanup use `delete` plus `rmdirs` (task 1.12), never `purge`;
-  - a successful run (also with size-only verification) prints no line containing `ERROR`;
+  - retention runs `delete <folder>/` plus `rmdirs <folder>/` only on folders its own `lsf` listed in the run, never `purge`;
+  - the failure cleanup: a failure at the dump or an archive makes no `delete`/`rmdirs` call; a failure after the upload started removes exactly the new folder;
+  - a successful run (also on a hash-less destination) prints no line containing `ERROR`;
   - busy → 75, a bad subcommand, identity or id → 2, missing settings → 3;
   - `list` newest first with incomplete copies hidden and the contents column;
   - `last` → `never` and then the line;
@@ -131,6 +132,8 @@
   - the call order: download, verify, stop, status polling, import with `"source":"server"` and `"replace_existing":true`, import polling, volume extraction, start, deployment polling;
   - an import failure → no volume touched, start still called, temp removed, exit 1 naming the import;
   - a `files` copy → no import call, only the volumes restored;
+  - the download verified with the same method rule as `run` (`check`/`cryptcheck` with a hash, `check --download` without);
+  - an archive whose extraction exits 2 (a hostile member) → exit 1 naming the volume step, start still called, temp removed;
   - a start failure → exit 1 naming the start;
   - the token read from stdin and present only in `curl`'s stdin, never in any argv.
 
@@ -147,7 +150,7 @@
   - the SFTP `known_hosts` file (`0600 root`, exactly the declared line; the matching `host_key_algorithms` comes from the renderer of task 4.2);
   - the removal of the unscheduled identities.
 
-  Add the rclone version (v1.75.2, M5), its checksums and the GNU tar helper image (task 1.12, `<name>:<tag>@<digest>`) to `vars/pins.yml`, and update the comment of `site.yml`. Verify that the 5.5 tests pass and that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
+  Add the rclone version (v1.75.2, M5), its checksums and the GNU tar helper image `debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f` (M10) to `vars/pins.yml`, and update the comment of `site.yml`. Verify that the 5.5 tests pass and that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
 
 ## 6. Port, shared session and adapter
 
@@ -205,7 +208,7 @@
   - restore semantics (replaces, no prompt, safe to re-run, the 10 GiB import limit);
   - the prominent lost-password note, the non-atomic note, root's access to the credentials, the disk-space note;
   - the journal (`journalctl -u 'catalyst-backup@*'`) and `provision audit`;
-  - how each copy is verified, stated plainly: hashes on S3, Azure, GCS and SFTP with a shell; sizes only on FTPS and on SFTP without a shell, which detects truncation but not same-size corruption;
+  - how each copy is verified: hashes on S3, Azure, GCS and SFTP with a shell; on FTPS and on SFTP without a shell, a download of the copy once per run with a byte comparison (nothing written to disk; a transfer equal to the copy's size per run);
   - a live volume archived while the backend writes: a file changed during the read is logged as a warning, not a failure;
   - a failed restore import reports its status, and the `pg_restore` messages are in the Coolify dashboard.
 
@@ -228,11 +231,12 @@
   - `/var/lib/catalyst-backup/<identity>/work` no longer exists;
   - `catalyst backup list` shows the copy;
   - with encryption, the files at the destination are not a readable dump or gzip, and a restore succeeds;
-  - the verification method matches the backend (hashes on MinIO, Azurite, fake-gcs and SFTP with a shell; `--size-only` on FTPS and SFTP without a shell), and the journal of a successful run holds no `ERROR` line.
+  - the verification method matches the backend (hashes on MinIO, Azurite, fake-gcs and SFTP with a shell; `check --download` on FTPS and SFTP without a shell), and the journal of a successful run holds no `ERROR` line.
 - [ ] 9.2 On one VM, verify:
   - a second `provision` reports 0 backup items;
   - a schedule set 2 minutes ahead produces a copy, and the journal records its success with no `ERROR` line;
   - a copy taken while a writer creates and deletes files in the uploads volume succeeds with a warning line;
+  - a dump failure (wrong `POSTGRES_DB` in the settings) exits non-zero with no `ERROR` from rclone and no call to the destination (SFTP);
   - a failing destination (the emulator stopped) makes the run exit non-zero, logs the failure to the journal, leaves no temp directory and no listed copy;
   - an invalid `schedule` stops `provision` with the M7 message and writes no timer;
   - SFTP with the container's host key regenerated: the run fails before uploading, the journal records the host-key error, no temp directory remains, and `provision audit` still shows the previous last success; restoring the declared key makes the next run succeed;

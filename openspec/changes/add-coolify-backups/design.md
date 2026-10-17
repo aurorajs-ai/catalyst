@@ -103,7 +103,7 @@ Tagged `backup`, run after `deploy` in `site.yml`. Tasks, in order:
 6. **Timers.** Per entry, `/etc/systemd/system/catalyst-backup-<identity>.timer` with `OnCalendar=<schedule>`, `Unit=catalyst-backup@<identity>.service` and `WantedBy=timers.target`. Then `systemd: enabled, started, daemon_reload`.
 7. **SFTP host key.** Per `backup_known_hosts` entry, `copy` the declared line to `/etc/catalyst/backup/<project>.known_hosts` (`0600 root`), exactly that content. A hand edit is drift in the audit. The file is public data, so it is written by the playbook and audited, unlike the secret configuration of decision 5.
 8. **Unscheduled.** Per `backup_unscheduled` identity, the timer is stopped and disabled, and its file is removed. A missing unit is not an error.
-9. **Helper image.** None is pre-pulled. The script runs `docker run --pull=missing` with an image that ships **GNU tar** (a Debian-slim image or equivalent; the tag is chosen at implementation and pinned by index digest in `vars/pins.yml`, task 1.12). BusyBox tar is not used: it exits 1 when a file disappears during the archive, and it does not keep a symlink's owner on extraction (M4). The image is referenced as `<name>:<tag>@<digest>`, which Docker stores without a tag, so Coolify's docker cleanup (`grep -v '<none>'`) leaves it in place between runs (M4).
+9. **Helper image.** None is pre-pulled. The script runs `docker run --pull=missing` with an image that ships **GNU tar**: `debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f` (GNU tar 1.35, gzip, GNU findutils; amd64 and arm64), pinned in `vars/pins.yml` (M10). BusyBox tar is not used: it exits 1 when a file disappears during the archive, and it does not keep a symlink's owner on extraction (M4). The image is referenced as `<name>:<tag>@<digest>`, which Docker stores without a tag, so Coolify's docker cleanup (`grep -v '<none>'`) leaves it in place between runs (M4).
 
 rclone, the script and the service template are installed on every Coolify server, whether or not a project declares backups. The server layer is shared by every project on the server, and removing them when one project declares none would break another project's backups. Only the timers follow the declarations.
 
@@ -132,11 +132,14 @@ rclone, the script and the service template are installed on every Coolify serve
 
 - **Environment settings** (`<project>.<env>.conf`): fixed keys `CONTENTS` (`db+files` or `files`), `BACKEND_UUID`, `POSTGRES_UUID`, `POSTGRES_DB` and `POSTGRES_USER` (present only with `db+files`), `RETENTION_DAYS`, `ENCRYPTED` (`true`/`false`) and `VOLUMES` (`<volume>:<name>` pairs). The script reads each key with `sed -n 's/^KEY=\(<allowed chars>\)$/\1/p'`, never by sourcing the file. Every value is validated by the CLI before it is written (uuids `^[a-z0-9]+$`, database identifiers `^\w+$`).
 - **Locking.** `exec 9>"$lock"` then `flock -n -E 75 9`, held for the whole `run` or `restore`. Two runs of one identity never overlap, a restore excludes the timer, and different identities never share a lock.
-- **Temp directory and trap.** `run` empties `work/` first, so a killed earlier run cannot leave files behind. Its trap on `EXIT INT TERM HUP` removes `work/` in every case. On failure, before the manifest exists, it also tries `rclone delete` plus `rclone rmdirs` on the new remote folder (not `purge`, see below). That attempt is best effort: a folder without a manifest is never listed or restored (decision 7), and retention removes it once it is old enough.
+- **Temp directory and trap.** `run` empties `work/` first, so a killed earlier run cannot leave files behind. Its trap on `EXIT INT TERM HUP` removes `work/` in every case. On failure, before the manifest exists, it removes the new remote folder with `rclone delete <folder>/` plus `rclone rmdirs <folder>/` (not `purge`, see below), **only if the run started uploading to it**. The script records that state (`uploading=1`) right before the first `rclone copy`. A run that fails earlier, at the dump or an archive, never touches the destination. On SFTP and FTPS, `delete` and `rmdirs` of a missing folder exit 3 with `ERROR` lines (M10), so the cleanup must not run for a folder that was never created. The cause is fixed at its source: there is no "treat not-found as success" net. The removal is best effort: a folder without a manifest is never listed or restored (decision 7), and retention removes it once it is old enough.
 - **No pipelines for data.** POSIX `sh` has no `pipefail`, so every data step writes to a file and its exit code is checked. Examples: `docker exec … pg_dump … > "$work/database.dmp"` and `docker run … tar -czf - . > "$work/<name>.tar.gz"`.
 - **`python3`** (already required by `catalyst-deploy`) does three jobs: the date arithmetic for retention, the SHA-256 of the configuration input, and the JSON of the Coolify responses. This avoids the GNU, uutils and BSD `date`/`sha256sum` differences and keeps the harness portable to macOS.
 - **Logging.** Each step prints one line to stdout, and a failure prints one line to stderr. Under the timer, systemd puts both in the journal under `catalyst-backup`. Under `catalyst backup run`, the CLI prints them. Nothing secret is printed: rclone runs at its default verbosity, and Coolify response bodies are never echoed.
-- **No `ERROR` line on a successful run.** A journal that shows errors on good runs trains people to ignore it. Two measured sources are avoided by construction. `check` without a common hash prints `ERROR : No common hash found` on every run (M5), so the size-only path passes `--size-only` explicitly. `rclone purge` with a bucket-limited S3 key prints `ERROR : … GetBucketVersioning … 403` while exiting 0 (M5), so the script never uses `purge`: retention and the failure cleanup use `delete` plus `rmdirs`, confirmed by task 1.12. The harness asserts that a successful run's output holds no `ERROR`.
+- **No `ERROR` line on a successful run.** A journal that shows errors on good runs trains people to ignore it. Three measured sources are avoided by construction:
+  - `check` without a common hash prints `ERROR : No common hash found` on every run, even with `--size-only` or `-q` (M10). Hash-less remotes are therefore verified with `rclone check --one-way --download`, which prints nothing on a clean run (step 5).
+  - `rclone purge` with a bucket-limited S3 key prints `ERROR : … GetBucketVersioning … 403` while exiting 0 (M5). The script never uses `purge`: it uses `delete` plus `rmdirs`, which are clean on all six remotes (M10).
+  - `delete`/`rmdirs` of a missing folder print `ERROR` lines on SFTP and FTPS (M10). The script only removes folders it uploaded to, or that `lsf` listed in the same run. The harness asserts that a successful run's output holds no `ERROR`.
 
 **`run` steps:**
 1. Lock. Read the settings (exit 3 if missing). Start time `T` (UTC, `date -u +%Y%m%dT%H%M%SZ`). Generate the id. `folder=<project>/<env>/<T>-<id>`.
@@ -148,16 +151,16 @@ rclone, the script and the service template are installed on every Coolify serve
    Task 1.12 confirms these codes in the pinned image.
 4. `rclone copy work/ catalyst-<project>:<folder>/ --config <rclone.conf>`.
 5. Verify. The method depends on what the base backend supports, measured at run time: `rclone backend features catalyst-<project>-base:` returns its `Hashes` list (M5).
-   - **Without encryption:** with a common hash, `rclone check --one-way work/ catalyst-<project>:<folder>/` compares sizes and hashes. With none, the same command runs with `--size-only`.
-   - **With encryption:** with a base hash, `rclone cryptcheck --one-way` compares the encrypted file's hash with the local file encrypted with the same nonce (M6). With none, `rclone check --one-way --size-only` against the crypt remote compares the decrypted sizes. `cryptcheck` is never used without a base hash, because it exits 1 on a good copy (`does not support any hashes`, M6).
-   - **Size-only verification is weaker, and the guide says so plainly.** It detects a truncated or missing file, but not same-size corruption (M5: a same-size change passes on SFTP without a shell and on FTPS). Measured per backend: S3, Azure, GCS and SFTP with a shell offer `md5`. SFTP without a shell (`ForceCommand internal-sftp`, typical of hosted SFTP) and FTPS offer none.
+   - **Without encryption:** with a common hash, `rclone check --one-way work/ catalyst-<project>:<folder>/` compares sizes and hashes. With none, `rclone check --one-way --download` downloads the copy back and compares the bytes.
+   - **With encryption:** with a base hash, `rclone cryptcheck --one-way` compares the encrypted file's hash with the local file encrypted with the same nonce (M6). With none, `rclone check --one-way --download` against the crypt remote decrypts the copy as it streams and compares the bytes. `cryptcheck` is never used without a base hash, because it exits 1 on a good copy (`does not support any hashes`, M6).
+   - **The cost of hash-less destinations.** S3, Azure, GCS and SFTP with a shell offer `md5`. SFTP without a shell (`ForceCommand internal-sftp`, typical of hosted SFTP) and FTPS offer none, so they are verified by downloading the copy once per run. The download is streamed and compared in memory, and nothing is written to disk. Its cost is a transfer equal to the copy's size on every run. It detects same-size corruption too (M10: `contents differ`, exit 1), and it prints nothing on a clean run. The guide states this cost.
 6. Write `work/manifest` (first line `contents <db+files|files>`, then `<bytes> <file>` per file), then `rclone copyto` it last.
 7. Remove `work/`, write `last-success`, print `COPY=<id>`.
 8. Retention, last:
-   - `rclone lsf --dirs-only catalyst-<project>:<project>/<env>/`;
+   - `rclone lsf --dirs-only catalyst-<project>:<project>/<env>/`. Only folders listed here, in this run, are candidates, so retention never removes a folder that does not exist;
    - keep only names matching `^[0-9]{8}T[0-9]{6}Z-<alphabet>{10}/$`;
    - `python3` computes the cutoff `now - retention_days`;
-   - `rclone delete` each expired folder, then `rclone rmdirs` on it, so no empty folder stays. Never `purge`: it prints a versioning `ERROR` with a bucket-limited key (M5). Task 1.12 confirms the exact pair.
+   - for each expired folder, `rclone delete <folder>/` then `rclone rmdirs <folder>/`, so no empty folder stays on SFTP and FTPS. Both exit 0 with no output on all six remotes (M10). Never `purge`: it prints a versioning `ERROR` with a bucket-limited key (M5, M10).
    A retention failure fails the run (exit 1), after the new copy is complete and recorded.
 
 **`list`**: the matching folders that hold a `manifest` (`rclone lsf`, then `rclone cat <folder>/manifest`). It prints `<id>\t<T>\t<total bytes>\t<contents>`, newest first. Exit 3 if not configured.
@@ -217,10 +220,10 @@ directory_name_encryption = false
 ### 8. Restore
 **The restore runs as one server-side process**: `catalyst-backup restore <identity> <id>`. The CLI opens a per-run Coolify session, passes its token on the script's stdin, and revokes it in `finally`. The script calls Coolify's API itself with the delivery-2 transport: `curl --config -` on `localhost:8000`, the token in the config on stdin, read with the `read` builtin. Steps:
 1. Lock (exit 75 when busy). Read the settings. Find `<T>-<id>/` with a `manifest` among the identity's folders, or exit 4 with nothing changed.
-2. Empty `restore/`. `rclone copy` the folder into it. Verify it with the method of decision 5, step 5, and with the manifest sizes. Under encryption, the copy back also authenticates every block (M6: a tampered file fails with `failed to authenticate decrypted block`).
+2. Empty `restore/`. `rclone copy` the folder into it. Verify it with the rule of decision 5, step 5: `check`/`cryptcheck` against the local files when the base has a hash; otherwise `rclone check --one-way --download`, which costs a second transfer of the copy and writes nothing more to disk. Also check it against the manifest sizes. Under encryption, the copy back also authenticates every block (M6: a tampered file fails with `failed to authenticate decrypted block`).
 3. Stop the backend: `POST /applications/<BACKEND_UUID>/stop`, then poll `GET /applications/<uuid>` until its status reports it stopped (M1). From here on, the trap also starts the backend.
 4. Only when the manifest records `db+files`: `POST /databases/<POSTGRES_UUID>/imports` with `{"source":"server","path":"<restore>/database.dmp","replace_existing":true}`. Then poll `GET /databases/<uuid>/imports/<id>` until it succeeds or fails (M2). Coolify runs `pg_restore --exit-on-error --single-transaction --clean --if-exists`, so a failure rolls back and leaves the database as it was. A failure exits 1, naming the import, before any volume is touched. A `files` copy skips this step and leaves the database untouched.
-5. Per volume: `docker run --rm -i -v <volume>:/v <helper image> sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' < restore/<name>.tar.gz`. GNU tar running as root restores owners and modes, symlinks included, which closes the BusyBox gap of M4 (task 1.12 confirms it). It also strips a leading `/` and `../` from member names, so nothing lands outside the volume (M4). Here any non-zero tar exit is a failure.
+5. Per volume: `docker run --rm -i -v <volume>:/v <helper image> sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' < restore/<name>.tar.gz`. GNU tar running as root restores owners and modes, symlinks included, which closes the BusyBox gap of M4 (task 1.12 confirms it). Nothing lands outside the volume: GNU tar strips a leading `/`, and it skips a member containing `..` or written through a symlink member, which makes it exit 2 (M10). Here any non-zero tar exit is a failure, so an archive with a hostile member fails the restore at that step.
 6. Start the backend: `POST /applications/<uuid>/start`, which returns a deployment. Poll it until `finished`, as `catalyst-deploy` does.
 7. The trap, in every case: start the backend if it was stopped and not yet started, then remove `restore/`. The exit code names the first failed step.
 
@@ -306,7 +309,10 @@ TDD with mocha + chai, runner `pnpm cli:test`, scoped as `pnpm --dir packages/cl
 Real `python3`. Cases:
 - the run layout, with the manifest uploaded last;
 - GNU tar exit 1 → success with a warning line; exit 2 → failure (exit 1, temp removed, no manifest);
-- the verification method chosen from a faked `backend features` answer: `check` with hashes, `check --size-only`, `cryptcheck`, and `check --size-only` on the crypt remote;
+- the verification method chosen from a faked `backend features` answer: `check` with hashes, `check --download` without, `cryptcheck` with a base hash, and `check --download` on the crypt remote without one, both in `run` and in the restore download;
+- the failure cleanup: a failure at the dump or an archive runs no `rclone delete`/`rmdirs`; a failure after the upload started removes exactly the new folder;
+- retention removes only folders that its own `lsf` listed in the run;
+- a restore whose archive holds a hostile member (tar exit 2) fails at the volume step, with the start and the cleanup still run;
 - no `ERROR` in the output of a successful run, and no `purge` in any argv;
 - every step failing: temp removed, exit 1, no manifest, journal line on stderr;
 - retention at 3, 8 and 30 days, plus a foreign folder;
@@ -315,7 +321,7 @@ Real `python3`. Cases:
 - restore with an unknown id: exit 4 and zero `curl`/`docker` calls;
 - the restore call order, with `replace_existing: true`;
 - an import failure: start still called, temp removed, exit 1;
-- encryption with a base hash uses `cryptcheck`, and without one `check --size-only`;
+- encryption with a base hash uses `cryptcheck`, and without one `check --download`;
 - `configure-*` returns `UNCHANGED` and `WRITTEN`, the obscured keys go through stdin, and the file is created `0600`;
 - the token never appears in any fake's argv.
 Plus `sh -n` and `shellcheck`.
@@ -337,7 +343,7 @@ Plus `sh -n` and `shellcheck`.
 - [The SFTP destination changes its host key (a reinstall, a key rotation)] → Every copy fails before uploading, the journal records the host-key error, and `provision audit` keeps showing the previous last success. The developer verifies the new key and updates `host_key` (guide). This is the intended visible failure (golden rule 2).
 - [A wrong `host_key` pasted without verification] → The check is only as good as the developer's one-time verification (owner). The guide shows how to compare the fingerprint with the destination provider's.
 - [The helper image may be pruned by Coolify's cleanup] → Referenced as `<name>:<tag>@<digest>`, it is stored untagged and survives the cleanup (M4). If it is ever missing, `--pull=missing` pulls it again, and a registry outage at that moment fails the run visibly.
-- [Size-only verification on destinations without hashes (FTPS, SFTP without a shell)] → It detects truncation, not same-size corruption (M5). Stated in the guide. With encryption, the copy back also authenticates every block at restore time (M6).
+- [Hash-less destinations (FTPS, SFTP without a shell) cost one download of the copy per run] → The download is streamed, nothing is written to disk, and it gives byte-level verification (M10). For large copies the transfer counts against the destination's bandwidth or egress, and the guide states it.
 - [A live volume archived while the backend writes] → GNU tar exit 1 is accepted with a warning. A file created or removed during the read may be missing from the copy. This is the same non-atomic behavior as the gap between the database and the files above.
 - [A missed schedule while the server is down is not run later] → No `Persistent=` is declared (the owner did not ask for it). Deferrable open question.
 - [A failed scheduled run is visible only in the journal and as an old date in `provision audit`] → Accepted (owner decision 11). Coolify's notifications are not available for this path.
@@ -460,7 +466,7 @@ Measurements. Each one is a task scheduled before the code that depends on it. R
     | SFTP without a shell | none | exit 0 | exit 1, `sizes differ` | **exit 0** (not detected) |
     | FTPS | none | exit 0 | exit 1, `sizes differ` | **exit 0** (not detected) |
 
-    Without hashes, `check` compares sizes only, and on every run (also a clean one) it prints `ERROR : No common hash found - not using a hash for checks` and `N hashes could not be checked` to stderr while exiting 0. With a bucket-limited S3 credential, `rclone purge` prints `ERROR : … Failed to read versioning status, assuming unversioned: … GetBucketVersioning … 403` and exits 0. `lsf --dirs-only`, `cat` and `purge` work on all six.
+    Without hashes, `check` compares sizes only, and on every run (also a clean one) it prints `ERROR : No common hash found - not using a hash for checks` and `N hashes could not be checked` to stderr while exiting 0. With a bucket-limited S3 credential, `rclone purge` prints `ERROR : … Failed to read versioning status, assuming unversioned: … GetBucketVersioning … 403` and exits 0. `lsf --dirs-only`, `cat` and `purge` work on all six. Retention without `purge` (`rclone delete` plus `rclone rmdirs`) is measured in M10: it prints no `ERROR` on success on all six. Correction from M10: on FTPS the "same size, different bytes" row was never uploaded. A plain `copyto` of a same-size file skips it, because the FTP backend keeps no modification time, so it compares size only. A size-only check would not have detected the change anyway.
   - **`no_check_bucket`** with the bucket-limited MinIO credential: with `no_check_bucket = true` the upload exits 0; without it, every attempt fails with `CreateBucket … StatusCode: 403` and the copy exits 1.
   - **`key_pem`**: the OpenSSH `ed25519` private key on one line with its newlines written as `\n` (406 characters) authenticates against the SFTP server with no `pass`.
   - **SFTP `known_hosts_file` with the `ssh-keyscan` line** (`[127.0.0.1]:2201 ssh-ed25519 AAAA…`, one line, three fields): **with only the fields of decision 6, every connection fails with `couldn't connect SSH: ssh: handshake failed: knownhosts: key mismatch`**, although the key is the server's. The server offers `ecdsa-sha2-nistp256`, `ssh-rsa` and `ssh-ed25519`, and rclone negotiates a host key type other than the one in the file. It connects when the configuration also has `host_key_algorithms = ssh-ed25519` (the type of the declared line), or when the file holds every type `ssh-keyscan` prints. **Decision (orchestrator, 2026-10-18):** the renderer sets `host_key_algorithms` to the key type of the declared line (decision 6).
@@ -509,4 +515,41 @@ Measurements. Each one is a task scheduled before the code that depends on it. R
   - on extraction as root, a symlink keeps its `1000:1000` owner, and regular files keep their owner and mode;
   - the image's index digest, pinned in `vars/pins.yml` as `<name>:<tag>@<digest>`, survives Coolify's docker cleanup;
   - with the bucket-limited MinIO key, `rclone delete` plus `rclone rmdirs` on an expired copy folder removes it and prints no `ERROR`, on the six emulator remotes. Otherwise, record the deletion that prints none.
+
+  **[ANSWERED 2026-10-18, task 1.12]** VM `t1603-2404`, the M4 volume (root `755 1000:1000`) and the six emulator remotes of M5. Scripts `m10-*.sh` in the scratchpad.
+  - **Image:** `debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f`, the index digest of `trixie-slim` on 2026-10-18. Its platforms include `amd64` and `arm64/v8`, plus 386, arm/v5, arm/v7, ppc64le, riscv64 and s390x. It ships GNU tar 1.35, gzip 1.13 and GNU findutils 4.10.0, and is 142 MB on arm64.
+  - **Exit codes:**
+    - **No writer:** `tar -C /v -czf - .` exits 0 with empty stderr.
+    - **Writer** that creates a file and deletes an older one every few milliseconds (5 runs): **exit 1 every time**. Each run printed 12 to 17 lines `tar: ./live/fNNNN.dat: File removed before we read it` and one `tar: ./live: file changed as we read it`. The archive is valid (`gzip -t`).
+    - **Fatal errors, exit 2:**
+      - unreadable files, tar run as uid 65534: `tar: ./a/b: Cannot open: Permission denied` … `tar: Exiting with failure status due to previous errors`;
+      - a missing source directory: `tar: /v/nope: Cannot open: No such file or directory`, `tar: Error is not recoverable: exiting now`;
+      - a full target (extraction into a 1 MB tmpfs): `Cannot write: No space left on device`, `Wrote only 3072 of 10240 bytes`;
+      - a truncated archive: `tar: Unexpected EOF in archive`.
+  - **Restore as root:** `find /v -mindepth 1 -delete && tar -C /v -xzpf -`, after a file was added, one changed, one deleted and a directory added, exits 0. Every file, directory, the volume root **and the symlink** come back with owner `1000:1000` and their modes, sizes and contents (the symlink: `777 1000:1000 -> a/one.txt`), and the extra entries are gone. This closes the M4 BusyBox gap. The archive records `1000/1000` with no user names, since the image has no user 1000. `--numeric-owner` on both sides gives the same result, so it is not needed.
+  - **Archive members that point outside the target** (an archive crafted with Python, because a tar on the host strips such names when it creates the archive):
+    - `../evil-dotdot` and `a/../../evil-mid` are skipped (`Member name contains '..'`);
+    - `/tmp/evil-abs` lands as `tmp/evil-abs` inside the target (`Removing leading '/'`);
+    - a member written through a symlink member `escape -> /tmp` is refused (`Cannot open: Not a directory`).
+    
+    Nothing is written outside the target. Any skipped member makes the extraction **exit 2** (`Exiting with failure status due to previous errors`). GNU tar's defaults are enough, and no extra flag is needed.
+  - **Coolify's docker cleanup** (`DockerCleanupJob`, run by hand) keeps the image pulled by `<name>:<tag>@<digest>`. It is listed `debian:<none>`, so the cleanup's `grep -v '<none>'` skips it.
+  - **Retention without `purge`**, on the six remotes. The folders `<OLD>` and `<NEW>` are copy folders, and `2026A` is a foreign folder:
+    - `rclone delete <remote>:<path>/p/e/<OLD>/` exits 0 with no output on all six. On MinIO, Azurite and fake-gcs, the folder is gone after `delete`, since object stores have no empty folders. On both SFTP remotes and on FTPS, an empty folder remains.
+    - `rclone rmdirs <remote>:<path>/p/e/<OLD>/` then exits 0 with no output, and the folder is gone on all six. `rclone rmdirs <parent> --leave-root` also works (exit 0, no output). It removes every empty folder under the parent and keeps the parent.
+    - **A missing folder** behaves differently by backend. On the object stores, `delete` and `rmdirs` exit 0 silently. On both SFTP remotes and on FTPS, they **exit 3** after three attempts, printing `ERROR : error listing: directory not found` (6 `ERROR` lines for `delete`, 9 for `rmdirs`).
+    - The bucket-limited MinIO key needs nothing more. `purge` on the same key still prints the `GetBucketVersioning … 403` `ERROR` (exit 0).
+  - **Quiet verification on a clean run:**
+    - **With a common hash, no `ERROR` line:** `check --one-way` and `check --one-way --size-only` on MinIO, Azurite, fake-gcs and SFTP with a shell; `cryptcheck --one-way` over those four bases.
+    - **`--size-only` does not silence the line.** On SFTP without a shell, on FTPS, and against **every crypt remote** (whatever the base), `check --one-way --size-only` still prints `ERROR : No common hash found - not using a hash for checks` while exiting 0. `-q` does not remove it either.
+    - **What prints none there:**
+      - `rclone check --one-way --download` exits 0 with no output on all of them. It downloads the copy back and compares the bytes, and it detects a same-size change (`ERROR : database.dmp: contents differ`, exit 1) on SFTP, FTPS and crypt remotes.
+      - The sizes from `rclone lsjson`, compared by the script, also print nothing.
+    - `cryptcheck` on a base without hashes still exits 1 (`does not support any hashes`), as in M6.
+  - **Decisions (orchestrator, 2026-10-18):**
+    - hash-less remotes are verified with `check --one-way --download`, in `run` and in the restore download (decision 5, step 5);
+    - the failure cleanup removes the destination folder only if the run started uploading to it, and retention removes only folders it listed in the same run (decision 5);
+    - the helper image is pinned as above (decision 4);
+    - retention uses `delete` plus `rmdirs` on each listed expired folder;
+    - a skipped hostile member fails the extraction (exit 2), which decision 8 already treats as a failure.
 - **M9. Restore end to end on the owner's public server**, with one real destination that the owner names (task 1.2: SFTP at the owner's storage provider): provision, a scheduled copy at a near schedule, nothing left on the server, `list`, a data change (a row and an uploaded file), then `restore` of the copy, the row and the file as in the copy, and the backend healthy. Also the durations of a run and a restore.
