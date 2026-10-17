@@ -6,6 +6,7 @@ import {
   InvalidGrantError,
   InvalidRequestError,
   oAuthSecondFactorRefusalError,
+  TokenIssuanceUnavailableError,
   TwoFactorLockedError,
   UnauthorizedClientError,
   UnsupportedGrantTypeError,
@@ -68,6 +69,12 @@ describe('OAuth flow errors — body carries error_description', () => {
       build: () => new UnsupportedGrantTypeError(),
       statusCode: HttpStatus.BAD_REQUEST,
       error: 'unsupported_grant_type',
+    },
+    {
+      name: 'TokenIssuanceUnavailableError',
+      build: () => new TokenIssuanceUnavailableError(),
+      statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+      error: 'token_issuance_unavailable',
     },
   ];
 
