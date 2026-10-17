@@ -330,9 +330,10 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
 
   describe('the tenant permission does not open the admin reads', () => {
     it('REST: standard paginate is rejected for an account holding only tenantSupplierDocument.get', async () => {
-      // AuthorizationPermissionsGuard answers HTTP 401 with `statusCode: 403` in the body.
+      // AuthorizationPermissionsGuard answers HTTP 403 (Forbidden).
       const res = await rest(tokenA, '/business-partner-portal/supplier-documents/paginate');
 
+      expect(res.status).toBe(403);
       expect(res.body.statusCode).toBe(403);
       expect(res.body).not.toHaveProperty('rows');
     });

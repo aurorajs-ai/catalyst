@@ -325,10 +325,8 @@ describe('o-auth — client credentials grant (e2e)', () => {
         .set('Content-Type', 'application/json')
         .send({});
 
-      // The permissions guard throws an UnauthorizedException whose body says 403/Forbidden (the
-      // HTTP status is 401). That body is what tells a missing permission apart from a bearer the
-      // guard rejected (`invalid_token`), which proves the token was accepted AND authorized.
-      expect(res.status).toBe(401);
+      // 403 proves the bearer was accepted and only the permission check refused it; an `invalid_token` is a 401.
+      expect(res.status).toBe(403);
       expect(res.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
     });
   });
