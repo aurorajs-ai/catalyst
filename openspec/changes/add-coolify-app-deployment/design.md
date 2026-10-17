@@ -274,7 +274,7 @@ The owner rejected a Coolify instance domain, so the dashboard and API stay priv
 |---|---|---|---|
 | Decrypted runtime variables | Only encrypted in the repo (`.env.<env>.enc`). In clear in CLI memory. Encrypted in Coolify's database, and in clear in `/data/coolify/applications/<uuid>/.env` on every deploy (root and Coolify only) | sops stdout → memory → curl config on stdin over SSH | The developer with the age key; Coolify root/`read:sensitive` tokens; the container process |
 | Age key | `SOPS_AGE_KEY_FILE` or `<back.dir>/.keys/age.txt` on the laptop (gitignored `/.keys`) | Path in the sops child's env (sops's documented input); content never read by the CLI | The developer |
-| OAuth key pair | `<back.dir>/oauth-*.key` on the laptop (gitignored `*.key`); Coolify store; key files inside the container (`umask 077`) | Memory → curl stdin; the entrypoint writes the files | The developer; Coolify root; the container user |
+| OAuth key pair | `<back.dir>/oauth-*.key` on the laptop (gitignored `*.key`; the private key is written `0600`); Coolify store; key files inside the container (`umask 077`) | Memory → curl stdin; the entrypoint writes the files | The developer; Coolify root; the container user |
 | Per-run Coolify token (`root`) | CLI memory for one run; revoked in `finally` | Tinker stdout over SSH → curl stdin | The CLI process |
 | Deploy token (`deploy`[+`read`]) | `/var/lib/catalyst-deploy/<env>.token` (`0400 catalyst-deploy`); hashed in Coolify | Tinker stdout → `install /dev/stdin` in one server-side pipe; read by the deploy script with the `read` builtin → curl config on stdin | The deploy account (through the forced command); root |
 | Private deploy key | GitHub secret `<ENV>_DEPLOY_SSH_KEY` only | `node:crypto` in laptop memory → `gh secret set` stdin; in CI → `ssh-add -` stdin | Workflow runs of the repository |
@@ -538,7 +538,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
       - (b) no age key → `Age key not found. Set SOPS_AGE_KEY_FILE, or place the key at backend/.keys/age.txt.`
       - (d) `mysql` → `… is not supported by the coolify provider. Accepted value: postgresql.`
       - (e) `cloudflare` → `deployment.dns.provider "cloudflare" is not valid. Accepted values: ionos.`
-      - (f) case 1 without `IONOS_API_KEY` → `Missing environment variables: IONOS_API_KEY` (followed by `Set them in your shell or in a .env file.`)
+      - (f) case 1 without `IONOS_API_KEY` → `Missing environment variables: IONOS_API_KEY` (followed by `Export it in your shell before running provision.`)
       - (g) `dns_zone` without a provider → the exact message of decision 1.
     - **(c) No `ghcr.io` credential and the variable unset** (root's `config.json` moved aside to recreate a fresh VM): the server layer ran (0 items), then `environment prod failed: 192.168.252.20 has no ghcr.io credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`, exit 2. The applications table count was unchanged (7 → 7).
     - **(h) An environment `stage` without `back.redis`:** `stage-postgres` and the two applications were created, with no Redis and no `REDIS_*` among its 33 variables. The `prod` deploy entry was kept beside the new `stage` one.

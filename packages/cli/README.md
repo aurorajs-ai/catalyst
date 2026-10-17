@@ -345,7 +345,7 @@ A resource is created only when its declaration exists: the CLI never reads the 
 | --- | --- |
 | `CATALYST_GHCR_TOKEN` | The server has no `ghcr.io` credential yet (always on a fresh server) |
 | `SOPS_AGE_KEY_FILE` | Your age key is not at `<back.dir>/.keys/age.txt` |
-| `IONOS_API_KEY` | `deployment.dns.provider: ionos` is declared (read only then) |
+| `IONOS_API_KEY` | `deployment.dns.provider: ionos` is declared and at least one `domain` is (read only then: case 1) |
 | `CATALYST_SUDO_PASSWORD` | The SSH user is not root and its sudo asks for a password |
 | `CATALYST_COOLIFY_ADMIN_PASSWORD` | The Coolify admin account does not exist yet |
 
