@@ -103,7 +103,7 @@ Tagged `backup`, run after `deploy` in `site.yml`. Tasks, in order:
 6. **Timers.** Per entry, `/etc/systemd/system/catalyst-backup-<identity>.timer` with `OnCalendar=<schedule>`, `Unit=catalyst-backup@<identity>.service` and `WantedBy=timers.target`. Then `systemd: enabled, started, daemon_reload`.
 7. **SFTP host key.** Per `backup_known_hosts` entry, `copy` the declared line to `/etc/catalyst/backup/<project>.known_hosts` (`0600 root`), exactly that content. A hand edit is drift in the audit. The file is public data, so it is written by the playbook and audited, unlike the secret configuration of decision 5.
 8. **Unscheduled.** Per `backup_unscheduled` identity, the timer is stopped and disabled, and its file is removed. A missing unit is not an error.
-9. **Helper image.** None is pre-pulled. The script runs `docker run --pull=missing` with the image digest pinned in `vars/pins.yml` (decision 5). M4 checks whether Coolify's docker cleanup removes it between runs. If it does, each run pulls it again over the allowed outbound traffic, and the risk is stated.
+9. **Helper image.** None is pre-pulled. The script runs `docker run --pull=missing` with an image that ships **GNU tar** (a Debian-slim image or equivalent; the tag is chosen at implementation and pinned by index digest in `vars/pins.yml`, task 1.12). BusyBox tar is not used: it exits 1 when a file disappears during the archive, and it does not keep a symlink's owner on extraction (M4). The image is referenced as `<name>:<tag>@<digest>`, which Docker stores without a tag, so Coolify's docker cleanup (`grep -v '<none>'`) leaves it in place between runs (M4).
 
 rclone, the script and the service template are installed on every Coolify server, whether or not a project declares backups. The server layer is shared by every project on the server, and removing them when one project declares none would break another project's backups. Only the timers follow the declarations.
 
@@ -132,24 +132,32 @@ rclone, the script and the service template are installed on every Coolify serve
 
 - **Environment settings** (`<project>.<env>.conf`): fixed keys `CONTENTS` (`db+files` or `files`), `BACKEND_UUID`, `POSTGRES_UUID`, `POSTGRES_DB` and `POSTGRES_USER` (present only with `db+files`), `RETENTION_DAYS`, `ENCRYPTED` (`true`/`false`) and `VOLUMES` (`<volume>:<name>` pairs). The script reads each key with `sed -n 's/^KEY=\(<allowed chars>\)$/\1/p'`, never by sourcing the file. Every value is validated by the CLI before it is written (uuids `^[a-z0-9]+$`, database identifiers `^\w+$`).
 - **Locking.** `exec 9>"$lock"` then `flock -n -E 75 9`, held for the whole `run` or `restore`. Two runs of one identity never overlap, a restore excludes the timer, and different identities never share a lock.
-- **Temp directory and trap.** `run` empties `work/` first, so a killed earlier run cannot leave files behind. Its trap on `EXIT INT TERM HUP` removes `work/` in every case. On failure, before the manifest exists, it also tries `rclone purge` of the new remote folder. That attempt is best effort: a folder without a manifest is never listed or restored (decision 7), and retention removes it once it is old enough.
+- **Temp directory and trap.** `run` empties `work/` first, so a killed earlier run cannot leave files behind. Its trap on `EXIT INT TERM HUP` removes `work/` in every case. On failure, before the manifest exists, it also tries `rclone delete` plus `rclone rmdirs` on the new remote folder (not `purge`, see below). That attempt is best effort: a folder without a manifest is never listed or restored (decision 7), and retention removes it once it is old enough.
 - **No pipelines for data.** POSIX `sh` has no `pipefail`, so every data step writes to a file and its exit code is checked. Examples: `docker exec … pg_dump … > "$work/database.dmp"` and `docker run … tar -czf - . > "$work/<name>.tar.gz"`.
 - **`python3`** (already required by `catalyst-deploy`) does three jobs: the date arithmetic for retention, the SHA-256 of the configuration input, and the JSON of the Coolify responses. This avoids the GNU, uutils and BSD `date`/`sha256sum` differences and keeps the harness portable to macOS.
 - **Logging.** Each step prints one line to stdout, and a failure prints one line to stderr. Under the timer, systemd puts both in the journal under `catalyst-backup`. Under `catalyst backup run`, the CLI prints them. Nothing secret is printed: rclone runs at its default verbosity, and Coolify response bodies are never echoed.
+- **No `ERROR` line on a successful run.** A journal that shows errors on good runs trains people to ignore it. Two measured sources are avoided by construction. `check` without a common hash prints `ERROR : No common hash found` on every run (M5), so the size-only path passes `--size-only` explicitly. `rclone purge` with a bucket-limited S3 key prints `ERROR : … GetBucketVersioning … 403` while exiting 0 (M5), so the script never uses `purge`: retention and the failure cleanup use `delete` plus `rmdirs`, confirmed by task 1.12. The harness asserts that a successful run's output holds no `ERROR`.
 
 **`run` steps:**
 1. Lock. Read the settings (exit 3 if missing). Start time `T` (UTC, `date -u +%Y%m%dT%H%M%SZ`). Generate the id. `folder=<project>/<env>/<T>-<id>`.
 2. Only with `CONTENTS=db+files`: `docker exec <POSTGRES_UUID> pg_dump --format=custom --username=<POSTGRES_USER> <POSTGRES_DB> > work/database.dmp` (M3).
-3. Per volume: `docker run --rm --pull=missing -v <volume>:/v:ro <helper image> tar -C /v -czf - . > work/<name>.tar.gz` (M4).
+3. Per volume: `docker run --rm --pull=missing -v <volume>:/v:ro <helper image> tar -C /v -czf - . > work/<name>.tar.gz` (M4). GNU tar's exit code decides:
+   - `0` is success;
+   - `1` ("file changed as we read it", or a file removed during the read) is success with a logged warning line. A live volume archived while the backend runs behaves exactly like that, and the archive holds every file that existed for the whole read;
+   - `2` or above is a failure.
+   Task 1.12 confirms these codes in the pinned image.
 4. `rclone copy work/ catalyst-<project>:<folder>/ --config <rclone.conf>`.
-5. Verify. `rclone check work/ catalyst-<project>:<folder>/ --one-way` without encryption, `rclone cryptcheck` with it (M5, M6). Both compare sizes, and hashes where the backend supports them.
+5. Verify. The method depends on what the base backend supports, measured at run time: `rclone backend features catalyst-<project>-base:` returns its `Hashes` list (M5).
+   - **Without encryption:** with a common hash, `rclone check --one-way work/ catalyst-<project>:<folder>/` compares sizes and hashes. With none, the same command runs with `--size-only`.
+   - **With encryption:** with a base hash, `rclone cryptcheck --one-way` compares the encrypted file's hash with the local file encrypted with the same nonce (M6). With none, `rclone check --one-way --size-only` against the crypt remote compares the decrypted sizes. `cryptcheck` is never used without a base hash, because it exits 1 on a good copy (`does not support any hashes`, M6).
+   - **Size-only verification is weaker, and the guide says so plainly.** It detects a truncated or missing file, but not same-size corruption (M5: a same-size change passes on SFTP without a shell and on FTPS). Measured per backend: S3, Azure, GCS and SFTP with a shell offer `md5`. SFTP without a shell (`ForceCommand internal-sftp`, typical of hosted SFTP) and FTPS offer none.
 6. Write `work/manifest` (first line `contents <db+files|files>`, then `<bytes> <file>` per file), then `rclone copyto` it last.
 7. Remove `work/`, write `last-success`, print `COPY=<id>`.
 8. Retention, last:
    - `rclone lsf --dirs-only catalyst-<project>:<project>/<env>/`;
    - keep only names matching `^[0-9]{8}T[0-9]{6}Z-<alphabet>{10}/$`;
    - `python3` computes the cutoff `now - retention_days`;
-   - `rclone purge` each folder whose name date is older.
+   - `rclone delete` each expired folder, then `rclone rmdirs` on it, so no empty folder stays. Never `purge`: it prints a versioning `ERROR` with a bucket-limited key (M5). Task 1.12 confirms the exact pair.
    A retention failure fails the run (exit 1), after the new copy is complete and recorded.
 
 **`list`**: the matching folders that hold a `manifest` (`rclone lsf`, then `rclone cat <folder>/manifest`). It prints `<id>\t<T>\t<total bytes>\t<contents>`, newest first. Exit 3 if not configured.
@@ -192,10 +200,10 @@ directory_name_encryption = false
 | `s3` | `provider = Other`, `endpoint`, `region`, `access_key_id`, `secret_access_key`, `no_check_bucket = true` (a credential limited to the bucket cannot create it; M5) |
 | `azure` | `account`, `key` |
 | `gcs` | `service_account_credentials = <minified JSON>`, `bucket_policy_only = true` (uniform bucket-level access; M5 with a real bucket only) |
-| `sftp` | `host`, `port`, `user`, `pass` or `key_pem`, and `known_hosts_file = /etc/catalyst/backup/<project>.known_hosts` (the declared `host_key`, written by the role; rclone then refuses any other host key) |
+| `sftp` | `host`, `port`, `user`, `pass` or `key_pem`, `known_hosts_file = /etc/catalyst/backup/<project>.known_hosts` (the declared `host_key`, written by the role), and `host_key_algorithms = <the key type of the declared host_key>` (for example `ssh-ed25519`). Both are needed. With the file alone, the server offers several key types, rclone negotiates one that the file does not hold, and every connection fails with `knownhosts: key mismatch` (M5). The algorithm comes from the second field of the declared line, so nothing is inferred. rclone then refuses any other host key (M5: `copy` exits 1 before any upload) |
 | `ftps` | `host`, `port`, `user`, `pass`, `explicit_tls = true` |
 
-- **One remote name for the script.** `catalyst-<project>` is always the remote the script uses: an `alias` without encryption, a `crypt` with it. The script needs no branch beyond choosing `check` or `cryptcheck`.
+- **One remote name for the script.** `catalyst-<project>` is always the remote the script uses: an `alias` without encryption, a `crypt` with it. The script's only branch on it is the verification method of decision 5, step 5.
 - **Readable layout under encryption.** `filename_encryption = off` and `directory_name_encryption = false` keep the layout of A4 readable at the destination: the date and id stay findable without rclone, and only the contents are encrypted. rclone appends `.bin` to encrypted file names. `list` and `restore` go through the crypt remote, so they see the plain names. The cost: file and folder names (project, environment, date, id, volume names) are visible to the destination's operator. They are declared values, not data.
 - **No second crypt password (salt).** YAGNI.
 - **Secrets reach the 0600 file only on stdin:** CLI memory → `RemoteShellPort.run` stdin (after the `sudo -S` line) → `configure-destination` → `rclone obscure -` stdin → the temp file → `mv -f`.
@@ -209,14 +217,19 @@ directory_name_encryption = false
 ### 8. Restore
 **The restore runs as one server-side process**: `catalyst-backup restore <identity> <id>`. The CLI opens a per-run Coolify session, passes its token on the script's stdin, and revokes it in `finally`. The script calls Coolify's API itself with the delivery-2 transport: `curl --config -` on `localhost:8000`, the token in the config on stdin, read with the `read` builtin. Steps:
 1. Lock (exit 75 when busy). Read the settings. Find `<T>-<id>/` with a `manifest` among the identity's folders, or exit 4 with nothing changed.
-2. Empty `restore/`. `rclone copy` the folder into it. Verify it with `check`/`cryptcheck` and with the manifest sizes.
+2. Empty `restore/`. `rclone copy` the folder into it. Verify it with the method of decision 5, step 5, and with the manifest sizes. Under encryption, the copy back also authenticates every block (M6: a tampered file fails with `failed to authenticate decrypted block`).
 3. Stop the backend: `POST /applications/<BACKEND_UUID>/stop`, then poll `GET /applications/<uuid>` until its status reports it stopped (M1). From here on, the trap also starts the backend.
 4. Only when the manifest records `db+files`: `POST /databases/<POSTGRES_UUID>/imports` with `{"source":"server","path":"<restore>/database.dmp","replace_existing":true}`. Then poll `GET /databases/<uuid>/imports/<id>` until it succeeds or fails (M2). Coolify runs `pg_restore --exit-on-error --single-transaction --clean --if-exists`, so a failure rolls back and leaves the database as it was. A failure exits 1, naming the import, before any volume is touched. A `files` copy skips this step and leaves the database untouched.
-5. Per volume: `docker run --rm -i -v <volume>:/v <helper image> sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' < restore/<name>.tar.gz` (M4: ownership and modes preserved).
+5. Per volume: `docker run --rm -i -v <volume>:/v <helper image> sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' < restore/<name>.tar.gz`. GNU tar running as root restores owners and modes, symlinks included, which closes the BusyBox gap of M4 (task 1.12 confirms it). It also strips a leading `/` and `../` from member names, so nothing lands outside the volume (M4). Here any non-zero tar exit is a failure.
 6. Start the backend: `POST /applications/<uuid>/start`, which returns a deployment. Poll it until `finished`, as `catalyst-deploy` does.
 7. The trap, in every case: start the backend if it was stopped and not yet started, then remove `restore/`. The exit code names the first failed step.
 
-**Token abilities.** `buildSessionTokenCommand` gains an abilities parameter. The restore asks for `["deploy","read"]`, if M1 and M2 show it is enough for stop, start, the import with `source: server` and the two status reads. Otherwise it asks for `["root"]`, recorded with the measurement. The token lives one restore, it is never written to disk, and it is revoked in `finally` like the delivery-2 session.
+**Token abilities: `["deploy","write","read"]`.** `buildSessionTokenCommand` gains an abilities parameter. This is the least privilege M1 and M2 measured:
+- stop and start need `deploy`;
+- the application and deployment reads need `read`;
+- the import route sits behind `write`, and its controller also requires `deploy` for `source: server`, so `["deploy","read"]` gets `403 … write`.
+
+`root` is not used. The token is issued, used and revoked within the restore run. It is never written to disk, and it is revoked in `finally`, like the delivery-2 session. With this token the import status carries no `output`, which Coolify shows only to `root`. A failed import is therefore reported by its status and `exit_code`, and the guide points to the Coolify dashboard for the `pg_restore` messages.
 
 **Why one process, not a CLI-orchestrated sequence.**
 - **CLI-orchestrated:** the CLI would make each API call itself, between several entry-point calls such as fetch, restore volumes and clean. It reuses `CoolifyApplicationAdapter`-style calls in TypeScript. But no lock can span several SSH sessions, so the timer could take a copy of a half-restored environment. And "always remove the temp files" would become a `finally` on the laptop, which a killed CLI skips.
@@ -256,7 +269,7 @@ directory_name_encryption = false
 | --- | --- | --- | --- |
 | Destination credentials (S3 keys, Azure key, GCS service-account JSON, SFTP password or key, FTPS password) | `CATALYST_BACKUP_*` env vars or the key files on the laptop. On the server, `/etc/catalyst/backup/<project>.rclone.conf` (`0600 root`): passwords obscured (reversible), keys and JSON in clear | Env var or file → CLI memory → `RemoteShellPort` stdin → `configure-destination` → `rclone obscure -` stdin → temp file → `mv -f` | The developer; root on the server (stated in the guide); the job (root) |
 | Encryption password | `CATALYST_BACKUP_ENCRYPTION_PASSWORD` on the laptop; obscured in the same file | Same path as the credentials | The developer; root on the server. Losing it loses every encrypted copy |
-| Per-run Coolify restore token (`deploy`,`read` or `root`, per M1/M2) | CLI memory and the script's shell variable for one restore; revoked in `finally` | Tinker stdout over SSH → `RemoteShellPort` stdin → the script's `read` → `curl --config -` stdin | The CLI process; the restore process (root) |
+| Per-run Coolify restore token (`deploy`, `write`, `read`; measured least privilege, never `root`) | CLI memory and the script's shell variable for one restore; revoked in `finally` | Tinker stdout over SSH → `RemoteShellPort` stdin → the script's `read` → `curl --config -` stdin | The CLI process; the restore process (root) |
 | Database contents and uploaded files | The temp directories during a run or restore (`0700 root`), always removed; the destination, encrypted with `encryption: true` | `docker exec`/`docker run` stdout → file → rclone (TLS or SSH, per backend) | Root on the server; the destination's operator, unless encrypted |
 
 Nothing is logged: the adapter logs subcommands and changed-item labels, rclone runs at its default verbosity, and Coolify response bodies are never echoed.
@@ -292,6 +305,9 @@ TDD with mocha + chai, runner `pnpm cli:test`, scoped as `pnpm --dir packages/cl
 - `flock` and `date` give a fixed "now" and a busy-lock mode.
 Real `python3`. Cases:
 - the run layout, with the manifest uploaded last;
+- GNU tar exit 1 → success with a warning line; exit 2 → failure (exit 1, temp removed, no manifest);
+- the verification method chosen from a faked `backend features` answer: `check` with hashes, `check --size-only`, `cryptcheck`, and `check --size-only` on the crypt remote;
+- no `ERROR` in the output of a successful run, and no `purge` in any argv;
 - every step failing: temp removed, exit 1, no manifest, journal line on stderr;
 - retention at 3, 8 and 30 days, plus a foreign folder;
 - the busy lock exits 75; a bad subcommand, identity or id exits 2; not configured exits 3;
@@ -299,14 +315,14 @@ Real `python3`. Cases:
 - restore with an unknown id: exit 4 and zero `curl`/`docker` calls;
 - the restore call order, with `replace_existing: true`;
 - an import failure: start still called, temp removed, exit 1;
-- encryption uses `cryptcheck`;
+- encryption with a base hash uses `cryptcheck`, and without one `check --size-only`;
 - `configure-*` returns `UNCHANGED` and `WRITTEN`, the obscured keys go through stdin, and the file is created `0600`;
 - the token never appears in any fake's argv.
 Plus `sh -n` and `shellcheck`.
 
 **On servers** (Ansible, systemd, rclone backends, Coolify), since mocha cannot exercise them: measurements M1–M8 first, then task-group verification on Multipass with emulators for all five types, then the owner's public server with one real destination (M9).
 - `s3`, `sftp` and `ftps` run end to end through the CLI against MinIO, an SFTP container and an FTPS container, because their declared fields reach those servers.
-- Azurite and fake-gcs-server need an emulator endpoint that the declaration does not carry (YAGNI: real Azure and GCS need none). For those two, the measurement uses the CLI-rendered configuration plus one hand-added emulator endpoint line, and runs the shipped script against it.
+- Azurite and fake-gcs-server need an emulator endpoint that the declaration does not carry (YAGNI: real Azure and GCS need none). For those two, the measurement uses the CLI-rendered configuration plus one hand-added emulator endpoint line, and runs the shipped script against it. fake-gcs-server also needs a token stub. rclone exchanges the service account's signed JWT at the JSON's `token_uri` before it calls the endpoint, so the test service-account JSON points `token_uri` at a local stub that returns a fixed access token (M5).
 
 ## Risks / Trade-offs
 
@@ -320,7 +336,9 @@ Plus `sh -n` and `shellcheck`.
 - [Destination file names are visible to its operator under encryption] → Only declared values (project, environment), dates, ids and volume roles (decision 6).
 - [The SFTP destination changes its host key (a reinstall, a key rotation)] → Every copy fails before uploading, the journal records the host-key error, and `provision audit` keeps showing the previous last success. The developer verifies the new key and updates `host_key` (guide). This is the intended visible failure (golden rule 2).
 - [A wrong `host_key` pasted without verification] → The check is only as good as the developer's one-time verification (owner). The guide shows how to compare the fingerprint with the destination provider's.
-- [The helper image may be pruned by Coolify's cleanup] → Each run then pulls it again over outbound traffic (M4). A registry outage at backup time fails the run visibly.
+- [The helper image may be pruned by Coolify's cleanup] → Referenced as `<name>:<tag>@<digest>`, it is stored untagged and survives the cleanup (M4). If it is ever missing, `--pull=missing` pulls it again, and a registry outage at that moment fails the run visibly.
+- [Size-only verification on destinations without hashes (FTPS, SFTP without a shell)] → It detects truncation, not same-size corruption (M5). Stated in the guide. With encryption, the copy back also authenticates every block at restore time (M6).
+- [A live volume archived while the backend writes] → GNU tar exit 1 is accepted with a warning. A file created or removed during the read may be missing from the copy. This is the same non-atomic behavior as the gap between the database and the files above.
 - [A missed schedule while the server is down is not run later] → No `Persistent=` is declared (the owner did not ask for it). Deferrable open question.
 - [A failed scheduled run is visible only in the journal and as an old date in `provision audit`] → Accepted (owner decision 11). Coolify's notifications are not available for this path.
 - [rclone is installed from an upstream `.deb`, not the Ubuntu archive] → Pinned version and checksum per architecture. A bump repeats M5.
@@ -343,10 +361,41 @@ Deferrable (answered without changing the approach):
 - Should timers declare `Persistent=true`, so a schedule missed while the server was down runs at boot?
 
 Measurements. Each one is a task scheduled before the code that depends on it. Results are recorded here as [ANSWERED].
+- **Measurement setup [task 1.3, 2026-10-18].** Scripts, logs and redacted fixtures live in the session scratchpad (`t1603/`), outside the repository.
+  - **VMs (Multipass, arm64).** `t1603-2404` (Ubuntu 24.04.5, 4 CPU / 8 GB / 40 GB, `192.168.252.24`), `t1603-2204` (22.04.5, 1 CPU / 1 GB, `192.168.252.25`), `t1603-2604` (26.04.1, 1 CPU / 1 GB, `192.168.252.23`). Launching the three at once gave the 22.04 instance the 24.04 one's address (both names reached the same VM); it was relaunched alone. The VMs inherit the laptop's time zone (`Europe/Madrid`).
+  - **Only the 24.04 VM runs Coolify.** It was provisioned by this branch's built CLI (`pnpm cli:build`): the shipped `ProvisionService` and `CoolifyPlatformAdapter`, driven from a scratch script with the application layer stubbed (24 items changed, 139 s, Coolify 4.4.6). The 22.04 and 26.04 VMs run only M7 and M8, so they were not provisioned. The Coolify resources were created through the API with a root session token, as delivery 2's M3 did, instead of a `catalyst new` + `catalyst add identity` app: project `t1603-probe`, environment `prod`, PostgreSQL `prod-postgres` (`postgres:16-alpine`, PostgreSQL 16.15, database `prod_db`, user `prod_user`), and a docker-image application `prod-backend` (`nginx:1.27-alpine`, port 80, health check `/`) with the persistent storages `uploads-public` and `uploads-private` at `/app/backend/public` and `/app/backend/private` (Docker volumes `<app uuid>-uploads-public|private`). The database holds 26 tables (one `item` table with 1000 rows, 25 tables with 200 jsonb rows each).
+  - **Emulators** on the 24.04 VM, every port published on `127.0.0.1` only, credentials generated on the VM (`/root/emu`, `0700`):
+
+    | Type | Image (tag@index digest) | Notes |
+    | --- | --- | --- |
+    | `s3` | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372` | The official `minio/minio` repository no longer exists on Docker Hub (`404`); this is a community build of the MinIO server. Bucket `backups` and a credential limited to it (List, Get, Put, Delete, multipart; no `CreateBucket`) made with `pgsty/mc:RELEASE.2026-09-16T00-00-00Z@sha256:cfc83108c3abb371f8fb84d99c1fdc88f8c237e022409b0081fb7c0a3be634dd` |
+    | `azure` | `mcr.microsoft.com/azure-storage/azurite:3.37.0@sha256:830430c1da1a2d537e08f3e6764dd1f5ae00cf0346bcaf625b968ec3f0971fd5` | `azurite-blob`, the well-known development account |
+    | `gcs` | `fsouza/fake-gcs-server:1.56.1@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef` | plus a local token stub (see M5) |
+    | `sftp`, with a shell | `linuxserver/openssh-server:10.3_p1-r1-ls239@sha256:0f535b0faa7448511b23528165e9fbd4f1fe563b861b3dcaa5ddb0ddbfe2254c` | OpenSSH 10.3p1; `md5sum` present, `sha1sum` absent from the shell's PATH |
+    | `sftp`, no shell | the same image plus `ForceCommand internal-sftp` | a typical hosted SFTP account |
+    | `ftps` | `alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6` + `pure-ftpd-1.0.54-r0` (Alpine package) | explicit TLS required (`-Y 2`); one container with a certificate signed by a test CA installed in the VM's store (`update-ca-certificates`), one with a self-signed certificate |
+
+    Rejected on the way: `atmoz/sftp:alpine` and `stilliard/pure-ftpd` publish `amd64` only (exec format error on the arm64 VM); `vsftpd-3.0.5-r3` on Alpine exited (code 0) on rclone's second control connection.
+  - **Every emulator answers from the VM:** MinIO `/minio/health/live` `200`; Azurite blob endpoint `403` without credentials; fake-gcs `GET /storage/v1/b` `200`; both SSH ports answer `ssh-keyscan` with an `ssh-ed25519` key; FTPS on the trusted port lists with `curl --ssl-reqd` (`226`, `ssl_verify_result=0`), the untrusted port fails with `SSL certificate problem: self-signed certificate`.
 - **M1. Application stop and start.** On a Coolify 4.4.6 VM provisioned by this CLI, with a deployed backend:
   - `POST /applications/{uuid}/stop` and `POST /applications/{uuid}/start`: their exact routes, responses and the abilities they need (`deploy` alone, `deploy`+`read`);
   - which field of `GET /applications/{uuid}` shows "stopped", how long it takes, and how many containers remain;
   - that `start` returns a deployment that reaches `finished`, and whether it pulls the `:<env>` tag again.
+
+  **[ANSWERED 2026-10-18, task 1.4]** VM `t1603-2404`, application `prod-backend`, one per-run token per case issued with tinker (`currentTeam` 0) and revoked by id; a separate root token only observed. Fixtures `m1-*`.
+
+  | Call | `["deploy"]` | `["deploy","read"]` | `["root"]` |
+  | --- | --- | --- | --- |
+  | `POST /applications/{uuid}/stop` | `200 {"message":"Application stopping request queued."}` | `200` | `200` |
+  | `POST /applications/{uuid}/start` | `200 {"message":"Deployment request queued.","deployment_uuid":"…"}` | `200` | `200` |
+  | `GET /applications/{uuid}` | `403 {"message":"Missing required permissions: read"}` | `200` | `200` |
+  | `GET /deployments/{uuid}` | `403`, same message | `200` | `200` |
+
+  - **Routes** (`routes/api.php:290,292` in the container): `POST /applications/{uuid}/start` is `action_deploy` and `POST /applications/{uuid}/stop` is `action_stop`, both behind `api.ability:deploy`. A `GET` on either answers `post_required`.
+  - **"Stopped"**: the `status` field of `GET /applications/{uuid}` goes from `running:healthy` to `exited:unhealthy` 3 to 4 s after the stop request (three runs). **No container remains**: `docker ps -a --filter name=<uuid>` is empty, so nothing holds the uploads volumes after the stop.
+  - **Start**: the response carries `deployment_uuid`; the deployment goes `in_progress` → `finished` in 11 to 12 s, and the application is `running:healthy` with a new container (`<uuid>-<timestamp>`). The deployment log has the line `Pulling latest images from the registry.`: `start` pulls the image tag again, like a redeploy.
+  - `["deploy","read"]` is enough for stop, start and both reads.
+  - **Decision (orchestrator, 2026-10-18):** the restore token is `["deploy","write","read"]`, because the import needs `write` (M2). See decision 8.
 - **M2. Database import.** On the same VM:
   - `POST /databases/{uuid}/imports` with `source: server`, an absolute host path under `/var/lib/catalyst-backup/` (`0700 root`), and `replace_existing: true`, using a `pg_dump --format=custom` from the same database: the response, the status route and its terminal values, and the abilities needed (`deploy`+`read` vs `root`) for the import and for the status;
   - a dump into a populated database with `replace_existing: true` (rows changed back, rows added since the dump gone) and without it (expected failure and rollback);
@@ -354,12 +403,39 @@ Measurements. Each one is a task scheduled before the code that depends on it. R
   - whether Coolify needs read access to the path as its own user, or copies it as root over its SSH to localhost;
   - the 10 GiB limit message;
   - the import with the backend stopped vs running.
+
+  **[ANSWERED 2026-10-18, task 1.5]** VM `t1603-2404`, `prod-postgres` (26 tables, `item` with 1000 rows), dump made per M3 at `/var/lib/catalyst-backup/t1603.prod/work/database.dmp` (directories `0700 root`). "Changed" means 10 rows updated and 5 rows added after the dump. Fixtures `m2-*`.
+  - **Abilities.** The route is `POST /databases/{uuid}/imports` behind `api.ability:write` (`routes/api.php:325`), and the controller then requires `deploy` or `root` for `source: server` (`HandlesDatabaseImportsApi`). Measured: `["deploy","read"]` → `403 {"message":"Missing required permissions: write"}`; `["deploy"]` → the same `403`; `["write","read"]` → `403 {"message":"Missing required permissions: deploy. An import from a server path needs a token with the deploy permission."}`; `["deploy","write","read"]` → `202`; `["root"]` → `202`. **`["deploy","read"]` is not enough for the import.** The smallest set that works is `["deploy","write","read"]`. **Decision (orchestrator, 2026-10-18):** the per-run restore token uses exactly that set, never `root` (decision 8).
+  - **Response:** `202 {"id":4,"status":"queued","message":"Database import queued.","status_url":"/api/v1/databases/<uuid>/imports/4"}`.
+  - **Status:** `GET /databases/{uuid}/imports/{id}` behind `api.ability:read` (`["deploy"]` → `403 … read`). Body `{id, status, exit_code, output, created_at, updated_at, finished_at}`. Values seen: `queued`, then the terminal `finished` (`exit_code` 0) or `error` (`exit_code` 1). `output` is `null` for a `deploy`/`write`/`read` token and holds the `pg_restore` messages for `root`.
+  - **`replace_existing: true` into the changed database:** `finished` in 2 to 3 s; afterwards 1000 rows, 0 changed, max id 1000. The changed rows are back and the added rows are gone.
+  - **Without `replace_existing`:** `error` in 1 s, `output` `pg_restore: error: could not execute query: ERROR:  relation "item" already exists`. The database kept its changed state (1005 rows, 10 changed): the transaction rolled back.
+  - **Corrupt dump** (the dump truncated to half): `error` in 3 s, `output` `pg_restore: error: could not read from input file: end of file`; database unchanged.
+  - **Path access:** the import read a `0644` file inside `0700 root` directories. Coolify runs `stat`, `head` and `docker cp <path> <container>:…` on the host through its own SSH session as root (`StartDatabaseImport.php:138-145`, `copyIntoContainer`), so it needs no access as its own user. No `/tmp/database-import*` file remained on the host or in the database container.
+  - **Path errors:** a relative path or one with `..` → `422 {"message":"The server path is invalid."}`; a path that does not exist → `500 {"message":"Server Error"}` (not a clean error).
+  - **10 GiB:** an empty file → `422 {"message":"The backup file is empty or exceeds the 10 GiB limit."}`. The same branch rejects a file over `MAX_BYTES = 10 * 1024 * 1024 * 1024` (`StartDatabaseImport.php:30,141-142`, read from the source; a 10 GiB dump was not made).
+  - **Database stopped:** `422 {"message":"The database must be running before an import can start."}`.
+  - **Backend running vs stopped** (simulated, since the test application does not use the database): with only idle connections the import took 3 s, as with none. With a session holding an open transaction that had read `item`, the import waited for it and finished when the transaction ended (44 s, no timeout, then `finished` with the data restored). A backend that keeps a transaction open on a table therefore delays the import; stopping it first (decision 8, step 3) avoids that.
 - **M3. `pg_dump` from the Coolify PostgreSQL container.** `docker exec <uuid> pg_dump --format=custom --username <user> <db>`: whether local-socket authentication needs no password inside the `postgres:16-alpine` container, whether the exit code reflects a failure (a wrong database name), and the dump's size and time for the scaffold's database. Also whether `pg_restore --list` reads the dump.
+
+  **[ANSWERED 2026-10-18, task 1.6]** VM `t1603-2404`, `prod-postgres` (PostgreSQL 16.15), the 26-table database of the setup (a stand-in for the scaffold's 26 tables, not the scaffold itself).
+  - **No password:** the container's `pg_hba.conf` has `local all all trust` (and `host … 127.0.0.1/32 trust`; `host all all all scram-sha-256` for the network). `docker exec <uuid> pg_dump --format=custom --username=prod_user prod_db > file` exits 0 with no `PGPASSWORD` in the container environment.
+  - **Size and time:** 157 457 bytes in 0.08 s. The file starts with `PGDMP`.
+  - **Failures exit non-zero with an empty file:** a wrong database → exit 1, `FATAL:  database "no_such_db" does not exist`; a wrong user → exit 1, `FATAL:  role "no_such_user" does not exist`; a wrong container → exit 1, `Error response from daemon: No such container`. Each leaves a 0-byte output file.
+  - **`pg_restore --list`** (inside the container, the dump on stdin) exits 0 and lists 82 entries.
 - **M4. Volume archive and restore.**
   - `docker run --rm -v <vol>:/v:ro <image> tar -C /v -czf - .` while the backend runs and writes;
   - the extraction with `find -delete` plus `tar -xzpf -`, preserving the owner (the `node` user) and modes, and removing extra files;
   - the helper image and its digest (a minimal image with `tar`, `gzip` and `find`);
   - whether Coolify's scheduled docker cleanup removes that image between runs.
+
+  **[ANSWERED 2026-10-18, task 1.7]** VM `t1603-2404`, volume `<app uuid>-uploads-public` mounted in the running `prod-backend` container. A new named volume's root is `755 root:root` when the image has no such directory, so it was set to `1000:1000` first (the real backend image creates the mount directory as `node`, uid 1000). Files were then written by uid 1000 with modes `0600`, `0640`, `0750`, a symlink, a hidden file and a 2 MB file.
+  - **Helper image:** `alpine:3.24.2@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6` (index digest; 13.6 MB on arm64). BusyBox `tar`, `gzip`, `find -mindepth 1 -delete` and `stat` are all present. `docker run --rm --pull=missing <image>@<digest>` pulls it on first use.
+  - **Archive while the backend writes:** `docker run --rm -v <vol>:/v:ro <image> tar -C /v -czf - . > file`, five runs while a uid-1000 loop created a file and deleted an older one every few milliseconds. **Every run exited 1** with `tar: ./live/fNNNN.dat: No such file or directory` and `tar: error exit delayed from previous errors`. The archive is still a valid gzip (`gzip -t` passes) holding the other files. A file that disappears between BusyBox tar's directory read and its open makes the step fail; without the deleting writer, the same command exits 0. The `:ro` mount refuses writes (`Read-only file system`). Each archive of about 2.3 MB took 0.2 to 0.3 s.
+  - **Restore:** after adding a file and a directory, changing a file and deleting another, `docker run --rm -i -v <vol>:/v <image> sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' < file` exited 0 in 0.27 s. Mode, owner (`1000:1000`), size and content of every file and directory, and the volume root (`755 1000:1000`), are as at archive time. The added file and directory are gone, and the deleted file is back. **One difference: the symlink comes back owned by `0:0`** (BusyBox tar does not `lchown` symlinks); its target is unchanged. Without `-p` the result is the same, since tar runs as root. The running container sees the restored files at once.
+  - **Archive entries outside the volume:** an entry `../evil` is extracted as `evil` inside the target (`tar: removing leading '../' from member names`), and an absolute `/tmp/x` lands as `tmp/x` inside it (`removing leading '/'`). Nothing is written outside `/v`.
+  - **Coolify's docker cleanup** (`server_settings`: `docker_cleanup_frequency` `0 0 * * *`, threshold 80, `force_docker_cleanup` true; run by hand with `DockerCleanupJob::dispatchSync(Server::find(0), true)`). Its image step is `docker image prune -f && docker images --format '{{.Repository}}:{{.Tag}}' | grep -v '<none>' | … | docker rmi` (`CleanupDocker.php:225-275`). Control with two unused images: `busybox:musl` pulled by tag **was removed**; the same repository pulled by digest only (`busybox@sha256:…`, listed as `busybox:<none>`) **stayed**. An image referenced as `<name>:<tag>@<digest>` is stored without a tag (listed `alpine:<none>`), so the cleanup's `grep -v '<none>'` skips it, and it is not dangling. Referenced that way, the helper image survives the cleanup; pulled by tag and unused, it is removed, and the next run pulls it again.
+  - **Decision (orchestrator, 2026-10-18):** the helper image ships GNU tar instead of BusyBox (decision 4, step 9). The script treats GNU tar exit 1 as success with a warning, and 2 or above as failure (decision 5). GNU tar running as root keeps symlink owners on restore. Task 1.12 confirms both in the chosen image.
 - **M5. rclone.**
   - The version to pin, with the `.deb` checksums for amd64 and arm64;
   - `rclone obscure -` reading stdin;
@@ -369,11 +445,68 @@ Measurements. Each one is a task scheduled before the code that depends on it. R
   - SFTP with `known_hosts_file` holding the `ssh-keyscan` line: the copy succeeds, and with the server's host key changed it fails before any upload, with the error text the journal will show;
   - the exit code of `check` on a size mismatch;
   - on a real GCS bucket only if the owner's destination is GCS: `bucket_policy_only`.
+
+  **[ANSWERED 2026-10-18, task 1.8, except the real GCS bucket]** VM `t1603-2404`, the emulators of the setup, one rclone configuration in a `0600 root` file shaped as decision 6 renders it, except where noted.
+  - **Version:** rclone **v1.75.2** (released 2026-10-09; the latest stable). `.deb` SHA-256, from the release's `SHA256SUMS` and recomputed on the laptop over the downloaded files: `amd64` `efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c`, `arm64` `b8ba161d5c837206fad79ff1aabf0a81aa02a5fb164cdbc0ff5db4160aecd278`. On the VM, `sha256sum -c` passed and `apt-get install ./rclone-v1.75.2-linux-arm64.deb` installed `/usr/bin/rclone`; `apt-cache policy` shows only the installed version (no repository origin).
+  - **`rclone obscure -`** reads the clear value on stdin (exit 0). The output differs between two runs over the same input (random IV), and `rclone reveal` returns the input. A trailing newline on stdin is dropped.
+  - **Hashes and `check --one-way`** (three files, 3 MB, 1 MB and 18 bytes):
+
+    | Backend | `Hashes` (`backend features`) | good copy | one file shorter | same size, different bytes |
+    | --- | --- | --- | --- | --- |
+    | MinIO (`s3`) | `md5` | exit 0 | exit 1, `sizes differ` | exit 1, `md5 differ` |
+    | Azurite (`azure`) | `md5` | exit 0 | exit 1, `sizes differ` | exit 1, `md5 differ` |
+    | fake-gcs (`gcs`) | `md5` | exit 0 | exit 1, `sizes differ` | exit 1, `md5 differ` |
+    | SFTP with a shell | `md5`, `sha1` | exit 0 | exit 1, `sizes differ` | exit 1, `md5 differ` |
+    | SFTP without a shell | none | exit 0 | exit 1, `sizes differ` | **exit 0** (not detected) |
+    | FTPS | none | exit 0 | exit 1, `sizes differ` | **exit 0** (not detected) |
+
+    Without hashes, `check` compares sizes only, and on every run (also a clean one) it prints `ERROR : No common hash found - not using a hash for checks` and `N hashes could not be checked` to stderr while exiting 0. With a bucket-limited S3 credential, `rclone purge` prints `ERROR : … Failed to read versioning status, assuming unversioned: … GetBucketVersioning … 403` and exits 0. `lsf --dirs-only`, `cat` and `purge` work on all six.
+  - **`no_check_bucket`** with the bucket-limited MinIO credential: with `no_check_bucket = true` the upload exits 0; without it, every attempt fails with `CreateBucket … StatusCode: 403` and the copy exits 1.
+  - **`key_pem`**: the OpenSSH `ed25519` private key on one line with its newlines written as `\n` (406 characters) authenticates against the SFTP server with no `pass`.
+  - **SFTP `known_hosts_file` with the `ssh-keyscan` line** (`[127.0.0.1]:2201 ssh-ed25519 AAAA…`, one line, three fields): **with only the fields of decision 6, every connection fails with `couldn't connect SSH: ssh: handshake failed: knownhosts: key mismatch`**, although the key is the server's. The server offers `ecdsa-sha2-nistp256`, `ssh-rsa` and `ssh-ed25519`, and rclone negotiates a host key type other than the one in the file. It connects when the configuration also has `host_key_algorithms = ssh-ed25519` (the type of the declared line), or when the file holds every type `ssh-keyscan` prints. **Decision (orchestrator, 2026-10-18):** the renderer sets `host_key_algorithms` to the key type of the declared line (decision 6).
+  - **SFTP host key changed** (the container recreated with new host keys, `host_key_algorithms = ssh-ed25519` set): `rclone copy` exits 1 before any upload with `CRITICAL: Failed to create file system for "<remote>:<path>": NewFs: couldn't connect SSH: ssh: handshake failed: knownhosts: key mismatch`, and the server holds no file afterwards. With the new `ssh-keyscan` line in the file, the next copy exits 0.
+  - **FTPS explicit TLS:** `type = ftp`, `explicit_tls = true`: copy, check, list, read and purge work against the server whose certificate the VM's CA store trusts. Against the self-signed certificate: exit 1, `tls: failed to verify certificate: x509: certificate signed by unknown authority`.
+  - **Azurite and fake-gcs with the rendered configuration:** Azure needs only the added `endpoint = http://127.0.0.1:10000/devstoreaccount1` line. GCS with `service_account_credentials = <minified JSON>` (1933 characters, accepted on one line) plus `endpoint = http://127.0.0.1:4443/storage/v1/` still exchanges the service account's signed JWT at the JSON's `token_uri` before calling the endpoint, so the emulator run also needs a `token_uri` that answers (here a local stub that returns a fixed access token; it received the `assertion` requests). `bucket_policy_only = true` was accepted by the emulator; its effect on a real bucket is not measured.
 - **M6. rclone crypt.** `crypt` over the base remote with `filename_encryption = off`: the names at the destination (`.bin` suffix), `rclone cryptcheck` on a good and on a tampered file, `copy` back and decryption, and a wrong password failing visibly.
+
+  **[ANSWERED 2026-10-18, task 1.9]** VM `t1603-2404`, rclone v1.75.2, `type = crypt`, `remote = <base>:<bucket>/<path>`, `password = <obscured>`, `filename_encryption = off`, `directory_name_encryption = false`, over each of the six emulator remotes of M5.
+  - **Names at the destination** (MinIO base, folder `p/e/20261018T000000Z-abcdefghjk/`): `database.dmp.bin` (3 000 768 bytes for 3 000 000), `manifest.bin` (66 for 18), `uploads-public.tar.gz.bin` (1 000 288 for 1 000 000). The folder names are unchanged. Through the crypt remote, `lsl` shows the plain names and sizes, and `lsf --dirs-only` returns `20261018T000000Z-abcdefghjk/`.
+  - **Content unreadable at the destination:** every `.bin` file starts with `RCLONE\0\0`; the archive's gzip magic (`1f 8b`) is absent.
+  - **`cryptcheck --one-way`** on the good copy: exit 0, `3 matching files` (MinIO, Azurite, fake-gcs, SFTP with a shell). With one byte flipped in `database.dmp.bin` at the base (same size): exit 1, `database.dmp: hashes differ`. A plain `check` against the crypt remote compares sizes only (`No common hash found`) and exits 0.
+  - **`cryptcheck` on a base without hashes** (SFTP without a shell, FTPS): **exit 1 on a good copy**, `Failed to cryptcheck: <base> does not support any hashes`. `cryptcheck` needs a hash on the base remote; it never falls back to sizes. **Decision (orchestrator, 2026-10-18):** the verify step picks its method from `backend features` at run time (decision 5, step 5).
+  - **Copy back with decryption:** `rclone copy <crypt>:<folder>/ <dir>` exits 0 and all three files are byte-identical to the originals. The tampered file fails the copy back with `failed to authenticate decrypted block - bad password?` (exit 1).
+  - **Wrong password:** `lsf` still lists the plain names (filename encryption is off), while `cat` and `copy` exit 1 with `failed to authenticate decrypted block - bad password?`, and `cryptcheck` exits 1 (`3 errors while checking`).
 - **M7. systemd.**
   - `systemd-analyze calendar` on Ubuntu 22.04, 24.04 and 26.04: the exit code and output for `*-*-* 03:00:00`, `daily`, `every night` and an empty string;
   - a timer `catalyst-backup-alpha.prod.timer` with `Unit=catalyst-backup@alpha.prod.service`, where `%i` passes `alpha.prod` and an identity with `-` unchanged and `%I` does not;
   - a failed oneshot run in `journalctl -u catalyst-backup@<identity>` and in `systemctl list-timers`;
   - the role's check-mode drift for a changed `OnCalendar`.
+
+  **[ANSWERED 2026-10-18, task 1.10, except the check-mode drift]** VMs `t1603-2204` (systemd 249.11), `t1603-2404` (255.4) and `t1603-2604` (259.5), with a probe service in place of the script. The three releases behave the same.
+  - **`systemd-analyze calendar -- '<expr>'`:**
+
+    | Expression | Exit | Output |
+    | --- | --- | --- |
+    | `*-*-* 03:00:00` | 0 | `Normalized form: *-*-* 03:00:00`, `Next elapse: … CEST`, `(in UTC): …`, `From now: …` |
+    | `daily` | 0 | `Original form: daily`, `Normalized form: *-*-* 00:00:00`, … |
+    | `every night` | 1 | `Failed to parse calendar specification 'every night': Invalid argument` |
+    | empty string | 1 | `Failed to parse calendar specification '': Invalid argument` |
+    | `daily` + newline + `weekly` | 1 | the same message, split over two lines |
+
+    Without `--`, an expression starting with `-` is read as an option (`systemd-analyze: invalid option -- '1'`, exit 1). The error is on stderr and its first line names the expression, as decision 4's message needs.
+  - **`%i` vs `%I`** (`ExecStart=… %i %I`, timers `<prefix>-<identity>.timer` with `Unit=<prefix>@<identity>.service`): `alpha.prod` → `%i` `alpha.prod`, `%I` `alpha.prod`; `alpha-beta.prod-2` → `%i` `alpha-beta.prod-2`, `%I` `alpha/beta.prod/2`; `my-app.qa-eu` → `%i` `my-app.qa-eu`, `%I` `my/app.qa/eu`. `%i` passes the identity unchanged; `%I` turns every `-` into `/`. The instance name needs no escaping (`systemctl start <prefix>@alpha-beta.prod-2.service` works as written), and each timer reports its `Unit=` and next elapse.
+  - **A failed oneshot**, started by its timer (`OnCalendar` one minute ahead; it fired 7 to 12 s after the minute, within the default `AccuracySec=1min`): `journalctl -u <prefix>@fail.prod.service` shows the script's stdout and stderr lines under the `SyslogIdentifier`, then `Main process exited, code=exited, status=1/FAILURE`, `Failed with result 'exit-code'`, `Failed to start …`. `journalctl -u '<prefix>@*'` matches every instance, and `journalctl -t <identifier>` shows only the script's lines. The service shows `Result=exit-code`, `ExecMainStatus=1`, `ActiveState=failed`, and `systemctl --failed` lists it. `systemctl list-timers` shows the `LAST` trigger time and `PASSED`, never the result; the timer itself keeps `Result=success`. A manual `systemctl start` does not set the timer's `LAST`.
+  - **Not measured here:** the role's check-mode drift for a changed `OnCalendar` needs the role, which does not exist yet; task 9.2 covers it.
 - **M8. Ubuntu 26.04 coreutils.** On 26.04 (uutils): `mv -f` over an existing file, `mktemp`, `od -An -tu1 -N` on `/dev/urandom`, `umask 077` file creation, `find -mindepth 1 -delete` on the host if used, and `flock -n -E 75`.
-- **M9. Restore end to end on the owner's public server**, with one real destination that the owner names (task 1.2): provision, a scheduled copy at a near schedule, nothing left on the server, `list`, a data change (a row and an uploaded file), then `restore` of the copy, the row and the file as in the copy, and the backend healthy. Also the durations of a run and a restore.
+
+  **[ANSWERED 2026-10-18, task 1.11]** VM `t1603-2604` (Ubuntu 26.04.1), with 22.04 and 24.04 run as controls. `/bin/sh` is `dash` on all three.
+  - **Implementations on 26.04:** `mktemp`, `od`, `date` and `sha256sum` are uutils coreutils 0.10.0 (`/usr/lib/cargo/bin/coreutils/*`); `mv` is GNU coreutils 9.7 (`/usr/bin/mv` → `gnumv`); `find` is GNU findutils 4.10.0; `flock` is util-linux 2.41.3; Python 3.14.4. On 22.04 and 24.04 everything is GNU (coreutils 8.32 and 9.4).
+  - **All pass on all three releases:** `mv -f new old` over an existing `0600` file and over a `0400` file (exit 0, the new content); `mktemp -d` (`drwx------`) and `mktemp <dir>/f.XXXXXX` (`-rw-------`); `od -An -tu1 -N 16 /dev/urandom` (16 decimal values on one line, exit 0; `-N 40` gives 40 words); `umask 077` then `>` creates `-rw-------` and `mkdir` `drwx------`, in bash and in `sh -c`; `find <dir> -mindepth 1 -delete` empties the directory (hidden files and nested directories included) and keeps it; `exec 9>"$lock"; flock -n -E 75 9` gives exit 0 to the holder, **75** to a second `sh` while the lock is held, and 0 after release; `date -u +%Y%m%dT%H%M%SZ`; `sed -n 's/^KEY=\(…\)$/\1/p'` with a `\|` alternation.
+  - **The copy-id draft** (decision 7) ran under `sh` on all three: `od -An -tu1 -N 16`, keep bytes below 248, `% 31`, `cut -c` into the alphabet, 10 symbols (for example `wuzrbetuz7`).
+  - **The delivery-2 lesson, confirmed:** `install -m 0600 /dev/stdin <existing file>` fails on 26.04 (`install: No such file or directory`, exit 1, the old content kept) and works on 22.04 and 24.04. Decision 5 uses a temp file plus `mv -f`, which works; decision 5 needs no change.
+- **M10. GNU tar helper image and quiet deletion [task 1.12].** On the 24.04 VM, with the GNU tar image chosen for decision 4:
+  - its tar's exit code is `1` when a file changes or is removed during the archive (the M4 writer loop), `0` without the writer, and `2` or above for a fatal error such as an unreadable volume;
+  - on extraction as root, a symlink keeps its `1000:1000` owner, and regular files keep their owner and mode;
+  - the image's index digest, pinned in `vars/pins.yml` as `<name>:<tag>@<digest>`, survives Coolify's docker cleanup;
+  - with the bucket-limited MinIO key, `rclone delete` plus `rclone rmdirs` on an expired copy folder removes it and prints no `ERROR`, on the six emulator remotes. Otherwise, record the deletion that prints none.
+- **M9. Restore end to end on the owner's public server**, with one real destination that the owner names (task 1.2: SFTP at the owner's storage provider): provision, a scheduled copy at a near schedule, nothing left on the server, `list`, a data change (a row and an uploaded file), then `restore` of the copy, the row and the file as in the copy, and the backend healthy. Also the durations of a run and a restore.

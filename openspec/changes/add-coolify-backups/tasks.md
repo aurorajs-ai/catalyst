@@ -1,19 +1,19 @@
 ## 1. Setup, owner questions and measurements (before any dependent code)
 
-- [ ] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify that the existing suites are green before any change, and record the baseline (passing count, lint errors and warnings) in the task log
-- [ ] 1.2 Ask the owner which real destination (type and account) M9 uses on the public server (Q1–Q3 are DECIDED, design.md Open Questions). Verify that the answer is recorded under design.md M9
-- [ ] 1.3 Prepare the measurement VMs: Multipass Ubuntu 22.04, 24.04 and 26.04, each provisioned by this branch's built CLI through delivery 2 (a `catalyst new` + `catalyst add identity` project with `back.database`, deployed). On the 24.04 VM, run the emulators as containers: MinIO, Azurite, fake-gcs-server, an OpenSSH SFTP server, and an FTPS server with explicit TLS whose test CA the VM trusts. Verify that each emulator answers from the VM, and record the images and versions under design.md
-- [ ] 1.4 M1 (application stop and start) on the 24.04 VM, with per-run tokens `["deploy"]`, `["deploy","read"]` and `["root"]` issued with tinker. Verify by recording, under design.md M1, the routes, responses, abilities, the "stopped" field and its timing, and whether `start` returns a deployment that reaches `finished`. Keep the redacted responses as fixtures outside the repository
-- [ ] 1.5 M2 (database import) on the same VM, with dumps made per M3: `source: server` under `/var/lib/catalyst-backup/` (`0700 root`), with and without `replace_existing`, into a populated database, a corrupt dump, the status route and its terminal values, the abilities for import and status, the path access, and the 10 GiB message (read from the source if a 10 GiB dump is impractical, stated as such). Verify by recording each result under design.md M2, and save the status responses as harness fixtures
-- [ ] 1.6 M3 (`pg_dump` from the Coolify PostgreSQL container): local-socket authentication with no password, the exit code with a wrong database name, the size and time for the scaffold database, and `pg_restore --list` on the dump. Verify by recording under design.md M3
-- [ ] 1.7 M4 (volume archive and restore):
+- [x] 1.1 Run `pnpm --dir packages/cli install` in the worktree, then `pnpm cli:test`. Verify that the existing suites are green before any change, and record the baseline (passing count, lint errors and warnings) in the task log
+- [x] 1.2 Ask the owner which real destination (type and account) M9 uses on the public server (Q1–Q3 are DECIDED, design.md Open Questions). Verify that the answer is recorded under design.md M9. Owner answer (2026-10-18): SFTP at his storage provider (recorded under M9)
+- [x] 1.3 Prepare the measurement VMs: Multipass Ubuntu 22.04, 24.04 and 26.04, each provisioned by this branch's built CLI through delivery 2 (a `catalyst new` + `catalyst add identity` project with `back.database`, deployed). On the 24.04 VM, run the emulators as containers: MinIO, Azurite, fake-gcs-server, an OpenSSH SFTP server, and an FTPS server with explicit TLS whose test CA the VM trusts. Verify that each emulator answers from the VM, and record the images and versions under design.md
+- [x] 1.4 M1 (application stop and start) on the 24.04 VM, with per-run tokens `["deploy"]`, `["deploy","read"]` and `["root"]` issued with tinker. Verify by recording, under design.md M1, the routes, responses, abilities, the "stopped" field and its timing, and whether `start` returns a deployment that reaches `finished`. Keep the redacted responses as fixtures outside the repository
+- [x] 1.5 M2 (database import) on the same VM, with dumps made per M3: `source: server` under `/var/lib/catalyst-backup/` (`0700 root`), with and without `replace_existing`, into a populated database, a corrupt dump, the status route and its terminal values, the abilities for import and status, the path access, and the 10 GiB message (read from the source if a 10 GiB dump is impractical, stated as such). Verify by recording each result under design.md M2, and save the status responses as harness fixtures
+- [x] 1.6 M3 (`pg_dump` from the Coolify PostgreSQL container): local-socket authentication with no password, the exit code with a wrong database name, the size and time for the scaffold database, and `pg_restore --list` on the dump. Verify by recording under design.md M3
+- [x] 1.7 M4 (volume archive and restore):
   - `docker run --rm -v <vol>:/v:ro <image> tar -C /v -czf - .` while the backend writes to the volume;
   - extraction with `find /v -mindepth 1 -delete` plus `tar -xzpf -`, preserving owner and modes and removing extra files;
   - choose and pin the helper image digest;
   - check whether Coolify's docker cleanup removes that image.
 
   Verify by recording under design.md M4
-- [ ] 1.8 M5 (rclone):
+- [x] 1.8 M5 (rclone):
   - pick the version, and the `.deb` checksums for amd64 and arm64;
   - `rclone obscure -` from stdin;
   - per emulator, the hash `rclone check --one-way` uses or the size-only fallback (SFTP with and without `md5sum`/`sha1sum`), and `check`'s exit code on a size mismatch;
@@ -23,14 +23,21 @@
   - FTPS explicit TLS against the trusted test CA, and a refused untrusted certificate.
 
   Verify by recording under design.md M5
-- [ ] 1.9 M6 (rclone crypt): `crypt` over the base remote with `filename_encryption = off` and `directory_name_encryption = false`. Record the names at the destination, `rclone cryptcheck` on a good and on a tampered file, a copy back with decryption, and a wrong password failing visibly. Verify by recording under design.md M6
-- [ ] 1.10 M7 (systemd) on the 22.04, 24.04 and 26.04 VMs:
+- [x] 1.9 M6 (rclone crypt): `crypt` over the base remote with `filename_encryption = off` and `directory_name_encryption = false`. Record the names at the destination, `rclone cryptcheck` on a good and on a tampered file, a copy back with decryption, and a wrong password failing visibly. Verify by recording under design.md M6
+- [x] 1.10 M7 (systemd) on the 22.04, 24.04 and 26.04 VMs:
   - `systemd-analyze calendar` for `*-*-* 03:00:00`, `daily`, `every night` and an empty string;
   - a timer `catalyst-backup-alpha.prod.timer` running `catalyst-backup@alpha.prod.service`, with `%i` vs `%I` for identities with `.` and `-`;
   - a failed oneshot in `journalctl` and `systemctl list-timers`.
 
   Verify by recording under design.md M7
-- [ ] 1.11 M8 (Ubuntu 26.04 uutils) on the 26.04 VM: `mv -f` over an existing file, `mktemp`, `od -An -tu1 -N` on `/dev/urandom`, `umask 077` creation, and `flock -n -E 75`. Verify by recording under design.md M8, and adjust design decision 5 when a command fails
+- [x] 1.11 M8 (Ubuntu 26.04 uutils) on the 26.04 VM: `mv -f` over an existing file, `mktemp`, `od -An -tu1 -N` on `/dev/urandom`, `umask 077` creation, and `flock -n -E 75`. Verify by recording under design.md M8, and adjust design decision 5 when a command fails
+- [ ] 1.12 M10 (GNU tar helper image and quiet deletion) on the 24.04 VM. Choose a Debian-slim (or equivalent) image with GNU tar and pin its index digest, referenced as `<name>:<tag>@<digest>`. Then measure:
+  - tar's exit code with the M4 writer loop (expected 1), without it (0), and on a fatal error (2 or above);
+  - symlink and file owners and modes after an extraction as root;
+  - that the pinned reference survives Coolify's docker cleanup;
+  - that `rclone delete` plus `rclone rmdirs` on an expired copy folder removes it and prints no `ERROR`, with the bucket-limited MinIO key and on the six emulator remotes. Otherwise, record the deletion that prints none.
+
+  Verify by recording under design.md M10, and adjust design decisions 4, 5 and 8 when a result differs
 
 ## 2. Declarations (config and resolver)
 
@@ -70,7 +77,7 @@
 ## 4. Pure builders
 
 - [ ] 4.1 RED: create `test/deploy/backup-rclone-config.test.ts` for the renderer:
-  - each type's base-remote fields per design decision 6, with SFTP pointing `known_hosts_file` to `/etc/catalyst/backup/<project>.known_hosts`;
+  - each type's base-remote fields per design decision 6, with SFTP pointing `known_hosts_file` to `/etc/catalyst/backup/<project>.known_hosts` and setting `host_key_algorithms` to the key type of the declared `host_key` (its second field, for example `ssh-ed25519` or `ecdsa-sha2-nistp256`);
   - `alias` without encryption and `crypt` with it, both named `catalyst-<project>`, with `remote = catalyst-<project>-base:<bucket or container>/<path>`;
   - `filename_encryption = off` and `directory_name_encryption = false`;
   - every value on one line (a multiline PEM as `\n`, minified GCS JSON);
@@ -89,14 +96,15 @@
 
   Verify that the tests fail
 - [ ] 4.4 GREEN: implement `src/deploy/domain/backup-entry-point.ts` and `backup-settings.ts`. Verify that the 4.3 tests pass
-- [ ] 4.5 RED: in `test/deploy/coolify-token.test.ts`, add `buildSessionTokenCommand(name, abilities)` with the abilities from M1/M2, rejecting any ability outside `deploy`, `read` and `root`. The delivery-2 call keeps `["root"]`. Verify that the new tests fail
+- [ ] 4.5 RED: in `test/deploy/coolify-token.test.ts`, add `buildSessionTokenCommand(name, abilities)`, rejecting any ability outside `deploy`, `write`, `read` and `root`. The restore uses `["deploy","write","read"]` (measured least privilege, M1/M2), and the delivery-2 call keeps `["root"]`. Verify that the new tests fail
 - [ ] 4.6 GREEN: change `src/deploy/domain/coolify-token.ts`. Verify that the 4.5 tests pass and every delivery-2 token test stays green
 
 ## 5. The `backup` role and the script
 
 - [ ] 5.1 Write `ansible/coolify-server/roles/backup/tests/catalyst-backup.test.sh` for `run`, `list`, `last`, `configure-destination` and `configure-environment`, with these fakes on the PATH:
   - `rclone` with a temp-directory destination, argv and stdin logs, failure switches and a deterministic `obscure -`;
-  - `docker` with `exec … pg_dump` and `run … tar` and their failure modes;
+  - `docker` with `exec … pg_dump` and `run … tar` and their failure modes, including tar exit codes 1 and 2;
+  - `rclone backend features` answering with or without `Hashes`;
   - `flock` with a busy mode, and `date` with a fixed "now".
 
   Cover:
@@ -106,7 +114,10 @@
   - the id: 10 symbols of the 31-symbol alphabet, bytes ≥ 248 discarded (fake `od` output);
   - the temp directory removed on success and on each failing step (dump, archive, copy, check), with exit 1, no manifest and a failure line on stderr;
   - retention at 3, 8 and 30 days plus a foreign folder;
-  - `cryptcheck` with `ENCRYPTED=true`;
+  - the verification method from `backend features`: `check --one-way` with a hash, `check --one-way --size-only` without one; with `ENCRYPTED=true`, `cryptcheck` with a base hash and `check --size-only` on the crypt remote without one;
+  - GNU tar exit 1 → the run succeeds with a warning line; exit 2 → exit 1, temp removed, no manifest;
+  - retention and the failure cleanup use `delete` plus `rmdirs` (task 1.12), never `purge`;
+  - a successful run (also with size-only verification) prints no line containing `ERROR`;
   - busy → 75, a bad subcommand, identity or id → 2, missing settings → 3;
   - `list` newest first with incomplete copies hidden and the contents column;
   - `last` → `never` and then the line;
@@ -133,10 +144,10 @@
   - the service template;
   - `systemd-analyze calendar` for every schedule before any timer, with `check_mode: false` and the error of design decision 4;
   - the timers;
-  - the SFTP `known_hosts` file (`0600 root`, exactly the declared line);
+  - the SFTP `known_hosts` file (`0600 root`, exactly the declared line; the matching `host_key_algorithms` comes from the renderer of task 4.2);
   - the removal of the unscheduled identities.
 
-  Add the rclone version, its checksums and the helper image digest to `vars/pins.yml`, and update the comment of `site.yml`. Verify that the 5.5 tests pass and that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
+  Add the rclone version (v1.75.2, M5), its checksums and the GNU tar helper image (task 1.12, `<name>:<tag>@<digest>`) to `vars/pins.yml`, and update the comment of `site.yml`. Verify that the 5.5 tests pass and that `ansible-playbook --syntax-check site.yml` passes in the pinned venv
 
 ## 6. Port, shared session and adapter
 
@@ -154,7 +165,7 @@
   - `ensureBackups` sends the destination configuration once per project and server, and the settings per environment, each only on stdin after the sudo head; it reports items only on `WRITTEN`, and throws when built without destination secrets;
   - `listCopies`, `runBackup` and `lastSuccess` parse the script's output;
   - exit codes 3, 4 and 75 become their errors;
-  - `restoreCopy` opens a session with the M1/M2 abilities, sends the token only on stdin, and revokes it on success and when the call fails; a revoke failure fails the command;
+  - `restoreCopy` opens a session with `["deploy","write","read"]` (never `root`), sends the token only on stdin, and revokes it on success and when the call fails; a revoke failure fails the command;
   - no secret appears in any argv, result, log line or error.
 
   Verify that the tests fail
@@ -193,7 +204,10 @@
   - the commands, including the first `catalyst backup run` after `provision`;
   - restore semantics (replaces, no prompt, safe to re-run, the 10 GiB import limit);
   - the prominent lost-password note, the non-atomic note, root's access to the credentials, the disk-space note;
-  - the journal (`journalctl -u 'catalyst-backup@*'`) and `provision audit`.
+  - the journal (`journalctl -u 'catalyst-backup@*'`) and `provision audit`;
+  - how each copy is verified, stated plainly: hashes on S3, Azure, GCS and SFTP with a shell; sizes only on FTPS and on SFTP without a shell, which detects truncation but not same-size corruption;
+  - a live volume archived while the backend writes: a file changed during the read is logged as a warning, not a failure;
+  - a failed restore import reports its status, and the `pg_restore` messages are in the Coolify dashboard.
 
   Verify that every command in it is run in task 9.5
 - [ ] 8.2 Update `packages/cli/ansible/README.md`: the `backup` role in the role list and the commands paragraph; a "Backup contract" section (the layout, the id, the server paths, the units, the entry point and its exit codes, what a replacement must keep); the rclone and helper-image pins in the bump table, with the bump steps; the harness command. Verify that the paths it cites exist
@@ -207,16 +221,18 @@
 
 ## 9. Real-server verification
 
-- [ ] 9.1 On the 1.3 Multipass VMs, run `catalyst provision` (packed CLI) with backups declared on `prod`, once per type: `s3` against MinIO, `sftp` against the SFTP container, `ftps` against the FTPS container, each with and without `encryption: true`. For `azure` and `gcs`, take the CLI-rendered configuration, add the emulator endpoint line by hand (design decision 11), and run the shipped script against Azurite and fake-gcs-server. Verify, per type:
+- [ ] 9.1 On the 1.3 Multipass VMs, run `catalyst provision` (packed CLI) with backups declared on `prod`, once per type: `s3` against MinIO, `sftp` against the SFTP container, `ftps` against the FTPS container, each with and without `encryption: true`. For `azure` and `gcs`, take the CLI-rendered configuration, add the emulator endpoint line by hand, and for `gcs` point the test service-account JSON's `token_uri` at a local token stub (design decision 11), and run the shipped script against Azurite and fake-gcs-server. Verify, per type:
   - the timer is active with the declared next run;
   - the configuration is `0600 root`;
   - `catalyst backup run` creates a complete copy with the A4 layout;
   - `/var/lib/catalyst-backup/<identity>/work` no longer exists;
   - `catalyst backup list` shows the copy;
-  - with encryption, the files at the destination are not a readable dump or gzip, and a restore succeeds.
+  - with encryption, the files at the destination are not a readable dump or gzip, and a restore succeeds;
+  - the verification method matches the backend (hashes on MinIO, Azurite, fake-gcs and SFTP with a shell; `--size-only` on FTPS and SFTP without a shell), and the journal of a successful run holds no `ERROR` line.
 - [ ] 9.2 On one VM, verify:
   - a second `provision` reports 0 backup items;
-  - a schedule set 2 minutes ahead produces a copy, and the journal records its success;
+  - a schedule set 2 minutes ahead produces a copy, and the journal records its success with no `ERROR` line;
+  - a copy taken while a writer creates and deletes files in the uploads volume succeeds with a warning line;
   - a failing destination (the emulator stopped) makes the run exit non-zero, logs the failure to the journal, leaves no temp directory and no listed copy;
   - an invalid `schedule` stops `provision` with the M7 message and writes no timer;
   - SFTP with the container's host key regenerated: the run fails before uploading, the journal records the host-key error, no temp directory remains, and `provision audit` still shows the previous last success; restoring the declared key makes the next run succeed;
@@ -225,7 +241,7 @@
   - `provision audit` prints the last successful copy, and "no successful copy yet" before the first.
 - [ ] 9.3 Restore on a VM: take a copy, then change a row, add an uploaded file and delete another, then run `catalyst backup restore --env prod --copy <id>`. Verify that the row and both files are as in the copy, that the backend is `running:healthy` and `/api/health` answers 200, and that no restore directory remains. Repeat with an environment without `back.database` (a `files` copy): `list` shows `files`, and the restore touches only the volumes. Then verify that an unknown id exits non-zero with the backend still running and nothing changed, and that a corrupt dump (replaced in a copy at the emulator) fails at the import, leaving the database unchanged, the volumes untouched and the backend running
 - [ ] 9.4 Two projects on one VM, `alpha` and `beta`, both with `prod` backups. Verify that `beta`'s provision leaves `alpha`'s timer, configuration and state unchanged (timestamps), and that both jobs run at the same minute and both produce complete copies. During every run of 9.1–9.4, sample `ps -eo args` on the laptop and the VM, and search `aurora-deploy.log`, the console output and `journalctl` for every destination secret, the encryption password and the restore token. Verify that there are 0 occurrences (AC3, secrets)
-- [ ] 9.5 On the owner's public server (`194.164.160.215`, Ubuntu 26.04), with the real destination of task 1.2, follow only the 8.1 guide on the existing deployed project. Verify:
+- [ ] 9.5 On the owner's public server (`194.164.160.215`, Ubuntu 26.04), with the real destination of task 1.2 (SFTP at the owner's storage provider, with its `host_key` verified once), follow only the 8.1 guide on the existing deployed project. Verify:
   - a scheduled copy happens at a near schedule;
   - nothing is left on the server after it;
   - `catalyst backup list` shows it;
@@ -241,12 +257,12 @@
   - the destination secrets on stdin and in the root-only configuration;
   - `rclone obscure -` and the input hash;
   - the encryption password;
-  - the per-run restore token and its abilities;
+  - the per-run restore token and its abilities (`deploy`, `write`, `read`);
   - the script's entry point (allowlists, `case` validation, no sourcing of the settings file, no secret in argv or the journal);
   - the temp and restore directories (`0700`, trap);
   - the destructive restore (unknown id changes nothing; the trap restarts the backend);
   - the volume extraction (path traversal inside the archive);
-  - the SFTP `host_key` verification (`known_hosts_file`, the validation of the declared line);
+  - the SFTP `host_key` verification (`known_hosts_file`, `host_key_algorithms` from the declared line, the validation of the declared line);
   - the child-env scrub list.
 
   Verify that every confirmed finding is fixed and that `pnpm cli:test` is green afterwards
