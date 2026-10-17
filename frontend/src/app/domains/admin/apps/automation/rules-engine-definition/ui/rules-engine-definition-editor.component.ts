@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { StringListImports } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronUp, lucidePlus, lucideTrash2 } from '@ng-icons/lucide';
@@ -37,7 +38,6 @@ import {
   RulesEngineDefinitionCell,
   type RulesEngineOptionsLoader,
 } from './rules-engine-definition-cell.component';
-import { RulesEngineStringListInput } from './rules-engine-string-list-input.component';
 
 let nextId = 0;
 
@@ -70,7 +70,7 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
     HlmSwitchImports,
     HlmTableImports,
     RulesEngineDefinitionCell,
-    RulesEngineStringListInput,
+    StringListImports,
   ],
   host: { class: 'block' },
   template: `
@@ -361,12 +361,85 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
                   >
                     {{ t('automation.rules-engine-definition.EditorAllowedValues') }}
                   </label>
-                  <automation-rules-engine-string-list-input
-                    [ariaLabel]="t('automation.rules-engine-definition.EditorAllowedValues')"
+                  <au-string-list
                     [disabled]="!canEditStructure()"
                     [inputId]="idOf('allowed-' + column.id)"
-                    [values]="column.allowedValues ?? []"
-                    (valuesChange)="setAllowedValues(column.id, $event)"
+                    [label]="t('automation.rules-engine-definition.EditorAllowedValues')"
+                    [translations]="{
+                      emptyList: t('StringList.EmptyList'),
+                      add: t('StringList.Add'),
+                      view: t('StringList.View'),
+                      description: t('StringList.Description'),
+                      descriptionBulk: t('StringList.DescriptionBulk'),
+                      searchPlaceholder: t('StringList.SearchPlaceholder'),
+                      clearSearch: t('StringList.ClearSearch'),
+                      bulkAdd: t('StringList.BulkAdd'),
+                      bulkPlaceholder: t('StringList.BulkPlaceholder'),
+                      bulkHint: t('StringList.BulkHint'),
+                      back: t('StringList.Back'),
+                      noMatches: t('StringList.NoMatches'),
+                      inlineHint: t('StringList.InlineHint'),
+                      show: t('StringList.Show'),
+                      newBadge: t('StringList.NewBadge'),
+                      remove: t('StringList.Remove'),
+                      undo: t('StringList.Undo'),
+                      restoreRemoved: t('StringList.RestoreRemoved'),
+                      allDuplicates: t('StringList.AllDuplicates'),
+                      noChanges: t('StringList.NoChanges'),
+                      reordered: t('StringList.Reordered'),
+                      cancel: t('StringList.Cancel'),
+                      apply: t('StringList.Apply'),
+                      previewMore: (n) => t('StringList.PreviewMore', { n: n }),
+                      bulkExisting: (n) => t('StringList.BulkExisting', { n: n }),
+                      addCount: (n) => t('StringList.AddCount', { n: n }),
+                      addMany: (n) => t('StringList.AddMany', { n: n }),
+                      itemsInList: (n) =>
+                        n === 1
+                          ? t('StringList.ItemsInListOne', { n: n })
+                          : t('StringList.ItemsInListOther', { n: n }),
+                      bulkDetected: (n) =>
+                        n === 1
+                          ? t('StringList.BulkDetectedOne', { n: n })
+                          : t('StringList.BulkDetectedOther', { n: n }),
+                      itemCount: (n) =>
+                        n === 1
+                          ? t('StringList.ItemCountOne', { n: n })
+                          : t('StringList.ItemCountOther', { n: n }),
+                      added: (n) =>
+                        n === 1
+                          ? t('StringList.AddedOne', { n: n })
+                          : t('StringList.AddedOther', { n: n }),
+                      duplicatesIgnored: (n) =>
+                        n === 1
+                          ? t('StringList.DuplicatesIgnoredOne', { n: n })
+                          : t('StringList.DuplicatesIgnoredOther', { n: n }),
+                      invalidIgnored: (n) =>
+                        n === 1
+                          ? t('StringList.InvalidIgnoredOne', { n: n })
+                          : t('StringList.InvalidIgnoredOther', { n: n }),
+                      addedCount: (n) =>
+                        n === 1
+                          ? t('StringList.AddedCountOne', { n: n })
+                          : t('StringList.AddedCountOther', { n: n }),
+                      removedCount: (n) =>
+                        n === 1
+                          ? t('StringList.RemovedCountOne', { n: n })
+                          : t('StringList.RemovedCountOther', { n: n }),
+                      addValue: (value) => t('StringList.AddValue', { value: value }),
+                      removedValue: (value) => t('StringList.RemovedValue', { value: value }),
+                      duplicate: (value) => t('StringList.Duplicate', { value: value }),
+                      reorder: (value) => t('StringList.Reorder', { value: value }),
+                      matchCount: (matches, total) =>
+                        matches === 1
+                          ? t('StringList.MatchCountOne', { matches: matches, total: total })
+                          : t('StringList.MatchCountOther', { matches: matches, total: total }),
+                      moved: (position, total) =>
+                        t('StringList.Moved', { position: position, total: total }),
+                    }"
+                    [value]="column.allowedValues ?? []"
+                    [separators]="allowedValueSeparators"
+                    mode="dialog"
+                    (valueChange)="setAllowedValues(column.id, $event)"
                   />
                 </div>
               }
@@ -599,6 +672,8 @@ export class RulesEngineDefinitionEditor {
   readonly draftChange = output<DefinitionDraft>();
 
   protected readonly columnKind = ColumnKind;
+  /** Allowed values may contain commas and semicolons: only a line break separates entries. */
+  protected readonly allowedValueSeparators = /\n+/;
   private readonly idPrefix = `rules-engine-editor-${nextId++}`;
 
   protected readonly working = linkedSignal(() => this.draft());

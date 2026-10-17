@@ -1,0 +1,33 @@
+boundedContextName: iam
+moduleName: string-list-limited
+moduleNames: string-list-limiteds
+aggregateName: IamStringListLimited
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: redirectUris
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+      maxLength: 64
+    widget:
+      type: dialog-string-list
+  - name: allowedScopes
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+    widget:
+      type: inline-string-list

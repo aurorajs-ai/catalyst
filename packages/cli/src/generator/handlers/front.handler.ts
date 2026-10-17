@@ -75,6 +75,10 @@ export async function generateFrontModule(
   // literal — validateGridMultiNotInDialog no-ops when detailMode !== 'dialog'.
   validateGridMultiNotInDialog(schema);
 
+  // 0a. string-list widgets edit a string[]: any other declared type fails
+  // before a file is written, same hoisting rationale as above.
+  validateStringListWidgets(schema);
+
   // 0b. static-graphql-documents: opCreate/opInsert operation-name collision
   // fail-fast — same hoisting rationale as above.
   validateOperationNameCollision(schema);
@@ -696,6 +700,42 @@ export function validateGridMultiNotInDialog(
   throw new Error(
     `[grid-select-multiple-elements ERROR] ${schema.boundedContextName}/${schema.moduleName}.${offender.name} declares widget.type: 'grid-select-multiple-elements' but uses front.detailMode: 'dialog'. This widget requires front.detailMode: 'view' — it renders as a manager section in the detail shell, which dialog mode does not emit. Use one of the many-to-many form widgets ('multiple-select', 'multiple-search-select', 'async-multiple-search-select') for this relation, or change front.detailMode to 'view'.`,
   );
+}
+
+/**
+ * `dialog-string-list` and `inline-string-list` render `<au-string-list>`, a control for a
+ * `string[]`, so they are valid ONLY on `type: array` with `arrayOptions.type: varchar`. Any other
+ * declaration (a scalar, an enum array) would bind the control to a value it cannot edit, so it is a
+ * generation error (fail fast, schema-first): it aborts BEFORE any file is written — translation
+ * files included — naming the offending `<bc>/<module>.<property>`, the declared widget, the actual
+ * type and the valid declaration. `generateFrontModule` calls this validator at step 0, beside
+ * `validateGridMultiNotInDialog`.
+ */
+export function validateStringListWidgets(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  const stringListWidgets = new Set<string>([
+    WidgetType.DIALOG_STRING_LIST,
+    WidgetType.INLINE_STRING_LIST,
+  ]);
+
+  for (const property of schema.aggregateProperties ?? []) {
+    const widgetType = property.widget?.type;
+    if (!widgetType || !stringListWidgets.has(widgetType)) continue;
+
+    const isVarcharArray =
+      property.type === 'array' && property.arrayOptions?.type === 'varchar';
+    if (isVarcharArray) continue;
+
+    const actual =
+      property.type === 'array' && property.arrayOptions?.type
+        ? `type: 'array', arrayOptions.type: '${property.arrayOptions.type}'`
+        : `type: '${property.type}'`;
+
+    throw new Error(
+      `[string-list ERROR] ${schema.boundedContextName}/${schema.moduleName}.${property.name} declares widget.type: '${widgetType}' but is ${actual}. This widget requires type: array with arrayOptions.type: varchar.`,
+    );
+  }
 }
 
 /**

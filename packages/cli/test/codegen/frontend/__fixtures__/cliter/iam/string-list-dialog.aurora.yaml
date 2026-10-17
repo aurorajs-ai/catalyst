@@ -1,0 +1,35 @@
+boundedContextName: iam
+moduleName: string-list-dialog
+moduleNames: string-list-dialogs
+aggregateName: IamStringListDialog
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  detailMode: dialog
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: redirectUris
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+    widget:
+      type: dialog-string-list
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
