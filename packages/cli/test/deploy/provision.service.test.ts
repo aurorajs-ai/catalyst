@@ -60,8 +60,8 @@ class FakeApplications implements ApplicationPort {
 
     return (
       this.results.get(target.name) ?? {
+        appliesAtNextDeployment: [],
         changed: [],
-        configChangedOnDeployed: false,
         urls: { backend: `https://api.${target.name}.test`, frontend: `https://app.${target.name}.test` },
       }
     );
@@ -367,8 +367,8 @@ describe('ProvisionService', () => {
       const { logger, platform, service } = arrange();
       platform.ensureResults.set(HOST, { changed: [{ area: 'firewall', description: 'Allow routed HTTP' }] });
       applications.results.set('prod', {
+        appliesAtNextDeployment: [],
         changed: [{ area: 'application', description: 'created application prod-backend' }],
-        configChangedOnDeployed: false,
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
       const lines = logger.successes;
@@ -384,8 +384,8 @@ describe('ProvisionService', () => {
     it('prints the "applies at the next deploy" line only when a deployed configuration changed', async () => {
       const { logger, service } = arrange();
       applications.results.set('prod', {
+        appliesAtNextDeployment: ['backend'],
         changed: [{ area: 'application', description: 'variable X updated' }],
-        configChangedOnDeployed: true,
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -395,8 +395,28 @@ describe('ProvisionService', () => {
       );
 
       const output = logger.infos.join('\n');
-      expect(output).to.include('catalyst deploy --env prod');
-      expect(output).to.not.include('catalyst deploy --env dev');
+      expect(output).to.include('prod-backend');
+      expect(output).to.not.include('dev-backend');
+      expect(output).to.not.include('prod-frontend');
+    });
+
+    it('names what applies the change: the next deployment of each application, not a deploy command', async () => {
+      const { logger, service } = arrange();
+      applications.results.set('prod', {
+        appliesAtNextDeployment: ['backend', 'frontend'],
+        changed: [{ area: 'application', description: 'updated application prod-frontend: domains' }],
+        urls: { backend: 'https://b', frontend: 'https://f' },
+      });
+
+      await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
+
+      const line = logger.infos.find((message) => message.startsWith('Configuration changed'))!;
+      expect(line).to.include('prod-backend and prod-frontend');
+      expect(line).to.include('environments/prod');
+      expect(line).to.include('backend/');
+      expect(line).to.include('frontend/');
+      expect(line).to.include('Coolify dashboard');
+      expect(line).to.not.include('catalyst deploy');
     });
 
     describe('DNS', () => {

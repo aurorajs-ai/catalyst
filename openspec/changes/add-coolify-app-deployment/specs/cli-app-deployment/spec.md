@@ -204,7 +204,11 @@ A second `catalyst provision` run with an unchanged `aurora.yaml`, unchanged enc
 
 #### Scenario: Changed variable
 - **WHEN** one value in the encrypted file changes and provisioning runs again
-- **THEN** only that variable is reported as changed, and the run states that it applies at the next deployment
+- **THEN** only that variable is reported as changed, and the run names the application and states that it applies at that application's next deployment (a push to `environments/<env>` that changes its folder, or a redeploy from the Coolify dashboard)
+
+#### Scenario: Changed domain of a deployed application
+- **WHEN** the declared `front.domain` changes on an application that already had a finished deployment, and provisioning runs again
+- **THEN** the domain is updated, and the run names the frontend application as waiting for its next deployment. The command deploys nothing
 
 ### Requirement: Pipeline template set for Coolify
 `catalyst pipeline` SHALL offer the `github/coolify` set. When it is chosen, the command writes `.github/workflows/deploy.yml`, `backend/Dockerfile`, `backend/Dockerfile.dockerignore`, `frontend/Dockerfile` and `frontend/Dockerfile.dockerignore` into the current directory. When any of those files exists, it MUST write nothing unless `--force` is given, and the error MUST name every existing file. The command MUST work from the published npm package.

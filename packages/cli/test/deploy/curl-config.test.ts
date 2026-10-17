@@ -15,7 +15,7 @@ import {
 /** The port compiles in the test run: a fake must satisfy it. */
 const fakePort: ApplicationPort = {
   async ensureApplications(): Promise<ApplicationResult> {
-    return { changed: [], configChangedOnDeployed: false, urls: { backend: '', frontend: '' } };
+    return { appliesAtNextDeployment: [], changed: [], urls: { backend: '', frontend: '' } };
   },
 };
 

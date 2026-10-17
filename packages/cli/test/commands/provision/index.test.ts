@@ -128,7 +128,7 @@ describe('provision', () => {
           return {
             applications: {
               async ensureApplications() {
-                return { changed: [], configChangedOnDeployed: false, urls: { backend: '', frontend: '' } };
+                return { appliesAtNextDeployment: [], changed: [], urls: { backend: '', frontend: '' } };
               },
             },
             chooseDeployKeys: (_server, current) => current,

@@ -1,7 +1,5 @@
 import { execSync } from 'node:child_process';
 
-import { childEnvironment } from '../domain/child-env.js';
-
 import type {
   DatabaseType,
   PleskCredentials,
@@ -9,6 +7,8 @@ import type {
 } from '../domain/model.js';
 import type { HostingPort } from '../ports/hosting.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
+
+import { childEnvironment } from '../domain/child-env.js';
 
 interface PleskDomain {
   hosting_type: string;

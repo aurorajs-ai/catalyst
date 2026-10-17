@@ -129,13 +129,26 @@ export function storageBody(volume: UploadVolume): {
   return { mount_path: volume.mountPath, name: volume.name, type: 'persistent' };
 }
 
-/** The database resource is the single source of its password: it is read back, never kept elsewhere. */
-export function readPostgresPassword(resource: { postgres_password?: string }): string {
-  if (!resource.postgres_password) {
-    throw new Error('The PostgreSQL resource returned no password.');
+export interface PostgresIdentity {
+  database: string;
+  password: string;
+  user: string;
+}
+
+/**
+ * The database resource is the single source of its name, user and password: they are read back,
+ * never kept elsewhere. The resource is created once and never patched.
+ */
+export function readPostgres(resource: {
+  postgres_db?: string;
+  postgres_password?: string;
+  postgres_user?: string;
+}): PostgresIdentity {
+  if (!resource.postgres_password || !resource.postgres_db || !resource.postgres_user) {
+    throw new Error('The PostgreSQL resource returned no database, user or password.');
   }
 
-  return resource.postgres_password;
+  return { database: resource.postgres_db, password: resource.postgres_password, user: resource.postgres_user };
 }
 
 /** The Redis resource has no password field: it is only inside `internal_db_url`. */
@@ -152,7 +165,7 @@ export interface VariableSources {
   /** The decrypted file, already checked for CLI-owned keys. */
   decrypted: Record<string, string>;
   oauth: { privateKey: string; publicKey: string };
-  postgres?: { password: string; uuid: string };
+  postgres?: PostgresIdentity & { uuid: string };
   redis?: { password: string; uuid: string };
   target: CoolifyEnvironmentTarget;
 }
@@ -176,8 +189,8 @@ export function desiredVariables(sources: VariableSources): Record<string, strin
       DATABASE_HOST: postgres.uuid,
       DATABASE_PASSWORD: postgres.password,
       DATABASE_PORT: POSTGRES_PORT,
-      DATABASE_SCHEMA: database.name,
-      DATABASE_USER: database.user,
+      DATABASE_SCHEMA: postgres.database,
+      DATABASE_USER: postgres.user,
     });
   }
 

@@ -13,7 +13,7 @@ import {
   envVarBody,
   postgresBody,
   projectBody,
-  readPostgresPassword,
+  readPostgres,
   readRedisPassword,
   redisBody,
   storageBody,
@@ -79,7 +79,7 @@ function variablesOf(target = makeTarget()): Record<string, string> {
     decrypted: DECRYPTED,
     oauth: { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC },
     postgres: target.back.database
-      ? { password: readPostgresPassword(POSTGRES), uuid: POSTGRES.uuid }
+      ? { ...readPostgres(POSTGRES), uuid: POSTGRES.uuid }
       : undefined,
     redis: target.back.redis
       ? { password: readRedisPassword(REDIS), uuid: REDIS.uuid }
@@ -228,9 +228,23 @@ describe('coolify desired state', () => {
       expect(keys.filter((key) => /^(DATABASE_(HOST|PORT|USER|PASSWORD|SCHEMA)|REDIS_)/.test(key))).to.deep.equal([]);
     });
 
+    it('takes the database name and user from the resource, not from the declaration', () => {
+      const variables = desiredVariables({
+        decrypted: DECRYPTED,
+        oauth: { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC },
+        postgres: { database: 'resource_db', password: 'p', user: 'resource_user', uuid: 'pg-uuid' },
+        redis: { password: 'r', uuid: 'redis-uuid' },
+        target: makeTarget(),
+      });
+
+      expect(variables.DATABASE_SCHEMA).to.equal('resource_db');
+      expect(variables.DATABASE_USER).to.equal('resource_user');
+      expect(readPostgres(POSTGRES)).to.include({ database: 'prod_db', user: 'prod_user' });
+    });
+
     it('derives the PostgreSQL password from the resource', () => {
-      expect(readPostgresPassword(POSTGRES)).to.equal('PLACEHOLDER-PG-PASSWORD');
-      expect(() => readPostgresPassword({})).to.throw('PostgreSQL');
+      expect(readPostgres(POSTGRES).password).to.equal('PLACEHOLDER-PG-PASSWORD');
+      expect(() => readPostgres({})).to.throw('PostgreSQL');
     });
 
     it('derives the Redis password from internal_db_url, as the resource has no password field', () => {
@@ -357,7 +371,7 @@ describe('coolify desired state', () => {
 
       expect(diff.upserts).to.have.length(1);
       expect(diff.upserts[0].key).to.equal('DATABASE_PASSWORD');
-      expect(diff.upserts[0].value).to.equal(readPostgresPassword(POSTGRES));
+      expect(diff.upserts[0].value).to.equal(readPostgres(POSTGRES).password);
     });
   });
 

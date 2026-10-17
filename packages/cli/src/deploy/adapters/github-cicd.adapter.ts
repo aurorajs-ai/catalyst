@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 
-import { childEnvironment } from '../domain/child-env.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
+
+import { childEnvironment } from '../domain/child-env.js';
 
 /** Runs `gh` with an argument array (no shell) and optional stdin; returns stdout. */
 export type GhRunner = (args: string[], input?: string) => string;

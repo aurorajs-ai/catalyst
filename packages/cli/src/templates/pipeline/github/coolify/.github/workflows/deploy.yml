@@ -8,6 +8,13 @@ on:
     branches:
       - "environments/**"
 
+# One run at a time per environment branch: GitHub holds the newest pending run, so the moving
+# <image>:<env> tag cannot end on an older image. An in-flight run is never cancelled: each run
+# diffs only its own push, so a cancelled run would drop its changes.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   NODE_VERSION: 24
 

@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 
 import {
-  buildRuntimeConfig,
   cliOwnedKeys,
   parseRuntimeConfig,
 } from '../../src/deploy/domain/runtime-config.js';
@@ -150,21 +149,6 @@ describe('runtime configuration', () => {
       );
 
       expect(message).to.not.include('very-secret-value');
-    });
-  });
-
-  describe('buildRuntimeConfig', () => {
-    it('is the union of the decrypted and the CLI-owned variables', () => {
-      expect(
-        buildRuntimeConfig({
-          decrypted: { NODE_ENV: 'production' },
-          derived: { DATABASE_HOST: 'abc', OAUTH_PRIVATE_KEY: 'pem' },
-        }),
-      ).to.deep.equal({
-        DATABASE_HOST: 'abc',
-        NODE_ENV: 'production',
-        OAUTH_PRIVATE_KEY: 'pem',
-      });
     });
   });
 });

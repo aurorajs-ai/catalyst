@@ -449,7 +449,7 @@ With a declared domain (cases 1 and 2) the commands above are the whole flow. Wi
 4. `catalyst provision --env prod` again, which applies the variable (`variable APP_CORS_ORIGIN updated`);
 5. `catalyst deploy --env prod`.
 
-`provision` is idempotent: run it again after any change to `aurora.yaml` or the encrypted file. A second run against an unchanged state reports zero changes. A changed variable of an application that was already deployed is reported with the line "applies at the next `catalyst deploy --env <env>`". `catalyst provision audit` compares the server with the declarations without changing anything.
+`provision` is idempotent: run it again after any change to `aurora.yaml` or the encrypted file. A second run against an unchanged state reports zero changes. A change to an application that was already deployed (a variable, or a field such as its domain) is reported with a line that names the application (`<env>-backend`, `<env>-frontend`): it applies at that application's next deployment, which is a push to `environments/<env>` that changes its folder (`backend/` or `frontend/`) or a redeploy from the Coolify dashboard. `provision` never deploys, and `catalyst deploy` alone does not redeploy an application when nothing changed in its folder. `catalyst provision audit` compares the server with the declarations without changing anything.
 
 ## The deploy trigger
 
