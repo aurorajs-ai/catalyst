@@ -217,6 +217,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
    * change-only write and the cache eviction are the existing ones, not a second copy.
    *
    * @rule BR-IAM-ACCOUNT-007
+   * @rule BR-OAUTH-ACCESSTOKEN-007
    */
   async loadServiceAccountByClientId(
     clientId: string,

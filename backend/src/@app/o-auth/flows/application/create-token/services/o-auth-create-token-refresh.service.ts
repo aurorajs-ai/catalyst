@@ -43,6 +43,9 @@ export class OAuthCreateTokenRefreshService {
     private readonly createCredential: OAuthCreateCredentialService,
   ) {}
 
+  /**
+   * @rule BR-OAUTH-CLIENT-001 — an inactive issuing client fails the binding check (step 4).
+   */
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
     // 1. Authenticate the application by its declared method (public: client_id only;
     // confidential: Basic credentials) — do NOT filter by grantType. RFC 6749 §6: the refresh

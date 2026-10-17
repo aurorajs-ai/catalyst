@@ -661,6 +661,7 @@ grant authorization_code | refresh_token
 | 8  | Cuenta no encontrada | `true` | No aplica | No | `null` | No (`invalid_grant`) |
 | 9  | Petición normal (fallo de caché del guard JWT, sin emisión) | ausente o `false` | No se compara | No | Almacenado | No aplica |
 | 10 | Impersonación (`impersonate-token`, fuera del título de la regla) | `'strict'` | Igual que arriba | Igual que arriba | Fresco | Un fallo del recálculo se relanza (fail-closed) y no se emite token |
+| 11 | `client_credentials` (fuera del título de la regla): `loadServiceAccountByClientId` delega la única cuenta `SERVICE` activa en `loadById` | `true` | Igual que arriba | Igual que arriba | Fresco | Sí; un fallo del recálculo no bloquea la emisión (fail-soft, como en el caso 6) |
 
 ### Implementa
 
@@ -674,6 +675,8 @@ grant authorization_code | refresh_token
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — grant `authorization_code`.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — grant `refresh_token`.
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:59` y `.../impersonate-token/o-auth-create-impersonate-token.handler.ts:95` — tercer camino (caso 10).
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:222` — `loadServiceAccountByClientId` delega la cuenta única en `loadById` con las mismas opciones (caso 11).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-client-credentials.service.ts:82` — grant `client_credentials`, con `refreshPermissions: true` (caso 11).
 
 ### Tests
 
@@ -692,6 +695,8 @@ grant authorization_code | refresh_token
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'calls accountLoader.loadById with { refreshPermissions: true } at step 5'`
 - `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'loads the target with { refreshPermissions: true }'`
 - `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:"loads the target WITH refreshPermissions: 'strict' — V1 reads the FRESH snapshot and the refresh is not allowed to fail silently"`
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts:'delegates the single match to loadById with the same options'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-client-credentials.service.spec.ts:'looks the account up through the loader with the issuance refresh options, by the CC client id'`
 
 ### Reglas relacionadas
 
@@ -701,6 +706,7 @@ grant authorization_code | refresh_token
 - **BR-OAUTH-ACCESSTOKEN-006** — tras el recálculo el grant comprueba que la cuenta esté activa.
 - **BR-OAUTH-AUTHCODE-001** a **BR-OAUTH-AUTHCODE-004** — el recálculo ocurre tras superar todas las validaciones del código y no las altera.
 - **BR-HUB-APP-004** — los permisos que se mantienen frescos incluyen `hub.launchpad.access`.
+- **BR-OAUTH-ACCESSTOKEN-007** — el grant `client_credentials` recalcula `dPermissions` de la cuenta `SERVICE` por el mismo camino (caso 11).
 
 ---
 
