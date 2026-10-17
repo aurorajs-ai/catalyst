@@ -7,6 +7,7 @@ import {
 } from '../../domain/errors/index.js';
 import { OAuthCreateTokenHandler } from './o-auth-create-token.handler.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenClientCredentialsService } from './services/o-auth-create-token-client-credentials.service.js';
 import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 const buildResponse = () => ({
@@ -28,16 +29,22 @@ describe('OAuthCreateTokenHandler (composite)', () => {
   let handler: OAuthCreateTokenHandler;
   let refreshService: { main: Mock };
   let authCodeService: { main: Mock };
+  let clientCredentialsService: { main: Mock };
 
   beforeEach(async () => {
     refreshService = { main: vi.fn().mockResolvedValue(buildResponse()) };
     authCodeService = { main: vi.fn().mockResolvedValue(buildResponse()) };
+    clientCredentialsService = { main: vi.fn().mockResolvedValue(buildResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthCreateTokenHandler,
         { provide: OAuthCreateTokenRefreshService, useValue: refreshService },
         { provide: OAuthCreateTokenAuthorizationCodeService, useValue: authCodeService },
+        {
+          provide: OAuthCreateTokenClientCredentialsService,
+          useValue: clientCredentialsService,
+        },
       ],
     }).compile();
 
@@ -196,17 +203,69 @@ describe('OAuthCreateTokenHandler (composite)', () => {
     });
   });
 
+  describe('CLIENT_CREDENTIALS dispatch', () => {
+    it('calls the client credentials service with the client identification and request metadata only', async () => {
+      const response = { access_token: 'a.b.c', token_type: 'Bearer' as const, expires_in: 3600 };
+      clientCredentialsService.main.mockResolvedValue(response);
+
+      const result = await handler.main({
+        grantType: 'CLIENT_CREDENTIALS',
+        ...CTX,
+        // Stray grant parameters must not leak into the service input.
+        refreshToken: 'opaque-current',
+        code: 'abc',
+      });
+
+      expect(clientCredentialsService.main).toHaveBeenCalledTimes(1);
+      expect(clientCredentialsService.main).toHaveBeenCalledWith({
+        clientId: 'cli-1',
+        clientSecret: 'sec-1',
+        clientAuthMethod: 'basic',
+        ipAddress: '127.0.0.1',
+        userAgent: 'jest/test',
+      });
+      expect(result).toBe(response);
+    });
+
+    it('does not call the refresh or authorization-code services', async () => {
+      await handler.main({ grantType: 'CLIENT_CREDENTIALS', ...CTX });
+
+      expect(refreshService.main).not.toHaveBeenCalled();
+      expect(authCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('requires no grant-specific parameter', async () => {
+      await expect(
+        handler.main({ grantType: 'CLIENT_CREDENTIALS', ...CTX }),
+      ).resolves.toBeDefined();
+    });
+
+    it('still rejects an empty clientId with InvalidClientError before dispatching', async () => {
+      await expect(
+        handler.main({ grantType: 'CLIENT_CREDENTIALS', ...CTX, clientId: '' }),
+      ).rejects.toBeInstanceOf(InvalidClientError);
+      expect(clientCredentialsService.main).not.toHaveBeenCalled();
+    });
+
+    it('is not dispatched by the other grants', async () => {
+      await handler.main({ grantType: 'REFRESH_TOKEN', ...CTX, refreshToken: 'opaque-current' });
+
+      expect(clientCredentialsService.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('UNSUPPORTED dispatch', () => {
     it('throws UnsupportedGrantTypeError and invokes no sub-handler', async () => {
       await expect(
         handler.main({
           grantType: 'UNSUPPORTED',
-          rawGrantType: 'client_credentials',
+          rawGrantType: 'urn:ietf:params:oauth:grant-type:device_code',
           ...CTX,
         }),
       ).rejects.toBeInstanceOf(UnsupportedGrantTypeError);
       expect(refreshService.main).not.toHaveBeenCalled();
       expect(authCodeService.main).not.toHaveBeenCalled();
+      expect(clientCredentialsService.main).not.toHaveBeenCalled();
     });
   });
 });
