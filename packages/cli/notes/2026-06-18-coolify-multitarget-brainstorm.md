@@ -1,7 +1,7 @@
 # Brainstorm — Deploy multi-target (Coolify, Plesk y otros)
 
 > Estado: **entrega 1 implementada** (`openspec/changes/add-coolify-server-provisioning/`, archivada);
-> **entrega 2 especificada e implementada** en `openspec/changes/add-coolify-app-deployment/` (API de
+> **entrega 2 especificada e implementada** en `openspec/changes/archive/2026-10-17-add-coolify-app-deployment/` (API de
 > Coolify activada, capa de aplicación, cuenta de despliegue, conjunto `github/coolify` de
 > `catalyst pipeline`); la entrega 3 (copias de seguridad) está pendiente. Esta nota es la
 > exploración original.
@@ -211,5 +211,5 @@ Las dos están decididas y especificadas en `openspec/changes/add-coolify-server
 ## 9. Próximo paso
 
 La entrega 1 sigue `openspec/changes/add-coolify-server-provisioning/` y la entrega 2 (arranque de la
-API y capa de aplicación) `openspec/changes/add-coolify-app-deployment/`. La entrega 3 (copias de
+API y capa de aplicación) `openspec/changes/archive/2026-10-17-add-coolify-app-deployment/`. La entrega 3 (copias de
 seguridad) es un cambio OpenSpec separado.
