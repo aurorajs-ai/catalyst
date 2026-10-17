@@ -8,6 +8,7 @@ import type {
   RemoteUploadOptions,
 } from '../ports/remote-shell.port.js';
 
+import { childEnvironment } from '../domain/child-env.js';
 import {
   buildScpArgs,
   buildSshInvocation,
@@ -17,18 +18,6 @@ import {
 /** `ssh` itself exits with 255 when the connection fails, whatever the remote command. */
 const SSH_CONNECTION_FAILURE = 255;
 const UPLOAD_TIMEOUT_MS = 120_000;
-/** Read by the CLI only; the ssh and scp children have no use for them. */
-const SECRET_ENV_VARS = new Set([
-  'CATALYST_COOLIFY_ADMIN_PASSWORD',
-  'CATALYST_SUDO_PASSWORD',
-]);
-
-function childEnvironment(): NodeJS.ProcessEnv {
-  return Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !SECRET_ENV_VARS.has(name)),
-  );
-}
-
 interface AdapterOptions {
   scpBinary?: string;
   sshBinary?: string;

@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { childEnvironment } from './child-env.js';
+
 export type SopsOperation = 'decrypt' | 'encrypt';
 
 export interface SopsResult {
@@ -82,7 +84,7 @@ export function executeSops(options: {
   ];
 
   try {
-    runner(args, { ...process.env, SOPS_AGE_KEY_FILE: keyFilePath });
+    runner(args, childEnvironment({ SOPS_AGE_KEY_FILE: keyFilePath }));
   } catch (error) {
     throw sopsFailure(error, operation, inputFile);
   }
@@ -179,7 +181,7 @@ export function decryptToString(options: {
   ];
 
   try {
-    return runner(args, { ...process.env, SOPS_AGE_KEY_FILE: resolve(keyFile) });
+    return runner(args, childEnvironment({ SOPS_AGE_KEY_FILE: resolve(keyFile) }));
   } catch (error) {
     throw sopsFailure(error, 'decrypt', file);
   }

@@ -1,5 +1,7 @@
 import { execSync } from 'node:child_process';
 
+import { childEnvironment } from '../domain/child-env.js';
+
 import type {
   DatabaseType,
   PleskCredentials,
@@ -338,7 +340,7 @@ export class PleskHostingAdapter implements HostingPort {
       ? `-i ${this.credentials.sshKey} `
       : '';
     const cmd = `ssh ${keyFlag}-o StrictHostKeyChecking=no ${user}@${this.credentials.host} "${command}"`;
-    return execSync(cmd, { stdio: 'pipe' }).toString();
+    return execSync(cmd, { env: childEnvironment(), stdio: 'pipe' }).toString();
   }
 
   private async findDbServerId(type: DatabaseType): Promise<number> {
