@@ -451,6 +451,19 @@ function resolveServer(
   };
 }
 
+function assertNoBackupsUnderPlesk(config: AuroraConfig, envNames: string[]): void {
+  const errors = backupsUnderPlesk(
+    config.deployment!,
+    envNames.map((name) => ({ backups: config.environments.get(name)?.backups, name })),
+  );
+
+  if (errors.length > 0) {
+    throw new Error(
+      `Invalid deployment configuration:\n${errors.map((error) => `  - ${error}`).join('\n')}`,
+    );
+  }
+}
+
 /**
  * Validates the `deployment` declaration for `provision` and returns what the
  * chosen provider needs. Every problem is collected into one error so the
@@ -472,15 +485,7 @@ export function resolveDeployment(
   }
 
   if (provider === 'plesk') {
-    const pleskErrors = backupsUnderPlesk(
-      config.deployment!,
-      envNames.map((name) => ({ backups: config.environments.get(name)?.backups, name })),
-    );
-    if (pleskErrors.length > 0) {
-      throw new Error(
-        `Invalid deployment configuration:\n${pleskErrors.map((error) => `  - ${error}`).join('\n')}`,
-      );
-    }
+    assertNoBackupsUnderPlesk(config, envNames);
 
     return { provider: 'plesk' };
   }

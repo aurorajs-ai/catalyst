@@ -578,7 +578,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
   ): Promise<{ id: string; token: string }> {
     const name = `catalyst-provision-${randomBytes(6).toString('hex')}`;
     const result = await this.remoteShell.run({
-      argv: [...privilege.prefix, ...buildSessionTokenCommand(name)],
+      argv: [...privilege.prefix, ...buildSessionTokenCommand(name, ['root'])],
       stdin: privilege.stdinHead || undefined,
       target: remote,
       timeoutMs: PROBE_TIMEOUT_MS,

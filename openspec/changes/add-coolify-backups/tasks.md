@@ -76,7 +76,7 @@
 
 ## 4. Pure builders
 
-- [ ] 4.1 RED: create `test/deploy/backup-rclone-config.test.ts` for the renderer:
+- [x] 4.1 RED: create `test/deploy/backup-rclone-config.test.ts` for the renderer:
   - each type's base-remote fields per design decision 6, with SFTP pointing `known_hosts_file` to `/etc/catalyst/backup/<project>.known_hosts` and setting `host_key_algorithms` to the key type of the declared `host_key` (its second field, for example `ssh-ed25519` or `ecdsa-sha2-nistp256`);
   - `alias` without encryption and `crypt` with it, both named `catalyst-<project>`, with `remote = catalyst-<project>-base:<bucket or container>/<path>`;
   - `filename_encryption = off` and `directory_name_encryption = false`;
@@ -86,8 +86,8 @@
   - a value with a newline or `]` that would break the INI is rejected.
 
   Verify that the tests fail
-- [ ] 4.2 GREEN: implement `src/deploy/domain/backup-rclone-config.ts`. Verify that the 4.1 tests pass
-- [ ] 4.3 RED: create `test/deploy/backup-entry-point.test.ts`:
+- [x] 4.2 GREEN: implement `src/deploy/domain/backup-rclone-config.ts`. Verify that the 4.1 tests pass
+- [x] 4.3 RED: create `test/deploy/backup-entry-point.test.ts`:
   - the environment-settings renderer, with the fixed keys of design decision 5 (`CONTENTS`; the `POSTGRES_*` keys only with `db+files`) and validated uuids and identifiers;
   - the argv builders for each subcommand: the script path constant, the subcommand allowlist, the validated identity (`deploy-identity.ts`) or project, and the copy id. No payload in argv;
   - the copy-id validator (Q1 alphabet, length 10);
@@ -95,9 +95,9 @@
   - the exit-code-to-error mapping (3, 4, 75, other), whose messages hold no stdin content.
 
   Verify that the tests fail
-- [ ] 4.4 GREEN: implement `src/deploy/domain/backup-entry-point.ts` and `backup-settings.ts`. Verify that the 4.3 tests pass
-- [ ] 4.5 RED: in `test/deploy/coolify-token.test.ts`, add `buildSessionTokenCommand(name, abilities)`, rejecting any ability outside `deploy`, `write`, `read` and `root`. The restore uses `["deploy","write","read"]` (measured least privilege, M1/M2), and the delivery-2 call keeps `["root"]`. Verify that the new tests fail
-- [ ] 4.6 GREEN: change `src/deploy/domain/coolify-token.ts`. Verify that the 4.5 tests pass and every delivery-2 token test stays green
+- [x] 4.4 GREEN: implement `src/deploy/domain/backup-entry-point.ts` and `backup-settings.ts`. Verify that the 4.3 tests pass
+- [x] 4.5 RED: in `test/deploy/coolify-token.test.ts`, add `buildSessionTokenCommand(name, abilities)`, rejecting any ability outside `deploy`, `write`, `read` and `root`. The restore uses `["deploy","write","read"]` (measured least privilege, M1/M2), and the delivery-2 call keeps `["root"]`. Verify that the new tests fail
+- [x] 4.6 GREEN: change `src/deploy/domain/coolify-token.ts`. Verify that the 4.5 tests pass and every delivery-2 token test stays green
 
 ## 5. The `backup` role and the script
 

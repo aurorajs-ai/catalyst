@@ -15,16 +15,31 @@ function removeTokens(text: string): string {
   return text.replaceAll(TOKEN_SHAPE, '[token]');
 }
 
-/** The tinker command that issues the per-run `root` token. Its stdout ends in `TOKEN=<token>`. */
-export function buildSessionTokenCommand(name: string): string[] {
+/** The Sanctum abilities a per-run token may carry. */
+const TOKEN_ABILITIES = ['deploy', 'write', 'read', 'root'] as const;
+
+export type TokenAbility = (typeof TOKEN_ABILITIES)[number];
+
+/**
+ * The tinker command that issues a per-run token with exactly `abilities`. Its stdout ends in
+ * `TOKEN=<token>`. Callers pass the least privilege their calls need: `["root"]` for the
+ * application layer, `["deploy","write","read"]` for a restore.
+ */
+export function buildSessionTokenCommand(name: string, abilities: readonly TokenAbility[]): string[] {
   if (!SESSION_NAME.test(name)) {
     throw new Error(`The token name "${name}" is not valid.`);
   }
 
+  if (abilities.length === 0 || abilities.some((ability) => !TOKEN_ABILITIES.includes(ability))) {
+    throw new Error(`Every token ability must be one of ${TOKEN_ABILITIES.join(', ')}, and at least one is required.`);
+  }
+
+  const list = abilities.map((ability) => `"${ability}"`).join(',');
+
   return [
     ...TINKER,
     '--execute',
-    `${TEAM_SESSION} $t = App\\Models\\User::find(0)->createToken("${name}", ["root"]); echo "TOKEN=".$t->plainTextToken.PHP_EOL;`,
+    `${TEAM_SESSION} $t = App\\Models\\User::find(0)->createToken("${name}", [${list}]); echo "TOKEN=".$t->plainTextToken.PHP_EOL;`,
   ];
 }
 
