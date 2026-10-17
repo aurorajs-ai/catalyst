@@ -202,6 +202,16 @@ describe('the pnpm-workspace.yaml the packager emits into the CLI template', () 
     assert.doesNotMatch(workspaceYaml, /consolidate-cli-into-monorepo/);
   });
 
+  it('keeps patchedDependencies, which a scaffolded app needs to install the patched dependency', async () => {
+    const { workspaceYaml } = await emitTemplate();
+
+    assert.match(workspaceYaml, /^patchedDependencies:/m);
+    assert.match(
+      workspaceYaml,
+      /'@spartan-ng\/brain@[^']+': patches\/@spartan-ng__brain@\S+\.patch/,
+    );
+  });
+
   it('keeps the workspace entries a scaffolded app does need', async () => {
     const { workspaceYaml } = await emitTemplate();
 

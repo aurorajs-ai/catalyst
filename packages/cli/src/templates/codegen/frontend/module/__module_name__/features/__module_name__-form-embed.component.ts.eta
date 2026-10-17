@@ -214,6 +214,8 @@
   // password renders via <aurora-password-input> (partials/fields/password-field.eta),
   // never through <hlm-input> — excluded here to mirror the standalone form template
   // (__module_name__-form.component.ts.eta), which never included it either.
+  const hasStringListField = renderedFields.some(p =>
+    p.widget?.type === it.widgetType.DIALOG_STRING_LIST || p.widget?.type === it.widgetType.INLINE_STRING_LIST);
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
 
   // Build the emitted controls once so the signal model type, its defaults,
@@ -307,6 +309,7 @@
      server's write handler (DateTimeTypeHandler.sanitize) parse it correctly
      on their own: nothing is normalized on the way into the form model. Do
      not reintroduce a wrapper for date or dateTime. */
+  if (hasStringListField) auroraImports.push('StringListImports');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
   /* migrate-custom-field-capture-to-signal-forms (design D1-D4): the port is
@@ -388,6 +391,7 @@
   }
   if (hasDateField) componentImports.push('DatePicker');
   if (hasDateTimeField) componentImports.push('DateTimePicker');
+  if (hasStringListField) componentImports.push('StringListImports');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');

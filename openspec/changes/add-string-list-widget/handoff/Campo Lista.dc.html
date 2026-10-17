@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/tokens/base.css">
+  <link rel="stylesheet" href="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/styles.css">
+  <script src="_ds/aurora-catalyst-design-system-50a3f3f6-827f-4300-bf20-5eefbd6173ee/_ds_bundle.js"></script>
+  <style>body{margin:0;background:var(--muted);font-family:var(--font-sans);color:var(--foreground);} a{color:var(--foreground);} a:hover{color:var(--muted-foreground);}</style>
+</helmet>
+<section style="padding:48px;display:flex;flex-direction:column;gap:24px;">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:720px;">
+    <h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.02em;">Campo string[] para listados largos</h1>
+    <p style="margin:0;font-size:14px;color:var(--muted-foreground);text-wrap:pretty;">Dos propuestas interactivas. Prueba a buscar, añadir (pega varios separados por comas o saltos de línea) y eliminar.</p>
+    <p style="margin:0;font-size:12px;color:var(--muted-foreground);">Opciones activas (panel Tweaks): <span style="color:var(--foreground);font-weight:500;">{{ configLabel }}</span></p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+
+    <div id="1a" style="width:600px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;background:var(--foreground);color:var(--background);padding:2px 8px;border-radius:999px;">1a</span>
+        <span style="font-size:14px;font-weight:600;">Resumen + dialog de gestión</span>
+      </div>
+      <div style="background:var(--background);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);padding:28px;min-height:680px;transform:translateZ(0);display:flex;flex-direction:column;gap:28px;box-sizing:border-box;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="font-size:14px;font-weight:500;">URIs de redirección</label>
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid var(--input);border-radius:var(--radius-lg);height:32px;box-sizing:border-box;padding:0 3px 0 10px;">
+            <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconList" size="16" style="color:var(--muted-foreground);flex-shrink:0;" hint-size="16px,16px"></x-import>
+            <button onClick="{{ openA }}" style="all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;">
+              <span style="font-size:14px;flex-shrink:0;">{{ aCountLabel }}</span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;">{{ aPreview }}</span>
+            </button>
+            <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="xs" onClick="{{ openA }}" hint-size="80px,24px">
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconPlus" size="16" hint-size="16px,16px"></x-import>Añadir
+            </x-import>
+          </div>
+          <span style="font-size:12px;color:var(--muted-foreground);">URIs permitidas tras la autenticación OAuth.</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--border);padding-top:20px;">
+          <span style="font-size:12px;font-weight:500;color:var(--muted-foreground);">Estados del disparador</span>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:12px;color:var(--muted-foreground);">Vacío</span>
+            <div style="display:flex;align-items:center;gap:8px;border:1px dashed var(--input);border-radius:var(--radius-lg);height:32px;box-sizing:border-box;padding:0 3px 0 10px;">
+              <span style="flex:1;font-size:14px;color:var(--muted-foreground);">Sin elementos en el listado</span>
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="xs" hint-size="80px,24px">
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconPlus" size="16" hint-size="16px,16px"></x-import>Añadir
+              </x-import>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:12px;color:var(--muted-foreground);">Solo lectura (abre el dialog sin acciones de edición)</span>
+            <div style="display:flex;align-items:center;gap:8px;border:1px solid var(--input);background:var(--muted);border-radius:var(--radius-lg);height:32px;box-sizing:border-box;padding:0 3px 0 10px;">
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconList" size="16" style="color:var(--muted-foreground);flex-shrink:0;" hint-size="16px,16px"></x-import>
+              <span style="flex:1;font-size:14px;">12 elementos en el listado</span>
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="xs" hint-size="48px,24px">Ver</x-import>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-size:12px;color:var(--muted-foreground);">Error (campo obligatorio)</span>
+            <div style="display:flex;align-items:center;gap:8px;border:1px solid var(--destructive);box-shadow:0 0 0 3px color-mix(in oklch, var(--destructive) 20%, transparent);border-radius:var(--radius-lg);height:32px;box-sizing:border-box;padding:0 3px 0 10px;">
+              <span style="flex:1;font-size:14px;color:var(--muted-foreground);">Sin elementos en el listado</span>
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="xs" hint-size="80px,24px">
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconPlus" size="16" hint-size="16px,16px"></x-import>Añadir
+              </x-import>
+            </div>
+            <span style="font-size:12px;color:var(--destructive);">Añade al menos un elemento.</span>
+          </div>
+        </div>
+
+        <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Dialog" open="{{ aOpen }}" onClose="{{ cancelA }}" title="URIs de redirección" description="{{ aDesc }}" hint-size="0px,0px">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <sc-if value="{{ aBulk }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Textarea" value="{{ aBulkText }}" onChange="{{ onBulkA }}" rows="10" placeholder="Un elemento por línea" autoFocus="{{ true }}" style="font-family:var(--font-mono);font-size:13px;" hint-size="100%,220px"></x-import>
+                <sc-if value="{{ aErr }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;color:var(--destructive);">{{ aErr }}</span>
+                </sc-if>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="flex:1;font-size:12px;color:var(--muted-foreground);">{{ aBulkMeta }}</span>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="sm" onClick="{{ closeBulkA }}" hint-size="70px,28px">Volver</x-import>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="secondary" size="sm" onClick="{{ bulkAddA }}" disabled="{{ aBulkEmpty }}" hint-size="80px,28px">{{ aBulkBtn }}</x-import>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ aNotBulk }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:8px;">
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.InputGroup" start="{{ searchIcon }}" style="flex:1;min-width:0;" hint-size="100%,32px">
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Input" value="{{ aQ }}" onChange="{{ onQA }}" onKeyDown="{{ onKeyA }}" onPaste="{{ onPasteA }}" placeholder="Buscar o añadir elemento…" autoFocus="{{ true }}" hint-size="100%,30px"></x-import>
+              </x-import>
+              <sc-if value="{{ bulkOn }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="outline" onClick="{{ openBulkA }}" hint-size="150px,32px">Añadir en bloque</x-import></sc-if>
+            </div>
+            <sc-if value="{{ aErr }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px;color:var(--destructive);margin-top:-4px;">{{ aErr }}</span>
+            </sc-if>
+            <sc-if value="{{ aInfo }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px;color:var(--foreground);margin-top:-4px;">{{ aInfo }}</span>
+            </sc-if>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted-foreground);">
+              <span>{{ aShowing }}</span>
+              <sc-if value="{{ aHasRemovedVisible }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ restoreAllA }}" style="all:unset;cursor:pointer;font-size:12px;color:var(--foreground);" style-hover="text-decoration:underline;">Restaurar eliminados</button>
+              </sc-if>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:var(--radius-lg);max-height:300px;overflow:auto;">
+              <sc-if value="{{ aCanAdd }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ addA }}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--border);" style-hover="background:var(--muted);">
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconPlus" size="16" hint-size="16px,16px"></x-import>
+                  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ aAddLabel }}</span>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Kbd" hint-size="40px,20px">Enter</x-import>
+                </button>
+              </sc-if>
+              <sc-for list="{{ aRows }}" as="r" hint-placeholder-count="6">
+                <div draggable="{{ r.draggable }}" onDragStart="{{ r.onDragStart }}" onDragOver="{{ r.onDragOver }}" onDrop="{{ r.onDrop }}" onDragEnd="{{ r.onDragEnd }}" style="position:relative;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;min-height:36px;border-bottom:1px solid var(--border);" style-hover="background:var(--muted);">
+                  <sc-if value="{{ r.dropAbove }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--primary);"></div></sc-if>
+                  <sc-if value="{{ r.dropBelow }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary);"></div></sc-if>
+                  <sc-if value="{{ r.sortable }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconGripVertical" size="16" style="color:var(--muted-foreground);cursor:grab;flex-shrink:0;margin-left:-4px;" hint-size="16px,16px"></x-import>
+                  </sc-if>
+                  <sc-if value="{{ r.removed }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex:1;min-width:0;font-family:var(--font-mono);font-size:13px;color:var(--muted-foreground);text-decoration:line-through;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.v }}</span>
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="sm" onClick="{{ r.toggle }}" hint-size="80px,28px">Deshacer</x-import>
+                  </sc-if>
+                  <sc-if value="{{ r.active }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex:1;min-width:0;font-family:var(--font-mono);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.v }}</span>
+                    <sc-if value="{{ r.added }}" hint-placeholder-val="{{ false }}">
+                      <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Badge" variant="success" hint-size="48px,20px">Nuevo</x-import>
+                    </sc-if>
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="icon-sm" aria-label="Eliminar" onClick="{{ r.toggle }}" style="color:var(--muted-foreground);" hint-size="28px,28px">
+                      <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconTrash2" size="16" hint-size="16px,16px"></x-import>
+                    </x-import>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ aNoResults }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:24px 12px;text-align:center;font-size:14px;color:var(--muted-foreground);">Ningún elemento coincide con la búsqueda.</div>
+              </sc-if>
+            </div>
+            </sc-if>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+              <span style="flex:1;font-size:12px;color:var(--muted-foreground);">{{ aSummary }}</span>
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="outline" onClick="{{ cancelA }}" hint-size="80px,32px">Cancelar</x-import>
+              <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" onClick="{{ saveA }}" disabled="{{ aPristine }}" hint-size="80px,32px">Aplicar</x-import>
+            </div>
+          </div>
+        </x-import>
+      </div>
+    </div>
+
+    <div id="1b" style="width:600px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;background:var(--foreground);color:var(--background);padding:2px 8px;border-radius:999px;">1b</span>
+        <span style="font-size:14px;font-weight:600;">Panel en línea, sin dialog</span>
+      </div>
+      <div style="background:var(--background);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);padding:28px;min-height:680px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;">
+        <label style="font-size:14px;font-weight:500;">Scopes permitidos</label>
+        <div style="border:1px solid var(--input);border-radius:var(--radius-lg);overflow:hidden;">
+          <button onClick="{{ toggleB }}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;" style-hover="background:var(--muted);">
+            <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="{{ bChevron }}" size="16" style="color:var(--muted-foreground);" hint-size="16px,16px"></x-import>
+            <span style="flex:1;font-size:14px;font-weight:500;">{{ bCountLabel }}</span>
+            <sc-if value="{{ bCollapsed }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px;color:var(--muted-foreground);">Mostrar</span>
+            </sc-if>
+          </button>
+          <sc-if value="{{ bOpen }}" hint-placeholder-val="{{ true }}">
+            <div style="border-top:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px;">
+              <sc-if value="{{ bBulk }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Textarea" value="{{ bBulkText }}" onChange="{{ onBulkB }}" rows="10" placeholder="Un scope por línea" autoFocus="{{ true }}" style="font-family:var(--font-mono);font-size:13px;" hint-size="100%,220px"></x-import>
+                <sc-if value="{{ bErr }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;color:var(--destructive);">{{ bErr }}</span>
+                </sc-if>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="flex:1;font-size:12px;color:var(--muted-foreground);">{{ bBulkMeta }}</span>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="sm" onClick="{{ closeBulkB }}" hint-size="70px,28px">Volver</x-import>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="secondary" size="sm" onClick="{{ bulkAddB }}" disabled="{{ bBulkEmpty }}" hint-size="80px,28px">{{ bBulkBtn }}</x-import>
+                </div>
+              </sc-if>
+              <sc-if value="{{ bNotBulk }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;gap:8px;">
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.InputGroup" start="{{ searchIcon }}" style="flex:1;min-width:0;" hint-size="100%,32px">
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Input" value="{{ bQ }}" onChange="{{ onQB }}" onKeyDown="{{ onKeyB }}" onPaste="{{ onPasteB }}" placeholder="Buscar o añadir scope…" hint-size="100%,30px"></x-import>
+                  </x-import>
+                  <sc-if value="{{ bulkOn }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="outline" onClick="{{ openBulkB }}" hint-size="150px,32px">Añadir en bloque</x-import></sc-if>
+                </div>
+                <sc-if value="{{ bErr }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;color:var(--destructive);">{{ bErr }}</span>
+                </sc-if>
+                <sc-if value="{{ bInfo }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;color:var(--foreground);">{{ bInfo }}</span>
+                </sc-if>
+                <span style="font-size:12px;color:var(--muted-foreground);">{{ bShowing }}</span>
+              </sc-if>
+            </div>
+            <sc-if value="{{ bNotBulk }}" hint-placeholder-val="{{ true }}">
+            <div style="border-top:1px solid var(--border);max-height:320px;overflow:auto;">
+              <sc-if value="{{ bCanAdd }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ addB }}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--border);" style-hover="background:var(--muted);">
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconPlus" size="16" hint-size="16px,16px"></x-import>
+                  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ bAddLabel }}</span>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Kbd" hint-size="40px,20px">Enter</x-import>
+                </button>
+              </sc-if>
+              <sc-for list="{{ bRows }}" as="r" hint-placeholder-count="6">
+                <div draggable="{{ r.draggable }}" onDragStart="{{ r.onDragStart }}" onDragOver="{{ r.onDragOver }}" onDrop="{{ r.onDrop }}" onDragEnd="{{ r.onDragEnd }}" style="position:relative;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;min-height:36px;border-bottom:1px solid var(--border);" style-hover="background:var(--muted);">
+                  <sc-if value="{{ r.dropAbove }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--primary);"></div></sc-if>
+                  <sc-if value="{{ r.dropBelow }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary);"></div></sc-if>
+                  <sc-if value="{{ r.sortable }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconGripVertical" size="16" style="color:var(--muted-foreground);cursor:grab;flex-shrink:0;margin-left:-4px;" hint-size="16px,16px"></x-import>
+                  </sc-if>
+                  <span style="flex:1;min-width:0;font-family:var(--font-mono);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.v }}</span>
+                  <sc-if value="{{ r.added }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Badge" variant="success" hint-size="48px,20px">Nuevo</x-import>
+                  </sc-if>
+                  <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="icon-sm" aria-label="Eliminar" onClick="{{ r.remove }}" style="color:var(--muted-foreground);" hint-size="28px,28px">
+                    <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Icon" name="IconX" size="16" hint-size="16px,16px"></x-import>
+                  </x-import>
+                </div>
+              </sc-for>
+              <sc-if value="{{ bNoResults }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:24px 12px;text-align:center;font-size:14px;color:var(--muted-foreground);">Ningún scope coincide con la búsqueda.</div>
+              </sc-if>
+            </div>
+            </sc-if>
+            <sc-if value="{{ bUndo }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:1px solid var(--border);background:var(--muted);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;">
+                <span style="flex:1;min-width:0;font-size:12px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ bUndoLabel }}</span>
+                <x-import component-from-global-scope="AuroraCatalystDesignSystem_50a3f3.Button" variant="ghost" size="sm" onClick="{{ undoB }}" hint-size="80px,28px">Deshacer</x-import>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div>
+        <span style="font-size:12px;color:var(--muted-foreground);">Los cambios se aplican al formulario al momento; se guardan con el botón Guardar de la página.</span>
+      </div>
+    </div>
+
+    <div style="width:360px;display:flex;flex-direction:column;gap:12px;">
+      <span style="font-size:14px;font-weight:600;padding-top:2px;">Recomendaciones</span>
+      <div style="background:var(--background);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);padding:24px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.5;">
+        <div style="display:flex;flex-direction:column;gap:4px;"><strong style="font-weight:600;">Un solo input para buscar y añadir</strong><span style="color:var(--muted-foreground);text-wrap:pretty;">Escribir filtra la lista; si no hay coincidencia exacta aparece «Añadir …» y Enter lo confirma. Evita duplicados sin un paso extra.</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><strong style="font-weight:600;">Pegado masivo</strong><span style="color:var(--muted-foreground);text-wrap:pretty;">Separar por comas, punto y coma o saltos de línea permite cargar decenas de valores de una vez. Los duplicados se ignoran y se informa.</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><strong style="font-weight:600;">Cambios pendientes en el dialog (1a)</strong><span style="color:var(--muted-foreground);text-wrap:pretty;">Los eliminados quedan tachados con «Deshacer» y los nuevos con «Nuevo» hasta pulsar Aplicar. Cancelar descarta todo.</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><strong style="font-weight:600;">Cuándo usar cada una</strong><span style="color:var(--muted-foreground);text-wrap:pretty;">1a en formularios densos o con varios campos de lista. 1b cuando el formulario ya está dentro de un dialog o Sheet, para no apilar modales.</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px;"><strong style="font-weight:600;">Rendimiento</strong><span style="color:var(--muted-foreground);text-wrap:pretty;">A partir de unos cientos de elementos, virtualizar la lista (CDK virtual scroll) manteniendo la altura fija de fila de 36px.</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;insertPosition&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;end&quot;,&quot;start&quot;],&quot;default&quot;:&quot;end&quot;,&quot;tsType&quot;:&quot;'end' | 'start'&quot;,&quot;section&quot;:&quot;Orden&quot;},&quot;sortable&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Orden&quot;},&quot;alphabetical&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Orden&quot;},&quot;bulkAdd&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Añadir&quot;}}">
+const HOSTS = ['app', 'admin', 'portal', 'api', 'auth', 'staging', 'dev', 'qa'];
+const PATHS = ['/callback', '/oauth/callback', '/auth/return', '/login/callback'];
+const SEED_A = [];
+HOSTS.forEach((h, i) => PATHS.forEach((p, j) => { if ((i + j) % 4 !== 3) SEED_A.push(`https://${h}.aurora.avvale.com${p}`); }));
+SEED_A.push('http://localhost:4200/callback', 'http://localhost:4200/oauth/callback');
+const SEED_B = [];
+['iam.account', 'iam.role', 'iam.tenant', 'iam.permission', 'oauth.client', 'oauth.application', 'oauth.accessToken', 'queue.job', 'common.country', 'common.lang', 'message.inbox'].forEach(r => ['get', 'create', 'update', 'delete'].forEach(a => SEED_B.push(`${r}.${a}`)));
+
+const parse = t => t.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+
+class Component extends DCLogic {
+  state = { a: SEED_A, aOpen: false, draft: [], aQ: '', aErr: '', b: SEED_B, bOpen: true, bQ: '', bErr: '', bUndo: null };
+
+  addTokens(q, existing) {
+    const toks = [...new Set(this.parseT(q))];
+    const fresh = toks.filter(t => !existing.includes(t));
+    const dups = toks.length - fresh.length;
+    let err = '';
+    if (!fresh.length) err = toks.length === 1 ? `«${toks[0]}» ya está en el listado.` : 'Todos los elementos ya están en el listado.';
+    else if (dups) err = `${plural(dups, 'duplicado ignorado', 'duplicados ignorados')}.`;
+    return { fresh, err };
+  }
+
+  seq = 0;
+  bulkOn() { return (this.props || {}).bulkAdd ?? true; }
+  parseT(t) { return this.bulkOn() ? parse(t) : (t.trim() ? [t.trim()] : []); }
+  multi(t) { return this.bulkOn() && /[\n,;]/.test(t); }
+  opts() {
+    const p = this.props || {};
+    const alpha = !!p.alphabetical;
+    return { alpha, sortable: !alpha && !!p.sortable, atStart: p.insertPosition === 'start' };
+  }
+  ins(list, items) { return this.opts().atStart ? [...items, ...list] : [...list, ...items]; }
+  sortV(list, key) { return list.slice().sort((x, y) => (key ? x[key] : x).localeCompare(key ? y[key] : y, 'es', { sensitivity: 'base' })); }
+  dragHandlers(key, i, enabled, apply) {
+    const d = this.state[key];
+    if (!enabled) return { draggable: false, sortable: false, dropAbove: false, dropBelow: false };
+    return {
+      draggable: true, sortable: true,
+      dropAbove: !!d && d.over === i && d.from > i,
+      dropBelow: !!d && d.over === i && d.from < i,
+      onDragStart: e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); this.setState({ [key]: { from: i, over: i } }); },
+      onDragOver: e => { e.preventDefault(); const c = this.state[key]; if (c && c.over !== i) this.setState({ [key]: { ...c, over: i } }); },
+      onDrop: e => { e.preventDefault(); const c = this.state[key]; if (c && c.from !== i) apply(c.from, i); this.setState({ [key]: null }); },
+      onDragEnd: () => this.setState({ [key]: null }),
+    };
+  }
+
+  applyA(text) {
+    const toks = [...new Set(this.parseT(text))];
+    if (!toks.length) return null;
+    let next = this.state.draft.slice();
+    const restored = [];
+    next = next.map(d => (d.st === 'removed' && toks.includes(d.v)) ? (restored.push(d.v), { ...d, st: 'kept' }) : d);
+    const active = next.filter(d => d.st !== 'removed').map(d => d.v);
+    const rest = toks.filter(t => !restored.includes(t));
+    const fresh = rest.filter(t => !active.includes(t));
+    const dups = rest.length - fresh.length;
+    next = this.ins(next, fresh.map(v => ({ v, st: 'added', t: ++this.seq })));
+    const n = fresh.length + restored.length;
+    let err = '', info = '';
+    if (!n) err = toks.length === 1 ? `«${toks[0]}» ya está en el listado.` : 'Todos los elementos ya están en el listado.';
+    else if (toks.length > 1) info = `${plural(n, 'elemento añadido', 'elementos añadidos')}` + (dups ? ` · ${plural(dups, 'duplicado ignorado', 'duplicados ignorados')}` : '') + '.';
+    return { next, n, err, info };
+  }
+
+  addA = () => {
+    const r = this.applyA(this.state.aQ);
+    if (!r) return;
+    this.setState({ draft: r.next, aQ: r.n ? '' : this.state.aQ, aErr: r.err, aInfo: r.info });
+  };
+
+  onPasteA = e => {
+    if (!this.bulkOn()) return;
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (this.parseT(text).length < 2) return;
+    e.preventDefault();
+    const r = this.applyA(text);
+    this.setState({ draft: r.next, aQ: '', aErr: r.err, aInfo: r.info });
+  };
+
+  bulkAddA = () => {
+    const r = this.applyA(this.state.aBulkText);
+    if (!r) return;
+    if (!r.n) return this.setState({ aErr: r.err });
+    this.setState({ draft: r.next, aBulk: false, aBulkText: '', aErr: '', aInfo: r.info });
+  };
+
+  applyB(text) {
+    const toks = [...new Set(this.parseT(text))];
+    if (!toks.length) return null;
+    const fresh = toks.filter(t => !this.state.b.includes(t));
+    const dups = toks.length - fresh.length;
+    let err = '', info = '';
+    if (!fresh.length) err = toks.length === 1 ? `«${toks[0]}» ya está en el listado.` : 'Todos los elementos ya están en el listado.';
+    else if (toks.length > 1) info = plural(fresh.length, 'elemento añadido', 'elementos añadidos') + (dups ? ` · ${plural(dups, 'duplicado ignorado', 'duplicados ignorados')}` : '') + '.';
+    return { b: this.ins(this.state.b, fresh), bNew: [...fresh, ...(this.state.bNew || [])], n: fresh.length, err, info };
+  }
+
+  addB = () => {
+    const r = this.applyB(this.state.bQ);
+    if (!r) return;
+    this.setState({ b: r.b, bNew: r.bNew, bQ: r.n ? '' : this.state.bQ, bErr: r.err, bInfo: r.info, bUndo: null });
+  };
+
+  onPasteB = e => {
+    if (!this.bulkOn()) return;
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (this.parseT(text).length < 2) return;
+    e.preventDefault();
+    const r = this.applyB(text);
+    this.setState({ b: r.b, bNew: r.bNew, bQ: '', bErr: r.err, bInfo: r.info, bUndo: null });
+  };
+
+  bulkAddB = () => {
+    const r = this.applyB(this.state.bBulkText || '');
+    if (!r) return;
+    if (!r.n) return this.setState({ bErr: r.err });
+    this.setState({ b: r.b, bNew: r.bNew, bBulk: false, bBulkText: '', bErr: '', bInfo: r.info, bUndo: null });
+  };
+
+  filter(list, q) {
+    const s = q.trim().toLowerCase();
+    if (!s || this.multi(s)) return list;
+    return list.filter(x => (x.v ?? x).toLowerCase().includes(s));
+  }
+
+  addInfo(q, active) {
+    const toks = this.parseT(q);
+    if (!toks.length) return { can: false, label: '' };
+    if (toks.length > 1) return { can: true, label: `Añadir ${toks.length} elementos` };
+    if (active.includes(toks[0])) return { can: false, label: '' };
+    return { can: true, label: `Añadir «${toks[0]}»` };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const NS = window.AuroraCatalystDesignSystem_50a3f3;
+    const searchIcon = NS && NS.Icon ? React.createElement(NS.Icon, { name: 'IconSearch', size: 16 }) : null;
+
+    const o = this.opts();
+    const isSearchA = s.aQ.trim() && !this.multi(s.aQ);
+    const isSearchB = s.bQ.trim() && !this.multi(s.bQ);
+    const activeDraft = s.draft.filter(d => d.st !== 'removed');
+    const aView = o.alpha ? this.sortV(s.draft, 'v') : o.sortable ? s.draft
+      : [...s.draft.filter(d => d.st === 'added').sort((x, y) => y.t - x.t), ...s.draft.filter(d => d.st !== 'added')];
+    const aVis = this.filter(aView, s.aQ);
+    const aList = o.alpha ? this.sortV(s.a) : s.a;
+    const addedN = s.draft.filter(d => d.st === 'added').length;
+    const removedN = s.draft.filter(d => d.st === 'removed').length;
+    const aAdd = this.addInfo(s.aQ, activeDraft.map(d => d.v));
+    const aRows = aVis.map((d, i) => ({
+      v: d.v, removed: d.st === 'removed', active: d.st !== 'removed', added: d.st === 'added',
+      ...this.dragHandlers('dragA', i, o.sortable && !isSearchA, (f, t) => this.setState(st => { const a = st.draft.slice(); a.splice(t, 0, a.splice(f, 1)[0]); return { draft: a }; })),
+      toggle: () => this.setState(st => ({
+        draft: d.st === 'added' ? st.draft.filter(x => x.v !== d.v) : st.draft.map(x => x.v === d.v ? { ...x, st: x.st === 'removed' ? 'kept' : 'removed' } : x)
+      }))
+    }));
+    const parts = [];
+    if (addedN) parts.push(plural(addedN, 'añadido', 'añadidos'));
+    if (removedN) parts.push(plural(removedN, 'eliminado', 'eliminados'));
+
+    const bNew = (s.bNew || []).filter(v => s.b.includes(v));
+    const bView = o.alpha ? this.sortV(s.b) : o.sortable ? s.b : [...bNew, ...s.b.filter(v => !bNew.includes(v))];
+    const bVis = this.filter(bView, s.bQ);
+    const bAdd = this.addInfo(s.bQ, s.b);
+    const cfg = [o.alpha ? 'orden alfabético' : (o.atStart ? 'nuevos al principio' : 'nuevos al final')];
+    if (!o.alpha && o.sortable) cfg.push('ordenable');
+    if (o.alpha && this.props && this.props.sortable) cfg.push('«ordenable» se ignora con orden alfabético');
+    cfg.push(this.bulkOn() ? 'añadir en bloque' : 'sin añadir en bloque');
+
+    return {
+      searchIcon,
+      configLabel: cfg.join(' · '),
+      bulkOn: this.bulkOn(),
+      aDesc: this.bulkOn() ? 'Busca, añade o elimina elementos. Pega una lista en el buscador para añadir varios a la vez.' : 'Busca, añade o elimina elementos.',
+      aCountLabel: `${plural(s.a.length, 'elemento', 'elementos')} en el listado`,
+      aPreview: aList.slice(0, 2).join(', ') + (aList.length > 2 ? ` y ${aList.length - 2} más` : ''),
+      aOpen: s.aOpen,
+      openA: () => this.setState({ aOpen: true, draft: s.a.map(v => ({ v, st: 'kept' })), aQ: '', aErr: '', aInfo: '', aBulk: false, aBulkText: '' }),
+      cancelA: () => this.setState({ aOpen: false }),
+      saveA: () => this.setState(st => { const a = st.draft.filter(d => d.st !== 'removed').map(d => d.v); return { aOpen: false, a: o.alpha ? this.sortV(a) : a }; }),
+      aQ: s.aQ, aErr: s.aErr, aInfo: s.aInfo || '',
+      onQA: e => this.setState({ aQ: e.target.value, aErr: '', aInfo: '' }),
+      onPasteA: this.onPasteA,
+      aBulk: !!s.aBulk, aNotBulk: !s.aBulk,
+      openBulkA: () => this.setState({ aBulk: true, aBulkText: '', aErr: '', aInfo: '' }),
+      closeBulkA: () => this.setState({ aBulk: false, aErr: '' }),
+      aBulkText: s.aBulkText || '',
+      onBulkA: e => this.setState({ aBulkText: e.target.value, aErr: '' }),
+      bulkAddA: this.bulkAddA,
+      ...(() => {
+        const toks = [...new Set(this.parseT(s.aBulkText || ''))];
+        const act = activeDraft.map(d => d.v);
+        const ex = toks.filter(t => act.includes(t)).length;
+        const nw = toks.length - ex;
+        return {
+          aBulkMeta: toks.length ? `${plural(toks.length, 'elemento detectado', 'elementos detectados')}` + (ex ? ` · ${ex} ya en el listado` : '') : 'Separa los elementos por saltos de línea, comas o punto y coma.',
+          aBulkBtn: nw ? `Añadir ${nw}` : 'Añadir',
+          aBulkEmpty: !nw,
+        };
+      })(),
+      onKeyA: e => { if (e.key === 'Enter') { e.preventDefault(); this.addA(); } },
+      addA: this.addA,
+      aCanAdd: aAdd.can, aAddLabel: aAdd.label,
+      aRows, aNoResults: !aRows.length && !aAdd.can,
+      aShowing: isSearchA ? `${plural(aVis.length, 'coincidencia', 'coincidencias')} de ${activeDraft.length}` : `${plural(activeDraft.length, 'elemento', 'elementos')}`,
+      aHasRemovedVisible: removedN > 0,
+      restoreAllA: () => this.setState(st => ({ draft: st.draft.map(d => d.st === 'removed' ? { ...d, st: 'kept' } : d) })),
+      aSummary: parts.length ? parts.join(' · ') : 'Sin cambios',
+      aPristine: !parts.length,
+
+      bOpen: s.bOpen, bCollapsed: !s.bOpen,
+      bChevron: s.bOpen ? 'IconChevronDown' : 'IconChevronRight',
+      toggleB: () => this.setState(st => ({ bOpen: !st.bOpen })),
+      bCountLabel: `${plural(s.b.length, 'elemento', 'elementos')} en el listado`,
+      bQ: s.bQ, bErr: s.bErr, bInfo: s.bInfo || '',
+      onQB: e => this.setState({ bQ: e.target.value, bErr: '', bInfo: '' }),
+      onPasteB: this.onPasteB,
+      bBulk: !!s.bBulk, bNotBulk: !s.bBulk,
+      openBulkB: () => this.setState({ bBulk: true, bBulkText: '', bErr: '', bInfo: '' }),
+      closeBulkB: () => this.setState({ bBulk: false, bErr: '' }),
+      bBulkText: s.bBulkText || '',
+      onBulkB: e => this.setState({ bBulkText: e.target.value, bErr: '' }),
+      bulkAddB: this.bulkAddB,
+      ...(() => {
+        const toks = [...new Set(this.parseT(s.bBulkText || ''))];
+        const ex = toks.filter(t => s.b.includes(t)).length;
+        const nw = toks.length - ex;
+        return {
+          bBulkMeta: toks.length ? plural(toks.length, 'elemento detectado', 'elementos detectados') + (ex ? ` · ${ex} ya en el listado` : '') : 'Separa los elementos por saltos de línea, comas o punto y coma.',
+          bBulkBtn: nw ? `Añadir ${nw}` : 'Añadir',
+          bBulkEmpty: !nw,
+        };
+      })(),
+      onKeyB: e => { if (e.key === 'Enter') { e.preventDefault(); this.addB(); } },
+      addB: this.addB,
+      bCanAdd: bAdd.can, bAddLabel: bAdd.label,
+      bRows: bVis.map((v, i) => ({ v, added: bNew.includes(v),
+        ...this.dragHandlers('dragB', i, o.sortable && !isSearchB, (f, t) => this.setState(st => { const b = st.b.slice(); b.splice(t, 0, b.splice(f, 1)[0]); return { b }; })),
+        remove: () => this.setState(st => ({ b: st.b.filter(x => x !== v), bUndo: { v, i: st.b.indexOf(v) } })) })),
+      bNoResults: !bVis.length && !bAdd.can,
+      bShowing: isSearchB ? `${plural(bVis.length, 'coincidencia', 'coincidencias')} de ${s.b.length}` : 'Escribe para filtrar. Enter añade si no existe.',
+      bUndo: !!s.bUndo,
+      bUndoLabel: s.bUndo ? `Eliminado «${s.bUndo.v}»` : '',
+      undoB: () => this.setState(st => { const b = st.b.slice(); b.splice(st.bUndo.i, 0, st.bUndo.v); return { b, bUndo: null }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

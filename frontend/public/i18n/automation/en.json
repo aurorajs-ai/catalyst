@@ -170,11 +170,7 @@
   "rules-engine-definition": {
     "Title": "Rules",
     "Subtitle": "Compose the rules of an entity as decision tables and set the order they run in.",
-    "StringListAdd": "Add",
-    "StringListPlaceholder": "Add a value",
     "StringListEmailPlaceholder": "name@example.com",
-    "StringListRemove": "Remove {{value}}",
-    "StringListDuplicate": "{{value}} is already in the list.",
     "StringListInvalidEmail": "{{value}} is not a valid email address.",
     "CellAnyValue": "Any value",
     "CellNoAction": "No action",
