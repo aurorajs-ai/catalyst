@@ -148,15 +148,22 @@ export class ProvisionService {
 
     // `provision` deploys nothing: the change waits for the next deployment of each application.
     for (const { applications, environment, onlyByPush } of pending) {
-      const byPush =
-        onlyByPush.length > 0
-          ? ` For ${onlyByPush.join(' and ')} the value is built into the image, so only a push to environments/${environment} that changes frontend/ applies it, not a dashboard redeploy.`
-          : '';
-      logger.info(
-        `Configuration changed on ${applications.join(' and ')}: it applies at that application's next deployment, ` +
-          `a push to environments/${environment} that changes its folder (backend/ or frontend/), ` +
-          `or a redeploy from the Coolify dashboard.${byPush}`,
-      );
+      const general = applications.filter((application) => !onlyByPush.includes(application));
+      if (general.length > 0) {
+        logger.info(
+          `Configuration changed on ${general.join(' and ')}: it applies at that application's next deployment, ` +
+            `a push to environments/${environment} that changes its folder (backend/ or frontend/), ` +
+            'or a redeploy from the Coolify dashboard.',
+        );
+      }
+
+      for (const application of onlyByPush) {
+        // The value is baked into the image at build time: a dashboard redeploy reuses the old image.
+        logger.info(
+          `Configuration changed on ${application}: its env_configuration is built into the image, so only a push to ` +
+            `environments/${environment} that changes frontend/ applies it, not a dashboard redeploy.`,
+        );
+      }
     }
 
     for (const server of targets) {

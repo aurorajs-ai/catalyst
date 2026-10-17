@@ -950,6 +950,20 @@ describe('CoolifyApplicationAdapter', () => {
       expect(result.appliesOnlyByPush).to.deep.equal([]);
     });
 
+    it('does not say push-only for a deployed frontend whose env_configuration did not change', async () => {
+      const rig = arrange();
+      await rig.adapter.ensureApplications(makeTarget());
+      const frontend = [...rig.server.resources.values()].find((resource) => resource.name === 'prod-frontend')!;
+      rig.server.deployments.set(frontend.uuid as string, [{ status: 'finished' }]);
+      const target = makeTarget();
+      target.front.domain = 'new.example.test';
+
+      const result = await rig.adapter.ensureApplications(target);
+
+      expect(result.appliesAtNextDeployment).to.deep.equal(['frontend']);
+      expect(result.appliesOnlyByPush).to.deep.equal([]);
+    });
+
     it('flags a deployed frontend whose env_configuration changes, and says only a push applies it', async () => {
       const rig = arrange();
       await rig.adapter.ensureApplications(makeTarget());

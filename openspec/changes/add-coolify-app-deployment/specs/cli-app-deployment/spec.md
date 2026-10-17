@@ -203,6 +203,8 @@ The repository MUST contain them only encrypted (`.env.<env>.enc`). The clear-te
 ### Requirement: Re-running provision is idempotent
 A second `catalyst provision` run with an unchanged `aurora.yaml`, unchanged encrypted file and unchanged key files SHALL report zero changed items for the application layer. It MUST NOT create a resource that exists, MUST NOT issue a new deploy token or deploy key, MUST NOT rewrite a GitHub secret or variable, and MUST NOT redeploy or restart an application. The per-run API token is not part of the declared state.
 
+When the configuration of an application that already had a finished deployment changes, the run SHALL name that application and state that the change applies at its next deployment. A change to `front.env_configuration` is the exception: its value is built into the frontend image, so only a push to `environments/<env>` that changes `frontend/` applies it, and the run MUST NOT offer a redeploy from the Coolify dashboard as a remedy for it.
+
 #### Scenario: Second run
 - **WHEN** `catalyst provision --env prod` runs twice in a row with nothing changed
 - **THEN** the second run reports zero changed items for the server layer and for the application layer
@@ -210,6 +212,10 @@ A second `catalyst provision` run with an unchanged `aurora.yaml`, unchanged enc
 #### Scenario: Changed variable
 - **WHEN** one value in the encrypted file changes and provisioning runs again
 - **THEN** only that variable is reported as changed, and the run names the application and states that it applies at that application's next deployment (a push to `environments/<env>` that changes its folder, or a redeploy from the Coolify dashboard)
+
+#### Scenario: Changed frontend build configuration on a deployed frontend
+- **WHEN** `front.env_configuration` changes for a frontend that already had a finished deployment, and provisioning runs again
+- **THEN** the run names the frontend application and `env_configuration`, states that only a push to `environments/<env>` that changes `frontend/` applies it because the value is built into the image, and does not offer a dashboard redeploy for it
 
 #### Scenario: Changed domain of a deployed application
 - **WHEN** the declared `front.domain` changes on an application that already had a finished deployment, and provisioning runs again

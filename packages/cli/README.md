@@ -373,6 +373,7 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | `NODE_ENV` | `production` |
 | `MAILER_ENABLED` and the other `MAILER_*` settings | `identity` does not boot without a working mailer (`MAILER_SECURE=true` for port 465). For a test, see "A mailer for testing" |
 | `OAUTH_STRATEGY` | `local-provider` for a project with `identity`. Accepted values: `none`, `aurora-hub`, `local-provider`; any other value stops the boot. Unset or empty means `none`, which refuses every sign-in (`token issuance disabled while OAUTH_STRATEGY=none`) |
+| `OAUTH_SESSION_COOKIE_SECURE` | `true` in cases 1 and 2 (HTTPS), so the session cookie carries the `Secure` attribute. It defaults to `false`, and then the cookie has no `Secure` attribute even over HTTPS. Case 3 serves HTTP only: leave it `false` there, because a browser drops a `Secure` cookie received over plain HTTP and nobody could sign in. (`OAUTH_SESSION_COOKIE_SAME_SITE=none` forces `Secure` whatever this says, so do not use it in case 3.) |
 | `BOOTSTRAP_SEED` | `true` for the first deployment. In production the bootstrap seeders (OAuth application, Administrator role, admin account and user) run only with this value |
 | `BOOTSTRAP_ADMIN_EMAIL` | The first user's email (the login) |
 | `BOOTSTRAP_ADMIN_PASSWORD` | The first user's password. A secret: it lives only in the encrypted file. When unset the seeder uses the default `admin1234`, a value that is public, so always set it |
