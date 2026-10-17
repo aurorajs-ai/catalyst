@@ -132,7 +132,7 @@ describe('swapCurrentAccountAdapter', () => {
   });
 
   describe('first run — perform the swap', () => {
-    it('adds CurrentAccountIamAdapter import from the iam account barrel', () => {
+    it('adds CurrentAccountIamAdapter import from the iam account adapters barrel, never the module barrel', () => {
       const ctx = buildContext(frontendDir);
       swapCurrentAccountAdapter(ctx);
 
@@ -143,7 +143,7 @@ describe('swapCurrentAccountAdapter', () => {
       const sf = project.addSourceFileAtPath(providerPath);
 
       const iamImport = sf.getImportDeclaration(
-        (d) => d.getModuleSpecifierValue() === './domains/admin/apps/iam/account',
+        (d) => d.getModuleSpecifierValue() === './domains/admin/apps/iam/account/adapters',
       );
       expect(iamImport, 'should add import from iam/account').to.exist;
 
@@ -237,7 +237,7 @@ describe('swapCurrentAccountAdapter', () => {
         .getImportDeclarations()
         .filter(
           (d) =>
-            d.getModuleSpecifierValue() === './domains/admin/apps/iam/account',
+            d.getModuleSpecifierValue() === './domains/admin/apps/iam/account/adapters',
         );
       expect(iamImports).to.have.length(1);
     });
@@ -279,7 +279,7 @@ import {
   provideAuthentication,
   provideValidationMessages,
 } from '@aurora';
-import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account';
+import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter }
@@ -305,7 +305,7 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
         .getImportDeclarations()
         .filter(
           (d) =>
-            d.getModuleSpecifierValue() === './domains/admin/apps/iam/account',
+            d.getModuleSpecifierValue() === './domains/admin/apps/iam/account/adapters',
         );
       expect(iamImports).to.have.length(1);
     });
