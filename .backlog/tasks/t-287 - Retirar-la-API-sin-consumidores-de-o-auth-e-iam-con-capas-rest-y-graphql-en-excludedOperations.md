@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-17 23:57'
+updated_date: '2026-10-18 00:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -65,3 +65,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 00:30
+---
+Puerta de artefactos arquitectónicos (design.md D2): el responsable aprueba de forma explícita el 2026-10-18 partir la capa api de excludedOperations en rest y graphql, con api como atajo de las dos, y ampliar OPERATIONS_PATTERN_PATHS con find, findById, get, paginate, updateById, deleteById y el DTO de create.
+---
+<!-- COMMENTS:END -->
