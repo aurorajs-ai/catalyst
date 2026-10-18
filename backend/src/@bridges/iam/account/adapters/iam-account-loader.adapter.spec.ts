@@ -1,4 +1,9 @@
-import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import {
+  IamFindAccountService,
+  IamGetAccountsService,
+  IamUpdateAccountByIdService,
+} from '@app/iam/account/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 import type { Mock } from 'vitest';
@@ -83,6 +88,7 @@ const STORED_D_PERMISSIONS_STALE: Record<string, string[]> = {
 describe('IamAccountLoaderAdapter', () => {
   let adapter: IamAccountLoaderAdapter;
   let findAccount: { main: Mock };
+  let getAccounts: { main: Mock };
   let updateAccountById: { main: Mock };
   let getRoles: { main: Mock };
   let getTenants: { main: Mock };
@@ -90,6 +96,7 @@ describe('IamAccountLoaderAdapter', () => {
 
   beforeEach(async () => {
     findAccount = { main: vi.fn() };
+    getAccounts = { main: vi.fn().mockResolvedValue([]) };
     updateAccountById = { main: vi.fn().mockResolvedValue(undefined) };
     getRoles = { main: vi.fn().mockResolvedValue([]) };
     getTenants = { main: vi.fn().mockResolvedValue([]) };
@@ -99,6 +106,7 @@ describe('IamAccountLoaderAdapter', () => {
       providers: [
         IamAccountLoaderAdapter,
         { provide: IamFindAccountService, useValue: findAccount },
+        { provide: IamGetAccountsService, useValue: getAccounts },
         { provide: IamUpdateAccountByIdService, useValue: updateAccountById },
         { provide: IamGetRolesService, useValue: getRoles },
         { provide: IamGetTenantsService, useValue: getTenants },
@@ -857,6 +865,93 @@ describe('IamAccountLoaderAdapter', () => {
       expect(result!.dPermissions.all).toEqual(STORED_D_PERMISSIONS_STALE.all);
       // Tenant refresh succeeded despite the permission refresh failing.
       expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
+    });
+  });
+
+  // ─── loadServiceAccountByClientId — SERVICE account of an OAuth client ─────────────────
+
+  describe('loadServiceAccountByClientId', () => {
+    const CLIENT_ID = 'client-0000-0000-0000-00000000cccc';
+    const loadOptions = { refreshPermissions: true, refreshTenants: true } as const;
+
+    it('queries active SERVICE accounts of the client with limit 2', async () => {
+      await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(getAccounts.main).toHaveBeenCalledWith({
+        where: {
+          type: { eq: IamAccountTypeEnum.SERVICE },
+          clientId: { eq: CLIENT_ID },
+          isActive: { eq: true },
+        },
+        limit: 2,
+      });
+    });
+
+    it('answers none and runs no roles, tenants or account load when nothing matches', async () => {
+      getAccounts.main.mockResolvedValue([]);
+
+      const result = await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(result).toEqual({ kind: 'none' });
+      expect(findAccount.main).not.toHaveBeenCalled();
+      expect(getRoles.main).not.toHaveBeenCalled();
+      expect(getTenants.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+
+    it('answers ambiguous with the count and loads neither account when two match', async () => {
+      getAccounts.main.mockResolvedValue([
+        buildFakeAccount({ id: 'svc-1' }),
+        buildFakeAccount({ id: 'svc-2' }),
+      ]);
+      const loadByIdSpy = vi.spyOn(adapter, 'loadById');
+
+      const result = await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(result).toEqual({ kind: 'ambiguous', count: 2 });
+      expect(loadByIdSpy).not.toHaveBeenCalled();
+      expect(findAccount.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+
+    it('delegates the single match to loadById with the same options', async () => {
+      getAccounts.main.mockResolvedValue([buildFakeAccount({ id: 'svc-1' })]);
+      const refreshed = { id: 'svc-1', username: 'refreshed' } as never;
+      const loadByIdSpy = vi.spyOn(adapter, 'loadById').mockResolvedValue(refreshed);
+
+      const result = await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(loadByIdSpy).toHaveBeenCalledWith('svc-1', loadOptions);
+      expect(result).toEqual({ kind: 'found', account: refreshed });
+    });
+
+    it('returns the account refreshed from its roles through the real loadById path', async () => {
+      const stale = buildFakeAccount({
+        id: 'svc-1',
+        type: 'SERVICE',
+        dPermissions: STORED_D_PERMISSIONS_STALE,
+      });
+      getAccounts.main.mockResolvedValue([stale]);
+      findAccount.main.mockResolvedValue(stale);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      const result = await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(result.kind).toBe('found');
+      if (result.kind === 'found') {
+        expect(result.account.dPermissions.all).toEqual(
+          expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+        );
+      }
+    });
+
+    it('answers none when the account vanishes between the lookup and the load', async () => {
+      getAccounts.main.mockResolvedValue([buildFakeAccount({ id: 'svc-1' })]);
+      vi.spyOn(adapter, 'loadById').mockResolvedValue(null);
+
+      const result = await adapter.loadServiceAccountByClientId(CLIENT_ID, loadOptions);
+
+      expect(result).toEqual({ kind: 'none' });
     });
   });
 });

@@ -51,7 +51,7 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
-  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE' }],
+  clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE', isActive: true }],
   ...overrides,
 });
 
@@ -383,6 +383,22 @@ describe('OAuthCreateTokenRefreshService', () => {
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
       // Binding check must happen before rotation.
       expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('unauthorized_client — inactive issuing client', () => {
+    it('treats an inactive issuing client exactly like one that does not belong, before any rotation', async () => {
+      findApplication.main.mockResolvedValue(
+        buildApplication({
+          clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE', isActive: false }],
+        }),
+      );
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
+
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeFamily).not.toHaveBeenCalled();
       expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
     });
   });

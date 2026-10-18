@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { createAnonymousAccount } from '../../../domain/anonymous-account.js';
-import type { AuthenticatedAccount, IAccountLoader } from '../../../domain/ports/index.js';
+import type {
+  AuthenticatedAccount,
+  IAccountLoader,
+  ServiceAccountLookup,
+} from '../../../domain/ports/index.js';
 
 /**
  * Framework-default implementation of `IAccountLoader` for scaffolds that have no IAM
@@ -19,10 +23,18 @@ import type { AuthenticatedAccount, IAccountLoader } from '../../../domain/ports
  * Behaviour: returns `createAnonymousAccount()` regardless of the requested `accountId`.
  * In none-mode this method is never called (`AuthenticationJwtGuard` short-circuits passport),
  * so the return value is a safe-but-unused placeholder.
+ *
+ * Without IAM no SERVICE account exists, so the service-account lookup answers `none` for any
+ * client: no client credentials token can be issued, and the anonymous account is never
+ * returned as a service principal.
  */
 @Injectable()
 export class AnonymousAccountLoaderAdapter implements IAccountLoader {
   loadById(_accountId: string): Promise<AuthenticatedAccount | null> {
     return Promise.resolve(createAnonymousAccount());
+  }
+
+  loadServiceAccountByClientId(_clientId: string): Promise<ServiceAccountLookup> {
+    return Promise.resolve({ kind: 'none' });
   }
 }

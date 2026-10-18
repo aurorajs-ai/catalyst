@@ -7015,7 +7015,7 @@ export type MutationToolsUpdateProceduresArgs = {
 
 export type OAuthAccessToken = {
   __typename?: 'OAuthAccessToken';
-  /** ID of the account (user) associated with this token. NULL for client_credentials grants that don't represent a specific user. Used to link tokens to user identity. */
+  /** ID of the account the token acts as: the SERVICE account for client credentials. The bearer guard rejects a row whose accountId differs from the JWT sub. Used to link tokens to account identity. */
   accountId?: Maybe<Scalars['ID']['output']>;
   client?: Maybe<OAuthClient>;
   /** ID of the OAuth client that owns this access token. Links the token to the application and grant type used for authorization. */
@@ -7264,7 +7264,7 @@ export type OAuthCredential = {
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Soft-delete timestamp. NULL means active row. The retention job uses hard DELETE (not soft) for storage efficiency, but the column exists to allow ad-hoc soft-deletes by operators if needed before the retention window. */
   deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type. */
+  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. CLIENT_CREDENTIALS = Client Credentials Grant (RFC 6749 §4.4), the token acts as the client's SERVICE account. Indexed for filtering audit queries by grant type. */
   grantType: OAuthCredentialGrantTypeEnum;
   /** Unique identifier for the credential log entry. UUID v4 format, generated automatically on creation. Primary key. */
   id: Scalars['ID']['output'];
@@ -7274,7 +7274,7 @@ export type OAuthCredential = {
   /** IP address of the client that sent the POST /api/oauth/token request. Stored as a string (not as inet) to keep cross-DB portability and to allow IPv6 representations. Maximum 45 characters covers IPv6 (max 39 chars) plus zone id suffix. */
   ipAddress?: Maybe<Scalars['GraphQLString']['output']>;
   refreshToken?: Maybe<OAuthRefreshToken>;
-  /** Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Nullable because future grant types may issue access tokens without refresh tokens (e.g., Client Credentials Grant), and to allow degraded paths. */
+  /** Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Null for IMPERSONATION and CLIENT_CREDENTIALS, which issue an access token without a refresh token, and to allow degraded paths. */
   refreshTokenId?: Maybe<Scalars['ID']['output']>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. Useful for chronological audit queries (ORDER BY rowId DESC LIMIT N is faster than ORDER BY createdAt DESC). */
   rowId: Scalars['GraphQLInt']['output'];
@@ -7286,6 +7286,7 @@ export type OAuthCredential = {
 
 export enum OAuthCredentialGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
+  CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS',
   IMPERSONATION = 'IMPERSONATION',
   PASSWORD = 'PASSWORD',
   REFRESH_TOKEN = 'REFRESH_TOKEN',

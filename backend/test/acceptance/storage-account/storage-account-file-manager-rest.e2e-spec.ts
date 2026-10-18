@@ -304,14 +304,8 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
         .set('Content-Type', 'application/json') // see `mime` mock note in the GraphQL e2e spec header.
         .send({ filename: 'irrelevant.txt', relativePathSegments: ['rest-e2e'] });
 
-      // `AuthorizationPermissionsGuard` throws `UnauthorizedException` even for
-      // a PERMISSION (not authentication) mismatch — the real HTTP status is
-      // 401 (the exception class NestJS uses), while the JSON body carries the
-      // distinguishing `statusCode: 403` / `error: 'Forbidden'` fields. This is
-      // documented, existing catalyst guard behavior (see
-      // `authorization-permissions.guard.ts`), not something this REST
-      // controller changes.
-      expect(res.status).toBe(401);
+      // A permission (not authentication) mismatch is a 403 with the Forbidden body.
+      expect(res.status).toBe(403);
       expect(res.body.statusCode).toBe(403);
       expect(res.body.error).toBe('Forbidden');
     } finally {
