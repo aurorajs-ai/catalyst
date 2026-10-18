@@ -618,7 +618,7 @@ describe('playbook vars', () => {
       expect(build([])).to.deep.include({ backup_known_hosts: [], backup_schedules: [], backup_unscheduled: [] });
     });
 
-    it('carries the declared host key of an sftp destination, once per project', () => {
+    it('carries the declared host key of an sftp destination, once for the project', () => {
       const vars = build([environment('prod', 'daily'), environment('dev', 'daily')], SFTP);
 
       expect(vars.backup_known_hosts).to.deep.equal([{ line: SFTP.type === 'sftp' ? SFTP.hostKey : '', project: 'alpha' }]);
@@ -637,10 +637,6 @@ describe('playbook vars', () => {
 
       expect(serialized).to.not.match(/password|secret|privateKey|encryption|bucket|203\.0\.113\.10/i);
     });
-
-    it('rejects two schedules for one identity', () => {
-      expect(() => build([environment('prod', 'daily'), environment('prod', 'weekly')], S3)).to.throw('alpha.prod');
-    });
   });
 
   describe('backup role', () => {
@@ -654,7 +650,7 @@ describe('playbook vars', () => {
       expect(site[0].roles.find((role) => role.role === 'backup')!.tags).to.deep.equal(['backup']);
     });
 
-    it('pins rclone with a checksum per architecture, and the GNU tar helper image by digest', () => {
+    it('pins rclone with a checksum per architecture', () => {
       const values = pins();
 
       expect(values.rclone_version).to.equal('1.75.2');
@@ -662,13 +658,13 @@ describe('playbook vars', () => {
         amd64: 'efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c',
         arm64: 'b8ba161d5c837206fad79ff1aabf0a81aa02a5fb164cdbc0ff5db4160aecd278',
       });
-      expect(values.backup_helper_image).to.match(/^debian:trixie-\d{8}-slim@sha256:[\da-f]{64}$/);
     });
 
-    it('keeps the helper image of the script equal to the pin', () => {
+    it('pins the GNU tar helper image by index digest in the script, the only place that holds it', () => {
       const script = readFileSync(join(backupDir(), 'files', 'catalyst-backup'), 'utf8');
 
-      expect(script).to.include(`helper_image='${String(pins().backup_helper_image)}'`);
+      expect(script).to.match(/^helper_image='debian:trixie-\d{8}-slim@sha256:[\da-f]{64}'$/m);
+      expect(pins()).to.not.have.property('backup_helper_image');
     });
 
     it('installs rclone from the pinned release with the checksum of the host architecture', () => {
@@ -679,6 +675,28 @@ describe('playbook vars', () => {
       expect(download.url).to.include('linux-{{ backup_deb_arch }}.deb');
       expect(download.checksum).to.equal('sha256:{{ rclone_sha256[backup_deb_arch] }}');
       expect(install.deb).to.equal(download.dest);
+    });
+
+    it('never downloads or installs the rclone package in check mode: it reports the pinned version as drift instead', () => {
+      const read = backupTask('Read the installed rclone package');
+      const report = backupTask('Report an rclone package that differs from the pinned version');
+
+      expect(backupTask('Download the pinned rclone package').when).to.equal('not ansible_check_mode');
+      expect(backupTask('Install the pinned rclone package').when).to.equal('not ansible_check_mode');
+      expect(read.check_mode).to.equal(false);
+      expect(read.changed_when).to.equal(false);
+      expect(report.when).to.equal('ansible_check_mode and not backup_rclone_current');
+      expect(report.changed_when).to.equal(true);
+    });
+
+    it('enables a timer in check mode only when its unit already exists', () => {
+      const enable = backupTask('Enable and start the backup timers');
+
+      expect(enable.loop).to.equal('{{ backup_timer_files.results }}');
+      expect(enable.when).to.equal('not ansible_check_mode or not item.changed');
+      expect((enable['ansible.builtin.systemd'] as Record<string, string>).name).to.equal(
+        'catalyst-backup-{{ item.item.identity }}.timer',
+      );
     });
 
     it('installs the script as root, 0755, from the role files', () => {

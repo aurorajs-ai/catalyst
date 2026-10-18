@@ -132,6 +132,12 @@ describe('renderRcloneConfig', () => {
       expect(render(ed25519, credentials.sftp)['catalyst-shop-base'].host_key_algorithms).to.equal('ssh-ed25519');
     });
 
+    it('offers the SHA-2 signature algorithms, space separated, for an ssh-rsa host key', () => {
+      const rsa = { ...sftp, hostKey: '[backups.example.com]:2222 ssh-rsa AAAAB3NzaC1yc2E' } as BackupDestination;
+
+      expect(render(rsa, credentials.sftp)['catalyst-shop-base'].host_key_algorithms).to.equal('rsa-sha2-512 rsa-sha2-256');
+    });
+
     it('renders an sftp private key as key_pem on one line, newlines written as backslash-n, and no pass', () => {
       const base = render(sftp, credentials.sftpKey)['catalyst-shop-base'];
 

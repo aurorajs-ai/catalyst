@@ -45,10 +45,8 @@ import {
   planDeployKey,
 } from '../domain/deploy-key.js';
 import { buildKnownHosts } from '../domain/known-hosts.js';
-import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.js';
-import { privilegeFor } from '../domain/privilege.js';
 import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
-import { closeSession, openSession } from './coolify-session.js';
+import { closeSession, detectPrivilege, openSession } from './coolify-session.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
 const API_TIMEOUT_MS = 90_000;
@@ -128,7 +126,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
   async ensureApplications(target: CoolifyEnvironmentTarget): Promise<ApplicationResult> {
     const remote = target.server;
-    const privilege = await this.detectPrivilege(remote);
+    const privilege = await detectPrivilege(this.remoteShell, remote, this.secrets.sudoPassword);
     const spinner = this.logger.step(`Configuring the applications of ${target.name} on ${remote.host}`);
     const token = await openSession(this.remoteShell, remote, privilege, ['root']);
     const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
@@ -203,17 +201,6 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     if (result.exitCode !== 0) {
       throw new Error(`${what} failed on ${remote.host} (exit ${result.exitCode}): ${tail(result.stderr)}`);
     }
-  }
-
-  private async detectPrivilege(remote: RemoteTarget): Promise<Privilege> {
-    const result = await this.remoteShell.run({
-      argv: ['sh', '-c', PREFLIGHT_PROBE_SCRIPT],
-      target: remote,
-      timeoutMs: PROBE_TIMEOUT_MS,
-    });
-    this.assertSuccess(result, 'The preflight probe', remote);
-
-    return privilegeFor(parsePreflight(result.stdout).sudo, this.secrets.sudoPassword);
   }
 
   private async ensureApplication(

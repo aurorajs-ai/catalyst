@@ -15,8 +15,20 @@
   ansible.builtin.set_fact:
     backup_deb_arch: "{{ backup_dpkg_arch.stdout | trim }}"
 
-# From the upstream release, not an apt repository, so unattended upgrades never touch it. A
-# changed version or binary is drift.
+# From the upstream release, not an apt repository, so unattended upgrades never touch it. In check
+# mode get_url writes nothing, so apt would fail on a server without the .deb: the audit reads the
+# installed version instead and reports a difference as drift.
+- name: Read the installed rclone package
+  ansible.builtin.command: dpkg-query -W -f='${Status} ${Version}' rclone
+  register: backup_rclone_installed
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
+- name: Compare the installed rclone with the pinned version
+  ansible.builtin.set_fact:
+    backup_rclone_current: "{{ backup_rclone_installed.rc == 0 and backup_rclone_installed.stdout == 'install ok installed ' ~ rclone_version }}"
+
 - name: Download the pinned rclone package
   ansible.builtin.get_url:
     url: "https://github.com/rclone/rclone/releases/download/v{{ rclone_version }}/rclone-v{{ rclone_version }}-linux-{{ backup_deb_arch }}.deb"
@@ -25,10 +37,18 @@
     owner: root
     group: root
     mode: '0644'
+  when: not ansible_check_mode
 
 - name: Install the pinned rclone package
   ansible.builtin.apt:
     deb: "/var/cache/catalyst-rclone-{{ rclone_version }}-{{ backup_deb_arch }}.deb"
+  when: not ansible_check_mode
+
+- name: Report an rclone package that differs from the pinned version
+  ansible.builtin.debug:
+    msg: rclone {{ rclone_version }} is not installed.
+  when: ansible_check_mode and not backup_rclone_current
+  changed_when: true
 
 - name: Create the catalyst script directory
   ansible.builtin.file:
@@ -136,14 +156,17 @@
 - name: Reload systemd now
   ansible.builtin.meta: flush_handlers
 
+# In check mode a timer file that this run would write does not exist yet, so systemd cannot find
+# the unit: its drift is the file written above. An existing timer is judged by systemd itself.
 - name: Enable and start the backup timers
   ansible.builtin.systemd:
-    name: "catalyst-backup-{{ item.identity }}.timer"
+    name: "catalyst-backup-{{ item.item.identity }}.timer"
     enabled: true
     state: started
-  loop: "{{ backup_schedules }}"
+  loop: "{{ backup_timer_files.results }}"
   loop_control:
-    label: "{{ item.identity }}"
+    label: "{{ item.item.identity }}"
+  when: not ansible_check_mode or not item.changed
 
 # A running timer reads a changed OnCalendar only after a restart.
 - name: Restart the timers whose schedule changed
