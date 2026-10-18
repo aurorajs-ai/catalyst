@@ -6,3 +6,13 @@ min_free_disk_gb: 10
 
 ufw_docker_version: '251123'
 ufw_docker_sha256: c3e5f0bf6061a3a2e7d7ac06abc80665707d2f4c91e90d76f22e4168863fb472
+
+# Backups (roles/backup). rclone comes from the upstream release, one checksum per architecture.
+rclone_version: '1.75.2'
+rclone_sha256:
+  amd64: efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c
+  arm64: b8ba161d5c837206fad79ff1aabf0a81aa02a5fb164cdbc0ff5db4160aecd278
+
+# GNU tar image for the volume archives, by index digest so Coolify's docker cleanup keeps it. The
+# same reference is the `helper_image` of roles/backup/files/catalyst-backup: bump both together.
+backup_helper_image: 'debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f'

@@ -101,7 +101,7 @@
 
 ## 5. The `backup` role and the script
 
-- [ ] 5.1 Write `ansible/coolify-server/roles/backup/tests/catalyst-backup.test.sh` for `run`, `list`, `last`, `configure-destination` and `configure-environment`, with these fakes on the PATH:
+- [x] 5.1 Write `ansible/coolify-server/roles/backup/tests/catalyst-backup.test.sh` for `run`, `list`, `last`, `configure-destination` and `configure-environment`, with these fakes on the PATH:
   - `rclone` with a temp-directory destination, argv and stdin logs, failure switches and a deterministic `obscure -`;
   - `docker` with `exec … pg_dump` and `run … tar` and their failure modes, including tar exit codes 1 and 2;
   - `rclone backend features` answering with or without `Hashes`;
@@ -126,8 +126,8 @@
   - no secret in any fake's argv.
 
   Verify that it fails against an empty `files/catalyst-backup`
-- [ ] 5.2 GREEN: write `roles/backup/files/catalyst-backup` (POSIX `sh`, design decisions 5 and 7, the M8 adjustments). Verify that the 5.1 harness passes and that `sh -n` and `shellcheck` are clean
-- [ ] 5.3 RED: add the `restore` cases to the harness, with a fake `curl` answering the M1/M2 shapes:
+- [x] 5.2 GREEN: write `roles/backup/files/catalyst-backup` (POSIX `sh`, design decisions 5 and 7, the M8 adjustments). Verify that the 5.1 harness passes and that `sh -n` and `shellcheck` are clean
+- [x] 5.3 RED: add the `restore` cases to the harness, with a fake `curl` answering the M1/M2 shapes:
   - an unknown or incomplete id → exit 4 with zero `curl` and `docker` calls;
   - the call order: download, verify, stop, status polling, import with `"source":"server"` and `"replace_existing":true`, import polling, volume extraction, start, deployment polling;
   - an import failure → no volume touched, start still called, temp removed, exit 1 naming the import;
@@ -138,9 +138,9 @@
   - the token read from stdin and present only in `curl`'s stdin, never in any argv.
 
   Verify that the new cases fail
-- [ ] 5.4 GREEN: implement `restore` in the script (design decision 8). Verify that the whole harness passes and that `sh -n` and `shellcheck` are clean
-- [ ] 5.5 RED: in `test/deploy/playbook-vars.test.ts`, add `backup_schedules` (identity and schedule) and `backup_unscheduled` (identities) from the selected environments, sorted, and `backup_known_hosts` (project and line) only for an `sftp` destination. No secret field may appear, two schedules for one identity are an error, and the mocha test runs the backup harness the way it runs the deploy harness. Verify that the tests fail
-- [ ] 5.6 GREEN: extend `src/deploy/domain/playbook-vars.ts`. Write `roles/backup/tasks/main.yml`, tagged `backup` and run after `deploy` in `site.yml` (design decision 4):
+- [x] 5.4 GREEN: implement `restore` in the script (design decision 8). Verify that the whole harness passes and that `sh -n` and `shellcheck` are clean
+- [x] 5.5 RED: in `test/deploy/playbook-vars.test.ts`, add `backup_schedules` (identity and schedule) and `backup_unscheduled` (identities) from the selected environments, sorted, and `backup_known_hosts` (project and line) only for an `sftp` destination. No secret field may appear, two schedules for one identity are an error, and the mocha test runs the backup harness the way it runs the deploy harness. Verify that the tests fail
+- [x] 5.6 GREEN: extend `src/deploy/domain/playbook-vars.ts`. Write `roles/backup/tasks/main.yml`, tagged `backup` and run after `deploy` in `site.yml` (design decision 4):
   - rclone from the pinned `.deb` with the per-architecture checksum;
   - the script `0755 root`;
   - the directories `0700`;
