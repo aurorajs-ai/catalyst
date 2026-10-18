@@ -5,7 +5,7 @@ aggregates:
   - iam/role
   - iam/permission
   - iam/account
-last_updated: 2026-09-27
+last_updated: 2026-10-18
 keywords:
   - escalada de privilegios
   - privilege escalation
@@ -277,8 +277,9 @@ Qué concede cada vínculo:
   roles añadidos a un permiso nuevo.
 - `backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts:46-74`
   — roles añadidos o cambio de nombre de un permiso.
-- `backend/src/@api/iam/{role,permission}/{controllers,resolvers}/` — pasan `@CurrentAccount()` a
-  los cuatro manejadores, por REST y por GraphQL.
+- `backend/src/@api/iam/{role,permission}/resolvers/` — pasan `@CurrentAccount()` a los cuatro
+  manejadores; el REST de `iam/role` y `iam/permission` está retirado, así que GraphQL es el único
+  transporte.
 
 ### Tests
 

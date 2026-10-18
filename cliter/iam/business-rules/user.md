@@ -3,7 +3,7 @@ bounded_contexts:
   - iam
 aggregates:
   - iam/user
-last_updated: 2026-10-05
+last_updated: 2026-10-18
 keywords:
   - campos sensibles
   - sensitive fields
@@ -45,12 +45,9 @@ paths:
   - cliter/iam/user.aurora.yaml
   - backend/src/@app/iam/user/domain/iam-user.field-schema.ts
   - backend/src/@app/iam/user/application/find/**
-  - backend/src/@app/iam/user/application/get/**
-  - backend/src/@app/iam/user/application/paginate/**
   - backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts
   - backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts
   - backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts
-  - backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts
   - backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts
   - backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/**
   - backend/src/@app/iam/user/application/forgot-password/**
@@ -185,7 +182,7 @@ Derogada el 2026-10-05 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-09-03-guard-masked-properties-in-query-dsl/proposal.md`                |
 
@@ -247,6 +244,9 @@ salvo exención nominada. **A diferencia del `token` OAuth, solo un flujo intern
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-IAM-USER-003 — Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea
 
 | Campo     | Valor                                                                  |
@@ -336,7 +336,7 @@ Cada intento de login de un usuario existente, de cuenta activa y no bloqueada *
 
 | Campo      | Valor                                                                                                   |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                                |
+| Estado     | `derogated`                                                                                                |
 | Severidad  | `blocking`                                                                                              |
 | Origen     | `openspec/changes/archive/2026-10-03-add-iam-account-self-service-profile/proposal.md`                  |
 | Trigger en | iam/account — `iamUpdateMeAccount` con `user.avatar`                                                    |
@@ -388,7 +388,7 @@ del cambio, no un olvido.
 - `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:70-81` — tamaño decodificado y firma (casos 5, 6, 7).
 - `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:71-74` — único punto que invoca la validación, antes de cualquier lectura o escritura (casos 1, 9, 12); `null` no se valida (caso 2).
 - `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts:9` — `iamOmitAvatarFromRows`: copia las filas sin la foto en la ruta indicada.
-- `backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts:25` y `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplican la omisión en los dos listados (caso 10).
+- `iam-paginate-users.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) y `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplican la omisión en los dos listados (caso 10).
 - `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
 - `backend/src/@api/iam/account/graphql/iam-account.graphql:179` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:13-18` — `GET iam/account/me-avatar`.
 - `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
@@ -428,6 +428,9 @@ del cambio, no un olvido.
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-IAM-USER-006 — Un único enlace de restablecimiento vivo por usuario: solo se guarda el hash SHA-256 del token, caduca y se consume una sola vez de forma atómica
 
 | Campo     | Valor                                                                                  |
@@ -662,7 +665,7 @@ token. Token y contraseña nunca llegan al pipeline de auditoría ni a un log.
 
 | Campo     | Valor                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                    |
+| Estado    | `derogated`                                                                                    |
 | Severidad | `blocking`                                                                                  |
 | Origen    | `openspec/changes/archive/2026-10-05-add-iam-two-factor-totp/proposal.md`                   |
 
@@ -748,6 +751,9 @@ tocar las columnas de 2FA (`readOnly`).
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-IAM-USER-010 — Un código TOTP se acepta una sola vez: se rechaza todo paso de tiempo igual o anterior al último aceptado
 
 | Campo     | Valor                                                                                       |
@@ -1243,3 +1249,232 @@ el estado almacenado vuelve a regir al encenderla.
 
 - ← **BR-OAUTH-HUBSESSION-009** (vive en [`hub-session.md`](../../o-auth/business-rules/hub-session.md); el reto, los contadores y el paso de este agregado se escriben desde el login).
 - ← **BR-IAM-ACCOUNT-011** (vive en [`account.md`](./account.md); el restablecimiento del administrador limpia las columnas de 2FA de este agregado).
+
+---
+
+## BR-IAM-USER-016 — El guard de consultas rechaza cualquier referencia a un campo enmascarado de IamUser en las lecturas que exponen la relación con el usuario
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/proposal.md`                |
+
+### Enunciado
+
+Sucesora de **BR-IAM-USER-002**; el invariante no cambia, pero el API de `iam/user` está retirado y las lecturas que exponen al usuario son ahora las de cuenta que anidan la relación `account.user` (`iamGetAccounts`, `iamPaginateAccounts`, `iamFindAccountById`) y las escrituras de cuenta con `constraint` (`iamUpdateAccountById`, `iamDeleteAccountById`). Los campos sensibles de `IamUser` (`password`, `rememberToken`, el secreto TOTP `twoFactorAuthenticationSecret` —tipo `encrypted`— y los digests de recuperación y del reto de 2FA, tipo `secret`) no son **referenciables** desde `where`, `order` ni `aggregation` en esas operaciones, ni por la relación (p. ej. `user.password`): el `masked-property-query-guard` de `@aurorajs.dev/core-back` (ver **BR-OAUTH-ACCESSTOKEN-002** para el mecanismo, el registro y los residuales) lo rechaza con un 403 traducido (`statusCode` y `translation` en `extensions.originalError`), salvo exención nominada. **Solo un flujo interno de `iam/user` declara una exención**: el restablecimiento de contraseña, que localiza al usuario por el hash SHA-256 de `rememberToken` con `unsafeAllowMaskedPropertyQuery` para `IamUser`/`rememberToken` (ver **BR-IAM-USER-006**), fijada además en la lista revisada de `scripts/contracts/masked-property-guard.test.ts`. `IamFindUserByUsernamePasswordService` (login) localiza la fila por columnas no enmascaradas (`account.username`) y solo después lee el valor crudo del registro ya resuelto, así que no necesita exención.
+
+### Casos exhaustivos
+
+| #   | Operación / camino                                                                  | Resultado                                                                                    |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | `iamGetAccounts(query: { aggregation: { fields: [{ fn: 'max', field: 'user.password', as: 'name' }], groupBy: ['id'] } })` con solo un permiso de lectura | Rechazado 403; ningún campo de la respuesta lleva el hash crudo                                |
+| 2   | `iamPaginateAccounts` agregando `user.password` a través de la relación `account.user` | Rechazado 403 — el guard resuelve por el schema de `IamAccount`, registrado aunque no declare campo enmascarado propio |
+| 3   | `where: { user: { password: { iLike: '$2b$%' } } }` (predicado anidado por relación) | Rechazado 403 — cierra el oráculo de prefijo también por la vía relacional                     |
+| 4   | `iamUpdateAccountById` con `constraint.where` referenciando `user.password` sin exención | Rechazada 403 ANTES de tocar la fila; la fila queda byte-idéntica; acierto y fallo del prefijo dan la misma respuesta |
+| 5   | `iamDeleteAccountById` con `constraint` referenciando `user.password`                  | Rechazada 403; la fila sigue existiendo después del intento                                    |
+| 6   | `IamFindUserByUsernamePasswordService` — localiza por `account.username`, luego lee `password` crudo del registro ya resuelto | Sin exención, sin cambio: la propiedad no se referencia como predicado                         |
+| 7   | `iamFindAccountById`, `iamGetAccounts` o `iamPaginateAccounts` con `relations.user` seleccionando el campo declarado (sin referenciarlo como predicado) | Sigue enmascarado a `undefined` vía `@Format` (BR-IAM-USER-017)                                |
+| 8   | Lectura interna server-side que necesite filtrar por `password`/`twoFactorAuthenticationSecret`/`rememberToken` sin exención declarada | Rechazada 403 — "ser código server-side" no es autorización por sí sola                        |
+| 9   | `consumePasswordResetToken` — el restablecimiento filtra por `rememberToken` (hash del token) con la exención nominada `IamUser`/`rememberToken` | Permitido: es la única exención de `IamUser`; cubre solo esa propiedad de ese agregado (no `password`, ni otro agregado) |
+| 10  | La misma consulta sin exención, o con una exención de otra propiedad u otro agregado           | Rechazada 403 antes de escribir; la fila no cambia                                                                                  |
+| 11  | `where` / `order` por `user.rememberToken` desde `iamPaginateAccounts` con la exención ya presente en el código | Rechazado 403: la exención vale para la llamada del restablecimiento, no abre la superficie de la API |
+
+### Implementa
+
+- `packages/core-back/src/modules/type-handlers/masked-properties/` — registro, guard, exención y error compartidos con `OAuthAccessToken`/`OAuthRefreshToken`; ver **BR-OAUTH-ACCESSTOKEN-002** → Implementa para las citas exactas de línea.
+- `backend/src/@config/drizzle/aurora-field-schemas.ts:158` y `:167` — `IamAccount` (el padre no declarante) e `IamUser` registrados en el mapa de field schemas.
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:62-125` — `password` (tipo `password`), las columnas de 2FA (el secreto TOTP `encrypted` y los digests `secret`) y `rememberToken` (`secret`) resuelven por el mismo predicado `MASKED_PROPERTY_TYPES`.
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:54-58` — lectura verificada SIN exención: localiza por `account.username`, no filtra por `password`.
+- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:20-28` — `REMEMBER_TOKEN_LOOKUP_EXEMPTION`: la única exención nominada de `IamUser` (`aggregate: 'IamUser'`, `properties: ['rememberToken']`), como literal en el sitio de llamada para que el test de contrato la audite (casos 9-11).
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:166` — `assertQueryAvoidsMaskedProperties(statement, exemption)` en `consumePasswordResetToken`: sin exención válida lanza antes de escribir (casos 9, 10).
+- `scripts/contracts/masked-property-guard.test.ts:45-54` — `REVIEWED_EXEMPTION_ALLOWLIST`: fija el archivo, el agregado y la propiedad de la exención; añadir otra exige una entrada revisada aquí.
+
+### Tests
+
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'masked-property query guard — the six measured attack shapes (e2e) > vector 6 (IamUser variant): iamGetAccounts must not leak user.password via an alias'` (línea 389).
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'masked-property query guard — the six measured attack shapes (e2e) > the relation bypass through an aggregate that declares no masked property > iamPaginateAccounts cannot aggregate user.password'` (línea 424).
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'masked-property query guard — the six measured attack shapes (e2e) > the relation bypass through an aggregate that declares no masked property > iamPaginateAccounts closes the relation-keyed where oracle on user.password'` (línea 452).
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'masked-property query guard — the six measured attack shapes (e2e) > the write paths are guarded, and a rejected write mutates nothing > iamUpdateAccountById cannot be used as a prefix oracle through a user.password constraint'` (línea 492).
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'masked-property query guard — the six measured attack shapes (e2e) > the write paths are guarded, and a rejected write mutates nothing > iamDeleteAccountById cannot be used as an oracle, and the row survives the rejection'` (línea 521).
+- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-query.guard.spec.ts` — cobertura genérica de relación/dot-path que este agregado ejercita.
+- `scripts/contracts/masked-property-guard.test.ts` — la lista `REVIEWED_EXEMPTION_ALLOWLIST` (entrada `IamUser`/`rememberToken` en el handler de restablecimiento) y la auditoría de que no existe ningún sitio `unsafeAllowMaskedPropertyQuery(` fuera de ella.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.spec.ts:'IamDrizzleUserRepository > password-reset token > consumePasswordResetToken > REJECTS the rememberToken predicate without the exemption and writes nothing'`
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.spec.ts:'IamDrizzleUserRepository > password-reset token > consumePasswordResetToken > REJECTS an exemption scoped to another aggregate or property'`
+- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.spec.ts:'IamResetPasswordUserHandler > token accepted > hands the repository a genuine IamUser/rememberToken exemption'`
+- `backend/test/acceptance/iam/password-reset.e2e-spec.ts:'iam/user — password reset by emailed link (e2e) > surface > keeps filtering users by rememberToken forbidden with 403'`
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-002** — regla derogada que esta sucede (retirado el API de `iam/user`; las lecturas con relación `account.user` son ahora el camino).
+- **BR-IAM-USER-017** — enmascarado en lectura del mismo agregado; esta regla cierra además su referencia desde `where`, `order` y `aggregation`.
+- **BR-OAUTH-ACCESSTOKEN-002** — mismo mecanismo (`masked-property-query-guard`), aplicado a
+  `OAuthAccessToken.token`/`OAuthRefreshToken.token`; el detalle completo del guard, el registro y
+  los residuales vive en esa regla para no duplicarlo aquí.
+- **BR-IAM-USER-006** — aporta la primera exención nominada de `IamUser` (`rememberToken`) y el motivo (el token de restablecimiento se busca por su hash).
+
+---
+
+## BR-IAM-USER-017 — El segundo factor se enmascara en lectura y solo lo escriben sus operaciones dedicadas, en los transportes vigentes
+
+| Campo     | Valor                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                    |
+| Severidad | `blocking`                                                                                  |
+| Origen    | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/proposal.md`                |
+
+Severidad `blocking`: una fuga del secreto, de los digests de recuperación o del digest del reto
+permite saltarse el segundo factor; es el mismo nivel que la regla que sucede.
+
+### Enunciado
+
+Sucesora de **BR-IAM-USER-009**; el API de `iam/user` (lecturas, `iamUpdateUserById`, `iamDeleteUserById` y el REST de usuario salvo `forgot-password` y `reset-password`) está retirado, así que los campos sensibles de `IamUser` (`password`, `rememberToken`, `twoFactorAuthenticationSecret`, `twoFactorAuthenticationRecoveryCodes`, `twoFactorAuthenticationChallengeHash`) solo se alcanzan por las lecturas de cuenta que anidan al usuario (`iamFindAccountById`, `iamGetAccounts`, `iamPaginateAccounts` con `relations.user`) y se enmascaran a `undefined` en todas, incluidas las filas de `paginate` y la carga anidada `account.user{}`. El secreto TOTP se guarda cifrado con la clave pública RSA de OAuth (tipo `encrypted`) y solo se descifra en servidor, dentro de la transacción que verifica un código; los códigos de recuperación y el reto de inicio de sesión se guardan únicamente como SHA-256 en columnas `secret`. Ningún contrato de escritura de los transportes vigentes (`iamCreateAccount`, `iamUpdateAccountById`) declara `isTwoFactorAuthenticationEnabled` ni las columnas de 2FA —el campo inexistente falla en la validación del documento GraphQL—, y las columnas son `readOnly`: solo las escriben las operaciones dedicadas de 2FA y el segundo paso del login.
+
+### Casos exhaustivos
+
+| # | Operación / camino | Resultado |
+| - | ------------------ | --------- |
+| 1 | Lectura GraphQL de cuenta (`iamFindAccountById`, `iamGetAccounts`, `iamPaginateAccounts`) con `relations.user` de un usuario con 2FA activo | El secreto, los códigos de recuperación y el digest del reto no aparecen; tampoco el secreto en claro, su cifrado ni ningún digest. `isTwoFactorAuthenticationEnabled` sí es legible |
+| 2 | Carga anidada `account.user{}` | Enmascarados por recursión de la entrada `relation` del field schema |
+| 3 | Persistencia tras el enrolamiento | `two_factor_authentication_secret` guarda texto cifrado (columna `text`), distinto del base32 entregado; solo la clave privada de OAuth lo recupera |
+| 4 | Persistencia tras activar o regenerar | `two_factor_authentication_recovery_codes` es un JSON con el SHA-256 de cada código normalizado; ningún código en claro |
+| 5 | Persistencia al emitir un reto | Solo se guarda el SHA-256 del verificador; el reto `<userId>.<verificador>` en claro solo viaja al cliente que presentó la contraseña |
+| 6 | Salida del secreto en claro | Una única vez, en la respuesta del enrolamiento (perfil o dentro del login); ninguna lectura posterior lo devuelve |
+| 7 | Lectura interna server-side del secreto | Se lee la fila cruda y se descifra con `Crypt.decryptWithAuroraPrivateKey` dentro de la transacción de verificación; nunca a través de un handler con `@Format` |
+| 8 | Escritura del secreto por la operación de 2FA | Se cifra explícitamente con `Crypt.encryptWithAuroraPublicKey`: `readOnly` cierra el pipeline de field schema que lo cifraría |
+| 9 | `iamUpdateAccountById` con `user.twoFactorAuthenticationSecret` | Falla la validación del documento (el input no declara el campo); el secreto almacenado no cambia |
+| 10 | `iamUpdateAccountById` con `user.isTwoFactorAuthenticationEnabled` | Falla la validación del documento (el input no declara el campo); nada se escribe |
+| 11 | `iamUpdateUserById`, el REST de update-by-id de usuario o cualquier otra escritura directa de `IamUser` | No existen: ninguna petición por ellos puede cambiar un valor de 2FA |
+| 12 | `where` sobre el secreto (o sobre las demás columnas enmascaradas) desde una lectura de cuenta (`user.twoFactorAuthenticationSecret`) | 403 antes de leer filas; la respuesta para un prefijo que acierta y otro que no es idéntica (BR-IAM-USER-016 cubre las columnas sin exención nueva: el reto se localiza por id) |
+| 13 | `rememberToken` y `password` | Sin cambio respecto de BR-IAM-USER-001: `rememberToken` persiste verbatim y enmascarado; `password` se hashea con bcrypt y se enmascara |
+| 14 | Superficies generadas por el CLI (fragments GraphQL y columnas de listado) | Excluyen los tipos `secret`, `password` y `encrypted`: el secreto, los códigos y el digest del reto no se seleccionan; los contadores, el paso y las caducidades no sensibles sí |
+| 15 | Filas existentes antes del despliegue | La migración fija `is_two_factor_authentication_enabled = false` y `two_factor_authentication_secret = NULL`: ningún valor sin cifrar sobrevive |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
+
+### Implementa
+
+- `cliter/iam/user.aurora.yaml:69-121` — declara las ocho columnas de 2FA: secreto `encrypted`, códigos de recuperación y digest del reto `secret`, todas `readOnly`.
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:67-117` — field schema generado con esos tipos; el tipo enmascarado lo reconoce `MASKED_PROPERTY_TYPES` (`secret`, `password`, `encrypted`).
+- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:16-17` y `backend/src/@app/iam/account/application/find/iam-find-account-by-id.handler.ts:15` — `@Format(IamAccountFieldSchema)` enmascara por recursión las filas con `user` (casos 1 y 2).
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:269-273` — `newSecret`: genera el secreto y lo cifra con la clave pública.
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:279-300` — `toDecisionState`: descifra el secreto y parsea los digests de la fila cruda, solo server-side.
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.ts:239-251` — los códigos de recuperación se generan en claro, se hashean con `iamHashRecoveryCode` y solo se devuelven al aceptar la decisión.
+- `backend/src/@app/iam/shared/functions/iam-two-factor-challenge.function.ts:7-23` — `<userId>.<verificador>` y su digest SHA-256.
+- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.ts:17-23` — normalización y SHA-256 del código de recuperación.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.ts:248-256` — `storeTwoFactorChallenge`: persiste solo el digest y la caducidad con el reloj de la base de datos.
+- `backend/src/database/migrations/drizzle/20261005200145_iam-user-two-factor-totp/migration.sql` — columnas nuevas y `two_factor_authentication_secret` a `text`.
+- `backend/src/database/migrations/drizzle/20261005200154_reset-iam-user-two-factor-state/migration.sql:2` — normaliza las filas existentes a "2FA apagado".
+- `packages/core-back/src/modules/type-handlers/handlers/encrypted.type-handler.ts:42` — `format()` devuelve `undefined` incondicionalmente.
+- `frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts:32-37` — el fragment selecciona los contadores y caducidades, y no el secreto, los códigos ni el digest del reto.
+
+### Tests
+
+- `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts:'case 1 — persistence: ciphertext at rest for the TOTP secret, verbatim rememberToken, bcrypt-hashed password'`
+- `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts:'case 2 — account.user (find-by-id) masks the 3 sensitive fields for an account with iam.account.get'`
+- `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts:'case 3 — account paginate (untyped JSON rows) masks the 3 sensitive fields on the nested user'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > the secret is masked on every read path > never appears in GraphQL paginate, find-by-id or the nested account.user'` (incluye el secreto, su cifrado, los códigos y sus digests)
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > the secret is masked on every read path > refuses a where on the secret with 403, as a prefix oracle would need'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > the generic update input never writes the second factor > the account update has no user input field for the flag: the call fails and the flag is unchanged'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > the generic update input never writes the second factor > the account update has no user input field for the secret: the call fails and the stored secret is unchanged'`
+- `backend/test/acceptance/iam/two-factor-self-service.e2e-spec.ts:'iam/account — two-factor self-service and reset (e2e) > enrollment, activation, regeneration and deactivation > walks enroll -> activate -> regenerate -> disable, with the secret as ciphertext and the codes shown once'`
+- `backend/test/acceptance/o-auth/two-factor-sign-in.e2e-spec.ts:'o-auth — two-factor sign-in (e2e) > the password step > answers a two-factor user with 200 { step: totp, challenge } and creates no cookie and no session'` (solo el digest del reto queda guardado)
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.spec.ts:'IamUserFieldSchema > declares `twoFactorAuthenticationSecret` as type: "encrypted" and readOnly (design D2)'`
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:'IamTwoFactorService > enroll (profile) > stores the secret ENCRYPTED and returns the plaintext once, with the otpauth URI'`
+- `backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:'IamTwoFactorService > issueChallenge > stores only the digest of the verifier, for ten minutes, and returns <userId>.<verifier>'`
+- `backend/src/@app/iam/shared/functions/iam-two-factor-recovery-code.function.spec.ts:'iamHashRecoveryCode > is the SHA-256 hex of the NORMALIZED code, so every typing of one code hashes alike'`
+- `packages/cli/test/codegen/frontend/encrypted-property-omission.test.ts:'encrypted property — frontend read-surface omission > GraphQL fragment (frontend-graphql-documents spec) > does NOT select the aggregate's own encrypted scalar in the fragment'`
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-009** — regla derogada que esta sucede (retirados el API de `iam/user` y su REST de update-by-id).
+- **BR-IAM-USER-001** — derogada. Origen del enmascarado en toda lectura, de la lectura cruda solo server-side y de la omisión en las superficies generadas.
+- **BR-IAM-USER-016** — las columnas `encrypted` y `secret` quedan bajo el mismo guard de consulta sin exención nueva.
+- **BR-IAM-USER-010**, **BR-IAM-USER-011** y **BR-IAM-USER-012** — leen el estado almacenado aquí (último paso, contadores, digests de recuperación).
+- **BR-IAM-USER-014** — el secreto se genera y cifra también dentro del login.
+- **BR-IAM-ACCOUNT-011** — única vía de recuperación si el secreto deja de descifrarse.
+- **BR-OAUTH-HUBSESSION-009** — el reto guardado aquí como digest es el que consume el segundo paso del login.
+
+---
+
+## BR-IAM-USER-018 — La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/proposal.md`                            |
+| Trigger en | iam/account — `iamUpdateMeAccount` con `user.avatar`                                                    |
+| Efecto en  | iam/user — columna `avatar`                                                                             |
+
+### Enunciado
+
+Sucesora de **BR-IAM-USER-005**; conserva su invariante y cambia solo el caso de administración, porque `iamUpdateUserById` ya no existe y la escritura de administración de `avatar` pasa por `iamUpdateAccountById` (y por `iamCreateAccount` al crear la cuenta), que no validan la foto: es un no-objetivo declarado, no un olvido. `IamUser.avatar` es un `text` que guarda la foto como data URI `data:<tipo>;base64,<payload>`; en el camino de autoservicio (`iamUpdateMeAccount`) solo se aceptan `image/png`, `image/jpeg` e `image/webp` (SVG se rechaza porque puede llevar script), con base64 estricto, hasta 64 KB (65 536 bytes) decodificados y firma coincidente con el tipo declarado; `null` quita la foto. Cada rechazo es un 400 con `statusCode`, `message`, `translation` y `params` (`iam.error.avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`) y se produce antes de cualquier lectura o escritura. La foto no viaja en `iamPaginateAccounts` (omite `user.avatar`) ni en el principal cacheado: se lee con `iamMeAvatarAccount`.
+
+### Casos exhaustivos
+
+| # | `user.avatar` recibido | Resultado |
+| - | ---------------------- | --------- |
+| 1 | Data URI base64 válido de PNG, JPEG o WebP, ≤ 64 KB decodificado, firma coincidente, por `iamUpdateMeAccount` | Se guarda tal cual se recibió |
+| 2 | `null` por `iamUpdateMeAccount` | Se guarda `NULL`: la foto se quita |
+| 3 | `image/svg+xml`, `image/gif`, `application/pdf`, `text/plain` u otro tipo | 400 `iam.error.avatarInvalidType` con `params.mimetype` |
+| 4 | Una URL, cadena vacía, data URI sin `;base64`, payload vacío, caracteres fuera del alfabeto base64, longitud no múltiplo de 4, relleno mal colocado o en exceso, espacios, base64 no canónico | 400 `iam.error.avatarMalformed` |
+| 5 | Tipo permitido pero los bytes no tienen su firma (PNG con bytes JPEG, JPEG con WebP, WebP con PNG, contenedor RIFF que no es WEBP) | 400 `iam.error.avatarContentMismatch` |
+| 6 | Exactamente 65 536 bytes decodificados | Se acepta |
+| 7 | 65 537 bytes decodificados | 400 `iam.error.avatarTooLarge` con `params.maxBytes = 65536` |
+| 8 | Cadena más larga que el data URI máximo posible | 400 `iam.error.avatarTooLarge` (o `avatarMalformed` si no empieza por `data:`), sin decodificar |
+| 9 | Foto rechazada en `iamUpdateMeAccount` | No se escribe nada, ni siquiera `email` o `username` del mismo payload |
+| 10 | `iamPaginateAccounts` con `relations: { user: true }` | Las filas no llevan `user.avatar`; el resto de campos y los contadores de página no cambian |
+| 11 | `iamMeAvatarAccount` | Devuelve la foto del usuario de la cuenta del token, o `null` si no tiene foto o no tiene usuario |
+| 12 | Escritura de administración (`iamUpdateAccountById` con `user.avatar`, o `iamCreateAccount`) | Sin validación de la foto (no-objetivo declarado); `iamUpdateUserById` ya no existe |
+| 13 | Valor previo a la migración que no es un data URI PNG, JPEG o WebP | La migración lo convierte en `NULL` |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:4` — `IAM_AVATAR_MAX_BYTES = 65_536`.
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:10-20` — tipos permitidos y firma de cada uno (casos 3 y 5).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:41-47` — corte por longitud antes de decodificar (caso 8).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:49-60` — patrón del data URI y lista de tipos (casos 3 y 4).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:62-68` — base64 estricto con ida y vuelta (caso 4).
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.ts:70-81` — tamaño decodificado y firma (casos 5, 6, 7).
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.ts:71-74` — único punto que invoca la validación, antes de cualquier lectura o escritura (casos 1, 9, 12); `null` no se valida (caso 2).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:320-336` — pasa `payload.user` (con `avatar`) al servicio de usuario sin validar la foto (caso 12).
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:240` — copia `payload.user.avatar` sin validarlo (caso 12).
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.ts:9` — `iamOmitAvatarFromRows`: copia las filas sin la foto en la ruta indicada.
+- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.ts:25` — aplica la omisión en el listado de cuentas (caso 10).
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.ts:18-25` — lectura de la foto propia (caso 11).
+- `backend/src/@api/iam/account/graphql/iam-account.graphql:196` — `iamMeAvatarAccount: String`; `backend/src/@api/iam/account/controllers/iam-me-avatar-account.controller.ts:18-25` — `GET iam/account/me-avatar`.
+- `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:29` — columna `avatar` de tipo `text`; `cliter/iam/user.aurora.yaml:47-51` — declaración de la propiedad.
+- `backend/src/database/migrations/drizzle/20261003142132_iam-user-avatar-data-uri/migration.sql` — pasa la columna a `text` y anula lo que no sea un data URI PNG, JPEG o WebP (caso 13).
+- `backend/src/i18n/es/iam.json:30-33` y `backend/src/i18n/en/iam.json:30-33` — claves `avatarMalformed`, `avatarInvalidType`, `avatarContentMismatch`, `avatarTooLarge`.
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > accepted images > accepts a real %s image'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > type allowlist > refuses SVG, which can carry script, and reports the mimetype'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > type allowlist > refuses %s'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > content must match the declared type > refuses a PNG label on JPEG bytes'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > content must match the declared type > refuses a WebP label on a RIFF container that is not WEBP (offset 8 is checked)'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > accepts exactly 65 536 decoded bytes'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > refuses 65 537 decoded bytes and reports the limit'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > size limit > refuses an oversized string without decoding it'`
+- `backend/src/@app/iam/shared/functions/iam-assert-valid-avatar-data-uri.function.spec.ts:'iamAssertValidAvatarDataUri > malformed input > refuses %s'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > refuses an invalid avatar with the avatar-rule 400 and writes nothing'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > writes a valid data URI exactly as received'`
+- `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > avatar > writes null when the avatar is null (the photo is removed)'`
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.spec.ts:'iamOmitAvatarFromRows > drops a top-level avatar from every row and keeps the other fields'`
+- `backend/src/@app/iam/shared/functions/iam-omit-avatar-from-rows.function.spec.ts:'iamOmitAvatarFromRows > drops user.avatar from every account row and keeps the rest of the user'`
+- `backend/src/@app/iam/account/application/paginate/iam-paginate-accounts.handler.spec.ts:'IamPaginateAccountsHandler > returns rows whose user has no avatar and keeps the other fields and the page counters'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > reads the user by the principal\'s user id and returns its avatar'`
+- `backend/src/@app/iam/account/application/me-avatar/iam-me-avatar-account.handler.spec.ts:'IamMeAvatarAccountHandler > returns null when the user has no avatar'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > profile photo > refuses an SVG data URI with the translated 400 and stores nothing'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > profile photo > stores a valid WebP data URI as received and returns it through iamMeAvatarAccount and REST'`
+- `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > light listings > carries no avatar on an account page that loads the user'`
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-005** — regla derogada que esta sucede (retirado `iamUpdateUserById` y el listado de usuarios).
+- **BR-IAM-ACCOUNT-009** — `iamUpdateMeAccount`, el único camino que valida la foto, solo actúa sobre la cuenta del token.
+- **BR-IAM-USER-017** — otro campo de `IamUser` que no viaja en la lectura; allí por ser secreto, aquí por peso.

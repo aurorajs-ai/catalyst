@@ -28,7 +28,7 @@ export class IamForgotPasswordUserHandler {
    * inactive one and an unknown email — one token, one digest, one UPDATE — so neither the body nor
    * the timing reveals which emails exist. The email is not awaited for the same reason.
    *
-   * @rule BR-IAM-USER-002 — the digest lands in `rememberToken`, written by the repository only.
+   * @rule BR-IAM-USER-016 — the digest lands in `rememberToken`, written by the repository only.
    */
   async main({ email }: IamForgotPasswordPayload): Promise<boolean> {
     if (typeof email !== 'string' || email.trim() === '') {
