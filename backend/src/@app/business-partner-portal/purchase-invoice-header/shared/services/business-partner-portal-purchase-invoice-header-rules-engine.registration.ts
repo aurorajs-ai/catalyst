@@ -2,39 +2,31 @@
  * Boot registration of the purchase invoice in the `automation` rules engine (PRD F8). The
  * declaration is the vocabulary the client composes rules with:
  *
- * - Fields: the invoice's own columns, the supplier master's columns, whether the invoice has a
- *   supplier, the T-136 condition "the supplier belongs to the legal entity of the invoice", and one
- *   field per active header custom field definition (see `customField`).
- *   Every one is read from PERSISTED state through the run's options: the engine never refreshes the
- *   item, so a rule placed after an `ASSOCIATE_TO_SUPPLIER` sees the supplier it set only this way.
- *   That is also what makes the order the PRD asks for ("associate before the rules that depend on
- *   the supplier") a matter of rule priority alone.
- * - Actions: `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER`, `HOLD` and `FORWARD_PDF`; `stateMachine`
- *   opts in to the built-in `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND`
- *   through the same state binding; `HOLD` is the move to `HELD`, its `days` parameter configured
- *   per rule; `FORWARD_PDF` only reports the mailboxes of its `recipients` parameter.
+ * - Fields: the invoice and supplier-master fields the identification table shares (declared once
+ *   by the fields service), then `STATE`, the T-136 condition "the supplier belongs to the legal
+ *   entity of the invoice", and one field per active header custom field definition (see
+ *   `customField`). Every one is read from PERSISTED state through the run's options: the engine
+ *   never refreshes the item, so a rule sees what an earlier action wrote only this way.
+ * - Actions: `DELETE`, `APPROVE`, `HOLD` and `FORWARD_PDF`; `stateMachine` opts in to the built-in
+ *   `MOVE_TO_STATE`. `APPROVE` is the automatic move to `READY_TO_SEND` through the same state
+ *   binding; `HOLD` is the move to `HELD`, its `days` parameter configured per rule; `FORWARD_PDF`
+ *   only reports the mailboxes of its `recipients` parameter.
+ * - `ASSOCIATE_TO_SUPPLIER` is NOT here: it belongs to the supplier-identification table, which the
+ *   pipeline evaluates BEFORE this one, so these rules already see the supplier it chose. The order
+ *   between the two tables is the pipeline's, not rule priority's.
  *
  * Every action writes through the `options` of its savepoint and sends nothing, and enqueues
  * nothing: the notice a state entry implies, the deferred release of a hold and the forwarded PDF
  * are the evaluation service's job, after the transaction commits.
  */
-import {
-  BusinessPartnerPortalPurchaseInvoiceHeader,
-  ToolsCustomFieldDefinitionTypeEnum,
-  type BusinessPartnerPortalBusinessPartner,
-} from '@api/graphql.js';
-import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/index.js';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE,
-  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN,
-  BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
   BusinessPartnerPortalSupplierLegalEntityConditionService,
 } from '@app/business-partner-portal/shared/index.js';
-import type { QueryStatement, RepositoryOptions } from '@aurorajs.dev/core-back';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineEntityDeclaration,
@@ -42,7 +34,6 @@ import {
   type AutomationRulesEngineOption,
   type AutomationRulesEngineOptionsResolver,
   type AutomationRulesEngineStateBindingDeclaration,
-  type AutomationRulesEngineValueType,
   type IAutomationRulesEngineRegistrar,
 } from '@bridges/automation/rules-engine/index.js';
 import {
@@ -60,6 +51,10 @@ import {
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineItem as Item,
+} from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
+import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
@@ -67,7 +62,6 @@ import {
 export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION = {
   DELETE: 'DELETE',
   APPROVE: 'APPROVE',
-  ASSOCIATE_TO_SUPPLIER: 'ASSOCIATE_TO_SUPPLIER',
   HOLD: 'HOLD',
   FORWARD_PDF: 'FORWARD_PDF',
 } as const;
@@ -76,114 +70,10 @@ const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
 const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE;
 const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
-/** What the engine hands the declaration: the item as it was read when the evaluation started. */
-type Item = Pick<
-  BusinessPartnerPortalPurchaseInvoiceHeader,
-  'id' | 'stateId' | 'businessPartnerId' | 'legalEntityId'
->;
-
-type Invoice = BusinessPartnerPortalPurchaseInvoiceHeader;
-type Partner = BusinessPartnerPortalBusinessPartner;
-
-interface ReadField<TSource> {
-  code: string;
-  label: string;
-  valueType: Extract<AutomationRulesEngineValueType, 'TEXT' | 'NUMBER'>;
-  read: (source: TSource) => unknown;
-}
-
-const INVOICE_FIELDS: ReadField<Invoice>[] = [
-  {
-    code: 'SUPPLIER_INVOICE_NUMBER',
-    label: 'Supplier invoice number',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.supplierInvoiceNumber,
-  },
-  {
-    code: 'SUPPLIER_TIN',
-    label: 'Supplier tax id (invoice)',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.supplierTin,
-  },
-  {
-    code: 'SUPPLIER_LEGAL_NAME',
-    label: 'Supplier legal name (invoice)',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.supplierLegalName,
-  },
-  {
-    code: 'SUPPLIER_COUNTRY_CODE',
-    label: 'Supplier country (invoice)',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.supplierCountryCode,
-  },
-  {
-    code: 'LEGAL_ENTITY_TIN',
-    label: 'Legal entity tax id (invoice)',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.legalEntityTin,
-  },
-  {
-    code: 'LEGAL_ENTITY_LEGAL_NAME',
-    label: 'Legal entity legal name (invoice)',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.legalEntityLegalName,
-  },
-  {
-    code: 'CURRENCY_CODE',
-    label: 'Currency',
-    valueType: 'TEXT',
-    read: (invoice) => invoice.currencyCode,
-  },
-  { code: 'SUBTOTAL', label: 'Subtotal', valueType: 'NUMBER', read: (invoice) => invoice.subtotal },
-  {
-    code: 'TAX_AMOUNT',
-    label: 'Tax amount',
-    valueType: 'NUMBER',
-    read: (invoice) => invoice.taxAmount,
-  },
-  {
-    code: 'TOTAL_AMOUNT',
-    label: 'Total amount',
-    valueType: 'NUMBER',
-    read: (invoice) => invoice.totalAmount,
-  },
-];
-
-const SUPPLIER_MASTER_FIELDS: ReadField<Partner>[] = [
-  {
-    code: 'SUPPLIER_MASTER_TIN',
-    label: 'Supplier tax id (master)',
-    valueType: 'TEXT',
-    read: (partner) => partner.tin,
-  },
-  {
-    code: 'SUPPLIER_MASTER_EXTERNAL_ID',
-    label: 'Supplier external id (master)',
-    valueType: 'TEXT',
-    read: (partner) => partner.externalId,
-  },
-  {
-    code: 'SUPPLIER_MASTER_NAME',
-    label: 'Supplier name (master)',
-    valueType: 'TEXT',
-    read: (partner) => partner.tenant?.name,
-  },
-  {
-    code: 'SUPPLIER_MASTER_EMAIL',
-    label: 'Supplier e-mail (master)',
-    valueType: 'TEXT',
-    read: (partner) => partner.email,
-  },
-];
-
 const STATE_OPTIONS: AutomationRulesEngineOption[] = Object.values(STATE).map((code) => ({
   code,
   label: code.charAt(0) + code.slice(1).toLowerCase().replaceAll('_', ' '),
 }));
-
-/** Postgres `LIKE` reads `\`, `%` and `_` as pattern syntax; a person's search text is plain text. */
-const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
 
 /** A number comes back as a number whatever the stored representation (`100.00` equals `100`). */
 const asNumber = (value: unknown): number | null =>
@@ -201,26 +91,20 @@ const translatedText = (labelI18n: Record<string, string> | null, fallback: stri
   labelI18n?.en ?? Object.values(labelI18n ?? {})[0] ?? fallback;
 
 /**
- * `ASSOCIATE_TO_SUPPLIER` repeats the copy of the supplier's fiscal data into the header, as any
- * other assignment of a supplier does.
- *
  * The custom fields are the comparable vocabulary the client adds without a deploy: the portal
  * names none. Their definitions are listed once at boot, because the registrar is static per
  * process, so a definition created after boot appears in the rules only after a restart.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration implements OnApplicationBootstrap {
   constructor(
     @Inject(AUTOMATION_RULES_ENGINE_REGISTRAR)
     private readonly registrar: IAutomationRulesEngineRegistrar,
-    private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+    private readonly fieldsService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
     private readonly updateInvoiceService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly deleteInvoiceService: BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService,
-    private readonly getPartnersService: BusinessPartnerPortalGetBusinessPartnersService,
-    private readonly createTraceService: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-    private readonly copyService: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
     private readonly supplierLegalEntityCondition: BusinessPartnerPortalSupplierLegalEntityConditionService,
     @Inject(AUTOMATION_STATE_MACHINE_TRANSITIONER)
     private readonly transitioner: IAutomationStateMachineTransitioner,
@@ -284,7 +168,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
               );
             }
 
-            const { stateId: fromStateId } = await this.persisted(item.id, options);
+            const { stateId: fromStateId } = await this.fieldsService.persisted(item.id, options);
 
             if (fromStateId === target.id) return { isUnchanged: true };
 
@@ -325,7 +209,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
               );
             }
 
-            const { stateId: fromStateId } = await this.persisted(item.id, options);
+            const { stateId: fromStateId } = await this.fieldsService.persisted(item.id, options);
 
             if (fromStateId === target.id) return { isUnchanged: true };
 
@@ -355,69 +239,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
             return { recipients };
           },
         },
-        {
-          code: ACTION.ASSOCIATE_TO_SUPPLIER,
-          label: 'Associate to supplier',
-          parameters: [
-            {
-              code: 'supplierExternalId',
-              label: 'Supplier',
-              type: 'REFERENCE',
-              required: true,
-              options: this.supplierOptions(),
-            },
-          ],
-          execute: async ({ item, parameters, options }) => {
-            const { supplierExternalId } = parameters;
-
-            if (typeof supplierExternalId !== 'string' || supplierExternalId === '') {
-              throw new Error(
-                'ASSOCIATE_TO_SUPPLIER requires the parameter "supplierExternalId" as a non-empty string',
-              );
-            }
-
-            const meta = { repositoryOptions: options };
-            const suppliers = await this.getPartnersService.main(
-              {
-                where: {
-                  and: [
-                    { type: { contains: ['SUPPLIER'] } },
-                    { externalId: { eq: supplierExternalId } },
-                  ],
-                },
-              },
-              undefined,
-              meta,
-            );
-
-            if (suppliers.length === 0) {
-              throw new Error(`No supplier has the external id "${supplierExternalId}"`);
-            }
-            if (suppliers.length > 1) {
-              throw new Error(
-                `${suppliers.length} suppliers share the external id "${supplierExternalId}"`,
-              );
-            }
-
-            const businessPartnerId = suppliers[0].id;
-            const invoice = await this.persisted(item.id, options);
-            const copy = await this.copyService.supplier({
-              invoice,
-              businessPartnerId,
-              origin: BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_IDENTIFICATION_ORIGIN.RULES_ENGINE,
-              accountId: null,
-            });
-
-            await this.updateInvoiceService.main(
-              { id: item.id, businessPartnerId, ...copy.changes },
-              undefined,
-              meta,
-            );
-            await this.createTraceService.main(copy.trace, meta);
-
-            return { businessPartnerId, supplierExternalId };
-          },
-        },
       ],
       stateMachine,
     };
@@ -427,43 +248,15 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     definitions: ToolsCustomFieldDefinitionSnapshot[],
   ): AutomationRulesEngineFieldDeclaration<Item>[] {
     return [
-      ...INVOICE_FIELDS.map(({ code, label, valueType, read }) => ({
-        code,
-        label,
-        valueType,
-        resolve: async (item: Item, options: RepositoryOptions) => {
-          const value = read(await this.persisted(item.id, options));
-
-          return valueType === 'NUMBER' ? asNumber(value) : value;
-        },
-      })),
+      ...this.fieldsService.fields(),
       {
         code: 'STATE',
         label: 'State',
         valueType: 'OPTIONS',
         options: this.stateOptions(),
-        resolve: async (item, options) => (await this.persisted(item.id, options)).state?.code,
-      },
-      {
-        code: 'SUPPLIER_EXISTS',
-        label: 'Supplier exists',
-        // `true` with a supplier and `null` without: the engine's EXISTS operator counts `false` as a
-        // present fact, so only null makes EXISTS / NOT_EXISTS mean what their labels say. A rule
-        // can also compare the text `true` with EQUALS.
-        valueType: 'TEXT',
         resolve: async (item, options) =>
-          (await this.persisted(item.id, options)).businessPartnerId ? true : null,
+          (await this.fieldsService.persisted(item.id, options)).state?.code,
       },
-      ...SUPPLIER_MASTER_FIELDS.map(({ code, label, valueType, read }) => ({
-        code,
-        label,
-        valueType,
-        resolve: async (item: Item, options: RepositoryOptions) => {
-          const partner = await this.persistedSupplier(item.id, options);
-
-          return partner ? read(partner) : null;
-        },
-      })),
       this.supplierAssignedToLegalEntity(),
       ...definitions.flatMap((definition) => this.customField(definition)),
     ];
@@ -475,7 +268,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
    * DATE and BOOLEAN have no engine type of their own and compare as TEXT. MULTISELECT and ENCRYPTED
    * have no comparable form and are not registered.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
    */
   private customField(
     definition: ToolsCustomFieldDefinitionSnapshot,
@@ -556,7 +349,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     return {
       ...condition,
       resolve: async (item, options) => {
-        const { businessPartnerId, legalEntityId } = await this.persisted(item.id, options);
+        const { businessPartnerId, legalEntityId } = await this.fieldsService.persisted(
+          item.id,
+          options,
+        );
 
         return condition.resolve({ id: item.id, businessPartnerId, legalEntityId }, options);
       },
@@ -574,32 +370,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     };
   }
 
-  private persisted(invoiceId: string, options: RepositoryOptions): Promise<Invoice> {
-    return this.findInvoiceService.main(
-      invoiceId,
-      { relations: { state: true } },
-      { repositoryOptions: options },
-    );
-  }
-
-  /** The partner of the PERSISTED `businessPartnerId`, or null when the invoice has none. */
-  private async persistedSupplier(
-    invoiceId: string,
-    options: RepositoryOptions,
-  ): Promise<Partner | null> {
-    const { businessPartnerId } = await this.persisted(invoiceId, options);
-
-    if (!businessPartnerId) return null;
-
-    const [partner] = await this.getPartnersService.main(
-      { where: { id: { eq: businessPartnerId } }, relations: { tenant: true } },
-      undefined,
-      { repositoryOptions: options },
-    );
-
-    return partner ?? null;
-  }
-
   private stateOptions(): AutomationRulesEngineOptionsResolver {
     return async ({ codes, search, limit }) => {
       const needle = search?.toLowerCase();
@@ -612,35 +382,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
             option.label.toLowerCase().includes(needle),
         )
         .slice(0, limit);
-    };
-  }
-
-  /** Only suppliers that carry an `externalId`: it is the code a rule stores and the action reads. */
-  private supplierOptions(): AutomationRulesEngineOptionsResolver {
-    return async ({ codes, search, limit }) => {
-      const clauses: Record<string, unknown>[] = [
-        { type: { contains: ['SUPPLIER'] } },
-        { externalId: { isNull: false } },
-      ];
-
-      if (codes) clauses.push({ externalId: { in: codes } });
-
-      if (search) {
-        const pattern = `%${escapeLike(search)}%`;
-
-        clauses.push({ or: [{ externalId: { iLike: pattern } }, { tin: { iLike: pattern } }] });
-      }
-
-      const partners = await this.getPartnersService.main({
-        where: { and: clauses },
-        relations: { tenant: true },
-        limit,
-      } as QueryStatement);
-
-      return partners.map((partner) => ({
-        code: partner.externalId!,
-        label: `${partner.tenant?.name ?? partner.tin ?? partner.externalId} (${partner.externalId})`,
-      }));
     };
   }
 }

@@ -200,6 +200,17 @@ await this.registrar.registerEntity<MyItem>({
 - `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
 - `stateMachine` opts in to `MOVE_TO_STATE`. The consumer keeps owning its `stateId`: `writeStateId`
   persists it through the consumer's own service with the options it is given.
+- **A BC may register several entities for the same aggregate**, each with its own `entityType` and
+  its own rules table; only one of them carries `stateMachine`, and it is the one whose `entityType`
+  is the state machine's (the `entityType` comment in the example above applies to that one). The
+  others use their own distinct string, so two consumers never share a state-machine `entityType`,
+  and declare only the actions that belong to their table. The consumer orders the tables by calling
+  `evaluate` for each in turn: the engine does not know they are related, and rule priority is per
+  entity. Example: the portal's purchase invoice registers a supplier-identification entity (no
+  `stateMachine`, only `ASSOCIATE_TO_SUPPLIER`) evaluated first and a business entity (state machine
+  and the other actions) evaluated after it
+  (`backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/`, the two
+  `*rules-engine.registration.ts` files).
 - **Custom operators** go through `registerOperator({ code, label, requiresValue, evaluate(fact, value) })`.
   Operators are global, not per entity. The four built-ins (`EXISTS`, `NOT_EXISTS`, `EQUALS`,
   `NOT_EQUALS`) use the same path.

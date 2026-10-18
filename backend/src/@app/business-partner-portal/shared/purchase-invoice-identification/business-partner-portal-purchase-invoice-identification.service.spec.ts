@@ -8,19 +8,23 @@ import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from './bus
 
 describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
   const resolveService = { main: vi.fn() };
-  const rulesEvaluationService = { main: vi.fn() };
+  // The two rules tables, one entry method each: identification first, business second.
+  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
   const verdictService = { main: vi.fn() };
   const duplicateService = { main: vi.fn() };
   const taxValidationService = { main: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceIdentificationService;
 
+  const identified = (isSupplierAssociated: boolean) => ({
+    result: { rules: [] },
+    isSupplierAssociated,
+  });
+  const business = (isDeleted: boolean) => ({ result: { rules: [] }, isDeleted });
+
   beforeEach(async () => {
     vi.clearAllMocks();
-    rulesEvaluationService.main.mockResolvedValue({
-      result: { rules: [] },
-      isDeleted: false,
-      isSupplierAssociated: false,
-    });
+    rulesEvaluationService.identifySupplier.mockResolvedValue(identified(false));
+    rulesEvaluationService.main.mockResolvedValue(business(false));
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -51,16 +55,20 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceIdentificationService);
   });
 
-  it('runs resolve with the invoice and the origin, then the rules, then hands the outcome to the verdict unchanged, then checks duplicates, then validates the taxes', async () => {
+  it('runs resolve, then the identification rules, then the business rules, then hands the outcome to the verdict unchanged, then checks duplicates, then validates the taxes', async () => {
     const sequence: string[] = [];
     const outcome = { invoiceId: 'invoice-1', marker: 'the object resolve returned' };
     resolveService.main.mockImplementation(async () => {
       sequence.push('resolve');
       return outcome;
     });
+    rulesEvaluationService.identifySupplier.mockImplementation(async () => {
+      sequence.push('identification rules');
+      return identified(false);
+    });
     rulesEvaluationService.main.mockImplementation(async () => {
-      sequence.push('rules');
-      return { result: { rules: [] }, isDeleted: false, isSupplierAssociated: false };
+      sequence.push('business rules');
+      return business(false);
     });
     verdictService.main.mockImplementation(async () => {
       sequence.push('verdict');
@@ -78,11 +86,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       invoiceId: 'invoice-1',
       origin: 'RE_IDENTIFICATION',
     });
+    expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledWith({
+      invoiceId: 'invoice-1',
+    });
     expect(rulesEvaluationService.main).toHaveBeenCalledWith({ invoiceId: 'invoice-1' });
     expect(verdictService.main.mock.calls[0][0]).toBe(outcome);
     expect(duplicateService.main).toHaveBeenCalledWith('invoice-1');
     expect(taxValidationService.main).toHaveBeenCalledWith('invoice-1');
-    expect(sequence).toEqual(['resolve', 'rules', 'verdict', 'duplicate', 'taxes']);
+    expect(sequence).toEqual([
+      'resolve',
+      'identification rules',
+      'business rules',
+      'verdict',
+      'duplicate',
+      'taxes',
+    ]);
   });
 
   describe('rules-engine evaluation between resolve and verdict', () => {
@@ -100,11 +118,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
           tinMismatch: { readTin: 'FR123', supplierTin: 'ES123' },
         }),
       );
-      rulesEvaluationService.main.mockResolvedValue({
-        result: { rules: [] },
-        isDeleted: false,
-        isSupplierAssociated: true,
-      });
+      rulesEvaluationService.identifySupplier.mockResolvedValue(identified(true));
 
       await service.main('invoice-1', 'IDENTIFICATION');
 
@@ -113,13 +127,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       );
     });
 
-    it('stops the pipeline when a DELETE succeeded: no verdict, no duplicate check, no tax validation', async () => {
-      resolveService.main.mockResolvedValue(outcomeOf({ status: 'KEPT', tinMismatch: null }));
-      rulesEvaluationService.main.mockResolvedValue({
-        result: { rules: [] },
-        isDeleted: true,
-        isSupplierAssociated: false,
+    it('hands the resolve outcome to the verdict unchanged when no identification rule associated a supplier', async () => {
+      const outcome = outcomeOf({
+        status: 'NOT_FOUND',
+        tinMismatch: { readTin: 'FR123', supplierTin: 'ES123' },
       });
+      resolveService.main.mockResolvedValue(outcome);
+
+      await service.main('invoice-1', 'IDENTIFICATION');
+
+      expect(verdictService.main.mock.calls[0][0]).toBe(outcome);
+    });
+
+    it('stops the pipeline when a business DELETE succeeded: no verdict, no duplicate check, no tax validation', async () => {
+      resolveService.main.mockResolvedValue(outcomeOf({ status: 'KEPT', tinMismatch: null }));
+      rulesEvaluationService.main.mockResolvedValue(business(true));
 
       await service.main('invoice-1', 'IDENTIFICATION');
 
@@ -128,24 +150,31 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
       expect(taxValidationService.main).not.toHaveBeenCalled();
     });
 
-    it('forwards the account of a user-triggered run to the evaluation and nothing else of the caller context', async () => {
+    it('forwards the account of a user-triggered run to BOTH evaluations and nothing else of the caller context', async () => {
       resolveService.main.mockResolvedValue({ invoiceId: 'invoice-1' });
       const account = { id: 'account-1', roles: [] };
 
       await service.main('invoice-1', 'RE_IDENTIFICATION', account as any);
 
       // Only `currentAccount`: no repository options, so no transaction can leak into the pipeline.
+      expect(rulesEvaluationService.identifySupplier.mock.calls[0][0]).toStrictEqual({
+        invoiceId: 'invoice-1',
+        handlerMeta: { currentAccount: account },
+      });
       expect(rulesEvaluationService.main.mock.calls[0][0]).toStrictEqual({
         invoiceId: 'invoice-1',
         handlerMeta: { currentAccount: account },
       });
     });
 
-    it('evaluates without an account for a system run', async () => {
+    it('evaluates both tables without an account for a system run', async () => {
       resolveService.main.mockResolvedValue({ invoiceId: 'invoice-1' });
 
       await service.main('invoice-1', 'IDENTIFICATION');
 
+      expect(rulesEvaluationService.identifySupplier.mock.calls[0][0]).toStrictEqual({
+        invoiceId: 'invoice-1',
+      });
       expect(rulesEvaluationService.main.mock.calls[0][0]).toStrictEqual({
         invoiceId: 'invoice-1',
       });
@@ -156,15 +185,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
 
       expect(await service.main('invoice-1', 'IDENTIFICATION')).toEqual({ isDeleted: false });
 
-      rulesEvaluationService.main.mockResolvedValue({
-        result: { rules: [] },
-        isDeleted: true,
-        isSupplierAssociated: false,
-      });
+      rulesEvaluationService.main.mockResolvedValue(business(true));
       expect(await service.main('invoice-1', 'IDENTIFICATION')).toEqual({ isDeleted: true });
     });
 
-    it('does not run the verdict when the evaluation fails', async () => {
+    it('does not run the business rules nor the verdict when the identification evaluation fails', async () => {
+      resolveService.main.mockResolvedValue({ invoiceId: 'invoice-1' });
+      rulesEvaluationService.identifySupplier.mockRejectedValue(new Error('identification failed'));
+
+      await expect(service.main('invoice-1', 'IDENTIFICATION')).rejects.toThrow(
+        'identification failed',
+      );
+
+      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
+      expect(verdictService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not run the verdict when the business evaluation fails', async () => {
       resolveService.main.mockResolvedValue({ invoiceId: 'invoice-1' });
       rulesEvaluationService.main.mockRejectedValue(new Error('rules failed'));
 
@@ -179,6 +216,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationService', () => {
 
     await expect(service.main('invoice-1', 'IDENTIFICATION')).rejects.toThrow('resolve failed');
 
+    expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
     expect(verdictService.main).not.toHaveBeenCalled();
     expect(duplicateService.main).not.toHaveBeenCalled();
     expect(taxValidationService.main).not.toHaveBeenCalled();
