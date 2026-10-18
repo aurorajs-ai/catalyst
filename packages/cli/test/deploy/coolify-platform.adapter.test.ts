@@ -305,6 +305,9 @@ describe('CoolifyPlatformAdapter', () => {
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
       expect(vars).to.deep.equal({
         automatic_reboot: '04:00',
+        backup_known_hosts: [],
+        backup_schedules: [],
+        backup_unscheduled: [],
         coolify_admin_email: 'ops@avvale.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',

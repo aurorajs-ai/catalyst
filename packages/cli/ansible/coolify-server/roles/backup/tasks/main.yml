@@ -1,0 +1,180 @@
+# Scheduled off-server copies (see files/catalyst-backup and "Backup contract" in ../README.md).
+# rclone, the script and the service template are installed on every Coolify server: the server layer
+# is shared by every project on it. Only the timers follow the declarations of this run
+# (backup_schedules, backup_unscheduled); timers of identities outside the run are never touched.
+# The destination configuration and the settings hold secrets: the CLI writes them through the
+# script (configure-destination, configure-environment), never this role.
+
+- name: Read the package architecture
+  ansible.builtin.command: dpkg --print-architecture
+  register: backup_dpkg_arch
+  check_mode: false
+  changed_when: false
+
+- name: Set the package architecture
+  ansible.builtin.set_fact:
+    backup_deb_arch: "{{ backup_dpkg_arch.stdout | trim }}"
+
+# From the upstream release, not an apt repository, so unattended upgrades never touch it. A
+# changed version or binary is drift.
+- name: Download the pinned rclone package
+  ansible.builtin.get_url:
+    url: "https://github.com/rclone/rclone/releases/download/v{{ rclone_version }}/rclone-v{{ rclone_version }}-linux-{{ backup_deb_arch }}.deb"
+    dest: "/var/cache/catalyst-rclone-{{ rclone_version }}-{{ backup_deb_arch }}.deb"
+    checksum: "sha256:{{ rclone_sha256[backup_deb_arch] }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Install the pinned rclone package
+  ansible.builtin.apt:
+    deb: "/var/cache/catalyst-rclone-{{ rclone_version }}-{{ backup_deb_arch }}.deb"
+
+- name: Create the catalyst script directory
+  ansible.builtin.file:
+    path: /usr/local/lib/catalyst
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the backup script
+  ansible.builtin.copy:
+    src: catalyst-backup
+    dest: /usr/local/lib/catalyst/catalyst-backup
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create the backup directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+  loop:
+    - /etc/catalyst/backup
+    - /var/lib/catalyst-backup
+
+# %i is the raw instance name: the identity passes through unchanged (%I would turn "-" into "/").
+- name: Install the backup service template
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/catalyst-backup@.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Catalyst backup of %i
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/lib/catalyst/catalyst-backup run %i
+      SyslogIdentifier=catalyst-backup
+  notify: Reload systemd for the backup units
+
+# The calendar grammar is systemd's: the server's own parser is the judge. Every expression is
+# checked before any timer is written, so an invalid one leaves no timer written by this run.
+# argv, not a shell: the expression is never interpreted.
+- name: Validate the backup schedules
+  ansible.builtin.command:
+    argv: [systemd-analyze, calendar, '--', '{{ item.schedule }}']
+  loop: "{{ backup_schedules }}"
+  loop_control:
+    label: "{{ item.identity }}"
+  register: backup_calendar_check
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
+- name: Reject an invalid backup schedule
+  ansible.builtin.fail:
+    msg: >-
+      backup schedule of {{ item.item.identity }} "{{ item.item.schedule }}" is not valid:
+      {{ (item.stderr_lines | default([])) | first | default('systemd-analyze failed') }}.
+      Fix environments.{{ item.item.identity.split('.')[1] }}.backups.schedule in aurora.yaml.
+  loop: "{{ backup_calendar_check.results }}"
+  loop_control:
+    label: "{{ item.item.identity }}"
+  when: item.rc != 0
+
+- name: Write the sftp host keys
+  ansible.builtin.copy:
+    dest: "/etc/catalyst/backup/{{ item.project }}.known_hosts"
+    owner: root
+    group: root
+    mode: '0600'
+    content: "{{ item.line }}\n"
+  loop: "{{ backup_known_hosts }}"
+  loop_control:
+    label: "{{ item.project }}"
+
+- name: Write the backup timers
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/catalyst-backup-{{ item.identity }}.timer"
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Catalyst backup of {{ item.identity }}
+
+      [Timer]
+      OnCalendar={{ item.schedule }}
+      Unit=catalyst-backup@{{ item.identity }}.service
+
+      [Install]
+      WantedBy=timers.target
+  loop: "{{ backup_schedules }}"
+  loop_control:
+    label: "{{ item.identity }}"
+  register: backup_timer_files
+  notify: Reload systemd for the backup units
+
+# The timers must be known to systemd before they are enabled.
+- name: Reload systemd now
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start the backup timers
+  ansible.builtin.systemd:
+    name: "catalyst-backup-{{ item.identity }}.timer"
+    enabled: true
+    state: started
+  loop: "{{ backup_schedules }}"
+  loop_control:
+    label: "{{ item.identity }}"
+
+# A running timer reads a changed OnCalendar only after a restart.
+- name: Restart the timers whose schedule changed
+  ansible.builtin.systemd:
+    name: "catalyst-backup-{{ item.item.identity }}.timer"
+    state: restarted
+  loop: "{{ backup_timer_files.results }}"
+  loop_control:
+    label: "{{ item.item.identity }}"
+  when: item.changed and not ansible_check_mode
+
+# Only the identities this run lists as unscheduled: a timer of another project is none of its business.
+- name: Look for the timers of the unscheduled identities
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/catalyst-backup-{{ item }}.timer"
+  loop: "{{ backup_unscheduled }}"
+  register: backup_stale_timers
+
+- name: Stop the timers of the unscheduled identities
+  ansible.builtin.systemd:
+    name: "catalyst-backup-{{ item.item }}.timer"
+    enabled: false
+    state: stopped
+  loop: "{{ backup_stale_timers.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.exists
+
+- name: Remove the timer files of the unscheduled identities
+  ansible.builtin.file:
+    path: "/etc/systemd/system/catalyst-backup-{{ item }}.timer"
+    state: absent
+  loop: "{{ backup_unscheduled }}"
+  notify: Reload systemd for the backup units

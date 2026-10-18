@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { BackupDestination } from './backup-declaration.js';
 import type { DeployKeyEntry } from './deploy-key.js';
 import type { CoolifyServerTarget } from './deployment-resolver.js';
 
+import { deployIdentity } from './deploy-identity.js';
 import { assertDeployKeyEntry } from './deploy-key.js';
 
 /**
@@ -14,6 +16,12 @@ import { assertDeployKeyEntry } from './deploy-key.js';
  */
 export interface PlaybookVars {
   automatic_reboot: false | string;
+  /** Public data only: the declared host key line, once per project, for an sftp destination. */
+  backup_known_hosts: Array<{ line: string; project: string }>;
+  /** The environments of this run that declare backups. */
+  backup_schedules: Array<{ identity: string; schedule: string }>;
+  /** The environments of this run that do not: their timers are removed. */
+  backup_unscheduled: string[];
   coolify_admin_email: string;
   coolify_admin_username: string;
   coolify_version: string;
@@ -25,9 +33,53 @@ export interface PlaybookVars {
   ssh_port: number;
 }
 
+function buildBackupVars(
+  target: CoolifyServerTarget,
+  destination: BackupDestination | undefined,
+): Pick<PlaybookVars, 'backup_known_hosts' | 'backup_schedules' | 'backup_unscheduled'> {
+  const schedules = new Map<string, string>();
+  const unscheduled = new Set<string>();
+  const projects = new Set<string>();
+
+  for (const environment of target.environments) {
+    const identity = deployIdentity(environment.project.name, environment.name);
+
+    if (!environment.backups) {
+      unscheduled.add(identity);
+      continue;
+    }
+
+    if (schedules.has(identity)) {
+      throw new Error(`Two backup schedules were given for "${identity}".`);
+    }
+
+    schedules.set(identity, environment.backups.schedule);
+    projects.add(environment.project.name);
+  }
+
+  const knownHosts =
+    destination?.type === 'sftp'
+      ? [...projects].sort().map((project) => ({ line: destination.hostKey, project }))
+      : [];
+
+  /* eslint-disable camelcase -- Ansible variable names are snake_case */
+  return {
+    backup_known_hosts: knownHosts,
+    backup_schedules: [...schedules]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([identity, schedule]) => ({ identity, schedule })),
+    backup_unscheduled: [...unscheduled].sort((a, b) => a.localeCompare(b)),
+  };
+  /* eslint-enable camelcase */
+}
+
 export function buildPlaybookVars(
   target: CoolifyServerTarget,
-  options: { deployKeys?: DeployKeyEntry[]; fullUpgrade?: boolean } = {},
+  options: {
+    backupDestination?: BackupDestination;
+    deployKeys?: DeployKeyEntry[];
+    fullUpgrade?: boolean;
+  } = {},
 ): PlaybookVars {
   const deployKeys = options.deployKeys ?? [];
   const seen = new Set<string>();
@@ -43,6 +95,7 @@ export function buildPlaybookVars(
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
     automatic_reboot: target.automaticReboot,
+    ...buildBackupVars(target, options.backupDestination),
     coolify_admin_email: target.admin.email,
     coolify_admin_username: target.admin.username,
     coolify_version: target.coolifyVersion,
