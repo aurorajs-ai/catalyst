@@ -252,4 +252,9 @@ describe('isEmailChange', () => {
     expect(isEmailChange('new@example.com', 'ana@example.com')).toBe(true);
     expect(isEmailChange('  ana@example.com ', 'ana@example.com')).toBe(false);
   });
+
+  it('ignores case, as the payload lowercases the email the backend then stores', () => {
+    expect(isEmailChange('Ana@Example.com', 'ana@example.com')).toBe(false);
+    expect(isEmailChange('Ana@Example.com', 'Ana@Example.com')).toBe(false);
+  });
 });

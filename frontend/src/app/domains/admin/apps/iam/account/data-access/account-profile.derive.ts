@@ -62,7 +62,8 @@ export interface UpdateMeAvatarPayload {
 }
 
 /** Whether `email` (trimmed) differs from what the server stores. */
-export const isEmailChange = (email: string, stored: string): boolean => email.trim() !== stored;
+export const isEmailChange = (email: string, stored: string): boolean =>
+  email.trim().toLowerCase() !== stored.toLowerCase();
 
 const blankToNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
 
