@@ -440,6 +440,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           },
         ],
         taxBreakdowns: [expect.objectContaining(mapped.taxBreakdowns[0])],
+        extraFields: [],
       });
       expect(mapped.header.extractedData.positions).toHaveLength(2);
       expect(mapped.header.extractedData.positions[0].taxes).toEqual([
@@ -453,6 +454,43 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           confidence: { percentage: null, base: null, amount: null },
         },
       ]);
+    });
+
+    it('stores every OCR extra field with its name, value and confidence', () => {
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          extraFields: [
+            { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
+            { name: 'locator', value: 'XK29QZ', confidence: 0.9 },
+          ],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
+      );
+
+      expect(mapped.header.extractedData.extraFields).toEqual([
+        { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
+        { name: 'locator', value: 'XK29QZ', confidence: 0.9 },
+      ]);
+    });
+
+    it('leaves out the extra fields of an ENCRYPTED definition: the snapshot is plaintext', () => {
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          extraFields: [
+            { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
+            { name: 'taxSecret', value: 'S-123', confidence: 0.9 },
+          ],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: 0.01, encryptedFieldKeys: ['taxSecret'] },
+      );
+
+      expect(mapped.header.extractedData.extraFields).toEqual([
+        { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
+      ]);
+    });
+
+    it('stores an empty extraFields list when the OCR returned none', () => {
+      expect(withLinesAndTaxes().header.extractedData.extraFields).toEqual([]);
     });
 
     it('does not nest the snapshot or the flag inside the snapshot header', () => {

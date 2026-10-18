@@ -1,6 +1,9 @@
+// Leaf path: the barrel re-exports no producer (and the producer reaches the mover, which reaches this service).
+import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
+import type { WrapperType } from '@aurorajs.dev/core-back';
 import type { AutomationStateMachineStateSnapshot } from '@bridges/automation/state-machine/index.js';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
@@ -8,6 +11,7 @@ import {
 
 /** The invoice fields this service reads: what the notice shows plus who to notify. */
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice {
+  id: string;
   invoiceNumber: string;
   legalEntityId?: string | null;
   supplierLegalName?: string | null;
@@ -25,18 +29,32 @@ const STATES_WITH_OWN_NOTICE: readonly string[] = [
 
 /**
  * What entering a state implies for the invoice. The single place that decides it, so every caller
- * that moves an invoice (the transition operation, the rules engine `MOVE_TO_STATE`) reuses it.
- * Call it AFTER the transaction that wrote the state commits: a notice must not announce a move
- * that rolled back.
+ * that moves an invoice (the identification pause, the manual reprocess, the transition operation,
+ * the rules engine `MOVE_TO_STATE`) reuses it. Entering `EXTENSION_IN_PROGRESS` enqueues the step 2
+ * job; entering a review state sends the review notice. Call it AFTER the transaction that wrote
+ * the state commits: a notice must not announce a move that rolled back, and a job must not see
+ * the invoice before it moved.
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
-  constructor(private readonly noticeService: BusinessPartnerPortalNoticeNotificationService) {}
+  constructor(
+    private readonly noticeService: BusinessPartnerPortalNoticeNotificationService,
+    // Cycle with the mover through the producer: see the producer constructor.
+    @Inject(forwardRef(() => BusinessPartnerPortalExtractionStepTwoProducerService))
+    private readonly stepTwoProducer: WrapperType<BusinessPartnerPortalExtractionStepTwoProducerService>,
+  ) {}
 
   async main(
     invoice: BusinessPartnerPortalPurchaseInvoiceHeaderEnteredInvoice,
     state: Pick<AutomationStateMachineStateSnapshot, 'code' | 'categoryCode'>,
   ): Promise<void> {
+    if (
+      state.code === BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.EXTENSION_IN_PROGRESS
+    ) {
+      await this.stepTwoProducer.enqueue(invoice.id);
+      return;
+    }
+
     if (
       state.categoryCode !== BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY.REVIEW ||
       STATES_WITH_OWN_NOTICE.includes(state.code) ||

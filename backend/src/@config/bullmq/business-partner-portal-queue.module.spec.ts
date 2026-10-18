@@ -3,6 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
@@ -12,6 +15,7 @@ import {
 } from './business-partner-portal-queue.constants.js';
 import {
   businessPartnerPortalDocumentExtractionQueueOptions,
+  businessPartnerPortalExtractionStepTwoQueueOptions,
   businessPartnerPortalInvoiceHoldReleaseQueueOptions,
   businessPartnerPortalMailboxIngestionQueueOptions,
 } from './business-partner-portal-queue.module.js';
@@ -118,6 +122,54 @@ describe('businessPartnerPortalInvoiceHoldReleaseQueueOptions', () => {
     );
     expect(defaultJobOptions?.removeOnFail).toEqual(
       BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
+    );
+  });
+});
+
+describe('businessPartnerPortalExtractionStepTwoQueueOptions', () => {
+  it('registers the step 2 queue under its own name', () => {
+    expect(businessPartnerPortalExtractionStepTwoQueueOptions(configWith({})).name).toBe(
+      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+    );
+    expect(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE).toBe(
+      'business-partner-portal-extraction-step-two',
+    );
+  });
+
+  it('reads attempts and the exponential backoff delay from its own variables', () => {
+    const { defaultJobOptions } = businessPartnerPortalExtractionStepTwoQueueOptions(
+      configWith({
+        BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS: 7,
+        BPP_EXTRACTION_STEP_TWO_BACKOFF_MS: 1234,
+        // The step 1 variables must not leak into step 2.
+        BPP_DOCUMENT_EXTRACTION_MAX_ATTEMPTS: 99,
+        BPP_DOCUMENT_EXTRACTION_BACKOFF_MS: 99,
+      }),
+    );
+
+    expect(defaultJobOptions?.attempts).toBe(7);
+    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 1234 });
+  });
+
+  it('falls back to 5 attempts and a 2000 ms delay when the variables are absent', () => {
+    const { defaultJobOptions } = businessPartnerPortalExtractionStepTwoQueueOptions(
+      configWith({}),
+    );
+
+    expect(defaultJobOptions?.attempts).toBe(5);
+    expect(defaultJobOptions?.backoff).toEqual({ type: 'exponential', delay: 2000 });
+  });
+
+  it('applies the retention declared for the queue registry', () => {
+    const { defaultJobOptions } = businessPartnerPortalExtractionStepTwoQueueOptions(
+      configWith({}),
+    );
+
+    expect(defaultJobOptions?.removeOnComplete).toEqual(
+      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+    );
+    expect(defaultJobOptions?.removeOnFail).toEqual(
+      BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
     );
   });
 });
