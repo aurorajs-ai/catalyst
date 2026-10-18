@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { TcpProbe } from '../../../src/deploy/domain/port-probe.js';
+import type { BackupCopy, BackupPort } from '../../../src/deploy/ports/backup.port.js';
 import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
 import type { PlatformAudit, PlatformPort } from '../../../src/deploy/ports/platform.port.js';
 import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
 
 import ProvisionAudit from '../../../src/commands/provision/audit.js';
 import { ProvisionService } from '../../../src/deploy/services/provision.service.js';
+import { unusedBackups } from '../../deploy/fixtures/unused-backups.js';
 
 const OPENSSH_KEY_HEAD = '-----BEGIN OPENSSH PRIVATE KEY-----\n';
 const silentSpinner: Spinner = { fail() {}, succeed() {}, warn() {} };
@@ -50,7 +52,7 @@ describe('provision audit', () => {
     rmSync(tempDir, { force: true, recursive: true });
   });
 
-  function configWith(provider: string): string {
+  function configWith(provider: string, backups = false): string {
     const path = join(tempDir, 'aurora.yaml');
     writeFileSync(
       path,
@@ -61,8 +63,11 @@ describe('provision audit', () => {
         `  provider: ${provider}`,
         '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
         '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+        ...(backups
+          ? ['  backups: { destination: { type: s3, endpoint: "https://s3.example.com", bucket: copies, region: eu-west-1, path: demo } }']
+          : []),
         'environments:',
-        '  prod: { back: {}, front: {} }',
+        backups ? '  prod: { back: {}, backups: { schedule: daily, retention_days: 30 }, front: {} }' : '  prod: { back: {}, front: {} }',
         '',
       ].join('\n'),
       'utf8',
@@ -89,7 +94,7 @@ describe('provision audit', () => {
     class TestAudit extends ProvisionAudit {
       protected override createService(): ProvisionService {
         return new ProvisionService(
-          { logger: silentLogger, platform, remoteShell: unusedShell },
+          { backups: unusedBackups, logger: silentLogger, platform, remoteShell: unusedShell },
           { adminPasswordSet: false, tcpProbe: probe },
         );
       }
@@ -98,6 +103,61 @@ describe('provision audit', () => {
     const config = await Config.load({ root: process.cwd() });
     await new TestAudit(['--config', configWith('coolify')], config).run();
   }
+
+  /** Runs the real command with a fake backup port and a platform that records the audit options. */
+    async function auditWithBackups(last?: BackupCopy): Promise<{ infos: string[]; options: unknown[] }> {
+      const infos: string[] = [];
+      const options: unknown[] = [];
+      const logger: LoggerPort = { ...silentLogger, info: (message) => infos.push(message) };
+      const platform: PlatformPort = {
+        async auditPlatform(_target, auditOptions) {
+          options.push(auditOptions);
+          return { drifted: [] };
+        },
+        async ensurePlatform() {
+          throw new Error('The audit must not provision');
+        },
+        async readDeployKeys() {
+          return [];
+        },
+      };
+      const backups: BackupPort = { ...unusedBackups, lastSuccess: async () => last };
+
+      class TestAudit extends ProvisionAudit {
+        protected override createService(): ProvisionService {
+          return new ProvisionService(
+            { backups, logger, platform, remoteShell: unusedShell },
+            { adminPasswordSet: false, tcpProbe: async (_host, port) => port === 22 },
+          );
+        }
+      }
+
+      const config = await Config.load({ root: process.cwd() });
+      await new TestAudit(['--config', configWith('coolify', true)], config).run();
+
+      return { infos, options };
+    }
+
+  describe('backups', () => {
+    it('reports the last successful copy of an environment that declares backups', async () => {
+      const { infos } = await auditWithBackups({ date: new Date('2026-10-17T03:01:12Z'), id: 'abcdefghjk' });
+
+      expect(infos.join('\n')).to.contain('2026-10-17T03:01:12.000Z');
+      expect(infos.join('\n')).to.contain('abcdefghjk');
+    });
+
+    it('says there is no successful copy yet, and still exits zero', async () => {
+      const { infos } = await auditWithBackups();
+
+      expect(infos.join('\n')).to.contain('no successful copy yet');
+    });
+
+    it('passes the declared destination to the platform audit', async () => {
+      const { options } = await auditWithBackups();
+
+      expect(options[0]).to.deep.include({ backupDestination: { bucket: 'copies', encryption: false, endpoint: 'https://s3.example.com', path: 'demo', region: 'eu-west-1', type: 's3' } });
+    });
+  });
 
   it('shows help', async () => {
     const { stdout } = await runCommand('provision audit --help');

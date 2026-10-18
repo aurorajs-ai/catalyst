@@ -7,13 +7,13 @@ export type BackupDestinationType = (typeof BACKUP_DESTINATION_TYPES)[number];
 /** What a copy holds: the database dump and the uploads volumes, or the volumes alone. */
 export type BackupContents = 'db+files' | 'files';
 
-interface Common {
+interface Shared {
   encryption: boolean;
   path: string;
 }
 
 /** A validated destination: only the fields of its type. */
-export type BackupDestination = Common &
+export type BackupDestination = Shared &
   (
     | { account: string; container: string; type: 'azure' }
     | { bucket: string; endpoint: string; region: string; type: 's3' }
@@ -132,28 +132,28 @@ export function validateBackupDestination(
     return undefined;
   }
 
-  const common = { encryption: config.encryption ?? false, path: config.path! };
+  const shared = { encryption: config.encryption ?? false, path: config.path! };
 
   switch (type) {
     case 'azure': {
-      return { ...common, account: config.account!, container: config.container!, type };
+      return { ...shared, account: config.account!, container: config.container!, type };
     }
 
     case 'ftps': {
-      return { ...common, host: config.host!, port: config.port!, type, user: config.user! };
+      return { ...shared, host: config.host!, port: config.port!, type, user: config.user! };
     }
 
     case 'gcs': {
-      return { ...common, bucket: config.bucket!, type };
+      return { ...shared, bucket: config.bucket!, type };
     }
 
     case 's3': {
-      return { ...common, bucket: config.bucket!, endpoint: config.endpoint!, region: config.region!, type };
+      return { ...shared, bucket: config.bucket!, endpoint: config.endpoint!, region: config.region!, type };
     }
 
     case 'sftp': {
       return {
-        ...common,
+        ...shared,
         host: config.host!,
         hostKey: config.hostKey!,
         port: config.port!,
