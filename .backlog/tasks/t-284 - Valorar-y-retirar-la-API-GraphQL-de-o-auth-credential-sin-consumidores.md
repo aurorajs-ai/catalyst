@@ -4,7 +4,7 @@ title: 'Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores'
 status: To Do
 assignee: []
 created_date: '2026-10-17 20:37'
-updated_date: '2026-10-17 23:24'
+updated_date: '2026-10-17 23:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,4 +57,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Pausada 2026-10-18. Medido (criterio #1): ni frontend/src, ni packages/core-front, ni las plantillas de frontend del CLI usan las 4 consultas GraphQL ni las 3 rutas REST de credential; solo aparecen en aurora.types.ts. Hallazgos: (a) la plantilla del SDL omite cada campo de Query/Mutation cuyo resolver esta en excludedFiles, asi que el YAML puede retirar las consultas y el SDL puede volver a ser generado; (b) el tipo OAuthCredential y OAuthCreateCredentialInput no se pueden retirar del schema desde el YAML: el repositorio y los services de @app los importan de @api/graphql, y la escritura interna (flujos de token -> OAuthCreateCredentialService) los necesita. Motivo de la pausa: el usuario decide auditar toda la superficie de autenticacion (o-auth e iam) en busca de API sin consumidores; esta tarea se reencaja con ese resultado.
+
+Integrada en T-287 (cambio OpenSpec retire-unconsumed-auth-api), decidido con el propietario el 2026-10-18. Se archiva cuando T-287 llegue a main.
 <!-- SECTION:NOTES:END -->
