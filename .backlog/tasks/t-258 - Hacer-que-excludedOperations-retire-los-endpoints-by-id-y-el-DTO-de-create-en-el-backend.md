@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-11 19:15'
-updated_date: '2026-10-11 19:16'
+updated_date: '2026-10-17 23:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,3 +53,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Integrada en T-287 (cambio OpenSpec retire-unconsumed-auth-api), decidido con el propietario el 2026-10-18: este cambio amplía la misma tabla OPERATIONS_PATTERN_PATHS y necesita las entradas updateById/deleteById. Se archiva cuando T-287 llegue a main.
+<!-- SECTION:NOTES:END -->
