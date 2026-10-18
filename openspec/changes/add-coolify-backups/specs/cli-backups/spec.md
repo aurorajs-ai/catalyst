@@ -18,7 +18,7 @@ When `deployment.provider` is `coolify`, an environment SHALL have backups only 
 - `schedule`: a systemd calendar expression on one line, with no control characters;
 - `retention_days`: an integer of at least 1.
 
-The copy of an environment holds what the CLI creates for it: the database when `back.database` is declared, and the backend's uploads volumes always. An environment that declares `backups` without `back.database` is valid, and its copies hold the uploads volumes only. An environment that declares `backups` while `deployment.backups.destination` is absent is an error. A `backups` declaration in a project whose `deployment.provider` is `plesk` is an error that names the key and states that backups need the `coolify` provider. Every missing or malformed declaration MUST be reported, all of them in one error, before any credential is read or remote action is taken. An unknown `type` MUST name the key and list the five accepted values.
+The copy of an environment holds what the CLI creates for it: the database when `back.database` is declared, and the backend's uploads volumes always. An environment that declares `backups` without `back.database` is valid, and its copies hold the uploads volumes only. An environment that declares `backups` while `deployment.backups.destination` is absent is an error. A `backups` declaration in a selected environment, or `deployment.backups`, under `deployment.provider` `plesk` is an error that names the key and states that backups need the `coolify` provider. Every missing or malformed declaration MUST be reported, all of them in one error, before any credential is read or remote action is taken. An unknown `type` MUST name the key and list the five accepted values.
 
 #### Scenario: No backups block
 - **WHEN** environment `dev` declares no `backups` and `catalyst provision --env dev` runs
@@ -101,7 +101,7 @@ Each run of the job for an identity, scheduled or on demand, SHALL do these step
 5. delete the temporary directory;
 6. delete, at the destination, the copies of this identity whose folder-name date is older than `retention_days`, choosing only among the folders listed at the destination in the same run.
 
-A file that changes or disappears while a volume is archived does not fail the run: the run logs a warning, and the copy holds the files that existed for the whole read. A successful run MUST write no error line to the journal. The temporary directory MUST be removed whether the run succeeds or fails. A failed run MUST exit non-zero, MUST write its failure to the server's journal, and MUST NOT leave a copy that `catalyst backup list` shows. A run that fails before it starts uploading MUST NOT touch the destination. Retention MUST decide the age from the copy's folder name, never from the destination's modification time, and MUST NOT delete a folder whose name does not match the copy layout. The database and the files are copied seconds apart, not as one atomic snapshot.
+A file that changes or disappears while a volume is archived does not fail the run: the run logs a warning, and the copy holds the files that existed for the whole read. A successful run MUST write no error line to the journal. The temporary directory MUST be removed whether the run succeeds or fails. A failed run MUST exit non-zero and MUST report its failure: a scheduled run writes it to the server's journal, and an on-demand run (`catalyst backup run`, `catalyst backup restore`) reports it through the CLI, which shows the failed step. A run that fails before its manifest is written MUST NOT leave a copy that `catalyst backup list` shows. A retention failure fails the run, naming the retention, and keeps the complete new copy: `list` shows it and the last-success record is written. A run that fails before it starts uploading MUST NOT touch the destination. Retention MUST decide the age from the copy's folder name, never from the destination's modification time, and MUST NOT delete a folder whose name does not match the copy layout. The database and the files are copied seconds apart, not as one atomic snapshot.
 
 #### Scenario: Scheduled copy
 - **WHEN** the timer of `<project>.prod` fires
@@ -113,19 +113,23 @@ A file that changes or disappears while a volume is archived does not fail the r
 
 #### Scenario: SFTP host key changed
 - **WHEN** the type is `sftp` and the destination presents a host key different from the declared `host_key`
-- **THEN** the run fails before uploading anything, it exits non-zero, the journal records the host-key failure, the temporary directory no longer exists, the last-success record is unchanged (so `catalyst provision audit` keeps reporting the previous copy), and nothing else on the server is changed or deleted
+- **THEN** the run fails before uploading anything, it exits non-zero, a scheduled run's journal records the host-key failure (an on-demand run shows it in the CLI), the temporary directory no longer exists, the last-success record is unchanged (so `catalyst provision audit` keeps reporting the previous copy), and nothing else on the server is changed or deleted
 
 #### Scenario: Upload fails
 - **WHEN** the destination refuses the upload
-- **THEN** the run exits non-zero, the journal records the failure, the temporary directory no longer exists, and `catalyst backup list` does not show the partial copy
+- **THEN** the run exits non-zero, a scheduled run's journal records the failure (an on-demand run shows it in the CLI), the temporary directory no longer exists, and `catalyst backup list` does not show the partial copy
 
 #### Scenario: Successful run on a destination without hashes
 - **WHEN** the destination is an SFTP account without a shell, or FTPS, and a run succeeds
-- **THEN** the copy was verified byte by byte against the local files, nothing but the temporary directory was written on the server, and the journal holds no error line for the run
+- **THEN** the copy was verified byte by byte against the local files, nothing of the copy was downloaded to disk on the server (only the lock and the last-success record are written besides the temporary directory), and the journal holds no error line for the run
 
 #### Scenario: Failure before the upload
 - **WHEN** the database dump fails
-- **THEN** the run exits non-zero, the journal records the failure, the temporary directory no longer exists, and the destination was not contacted for any write or delete
+- **THEN** the run exits non-zero, a scheduled run's journal records the failure (an on-demand run shows it in the CLI), the temporary directory no longer exists, and the destination was not contacted for any write or delete
+
+#### Scenario: Retention fails after the copy is complete
+- **WHEN** the new copy is complete and recorded, and deleting an expired copy fails
+- **THEN** the run exits non-zero, `catalyst backup run` says that the copy is complete and that the retention failed, `catalyst backup list` shows the new copy, and the last-success record names it
 
 #### Scenario: Retention
 - **WHEN** `retention_days` is `7` and the destination holds copies of this identity dated 3, 8 and 30 days ago, plus a folder named `notes`

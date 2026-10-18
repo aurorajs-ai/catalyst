@@ -67,7 +67,7 @@ USAGE
 * [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
 * [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
 * [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
-* [`catalyst backup`](docs/backup.md) - List the complete backup copies of a Coolify environment at its destination, newest first: id, UTC date, size and contents. Reads no destination secret.
+* [`catalyst backup`](docs/backup.md) - List, take and restore the backup copies of a Coolify environment
 * [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
@@ -531,6 +531,8 @@ With `encryption: true` every file of the copy is encrypted on the server, with 
 
 > **Losing `CATALYST_BACKUP_ENCRYPTION_PASSWORD` loses every encrypted copy.** Nothing can recover them. Keep the password in a password manager, outside the repository and outside this server.
 
+With `encryption: true`, rclone's authenticated encryption also makes a forged or altered file at the destination fail at download or verification. Without encryption, a restore trusts the destination's content: anyone with write access to the destination could plant a copy whose SQL then runs on restore. Keep the destination credential limited to this purpose.
+
 ### How a copy is verified
 
 After the upload the job checks the copy against the local files. Where the destination reports a hash, it compares sizes and hashes: S3, Azure, GCS and SFTP with a shell do. Otherwise (FTPS, and SFTP without a shell, as hosted SFTP accounts usually are) it downloads the copy once and compares the bytes. The download is streamed and compared in memory, and nothing is written to disk. Its cost is a transfer equal to the copy's size on every run, which counts against the destination's bandwidth or egress. With encryption the same rule applies to the encrypted files.
@@ -581,7 +583,7 @@ An unknown or malformed id changes nothing. If a step after the stop fails, the 
 
 ### Where to look
 
-- Failures of scheduled runs are in the server's journal: `journalctl -u 'catalyst-backup@*'`. A successful run writes no error line.
+- Failures of scheduled runs are in the server's journal: `journalctl -u 'catalyst-backup@*'`. A successful run writes no error line. `catalyst backup run` and `restore` show their failure, and the failed step, in the CLI. When only the retention fails, the new copy is complete and listed: `backup run` says so and exits non-zero.
 - `catalyst provision audit` prints, per environment that declares `backups`, the UTC time and id of its last successful copy, or that it has none yet. It reads that from the server and never contacts the destination, and it does not change the audit's exit code. An old date is how a failing schedule shows.
 - The audit also reports drift in the timers and in the SFTP host-key file.
 - The server's side (the role, the script, its exit codes and the files it keeps) is in `ansible/README.md`, "Backup contract".

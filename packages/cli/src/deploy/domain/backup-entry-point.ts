@@ -135,8 +135,7 @@ export function parseLastSuccess(stdout: string): BackupCopy | undefined {
   return { date, id: match[2] };
 }
 
-/** `run` ends with the `COPY=<id>` marker, after one line per step. */
-export function parseRunCopyId(stdout: string): string {
+function tryCopyId(stdout: string): string | undefined {
   for (const line of stdout.split('\n').reverse()) {
     const match = COPY_MARKER.exec(line.trim());
     if (match) {
@@ -144,7 +143,17 @@ export function parseRunCopyId(stdout: string): string {
     }
   }
 
-  throw unexpectedOutput('run result');
+  return undefined;
+}
+
+/** `run` prints the `COPY=<id>` marker once the copy is complete, after one line per step. */
+export function parseRunCopyId(stdout: string): string {
+  const id = tryCopyId(stdout);
+  if (id === undefined) {
+    throw unexpectedOutput('run result');
+  }
+
+  return id;
 }
 
 /** `configure-destination` and `configure-environment` end with `WRITTEN` or `UNCHANGED`. */
@@ -163,9 +172,9 @@ export function parseConfigureResult(stdout: string): 'UNCHANGED' | 'WRITTEN' {
  */
 export function backupExitError(
   exitCode: number,
-  context: { copyId?: string; environment: string; host: string; stderr: string },
+  context: { copyId?: string; environment: string; host: string; stderr: string; stdout?: string },
 ): Error {
-  const { copyId, environment, host, stderr } = context;
+  const { copyId, environment, host, stderr, stdout } = context;
 
   switch (exitCode) {
     case 3: {
@@ -182,6 +191,15 @@ export function backupExitError(
 
     default: {
       const last = stderr.trim().split('\n').at(-1)?.trim().slice(0, STDERR_LIMIT);
+
+      // The script prints `COPY=<id>` once the manifest and the last-success record are written, and
+      // retention comes after: a failure after the marker leaves the complete new copy.
+      const completed = stdout === undefined ? undefined : tryCopyId(stdout);
+      if (completed !== undefined) {
+        return new Error(
+          `The backup copy ${completed} of ${environment} is complete, but the retention failed on ${host}${last ? `: ${last}` : ''}.`,
+        );
+      }
 
       return new Error(
         `The backup command for ${environment} failed on ${host} (exit code ${exitCode})${last ? `: ${last}` : ''}.`,
