@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 08:01'
+updated_date: '2026-10-18 09:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,7 +46,7 @@ LISTAS — sin dependencias abiertas
   T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-276 [To Do] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables
+  T-276 [In Progress] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
