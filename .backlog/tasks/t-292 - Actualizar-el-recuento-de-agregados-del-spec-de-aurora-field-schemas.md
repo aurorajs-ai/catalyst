@@ -1,10 +1,10 @@
 ---
 id: T-292
 title: Actualizar el recuento de agregados del spec de aurora-field-schemas
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-18 22:02'
+updated_date: '2026-10-18 22:08'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -48,3 +48,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 22:08
+---
+Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
+---
+<!-- COMMENTS:END -->
