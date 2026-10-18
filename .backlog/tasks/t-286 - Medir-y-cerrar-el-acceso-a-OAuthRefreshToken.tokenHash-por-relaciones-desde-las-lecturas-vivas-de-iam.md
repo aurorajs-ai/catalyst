@@ -3,10 +3,10 @@ id: T-286
 title: >-
   Medir y cerrar el acceso a OAuthRefreshToken.tokenHash por relaciones desde
   las lecturas vivas de iam
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-17 23:54'
-updated_date: '2026-10-18 15:41'
+updated_date: '2026-10-18 15:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
