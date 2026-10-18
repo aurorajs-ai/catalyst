@@ -27,7 +27,7 @@ export class IamCreateTenantHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-TENANT-001 — managedBy is written from meta.managedBy (or null), never from the client.
+   * @rule BR-IAM-TENANT-002 — managedBy is written from meta.managedBy (or null), never from the client.
    */
   @EmitEvent('iam.tenant.created')
   @ApplySchema({ schema: IamTenantFieldSchema, operation: 'create' })

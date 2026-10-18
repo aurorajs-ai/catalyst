@@ -82,7 +82,7 @@ const accountWithAccountGet = {
   dPermissions: { all: ['iam.account.get'] },
 };
 
-describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
+describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
   let app: INestApplication<App>;
   let moduleRef: TestingModule;
   let tmpKeysDir: string;

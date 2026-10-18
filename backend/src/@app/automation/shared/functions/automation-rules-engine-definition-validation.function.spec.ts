@@ -305,7 +305,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       await expectRejection(conditionWithParameters, 'rulesEngineDefinitionCellKindMismatch');
     });
 
-    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-007 guard)', () => {
+    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-017 guard)', () => {
       it('rejects a missing value when the operator requires one', async () => {
         const desired = payload();
         desired.rows[0]!.cells[0]!.value = null;

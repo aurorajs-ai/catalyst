@@ -27,7 +27,7 @@ export class IamChangePasswordMeAccountHandler {
   // No @ApplySchema here, on purpose: the payload is not aggregate-shaped, and the password must
   // be hashed exactly once — by the IamUpdateUserByIdHandler that this handler forwards it to.
   /**
-   * @rule BR-IAM-ACCOUNT-006 — a new password ends every session of the account, the caller's own
+   * @rule BR-IAM-ACCOUNT-016 — a new password ends every session of the account, the caller's own
    * included (revoked by IamUpdateUserByIdHandler).
    * @rule BR-IAM-USER-003 — the current-password check is a login attempt: a failure counts toward
    * the lock, and a locked account is refused exactly like a wrong password.

@@ -153,7 +153,7 @@ export class IamDrizzleUserRepository extends DrizzleCatalystRepository<
    * caller cannot tell which, by design.
    *
    * The filter references `rememberToken`, a masked property: the statement goes through the
-   * masked-property guard and passes only with the caller's exemption (BR-IAM-USER-002).
+   * masked-property guard and passes only with the caller's exemption (BR-IAM-USER-016).
    *
    * Manually maintained.
    */
@@ -193,7 +193,7 @@ export class IamDrizzleUserRepository extends DrizzleCatalystRepository<
    * returns before commit. The snapshot carries the DATABASE clock, so a challenge or a lock is
    * judged on the same clock that wrote it. `decide` throwing rolls the whole thing back. Returns
    * `null` when the user does not exist. The statement filters by id only: never on a masked
-   * column (BR-IAM-USER-002). First `FOR UPDATE` of the backend: a lock is needed because the
+   * column (BR-IAM-USER-016). First `FOR UPDATE` of the backend: a lock is needed because the
    * decision reads state it then rewrites, which no single conditional UPDATE can express.
    *
    * Manually maintained.
