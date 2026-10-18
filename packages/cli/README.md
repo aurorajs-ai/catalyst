@@ -188,7 +188,7 @@ catalyst provision --env dev --full-upgrade
 catalyst provision audit --env dev
 ```
 
-GitHub secrets and variables are prefixed with the upper-case environment name (e.g., `PROD_DEPLOY_SSH_KEY`, `PROD_DEPLOY_SSH_HOST`).
+GitHub secrets and variables are prefixed with the upper-case environment name, with `-` replaced by `_` (e.g., `PROD_DEPLOY_SSH_KEY`, `PROD_DEPLOY_SSH_HOST`; the environment `pre-prod` gives `PRE_PROD_DEPLOY_SSH_KEY`).
 
 # Deploy to Coolify
 

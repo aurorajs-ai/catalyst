@@ -81,7 +81,7 @@ export default class Provision extends Command {
    * its first remote call, so a missing file, key, token or GitHub login stops the run untouched.
    */
   protected async prepareRun(
-    deployment: Extract<ResolvedDeployment, { provider: 'coolify' }>,
+    deployment: ResolvedDeployment,
     logger: LoggerPort,
     fullUpgrade: boolean,
   ): Promise<ProvisionRun> {
@@ -112,7 +112,7 @@ export default class Provision extends Command {
   }
 
   private async provisionCoolify(
-    deployment: Extract<ResolvedDeployment, { provider: 'coolify' }>,
+    deployment: ResolvedDeployment,
     fullUpgrade: boolean,
   ): Promise<void> {
     const { logger, service } = this.createService();

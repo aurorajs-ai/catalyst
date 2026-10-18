@@ -96,7 +96,6 @@ export interface ResolvedDeployment {
   /** Present only when `deployment.backups.destination` is declared. */
   backupDestination?: BackupDestination;
   dnsProvider: 'ionos' | undefined;
-  provider: 'coolify';
   servers: CoolifyServerTarget[];
 }
 
@@ -522,7 +521,6 @@ export function resolveDeployment(
   return {
     ...(backupDestination && { backupDestination }),
     dnsProvider: config.deployment!.dns?.provider as 'ionos' | undefined,
-    provider: 'coolify',
     servers: [...servers.values()],
   };
 }
