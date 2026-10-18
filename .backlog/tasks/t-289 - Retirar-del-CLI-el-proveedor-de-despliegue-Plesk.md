@@ -1,10 +1,10 @@
 ---
 id: T-289
 title: Retirar del CLI el proveedor de despliegue Plesk
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-18 17:04'
-updated_date: '2026-10-18 19:24'
+updated_date: '2026-10-18 20:17'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -86,5 +86,10 @@ Evidencia de los criterios (rama task/T-289, commits 25c3a9ec2..818b21388):
 DoD #2: Prettier no aplica (ningún fichero del diff está en `PRETTIER_WORKSPACES` de `scripts/backlog/close.ts`) y `hr:lint-barrels` no cubre `packages/cli`.
 
 Revisiones: conformidad con la spec (completa), `/security-review` (sin hallazgos), `judgment-day` con dos jueces + `/code-review high` (6 hallazgos verificados y corregidos en 66ade1a1b; re-juicio: aprobado).
+---
+
+created: 2026-10-18 20:17
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

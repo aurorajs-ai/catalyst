@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 19:41'
+updated_date: '2026-10-18 20:21'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,7 +49,6 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-289 [In Progress] - Retirar del CLI el proveedor de despliegue Plesk
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
@@ -57,6 +56,8 @@ EN ESPERA
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
   T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-276
+  T-290 [To Do] - Importar por barrel o justificar los deep-path de @api hacia @app del mismo BC  espera a: T-276
+  T-291 [To Do] - Dejar de emitir el deep-path al graphql del módulo pivote en el detalle generado  espera a: T-255
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
