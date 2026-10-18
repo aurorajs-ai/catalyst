@@ -224,7 +224,7 @@
 
 ## 9. Real-server verification
 
-- [ ] 9.1 On the 1.3 Multipass VMs, run `catalyst provision` (packed CLI) with backups declared on `prod`, once per type: `s3` against MinIO, `sftp` against the SFTP container, `ftps` against the FTPS container, each with and without `encryption: true`. For `azure` and `gcs`, take the CLI-rendered configuration, add the emulator endpoint line by hand, and for `gcs` point the test service-account JSON's `token_uri` at a local token stub (design decision 11), and run the shipped script against Azurite and fake-gcs-server. Verify, per type:
+- [x] 9.1 On the 1.3 Multipass VMs, run `catalyst provision` (packed CLI) with backups declared on `prod`, once per type: `s3` against MinIO, `sftp` against the SFTP container, `ftps` against the FTPS container, each with and without `encryption: true`. For `azure` and `gcs`, take the CLI-rendered configuration, add the emulator endpoint line by hand, and for `gcs` point the test service-account JSON's `token_uri` at a local token stub (design decision 11), and run the shipped script against Azurite and fake-gcs-server. Verify, per type:
   - the timer is active with the declared next run;
   - the configuration is `0600 root`;
   - `catalyst backup run` creates a complete copy with the A4 layout;
@@ -232,7 +232,7 @@
   - `catalyst backup list` shows the copy;
   - with encryption, the files at the destination are not a readable dump or gzip, and a restore succeeds;
   - the verification method matches the backend (hashes on MinIO, Azurite, fake-gcs and SFTP with a shell; `check --download` on FTPS and SFTP without a shell), and the journal of a successful run holds no `ERROR` line.
-- [ ] 9.2 On one VM, verify:
+- [x] 9.2 On one VM, verify:
   - a second `provision` reports 0 backup items;
   - a schedule set 2 minutes ahead produces a copy, and the journal records its success with no `ERROR` line;
   - a copy taken while a writer creates and deletes files in the uploads volume succeeds with a warning line;
@@ -243,8 +243,8 @@
   - a hand-edited `OnCalendar` is drift in `provision audit`, and `provision` restores it;
   - removing the `backups` block removes the timer and leaves the copies;
   - `provision audit` prints the last successful copy, and "no successful copy yet" before the first.
-- [ ] 9.3 Restore on a VM: take a copy, then change a row, add an uploaded file and delete another, then run `catalyst backup restore --env prod --copy <id>`. Verify that the row and both files are as in the copy, that the backend is `running:healthy` and `/api/health` answers 200, and that no restore directory remains. Repeat with an environment without `back.database` (a `files` copy): `list` shows `files`, and the restore touches only the volumes. Then verify that an unknown id exits non-zero with the backend still running and nothing changed, and that a corrupt dump (replaced in a copy at the emulator) fails at the import, leaving the database unchanged, the volumes untouched and the backend running
-- [ ] 9.4 Two projects on one VM, `alpha` and `beta`, both with `prod` backups. Verify that `beta`'s provision leaves `alpha`'s timer, configuration and state unchanged (timestamps), and that both jobs run at the same minute and both produce complete copies. During every run of 9.1–9.4, sample `ps -eo args` on the laptop and the VM, and search `aurora-deploy.log`, the console output and `journalctl` for every destination secret, the encryption password and the restore token. Verify that there are 0 occurrences (AC3, secrets)
+- [x] 9.3 Restore on a VM: take a copy, then change a row, add an uploaded file and delete another, then run `catalyst backup restore --env prod --copy <id>`. Verify that the row and both files are as in the copy, that the backend is `running:healthy` and `/api/health` answers 200, and that no restore directory remains. Repeat with an environment without `back.database` (a `files` copy): `list` shows `files`, and the restore touches only the volumes. Then verify that an unknown id exits non-zero with the backend still running and nothing changed, and that a corrupt dump (replaced in a copy at the emulator) fails at the import, leaving the database unchanged, the volumes untouched and the backend running
+- [x] 9.4 Two projects on one VM, `alpha` and `beta`, both with `prod` backups. Verify that `beta`'s provision leaves `alpha`'s timer, configuration and state unchanged (timestamps), and that both jobs run at the same minute and both produce complete copies. During every run of 9.1–9.4, sample `ps -eo args` on the laptop and the VM, and search `aurora-deploy.log`, the console output and `journalctl` for every destination secret, the encryption password and the restore token. Verify that there are 0 occurrences (AC3, secrets)
 - [ ] 9.5 On the owner's public server (`203.0.113.10`, Ubuntu 26.04), with the real destination of task 1.2 (SFTP at the owner's storage provider, with its `host_key` verified once), follow only the 8.1 guide on the existing deployed project. Verify:
   - a scheduled copy happens at a near schedule;
   - nothing is left on the server after it;

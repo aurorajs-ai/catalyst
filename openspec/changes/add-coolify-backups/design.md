@@ -553,3 +553,70 @@ Measurements. Each one is a task scheduled before the code that depends on it. R
     - retention uses `delete` plus `rmdirs` on each listed expired folder;
     - a skipped hostile member fails the extraction (exit 2), which decision 8 already treats as a failure.
 - **M9. Restore end to end on the owner's public server**, with one real destination that the owner names (task 1.2: SFTP at the owner's storage provider): provision, a scheduled copy at a near schedule, nothing left on the server, `list`, a data change (a row and an uploaded file), then `restore` of the copy, the row and the file as in the copy, and the backend healthy. Also the durations of a run and a restore.
+- **Verification [tasks 9.1-9.4, 2026-10-18].** VM `t1603-2404` (Ubuntu 24.04, Coolify 4.4.6, the emulators of the measurement setup). Scripts `t91.sh` … `t94scan.sh` and the console log `g9/console.log` are in the session scratchpad (`t1603/`), outside the repository.
+  - **Setup.**
+    - **CLI:** this branch at `b9d086004`, built and packed with `npm pack --ignore-scripts` (prepack would rewrite `README.md`), then installed from the tarball into a scratch prefix. `dist` and `oclif.manifest.json` were deleted afterwards.
+    - **What runs as shipped:** `catalyst backup list|run|restore` and `catalyst provision audit` run from the installed binary.
+    - **What is stubbed:** `catalyst provision` runs the installed command class through a scratch runner (`pack/prefix/run-provision.mjs`, the group-7 pattern). It stubs only `ensureApplications`, the layer that would create the applications and write GitHub secrets, which returns the uuids of applications that already exist. The server layer (Ansible with the `backup` role), `readBackupSecrets` and `CoolifyBackupAdapter` are the shipped code.
+    - **Backends:** stand-ins created through the Coolify API. `nginx:1.27-alpine` with the two uploads volumes (owner 1000) serves `/api/health` (`200`, a Coolify file storage) and uses it as its health check. Projects `t1603`/`rst` (with PostgreSQL), `alpha` (its own PostgreSQL) and `beta` (no database).
+    - **Secrets** were read into environment variables inside each script process and never printed. The SFTP key and the GCS service-account JSON are throwaway emulator files (`0600`) named by the `*_FILE` variables.
+  - **9.1, every type, without and with `encryption: true`:** MinIO (`s3`), SFTP without a shell (password), SFTP with a shell (`CATALYST_BACKUP_SFTP_KEY_FILE`), FTPS (pure-ftpd, trusted test CA), Azurite and fake-gcs. For the last two, after `provision` the rendered `<project>.rclone.conf` got one hand-added `endpoint = …` line (fake-gcs: plus the local token stub named by the JSON's `token_uri`). Per case:
+    - `provision` exits 0 and reports `backup: wrote the destination configuration of <project>` and `backup: wrote the backup settings of prod`.
+    - The timer is `active`, with `OnCalendar=*-*-* 04:15:00` as its next elapse. `<project>.rclone.conf` and `<project>.prod.conf` are `600 root`.
+    - `catalyst backup run` exits 0, prints `COPY=<id>` and holds no `ERROR` line. The destination holds `<project>/prod/<YYYYMMDDTHHMMSSZ>-<id>/` with `database.dmp`, `uploads-public.tar.gz`, `uploads-private.tar.gz` and `manifest`, with `.bin` added under encryption.
+    - `/var/lib/catalyst-backup/<identity>/` holds only `last-success`.
+    - `catalyst backup list` shows the copy (`db+files`, 2.8 MiB).
+    - **With encryption:** every file at the destination starts with `RCLONE\0\0`, and the archive has no gzip magic (`52 43`). `catalyst backup restore` exits 0, and the backend is `running:healthy` with `/api/health` `200`.
+    - **The same job through `systemctl start catalyst-backup@<identity>.service`:** exit 0, a journal of 10 to 14 lines with 0 `ERROR` lines, ending `Deactivated successfully` / `Finished …`.
+    - **Verification command**, sampled from `ps -eo args` on the VM:
+      - `rclone check --one-way` on MinIO, Azurite, fake-gcs and SFTP with a shell;
+      - `rclone cryptcheck --one-way` on the same four with encryption;
+      - `rclone check --one-way --download` on SFTP without a shell and on FTPS, with and without encryption.
+    - rclone's NOTICE summary reaches the journal as `INFO+2: … 0 differences found` / `… N matching files` (plus empty lines), with no `ERROR`.
+  - **Defect D1 (`backup list`):** the CLI fails the whole command (exit 2, `The backup script printed an unexpected copy list.`) when any folder of the identity lacks a readable `manifest`.
+    - **Cause:** `rclone cat <folder>/manifest` exits 0 with empty output when the object does not exist, so the script's `|| continue` never fires. It prints `<id>\t<T>\t0\t` with no contents, and the CLI rejects the row.
+    - **Measured three ways, on two backends:**
+      - an incomplete folder (only `database.dmp`) on fake-gcs;
+      - a destination switched from plain to `encryption: true` that still holds plain copies (MinIO);
+      - the reverse switch (MinIO).
+    - **Consequence:** decision 5's "a folder without a manifest is never listed" does not hold. A copy in progress (a scheduled run while someone lists) or a failed run whose cleanup could not delete the folder breaks `list`.
+    - `restore` of such an id still exits 4 with nothing changed, because it requires a `contents` line.
+    - From here on 9.1 used one project per mode (`<base>` and `<base>e`).
+  - **9.2** (project `sftpn`, SFTP without a shell, unless noted):
+    - **Second `provision`:** `0 item(s) changed` and `0 application item(s) changed`.
+    - **Schedule 2 minutes ahead:** the timer fired at `03:18:01`, `last-success` moved to the new id, and the journal has 14 lines, 0 `ERROR`, `COPY=6ncx5uvm76`, `Finished`.
+    - **A writer creating and deleting files in `uploads-public` during `backup run`:** exit 0 with `warning: files of uploads-public changed while they were archived`.
+    - **Dump failure** (`POSTGRES_DB=no_such_db` written by hand into the settings): the CLI exits non-zero with `catalyst-backup: database dump failed.` and 0 `ERROR` lines. The sampler saw 0 rclone processes for the project, and the SFTP server logged 0 sessions. The work directory is gone.
+    - **Destination stopped (`docker stop emu-sftp`):** the unit fails (`Result=exit-code`, status 1), and the journal has `catalyst-backup: upload failed` and rclone's `connection refused` lines. The work directory is gone, and `list` shows the same 4 copies as before.
+    - **Invalid schedule** (`every night`, new project `badsch`): `provision` exits 1 with `backup schedule of badsch.prod "every night" is not valid: Failed to parse calendar specification 'every night': Invalid argument. Fix environments.prod.backups.schedule in aurora.yaml.`, and no `catalyst-backup-badsch.prod.timer` exists.
+    - **Host key changed** (SFTP container recreated):
+      - the unit fails after `uploading the copy`, with `knownhosts: key mismatch` in the journal;
+      - 0 files reach the server, and the work directory is gone;
+      - `provision audit` still prints the previous last success (`9qt6dv84wk`);
+      - after declaring the new `ssh-keyscan` line, `provision` reports 1 item (the `known_hosts` file), and the next `backup run` exits 0.
+    - **`OnCalendar` edited by hand:** `provision audit` exits non-zero with `drift in backup: Write the backup timers`. `provision` restores `*-*-* 04:15:00`, and the next audit says `No drift`.
+    - **`backups` block removed:** `provision` reports `Stop the timers of the unscheduled identities` and `Remove the timer files …`. The timer file is gone and the timer `inactive`, and the copy folders at the destination are unchanged.
+    - **Audit and the last copy** (new project `fresh`): before its first copy the audit prints `no successful copy yet`; after it, `last successful backup 2026-10-18T01:20:50.000Z (ewvz8nzyka)`. The audit exit code is 0 both times.
+  - **9.3:**
+    - **`db+files` copy (project `rst`):** after the copy, the first row was changed, a file added and `keep-b.txt` deleted. `catalyst backup restore` printed downloading, stopping, importing, restoring both volumes, starting, then `Restored copy …`, with exit 0. The row is back, the added file is gone, and `keep-b.txt` is back as `600 1000:1000`. The backend is `running:healthy` (Coolify) with `/api/health` `200`, and no restore directory remains.
+    - **Unknown id** `2222222222`: exit non-zero, `There is no complete copy 2222222222 for prod.`. The same container keeps running, and the state is unchanged. A malformed id is rejected by the CLI before any remote call.
+    - **Corrupt dump** (the copy's `database.dmp` replaced at the emulator by a same-size file with its first 4 KiB zeroed, so verification and manifest sizes pass): the restore exits non-zero after the import failed. The database (changed row) and the volumes (a marker file) are unchanged. The trap restarted the backend (`running:healthy`, `/api/health` `200`) about 12 s after the command returned, and no restore directory remains.
+    - **Defect D2:** the CLI reports `catalyst-backup: starting the backend again.` instead of the failed step. The script prints `database import failed` and then, from its trap, `starting the backend again`, and the CLI shows only the last stderr line. Decision 8 and the guide say the error names the failed step.
+    - **Observed, not a product claim:** the trap's start is not awaited, so the command returns while the backend is still deploying. A second restore started at once (my first pass) stopped that deployment; Coolify then failed it (`no such object` in the health check), and the second restore reported `start failed` although its data was restored. Waiting for the backend avoided it.
+    - **`files` copy (project `beta`, no database):** the settings hold `CONTENTS=files` and no `POSTGRES_*`. `run` archives only the volumes, and `list` shows `files`. `restore` printed no import step, restored the volume (the added file gone, `keep-b.txt` back as `600 1000:1000`), and left both databases on the VM unchanged; the backend is healthy.
+  - **9.4:**
+    - **Two projects, one schedule:** `alpha` (`db+files`, MinIO, encrypted) and `beta` (`files`, MinIO) were both scheduled at `03:35:00`. `beta`'s `provision` left `alpha`'s timer file, `rclone.conf`, `prod.conf`, `last-success` (mtimes, modes, owners) and the timer's `ActiveEnterTimestamp` and calendar byte-identical.
+    - **Both jobs ran:** both started at `03:35:02`, both logged `COPY=` and `Finished` at `03:35:03` with 0 `ERROR` lines, and both `list` the new copy. An encrypted run and restore of `alpha` exit 0.
+    - **Secret scans over all of 9.1-9.4:**
+      - **Scanned:** `ps -eo args` sampled every 0.2 s on the laptop (4.08 M lines) and every 0.05 s on the VM (4.97 M lines, after the first 9.1 case at 0.2 s); the console output (2217 lines); every `aurora-deploy.log`; and the VM journal since the start (22 477 lines).
+      - **Zero occurrences of:**
+        - the S3 access and secret keys;
+        - the FTPS password;
+        - a body line of the SFTP private key;
+        - a body line of the GCS service-account key;
+        - the Azurite key;
+        - the encryption password of the final run (a fresh `provision`, `run`, `restore` and timer run of `alpha` in the scanning process);
+        - anything shaped like a Coolify token (`<id>|<40+ chars>`).
+      - **The SFTP password** appears 3 times, all in the VM sampler, all in the `docker run … -e USER_PASSWORD=…` of the test harness that recreated the emulator in 9.2. It is never in a product process, log or journal line.
+      - **Limit:** the encryption passwords of the 9.1 runs lived only in their own processes, so they could not be searched afterwards.
+      - The samplers caught 2261 laptop lines of `catalyst backup restore`, 6078 VM lines of `catalyst-backup restore` and 95 of `curl … --config -`.
