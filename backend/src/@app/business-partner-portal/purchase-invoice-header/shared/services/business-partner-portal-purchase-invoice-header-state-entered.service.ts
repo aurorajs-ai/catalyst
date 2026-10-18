@@ -1,4 +1,4 @@
-import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
 import type { AutomationStateMachineStateSnapshot } from '@bridges/automation/state-machine/index.js';
 import { Injectable } from '@nestjs/common';
 import {

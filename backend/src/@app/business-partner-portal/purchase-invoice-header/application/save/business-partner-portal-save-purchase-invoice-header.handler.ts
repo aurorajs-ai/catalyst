@@ -35,8 +35,6 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceReviewWritePlan,
 } from '../../shared/functions/business-partner-portal-build-purchase-invoice-review-write-plan.function.js';
 import { businessPartnerPortalDerivePurchaseInvoiceReview } from '../../shared/functions/business-partner-portal-derive-purchase-invoice-review.function.js';
-// Leaf imports, not the `shared` barrel: the edition service reaches the identification services, and
-// a barrel import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
   type BusinessPartnerPortalPurchaseInvoiceHeaderEditionMeta,
