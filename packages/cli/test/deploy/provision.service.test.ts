@@ -53,6 +53,7 @@ class FakeBackups implements BackupPort {
   failures = new Map<string, Error>();
   readonly items = new Map<string, PlatformItem[]>();
   readonly last = new Map<string, BackupCopy | undefined>();
+  readonly lastFailures = new Map<string, Error>();
   readonly lastRead: string[] = [];
 
   async ensureBackups(target: CoolifyEnvironmentTarget, resources: ApplicationResources): Promise<PlatformItem[]> {
@@ -69,6 +70,10 @@ class FakeBackups implements BackupPort {
   async lastSuccess(target: CoolifyEnvironmentTarget): Promise<BackupCopy | undefined> {
     events.push(`last ${target.name}`);
     this.lastRead.push(target.name);
+    const failure = this.lastFailures.get(target.name);
+    if (failure) {
+      throw failure;
+    }
 
     return this.last.get(target.name);
   }
@@ -279,6 +284,7 @@ function arrange(
   fakeBackups.failures.clear();
   fakeBackups.items.clear();
   fakeBackups.last.clear();
+  fakeBackups.lastFailures.clear();
   fakeBackups.lastRead.length = 0;
   const platform = new FakePlatform();
   const shell = new FakeRemoteShell();
@@ -695,6 +701,23 @@ describe('ProvisionService', () => {
       const report = await service.audit([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])]);
 
       expect(logger.infos.join('\n')).to.include('no successful copy yet');
+      expect(report.clean).to.equal(true);
+    });
+
+    it('warns that the last copy is unknown when reading it fails, and the audit goes on with the same result', async () => {
+      const { logger, service } = arrange();
+      fakeBackups.lastFailures.set('prod', new Error('The backup command for prod failed on 203.0.113.10 (exit code 1).'));
+      fakeBackups.last.set('qa', { date: new Date('2026-10-17T03:01:12Z'), id: 'abcdefghjk' });
+
+      const report = await service.audit([
+        withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST)), declaresBackups(envTarget('qa', HOST))]),
+      ]);
+
+      expect(logger.warnings).to.include(
+        `${HOST}/prod: last backup unknown: The backup command for prod failed on 203.0.113.10 (exit code 1).`,
+      );
+      expect(logger.infos.join('\n')).to.include('abcdefghjk');
+      expect(fakeBackups.lastRead).to.deep.equal(['prod', 'qa']);
       expect(report.clean).to.equal(true);
     });
 

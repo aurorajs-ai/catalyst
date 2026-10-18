@@ -7,7 +7,6 @@ const IDENTIFIER = /^\w+$/;
 
 export type EnvironmentSettingsInput = {
   backendUuid: string;
-  encrypted: boolean;
   retentionDays: number;
 } & (
   | { contents: 'db+files'; postgres: { database: string; user: string; uuid: string } }
@@ -27,7 +26,7 @@ function assertMatches(key: string, value: string, pattern: RegExp): void {
  * restores after the application is recreated.
  */
 export function renderEnvironmentSettings(input: EnvironmentSettingsInput): string {
-  const { backendUuid, contents, encrypted, postgres, retentionDays } = input;
+  const { backendUuid, contents, postgres, retentionDays } = input;
   const withDatabase: BackupContents = 'db+files';
 
   assertMatches('BACKEND_UUID', backendUuid, UUID);
@@ -49,7 +48,7 @@ export function renderEnvironmentSettings(input: EnvironmentSettingsInput): stri
   }
 
   const volumes = UPLOAD_VOLUMES.map((volume) => `${backendUuid}-${volume.name}:${volume.name}`);
-  lines.push(`RETENTION_DAYS=${retentionDays}`, `ENCRYPTED=${encrypted}`, `VOLUMES=${volumes.join(' ')}`);
+  lines.push(`RETENTION_DAYS=${retentionDays}`, `VOLUMES=${volumes.join(' ')}`);
 
   return `${lines.join('\n')}\n`;
 }

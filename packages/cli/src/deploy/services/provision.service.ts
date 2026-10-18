@@ -292,20 +292,29 @@ export class ProvisionService {
     return { onlyByPush: result.appliesOnlyByPush, roles: result.appliesAtNextDeployment };
   }
 
-  /** Informs, never judges: a missing copy is not drift, so the audit result does not change. */
+  /**
+   * Informs, never judges: a missing copy is not drift, and a copy that cannot be read is a warning,
+   * so neither changes the audit result nor stops the audit of the other environments.
+   */
   private async reportLastBackups(server: CoolifyServerTarget): Promise<void> {
     for (const environment of server.environments) {
       if (!environment.backups) {
         continue;
       }
 
-      // eslint-disable-next-line no-await-in-loop
-      const last = await this.inEnvironment(server, environment, () => this.ports.backups.lastSuccess(environment));
-      this.ports.logger.info(
-        last
-          ? `${server.host}/${environment.name}: last successful backup ${last.date.toISOString()} (${last.id})`
-          : `${server.host}/${environment.name}: no successful copy yet`,
-      );
+      const label = `${server.host}/${environment.name}`;
+
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const last = await this.ports.backups.lastSuccess(environment);
+        this.ports.logger.info(
+          last
+            ? `${label}: last successful backup ${last.date.toISOString()} (${last.id})`
+            : `${label}: no successful copy yet`,
+        );
+      } catch (error) {
+        this.ports.logger.warn(`${label}: last backup unknown: ${(error as Error).message}`);
+      }
     }
   }
 }

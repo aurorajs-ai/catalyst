@@ -37,38 +37,22 @@ function buildBackupVars(
   target: CoolifyServerTarget,
   destination: BackupDestination | undefined,
 ): Pick<PlaybookVars, 'backup_known_hosts' | 'backup_schedules' | 'backup_unscheduled'> {
-  const schedules = new Map<string, string>();
-  const unscheduled = new Set<string>();
-  const projects = new Set<string>();
-
-  for (const environment of target.environments) {
-    const identity = deployIdentity(environment.project.name, environment.name);
-
-    if (!environment.backups) {
-      unscheduled.add(identity);
-      continue;
-    }
-
-    if (schedules.has(identity)) {
-      throw new Error(`Two backup schedules were given for "${identity}".`);
-    }
-
-    schedules.set(identity, environment.backups.schedule);
-    projects.add(environment.project.name);
-  }
-
+  const scheduled = target.environments.filter((environment) => environment.backups);
+  const unscheduled = target.environments.filter((environment) => !environment.backups);
+  // One aurora.yaml is one project: every environment of the server carries the same name.
+  const [first] = scheduled;
   const knownHosts =
-    destination?.type === 'sftp'
-      ? [...projects].sort().map((project) => ({ line: destination.hostKey, project }))
-      : [];
+    destination?.type === 'sftp' && first ? [{ line: destination.hostKey, project: first.project.name }] : [];
+  const identityOf = (environment: CoolifyServerTarget['environments'][number]): string =>
+    deployIdentity(environment.project.name, environment.name);
 
   /* eslint-disable camelcase -- Ansible variable names are snake_case */
   return {
     backup_known_hosts: knownHosts,
-    backup_schedules: [...schedules]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([identity, schedule]) => ({ identity, schedule })),
-    backup_unscheduled: [...unscheduled].sort((a, b) => a.localeCompare(b)),
+    backup_schedules: scheduled
+      .map((environment) => ({ identity: identityOf(environment), schedule: environment.backups!.schedule }))
+      .sort((a, b) => a.identity.localeCompare(b.identity)),
+    backup_unscheduled: unscheduled.map((environment) => identityOf(environment)).sort((a, b) => a.localeCompare(b)),
   };
   /* eslint-enable camelcase */
 }

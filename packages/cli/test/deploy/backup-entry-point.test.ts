@@ -26,30 +26,34 @@ describe('the backup entry point', () => {
       const text = renderEnvironmentSettings({
         backendUuid: 'abc123',
         contents: 'files',
-        encrypted: false,
         retentionDays: 30,
       });
 
       expect(text).to.equal(
-        `CONTENTS=files\nBACKEND_UUID=abc123\nRETENTION_DAYS=30\nENCRYPTED=false\nVOLUMES=${volumes}\n`,
+        `CONTENTS=files\nBACKEND_UUID=abc123\nRETENTION_DAYS=30\nVOLUMES=${volumes}\n`,
       );
+    });
+
+    it('holds no encryption key: the mode is the remote type of the destination configuration', () => {
+      const text = renderEnvironmentSettings({ backendUuid: 'abc123', contents: 'files', retentionDays: 30 });
+
+      expect(text).to.not.match(/ENCRYPTED/i);
     });
 
     it('adds the three POSTGRES keys, in order, with db+files', () => {
       const text = renderEnvironmentSettings({
         backendUuid: 'abc123',
         contents: 'db+files',
-        encrypted: true,
         postgres,
         retentionDays: 7,
       });
 
       expect(text).to.equal(
-        `CONTENTS=db+files\nBACKEND_UUID=abc123\nPOSTGRES_UUID=pg456\nPOSTGRES_DB=prod_db\nPOSTGRES_USER=prod_user\nRETENTION_DAYS=7\nENCRYPTED=true\nVOLUMES=${volumes}\n`,
+        `CONTENTS=db+files\nBACKEND_UUID=abc123\nPOSTGRES_UUID=pg456\nPOSTGRES_DB=prod_db\nPOSTGRES_USER=prod_user\nRETENTION_DAYS=7\nVOLUMES=${volumes}\n`,
       );
     });
 
-    const base = { backendUuid: 'abc123', contents: 'files', encrypted: false, retentionDays: 30 } as const;
+    const base = { backendUuid: 'abc123', contents: 'files', retentionDays: 30 } as const;
     const invalid: Array<[string, () => unknown]> = [
       ['a backend uuid with a newline', () => renderEnvironmentSettings({ ...base, backendUuid: 'abc\nCONTENTS=db+files' })],
       ['an uppercase backend uuid', () => renderEnvironmentSettings({ ...base, backendUuid: 'ABC' })],

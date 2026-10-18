@@ -11,7 +11,7 @@ conf_dir=/etc/catalyst/backup
 state_dir=/var/lib/catalyst-backup
 lock_dir=/run/lock
 # GNU tar: BusyBox exits 1 on a vanished file and keeps no symlink owner. Pinned by index digest, so
-# Coolify's docker cleanup leaves it in place (vars/pins.yml holds the same value).
+# Coolify's docker cleanup leaves it in place. This is the only place that holds the pin.
 helper_image='debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f'
 alphabet=23456789abcdefghjkmnpqrstuvwxyz
 api=http://localhost:8000/api/v1
@@ -27,8 +27,8 @@ usage() {
   err "$1"
   exit 2
 }
-# A restore defers the message: its trap prints cleanup lines, and the CLI reports the LAST stderr
-# line, which must name the failed step.
+# `run` and `restore` defer the message: their trap prints cleanup lines, and the CLI reports the
+# LAST stderr line, which must name the failed step.
 failed_step=''
 defer_failure=0
 fail() {
@@ -171,7 +171,6 @@ pg_uuid=$(setting POSTGRES_UUID)
 pg_db=$(setting POSTGRES_DB)
 pg_user=$(setting POSTGRES_USER)
 retention=$(setting RETENTION_DAYS)
-encrypted=$(setting ENCRYPTED)
 volumes=$(setting VOLUMES)
 case "$contents" in
   db+files) [ -n "$pg_uuid" ] && [ -n "$pg_db" ] && [ -n "$pg_user" ] || {
@@ -197,27 +196,54 @@ for pair in $volumes; do
   esac
 done
 
+# The project's rclone configuration is the one place that says how copies are stored: `remote_type`
+# is the type of the used remote (`crypt` encrypts, `alias` does not), and `dest_root` is the base
+# remote and the destination's path, which the used remote wraps. Both are written by the CLI; one
+# that is missing or foreign is a destination that was never set up (a local path would be listed).
+conf_value() {
+  awk -v section="[$1]" -v key="$2" '
+    $0 == section { on = 1; next }
+    /^\[/ { on = 0 }
+    on && $1 == key && $2 == "=" { sub(/^[^=]*= /, ""); print; exit }
+  ' "$rclone_conf"
+}
+remote_type=$(conf_value "catalyst-$project" type)
+dest_root=$(conf_value "catalyst-$project" remote)
+case "$remote_type:$dest_root" in
+  alias:"$base_remote"* | crypt:"$base_remote"*) ;;
+  *)
+    err "the destination configuration of $project is incomplete"
+    exit 3
+    ;;
+esac
+
 rc() { rclone "$@" --config "$rclone_conf"; }
 
-# ---- list --------------------------------------------------------------------------------------
-
-# The folders of the identity that match the copy layout, newest first. SFTP and FTPS exit 3 (rclone's
-# "directory not found") before the first copy exists: that is no copies, not a failure, and its
-# error lines are not echoed. Any other failure shows rclone's own message.
-copy_folders() {
-  listing_err=$(mktemp) || return 1
-  listing=$(rc lsf --dirs-only "$remote$project/$env/" 2> "$listing_err")
-  listing_status=$?
-  case "$listing_status" in
-    0 | 3) ;;
+# A read where rclone's exit 3 ("directory not found": SFTP and FTPS, when the folder or the file is
+# not there) means nothing is there: empty output, and its error lines are not echoed. Object stores
+# exit 0 with empty output for the same case (measured on MinIO and fake-gcs). Any other exit is a
+# real failure (wrong encryption password, network, credentials) and shows rclone's own message.
+rc_read() {
+  read_err=$(mktemp) || return 1
+  read_out=$(rc "$@" 2> "$read_err")
+  read_status=$?
+  case "$read_status" in
+    0) printf '%s\n' "$read_out" ;;
+    3) ;;
     *)
-      cat "$listing_err" >&2
-      rm -f "$listing_err"
+      cat "$read_err" >&2
+      rm -f "$read_err"
       return 1
       ;;
   esac
-  rm -f "$listing_err"
-  [ "$listing_status" = 0 ] || listing=''
+  rm -f "$read_err"
+}
+
+# ---- list --------------------------------------------------------------------------------------
+
+# The folders of the identity that match the copy layout, newest first.
+copy_folders() {
+  listing=$(rc_read lsf --dirs-only "$remote$project/$env/") || return 1
   printf '%s\n' "$listing" | python3 -c '
 import re, sys
 pattern = re.compile(r"^\d{8}T\d{6}Z-[" + sys.argv[1] + r"]{10}/$")
@@ -230,10 +256,10 @@ for line in sorted(sys.stdin.read().split("\n"), reverse=True):
 if [ "$sub" = list ]; then
   folders=$(copy_folders) || fail 'listing the copies'
   for folder in $folders; do
-    # rclone cat of a missing file exits 0 with EMPTY output (measured on MinIO and fake-gcs), and a
-    # folder written in the other encryption mode reads as garbage: a folder is a copy only when
-    # its manifest reads and starts with `contents <db+files|files>`.
-    manifest=$(rc cat "$remote$project/$env/${folder}manifest") || continue
+    # A missing manifest reads as empty, and a folder written in the other encryption mode reads as
+    # empty or garbage: a folder is a copy only when its manifest starts with
+    # `contents <db+files|files>`. A manifest that cannot be read at all is a failure.
+    manifest=$(rc_read cat "$remote$project/$env/${folder}manifest") || fail 'reading the manifest'
     case "$(printf '%s\n' "$manifest" | sed -n '1s/^contents //p')" in
       db+files | files) ;;
       *) continue ;;
@@ -275,7 +301,7 @@ verify() {
     *) return 1 ;;
   esac
   if [ "$hashed" = 1 ]; then
-    if [ "$encrypted" = true ]; then rc cryptcheck --one-way "$1" "$remote$2/"; else rc check --one-way "$1" "$remote$2/"; fi
+    if [ "$remote_type" = crypt ]; then rc cryptcheck --one-way "$1" "$remote$2/"; else rc check --one-way "$1" "$remote$2/"; fi
   else
     rc check --one-way --download "$1" "$remote$2/"
   fi
@@ -313,9 +339,12 @@ if [ "$sub" = run ]; then
       rc delete "$remote$folder/" || :
       rc rmdirs "$remote$folder/" || :
     fi
+    [ -z "$failed_step" ] || err "$failed_step failed"
   }
+  defer_failure=1
   trap cleanup_run EXIT
-  trap 'exit 1' INT TERM HUP
+  # An SSH session without a tty may deliver PIPE, or nothing, when the client goes away.
+  trap 'exit 1' INT TERM HUP PIPE
 
   rm -rf "$work"
   mkdir -p "$work" || fail 'creating the work directory'
@@ -364,9 +393,12 @@ if [ "$sub" = run ]; then
   mv -f "$tmp" "$last_file" || fail 'recording the success'
   log "COPY=$copy"
 
-  # Retention, last: only folders this run listed, named like a copy, older than retention_days.
+  # Retention, last: only folders this run listed, named like a copy, older than retention_days. It
+  # goes through the base remote: the folder names are the same in both modes, and a crypt remote
+  # skips the plain folders of a previous mode, which would then never expire.
   log 'applying the retention'
-  folders=$(rc lsf --dirs-only "$remote$project/$env/") || fail 'retention listing'
+  retention_dir="${dest_root%/}/$project/$env"
+  folders=$(rc lsf --dirs-only "$retention_dir/") || fail 'retention listing'
   expired=$(printf '%s\n' "$folders" | python3 -c '
 import re, sys
 from datetime import datetime, timedelta
@@ -380,7 +412,7 @@ for line in sys.stdin.read().split("\n"):
 ' "$started" "$retention" "$alphabet" "$started-$copy/") || fail 'retention'
   failed=0
   for old in $expired; do
-    rc delete "$remote$project/$env/$old" && rc rmdirs "$remote$project/$env/$old" || failed=1
+    rc delete "$retention_dir/$old" && rc rmdirs "$retention_dir/$old" || failed=1
   done
   [ "$failed" = 0 ] || fail 'retention'
   exit 0
@@ -441,7 +473,7 @@ for candidate in $folders; do
   esac
 done
 manifest=''
-[ -z "$folder" ] || manifest=$(rc cat "$remote$project/$env/$folder/manifest") || manifest=''
+[ -z "$folder" ] || manifest=$(rc_read cat "$remote$project/$env/$folder/manifest") || fail 'reading the manifest'
 copy_contents=$(printf '%s\n' "$manifest" | sed -n '1s/^contents //p')
 case "$copy_contents" in
   db+files | files) ;;
@@ -452,12 +484,12 @@ case "$copy_contents" in
 esac
 [ "$copy_contents" = files ] || [ -n "$pg_uuid" ] || {
   err "the copy holds a database but the settings of $identity declare none"
-  exit 3
+  exit 1
 }
 
 defer_failure=1
 trap cleanup_restore EXIT
-trap 'exit 1' INT TERM HUP
+trap 'exit 1' INT TERM HUP PIPE
 
 rm -rf "$restore_dir"
 mkdir -p "$restore_dir" || fail 'creating the restore directory'

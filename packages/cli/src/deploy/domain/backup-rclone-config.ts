@@ -31,6 +31,17 @@ function remotePath(destination: BackupDestination): string {
   }
 }
 
+/**
+ * The signature algorithms rclone may negotiate for the declared host key: its own type, except an
+ * `ssh-rsa` key, whose type names the SHA-1 signature current OpenSSH refuses. The same RSA key
+ * signs as `rsa-sha2-*`. rclone reads the list space separated (a comma makes it one name).
+ */
+function hostKeyAlgorithms(hostKey: string): string {
+  const keyType = hostKey.split(' ')[1];
+
+  return keyType === 'ssh-rsa' ? 'rsa-sha2-512 rsa-sha2-256' : keyType;
+}
+
 function mismatch(credentials: string, destination: string): Error {
   return new Error(`The ${credentials} credentials do not match the ${destination} backup destination.`);
 }
@@ -112,7 +123,7 @@ function baseEntries(destination: BackupDestination, secrets: BackupDestinationS
         ...login,
         ['known_hosts_file', knownHostsPath(project)],
         // The server offers several key types: without this rclone negotiates one the file lacks.
-        ['host_key_algorithms', destination.hostKey.split(' ')[1]],
+        ['host_key_algorithms', hostKeyAlgorithms(destination.hostKey)],
       ];
     }
   }

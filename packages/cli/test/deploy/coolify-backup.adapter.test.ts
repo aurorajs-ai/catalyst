@@ -192,7 +192,6 @@ describe('CoolifyBackupAdapter', () => {
         `${SUDO_PASSWORD}\n${renderEnvironmentSettings({
           backendUuid: 'backend1',
           contents: 'db+files',
-          encrypted: false,
           postgres: { database: 'prod_db', user: 'prod_user', uuid: 'pg1' },
           retentionDays: 30,
         })}`,
@@ -261,7 +260,7 @@ describe('CoolifyBackupAdapter', () => {
       expect(server.all).to.have.length(0);
     });
 
-    it('marks the settings of an encrypted destination, and carries the encryption password only in the configuration', async () => {
+    it('carries the encryption password only in the destination configuration, never in the settings', async () => {
       const encrypted = { ...DESTINATION, encryption: true } as BackupDestination;
       const secrets = { ...SECRETS, encryptionPassword: ENCRYPTION_PASSWORD };
       const { adapter, server } = rig({ destination: encrypted, secrets });
@@ -271,7 +270,8 @@ describe('CoolifyBackupAdapter', () => {
       await adapter.ensureBackups(target(), RESOURCES);
 
       expect(server.scripts[0].stdin).to.include(`password = ${ENCRYPTION_PASSWORD}`);
-      expect(server.scripts[1].stdin).to.include('ENCRYPTED=true');
+      expect(server.scripts[0].stdin).to.include('type = crypt');
+      expect(server.scripts[1].stdin).to.not.include('ENCRYPTED');
       expect(server.scripts[1].stdin).to.not.include(ENCRYPTION_PASSWORD);
     });
 
@@ -392,6 +392,18 @@ describe('CoolifyBackupAdapter', () => {
       const message = await rejection(adapter.restoreCopy(target(), ID));
 
       expect(message).to.include('database import failed');
+      expect(server.revoked).to.equal(1);
+    });
+
+    it('reports a copy that holds a database although the settings declare none as a failure, not as "not set up"', async () => {
+      const { adapter, server } = rig({ secrets: false });
+      const reason = 'catalyst-backup: the copy holds a database but the settings of alpha.prod declare none';
+      server.answers.set('restore', { exitCode: 1, stderr: `${reason}\n`, stdout: '' });
+
+      const message = await rejection(adapter.restoreCopy(target(), ID));
+
+      expect(message).to.include('the copy holds a database but the settings of alpha.prod declare none');
+      expect(message).to.not.include('not set up');
       expect(server.revoked).to.equal(1);
     });
 

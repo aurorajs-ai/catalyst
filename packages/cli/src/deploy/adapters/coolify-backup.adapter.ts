@@ -96,7 +96,6 @@ export class CoolifyBackupAdapter implements BackupPort {
 
     const common = {
       backendUuid: resources.backendUuid,
-      encrypted: destination.encryption,
       retentionDays: backups.retentionDays,
     };
     const { database } = target.back;

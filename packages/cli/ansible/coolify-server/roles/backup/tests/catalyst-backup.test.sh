@@ -35,6 +35,8 @@ TOKEN='42|AbCdEf0123456789AbCdEf0123456789AbCdEf0123456789'
 # rclone: argv (one call per line) and stdin are logged. A remote `name:path` maps to $FAKE_DEST/path.
 # FAKE_HASHES: hashes the base backend reports. FAKE_FAIL: the subcommand that fails (copy leaves a
 # partial folder). FAKE_HOSTKEY=1: every remote command fails like a changed SFTP host key.
+# FAKE_CRYPT=1: the crypt remote `catalyst-alpha:` lists and deletes only folders that hold .bin files.
+# A missing file reads as exit 0 with empty output (object stores) or, with FAKE_CAT_EXIT3=1, as exit 3.
 cat > "$work/bin/rclone" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$FAKE_LOG/rclone.argv"
@@ -71,6 +73,7 @@ first=$(printf '%s\n' "$args" | sed -n 2p)
 second=$(printf '%s\n' "$args" | sed -n 3p)
 path_of() {
   case "$1" in
+    catalyst-*-base:bkt/*) printf '%s/%s' "$FAKE_DEST" "${1#*:bkt/}" ;;
     catalyst-*:*) printf '%s/%s' "$FAKE_DEST" "${1#*:}" ;;
     *) printf '%s' "$1" ;;
   esac
@@ -131,7 +134,13 @@ case "$cmd" in
     }
     dir=$(path_of "$first")
     for d in "$dir"/*/; do
-      [ -d "$d" ] && printf '%s/\n' "$(basename "$d")"
+      [ -d "$d" ] || continue
+      case "$first" in
+        catalyst-alpha:*)
+          [ "${FAKE_CRYPT:-}" = 1 ] && ! ls "$d"*.bin > /dev/null 2>&1 && continue
+          ;;
+      esac
+      printf '%s/\n' "$(basename "$d")"
     done
     exit 0
     ;;
@@ -139,10 +148,22 @@ case "$cmd" in
     # Measured on MinIO and fake-gcs: a missing file is exit 0 and EMPTY output, not an error.
     case "$first" in *"${FAKE_CAT_EMPTY:-@none@}"*) exit 0 ;; esac
     file=$(path_of "$first")
-    [ -f "$file" ] || exit 1
+    [ -f "$file" ] || {
+      [ "${FAKE_CAT_EXIT3:-}" = 1 ] && {
+        echo 'ERROR : error listing: directory not found' >&2
+        exit 3
+      }
+      exit 0
+    }
     cat "$file"
     ;;
   delete)
+    case "$first" in
+      catalyst-alpha:*) [ "${FAKE_CRYPT:-}" = 1 ] && {
+        rm -f "$(path_of "$first")"/*.bin
+        exit 0
+      } ;;
+    esac
     rm -f "$(path_of "$first")"/*
     ;;
   rmdirs)
@@ -179,9 +200,12 @@ case "$1" in
       *'sh -c'*)
         echo extract >> "$FAKE_LOG/calls"
         cat > "$FAKE_LOG/extracted.$vol"
+        # The client went away: the signal reaches the script while this step runs.
+        [ "${FAKE_SIGNAL_AT:-}" = extract ] && kill -"$FAKE_SIGNAL" "$PPID"
         exit "${FAKE_EXTRACT_EXIT:-0}"
         ;;
       *)
+        [ "${FAKE_SIGNAL_AT:-}" = tar ] && kill -"$FAKE_SIGNAL" "$PPID"
         printf 'TAR:%s' "$vol"
         case "$vol" in
           *"${FAKE_TAR_ONLY:-}"*) rc=${FAKE_TAR_EXIT:-0} ;;
@@ -285,12 +309,22 @@ chmod +x "$work/bin"/*
 
 failures=0
 
-settings() { # <contents> <encrypted> <retention days>
+settings() { # <contents> <retention days>
   {
     printf 'CONTENTS=%s\nBACKEND_UUID=u1\n' "$1"
     [ "$1" = db+files ] && printf 'POSTGRES_UUID=pg9\nPOSTGRES_DB=prod_db\nPOSTGRES_USER=prod_user\n'
-    printf 'RETENTION_DAYS=%s\nENCRYPTED=%s\nVOLUMES=u1-uploads-public:uploads-public u1-uploads-private:uploads-private\n' "$3" "$2"
+    printf 'RETENTION_DAYS=%s\nVOLUMES=u1-uploads-public:uploads-public u1-uploads-private:uploads-private\n' "$2"
   } > "$etc/alpha.prod.conf"
+}
+
+# The project's rclone configuration: the base remote and the used remote, an alias or a crypt over
+# `bkt` (the bucket) of the base remote, as the CLI renders it.
+destination() { # <alias|crypt>
+  {
+    printf '[catalyst-alpha-base]\ntype = s3\n\n[catalyst-alpha]\ntype = %s\nremote = catalyst-alpha-base:bkt\n' "$1"
+    [ "$1" = crypt ] && printf 'password = OBSCURED(enc-pw)\nfilename_encryption = off\ndirectory_name_encryption = false\n'
+    return 0
+  } > "$etc/alpha.rclone.conf"
 }
 
 # A fresh server, destination and log; the project's rclone configuration and alpha.prod's settings exist.
@@ -299,8 +333,8 @@ new_case() {
   mkdir -p "$etc" "$var" "$lockdir" "$dest" "$log"
   : > "$work/case.env"
   : > "$work/case.stdin"
-  printf '[catalyst-alpha-base]\ntype = s3\n' > "$etc/alpha.rclone.conf"
-  settings db+files false 30
+  destination alias
+  settings db+files 30
   setenv FAKE_NOW "$NOW"
   setenv FAKE_OD "$DEFAULT_OD"
   setenv FAKE_HASHES md5
@@ -388,6 +422,13 @@ new_case
 rm -f "$etc/alpha.rclone.conf"
 run_case "run without the destination configuration exits 3" 3 run alpha.prod
 expect "not configured: no docker call" no_file "$log/docker.argv"
+new_case
+printf '[catalyst-alpha-base]\ntype = s3\n' > "$etc/alpha.rclone.conf"
+run_case "run with no used remote in the destination configuration exits 3" 3 run alpha.prod &&
+  expect "nothing was contacted" no_file "$log/rclone.argv"
+new_case
+printf '[catalyst-alpha-base]\ntype = s3\n\n[catalyst-alpha]\ntype = union\nremote = catalyst-alpha-base:bkt\n' > "$etc/alpha.rclone.conf"
+run_case "run with a used remote that is neither an alias nor a crypt exits 3" 3 run alpha.prod
 
 new_case
 put_stdin '[catalyst-alpha-base]
@@ -433,7 +474,6 @@ rm -f "$etc/alpha.prod.conf"
 put_stdin 'CONTENTS=files
 BACKEND_UUID=u1
 RETENTION_DAYS=7
-ENCRYPTED=false
 VOLUMES=u1-uploads-public:uploads-public
 '
 run_case "configure-environment writes the settings" 0 configure-environment alpha.prod &&
@@ -488,7 +528,7 @@ run_case "run with a database succeeds" 0 run alpha.prod &&
     expect "no size-only" no_rclone 'size-only'
     expect "no ERROR line on a good run" no_error_line
     expect "no secret in any argv" no_secret_in_argv
-    expect "retention listed the identity folders" has_rclone '^lsf --dirs-only catalyst-alpha:alpha/prod/ '
+    expect "retention listed the identity folders through the base remote" has_rclone '^lsf --dirs-only catalyst-alpha-base:bkt/alpha/prod/ '
   }
 
 new_case
@@ -505,7 +545,7 @@ run_case "the loop reads again until ten symbols" 0 run alpha.prod &&
   expect "ids come from a second read" test -d "$dest/alpha/prod/$NOW-2345678"*
 
 new_case
-settings files false 30
+settings files 30
 run_case "run with CONTENTS=files has no database" 0 run alpha.prod &&
   {
     expect "no docker exec" test -z "$(dockerlog | grep '^exec ')"
@@ -524,7 +564,8 @@ run_case "a hash-less destination is verified by download, with no ERROR" 0 run 
   }
 
 new_case
-settings db+files true 30
+settings db+files 30
+destination crypt
 setenv FAKE_HASHES md5
 run_case "encrypted with a base hash uses cryptcheck" 0 run alpha.prod &&
   {
@@ -533,7 +574,8 @@ run_case "encrypted with a base hash uses cryptcheck" 0 run alpha.prod &&
     expect "features come from the base remote" has_rclone '^backend features catalyst-alpha-base: '
   }
 new_case
-settings db+files true 30
+settings db+files 30
+destination crypt
 setenv FAKE_HASHES ''
 run_case "encrypted without a base hash uses check --download" 0 run alpha.prod &&
   {
@@ -576,6 +618,7 @@ setenv FAKE_FAIL copy
 run_case "an upload failure removes exactly the new folder" 1 run alpha.prod &&
   {
     expect "the failure names the upload" err_has 'upload'
+    expect "the last stderr line, which the CLI reports, names the failed step" test "$(last_err_line)" = 'catalyst-backup: upload failed'
     expect "the new folder is deleted" has_rclone "^delete catalyst-alpha:$FOLDER/ "
     expect "and its empty directory" has_rclone "^rmdirs catalyst-alpha:$FOLDER/ "
     expect "the folder is gone" folder_gone "$FOLDER"
@@ -588,6 +631,7 @@ setenv FAKE_FAIL check
 run_case "a verification failure removes the new folder" 1 run alpha.prod &&
   {
     expect "the failure names the verification" err_has 'verification'
+    expect "the last stderr line names the failed step" test "$(last_err_line)" = 'catalyst-backup: verification failed'
     expect "the folder is gone" folder_gone "$FOLDER"
     expect "no manifest uploaded" no_rclone '^copyto'
     expect "temp removed" no_temp
@@ -598,13 +642,15 @@ run_case "a manifest upload failure removes the new folder" 1 run alpha.prod &&
   expect "the folder is gone" folder_gone "$FOLDER"
 
 new_case
-settings db+files false 30
+settings db+files 30
 setenv FAKE_HOSTKEY 1
 mkdir -p "$var/alpha.prod"
 printf '20261016T030000Z previouss\n' > "$var/alpha.prod/last-success"
 run_case "a host key failure fails the run before uploading anything" 1 run alpha.prod &&
   {
     expect "the failure is on stderr" err_has 'upload'
+    expect "rclone's own error is shown" err_has 'knownhosts: key mismatch'
+    expect "the last stderr line names the failed step, not the cleanup's rclone error" test "$(last_err_line)" = 'catalyst-backup: upload failed'
     expect "nothing was uploaded" test -z "$(ls -A "$dest")"
     expect "temp removed" no_temp
     expect "last-success unchanged" test "$(cat "$var/alpha.prod/last-success")" = '20261016T030000Z previouss'
@@ -614,7 +660,7 @@ run_case "a host key failure fails the run before uploading anything" 1 run alph
 # Retention: copies dated 3, 8 and 30 days ago, one without a manifest, and a foreign folder.
 retention_world() {
   new_case
-  settings db+files false "$1"
+  settings db+files "$1"
   seed_copy alpha/prod/20261014T030000Z-bbbbbbbbbb files
   seed_copy alpha/prod/20261009T030000Z-cccccccccc files
   seed_copy alpha/prod/20260917T030000Z-dddddddddd files
@@ -631,8 +677,8 @@ run_case "retention at 7 days" 0 run alpha.prod &&
     expect "the foreign folder stays" is_file "$dest/alpha/prod/notes/keep"
     expect "a near-miss name stays" test -d "$dest/alpha/prod/2026A"
     expect "the new copy stays" is_file "$dest/$FOLDER/manifest"
-    expect "delete then rmdirs per expired folder" has_rclone '^delete catalyst-alpha:alpha/prod/20261009T030000Z-cccccccccc/ '
-    expect "rmdirs too" has_rclone '^rmdirs catalyst-alpha:alpha/prod/20261009T030000Z-cccccccccc/ '
+    expect "delete then rmdirs per expired folder, through the base remote" has_rclone '^delete catalyst-alpha-base:bkt/alpha/prod/20261009T030000Z-cccccccccc/ '
+    expect "rmdirs too" has_rclone '^rmdirs catalyst-alpha-base:bkt/alpha/prod/20261009T030000Z-cccccccccc/ '
     expect "never delete the folders that stay" no_rclone '^(delete|rmdirs) .*(notes|2026A|bbbbbbbbbb|'"$ID"')'
     expect "never purge" no_rclone 'purge'
     expect "no ERROR line" no_error_line
@@ -654,9 +700,25 @@ setenv FAKE_FAIL delete
 run_case "a retention failure fails the run after the copy is complete" 1 run alpha.prod &&
   {
     expect "the failure names the retention" err_has 'retention'
+    expect "the last stderr line names the failed step" test "$(last_err_line)" = 'catalyst-backup: retention failed'
     expect "the new copy is kept" is_file "$dest/$FOLDER/manifest"
     expect "last-success is recorded" test "$(cat "$var/alpha.prod/last-success")" = "$NOW $ID"
     expect "the new copy is not removed by the failure cleanup" no_rclone "^delete catalyst-alpha:$FOLDER/ "
+  }
+
+# Copies of the other encryption mode: the crypt remote does not see plain folders (no .bin files), so
+# retention lists and deletes through the base remote, which shows every folder of either mode.
+retention_world 7
+destination crypt
+setenv FAKE_CRYPT 1
+run_case "retention in crypt mode removes the expired plain copies of the previous mode" 0 run alpha.prod &&
+  {
+    expect "the 8-day-old plain copy goes" folder_gone alpha/prod/20261009T030000Z-cccccccccc
+    expect "the 30-day-old plain copy goes" folder_gone alpha/prod/20260917T030000Z-dddddddddd
+    expect "the 3-day-old plain copy stays" test -d "$dest/alpha/prod/20261014T030000Z-bbbbbbbbbb"
+    expect "the new copy stays" is_file "$dest/$FOLDER/manifest"
+    expect "no deletion goes through the crypt remote" no_rclone '^(delete|rmdirs) catalyst-alpha:'
+    expect "no ERROR line" no_error_line
   }
 
 # ---- locking ---------------------------------------------------------------------------------
@@ -703,6 +765,27 @@ run_case "list skips a folder whose manifest reads as empty or does not parse" 0
     expect "the folder with the empty manifest is skipped" test -z "$(grep cccccccccc "$log/out")"
     expect "the folder with a garbage manifest is skipped" test -z "$(grep dddddddddd "$log/out")"
     expect "every row has four fields" test -z "$(awk -F'\t' 'NF != 4' "$log/out")"
+  }
+
+new_case
+seed_copy alpha/prod/20261014T030000Z-bbbbbbbbbb files
+seed_copy alpha/prod/20261015T030000Z-cccccccccc files
+mkdir -p "$dest/alpha/prod/20261016T030000Z-dddddddddd"
+setenv FAKE_CAT_EXIT3 1
+run_case "list on SFTP or FTPS skips a folder without a manifest (rclone cat exits 3)" 0 list alpha.prod &&
+  {
+    expect "the two copies with a manifest are listed" test "$(wc -l < "$log/out" | tr -d ' ')" = 2
+    expect "the folder without a manifest is skipped" test -z "$(grep dddddddddd "$log/out")"
+    expect "the expected not-found is not echoed as an ERROR" no_error_line
+  }
+new_case
+seed_copy alpha/prod/20261014T030000Z-bbbbbbbbbb files
+setenv FAKE_FAIL cat
+run_case "list fails when a manifest cannot be read, with rclone's message (wrong password, network)" 1 list alpha.prod &&
+  {
+    expect "rclone's own message is shown" err_has 'fake rclone: cat fails'
+    expect "the last stderr line names the step" test "$(last_err_line)" = 'catalyst-backup: reading the manifest failed'
+    expect "no copy is printed as if nothing was wrong" test ! -s "$log/out"
   }
 
 new_case
@@ -767,6 +850,28 @@ restore_world db+files
 setenv FAKE_CAT_EMPTY "$RID"
 run_case "restore of a copy whose manifest reads as empty exits 4 and calls nothing" 4 restore alpha.prod "$RID" &&
   expect "zero curl and docker calls" no_api_or_docker
+restore_world db+files
+setenv FAKE_CAT_EXIT3 1
+rm -f "$dest/$RFOLDER/manifest"
+run_case "restore of a copy without a manifest on SFTP or FTPS exits 4" 4 restore alpha.prod "$RID" &&
+  expect "zero curl and docker calls" no_api_or_docker
+restore_world db+files
+setenv FAKE_FAIL cat
+run_case "restore fails when the manifest cannot be read, and calls nothing" 1 restore alpha.prod "$RID" &&
+  {
+    expect "rclone's own message is shown" err_has 'fake rclone: cat fails'
+    expect "the last stderr line names the step" test "$(last_err_line)" = 'catalyst-backup: reading the manifest failed'
+    expect "zero curl and docker calls" no_api_or_docker
+    expect "nothing downloaded" test "$(call_count download)" = 0
+  }
+restore_world db+files
+settings files 30
+run_case "a database copy with settings that declare no database is a normal failure, not exit 3" 1 restore alpha.prod "$RID" &&
+  {
+    expect "the message is the last stderr line" test "$(last_err_line)" = 'catalyst-backup: the copy holds a database but the settings of alpha.prod declare none'
+    expect "zero curl and docker calls" no_api_or_docker
+    expect "nothing downloaded" test "$(call_count download)" = 0
+  }
 restore_world db+files
 setenv FAKE_LSF_MISSING 1
 run_case "restore on a destination without the folder exits 4" 4 restore alpha.prod "$RID" &&
@@ -883,6 +988,32 @@ run_case "a refused stop fails the restore and starts the backend" 1 restore alp
     expect "the backend is started again" test "$(call_count start)" = 1
   }
 
+# An SSH session without a tty may deliver HUP or PIPE when the client goes away: the backend, stopped
+# by the restore, is started again and the restore directory is removed.
+for signal in HUP PIPE TERM INT; do
+  restore_world db+files
+  setenv FAKE_SIGNAL_AT extract
+  setenv FAKE_SIGNAL "$signal"
+  run_case "$signal during a restore after the stop starts the backend again" 1 restore alpha.prod "$RID" &&
+    {
+      expect "the backend is started again" test "$(call_count start)" = 1
+      expect "the restore directory is gone" no_temp
+      expect "the second volume was not touched" test "$(call_count extract)" = 1
+      expect "the token is not in stderr" file_lacks "$log/err" "$TOKEN"
+    }
+done
+for signal in HUP PIPE; do
+  new_case
+  setenv FAKE_SIGNAL_AT tar
+  setenv FAKE_SIGNAL "$signal"
+  run_case "$signal during a run removes the work directory and records no success" 1 run alpha.prod &&
+    {
+      expect "temp removed" no_temp
+      expect "last-success untouched" no_file "$var/alpha.prod/last-success"
+      expect "nothing was uploaded" no_rclone '^copy '
+    }
+done
+
 restore_world db+files
 setenv FAKE_FAIL download
 run_case "a download failure stops before any API call" 1 restore alpha.prod "$RID" &&
@@ -911,11 +1042,13 @@ run_case "the download is verified by byte comparison without a hash" 0 restore 
     expect "no ERROR line" no_error_line
   }
 restore_world db+files
-settings db+files true 30
+settings db+files 30
+destination crypt
 run_case "an encrypted download with a base hash uses cryptcheck" 0 restore alpha.prod "$RID" &&
   expect "cryptcheck" test "$(cat "$log/verify")" = 'cryptcheck 0'
 restore_world db+files
-settings db+files true 30
+settings db+files 30
+destination crypt
 setenv FAKE_HASHES ''
 run_case "an encrypted download without a base hash uses check --download" 0 restore alpha.prod "$RID" &&
   expect "check --download" test "$(cat "$log/verify")" = 'check 1'
