@@ -1,4 +1,7 @@
-import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// Leaf import, not the header `shared` barrel: that barrel re-exports the edition service, which
+// injects this service, so a barrel import leaves this class undefined in the edition service's
+// constructor at boot (measured with the app.e2e probe).
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';

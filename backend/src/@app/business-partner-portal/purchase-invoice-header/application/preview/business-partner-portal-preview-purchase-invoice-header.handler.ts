@@ -20,7 +20,6 @@ import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '../../
 @Injectable()
 export class BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler {
   constructor(
-    // Leaf import of the service: the shared barrel closes a require cycle (see the edition service).
     private readonly contextService: BusinessPartnerPortalPurchaseInvoiceReviewContextService,
   ) {}
 

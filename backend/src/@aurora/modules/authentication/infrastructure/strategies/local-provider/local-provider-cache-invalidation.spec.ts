@@ -1,6 +1,4 @@
-// Deep import of the subscriber's implementation file (not a barrel): it is a hand-written
-// provider registered directly in IamModule, with no barrel entry of its own.
-import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
