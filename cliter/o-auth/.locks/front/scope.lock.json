@@ -13,11 +13,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/scope.detail-config.ts"
     },
     {
-      "integrity": "sha1:b7a8262bc820470a8037facb813dc0f2634c8f41",
+      "integrity": "sha1:10d62db1be100e4be7e5df7340f5731689023394",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/scope.graphql.ts"
     },
     {
-      "integrity": "sha1:3862b5254c576b07b501972c09ee5147c6144b3a",
+      "integrity": "sha1:a56b87c8c2f9cea7758eaff497bfcf511cdde15b",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/scope.list-config.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/data-access/index.ts"
     },
     {
-      "integrity": "sha1:d1e669af709f96ef6ee2684c98da72a4a326e722",
+      "integrity": "sha1:6cf5669c5a275ae32623ca31543284fb48dda1ca",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-form.component.ts"
     },
     {

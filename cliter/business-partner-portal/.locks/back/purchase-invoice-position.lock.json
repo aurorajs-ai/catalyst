@@ -81,14 +81,6 @@
       "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
     },
     {
-      "integrity": "sha1:46c68eab4a9c2d34ceba6670916979541ffec590",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-create-purchase-invoice-position.controller.ts"
-    },
-    {
-      "integrity": "sha1:ac2daa4a038eab54faf55486da93c2f1aa23179c",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-delete-purchase-invoice-position-by-id.controller.ts"
-    },
-    {
       "integrity": "sha1:8468cb9149bee333fb3be126b75f56a81c14ae5a",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-find-purchase-invoice-position-by-id.controller.ts"
     },
@@ -105,23 +97,15 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-paginate-purchase-invoice-positions.controller.ts"
     },
     {
-      "integrity": "sha1:50ae7daab907c836090aef7712d25815c0968ba4",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/controllers/business-partner-portal-update-purchase-invoice-position-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:413940f7640da066e593fb775346ccfd2f5a1c99",
+      "integrity": "sha1:f4483d3a75d3b149d295baacaab5464f363b0ece",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-purchase-invoice-position.dto.ts"
     },
     {
-      "integrity": "sha1:070b84d35b11d0f4d635f4fcecc0d0d9bbf17ca3",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-create-purchase-invoice-position.dto.ts"
-    },
-    {
-      "integrity": "sha1:1e3f0e5df1294cf53fcf2de432c22722c2a23f5e",
+      "integrity": "sha1:ca1b4143c869d33bfee4ff0e762a56615bafbf0b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-position-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:70b34ba5554f7ab671764af72f943273454a15eb",
+      "integrity": "sha1:5b90aaa3839713ac4ca7c5b576c4c135e2708b9b",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/business-partner-portal-update-purchase-invoice-positions.dto.ts"
     },
     {
@@ -129,20 +113,12 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/dto/index.ts"
     },
     {
-      "integrity": "sha1:b00e8ceb4f4de8c540a7f59aec3b9033e8da7bc1",
+      "integrity": "sha1:fd6909a137aab4b8899ee27418aeaea62c768f24",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/graphql/business-partner-portal-purchase-invoice-position.graphql"
     },
     {
       "integrity": "sha1:8d298836899e69b4cf18e3aba7429a4dd82594f7",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/index.ts"
-    },
-    {
-      "integrity": "sha1:083549563ca960e0c46e8436e5d46bddd068e538",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-create-purchase-invoice-position.resolver.ts"
-    },
-    {
-      "integrity": "sha1:66774c67016889c40ea2ca76ff5c0c4cc51afb15",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-delete-purchase-invoice-position-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:457b1363336f07998625335923e3284b2b3b84fd",
@@ -159,10 +135,6 @@
     {
       "integrity": "sha1:409c51b0e72416369e832d4bf57841ee3d61b779",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-paginate-purchase-invoice-positions.resolver.ts"
-    },
-    {
-      "integrity": "sha1:b9ade2b519d69a6a5fee7f2d31c0f14389cf1cf1",
-      "path": "backend/src/@api/business-partner-portal/purchase-invoice-position/resolvers/business-partner-portal-update-purchase-invoice-position-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:1944978e7c27d94a2860143d4e7ab796b959be0c",

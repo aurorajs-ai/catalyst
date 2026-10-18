@@ -3,7 +3,6 @@
  * @source cliter/business-partner-portal/extraction-field.aurora.yaml
  */
 // 1 - export DTOs
-export { BusinessPartnerPortalCreateExtractionFieldDto } from './dto/business-partner-portal-create-extraction-field.dto.js';
 export { BusinessPartnerPortalExtractionFieldDto } from './dto/business-partner-portal-extraction-field.dto.js';
 export { BusinessPartnerPortalUpdateExtractionFieldByIdDto } from './dto/business-partner-portal-update-extraction-field-by-id.dto.js';
 export { BusinessPartnerPortalUpdateExtractionFieldsDto } from './dto/business-partner-portal-update-extraction-fields.dto.js';

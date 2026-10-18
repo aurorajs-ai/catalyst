@@ -33,14 +33,6 @@
       "path": "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.service.ts"
     },
     {
-      "integrity": "sha1:8d5277189cbd360e86da876528bcfb6d42a37cb8",
-      "path": "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:4c57face188a8900505efbd5df72f28b59705427",
-      "path": "backend/src/@app/iam/account/application/delete/iam-delete-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:ce33b13d497d3b2ea36c7e607476e5af179315a2",
       "path": "backend/src/@app/iam/account/application/find/iam-find-account-by-id.handler.ts"
     },
@@ -81,14 +73,6 @@
       "path": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.service.ts"
     },
     {
-      "integrity": "sha1:41ed9f89e9683f0784f720cb7728bb7eadcdef17",
-      "path": "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:9cad31fcf1c3a2a652d00f2b038e0b2ff3c3e9bd",
-      "path": "backend/src/@app/iam/account/application/update/iam-update-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:d63f4d9a87590e78376698b7f212ec4741cd01ad",
       "path": "backend/src/@app/iam/account/domain/iam-account.field-schema.ts"
     },
@@ -97,7 +81,7 @@
       "path": "backend/src/@app/iam/account/domain/index.ts"
     },
     {
-      "integrity": "sha1:a2efbcd1eec7a124b659b94c078bf477037d799c",
+      "integrity": "sha1:0e179f04bf21b9d97d44963cd1173dfcbdd8b94c",
       "path": "backend/src/@app/iam/account/index.ts"
     },
     {
@@ -117,76 +101,12 @@
       "path": "backend/src/@app/iam/role-account/application/create/iam-create-role-account.service.ts"
     },
     {
-      "integrity": "sha1:0e30f0780c62adf06203dd53df5175a81aaad47f",
-      "path": "backend/src/@app/iam/role-account/application/create/iam-create-roles-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:45515f5d2272d3f44a28a72b5bdce24c844fa4ba",
-      "path": "backend/src/@app/iam/role-account/application/create/iam-create-roles-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:1c5955f5e41a508bef13728f1be2a80b90a24087",
-      "path": "backend/src/@app/iam/role-account/application/delete/iam-delete-role-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:e619df86ba6f59e43f116ae0aa000a663ce55b68",
-      "path": "backend/src/@app/iam/role-account/application/delete/iam-delete-role-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:57ae6c29151889519995d9414eb9a0b6be2abdef",
-      "path": "backend/src/@app/iam/role-account/application/delete/iam-delete-roles-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:eb11df5c1512da1dacf52f440e5615a00bb3b303",
-      "path": "backend/src/@app/iam/role-account/application/delete/iam-delete-roles-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:a0b7fd3ff6a92689ee4ff5bf625d38b18b621f84",
       "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account-by-id.handler.ts"
     },
     {
       "integrity": "sha1:b6f4aa22eb061c3d6376765cd1984da9e2eda646",
       "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:8fd26a9f2c08c5bb4d1bea8939820fdda027bbef",
-      "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:a68dc93955d135b81569203ffd136969f20fe329",
-      "path": "backend/src/@app/iam/role-account/application/find/iam-find-role-account.service.ts"
-    },
-    {
-      "integrity": "sha1:8bcadc1215f1410f266885a076c18a0123fa9aa8",
-      "path": "backend/src/@app/iam/role-account/application/get/iam-get-roles-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:8c6f92ecbfa8089f592865d3807404180e269d65",
-      "path": "backend/src/@app/iam/role-account/application/get/iam-get-roles-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:2e0b458c01c573d07d1b6ace5f55a5b23d17e868",
-      "path": "backend/src/@app/iam/role-account/application/paginate/iam-paginate-roles-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:d29859bd081f206fe8716482ae83b66b1892845b",
-      "path": "backend/src/@app/iam/role-account/application/paginate/iam-paginate-roles-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:0a9feb567182d496c272dc96ab114e7673e719fe",
-      "path": "backend/src/@app/iam/role-account/application/update/iam-update-role-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:b4e3cc8a4a6f08474fe75bcdaf990461e75195ee",
-      "path": "backend/src/@app/iam/role-account/application/update/iam-update-role-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:46d8416bec060b8dc95429fd16f75379835d5894",
-      "path": "backend/src/@app/iam/role-account/application/update/iam-update-roles-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:1942bc495b34af453d2e0c178271dcfd7a3943cf",
-      "path": "backend/src/@app/iam/role-account/application/update/iam-update-roles-accounts.service.ts"
     },
     {
       "integrity": "sha1:36940547e8ea486985f44767f8ac569648f797ad",
@@ -197,7 +117,7 @@
       "path": "backend/src/@app/iam/role-account/domain/index.ts"
     },
     {
-      "integrity": "sha1:b442a3023101a69ebcd74dc3ddfdfaf5ead19dfb",
+      "integrity": "sha1:c4f820a78ddb711151d7f859b2285c7f56e33509",
       "path": "backend/src/@app/iam/role-account/index.ts"
     },
     {
@@ -209,86 +129,6 @@
       "path": "backend/src/@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.ts"
     },
     {
-      "integrity": "sha1:d71be2519f5abfe002ceef9b9fd3c5df9ceec2f4",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:9185b83f59031c7b3c42535466a169edbaeed40a",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.service.ts"
-    },
-    {
-      "integrity": "sha1:97f0c9253aa0740722b0dfeb1ac82c1c6ec6c413",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:b7d3d6c747210cf9a184e01700c43b250a2db941",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:ec9599d7491634f941e9347b7dc56cd40d0de276",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:d47848b6fe862bff338b202e003aaa5576b349e2",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:ca8923336c81667625ac0902afdbe906d159367a",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:646c235f527c46c6fde870c810e1c727dd66482a",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:5e336aad703c7c63a2d184d1723292a718f2ac9b",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:e26cce5e81bad28c20cefcee737856455caaa137",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:114ac7e6e2ad5deb0ef6ccb5e108ba44e5b3c9fc",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:14c8f24d1d772bb545e771fec0282ec9bfaae5c1",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account.service.ts"
-    },
-    {
-      "integrity": "sha1:2f30f8032ae4b2af70f70bc7f9044c828540a018",
-      "path": "backend/src/@app/iam/tenant-account/application/get/iam-get-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:c54846ea1d1d6073cc0a5f3b8cb908a4ee83c0e7",
-      "path": "backend/src/@app/iam/tenant-account/application/get/iam-get-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:33393fb9319a35f75c6e12c4cd999f6fb680159e",
-      "path": "backend/src/@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:40dc5019588e75ebb0f8344bc5e2b17a8934fc84",
-      "path": "backend/src/@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:b69e014be2f927ec741982af3f517d83803b6ffa",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:20f9ddc4ea29c07c0070bd63a7e57489730f5005",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:ff1d48d3a2487d11350389122e1e3da626447010",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:282caa76e780f43036d7c17821e37bc50699c15b",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenants-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:0e9b70fb54dd1bcab78cfc31adf652558bf98e1f",
       "path": "backend/src/@app/iam/tenant-account/domain/iam-tenant-account.field-schema.ts"
     },
@@ -297,7 +137,7 @@
       "path": "backend/src/@app/iam/tenant-account/domain/index.ts"
     },
     {
-      "integrity": "sha1:3bed7ffdea21d07e5676b29dc70fb56646680fc4",
+      "integrity": "sha1:58f19ed7f6836c2bcc1f8b2647979c61710b5337",
       "path": "backend/src/@app/iam/tenant-account/index.ts"
     },
     {
@@ -309,52 +149,8 @@
       "path": "backend/src/@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.ts"
     },
     {
-      "integrity": "sha1:e496e9cc9334261d748df822f17e37792b2b9b68",
-      "path": "backend/src/@api/iam/account/controllers/iam-count-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:95f298b072336329a4502bb1d8fc60a19cd630b8",
-      "path": "backend/src/@api/iam/account/controllers/iam-create-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:5a3eef8696424e963103082b53c492bb6add10f2",
-      "path": "backend/src/@api/iam/account/controllers/iam-delete-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:2038c0944d170b5df64f5c77fc2acf6698dc436b",
-      "path": "backend/src/@api/iam/account/controllers/iam-delete-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:2813be4d0a8293556db1759cc55bd48dbc1a1f87",
-      "path": "backend/src/@api/iam/account/controllers/iam-find-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:39d64453bf3647cbd2097fb95061935c9f14f6b4",
-      "path": "backend/src/@api/iam/account/controllers/iam-find-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:edbcde905d135e0dbeabd8491d945eceada0231b",
-      "path": "backend/src/@api/iam/account/controllers/iam-get-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:1d4e1ee23aa60df3b11e4a89d85605eac2d1a87a",
-      "path": "backend/src/@api/iam/account/controllers/iam-paginate-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:8fbaeb6dfcff97d464ccf62386cd912961d598db",
-      "path": "backend/src/@api/iam/account/controllers/iam-update-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:927f9cb6289f1a6a3ffe5ca3cdf8a14b5dd24fba",
-      "path": "backend/src/@api/iam/account/controllers/iam-update-accounts.controller.ts"
-    },
-    {
       "integrity": "sha1:4246f7582585730c21b0b08478318f26527f9aef",
       "path": "backend/src/@api/iam/account/dto/iam-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:e07facf64fa6fe1fd20e0fca394d9d5fcdf35fed",
-      "path": "backend/src/@api/iam/account/dto/iam-create-account.dto.ts"
     },
     {
       "integrity": "sha1:6ab5fb625270be3c8c2ea02fb8ad851078f080b7",
@@ -365,15 +161,15 @@
       "path": "backend/src/@api/iam/account/dto/iam-update-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:2b290482b06765754e64ad5fb0ad3162a4ef95e5",
+      "integrity": "sha1:525268ad0c298eee7f94f5e2471dca982e5614e6",
       "path": "backend/src/@api/iam/account/dto/index.ts"
     },
     {
-      "integrity": "sha1:2f52c55c246095a8294edf7eb0dd778a198db983",
+      "integrity": "sha1:c7eb8249e5c13769998524c778a496c4385745f4",
       "path": "backend/src/@api/iam/account/graphql/iam-account.graphql"
     },
     {
-      "integrity": "sha1:6080218888eb25e70f9347ffa0d5e3856c3f6a22",
+      "integrity": "sha1:12e0ebd9b81088c17392f9f5fcaec46258db7229",
       "path": "backend/src/@api/iam/account/index.ts"
     },
     {
@@ -389,16 +185,8 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-delete-account-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:f0bda997698e7d128f614a8aaa82bfade87f4faf",
-      "path": "backend/src/@api/iam/account/resolvers/iam-delete-accounts.resolver.ts"
-    },
-    {
       "integrity": "sha1:eb99c07098f43ce6a79f51441ce6e744648baaa4",
       "path": "backend/src/@api/iam/account/resolvers/iam-find-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:047ca27a63c6ee1258e3c0e18d28c6e76d2f89d0",
-      "path": "backend/src/@api/iam/account/resolvers/iam-find-account.resolver.ts"
     },
     {
       "integrity": "sha1:74e8b10ef6314d5f81cf8b4543c8e908c9a924f9",
@@ -413,56 +201,8 @@
       "path": "backend/src/@api/iam/account/resolvers/iam-update-account-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:8caabf6b6165f869d690f266554910519addf6e6",
-      "path": "backend/src/@api/iam/account/resolvers/iam-update-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:057929767a4f0b9f3266490a5d33d84928abd359",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-create-role-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:4aab335863b2508717f8291888a51ffaa2df2b72",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-create-roles-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:4eba692fd309b77955c4db6d33a425d4a5b0fdd1",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-delete-role-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:264064220e23e77907516eb20e4e15404d0f1fa0",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-delete-roles-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:25ce0c9130cce11ad0971ce55182f7ef5ce4a673",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-find-role-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:0fa628a18f8a6edb3310259705e003f3a9dd24ce",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-find-role-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:b969e5bde7aa632223f4a78f9382c6568684cec6",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-get-roles-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:4283af8c9cf69616e6c2b52f1380516afac059d1",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-paginate-roles-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:b241b9b7b1367962d5bdc89d6672de36f33c38ce",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-update-role-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:e22dbf09b562149bf126e7cd4d4092ec33babd48",
-      "path": "backend/src/@api/iam/role-account/controllers/iam-update-roles-accounts.controller.ts"
-    },
-    {
       "integrity": "sha1:91758145d12c08d7163baf495ab8f0acec4b5deb",
       "path": "backend/src/@api/iam/role-account/dto/iam-role-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:af65c8454fbef6d5f4aff70295186745418b2098",
-      "path": "backend/src/@api/iam/role-account/dto/iam-create-role-account.dto.ts"
     },
     {
       "integrity": "sha1:da524824ea85a748b2959723bf96d32ba29a03fa",
@@ -473,104 +213,20 @@
       "path": "backend/src/@api/iam/role-account/dto/iam-update-roles-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:e92bff925f93bb89ff134cb614cfe41c55a2a670",
+      "integrity": "sha1:6a1b9443446317f0d233ede6821aad888dda9b85",
       "path": "backend/src/@api/iam/role-account/dto/index.ts"
     },
     {
-      "integrity": "sha1:fe285a550868ea9326473060200a21c1dc4f3448",
+      "integrity": "sha1:45d48a3d816ee6273f111c78dc43e8d436f753ce",
       "path": "backend/src/@api/iam/role-account/graphql/iam-role-account.graphql"
     },
     {
-      "integrity": "sha1:27dafbc7bda81a5653e272b649a5a2f7120c936f",
+      "integrity": "sha1:8a405d8acdc2a115a6ca14e18dbce581599a5bd9",
       "path": "backend/src/@api/iam/role-account/index.ts"
-    },
-    {
-      "integrity": "sha1:8237fe1d6b1e2f363c945b333e57d693720f6002",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-create-role-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:95b1ec654e40d3d08c5083a789ef8d4c4ed8eb11",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-create-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d85dcfbddced5a25687d9b352196ab0a0b3f1fb6",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-delete-role-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:0656fd2b23d863e69d3cca7d77c2e6dda95c5538",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-delete-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:f5e1cd9c7320983e7609290137070e895459bd9e",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-find-role-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:25ca6b3da2a9365fadbb3278687cbcd48655ea8c",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-find-role-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:4a4aeec6d7e0a5f55f5deb3fe6601a1b66069ca6",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-get-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:cc51ec808a44f6bc53aa0355920a64a30d86e015",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-paginate-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:e24c9e2e9c55b1ccc1997f913f8f41acbc12151e",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-update-role-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8a6ea39d6e78f22513edf94a10549a4658b3c5e9",
-      "path": "backend/src/@api/iam/role-account/resolvers/iam-update-roles-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c50f3e827df65cea5dc4275af25c5925f11eb604",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-create-tenant-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:e01325df2126dffe4302da89ae212406a0156a50",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-create-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:5b670674fea5bba61f0927e29811ec75e63aef13",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-delete-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:847d4750b2278f072c901bf5df64c5e26d81180e",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-delete-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:862d5e95f37198e8a7ef23cd3e1b3bb52d82d863",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-find-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:9d73418fb4c77e64164d36d12eadaaf988f42698",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-find-tenant-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:9b37f4a2cf7248cb349df2fd7a407077b09fce50",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-get-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:088000113f09b4ada8a7446a358dbcbcc8b2c384",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-paginate-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:d0910a76f01d0ef0715a8442222d66904f0cf5fc",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-update-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:f6eebc14a5d677202038146e3805d7baf4f94153",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-update-tenants-accounts.controller.ts"
     },
     {
       "integrity": "sha1:c4c6808bd2632ee2ff718cdfbddfb4b7a12f570f",
       "path": "backend/src/@api/iam/tenant-account/dto/iam-tenant-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:b09c01d005d94b59fcfd5eab446c023e940593e3",
-      "path": "backend/src/@api/iam/tenant-account/dto/iam-create-tenant-account.dto.ts"
     },
     {
       "integrity": "sha1:1ebc8329f716b4f4c1e998568c49abbddef92e95",
@@ -581,56 +237,16 @@
       "path": "backend/src/@api/iam/tenant-account/dto/iam-update-tenants-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:fe658c30ea485ec547d9604004ee9073812bfa41",
+      "integrity": "sha1:f10a9fde7e587ea62bce63644d6327ea2490289f",
       "path": "backend/src/@api/iam/tenant-account/dto/index.ts"
     },
     {
-      "integrity": "sha1:ef395465ea956a2a20571d986b31c19fc15fd66f",
+      "integrity": "sha1:aff9ecec55c5a88d23ae4a20dd755c46a0aafbe2",
       "path": "backend/src/@api/iam/tenant-account/graphql/iam-tenant-account.graphql"
     },
     {
-      "integrity": "sha1:51016a6770522c1c2b43b868d4829c274b8a005a",
+      "integrity": "sha1:8e025fe77aaf2238d9af973a0d27a7f0883f8f60",
       "path": "backend/src/@api/iam/tenant-account/index.ts"
-    },
-    {
-      "integrity": "sha1:ea70fcbb1e33c0c379ee28aa89baddecd4711168",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-create-tenant-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:abb805ffdf29cc7a8e330979b7d8c0ca6429728f",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-create-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:fddc5d7e00139c77ebf3fdee28f672f8e7e42b78",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-delete-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8f96b2a47f4d61913a2d8fa57322d5d893bd3946",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-delete-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d051c2a3f046b2fc5ced25a776c5563139e71220",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-find-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c8da93b3a086f550da302003890a1c8ad67e5c8c",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-find-tenant-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:855530b3d882ac1a830044465e2226b8a44477b4",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-get-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8b4478322b7e51c0855ae82f652563cf141905f1",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-paginate-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d303cca4700b613424f8c95fb9fed84899b2956b",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-update-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:2f1e667e091cd36f374f9861d975ff7d0659225a",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-update-tenants-accounts.resolver.ts"
     },
     {
       "integrity": "sha1:46ff9481e4227da2a7a6e4bec834769b4d6cb191",

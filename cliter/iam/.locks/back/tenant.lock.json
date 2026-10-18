@@ -13,14 +13,6 @@
       "path": "backend/src/@app/iam/tenant/application/create/iam-create-tenant.service.ts"
     },
     {
-      "integrity": "sha1:2be20166141a41b27721f5a988e096038567e222",
-      "path": "backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts"
-    },
-    {
-      "integrity": "sha1:b8d7125aecf9a7108cff08843366aedde7be3125",
-      "path": "backend/src/@app/iam/tenant/application/create/iam-create-tenants.service.ts"
-    },
-    {
       "integrity": "sha1:3d970a94a0f4357c1da4415bb6ebcc49a7a6d710",
       "path": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts"
     },
@@ -29,28 +21,12 @@
       "path": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.service.ts"
     },
     {
-      "integrity": "sha1:f34c013ff03d981bb5f11bc815e441f81e5a7485",
-      "path": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenants.handler.ts"
-    },
-    {
-      "integrity": "sha1:a5a2b747399ceaa2f1da3a67231c7639b5aea4eb",
-      "path": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenants.service.ts"
-    },
-    {
       "integrity": "sha1:2b722690c5e8bc7d9ef63414fcd4706979e96903",
       "path": "backend/src/@app/iam/tenant/application/find/iam-find-tenant-by-id.handler.ts"
     },
     {
       "integrity": "sha1:2dede5561998886903ead716c305a3272e6c13a8",
       "path": "backend/src/@app/iam/tenant/application/find/iam-find-tenant-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:153be4a718d07d77eacde0bdb7be5b5e7d7de21b",
-      "path": "backend/src/@app/iam/tenant/application/find/iam-find-tenant.handler.ts"
-    },
-    {
-      "integrity": "sha1:46f70dde4bc2dcd6c0f7f89d1c2c8dd80e0e0d55",
-      "path": "backend/src/@app/iam/tenant/application/find/iam-find-tenant.service.ts"
     },
     {
       "integrity": "sha1:df7cf0e1a4f0d6f3cf2617622969e4d50c762cd4",
@@ -77,14 +53,6 @@
       "path": "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.service.ts"
     },
     {
-      "integrity": "sha1:2229a137ef80de0bf6c433ae83be9a5d9be5983a",
-      "path": "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts"
-    },
-    {
-      "integrity": "sha1:aea102391fb9a726ea29ff52ad47fd5d57ef144b",
-      "path": "backend/src/@app/iam/tenant/application/update/iam-update-tenants.service.ts"
-    },
-    {
       "integrity": "sha1:219c56a8c5adaa908a88afc99c8d8c2eca7dc8e0",
       "path": "backend/src/@app/iam/tenant/domain/iam-tenant.field-schema.ts"
     },
@@ -93,7 +61,7 @@
       "path": "backend/src/@app/iam/tenant/domain/index.ts"
     },
     {
-      "integrity": "sha1:cf3ca60d93f8763b4dd13ff06cd98b8283b4628e",
+      "integrity": "sha1:b9a05d688c367234f8297b6431b4d0edab469ba9",
       "path": "backend/src/@app/iam/tenant/index.ts"
     },
     {
@@ -105,86 +73,6 @@
       "path": "backend/src/@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.schema.ts"
     },
     {
-      "integrity": "sha1:d71be2519f5abfe002ceef9b9fd3c5df9ceec2f4",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:9185b83f59031c7b3c42535466a169edbaeed40a",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.service.ts"
-    },
-    {
-      "integrity": "sha1:97f0c9253aa0740722b0dfeb1ac82c1c6ec6c413",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:b7d3d6c747210cf9a184e01700c43b250a2db941",
-      "path": "backend/src/@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:ec9599d7491634f941e9347b7dc56cd40d0de276",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:d47848b6fe862bff338b202e003aaa5576b349e2",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:ca8923336c81667625ac0902afdbe906d159367a",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:646c235f527c46c6fde870c810e1c727dd66482a",
-      "path": "backend/src/@app/iam/tenant-account/application/delete/iam-delete-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:5e336aad703c7c63a2d184d1723292a718f2ac9b",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:e26cce5e81bad28c20cefcee737856455caaa137",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:114ac7e6e2ad5deb0ef6ccb5e108ba44e5b3c9fc",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account.handler.ts"
-    },
-    {
-      "integrity": "sha1:14c8f24d1d772bb545e771fec0282ec9bfaae5c1",
-      "path": "backend/src/@app/iam/tenant-account/application/find/iam-find-tenant-account.service.ts"
-    },
-    {
-      "integrity": "sha1:2f30f8032ae4b2af70f70bc7f9044c828540a018",
-      "path": "backend/src/@app/iam/tenant-account/application/get/iam-get-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:c54846ea1d1d6073cc0a5f3b8cb908a4ee83c0e7",
-      "path": "backend/src/@app/iam/tenant-account/application/get/iam-get-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:33393fb9319a35f75c6e12c4cd999f6fb680159e",
-      "path": "backend/src/@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:40dc5019588e75ebb0f8344bc5e2b17a8934fc84",
-      "path": "backend/src/@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.service.ts"
-    },
-    {
-      "integrity": "sha1:b69e014be2f927ec741982af3f517d83803b6ffa",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenant-account-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:20f9ddc4ea29c07c0070bd63a7e57489730f5005",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenant-account-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:ff1d48d3a2487d11350389122e1e3da626447010",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenants-accounts.handler.ts"
-    },
-    {
-      "integrity": "sha1:282caa76e780f43036d7c17821e37bc50699c15b",
-      "path": "backend/src/@app/iam/tenant-account/application/update/iam-update-tenants-accounts.service.ts"
-    },
-    {
       "integrity": "sha1:0e9b70fb54dd1bcab78cfc31adf652558bf98e1f",
       "path": "backend/src/@app/iam/tenant-account/domain/iam-tenant-account.field-schema.ts"
     },
@@ -193,7 +81,7 @@
       "path": "backend/src/@app/iam/tenant-account/domain/index.ts"
     },
     {
-      "integrity": "sha1:3bed7ffdea21d07e5676b29dc70fb56646680fc4",
+      "integrity": "sha1:58f19ed7f6836c2bcc1f8b2647979c61710b5337",
       "path": "backend/src/@app/iam/tenant-account/index.ts"
     },
     {
@@ -209,52 +97,8 @@
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
-      "integrity": "sha1:5f747bfb5cf9c9fd3b0548b77ad443aeaf587fa0",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-create-tenant.controller.ts"
-    },
-    {
-      "integrity": "sha1:8b2da15593879f022c6b57f302771f1f234c4488",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-create-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:732bc8ad973553c93b473ca237c0d06617acd39e",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-delete-tenant-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:89e9c108f388b70574cf81d6f519e1548f956f47",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-delete-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:5a7f51e8583bb66dec5db01c74bb1ce063220f78",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-find-tenant-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:0b9980cba37d674a51eb507e0656edd025f8c854",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-find-tenant.controller.ts"
-    },
-    {
-      "integrity": "sha1:79b538e23ef58104d58ee32bf30dd897a42d215e",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-get-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:a3c2351d473bee76b591bbf9b491fb1e2efd839c",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-paginate-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:a709c5c29245ee773305dbe703e223ab1db4bd9b",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-update-tenant-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:8d12fd2cee0cf41ad7ffa48ba323b566d3f510fc",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-update-tenants.controller.ts"
-    },
-    {
       "integrity": "sha1:ae994b7118c6276a21ccca9f1952277ebc64cdc0",
       "path": "backend/src/@api/iam/tenant/dto/iam-tenant.dto.ts"
-    },
-    {
-      "integrity": "sha1:8d634af14bab87cbedd873b1d1fc9691f03b396f",
-      "path": "backend/src/@api/iam/tenant/dto/iam-create-tenant.dto.ts"
     },
     {
       "integrity": "sha1:1ac869abfd305a9e209a6ffd5f0deb52d9307193",
@@ -265,15 +109,15 @@
       "path": "backend/src/@api/iam/tenant/dto/iam-update-tenants.dto.ts"
     },
     {
-      "integrity": "sha1:a39fcaa165346872b1dfba0811772a06244ad075",
+      "integrity": "sha1:d5926a18f14cc12848aa58ab01956f536c1b13f4",
       "path": "backend/src/@api/iam/tenant/dto/index.ts"
     },
     {
-      "integrity": "sha1:ea8aadef4ba94d4f6e6dbf2df5b1e9b21cedf494",
+      "integrity": "sha1:c416155ea514c43c1df68bcdd480b16c36b83d87",
       "path": "backend/src/@api/iam/tenant/graphql/iam-tenant.graphql"
     },
     {
-      "integrity": "sha1:d552b571f5b9a9a0ddff19428114f18fd9e7c806",
+      "integrity": "sha1:740a846d713db966f927970bf661a0a1cb4bf879",
       "path": "backend/src/@api/iam/tenant/index.ts"
     },
     {
@@ -281,24 +125,12 @@
       "path": "backend/src/@api/iam/tenant/resolvers/iam-create-tenant.resolver.ts"
     },
     {
-      "integrity": "sha1:79d8af5f64da92818d9c7f321c758ec856ad23e2",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-create-tenants.resolver.ts"
-    },
-    {
       "integrity": "sha1:5d0a441c753e82194dafc7767adcec1fd24d48e1",
       "path": "backend/src/@api/iam/tenant/resolvers/iam-delete-tenant-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:a5eedcad8cafcbcd26866a95d43581e1a8d23285",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-delete-tenants.resolver.ts"
-    },
-    {
       "integrity": "sha1:d5e9d9464e145761b51e5f75cb2e9d7e75c651d4",
       "path": "backend/src/@api/iam/tenant/resolvers/iam-find-tenant-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:950ef387ad7b8b82f873a748644075856bddf2f4",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-find-tenant.resolver.ts"
     },
     {
       "integrity": "sha1:9a8fdcc1ee0162252ddc17cfbc1c5053ac686cc4",
@@ -313,60 +145,12 @@
       "path": "backend/src/@api/iam/tenant/resolvers/iam-update-tenant-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:9602e62d8960d487514e69bdbfa6757bedfa664c",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-update-tenants.resolver.ts"
-    },
-    {
       "integrity": "sha1:0c7cb00e367406cdfc772eb7ac91295af31df13d",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {
-      "integrity": "sha1:c50f3e827df65cea5dc4275af25c5925f11eb604",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-create-tenant-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:e01325df2126dffe4302da89ae212406a0156a50",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-create-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:5b670674fea5bba61f0927e29811ec75e63aef13",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-delete-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:847d4750b2278f072c901bf5df64c5e26d81180e",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-delete-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:862d5e95f37198e8a7ef23cd3e1b3bb52d82d863",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-find-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:9d73418fb4c77e64164d36d12eadaaf988f42698",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-find-tenant-account.controller.ts"
-    },
-    {
-      "integrity": "sha1:9b37f4a2cf7248cb349df2fd7a407077b09fce50",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-get-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:088000113f09b4ada8a7446a358dbcbcc8b2c384",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-paginate-tenants-accounts.controller.ts"
-    },
-    {
-      "integrity": "sha1:d0910a76f01d0ef0715a8442222d66904f0cf5fc",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-update-tenant-account-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:f6eebc14a5d677202038146e3805d7baf4f94153",
-      "path": "backend/src/@api/iam/tenant-account/controllers/iam-update-tenants-accounts.controller.ts"
-    },
-    {
       "integrity": "sha1:d65fda32ad4a0df5412e9fd7e466599a1b88579f",
       "path": "backend/src/@api/iam/tenant-account/dto/iam-tenant-account.dto.ts"
-    },
-    {
-      "integrity": "sha1:7386ba2d7b07b4f1163bf5ea4fdd36153a02f304",
-      "path": "backend/src/@api/iam/tenant-account/dto/iam-create-tenant-account.dto.ts"
     },
     {
       "integrity": "sha1:67c4755543396778ad3d49560eb44936ea494162",
@@ -377,80 +161,16 @@
       "path": "backend/src/@api/iam/tenant-account/dto/iam-update-tenants-accounts.dto.ts"
     },
     {
-      "integrity": "sha1:fe658c30ea485ec547d9604004ee9073812bfa41",
+      "integrity": "sha1:f10a9fde7e587ea62bce63644d6327ea2490289f",
       "path": "backend/src/@api/iam/tenant-account/dto/index.ts"
     },
     {
-      "integrity": "sha1:ed9173edd3292e8a162176cc177f9a7f2b43abb0",
+      "integrity": "sha1:4294dcaacdced01b9cf7122dda9a28a3fcb7999c",
       "path": "backend/src/@api/iam/tenant-account/graphql/iam-tenant-account.graphql"
     },
     {
-      "integrity": "sha1:51016a6770522c1c2b43b868d4829c274b8a005a",
+      "integrity": "sha1:8e025fe77aaf2238d9af973a0d27a7f0883f8f60",
       "path": "backend/src/@api/iam/tenant-account/index.ts"
-    },
-    {
-      "integrity": "sha1:ea70fcbb1e33c0c379ee28aa89baddecd4711168",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-create-tenant-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:abb805ffdf29cc7a8e330979b7d8c0ca6429728f",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-create-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:fddc5d7e00139c77ebf3fdee28f672f8e7e42b78",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-delete-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8f96b2a47f4d61913a2d8fa57322d5d893bd3946",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-delete-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d051c2a3f046b2fc5ced25a776c5563139e71220",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-find-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c8da93b3a086f550da302003890a1c8ad67e5c8c",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-find-tenant-account.resolver.ts"
-    },
-    {
-      "integrity": "sha1:855530b3d882ac1a830044465e2226b8a44477b4",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-get-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8b4478322b7e51c0855ae82f652563cf141905f1",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-paginate-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d303cca4700b613424f8c95fb9fed84899b2956b",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-update-tenant-account-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:2f1e667e091cd36f374f9861d975ff7d0659225a",
-      "path": "backend/src/@api/iam/tenant-account/resolvers/iam-update-tenants-accounts.resolver.ts"
-    },
-    {
-      "integrity": "sha1:821dceb3029b36e4d3764fc8e47457db078b2eaa",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-get-with-tenant-constraint-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:ce5deffb6f4adeb81d7d42d75b99a86582d8c05f",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-get-with-tenant-constraint-tenants.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8744bfc2c1788c18db16e3e83148e3075a837e3f",
-      "path": "backend/src/@app/iam/tenant/application/get-with-tenant-constraint/iam-get-with-tenant-constraint-tenants.handler.ts"
-    },
-    {
-      "integrity": "sha1:e46d4180657b95de4d13c97f2f8247da873b76d7",
-      "path": "backend/src/@api/iam/tenant/controllers/iam-paginate-with-tenant-constraint-tenants.controller.ts"
-    },
-    {
-      "integrity": "sha1:1e91479fc50fb391ef08193ea0c97f85ac5cb633",
-      "path": "backend/src/@api/iam/tenant/resolvers/iam-paginate-with-tenant-constraint-tenants.resolver.ts"
-    },
-    {
-      "integrity": "sha1:63c0e5ab8fc46d5a261420da23fb9516fad8a1d8",
-      "path": "backend/src/@app/iam/tenant/application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-tenants.handler.ts"
     },
     {
       "integrity": "sha1:612b2e90fb7f388869382bf0649b617d26df7362",

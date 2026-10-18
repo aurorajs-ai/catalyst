@@ -61,11 +61,7 @@ input IamUpdatePermissionsInput {
   roleIds: [ID!]
 }
 type Query {
-  iamFindPermission(query: QueryStatementInput, constraint: QueryStatementInput): IamPermission
-
   iamFindPermissionById(id: ID, constraint: QueryStatementInput): IamPermission
-
-  iamGetPermissions(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermission]!
 
   iamPaginatePermissions(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
@@ -73,23 +69,10 @@ type Query {
 type Mutation {
   iamCreatePermission(payload: IamCreatePermissionInput!): IamPermission
 
-  iamCreatePermissions(payload: [IamCreatePermissionInput]!): Boolean!
-
   iamUpdatePermissionById(
     payload: IamUpdatePermissionByIdInput!
     constraint: QueryStatementInput
   ): IamPermission
 
-  iamUpdatePermissions(
-    payload: IamUpdatePermissionsInput!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamPermission]!
-
   iamDeletePermissionById(id: ID!, constraint: QueryStatementInput): IamPermission
-
-  iamDeletePermissions(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamPermission]!
 }

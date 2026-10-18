@@ -1,28 +1,12 @@
 {
   "files": [
     {
-      "integrity": "sha1:87306ca7215ead7af216ed63c1625d6317c5f6c5",
-      "path": "backend/src/@app/iam/user/application/count/iam-count-user.handler.ts"
-    },
-    {
-      "integrity": "sha1:9b16d9ee0bffcf50c17a900ccc2a16a4dcf54953",
-      "path": "backend/src/@app/iam/user/application/count/iam-count-user.service.ts"
-    },
-    {
       "integrity": "sha1:1c1dba15a9b0d769d17d84cd00869126820f6c5a",
       "path": "backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.ts"
     },
     {
       "integrity": "sha1:ebd3e83531c86d6e30e7d9cb94355131bef3eeae",
       "path": "backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:347844984c97ba7d4f26e50083c29d6248b3540e",
-      "path": "backend/src/@app/iam/user/application/delete/iam-delete-users.handler.ts"
-    },
-    {
-      "integrity": "sha1:e79c9e02deb952dd397a4022d3cbbff432d2a1c4",
-      "path": "backend/src/@app/iam/user/application/delete/iam-delete-users.service.ts"
     },
     {
       "integrity": "sha1:d5bbbb29556266d5a2478aa90702bbce156ca517",
@@ -33,44 +17,12 @@
       "path": "backend/src/@app/iam/user/application/find/iam-find-user-by-id.service.ts"
     },
     {
-      "integrity": "sha1:1265fde6b5014beccfabc53c7fa7fa0ffcbacc2a",
-      "path": "backend/src/@app/iam/user/application/find/iam-find-user.handler.ts"
-    },
-    {
-      "integrity": "sha1:df685b2d6fad063565cf4f176be966c8ceb7cec1",
-      "path": "backend/src/@app/iam/user/application/find/iam-find-user.service.ts"
-    },
-    {
-      "integrity": "sha1:449a7f44419847733b57b91cd13a8f925cd86990",
-      "path": "backend/src/@app/iam/user/application/get/iam-get-users.handler.ts"
-    },
-    {
-      "integrity": "sha1:d926b08713c9f6fa72f44c4d1bd535c7fadc1544",
-      "path": "backend/src/@app/iam/user/application/get/iam-get-users.service.ts"
-    },
-    {
-      "integrity": "sha1:029395d1399905f6d58c3600cf5eac15f890de31",
-      "path": "backend/src/@app/iam/user/application/paginate/iam-paginate-users.handler.ts"
-    },
-    {
-      "integrity": "sha1:8b3d7c7ed6a6123b288f1f9a99f4a0d7e140ec4b",
-      "path": "backend/src/@app/iam/user/application/paginate/iam-paginate-users.service.ts"
-    },
-    {
       "integrity": "sha1:679016eec64a0bb54ce4e0aab5e80e9e92e6c586",
       "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
     },
     {
       "integrity": "sha1:269ecdc99094e7d13c67e47a3ce3b819a43eede5",
       "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.service.ts"
-    },
-    {
-      "integrity": "sha1:544f7c41bcd8fb30c6109924d379cfc8e77cf983",
-      "path": "backend/src/@app/iam/user/application/update/iam-update-users.handler.ts"
-    },
-    {
-      "integrity": "sha1:05e47d96b34f12def78e963bec896cfd20c0236c",
-      "path": "backend/src/@app/iam/user/application/update/iam-update-users.service.ts"
     },
     {
       "integrity": "sha1:662df4d835b07acc49233b9646c62523ff80dabe",
@@ -81,7 +33,7 @@
       "path": "backend/src/@app/iam/user/domain/index.ts"
     },
     {
-      "integrity": "sha1:0e8f726e320ab056bf268d46a4605db270822154",
+      "integrity": "sha1:fadd24577ae43ebef3f2cac7a3a13b090c748cb1",
       "path": "backend/src/@app/iam/user/index.ts"
     },
     {
@@ -93,48 +45,8 @@
       "path": "backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts"
     },
     {
-      "integrity": "sha1:92e392f52c393027ecfe49ff40ce34abdd03565e",
-      "path": "backend/src/@api/iam/user/controllers/iam-count-user.controller.ts"
-    },
-    {
-      "integrity": "sha1:0148fccbf576ca03e169a8c2e7ef8a1054f8e66b",
-      "path": "backend/src/@api/iam/user/controllers/iam-delete-user-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:fbe190e8132d1cec9d63b4fb81987947236bf23c",
-      "path": "backend/src/@api/iam/user/controllers/iam-delete-users.controller.ts"
-    },
-    {
-      "integrity": "sha1:9356d1f85055a3cf10e11d91c7cebc1590d555b4",
-      "path": "backend/src/@api/iam/user/controllers/iam-find-user-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:d6261dd731b763f146ddbfd0fbea11b996761eb1",
-      "path": "backend/src/@api/iam/user/controllers/iam-find-user.controller.ts"
-    },
-    {
-      "integrity": "sha1:20b8a1c66f8f4315b1cf6fa9bb193b471af0e058",
-      "path": "backend/src/@api/iam/user/controllers/iam-get-users.controller.ts"
-    },
-    {
-      "integrity": "sha1:5d1fbf9e5eea9b00ae4da5a10a3b5188243a115d",
-      "path": "backend/src/@api/iam/user/controllers/iam-paginate-users.controller.ts"
-    },
-    {
-      "integrity": "sha1:4033ca24518c04c51ef6f02114f32222e49b5926",
-      "path": "backend/src/@api/iam/user/controllers/iam-update-user-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:f211222b037a76fad9976fa2f2f31a24c4ed8bb6",
-      "path": "backend/src/@api/iam/user/controllers/iam-update-users.controller.ts"
-    },
-    {
       "integrity": "sha1:fd5a0ae9d71c59e7b5f67f34b28c14796a76337e",
       "path": "backend/src/@api/iam/user/dto/iam-user.dto.ts"
-    },
-    {
-      "integrity": "sha1:545c056ba29bb3fea8457231de96fff60ef49a92",
-      "path": "backend/src/@api/iam/user/dto/iam-create-user.dto.ts"
     },
     {
       "integrity": "sha1:a4624003358af56d73fbf58febb721eeb4110f8e",
@@ -145,52 +57,16 @@
       "path": "backend/src/@api/iam/user/dto/iam-update-users.dto.ts"
     },
     {
-      "integrity": "sha1:97f2ca27d1408bb2c45615e3d4b83501bf0caa61",
+      "integrity": "sha1:44907c604bf1b74f666fb6a073324bed198e53d1",
       "path": "backend/src/@api/iam/user/dto/index.ts"
     },
     {
-      "integrity": "sha1:a77af25b8928e39e4a620ff1aa9046c8f9ef0886",
+      "integrity": "sha1:9c6f95569ce223ba5d7e448cdab920af24dcc776",
       "path": "backend/src/@api/iam/user/graphql/iam-user.graphql"
     },
     {
-      "integrity": "sha1:959547abf33c1d0b31ea8d7256d65444f545ef37",
+      "integrity": "sha1:d6d45bc7ea53f73f58d6fb4e1a845fbd2aede3e4",
       "path": "backend/src/@api/iam/user/index.ts"
-    },
-    {
-      "integrity": "sha1:295fbbe9e71bb7dd0dd9a695fa026c60489d3278",
-      "path": "backend/src/@api/iam/user/resolvers/iam-count-user.resolver.ts"
-    },
-    {
-      "integrity": "sha1:657d2a7e468cd831f0c49543b5aaf8bf11208658",
-      "path": "backend/src/@api/iam/user/resolvers/iam-delete-user-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:064e1ca332ebad9168332703759c7631835f3231",
-      "path": "backend/src/@api/iam/user/resolvers/iam-delete-users.resolver.ts"
-    },
-    {
-      "integrity": "sha1:9339d8fc202d8e313a8f5ef9fafedaaee0c755ed",
-      "path": "backend/src/@api/iam/user/resolvers/iam-find-user-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d4eaca079947c0232a3d881d5fafc2266df947d4",
-      "path": "backend/src/@api/iam/user/resolvers/iam-find-user.resolver.ts"
-    },
-    {
-      "integrity": "sha1:428463d2c91f71375e5a0d9bf4c95de98cf438f6",
-      "path": "backend/src/@api/iam/user/resolvers/iam-get-users.resolver.ts"
-    },
-    {
-      "integrity": "sha1:44b0e7d14bb6bcc8744568c5d85a2bb3f7d50caa",
-      "path": "backend/src/@api/iam/user/resolvers/iam-paginate-users.resolver.ts"
-    },
-    {
-      "integrity": "sha1:db0ac89df56949ae817ec8b2bf1c72984a5bed20",
-      "path": "backend/src/@api/iam/user/resolvers/iam-update-user-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:3b2e571c41046293790218712fc7dae620b5e590",
-      "path": "backend/src/@api/iam/user/resolvers/iam-update-users.resolver.ts"
     },
     {
       "integrity": "sha1:0606906aab44b6c4c5bd7860be527af34d3e54ae",

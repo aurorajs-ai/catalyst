@@ -90,7 +90,11 @@ excludedOperations:
       - ui
   - createBatch
   - delete
-  - deleteById
+  - operation: deleteById
+    layers:
+      - rest
+      - graphql
+      - ui
   - getRaw
   - max
   - min
@@ -99,9 +103,3 @@ excludedOperations:
   - updateById
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/rules-engine-action/dto/automation-create-rules-engine-action.dto.ts
-  - src/@api/automation/rules-engine-action/controllers/automation-update-rules-engine-action-by-id.controller.ts
-  - src/@api/automation/rules-engine-action/resolvers/automation-update-rules-engine-action-by-id.resolver.ts
-  - src/@api/automation/rules-engine-action/controllers/automation-delete-rules-engine-action-by-id.controller.ts
-  - src/@api/automation/rules-engine-action/resolvers/automation-delete-rules-engine-action-by-id.resolver.ts

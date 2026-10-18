@@ -77,7 +77,7 @@
       "path": "backend/src/@app/business-partner-portal/extraction-field/domain/index.ts"
     },
     {
-      "integrity": "sha1:50a3ee01a19717e5f2c6dacbe63e524add36ca74",
+      "integrity": "sha1:5f14c3159411968acc42e217a11a39fb5a029809",
       "path": "backend/src/@app/business-partner-portal/extraction-field/index.ts"
     },
     {
@@ -133,7 +133,7 @@
       "path": "backend/src/@api/business-partner-portal/extraction-field/dto/business-partner-portal-update-extraction-fields.dto.ts"
     },
     {
-      "integrity": "sha1:f666acaef14f81ec33f35989e65622541fd6bf76",
+      "integrity": "sha1:80c6013aaec4117208f7757fdce230d20ee42101",
       "path": "backend/src/@api/business-partner-portal/extraction-field/dto/index.ts"
     },
     {
@@ -141,7 +141,7 @@
       "path": "backend/src/@api/business-partner-portal/extraction-field/graphql/business-partner-portal-extraction-field.graphql"
     },
     {
-      "integrity": "sha1:01d46fa4f927d8c6401a15c6ee6cb3bd608682e2",
+      "integrity": "sha1:d6d661e61222ee59f1a8f9d781359dbff39bb3bc",
       "path": "backend/src/@api/business-partner-portal/extraction-field/index.ts"
     },
     {

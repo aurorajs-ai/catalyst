@@ -53,12 +53,29 @@ aggregateProperties:
       Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - rest
   - createBatch
   - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+  - get
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
   - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert

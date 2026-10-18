@@ -10,10 +10,6 @@ import {
   type OAuthDeleteScopeByIdMutationVariables,
   type OAuthFindScopeByIdQuery,
   type OAuthFindScopeByIdQueryVariables,
-  type OAuthFindScopeQuery,
-  type OAuthFindScopeQueryVariables,
-  type OAuthGetScopesQuery,
-  type OAuthGetScopesQueryVariables,
   type OAuthPaginateScopesQuery,
   type OAuthPaginateScopesQueryVariables,
   type OAuthScopeFieldsFragment,
@@ -47,32 +43,12 @@ export const paginationQuery: TypedDocumentNode<
   }
 `;
 
-export const getQuery: TypedDocumentNode<OAuthGetScopesQuery, OAuthGetScopesQueryVariables> = gql`
-  query OAuthGetScopes($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: oAuthGetScopes(query: $query, constraint: $constraint) {
-      id
-      ...OAuthScopeFields
-    }
-  }
-  ${oAuthScopeFields}
-`;
-
 export const findByIdQuery: TypedDocumentNode<
   OAuthFindScopeByIdQuery,
   OAuthFindScopeByIdQueryVariables
 > = gql`
   query OAuthFindScopeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindScopeById(id: $id, constraint: $constraint) {
-      id
-      ...OAuthScopeFields
-    }
-  }
-  ${oAuthScopeFields}
-`;
-
-export const findQuery: TypedDocumentNode<OAuthFindScopeQuery, OAuthFindScopeQueryVariables> = gql`
-  query OAuthFindScope($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: oAuthFindScope(query: $query, constraint: $constraint) {
       id
       ...OAuthScopeFields
     }

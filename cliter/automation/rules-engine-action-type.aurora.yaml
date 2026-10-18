@@ -92,9 +92,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/rules-engine-action-type/dto/automation-create-rules-engine-action-type.dto.ts
-  - src/@api/automation/rules-engine-action-type/controllers/automation-delete-rules-engine-action-type-by-id.controller.ts
-  - src/@api/automation/rules-engine-action-type/resolvers/automation-delete-rules-engine-action-type-by-id.resolver.ts
-  - src/@app/automation/rules-engine-action-type/application/delete/automation-delete-rules-engine-action-type-by-id.handler.ts
-  - src/@app/automation/rules-engine-action-type/application/delete/automation-delete-rules-engine-action-type-by-id.service.ts

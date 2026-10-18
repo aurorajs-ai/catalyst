@@ -98,6 +98,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/business-partner-portal/extraction-field/controllers/business-partner-portal-delete-extraction-field-by-id.controller.ts
-  - src/@api/business-partner-portal/extraction-field/resolvers/business-partner-portal-delete-extraction-field-by-id.resolver.ts

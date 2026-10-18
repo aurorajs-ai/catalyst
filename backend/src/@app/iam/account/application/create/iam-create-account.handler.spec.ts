@@ -159,6 +159,9 @@ describe('IamCreateAccountHandler', () => {
     await expect(handler.main(payload, buildCurrentAccount())).rejects.toBeInstanceOf(
       BadRequestException,
     );
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject({
+      response: { statusCode: 400, translation: 'iam.error.userBlockRequired' },
+    });
     expect(createService.main).not.toHaveBeenCalled();
     expect(userCreateService.main).not.toHaveBeenCalled();
   });
@@ -205,7 +208,7 @@ describe('IamCreateAccountHandler', () => {
     ]);
 
     await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
-      response: { translation: 'iam.error.uniqueEmail' },
+      response: { statusCode: 409, translation: 'iam.error.uniqueEmail' },
     });
     expect(createService.main).not.toHaveBeenCalled();
   });
@@ -216,7 +219,7 @@ describe('IamCreateAccountHandler', () => {
     ]);
 
     await expect(handler.main(buildPayload(), buildCurrentAccount())).rejects.toMatchObject({
-      response: { translation: 'iam.error.uniqueUsername' },
+      response: { statusCode: 409, translation: 'iam.error.uniqueUsername' },
     });
   });
 
@@ -227,7 +230,7 @@ describe('IamCreateAccountHandler', () => {
     ]);
 
     await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject({
-      response: { translation: 'iam.error.uniqueCode' },
+      response: { statusCode: 409, translation: 'iam.error.uniqueCode' },
     });
   });
 
