@@ -1,0 +1,56 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+export const boundedContexts = [
+  {
+    id      : '43bf8c22-0049-5919-8a79-cc76f87691be',
+    name    : 'Iam',
+    root    : 'iam',
+    sort    : 0,
+    isActive: true,
+  },
+];
+
+export const permissions = [
+  { id: '61a21938-be3f-5fb3-85ce-a97df7f7956c',  name: 'iam.access', boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be', roleIds: []},
+
+  /* #region iam.baselineView */
+  {
+    id: 'ddacfb17-3399-51cf-bde2-b28480604464',
+    name: 'iam.baselineView.access',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '4cae5826-8362-55b9-b799-b79ef8fa768b',
+    name: 'iam.baselineView.get',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'f12c52a4-cbb8-51e8-a2ce-1f95a7b1e66b',
+    name: 'iam.baselineView.create',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '61769cfe-c74f-5034-9eed-f410c33bd366',
+    name: 'iam.baselineView.update',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'f944c460-6fc9-50b8-afb7-f1fc3f0b3423',
+    name: 'iam.baselineView.upsert',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '79a5cb48-515a-5f5e-bc7a-c3f8e7bcb418',
+    name: 'iam.baselineView.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  /* #endregion iam.baselineView */
+];

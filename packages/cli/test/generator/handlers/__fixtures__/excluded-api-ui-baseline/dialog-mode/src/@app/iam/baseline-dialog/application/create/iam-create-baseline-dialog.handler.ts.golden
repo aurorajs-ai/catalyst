@@ -1,0 +1,40 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample, IamCreateBaselineDialogInput } from '@api/graphql.js';
+import { IamCreateBaselineDialogService } from '@app/iam/baseline-dialog/application/create/iam-create-baseline-dialog.service.js';
+import { IamFindBaselineDialogByIdService } from '@app/iam/baseline-dialog/application/find/iam-find-baseline-dialog-by-id.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-dialog/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamCreateBaselineDialogHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: IamCreateBaselineDialogService,
+    private readonly findByIdService: IamFindBaselineDialogByIdService,
+  ) {}
+
+  @EmitEvent('iam.baselineDialog.created')
+  @ApplySchema({ schema: IamBaselineSampleFieldSchema, operation: 'create' })
+  async main(
+    payload: IamCreateBaselineDialogInput,
+            handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineDialog>
+  {
+    await this.createService.main(
+      payload,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(
+            payload.id,
+            {},
+      handlerMeta,
+    );
+  }
+}

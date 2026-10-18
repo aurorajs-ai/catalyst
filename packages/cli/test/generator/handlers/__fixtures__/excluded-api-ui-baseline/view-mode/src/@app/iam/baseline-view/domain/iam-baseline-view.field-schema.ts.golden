@@ -1,0 +1,35 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for IamBaselineSample, derived from cliter/iam/baseline-view.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const IamBaselineSampleFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'name',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 120,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'code',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'isActive',
+    type: 'boolean',
+    nullable: false,
+  },
+];

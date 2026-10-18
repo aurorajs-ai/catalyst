@@ -260,6 +260,32 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
       expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
     });
 
+    // retire-unconsumed-auth-api: updateById now has backend layers, so `ui` alone is no longer
+    // its FULL exclusion. The guard keeps requiring every layer, with the same accepted cost.
+    it('still throws when the colliding updateById is excluded from the ui layer only', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/by/id/update')],
+        boundedContextName: 'iam',
+        excludedOperations: [{ layers: ['ui'], operation: 'updateById' }],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamUpdateUserById/);
+    });
+
+    it('does NOT throw when the colliding updateById is excluded from rest, graphql, app and ui', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/by/id/update')],
+        boundedContextName: 'iam',
+        excludedOperations: [{ layers: ['api', 'app', 'ui'], operation: 'updateById' }],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
+    });
+
     it('does NOT throw when the colliding create is excluded from every layer by a qualified entry', () => {
       const schema = makeSchema({
         additionalApis: [additionalApi('iam/user/create')],

@@ -15,18 +15,25 @@
   const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui');
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
 
-  const importItems = ['findByIdQuery'];
+  // The findById read follows the same `ui` gate as the mutations: the sibling
+  // graphql.ts.eta exports findByIdQuery only when `findById` is not excluded.
+  const findByIdExcluded = it.filters.isOperationExcluded(it.schema, 'findById', 'ui');
+
+  const importItems = [];
+  if (!findByIdExcluded) importItems.push('findByIdQuery');
   if (!createExcluded) importItems.push('createMutation');
   if (!updateByIdExcluded) importItems.push('updateByIdMutation');
 
-  const importsArray = [
-    { items: importItems, path: './' + modKebab + '.graphql' },
-  ];
+  const importsArray = importItems.length > 0
+    ? [{ items: importItems, path: './' + modKebab + '.graphql' }]
+    : [];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const <%= modUpperSnake %>_DETAIL_CONFIG = {
+<% if (!findByIdExcluded) { -%>
   queryObject: findByIdQuery,
   objectKey: 'object',
+<% } -%>
 <% if (!createExcluded) { -%>
   mutationCreateObject: createMutation,
 <% } -%>

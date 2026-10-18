@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSampleDto, IamCreateBaselineDialogDto } from '@api/iam/baseline-dialog/index.js';
+import { IamCreateBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-dialog')
+@Controller('iam/baseline-dialog/create')
+export class IamCreateBaselineDialogController
+{
+  constructor(
+    private readonly handler: IamCreateBaselineDialogHandler,
+  ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create baseline-dialog' })
+  @ApiCreatedResponse({ description: 'The record has been successfully created.', type: IamBaselineDialogDto })
+      async main(
+    @Body() payload: IamCreateBaselineDialogDto,
+            @Timezone() timezone?: string,
+          ) {
+    return await this.handler.main(
+      payload,
+                  {
+      timezone,
+                });
+  }
+}

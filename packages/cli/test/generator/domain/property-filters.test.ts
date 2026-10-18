@@ -660,6 +660,8 @@ describe('property-filters', () => {
         const schema = { excludedOperations: ['create'] };
 
         expect(isOperationExcluded(schema, 'create', 'api')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'rest')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'graphql')).to.be.true;
         expect(isOperationExcluded(schema, 'create', 'app')).to.be.true;
         expect(isOperationExcluded(schema, 'create', 'ui')).to.be.true;
       });
@@ -720,14 +722,20 @@ describe('property-filters', () => {
         expect(isOperationExcluded(schema, 'upsert')).to.be.true;
       });
 
-      it('answers true for a frontend-only operation whose only layer is excluded', () => {
+      it('answers false for an operation whose frontend layer alone is excluded, now that it has backend layers', () => {
         const schema = { excludedOperations: [{ layers: ['ui'] as 'ui'[], operation: 'updateById' }] };
 
-        expect(isOperationExcluded(schema, 'updateById')).to.be.true;
+        expect(isOperationExcluded(schema, 'updateById')).to.be.false;
       });
 
-      it('answers true for a plain operation that has no generated layer, as it always did', () => {
+      it('answers true for a plain read operation', () => {
         expect(isOperationExcluded({ excludedOperations: ['find'] }, 'find')).to.be.true;
+      });
+
+      it('answers false for a read operation excluded only from its transports', () => {
+        const schema = { excludedOperations: [{ layers: ['api'] as 'api'[], operation: 'paginate' }] };
+
+        expect(isOperationExcluded(schema, 'paginate')).to.be.false;
       });
 
       it('answers false for an operation the schema does not list', () => {

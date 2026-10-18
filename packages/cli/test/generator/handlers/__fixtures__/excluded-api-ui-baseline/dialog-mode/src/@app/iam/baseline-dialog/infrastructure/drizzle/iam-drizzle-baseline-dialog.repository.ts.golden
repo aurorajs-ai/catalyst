@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample, IamCreateBaselineDialogInput, IamUpdateBaselineDialogByIdInput, IamUpdateBaselineDialogsInput } from '@api/graphql.js';
+import { iamBaselineDialogTable } from '@app/iam/baseline-dialog/infrastructure/drizzle/iam-drizzle-baseline-dialog.schema.js';
+import { AuditingRunner, DRIZZLE_CONNECTION, DrizzleCatalystRepository, DrizzleCriteria, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDrizzleBaselineDialogRepository extends DrizzleCatalystRepository<
+  typeof iamBaselineDialogTable.$inferSelect,
+  IamBaselineSample,
+  IamCreateBaselineDialogInput,
+  IamUpdateBaselineDialogByIdInput,
+  IamUpdateBaselineDialogsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  )
+  {
+    super();
+    this.table = iamBaselineDialogTable;
+    this.queryKey = 'iamBaselineDialog';
+    this.aggregateName = 'IamBaselineSample';
+  }
+}

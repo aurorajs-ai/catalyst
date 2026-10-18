@@ -4,7 +4,6 @@
 */
 // 1 - export DTOs
 export { IamBaselineDialogDto } from './dto/iam-baseline-dialog.dto.js';
-export { IamCreateBaselineDialogDto } from './dto/iam-create-baseline-dialog.dto.js';
 export { IamUpdateBaselineDialogByIdDto } from './dto/iam-update-baseline-dialog-by-id.dto.js';
 export { IamUpdateBaselineDialogsDto } from './dto/iam-update-baseline-dialogs.dto.js';
 
