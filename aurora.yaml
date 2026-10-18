@@ -40,17 +40,17 @@ sheets:
       description: "WhatsApp"
 
 server:
-  host: s**.beopen.cloud
-  plan: "Default Domain"
+  host: 127.0.0.1
+  ssh:
+    user: root
+    port: 22
+    private_key: ~/.ssh/server.local
 
 environments:
   dev:
     back:
-      domain: aurora-app-dev-api.beopen.cloud
+      domain: test.beopen.cloud
       dns_zone: beopen.cloud
-      dns_record_type: CNAME
-      dns_value: s**.beopen.cloud
-      ftp_login: aurora-app-dev-api-api-rqjh7s
       database:
         type: postgresql
         name: aurora-app-dev
@@ -58,6 +58,3 @@ environments:
     front:
       domain: aurora-app-dev.beopen.cloud
       dns_zone: beopen.cloud
-      dns_record_type: CNAME
-      dns_value: s14.beopen.cloud
-      ftp_login: aurora-app-dev-tympay
