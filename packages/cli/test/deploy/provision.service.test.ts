@@ -63,6 +63,7 @@ class FakeApplications implements ApplicationPort {
         appliesAtNextDeployment: [],
         appliesOnlyByPush: [],
         changed: [],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: `https://api.${target.name}.test`, frontend: `https://app.${target.name}.test` },
       }
     );
@@ -371,6 +372,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: [],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'created application prod-backend' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
       const lines = logger.successes;
@@ -389,6 +391,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend'],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'variable X updated' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -409,6 +412,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend', 'frontend'],
         appliesOnlyByPush: ['frontend'],
         changed: [{ area: 'github', description: 'set variable PROD_FRONT_ENV_CONFIGURATION' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -432,6 +436,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend', 'frontend'],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'updated application prod-frontend: domains' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 

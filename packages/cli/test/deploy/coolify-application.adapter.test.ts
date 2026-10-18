@@ -531,6 +531,40 @@ describe('CoolifyApplicationAdapter', () => {
     expect(result.appliesAtNextDeployment).to.deep.equal([]);
   });
 
+  it('returns the backend and PostgreSQL uuids for the backups', async () => {
+    const { adapter, server } = arrange();
+
+    const result = await adapter.ensureApplications(makeTarget());
+
+    const uuidOf = (name: string): string =>
+      [...server.resources.values()].find((resource) => resource.name === name)!.uuid as string;
+    expect(result.resources).to.deep.equal({
+      backendUuid: uuidOf('prod-backend'),
+      postgresUuid: uuidOf('prod-postgres'),
+    });
+  });
+
+  it('returns no PostgreSQL uuid when the environment declares no database', async () => {
+    const { adapter, server } = arrange();
+    const target = makeTarget();
+    target.back.database = undefined;
+
+    const result = await adapter.ensureApplications(target);
+
+    const backend = [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
+    expect(result.resources).to.deep.equal({ backendUuid: backend.uuid });
+    expect(result.resources).to.not.have.property('postgresUuid');
+  });
+
+  it('returns the same uuids on a second run', async () => {
+    const { adapter } = arrange();
+
+    const first = await adapter.ensureApplications(makeTarget());
+    const second = await adapter.ensureApplications(makeTarget());
+
+    expect(second.resources).to.deep.equal(first.resources);
+  });
+
   it('sends the generated database passwords only in the create bodies', async () => {
     const { adapter, server } = arrange();
 

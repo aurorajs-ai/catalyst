@@ -154,17 +154,17 @@
 
 ## 6. Port, shared session and adapter
 
-- [ ] 6.1 Create `src/deploy/ports/backup.port.ts` (`ensureBackups`, `listCopies`, `runBackup`, `restoreCopy`, `lastSuccess`, `BackupCopy`) with the JSDoc secret contract. Verify that it compiles in the test run
-- [ ] 6.2 RED: create `test/deploy/coolify-session.test.ts` for `openSession(remote, privilege, abilities)`/`closeSession`, extracted from `CoolifyApplicationAdapter`:
+- [x] 6.1 Create `src/deploy/ports/backup.port.ts` (`ensureBackups`, `listCopies`, `runBackup`, `restoreCopy`, `lastSuccess`, `BackupCopy`) with the JSDoc secret contract. Verify that it compiles in the test run
+- [x] 6.2 RED: create `test/deploy/coolify-session.test.ts` for `openSession(remote, privilege, abilities)`/`closeSession`, extracted from `CoolifyApplicationAdapter`:
   - the `TOKEN=` marker judges success;
   - revocation reports exactly one row;
   - the sudo stdin head is respected.
 
   Verify that the tests fail
-- [ ] 6.3 GREEN: implement `src/deploy/adapters/coolify-session.ts` and make `CoolifyApplicationAdapter` use it. Verify that the 6.2 tests pass and that `coolify-application.adapter.test.ts` stays green unchanged
-- [ ] 6.4 RED: in `test/deploy/coolify-application.adapter.test.ts`, assert that `ApplicationResult.resources` holds the backend uuid and, with `back.database`, the PostgreSQL uuid (absent without it). Verify that the test fails
-- [ ] 6.5 GREEN: extend `src/deploy/ports/application.port.ts` and the adapter. Verify that the 6.4 test passes and the delivery-2 adapter tests stay green
-- [ ] 6.6 RED: create `test/deploy/coolify-backup.adapter.test.ts` with a fake `RemoteShellPort`:
+- [x] 6.3 GREEN: implement `src/deploy/adapters/coolify-session.ts` and make `CoolifyApplicationAdapter` use it. Verify that the 6.2 tests pass and that `coolify-application.adapter.test.ts` stays green unchanged
+- [x] 6.4 RED: in `test/deploy/coolify-application.adapter.test.ts`, assert that `ApplicationResult.resources` holds the backend uuid and, with `back.database`, the PostgreSQL uuid (absent without it). Verify that the test fails
+- [x] 6.5 GREEN: extend `src/deploy/ports/application.port.ts` and the adapter. Verify that the 6.4 test passes and the delivery-2 adapter tests stay green
+- [x] 6.6 RED: create `test/deploy/coolify-backup.adapter.test.ts` with a fake `RemoteShellPort`:
   - `ensureBackups` sends the destination configuration once per project and server, and the settings per environment, each only on stdin after the sudo head; it reports items only on `WRITTEN`, and throws when built without destination secrets;
   - `listCopies`, `runBackup` and `lastSuccess` parse the script's output;
   - exit codes 3, 4 and 75 become their errors;
@@ -172,7 +172,7 @@
   - no secret appears in any argv, result, log line or error.
 
   Verify that the tests fail
-- [ ] 6.7 GREEN: implement `src/deploy/adapters/coolify-backup.adapter.ts`. Verify that the 6.6 tests pass
+- [x] 6.7 GREEN: implement `src/deploy/adapters/coolify-backup.adapter.ts`. Verify that the 6.6 tests pass
 
 ## 7. Provision service and commands
 
