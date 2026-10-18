@@ -9,12 +9,15 @@ import {
   businessPartnerNewResolver,
 } from './business-partner/data-access';
 import { extractionFieldListResolver } from './extraction-field/data-access';
+import { extractionTemplateFieldListResolver } from './extraction-template-field/data-access';
 import { legalEntityContactListResolver } from './legal-entity-contact/data-access';
+import { legalEntityExtractionFieldListResolver } from './legal-entity-extraction-field/data-access';
 import {
   legalEntityDetailResolver,
   legalEntityListResolver,
   legalEntityNewResolver,
 } from './legal-entity/data-access';
+import { partnerExtractionFieldListResolver } from './partner-extraction-field/data-access';
 import {
   partnerPaymentMethodDetailResolver,
   partnerPaymentMethodListResolver,
@@ -147,5 +150,23 @@ export const businessPartnerPortalRoutes: Routes = [
     path: 'extraction-field',
     loadComponent: () => import('./extraction-field/features/extraction-field-list.component'),
     resolve: { pagination: extractionFieldListResolver },
+  },
+  {
+    path: 'extraction-template-field',
+    loadComponent: () =>
+      import('./extraction-template-field/features/extraction-template-field-list.component'),
+    resolve: { pagination: extractionTemplateFieldListResolver },
+  },
+  {
+    path: 'legal-entity-extraction-field',
+    loadComponent: () =>
+      import('./legal-entity-extraction-field/features/legal-entity-extraction-field-list.component'),
+    resolve: { pagination: legalEntityExtractionFieldListResolver },
+  },
+  {
+    path: 'partner-extraction-field',
+    loadComponent: () =>
+      import('./partner-extraction-field/features/partner-extraction-field-list.component'),
+    resolve: { pagination: partnerExtractionFieldListResolver },
   },
 ];

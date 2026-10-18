@@ -1,0 +1,112 @@
+version: 0.0.1
+boundedContextName: business-partner-portal
+moduleName: partner-extraction-field
+moduleNames: partner-extraction-fields
+aggregateName: BusinessPartnerPortalPartnerExtractionField
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideListChecks
+  solidIcon: lucideListChecks
+  embedSupport: true
+  detailMode: dialog
+description: |
+  Supplier level of the extraction profile: the configuration of a dictionary field for the invoices of one supplier (business partner), that is, whether the field is required, an extra context and the values it is expected to take. It is the most specific level and replaces whole the legal-entity and global rows of the same field. One row per supplier and dictionary field. Rows are edited from the business partner detail (grid) and deleted for real. Related modules: business-partner (owner), extraction-field (the dictionary), extraction-template-field and legal-entity-extraction-field (the other levels).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the supplier profile row. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: bpp_partner_extraction_field_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and optimized queries.
+  - name: businessPartnerId
+    type: id
+    nullable: false
+    createOnly: true
+    index: unique
+    indexName: bpp_partner_extraction_field_owner_field
+    indexFields:
+      - businessPartnerId
+      - extractionFieldId
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalBusinessPartner
+      modulePath: business-partner-portal/business-partner
+      key: id
+      field: businessPartner
+      avoidConstraint: true
+    description: |
+      Supplier that owns this configuration row. Together with extractionFieldId it is unique, so a supplier has at most one row per dictionary field; the composite index leads with the owner, so it also serves reading the rows of one supplier. Fixed at creation (createOnly). Constraint avoided to stay consistent with this bounded context's other parent-child relationships (see partner-contact.businessPartnerId).
+  - name: extractionFieldId
+    type: id
+    nullable: false
+    createOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalExtractionField
+      modulePath: business-partner-portal/extraction-field
+      key: id
+      field: extractionField
+      avoidConstraint: true
+    description: |
+      Dictionary field this row configures. Fixed at creation (createOnly): a row never moves to another field, so its identity stays stable; to configure another field, delete the row and create a new one. Constraint avoided to stay consistent with this bounded context's other relationships; the dictionary reconciliation deletes the rows that point to a removed field.
+    widget:
+      type: select
+  - name: isRequired
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Whether the extraction must find this field for an invoice of this supplier to be considered complete. Read by the extraction flow to decide which absent fields need a review. Defaults to false.
+  - name: context
+    type: text
+    nullable: true
+    description: |
+      Context written for this supplier only, kept apart from the dictionary context so a model knows what is specific here. NULL means this row adds no context of its own. When this row wins the merge, a NULL or empty context does not fall back to the legal-entity or global row.
+  - name: admittedValues
+    type: array
+    arrayOptions:
+      type: varchar
+      maxLength: 128
+    nullable: true
+    widget:
+      type: dialog-string-list
+    description: |
+      Values the field is expected to take for this supplier, typed by the administrator (for example the codes of a closed list). Plain values without identity, never ids of other aggregates, so an array is the right shape (category 1 of the JSONB/array rule in catalyst-schema, like iam/account.tags). Each entry holds up to 128 characters. NULL or empty means no restriction is declared; the values are not validated against the extraction output yet.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the row was created. Automatically set on record creation. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification of the row. Automatically updated on any field change. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Mandatory framework field. Rows of this module are deleted for real, never marked.
+excludedOperations:
+  - count
+  - createBatch
+  - operation: delete
+    layers:
+      - api
+      - ui
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

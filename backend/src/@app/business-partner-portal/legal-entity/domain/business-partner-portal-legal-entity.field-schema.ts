@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
+import { BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema } from '@app/business-partner-portal/legal-entity-extraction-field/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
@@ -194,6 +195,12 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalLegalEntityContactFieldSchema,
+  },
+  {
+    name: 'extractionFields',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema,
   },
   {
     name: 'createdAt',
