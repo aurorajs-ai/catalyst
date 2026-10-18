@@ -90,8 +90,6 @@ input IamUpdateTenantsInput {
   accountIds: [ID!]
 }
 type Query {
-  iamFindTenant(query: QueryStatementInput, constraint: QueryStatementInput): IamTenant
-
   iamFindTenantById(id: ID, constraint: QueryStatementInput): IamTenant
 
   iamGetTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
@@ -102,20 +100,10 @@ type Query {
 type Mutation {
   iamCreateTenant(payload: IamCreateTenantInput!): IamTenant
 
-  iamCreateTenants(payload: [IamCreateTenantInput]!): Boolean!
-
   iamUpdateTenantById(
     payload: IamUpdateTenantByIdInput!
     constraint: QueryStatementInput
   ): IamTenant
 
-  iamUpdateTenants(
-    payload: IamUpdateTenantsInput!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamTenant]!
-
   iamDeleteTenantById(id: ID!, constraint: QueryStatementInput): IamTenant
-
-  iamDeleteTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 }
