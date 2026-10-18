@@ -104,8 +104,8 @@ export function buildPlans(
         dir: targetConfig.dir ?? defaultDir,
         dnsRecordType: targetConfig.dnsRecordType,
         dnsValue: targetConfig.dnsValue,
-        dnsZone: targetConfig.dnsZone,
-        domain: targetConfig.domain,
+        dnsZone: targetConfig.dnsZone!,
+        domain: targetConfig.domain!,
         dotEnvEnc: targetConfig.dotEnvEnc ?? defaultDotEnvEnc,
         envConfiguration:
           target === 'front'

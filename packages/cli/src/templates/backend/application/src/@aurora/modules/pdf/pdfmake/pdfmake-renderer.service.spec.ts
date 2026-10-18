@@ -1,10 +1,28 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { PdfmakeRendererService } from './pdfmake-renderer.service.js';
+
+// Same expression the renderer resolves document assets against (it sits in this folder).
+const ASSETS_ROOT = join(import.meta.dirname, '..', '..', '..', '..', 'assets');
+
+// 1x1 transparent PNG: the smallest valid image pdfmake can embed.
+const PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 describe('PdfmakeRendererService', () => {
   let service: PdfmakeRendererService;
+  let fixtureDir: string;
 
   beforeEach(() => {
     service = new PdfmakeRendererService();
+    fixtureDir = mkdtempSync(join(tmpdir(), 'pdfmake-asset-test-'));
+  });
+
+  afterEach(() => {
+    rmSync(fixtureDir, { recursive: true, force: true });
   });
 
   // The one assertion in this whole change made against a BINARY rather than a value (design D10):
@@ -19,10 +37,15 @@ describe('PdfmakeRendererService', () => {
     expect(buffer.subarray(0, 4).toString()).toBe('%PDF');
   });
 
-  it('embeds a referenced asset that exists under assets/pdf', async () => {
+  it('embeds a referenced asset that exists under the assets root', async () => {
+    // The asset is created by the test, outside the tree, and addressed relative to the assets
+    // root, so the spec needs no asset shipped with the backend.
+    const imagePath = join(fixtureDir, 'pixel.png');
+    writeFileSync(imagePath, PIXEL_PNG);
+
     const buffer = await service.render({
       content: [{ image: 'logo', width: 50 }],
-      images: { logo: 'pdf/bipdrive-logo.jpg' },
+      images: { logo: relative(ASSETS_ROOT, imagePath) },
     });
 
     expect(buffer.subarray(0, 4).toString()).toBe('%PDF');

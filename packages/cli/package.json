@@ -55,6 +55,7 @@
     "node": ">=18.0.0"
   },
   "files": [
+    "./ansible",
     "./bin",
     "./dist",
     "./oclif.manifest.json"
@@ -77,6 +78,9 @@
     ],
     "topicSeparator": " ",
     "topics": {
+      "backup": {
+        "description": "List, take and restore the backup copies of a Coolify environment"
+      },
       "ai": {
         "description": "AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)"
       },

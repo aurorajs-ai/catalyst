@@ -1,0 +1,16 @@
+{
+  "applications": [],
+  "created_at": "2026-10-16T08:32:45.000000Z",
+  "description": null,
+  "id": 3,
+  "mariadbs": [],
+  "mongodbs": [],
+  "mysqls": [],
+  "name": "prod",
+  "postgresqls": [],
+  "project_id": 2,
+  "redis": [],
+  "services": [],
+  "updated_at": "2026-10-16T08:32:45.000000Z",
+  "uuid": "k8rj8wh1nmmbg1oso1qiwvmk"
+}

@@ -1,0 +1,587 @@
+#!/bin/sh
+# catalyst-backup <subcommand> <identity|project> [<copy id>] (see roles/backup). Runs as root, from
+# a systemd timer (run) or from `catalyst backup` over SSH. Every payload (the destination
+# configuration, the environment settings, the restore token) arrives on stdin, never in argv.
+# Subcommands: run, list, last, restore, configure-destination <project>, configure-environment.
+# Exit codes: 0 success; 1 a step failed (named on stderr); 2 usage; 3 not configured;
+# 4 unknown copy; 75 another run of the identity holds the lock.
+set -u
+
+conf_dir=/etc/catalyst/backup
+state_dir=/var/lib/catalyst-backup
+lock_dir=/run/lock
+# GNU tar: BusyBox exits 1 on a vanished file and keeps no symlink owner. Pinned by index digest, so
+# Coolify's docker cleanup leaves it in place. This is the only place that holds the pin.
+helper_image='debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f'
+alphabet=23456789abcdefghjkmnpqrstuvwxyz
+api=http://localhost:8000/api/v1
+
+umask 077
+# Character ranges below mean ASCII, whatever the server's locale.
+LC_ALL=C
+export LC_ALL
+
+log() { printf '%s\n' "$*"; }
+err() { printf 'catalyst-backup: %s\n' "$*" >&2; }
+usage() {
+  err "$1"
+  exit 2
+}
+# `run` and `restore` defer the message: their trap prints cleanup lines, and the CLI reports the
+# LAST stderr line, which must name the failed step.
+failed_step=''
+defer_failure=0
+fail() {
+  if [ "$defer_failure" = 1 ]; then
+    failed_step=$1
+  else
+    err "$1 failed"
+  fi
+
+  exit 1
+}
+
+sub=${1-}
+subject=${2-}
+copy_id=${3-}
+[ $# -le 3 ] || usage 'too many arguments'
+
+case "$sub" in
+  run | list | last | restore | configure-destination | configure-environment) ;;
+  *) usage 'unknown subcommand' ;;
+esac
+
+# A project or environment name: ^[a-z][a-z0-9-]*$.
+valid_name() {
+  case "$1" in
+    '' | *[!a-z0-9-]* | [!a-z]*) return 1 ;;
+  esac
+}
+
+if [ "$sub" = configure-destination ]; then
+  valid_name "$subject" || usage 'invalid project name'
+  project=$subject
+else
+  # <project>.<env>: two names joined by exactly one dot.
+  case "$subject" in
+    *.*.* | .* | *.) usage 'invalid identity' ;;
+    *.*) ;;
+    *) usage 'invalid identity' ;;
+  esac
+  project=${subject%%.*}
+  env=${subject#*.}
+  valid_name "$project" || usage 'invalid identity'
+  valid_name "$env" || usage 'invalid identity'
+  identity=$subject
+fi
+
+if [ "$sub" = restore ]; then
+  case "$copy_id" in
+    '' | *[!23456789abcdefghjkmnpqrstuvwxyz]*) usage 'a copy id of 10 characters of the alphabet is required' ;;
+  esac
+  [ "${#copy_id}" -eq 10 ] || usage 'a copy id of 10 characters of the alphabet is required'
+elif [ -n "$copy_id" ]; then
+  usage 'a copy id only goes with restore'
+fi
+
+rclone_conf="$conf_dir/$project.rclone.conf"
+remote="catalyst-$project:"
+base_remote="catalyst-$project-base:"
+
+if [ "$sub" != configure-destination ]; then
+  env_conf="$conf_dir/$identity.conf"
+  ident_state="$state_dir/$identity"
+  work="$ident_state/work"
+  restore_dir="$ident_state/restore"
+  last_file="$ident_state/last-success"
+  lock="$lock_dir/catalyst-backup-$identity.lock"
+fi
+
+# ---- configure-* -------------------------------------------------------------------------------
+
+tmp_files=''
+# shellcheck disable=SC2329 # runs through the EXIT trap
+cleanup_tmp() {
+  # shellcheck disable=SC2086 # the names hold no spaces: mktemp paths under conf_dir
+  [ -z "$tmp_files" ] || rm -f $tmp_files
+}
+
+# Compares stdin with what was written last time (the hash on the first line), and writes the
+# file through a new temp file plus `mv -f`: `install /dev/stdin` over an existing file fails on
+# Ubuntu 26.04. $1 target, $2 `obscure` to hide every pass/password value with `rclone obscure -`.
+configure() {
+  target=$1
+  mode=$2
+  mkdir -p "$conf_dir" || fail 'creating the configuration directory'
+  chmod 0700 "$conf_dir"
+  trap cleanup_tmp EXIT
+  input=$(mktemp "$conf_dir/.input.XXXXXX") || fail 'creating a temp file'
+  tmp_files="$input"
+  cat > "$input" || fail 'reading the configuration'
+  [ -s "$input" ] || fail 'reading the configuration (empty input)'
+  sum=$(python3 -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < "$input") ||
+    fail 'hashing the configuration'
+  header="# catalyst-input-sha256: $sum"
+  if [ -f "$target" ] && [ "$(head -n 1 "$target")" = "$header" ]; then
+    log UNCHANGED
+    exit 0
+  fi
+  out=$(mktemp "$conf_dir/.new.XXXXXX") || fail 'creating a temp file'
+  tmp_files="$tmp_files $out"
+  {
+    printf '%s\n' "$header"
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$mode:$line" in
+        obscure:'pass = '* | obscure:'password = '*)
+          key=${line%% = *}
+          value=${line#* = }
+          hidden=$(printf '%s' "$value" | rclone obscure -) || exit 1
+          printf '%s = %s\n' "$key" "$hidden"
+          ;;
+        *) printf '%s\n' "$line" ;;
+      esac
+    done < "$input"
+  } > "$out" || fail 'writing the configuration'
+  mv -f "$out" "$target" || fail 'installing the configuration'
+  log WRITTEN
+  exit 0
+}
+
+case "$sub" in
+  configure-destination) configure "$rclone_conf" obscure ;;
+  configure-environment) configure "$env_conf" plain ;;
+  last)
+    if [ -r "$last_file" ]; then cat "$last_file"; else log never; fi
+    exit 0
+    ;;
+esac
+
+# ---- settings ----------------------------------------------------------------------------------
+
+# Never sourced: each key is read with a pattern that allows only its characters.
+setting() { sed -n "s/^$1=\\([-A-Za-z0-9_:.+ ]*\\)\$/\\1/p" "$env_conf" | head -n 1; }
+
+[ -r "$env_conf" ] && [ -r "$rclone_conf" ] || {
+  err "backups of $identity are not set up"
+  exit 3
+}
+contents=$(setting CONTENTS)
+backend_uuid=$(setting BACKEND_UUID)
+pg_uuid=$(setting POSTGRES_UUID)
+pg_db=$(setting POSTGRES_DB)
+pg_user=$(setting POSTGRES_USER)
+retention=$(setting RETENTION_DAYS)
+volumes=$(setting VOLUMES)
+case "$contents" in
+  db+files) [ -n "$pg_uuid" ] && [ -n "$pg_db" ] && [ -n "$pg_user" ] || {
+    err "the settings of $identity hold no database"
+    exit 3
+  } ;;
+  files) ;;
+  *)
+    err "the settings of $identity are incomplete"
+    exit 3
+    ;;
+esac
+[ -n "$backend_uuid" ] && [ -n "$retention" ] && [ -n "$volumes" ] || {
+  err "the settings of $identity are incomplete"
+  exit 3
+}
+for pair in $volumes; do
+  case "${pair#*:}" in
+    '' | *[!a-z0-9-]*)
+      err "the settings of $identity name an invalid volume"
+      exit 3
+      ;;
+  esac
+done
+
+# The project's rclone configuration is the one place that says how copies are stored: `remote_type`
+# is the type of the used remote (`crypt` encrypts, `alias` does not), and `dest_root` is the base
+# remote and the destination's path, which the used remote wraps. Both are written by the CLI; one
+# that is missing or foreign is a destination that was never set up (a local path would be listed).
+conf_value() {
+  awk -v section="[$1]" -v key="$2" '
+    $0 == section { on = 1; next }
+    /^\[/ { on = 0 }
+    on && $1 == key && $2 == "=" { sub(/^[^=]*= /, ""); print; exit }
+  ' "$rclone_conf"
+}
+remote_type=$(conf_value "catalyst-$project" type)
+dest_root=$(conf_value "catalyst-$project" remote)
+case "$remote_type:$dest_root" in
+  alias:"$base_remote"* | crypt:"$base_remote"*) ;;
+  *)
+    err "the destination configuration of $project is incomplete"
+    exit 3
+    ;;
+esac
+
+rc() { rclone "$@" --config "$rclone_conf"; }
+
+# A read where rclone's exit 3 ("directory not found": SFTP and FTPS, when the folder or the file is
+# not there) means nothing is there: empty output, and its error lines are not echoed. Object stores
+# exit 0 with empty output for the same case (measured on MinIO and fake-gcs). Any other exit is a
+# real failure (wrong encryption password, network, credentials) and shows rclone's own message.
+rc_read() {
+  read_err=$(mktemp) || return 1
+  read_out=$(rc "$@" 2> "$read_err")
+  read_status=$?
+  case "$read_status" in
+    0) printf '%s\n' "$read_out" ;;
+    3) ;;
+    *)
+      cat "$read_err" >&2
+      rm -f "$read_err"
+      return 1
+      ;;
+  esac
+  rm -f "$read_err"
+}
+
+# ---- list --------------------------------------------------------------------------------------
+
+# The folders of the identity that match the copy layout, newest first.
+copy_folders() {
+  listing=$(rc_read lsf --dirs-only "$remote$project/$env/") || return 1
+  printf '%s\n' "$listing" | python3 -c '
+import re, sys
+pattern = re.compile(r"^\d{8}T\d{6}Z-[" + sys.argv[1] + r"]{10}/$")
+for line in sorted(sys.stdin.read().split("\n"), reverse=True):
+    if pattern.match(line):
+        print(line)
+' "$alphabet"
+}
+
+if [ "$sub" = list ]; then
+  folders=$(copy_folders) || fail 'listing the copies'
+  for folder in $folders; do
+    # A missing manifest reads as empty, and a folder written in the other encryption mode reads as
+    # empty or garbage: a folder is a copy only when its manifest starts with
+    # `contents <db+files|files>`. A manifest that cannot be read at all is a failure.
+    manifest=$(rc_read cat "$remote$project/$env/${folder}manifest") || fail 'reading the manifest'
+    case "$(printf '%s\n' "$manifest" | sed -n '1s/^contents //p')" in
+      db+files | files) ;;
+      *) continue ;;
+    esac
+
+    name=${folder%/}
+    when=${name%%-*}
+    id=${name#*-}
+    printf '%s\n' "$manifest" | awk -v id="$id" -v when="$when" 'NR == 1 { c = $2; next } { s += $1 } END { printf "%s\t%s\t%.0f\t%s\n", id, when, s, c }'
+  done
+  exit 0
+fi
+
+# ---- helpers of run and restore ----------------------------------------------------------------
+
+lock_or_exit() {
+  mkdir -p "$ident_state" || fail 'creating the state directory'
+  chmod 0700 "$ident_state"
+  exec 9> "$lock"
+  flock -n -E 75 9 || {
+    err "a backup or restore of $identity is in progress"
+    exit 75
+  }
+}
+
+# Does the base backend report a hash? Decided at run time: `cryptcheck` fails on a good copy
+# without one, and `check` without one prints an ERROR line on every run.
+base_has_hash() {
+  features=$(rc backend features "$base_remote") || return 2
+  printf '%s' "$features" | python3 -c 'import sys,json;sys.exit(0 if json.load(sys.stdin).get("Hashes") else 1)'
+}
+
+# $1 local directory, $2 the copy's folder at the destination.
+verify() {
+  base_has_hash
+  case $? in
+    0) hashed=1 ;;
+    1) hashed=0 ;;
+    *) return 1 ;;
+  esac
+  if [ "$hashed" = 1 ]; then
+    if [ "$remote_type" = crypt ]; then rc cryptcheck --one-way "$1" "$remote$2/"; else rc check --one-way "$1" "$remote$2/"; fi
+  else
+    rc check --one-way --download "$1" "$remote$2/"
+  fi
+}
+
+if [ "$sub" = run ]; then
+  lock_or_exit
+
+  new_id() {
+    id=''
+    while [ "${#id}" -lt 10 ]; do
+      bytes=$(od -An -tu1 -N 16 /dev/urandom) || return 1
+      for b in $bytes; do
+        # 248 = 31 * 8: bytes from 248 up are dropped so every symbol is equally likely.
+        [ "$b" -lt 248 ] || continue
+        id="$id$(printf '%s' "$alphabet" | cut -c "$((b % 31 + 1))")"
+        [ "${#id}" -lt 10 ] || break
+      done
+    done
+    printf '%s' "$id"
+  }
+
+  started=$(date -u +%Y%m%dT%H%M%SZ)
+  copy=$(new_id) || fail 'generating the copy id'
+  folder="$project/$env/$started-$copy"
+  uploading=0
+  complete=0
+
+  # shellcheck disable=SC2329 # runs through the EXIT trap
+  cleanup_run() {
+    status=$?
+    # A vanished client closes stdout and stderr: the cleanup's writes must fail, not abort it.
+    trap '' PIPE
+    rm -rf "$work"
+    if [ "$status" -ne 0 ] && [ "$uploading" = 1 ] && [ "$complete" = 0 ]; then
+      # Only a copy that started uploading has a folder: delete/rmdirs of a missing one fail on SFTP.
+      rc delete "$remote$folder/" || :
+      rc rmdirs "$remote$folder/" || :
+    fi
+    [ -z "$failed_step" ] || err "$failed_step failed"
+  }
+  defer_failure=1
+  trap cleanup_run EXIT
+  # An SSH session without a tty may deliver PIPE, or nothing, when the client goes away.
+  trap 'exit 1' INT TERM HUP PIPE
+
+  rm -rf "$work"
+  mkdir -p "$work" || fail 'creating the work directory'
+
+  if [ "$contents" = db+files ]; then
+    log 'dumping the database'
+    docker exec "$pg_uuid" pg_dump --format=custom --username="$pg_user" "$pg_db" > "$work/database.dmp" ||
+      fail 'database dump'
+  fi
+
+  for pair in $volumes; do
+    volume=${pair%%:*}
+    name=${pair#*:}
+    log "archiving $name"
+    docker run --rm --pull=missing -v "$volume:/v:ro" "$helper_image" tar -C /v -czf - . > "$work/$name.tar.gz"
+    case $? in
+      0) ;;
+      # A live volume: a file that changes or vanishes during the read is not a failure.
+      1) log "warning: files of $name changed while they were archived" ;;
+      *) fail "archive of $name" ;;
+    esac
+  done
+
+  log 'uploading the copy'
+  uploading=1
+  rc copy "$work/" "$remote$folder/" || fail 'upload'
+
+  log 'verifying the copy'
+  verify "$work/" "$folder" || fail 'verification'
+
+  # The listing is built before the manifest file exists: `> manifest` would otherwise make the glob
+  # list the manifest itself.
+  entries=$(
+    for file in "$work"/*; do
+      printf '%s %s\n' "$(wc -c < "$file" | tr -d ' ')" "$(basename "$file")"
+    done
+  )
+  printf 'contents %s\n%s\n' "$contents" "$entries" > "$work/manifest"
+  rc copyto "$work/manifest" "$remote$folder/manifest" || fail 'manifest upload'
+  complete=1
+
+  rm -rf "$work"
+  finished=$(date -u +%Y%m%dT%H%M%SZ)
+  tmp=$(mktemp "$ident_state/.last.XXXXXX") || fail 'recording the success'
+  printf '%s %s\n' "$finished" "$copy" > "$tmp"
+  mv -f "$tmp" "$last_file" || fail 'recording the success'
+  log "COPY=$copy"
+
+  # Retention, last: only folders this run listed, named like a copy, older than retention_days. It
+  # goes through the base remote: the folder names are the same in both modes, and a crypt remote
+  # skips the plain folders of a previous mode, which would then never expire.
+  log 'applying the retention'
+  retention_dir="${dest_root%/}/$project/$env"
+  folders=$(rc lsf --dirs-only "$retention_dir/") || fail 'retention listing'
+  expired=$(printf '%s\n' "$folders" | python3 -c '
+import re, sys
+from datetime import datetime, timedelta
+started, days, alphabet, keep = sys.argv[1:5]
+cutoff = datetime.strptime(started, "%Y%m%dT%H%M%SZ") - timedelta(days=int(days))
+pattern = re.compile(r"^(\d{8}T\d{6}Z)-[" + alphabet + r"]{10}/$")
+for line in sys.stdin.read().split("\n"):
+    match = pattern.match(line)
+    if match and line != keep and datetime.strptime(match.group(1), "%Y%m%dT%H%M%SZ") < cutoff:
+        print(line)
+' "$started" "$retention" "$alphabet" "$started-$copy/") || fail 'retention'
+  failed=0
+  for old in $expired; do
+    rc delete "$retention_dir/$old" && rc rmdirs "$retention_dir/$old" || failed=1
+  done
+  [ "$failed" = 0 ] || fail 'retention'
+  exit 0
+fi
+
+# ---- restore -----------------------------------------------------------------------------------
+
+# The per-run Coolify token is the first line of stdin. `read` and `printf` are builtins: it never
+# reaches an argument list.
+IFS= read -r token || usage 'the restore token is required on stdin'
+case "$token" in
+  '' | *[!0-9A-Za-z|]*) usage 'the restore token is not valid' ;;
+esac
+
+lock_or_exit
+
+stopped=0
+started=0
+api_body=''
+api_code=''
+
+# $1 method, $2 path, $3 optional JSON body already escaped for a curl config string. Sets api_body
+# and api_code. The config, which holds the token, goes to curl's stdin.
+api_call() {
+  response=$(
+    {
+      printf 'header = "Authorization: Bearer %s"\nheader = "Accept: application/json"\n' "$token"
+      if [ -n "${3-}" ]; then
+        printf 'header = "Content-Type: application/json"\nrequest = "%s"\ndata = "%s"\n' "$1" "$3"
+      else
+        printf 'request = "%s"\n' "$1"
+      fi
+    } | curl --silent --show-error --max-time 60 --config - --write-out '\n%{http_code}' "$api/$2"
+  ) || return 1
+  api_code=$(printf '%s\n' "$response" | tail -n 1)
+  api_body=$(printf '%s\n' "$response" | sed '$d')
+}
+
+json_get() { printf '%s' "$api_body" | python3 -c 'import sys,json;print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+
+# shellcheck disable=SC2329 # runs through the EXIT trap
+cleanup_restore() {
+  trap '' PIPE
+  if [ "$stopped" = 1 ] && [ "$started" = 0 ]; then
+    started=1
+    err 'starting the backend again'
+    api_call POST "applications/$backend_uuid/start" || :
+  fi
+  rm -rf "$restore_dir"
+  [ -z "$failed_step" ] || err "$failed_step failed"
+}
+
+# Only a copy with a manifest is complete.
+folders=$(copy_folders) || fail 'listing the copies'
+folder=''
+for candidate in $folders; do
+  case "$candidate" in
+    *"-$copy_id/") folder=${candidate%/} ;;
+  esac
+done
+manifest=''
+[ -z "$folder" ] || manifest=$(rc_read cat "$remote$project/$env/$folder/manifest") || fail 'reading the manifest'
+copy_contents=$(printf '%s\n' "$manifest" | sed -n '1s/^contents //p')
+case "$copy_contents" in
+  db+files | files) ;;
+  *)
+    err "no complete copy $copy_id for $identity"
+    exit 4
+    ;;
+esac
+[ "$copy_contents" = files ] || [ -n "$pg_uuid" ] || {
+  err "the copy holds a database but the settings of $identity declare none"
+  exit 1
+}
+
+defer_failure=1
+trap cleanup_restore EXIT
+trap 'exit 1' INT TERM HUP PIPE
+
+rm -rf "$restore_dir"
+mkdir -p "$restore_dir" || fail 'creating the restore directory'
+log 'downloading the copy'
+rc copy "$remote$project/$env/$folder/" "$restore_dir/" || fail 'download'
+verify "$restore_dir/" "$project/$env/$folder" || fail 'verification'
+
+# The manifest lists what the copy was uploaded with: every file must be here, at its size.
+manifest_mismatch() {
+  printf '%s\n' "$manifest" | sed 1d | while IFS=' ' read -r size file; do
+    case "$file" in
+      '' | .* | *[!A-Za-z0-9._-]*)
+        echo "$file"
+        continue
+        ;;
+    esac
+    [ -f "$restore_dir/$file" ] && [ "$(wc -c < "$restore_dir/$file" | tr -d ' ')" = "$size" ] || echo "$file"
+  done
+}
+mismatch=$(manifest_mismatch)
+[ -z "$mismatch" ] || fail 'verification (the download differs from the manifest)'
+[ "$copy_contents" = files ] || [ -f "$restore_dir/database.dmp" ] || fail 'verification (no dump in the copy)'
+
+log 'stopping the backend'
+stopped=1
+api_call POST "applications/$backend_uuid/stop" || fail 'stop'
+[ "$api_code" = 200 ] || fail 'stop'
+polls=0
+while :; do
+  [ "$polls" -lt 60 ] || fail 'stop (the backend did not stop)'
+  api_call GET "applications/$backend_uuid" && [ "$api_code" = 200 ] || fail 'stop'
+  case "$(json_get status)" in
+    exited*) break ;;
+  esac
+  sleep 3
+  polls=$((polls + 1))
+done
+
+if [ "$copy_contents" = db+files ]; then
+  log 'importing the database'
+  api_call POST "databases/$pg_uuid/imports" '{\"source\":\"server\",\"path\":\"'"$restore_dir"'/database.dmp\",\"replace_existing\":true}' ||
+    fail 'database import'
+  [ "$api_code" = 202 ] || fail 'database import'
+  import_id=$(json_get id) || fail 'database import'
+  case "$import_id" in
+    '' | *[!0-9]*) fail 'database import' ;;
+  esac
+  polls=0
+  while :; do
+    [ "$polls" -lt 720 ] || fail 'database import (timeout)'
+    api_call GET "databases/$pg_uuid/imports/$import_id" && [ "$api_code" = 200 ] || fail 'database import'
+    case "$(json_get status)" in
+      finished) break ;;
+      error) fail 'database import' ;;
+    esac
+    sleep 5
+    polls=$((polls + 1))
+  done
+fi
+
+for pair in $volumes; do
+  volume=${pair%%:*}
+  name=${pair#*:}
+  [ -f "$restore_dir/$name.tar.gz" ] || fail "volume $name (missing from the copy)"
+  log "restoring $name"
+  # GNU tar as root keeps owners and modes; a member outside the volume makes it exit 2.
+  docker run --rm -i -v "$volume:/v" "$helper_image" sh -c 'find /v -mindepth 1 -delete && tar -C /v -xzpf -' \
+    < "$restore_dir/$name.tar.gz" || fail "volume $name"
+done
+
+log 'starting the backend'
+started=1
+api_call POST "applications/$backend_uuid/start" || fail 'start'
+[ "$api_code" = 200 ] || fail 'start'
+deployment=$(json_get deployment_uuid) || fail 'start'
+case "$deployment" in
+  '' | *[!0-9A-Za-z-]*) fail 'start' ;;
+esac
+polls=0
+while :; do
+  [ "$polls" -lt 180 ] || fail 'start (timeout)'
+  api_call GET "deployments/$deployment" && [ "$api_code" = 200 ] || fail 'start'
+  case "$(json_get status)" in
+    finished) break ;;
+    failed | cancelled-by-user) fail 'start' ;;
+  esac
+  sleep 5
+  polls=$((polls + 1))
+done
+
+log "restored $copy_id"
+exit 0

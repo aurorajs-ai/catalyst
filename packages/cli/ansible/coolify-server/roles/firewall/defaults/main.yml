@@ -1,0 +1,5 @@
+# The user rules the firewall holds when the server is in the declared state, in the form
+# `ufw show added` prints them. Keep in sync with the ufw tasks of this role. The ufw-docker
+# rules and the published-ports block (80 and 443) live in /etc/ufw/after.rules and are not user rules.
+ufw_declared_rules:
+  - "ufw allow {{ ssh_port }}/tcp"

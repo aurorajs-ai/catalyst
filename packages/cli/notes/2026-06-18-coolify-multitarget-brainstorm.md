@@ -1,6 +1,10 @@
 # Brainstorm — Deploy multi-target (Coolify, Plesk y otros)
 
-> Estado: **exploración en recámara** (no es diseño final ni propuesta OpenSpec todavía).
+> Estado: **entrega 1 implementada** (`openspec/changes/add-coolify-server-provisioning/`, archivada);
+> **entrega 2 especificada e implementada** en `openspec/changes/archive/2026-10-17-add-coolify-app-deployment/` (API de
+> Coolify activada, capa de aplicación, cuenta de despliegue, conjunto `github/coolify` de
+> `catalyst pipeline`); la entrega 3 (copias de seguridad) está pendiente. Esta nota es la
+> exploración original.
 > Fecha de la sesión: 2026-06-18 / 2026-06-19.
 > Proyecto afectado: `aurora-catalyst-cli`.
 > Este documento es autocontenido: una sesión futura (u otra persona) puede retomar en frío leyendo solo esto.
@@ -60,7 +64,8 @@ Deps relevantes: `@oclif/core`, `@inquirer/select`, `ora`, `chalk`, `yaml`, `dot
 Razón **operativa**: visibilidad para el desarrollador. Con acceso a GitHub ve correr los
 despliegues y puede relanzarlos; es el mismo flujo que con cualquier otra plataforma.
 → Modelo: **GH Actions corre el pipeline (tests incluidos) y al final dispara el deploy en
-Coolify** vía su deploy-hook. No se pierde el gate de tests ni la visibilidad. Coolify pasa a
+Coolify**. (Entrega 2: el disparo es una llamada SSH a un comando forzado de una cuenta
+dedicada, no un deploy-hook; ver `add-coolify-app-deployment`, decisión 11.) No se pierde el gate de tests ni la visibilidad. Coolify pasa a
 ser el "publicador".
 
 ### D2 — Multi-target es el principio rector
@@ -71,6 +76,11 @@ Plesk: es **otro adaptador** detrás del mismo puerto, con la puerta abierta a
 implementación nueva.
 
 ### D3 — Build pack: Dockerfile generado por el CLI, dos apps Coolify por entorno
+> Superado en la entrega 2: Coolify no construye. Los Dockerfiles son archivos planos del conjunto
+> `github/coolify` (`catalyst pipeline`), GitHub Actions construye y publica las imágenes en GHCR, y
+> Coolify solo ejecuta dos aplicaciones de imagen Docker por entorno. La idea de «aplicación
+> Dockerfile con base directory» no se implementa (`add-coolify-app-deployment`, decisiones 3 y 8).
+
 Coolify soporta Nixpacks / Dockerfile / Compose y tiene *base directory* por aplicación
 (un repo respalda varias apps apuntando a `backend/` y `frontend/`).
 - **Nixpacks descartado**: su autodetección adivina, y en un monorepo pnpm con dos apps es
@@ -174,16 +184,17 @@ Let's Encrypt automático por dominio**; modelo projects → environments → re
 
 ---
 
-## 7. Preguntas abiertas (pendientes de responder por el usuario)
+## 7. Preguntas (respondidas)
 
-- **P1 — Granularidad del incremento 1**: ¿vale el alcance de §6 tal cual, o se parte aún más
-  (p. ej. incremento 1 = solo "instalar+securizar Coolify idempotente" y dejar configurar-app +
-  pipeline para un segundo cambio)? Entregas más pequeñas y verificables, recomendable cuando se
-  toca acceso root.
-- **P2 — Securización: opinada vs asistida**: ¿el CLI **aplica** el endurecimiento (2FA forzado,
-  registro cerrado, firewall del proveedor, SSH solo-clave) o lo deja **asistido** (servidor
-  configurado + checklist de lo que el usuario cierra a mano)? Cambia cuánta responsabilidad de
-  seguridad asume la herramienta.
+- **P1 — Granularidad del incremento 1**: respondida. Tres entregas: (1) la capa de servidor
+  (endurecimiento, cortafuegos, Docker, Coolify a una versión fijada, `provision audit`), (2) el
+  arranque de la API de Coolify y la capa de aplicación, (3) copias de seguridad.
+- **P2 — Securización: opinada vs asistida**: respondida. El CLI aplica el endurecimiento (SSH solo
+  con clave, `fail2ban`, conjunto exacto de reglas del cortafuegos, actualizaciones de seguridad
+  desatendidas, registro cerrado, actualización automática de Coolify desactivada) y
+  `provision audit` informa de las diferencias sin cambiar el servidor.
+
+Las dos están decididas y especificadas en `openspec/changes/add-coolify-server-provisioning/`.
 
 ---
 
@@ -199,6 +210,6 @@ Let's Encrypt automático por dominio**; modelo projects → environments → re
 
 ## 9. Próximo paso
 
-Esto es **Complex** → toca formalizar. La vía natural en este proyecto es una **propuesta
-OpenSpec** (`/opsx:propose`), tras responder P1 y P2. Al ser la primera invocación opsx de la
-sesión, habrá que elegir modo de ejecución (Interactivo vs Automático).
+La entrega 1 sigue `openspec/changes/add-coolify-server-provisioning/` y la entrega 2 (arranque de la
+API y capa de aplicación) `openspec/changes/archive/2026-10-17-add-coolify-app-deployment/`. La entrega 3 (copias de
+seguridad) es un cambio OpenSpec separado.

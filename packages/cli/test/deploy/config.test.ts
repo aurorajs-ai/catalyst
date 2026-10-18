@@ -204,6 +204,61 @@ environments:
     expect(env.back?.dnsRecordType).to.equal('A');
   });
 
+  it('parses deployment.dns.provider and back.redis per environment', () => {
+    const path = writeYaml(`
+project:
+  name: test-project
+  repo: org/repo
+deployment:
+  provider: coolify
+  dns:
+    provider: ionos
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  dev:
+    back:
+      redis: true
+  prod:
+    back:
+      redis: false
+      domain: api.test.com
+      dns_zone: test.com
+`);
+
+    const config = loadConfig(path);
+
+    expect(config.deployment?.dns?.provider).to.equal('ionos');
+    expect(config.environments.get('dev')!.back?.redis).to.equal(true);
+    expect(config.environments.get('prod')!.back?.redis).to.equal(false);
+  });
+
+  it('loads a file without deployment.dns, back.redis or domains', () => {
+    const path = writeYaml(`
+project:
+  name: test-project
+  repo: org/repo
+deployment:
+  provider: coolify
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  prod:
+    back: {}
+    front: {}
+`);
+
+    const config = loadConfig(path);
+    const env = config.environments.get('prod')!;
+
+    expect(config.deployment?.dns).to.equal(undefined);
+    expect(env.back?.redis).to.equal(undefined);
+    expect(env.back?.domain).to.equal(undefined);
+    expect(env.front?.dnsZone).to.equal(undefined);
+  });
+
   it('parses sheets section correctly', () => {
     const path = writeYaml(`
 project:
@@ -293,5 +348,224 @@ environments:
     expect(env.back?.dotEnvEnc).to.equal('.env.custom.enc');
     expect(env.front?.dir).to.equal('web');
     expect(env.front?.envConfiguration).to.equal('production');
+  });
+
+  describe('deployment declaration', () => {
+    const baseYaml = `
+project:
+  name: test-project
+  repo: org/repo
+`;
+
+    it('parses the deployment section into typed camelCase fields', () => {
+      const path = writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+  host:
+    automatic_reboot: "04:00"
+    docker_address_pool: 172.30.0.0/16
+  coolify:
+    version: "4.4.6"
+    admin:
+      username: admin
+      email: ops@example.com
+server:
+  host: 1.2.3.4
+environments:
+  prod: {}
+`);
+
+      const { deployment } = loadConfig(path);
+
+      expect(deployment?.provider).to.equal('coolify');
+      expect(deployment?.host?.automaticReboot).to.equal('04:00');
+      expect(deployment?.host?.dockerAddressPool).to.equal('172.30.0.0/16');
+      expect(deployment?.coolify?.version).to.equal('4.4.6');
+      expect(deployment?.coolify?.admin?.username).to.equal('admin');
+      expect(deployment?.coolify?.admin?.email).to.equal('ops@example.com');
+    });
+
+    it('keeps automatic_reboot: false as the boolean false', () => {
+      const path = writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+  host:
+    automatic_reboot: false
+server:
+  host: 1.2.3.4
+environments:
+  prod: {}
+`);
+
+      expect(loadConfig(path).deployment?.host?.automaticReboot).to.equal(
+        false,
+      );
+    });
+
+    it('parses server.ssh at the root and per environment', () => {
+      const path = writeYaml(`${baseYaml}
+server:
+  host: 1.2.3.4
+  ssh:
+    user: root
+    private_key: ~/.ssh/project.pem
+    port: 2222
+environments:
+  dev: {}
+  prod:
+    server:
+      host: 5.6.7.8
+      ssh:
+        user: azureuser
+        private_key: ~/.ssh/prod.pem
+`);
+
+      const config = loadConfig(path);
+
+      expect(config.server.ssh).to.deep.equal({
+        port: 2222,
+        privateKey: '~/.ssh/project.pem',
+        user: 'root',
+      });
+      expect(config.environments.get('dev')!.server.ssh?.user).to.equal('root');
+      expect(config.environments.get('prod')!.server.ssh).to.deep.equal({
+        port: undefined,
+        privateKey: '~/.ssh/prod.pem',
+        user: 'azureuser',
+      });
+    });
+
+    const withBackups = (destination: string, environments = '  prod: {}') =>
+      writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+  backups:
+    destination:
+${destination}
+server:
+  host: 1.2.3.4
+environments:
+${environments}
+`);
+
+    describe('backups', () => {
+      it('parses every field of the five destination types into camelCase', () => {
+        const cases: Array<[string, Record<string, unknown>]> = [
+          [
+            `      type: s3
+      endpoint: https://s3.example.com
+      bucket: copies
+      region: eu-west-1
+      path: shop`,
+            { bucket: 'copies', endpoint: 'https://s3.example.com', path: 'shop', region: 'eu-west-1', type: 's3' },
+          ],
+          [
+            `      type: azure
+      account: acct
+      container: copies
+      path: shop`,
+            { account: 'acct', container: 'copies', path: 'shop', type: 'azure' },
+          ],
+          [
+            `      type: gcs
+      bucket: copies
+      path: shop`,
+            { bucket: 'copies', path: 'shop', type: 'gcs' },
+          ],
+          [
+            `      type: sftp
+      host: backups.example.com
+      port: 2222
+      user: shop
+      host_key: "[backups.example.com]:2222 ssh-ed25519 AAAAC3Nz"
+      path: /copies
+      encryption: true`,
+            {
+              encryption: true,
+              host: 'backups.example.com',
+              hostKey: '[backups.example.com]:2222 ssh-ed25519 AAAAC3Nz',
+              path: '/copies',
+              port: 2222,
+              type: 'sftp',
+              user: 'shop',
+            },
+          ],
+          [
+            `      type: ftps
+      host: ftp.example.com
+      port: 21
+      user: shop
+      path: /copies
+      encryption: false`,
+            { encryption: false, host: 'ftp.example.com', path: '/copies', port: 21, type: 'ftps', user: 'shop' },
+          ],
+        ];
+
+        for (const [yaml, expected] of cases) {
+          const destination = loadConfig(withBackups(yaml)).deployment?.backups?.destination;
+
+          expect(destination, String(expected.type)).to.deep.include(expected);
+        }
+      });
+
+      it('parses the schedule and retention_days of an environment', () => {
+        const path = withBackups(
+          '      type: gcs',
+          `  prod:
+    backups:
+      schedule: "*-*-* 03:00:00"
+      retention_days: 30
+  dev: {}`,
+        );
+
+        const config = loadConfig(path);
+
+        expect(config.environments.get('prod')!.backups).to.deep.equal({
+          retentionDays: 30,
+          schedule: '*-*-* 03:00:00',
+        });
+        expect(config.environments.get('dev')!.backups).to.equal(undefined);
+      });
+
+      it('keeps a declared but empty backups block, so the resolver can name what is missing', () => {
+        const config = loadConfig(withBackups('      type: gcs', '  prod:\n    backups:'));
+
+        expect(config.environments.get('prod')!.backups).to.deep.equal({
+          retentionDays: undefined,
+          schedule: undefined,
+        });
+      });
+
+      it('loads a file without any backups declaration', () => {
+        const path = writeYaml(`${baseYaml}
+deployment:
+  provider: coolify
+server:
+  host: 1.2.3.4
+environments:
+  prod: {}
+`);
+
+        const config = loadConfig(path);
+
+        expect(config.deployment?.backups).to.equal(undefined);
+        expect(config.environments.get('prod')!.backups).to.equal(undefined);
+      });
+    });
+
+    it('loads a file without deployment or server.ssh', () => {
+      const path = writeYaml(`${baseYaml}
+server:
+  host: 1.2.3.4
+  plan: Default
+environments:
+  prod: {}
+`);
+
+      const config = loadConfig(path);
+
+      expect(config.deployment).to.equal(undefined);
+      expect(config.server.ssh).to.equal(undefined);
+    });
   });
 });

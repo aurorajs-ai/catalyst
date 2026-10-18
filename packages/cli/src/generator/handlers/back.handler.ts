@@ -8,8 +8,7 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { IndentationText, Project, QuoteKind } from 'ts-morph';
-import { NewLineKind } from 'typescript';
+import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
 
 import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';

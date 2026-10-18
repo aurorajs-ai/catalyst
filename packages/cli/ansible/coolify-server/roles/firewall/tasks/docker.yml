@@ -1,0 +1,88 @@
+# Needs the docker executable, so the coolify role includes this file once Docker is installed.
+# GPL-3.0: fetched on the target at run time, never vendored into this package.
+- name: Download ufw-docker at the pinned tag
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/chaifeng/ufw-docker/{{ ufw_docker_version }}/ufw-docker"
+    dest: /usr/local/bin/ufw-docker
+    checksum: "sha256:{{ ufw_docker_sha256 }}"
+    owner: root
+    group: root
+    mode: '0755'
+
+# `ufw-docker check` always exits 0, so the installed rules are read from after.rules instead:
+# the subnets the DOCKER-USER chain trusts must be exactly the declared pool.
+- name: Read the subnets trusted by the ufw-docker rules
+  ansible.builtin.shell: |
+    sed -n '/^# BEGIN UFW AND DOCKER/,/^# END UFW AND DOCKER/p' /etc/ufw/after.rules | sed -n 's/^-A DOCKER-USER -j RETURN -s //p'
+  register: ufw_docker_trusted
+  check_mode: false
+  changed_when: false
+
+- name: Compare the trusted subnets with the declared Docker address pool
+  ansible.builtin.set_fact:
+    ufw_docker_rules_current: "{{ (ufw_docker_trusted.stdout_lines | sort) == [docker_address_pool] }}"
+
+- name: Install the ufw-docker rules for the declared Docker address pool
+  ansible.builtin.command: ufw-docker install --docker-subnets {{ docker_address_pool }}
+  register: ufw_docker_install
+  when: not ansible_check_mode and not ufw_docker_rules_current
+  changed_when: true
+  notify: Restart ufw
+
+- name: Report ufw-docker rules drift
+  ansible.builtin.debug:
+    msg: The ufw-docker rules differ from the declared Docker address pool.
+  when: ansible_check_mode and not ufw_docker_rules_current
+  changed_when: true
+
+# `ufw route allow 80` matches the container port AFTER Docker's DNAT, so a container published as
+# 8081:80 would be reachable. These rules match the port the client asked for (conntrack's original
+# destination) and sit at the top of DOCKER-USER. The block has no chain declaration: declaring
+# DOCKER-USER again would flush the ufw-docker rules, and it must come after their block, so it is
+# removed and written again whenever ufw-docker rewrites after.rules.
+- name: Remove the published-ports block that ufw-docker has just moved
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    marker: "# {mark} CATALYST PUBLISHED PORTS"
+    state: absent
+  when: ufw_docker_install is changed
+
+- name: Allow the ports 80 and 443 as the client asked for them
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    marker: "# {mark} CATALYST PUBLISHED PORTS"
+    block: |
+      *filter
+      -I DOCKER-USER 1 -p tcp -m conntrack --ctorigdstport 80 --ctdir ORIGINAL -j RETURN
+      -I DOCKER-USER 1 -p tcp -m conntrack --ctorigdstport 443 --ctdir ORIGINAL -j RETURN
+      COMMIT
+  notify: Restart ufw
+
+# The firewall holds exactly the declared rules: a rule added by hand is drift, and `provision`
+# removes it. `grep` exits 1 when there is no rule at all, which is not an error.
+- name: Read the user rules of the firewall
+  ansible.builtin.shell: ufw show added | grep '^ufw '
+  register: ufw_added
+  check_mode: false
+  changed_when: false
+  failed_when: ufw_added.rc > 1
+
+- name: Find the firewall rules that are not declared
+  ansible.builtin.set_fact:
+    ufw_undeclared: "{{ ufw_added.stdout_lines | difference(ufw_declared_rules) }}"
+
+# `ufw delete allow 9999/tcp` and `ufw route delete allow 8080/tcp`: the delete word goes after `route`.
+- name: "Remove the undeclared firewall rules ({{ ufw_undeclared | join('; ') }})"
+  ansible.builtin.command: "{{ item | regex_replace('^ufw route ', 'ufw route delete ') if item.startswith('ufw route ') else item | regex_replace('^ufw ', 'ufw delete ') }}"
+  loop: "{{ ufw_undeclared }}"
+  when: not ansible_check_mode and ufw_undeclared | length > 0
+  changed_when: true
+
+- name: "Report the undeclared firewall rules ({{ ufw_undeclared | join('; ') }})"
+  ansible.builtin.debug:
+    msg: "The firewall has rules that aurora.yaml does not declare: {{ ufw_undeclared | join('; ') }}"
+  when: ansible_check_mode and ufw_undeclared | length > 0
+  changed_when: true
+
+- name: Apply firewall changes now
+  ansible.builtin.meta: flush_handlers

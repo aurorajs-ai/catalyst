@@ -148,9 +148,8 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         await this.denormalizeAccountPermissions();
       }
 
-      this.logger.log(
-        `IamBootstrapSeeder done — admin login ready: ${BOOTSTRAP_ADMIN_EMAIL} / ${BOOTSTRAP_ADMIN_PASSWORD}`,
-      );
+      // The password stays out of the log: stdout is kept by Docker and by the deploy platform.
+      this.logger.log(`IamBootstrapSeeder done — admin login ready: ${BOOTSTRAP_ADMIN_EMAIL}`);
     } catch (err) {
       // Non-fatal: a seeder failure must not prevent the application from starting.
       this.logger.error(
