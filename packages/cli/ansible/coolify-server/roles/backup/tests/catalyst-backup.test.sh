@@ -87,6 +87,7 @@ case "$cmd" in
     fi
     ;;
   copy)
+    [ "${FAKE_SLOW_UPLOAD:-}" = 1 ] && /bin/sleep 1
     src=$(path_of "$first")
     dst=$(path_of "$second")
     mkdir -p "$dst"
@@ -158,6 +159,12 @@ case "$cmd" in
     cat "$file"
     ;;
   delete)
+    # rclone logs to stderr. Written by a child (cat), a closed pipe ends it with SIGPIPE (141) unless
+    # the caller ignores the signal; like rclone, the fake then dies before it deletes anything.
+    if [ "${FAKE_CHATTY:-}" = 1 ]; then
+      echo 'NOTICE: deleting' | cat >&2
+      [ $? = 141 ] && exit 141
+    fi
     case "$first" in
       catalyst-alpha:*) [ "${FAKE_CRYPT:-}" = 1 ] && {
         rm -f "$(path_of "$first")"/*.bin
@@ -1041,9 +1048,13 @@ expect "the backend is started again" test "$(call_count start)" = 1
 expect "the restore directory is gone" no_temp
 expect "no import was attempted" test "$(call_count import)" = 0
 new_case
-setenv FAKE_SLOW_DUMP 1
-run_piped 1 run alpha.prod
-echo "case: a run whose client vanished still removes its work directory"
+setenv FAKE_SLOW_UPLOAD 1
+setenv FAKE_CHATTY 1
+run_piped 4 run alpha.prod
+echo "case: a run whose client vanished during the upload removes its folder at the destination"
+expect "the new folder was deleted" has_rclone "^delete catalyst-alpha:$FOLDER/ "
+expect "and its directory" has_rclone "^rmdirs catalyst-alpha:$FOLDER/ "
+expect "the folder is gone from the destination" folder_gone "$FOLDER"
 expect "the work directory is gone" no_temp
 expect "no success is recorded" no_file "$var/alpha.prod/last-success"
 
