@@ -55,6 +55,8 @@ function compareEntries(
  * dictionary context is reported apart. Pure: no I/O, no input mutation.
  *
  * Entries are ordered by scope, code, origin: the same code can exist under FIXED and CUSTOM.
+ *
+ * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
  */
 export function mergeExtractionProfile({
   globalRows,

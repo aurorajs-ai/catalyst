@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-17T22:46:16.997Z`
-- Reglas totales: **222**
-  - Activas: 183
+- Generado: `2026-10-18T08:42:23.635Z`
+- Reglas totales: **225**
+  - Activas: 186
   - Derogadas: 39
   - Propuestas: 0
-- Archivos: 35
+- Archivos: 36
 
 ## Catálogo
 
@@ -44,9 +44,12 @@
 | `BR-BPP-EXTRACTION-FIELD-001` | El diccionario contiene los campos fijos sembrados y exactamente los campos personalizados activos de cabecera y línea | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-002` | Un campo personalizado nuevo entra con el contexto vacío y uno que deja de estar activo sale del diccionario | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-EXTRACTION-FIELD-003` | Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
+| `BR-BPP-EXTRACTION-FIELD-004` | Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor | business-partner-portal | extraction-field | `active` | `blocking` | 2026-10-16 | [link](../../cliter/business-partner-portal/business-rules/extraction-field.md) |
 | `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `derogated` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-LEGAL-ENTITY-003` | isConfigurationComplete exige cuatro piezas, lo calcula el backend y el job de ingesta lo pone a false cuando el buzón rechaza las credenciales | business-partner-portal | legal-entity | `active` | `blocking` | 2026-10-09 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-PARTNER-EXTRACTION-FIELD-001` | El perfil efectivo de una factura se calcula al leer: por cada campo manda entera la fila más concreta (proveedor, sociedad de la factura, global), sin sumar contextos, y el contexto del diccionario se devuelve aparte | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-18 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
+| `BR-BPP-PARTNER-EXTRACTION-FIELD-002` | Cada nivel tiene como mucho una fila por campo del diccionario, y una fila nueva se precarga con el valor efectivo del nivel superior sin quedar enlazada a él | business-partner-portal | partner-extraction-field, legal-entity-extraction-field, extraction-template-field | `active` | `blocking` | 2026-10-18 | [link](../../cliter/business-partner-portal/business-rules/partner-extraction-field.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-001` | El número interno de la factura lo genera la base de datos con formato `YYYY/NNNNNN` y reinicio anual, y ningún cliente puede escribirlo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-002` | Tras crear la factura se emite y se espera el evento «factura extraída»; después pasa a `EXTRACTED`, y a `IN_REVIEW` si el documento era dudoso o un oyente falló | business-partner-portal | purchase-invoice-header, business-partner | `derogated` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-003` | Dos CIF coinciden si comparten una de sus dos claves normalizadas (completa y sin las dos primeras letras) | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-10-13 | [link](../../cliter/business-partner-portal/business-rules/purchase-invoice-header.md) |
