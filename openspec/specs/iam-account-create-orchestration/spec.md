@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-iam-account-create-orchestration. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Validación de unicidad pre-INSERT con error localizado
 
 `IamCreateAccountHandler` MUST validar la unicidad de `email`, `username` y `code` antes de invocar el service de creación. La validación MUST ejecutarse contra registros activos (no soft-deleted) y, en caso de conflicto, MUST lanzar `ConflictException` con un body que incluya `translation` y `placeholders` para que el frontend renderice un mensaje localizado.
@@ -29,34 +31,39 @@ TBD - created by archiving change add-iam-account-create-orchestration. Update P
 
 ### Requirement: Las columnas derivadas son de solo lectura para cualquier cliente
 
-Las tres columnas derivadas de `IamAccount` — `dApplicationCodes`, `dPermissions` y `dTenants` — MUST estar ausentes del contrato público de escritura en TODOS los transportes y en TODAS las operaciones de escritura (create, update-by-id y update masivo), y un intento de escribirlas MUST rechazarse con un error del cliente, nunca descartarse en silencio. Sobre GraphQL el rechazo ocurre en la validación del documento (el campo no existe en el input type); sobre REST ocurre en el saneamiento del payload, con `400` y un mensaje que nombra el campo. El rechazo MUST ser idéntico en las tres operaciones: ninguna de ellas puede quedar permisiva. Implementa `readonly-property-semantics` sobre este agregado; la matriz de superficies (formulario, inputs, field schema, lecturas, columna de persistencia) vive en esa capability y no se duplica aquí. La nueva regla de negocio declarada por este change en `iam/account` recoge el invariante de dominio.
+Las tres columnas derivadas de `IamAccount` — `dApplicationCodes`, `dPermissions` y `dTenants` — MUST estar ausentes del contrato público de escritura en los transportes vigentes y en TODAS sus operaciones de escritura (la mutación GraphQL `iamCreateAccount` y la mutación GraphQL `iamUpdateAccountById`), y un intento de escribirlas MUST rechazarse con un error del cliente, nunca descartarse en silencio. El CRUD REST de `iam/account` y el update masivo `iamUpdateAccounts` están retirados en ambos transportes, de modo que no existe otra superficie pública de escritura. El rechazo ocurre en la validación del documento GraphQL (el campo no existe en el input type) y MUST ser idéntico en las dos operaciones: ninguna de ellas puede quedar permisiva. Implementa `readonly-property-semantics` sobre este agregado; la matriz de superficies (formulario, inputs, field schema, lecturas, columna de persistencia) vive en esa capability y no se duplica aquí. Sucesor de BR-IAM-ACCOUNT-003 (a promover), que recoge el invariante de dominio.
 
 Las tres columnas MUST seguir siendo legibles sin cambio alguno en detalle, listado y en la entidad que devuelve una escritura, y su columna de persistencia MUST permanecer intacta (sin migración).
 
 #### Scenario: Update-by-id con dPermissions suministrado por el cliente
 
-- **WHEN** llega una escritura REST a update-by-id cuyo payload incluye `dPermissions: { all: ['SUDO'] }`
-- **THEN** la petición falla con `400`, el mensaje nombra `dPermissions`, y no se invoca al service de actualización
+- **WHEN** se envía la mutación `iamUpdateAccountById` con `dPermissions` en el input
+- **THEN** el servidor responde con un error de validación de campo desconocido y no se invoca al service de actualización
 
 #### Scenario: Update masivo con dPermissions suministrado por el cliente
 
-- **WHEN** llega una escritura REST al update masivo cuyo payload incluye `dPermissions: { all: ['SUDO'] }`
-- **THEN** la petición falla con `400`, el mensaje nombra `dPermissions`, y no se invoca al service de actualización masiva
+- **WHEN** un cliente intenta el update masivo de cuentas con `dPermissions` en el input
+- **THEN** la operación `iamUpdateAccounts` no existe en ninguna capa (ni transporte ni service de aplicación) y no se escribe nada
 
 #### Scenario: Columna derivada de tipo array con un elemento null
 
-- **WHEN** llega una escritura cuyo payload incluye `dTenants: ['tenant-a', null, 'tenant-b']`
-- **THEN** la petición falla con `400` nombrando `dTenants` como campo de solo lectura, y no se persiste nada
+- **WHEN** se envía una mutación de escritura de cuenta con `dTenants: ['tenant-a', null, 'tenant-b']` en el input
+- **THEN** el servidor responde con un error de validación de campo desconocido, y no se persiste nada
 
 #### Scenario: Create con una columna derivada suministrada por el cliente
 
-- **WHEN** llega una escritura REST de creación cuyo payload incluye `dApplicationCodes: ['APP_HACKED']`
-- **THEN** la petición falla con `400`, el mensaje nombra `dApplicationCodes`, y no se crea ninguna cuenta
+- **WHEN** se envía la mutación `iamCreateAccount` con `dApplicationCodes: ['APP_HACKED']` en el input
+- **THEN** el servidor responde con un error de validación de campo desconocido y no se crea ninguna cuenta
 
 #### Scenario: GraphQL no acepta la columna en el input
 
-- **WHEN** se envía una mutación de creación, de update-by-id o de update masivo con `dApplicationCodes`, `dPermissions` o `dTenants` en el input
+- **WHEN** se envía la mutación de creación o la de update-by-id con `dApplicationCodes`, `dPermissions` o `dTenants` en el input
 - **THEN** el servidor responde con un error de validación de campo desconocido y la operación no se ejecuta
+
+#### Scenario: No existe superficie REST ni masiva de escritura
+
+- **WHEN** un cliente intenta escribir una cuenta por REST o con la mutación `iamUpdateAccounts`
+- **THEN** ni la ruta REST ni la mutación existen, por lo que ninguna petición por ellas puede escribir las columnas derivadas
 
 #### Scenario: La lectura no cambia
 
@@ -265,7 +272,7 @@ El helper `iamCreatePermissionsFromRoles(roles)` MUST exponerse desde `backend/s
 
 ### Requirement: Resolvers y controllers propagan currentAccount al handler
 
-Los resolvers `IamCreateAccountResolver` e `IamUpdateAccountByIdResolver`, y sus equivalentes controllers REST, MUST decorar el parámetro `currentAccount` con `@CurrentAccount()` del paquete `@aurorajs.dev/core-back` y propagarlo al handler como segundo parámetro de `main()`, antes de `handlerMeta`.
+Los resolvers `IamCreateAccountResolver` e `IamUpdateAccountByIdResolver` MUST decorar el parámetro `currentAccount` con `@CurrentAccount()` del paquete `@aurorajs.dev/core-back` y propagarlo al handler como segundo parámetro de `main()`, antes de `handlerMeta`. Los controllers REST equivalentes están retirados junto con el CRUD REST de `iam/account`.
 
 #### Scenario: Resolver pasa currentAccount al handler
 
@@ -276,4 +283,3 @@ Los resolvers `IamCreateAccountResolver` e `IamUpdateAccountByIdResolver`, y sus
 
 - **WHEN** un cliente sin token invoca la mutación
 - **THEN** el guard `AuthenticationJwtGuard` rechaza la petición antes de llegar al handler
-
