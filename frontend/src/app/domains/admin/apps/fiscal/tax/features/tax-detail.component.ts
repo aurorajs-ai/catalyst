@@ -37,7 +37,7 @@ import {
   deleteMutation as taxPositionDeleteMutation,
   getQuery as taxPositionGetQuery,
   insertMutation as taxPositionInsertMutation,
-} from '../../tax-position/data-access/tax-position.graphql';
+} from '../../tax-position/data-access';
 import { TAX_DETAIL_CONFIG } from '../data-access/tax.detail-config';
 import { TAX_LIST_CONFIG } from '../data-access/tax.list-config';
 import { TaxFormComponent } from './tax-form.component';

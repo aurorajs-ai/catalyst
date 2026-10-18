@@ -456,18 +456,22 @@ export async function generateModulePivotFiles(
     );
     ensureDir(ctx.baseDir, join('src', DASHBOARD_CONTAINER, pivotBcKebab));
 
-    const pivotOptions = buildOptions(buildPivotSchema(pivot), ctx);
-
     // Pivot aggregates are NEVER first-class frontend subjects in Aurora —
     // they exist as backend storage and a typed surface for the manager
     // widget. Skip emission of UI components (list / detail / form / columns
-    // / barrel) but keep data-access (list-config / detail-config / graphql
-    // / resolvers) which the manager widget consumes.
+    // / module barrel / resolvers) but keep data-access (list-config /
+    // detail-config / graphql and its barrel) which the manager widget consumes.
+    // The pass also walks the bounded-context templates; the BC barrel belongs
+    // to the BC own modules, never to a pivot pass. `isPivot` tells the
+    // data-access barrel to skip the resolvers export.
+    const pivotOptions = buildOptions(buildPivotSchema(pivot), ctx);
     const pivotModKebab = toKebabCase(pivot.moduleName);
     pivotOptions.excludedFiles = [
       ...(pivotOptions.excludedFiles ?? []),
       ...getPivotFrontendExcludedFiles(pivotModKebab),
+      `${pivotBcKebab}/index.ts`,
     ];
+    pivotOptions.templateData = { ...pivotOptions.templateData, isPivot: true };
 
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(
@@ -518,6 +522,11 @@ function emitOrphanPivotFilesWarning(
 
     if (file.endsWith('.resolvers.ts')) {
       return { file, path: join(pivotDir, 'data-access', file) };
+    }
+
+    // `<mod>/index.ts` names the module barrel at the pivot dir root.
+    if (file === `${pivotModKebab}/index.ts`) {
+      return { file, path: join(pivotDir, 'index.ts') };
     }
 
     return { file, path: join(pivotDir, file) };

@@ -49,7 +49,7 @@ import {
   deleteMutation as businessPartnerLegalEntityDeleteMutation,
   getQuery as businessPartnerLegalEntityGetQuery,
   insertMutation as businessPartnerLegalEntityInsertMutation,
-} from '../../business-partner-legal-entity/data-access/business-partner-legal-entity.graphql';
+} from '../../business-partner-legal-entity/data-access';
 import { LegalEntityExtractionFieldListComponent } from '../../legal-entity-extraction-field/features';
 import { mutateTestMailboxConnectionLegalEntity } from '../data-access/legal-entity-actions.fetcher';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
