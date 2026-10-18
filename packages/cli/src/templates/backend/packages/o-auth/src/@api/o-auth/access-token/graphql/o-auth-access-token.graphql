@@ -68,13 +68,6 @@ input OAuthUpdateAccessTokensInput {
   refreshToken: OAuthUpdateRefreshTokensInput
 }
 type Query {
-  oAuthFindAccessToken(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): OAuthAccessToken
-
-  oAuthFindAccessTokenById(id: ID, constraint: QueryStatementInput): OAuthAccessToken
-
   oAuthGetAccessTokens(
     query: QueryStatementInput
     constraint: QueryStatementInput

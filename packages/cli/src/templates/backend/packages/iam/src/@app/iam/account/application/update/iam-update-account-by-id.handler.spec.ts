@@ -661,7 +661,31 @@ describe('IamUpdateAccountByIdHandler', () => {
     await expect(
       handler.main(buildPayload({ email: 'taken@example.com' }), buildCaller()),
     ).rejects.toMatchObject({
-      response: { translation: 'iam.error.uniqueEmail' },
+      response: { statusCode: 409, translation: 'iam.error.uniqueEmail' },
+    });
+  });
+
+  it('rejects when changed code collides with another account', async () => {
+    getAccountsService.main.mockResolvedValueOnce([
+      { id: COLLIDER_ID, email: 'x@example.com', username: 'x', code: 'CODE-TAKEN' },
+    ]);
+
+    await expect(
+      handler.main(buildPayload({ code: 'CODE-TAKEN' }), buildCaller()),
+    ).rejects.toMatchObject({
+      response: { statusCode: 409, translation: 'iam.error.uniqueCode' },
+    });
+  });
+
+  it('rejects when changed username collides with another account', async () => {
+    getAccountsService.main.mockResolvedValueOnce([
+      { id: COLLIDER_ID, email: 'x@example.com', username: 'taken-user', code: null },
+    ]);
+
+    await expect(
+      handler.main(buildPayload({ username: 'taken-user' }), buildCaller()),
+    ).rejects.toMatchObject({
+      response: { statusCode: 409, translation: 'iam.error.uniqueUsername' },
     });
   });
 
@@ -681,7 +705,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     await expect(
       handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), buildCaller()),
     ).rejects.toMatchObject({
-      response: { translation: 'iam.error.typeImmutable' },
+      response: { statusCode: 409, translation: 'iam.error.typeImmutable' },
     });
 
     expect(updateByIdService.main).not.toHaveBeenCalled();

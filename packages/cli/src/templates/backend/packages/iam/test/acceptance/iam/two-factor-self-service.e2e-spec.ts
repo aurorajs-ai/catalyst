@@ -7,8 +7,9 @@
  *   - enrollment stores the TOTP secret as ciphertext and leaves 2FA inactive; the first valid
  *     code activates it and returns the recovery codes once (only their digests are stored)
  *   - the status query reflects availability, policy, state and the remaining recovery codes
- *   - the secret is masked on every read path: REST find-by-id, REST paginate, GraphQL paginate
- *     (untyped rows) and the nested `account.user`; a `where` on it is refused with 403
+ *   - the secret is masked on every read path that remains: GraphQL account paginate (untyped
+ *     rows) and find-by-id with the nested `account.user` (the user reads themselves were
+ *     retired); a `where` on it is refused with 403
  *   - deactivation needs a TOTP code or a recovery code, and is refused under the forced policy
  *   - regenerating the recovery codes needs a TOTP code and invalidates the old set
  *   - the generic update input never writes the flag or the secret
@@ -266,6 +267,28 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
       .set('Authorization', bearer(token))
       .set('Content-Type', 'application/json')
       .send({ query, variables });
+
+  /**
+   * The second-factor flag of a user, read through the `account.user` relation: the `iam/user`
+   * reads (REST and GraphQL) were retired, the relation is what remains.
+   */
+  const flagOf = async (readerToken: string, accountId: string): Promise<unknown> => {
+    const res = await graphql(
+      readerToken,
+      `
+        query ($id: ID, $constraint: QueryStatementInput) {
+          iamFindAccountById(id: $id, constraint: $constraint) {
+            user {
+              isTwoFactorAuthenticationEnabled
+            }
+          }
+        }
+      `,
+      { id: accountId, constraint: { relations: { user: true } } },
+    ).expect(200);
+    expect(res.body.errors).toBeUndefined();
+    return res.body.data.iamFindAccountById.user.isTwoFactorAuthenticationEnabled;
+  };
 
   const status = (token: string) => get('/iam/account/me-two-factor', token).expect(200);
   const enroll = (token: string) => post('/iam/account/enroll-two-factor-me', token);
@@ -601,51 +624,28 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
       expect((await userRow(owner.userId)).recovery_codes).not.toBe(before.recovery_codes);
     });
 
-    it('keeps the flag readable with iam.user.get: true after activation, false after disable', async () => {
+    it('keeps the flag readable with iam.account.get: true after activation, false after disable', async () => {
       const owner = await createPrincipal();
-      const reader = await createActor(['iam.user.get']);
-      const flagOverRest = async (): Promise<unknown> =>
-        (await post(`/iam/user/find/${owner.userId}`, reader).expect(200)).body
-          .isTwoFactorAuthenticationEnabled;
-      const flagOverGraphql = async (): Promise<unknown> => {
-        const res = await graphql(
-          reader,
-          `
-            query ($id: ID) {
-              iamFindUserById(id: $id) {
-                isTwoFactorAuthenticationEnabled
-              }
-            }
-          `,
-          { id: owner.userId },
-        ).expect(200);
-        expect(res.body.errors).toBeUndefined();
-        return res.body.data.iamFindUserById.isTwoFactorAuthenticationEnabled;
-      };
-      expect(await flagOverRest()).toBe(false);
+      const reader = await createActor(['iam.account.get']);
+      expect(await flagOf(reader, owner.accountId)).toBe(false);
 
       const { secret } = (await enroll(owner.token).expect(201)).body as { secret: string };
       await activate(owner.token, codeAt(secret)).expect(201);
-      expect(await flagOverRest()).toBe(true);
-      expect(await flagOverGraphql()).toBe(true);
+      expect(await flagOf(reader, owner.accountId)).toBe(true);
 
       await disable(owner.token, { code: codeAt(secret, 1) }).expect(201);
-      expect(await flagOverRest()).toBe(false);
-      expect(await flagOverGraphql()).toBe(false);
+      expect(await flagOf(reader, owner.accountId)).toBe(false);
     });
 
     it('keeps the flag readable and false after an administrator reset', async () => {
       const target = await createPrincipal({ twoFactor: true });
-      const reader = await createActor(['iam.user.get']);
+      const reader = await createActor(['iam.account.get']);
       const admin = await createActor([RESET_PERMISSION]);
-      const flag = async () =>
-        (await post(`/iam/user/find/${target.userId}`, reader).expect(200)).body
-          .isTwoFactorAuthenticationEnabled;
-      expect(await flag()).toBe(true);
+      expect(await flagOf(reader, target.accountId)).toBe(true);
 
       await reset(admin, target.accountId).expect(201);
 
-      expect(await flag()).toBe(false);
+      expect(await flagOf(reader, target.accountId)).toBe(false);
     });
 
     it('the status query counts the recovery codes left after one is spent', async () => {
@@ -734,9 +734,9 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
   });
 
   describe('the secret is masked on every read path', () => {
-    it('never appears in REST find-by-id, REST paginate, GraphQL paginate or the nested account.user', async () => {
+    it('never appears in GraphQL paginate, find-by-id or the nested account.user', async () => {
       const owner = await createPrincipal({ twoFactor: true });
-      const reader = await createActor(['iam.user.get', 'iam.account.get']);
+      const reader = await createActor(['iam.account.get']);
       const ciphertext = (await userRow(owner.userId)).secret!;
       const leaks = (body: unknown): void => {
         const text = JSON.stringify(body);
@@ -747,101 +747,130 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
           expect(text).not.toContain(iamHashRecoveryCode(code));
       };
 
-      const found = await post(`/iam/user/find/${owner.userId}`, reader).expect(200);
-      expect(found.body.id).toBe(owner.userId);
-      expect(found.body).not.toHaveProperty('twoFactorAuthenticationSecret');
-      leaks(found.body);
-
-      const paged = await post('/iam/users/paginate', reader, {
-        query: { where: { id: { eq: owner.userId } } },
-      }).expect(200);
-      expect(paged.body.rows).toHaveLength(1);
-      expect(paged.body.rows[0]).not.toHaveProperty('twoFactorAuthenticationSecret');
-      leaks(paged.body);
-
-      const gql = await graphql(
+      const paged = await graphql(
         reader,
         `
           query ($query: QueryStatementInput) {
-            iamPaginateUsers(query: $query) {
+            iamPaginateAccounts(query: $query) {
               rows
             }
           }
         `,
-        { query: { where: { id: { eq: owner.userId } } } },
+        { query: { where: { id: { eq: owner.accountId } }, relations: { user: true } } },
       ).expect(200);
-      expect(gql.body.errors).toBeUndefined();
-      expect(gql.body.data.iamPaginateUsers.rows).toHaveLength(1);
-      expect(gql.body.data.iamPaginateUsers.rows[0]).not.toHaveProperty(
-        'twoFactorAuthenticationSecret',
-      );
-      leaks(gql.body);
+      expect(paged.body.errors).toBeUndefined();
+      const rows = paged.body.data.iamPaginateAccounts.rows as Array<{ user?: object }>;
+      expect(rows).toHaveLength(1);
+      expect(rows[0].user).toBeDefined();
+      expect(rows[0].user).not.toHaveProperty('twoFactorAuthenticationSecret');
+      leaks(paged.body);
 
-      const nested = await post(`/iam/account/find/${owner.accountId}`, reader, {
-        constraint: { relations: { user: true } },
-      }).expect(200);
-      expect(nested.body.user).toBeDefined();
-      expect(nested.body.user).not.toHaveProperty('twoFactorAuthenticationSecret');
-      leaks(nested.body);
+      const found = await graphql(
+        reader,
+        `
+          query ($id: ID, $constraint: QueryStatementInput) {
+            iamFindAccountById(id: $id, constraint: $constraint) {
+              id
+              user {
+                id
+                isTwoFactorAuthenticationEnabled
+              }
+            }
+          }
+        `,
+        { id: owner.accountId, constraint: { relations: { user: true } } },
+      ).expect(200);
+      expect(found.body.errors).toBeUndefined();
+      expect(found.body.data.iamFindAccountById.user.id).toBe(owner.userId);
+      leaks(found.body);
     });
 
     it('refuses a where on the secret with 403, as a prefix oracle would need', async () => {
       const owner = await createPrincipal({ twoFactor: true });
-      const reader = await createActor(['iam.user.get']);
+      const reader = await createActor(['iam.account.get']);
       const ciphertext = (await userRow(owner.userId)).secret!;
+      const QUERY = `
+        query ($query: QueryStatementInput) {
+          iamPaginateAccounts(query: $query) {
+            total
+          }
+        }
+      `;
 
-      const hit = await post('/iam/users/paginate', reader, {
+      const hit = await graphql(reader, QUERY, {
         query: {
-          where: { twoFactorAuthenticationSecret: { iLike: `${ciphertext.slice(0, 12)}%` } },
+          where: {
+            user: { twoFactorAuthenticationSecret: { iLike: `${ciphertext.slice(0, 12)}%` } },
+          },
         },
       });
-      const miss = await post('/iam/users/paginate', reader, {
+      const miss = await graphql(reader, QUERY, {
         query: {
-          where: { twoFactorAuthenticationSecret: { iLike: 'definitely-not-the-prefix-%' } },
+          where: {
+            user: { twoFactorAuthenticationSecret: { iLike: 'definitely-not-the-prefix-%' } },
+          },
         },
       });
 
-      expect(hit.status).toBe(403);
-      expect(miss.status).toBe(403);
+      expect(hit.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+      expect(miss.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
       expect(JSON.stringify(hit.body)).not.toContain(ciphertext);
       expect(hit.body).toEqual(miss.body);
     });
   });
 
   describe('the generic update input never writes the second factor', () => {
-    it('REST update-by-id with the secret is 400 and the stored secret is unchanged', async () => {
-      const owner = await createPrincipal({ twoFactor: true });
-      const writer = await createActor(['iam.user.update']);
-      const before = await userRow(owner.userId);
-
-      const res = await request(app.getHttpServer())
-        .put('/iam/user/update')
-        .set('Authorization', bearer(writer))
-        .set('Content-Type', 'application/json')
-        .send({ id: owner.userId, twoFactorAuthenticationSecret: 'forged-secret' });
-
-      expect(res.status).toBe(400);
-      expect((await userRow(owner.userId)).secret).toBe(before.secret);
-    });
-
-    it('GraphQL update-by-id has no input field for the flag: the call fails and the flag is unchanged', async () => {
+    // The REST update-by-id of `iam/user` and `iamUpdateUserById` were retired; the user is only
+    // writable through the nested `user` input of `iamUpdateAccountById`.
+    it('the account update has no user input field for the flag: the call fails and the flag is unchanged', async () => {
       const owner = await createPrincipal();
-      const writer = await createActor(['iam.user.update']);
+      const writer = await createActor(['iam.account.update']);
 
       const res = await graphql(
         writer,
         `
-          mutation ($payload: IamUpdateUserByIdInput!) {
-            iamUpdateUserById(payload: $payload) {
+          mutation ($payload: IamUpdateAccountByIdInput!) {
+            iamUpdateAccountById(payload: $payload) {
               id
             }
           }
         `,
-        { payload: { id: owner.userId, isTwoFactorAuthenticationEnabled: true } },
+        {
+          payload: {
+            id: owner.accountId,
+            user: { id: owner.userId, isTwoFactorAuthenticationEnabled: true },
+          },
+        },
       );
 
       expect(res.body.errors).toBeDefined();
       expect((await userRow(owner.userId)).enabled).toBe(false);
+    });
+
+    it('the account update has no user input field for the secret: the call fails and the stored secret is unchanged', async () => {
+      const owner = await createPrincipal({ twoFactor: true });
+      const writer = await createActor(['iam.account.update']);
+      const before = await userRow(owner.userId);
+
+      const res = await graphql(
+        writer,
+        `
+          mutation ($payload: IamUpdateAccountByIdInput!) {
+            iamUpdateAccountById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        {
+          payload: {
+            id: owner.accountId,
+            user: { id: owner.userId, twoFactorAuthenticationSecret: 'forged-secret' },
+          },
+        },
+      );
+
+      expect(res.body.errors).toBeDefined();
+      expect((await userRow(owner.userId)).secret).toBe(before.secret);
     });
   });
 

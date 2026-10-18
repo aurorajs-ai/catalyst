@@ -11,19 +11,30 @@
   // detail-config.ts.eta for the create/updateById counterpart.
   const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
 
-  const importItems = ['getQuery', 'paginationQuery'];
+  // The reads follow the same `ui` gate: the sibling graphql.ts.eta exports
+  // paginationQuery / getQuery only when `paginate` / `get` are not excluded.
+  const paginateExcluded = it.filters.isOperationExcluded(it.schema, 'paginate', 'ui');
+  const getExcluded = it.filters.isOperationExcluded(it.schema, 'get', 'ui');
+
+  const importItems = [];
+  if (!getExcluded) importItems.push('getQuery');
+  if (!paginateExcluded) importItems.push('paginationQuery');
   if (!deleteByIdExcluded) importItems.push('deleteByIdMutation');
 
-  const importsArray = [
-    { items: importItems, path: './' + modKebab + '.graphql' },
-  ];
+  const importsArray = importItems.length > 0
+    ? [{ items: importItems, path: './' + modKebab + '.graphql' }]
+    : [];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const <%= modUpperSnake %>_LIST_CONFIG = {
+<% if (!paginateExcluded) { -%>
   queryPagination: paginationQuery,
   paginationKey: 'pagination',
+<% } -%>
+<% if (!getExcluded) { -%>
   queryGet: getQuery,
   getKey: 'objects',
+<% } -%>
 <% if (!deleteByIdExcluded) { -%>
   mutationDeleteObjectById: deleteByIdMutation,
 <% } -%>

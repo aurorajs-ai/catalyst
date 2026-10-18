@@ -11,7 +11,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 interface IamAccountUpdatedDomainEvent {
   // `IamUpdateAccountByIdHandler` emits a single IamAccount (no `returnInputPayload`);
-  // `IamUpdateAccountsHandler` emits the array of updated accounts from a bulk update.
+  // the array is the shape a bulk account update emits (none is declared in iam/account today).
   payload: IamAccount | IamAccount[];
   meta: Record<string, unknown>;
 }

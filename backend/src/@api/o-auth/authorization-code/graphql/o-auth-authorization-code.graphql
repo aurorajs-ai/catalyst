@@ -32,11 +32,11 @@ type OAuthAuthorizationCode {
   """
   scopes: JSON
   """
-  PKCE code challenge value. Reserved for future PKCE implementation. Will contain the S256 hash of the code verifier sent by public clients (RFC 7636).
+  PKCE code challenge value: the S256 hash of the code verifier (RFC 7636), mandatory on every authorization request and verified when the code is exchanged. Public clients (tokenEndpointAuthMethod NONE) rely on it in place of a secret.
   """
   codeChallenge: GraphQLString
   """
-  PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended.
+  PKCE code challenge method. Always 'S256': the authorization endpoint rejects 'plain' and an absent method (RFC 7636).
   """
   codeChallengeMethod: GraphQLString
   """
@@ -100,17 +100,7 @@ input OAuthUpdateAuthorizationCodesInput {
   isUsed: GraphQLBoolean
 }
 type Query {
-  oAuthFindAuthorizationCode(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): OAuthAuthorizationCode
-
   oAuthFindAuthorizationCodeById(id: ID, constraint: QueryStatementInput): OAuthAuthorizationCode
-
-  oAuthGetAuthorizationCodes(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [OAuthAuthorizationCode]!
 
   oAuthPaginateAuthorizationCodes(
     query: QueryStatementInput
@@ -127,9 +117,4 @@ type Mutation {
   ): OAuthAuthorizationCode
 
   oAuthDeleteAuthorizationCodeById(id: ID!, constraint: QueryStatementInput): OAuthAuthorizationCode
-
-  oAuthDeleteAuthorizationCodes(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [OAuthAuthorizationCode]!
 }

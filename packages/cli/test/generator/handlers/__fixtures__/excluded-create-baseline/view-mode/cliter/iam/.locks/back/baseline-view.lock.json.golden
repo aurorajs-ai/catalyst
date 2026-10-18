@@ -221,10 +221,6 @@
       "path": "src/@api/iam/baseline-view/dto/iam-baseline-view.dto.ts"
     },
     {
-      "integrity": "sha1:9794a04f27097f657869018825ffaa01e1dd5dfb",
-      "path": "src/@api/iam/baseline-view/dto/iam-create-baseline-view.dto.ts"
-    },
-    {
       "integrity": "sha1:b20ae1c59cdd2cb715cd6eb8626a56ffcd33692b",
       "path": "src/@api/iam/baseline-view/dto/iam-update-baseline-view-by-id.dto.ts"
     },
@@ -233,7 +229,7 @@
       "path": "src/@api/iam/baseline-view/dto/iam-update-baseline-views.dto.ts"
     },
     {
-      "integrity": "sha1:ff8aa23703cdf4896f2a859960375b7d371afa47",
+      "integrity": "sha1:205d8ef653c47bbcaaa1f656a9d8885a9615cab9",
       "path": "src/@api/iam/baseline-view/dto/index.ts"
     },
     {
@@ -241,7 +237,7 @@
       "path": "src/@api/iam/baseline-view/graphql/iam-baseline-view.graphql"
     },
     {
-      "integrity": "sha1:2feb201b9fb81cbf807e7f628e9af797242c72d7",
+      "integrity": "sha1:007176846c2f0f8b980adbee80355bb3c6c266c1",
       "path": "src/@api/iam/baseline-view/index.ts"
     },
     {

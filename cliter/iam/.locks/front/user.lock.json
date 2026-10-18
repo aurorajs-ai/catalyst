@@ -5,15 +5,15 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:a378679e0e0f453abe4eb22e39fe5f37d3b35d10",
+      "integrity": "sha1:057cec77c9c1f9cfa2a3e6fa89c5d5da521e6840",
       "path": "frontend/src/app/domains/admin/apps/iam/user/data-access/user.detail-config.ts"
     },
     {
-      "integrity": "sha1:f771f91ff9f836ff0723e823235564ba21ee3088",
+      "integrity": "sha1:db11385b4494b6998169af4b3a343b0c7ba91da0",
       "path": "frontend/src/app/domains/admin/apps/iam/user/data-access/user.graphql.ts"
     },
     {
-      "integrity": "sha1:41c27beff8da4de6bd09a9c62903149bca778eb4",
+      "integrity": "sha1:de49d2f25866ce779d4cb8e558b606f8f0d5799d",
       "path": "frontend/src/app/domains/admin/apps/iam/user/data-access/user.list-config.ts"
     },
     {

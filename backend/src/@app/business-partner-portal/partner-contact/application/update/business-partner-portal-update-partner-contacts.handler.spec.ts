@@ -6,7 +6,7 @@
  * partner-contact, and the by-id path already rejects a cross-partner move, but nothing stopped a
  * bulk payload from moving every matched contact to a partner in another tenant. A bulk query can
  * match rows across partners, so there is no single target to check per row — the fix rejects the
- * payload outright, mirroring `IamUpdateAccountsHandler`'s `hasAddChildTenants` bulk rejection.
+ * payload outright.
  */
 
 vi.mock(

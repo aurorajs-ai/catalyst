@@ -2,7 +2,7 @@
  * E2E — impersonate-token flow, guarded transports (Task Group 6, add-account-impersonation).
  *
  * Covers what a unit test with a faked `ExecutionContext` cannot: the guard/permission
- * behavior of `OAuthCreateImpersonateTokenController` and `OAuthCreateImpersonateTokenResolver`
+ * behavior of `OAuthCreateImpersonateTokenResolver`
  * as NestJS's own request pipeline actually wires it, via a REAL, fully-booted `AppModule`
  * (real DB, real Drizzle, real RS256 signing) driven with `supertest`.
  *
@@ -11,8 +11,8 @@
  * re-test them. It proves exactly what design D10 assigns to e2e: no token → 401; authenticated
  * without the permission → 403; with the permission → 200 with an access-token-only response
  * whose JWT carries the standard claims including `act.sub`; and exactly one `o_auth_credential` audit row.
- * Both REST (`POST /api/o-auth/impersonate`) and GraphQL (`oAuthCreateImpersonateToken`)
- * transports are exercised to prove they produce identical outcomes.
+ * GraphQL (`oAuthCreateImpersonateToken`) is the only transport: the REST route
+ * `POST /api/o-auth/impersonate` was retired because nothing consumed it.
  *
  * Strategy:
  *  - Bootstrap the full AppModule (real DB, real Drizzle) — same pattern as
@@ -53,7 +53,6 @@ import {
 } from '../authentication/authentication-access-token.fixture.js';
 
 const IMPERSONALIZE_PERMISSION = 'oAuth.credential.impersonalize';
-const CREDENTIAL_GET_PERMISSION = 'oAuth.credential.get';
 
 type Row = Record<string, unknown>;
 
@@ -65,7 +64,6 @@ describe('impersonate-token — guarded transports (e2e)', () => {
 
   const REQUESTER_ID = randomUUID();
   const NO_PERMISSION_ID = randomUUID();
-  const TARGET_ID_REST = randomUUID();
   const TARGET_ID_GRAPHQL = randomUUID();
 
   let requesterToken: string;
@@ -114,9 +112,8 @@ describe('impersonate-token — guarded transports (e2e)', () => {
     // oAuth.credential.get so it can double as the "auditor" reading the log back in the
     // read-side assertion below (plausible in practice: the same admin who can impersonate can
     // typically also review the audit trail).
-    await insertAccount(REQUESTER_ID, [IMPERSONALIZE_PERMISSION, CREDENTIAL_GET_PERMISSION]);
+    await insertAccount(REQUESTER_ID, [IMPERSONALIZE_PERMISSION]);
     await insertAccount(NO_PERMISSION_ID, []);
-    await insertAccount(TARGET_ID_REST, []);
     await insertAccount(TARGET_ID_GRAPHQL, []);
 
     requesterToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: REQUESTER_ID }))
@@ -134,11 +131,11 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       );
       await db.execute(sql`
         DELETE FROM o_auth_access_token
-        WHERE account_id IN (${TARGET_ID_REST}, ${TARGET_ID_GRAPHQL})
+        WHERE account_id = ${TARGET_ID_GRAPHQL}
       `);
       await db.execute(sql`
         DELETE FROM iam_account
-        WHERE id IN (${REQUESTER_ID}, ${NO_PERMISSION_ID}, ${TARGET_ID_REST}, ${TARGET_ID_GRAPHQL})
+        WHERE id IN (${REQUESTER_ID}, ${NO_PERMISSION_ID}, ${TARGET_ID_GRAPHQL})
       `);
     }
     delete process.env.OAUTH_STRATEGY;
@@ -153,101 +150,6 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       string,
       unknown
     >;
-
-  // ─── REST transport ─────────────────────────────────────────────────────────
-
-  describe('POST /api/o-auth/impersonate', () => {
-    it('rejects an unauthenticated request with 401', async () => {
-      await request(app.getHttpServer())
-        .post('/o-auth/impersonate')
-        // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
-        .set('Content-Type', 'application/json')
-        .send({ targetAccountId: TARGET_ID_REST })
-        .expect(401);
-    });
-
-    it('rejects an authenticated request without the permission with 403', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/impersonate')
-        .set('Authorization', `Bearer ${noPermissionToken}`)
-        .set('Content-Type', 'application/json')
-        .send({ targetAccountId: TARGET_ID_REST })
-        .expect(403);
-      expect(res.body.statusCode).toBe(403);
-    });
-
-    it('issues an access-token-only credential with the standard claims including act.sub, and writes one audit row', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/impersonate')
-        .set('Authorization', `Bearer ${requesterToken}`)
-        .set('Content-Type', 'application/json')
-        .send({ targetAccountId: TARGET_ID_REST })
-        // S2 fix (judgment day, round 1): the controller now declares @HttpCode(HttpStatus.OK) —
-        // 201 was NestJS's default for a bare @Post with no explicit @HttpCode, but it contradicted
-        // this flow's own delta spec scenario, which requires 200.
-        .expect(200);
-
-      // RFC 6749 §5.1 body on REST; the GraphQL mutation keeps camelCase.
-      expect(res.body).toEqual({
-        access_token: expect.any(String),
-        token_type: 'Bearer',
-        expires_in: expect.any(Number),
-      });
-      expect(res.body).not.toHaveProperty('refresh_token');
-
-      const payload = decodeJwtPayload(res.body.access_token);
-      expect(Object.keys(payload).sort()).toEqual([
-        'act',
-        'aud',
-        'client_id',
-        'exp',
-        'iat',
-        'iss',
-        'jti',
-        'sub',
-      ]);
-      expect(payload.sub).toBe(TARGET_ID_REST);
-      expect(payload.act).toEqual({ sub: REQUESTER_ID });
-      // No client authentication on impersonation: `aud` is inherited from the operator's token.
-      expect(payload.aud).toBe(BOOTSTRAP_OAUTH_APP_CODE);
-      expect(payload.client_id).toBe(BOOTSTRAP_OAUTH_APP_CODE);
-
-      const { rows } = await db.execute<Row>(sql`
-        SELECT grant_type, account_id, impersonator_account_id, refresh_token_id
-        FROM o_auth_credential
-        WHERE account_id = ${TARGET_ID_REST} AND impersonator_account_id = ${REQUESTER_ID}
-      `);
-      expect(rows).toHaveLength(1);
-      expect(rows[0].grant_type).toBe('IMPERSONATION');
-      expect(rows[0].refresh_token_id).toBeNull();
-    });
-
-    // F9 (security review, gate 12.2): the controller took `@Body('targetAccountId')` with no
-    // validation at all — a malformed value flowed straight into `accountLoader.loadById`, which
-    // queries Postgres with `WHERE id = '<value>'` on a `uuid` column: an invalid UUID literal
-    // is a raw, unhandled DB exception (500), not a client-input error (400).
-    it('F9 — rejects a malformed targetAccountId with 400, not 500', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/impersonate')
-        .set('Authorization', `Bearer ${requesterToken}`)
-        .set('Content-Type', 'application/json')
-        .send({ targetAccountId: 'not-a-uuid' })
-        .expect(400);
-
-      expect(res.body.statusCode).toBe(400);
-    });
-
-    it('F9 — rejects a missing targetAccountId with 400, not 500', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/impersonate')
-        .set('Authorization', `Bearer ${requesterToken}`)
-        .set('Content-Type', 'application/json')
-        .send({})
-        .expect(400);
-
-      expect(res.body.statusCode).toBe(400);
-    });
-  });
 
   // ─── GraphQL transport ──────────────────────────────────────────────────────
 
@@ -284,7 +186,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       expect(res.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
     });
 
-    // S1 (judgment day, round 1) — GraphQL validation parity with the REST F9 fix above. Before
+    // S1 (judgment day, round 1) — GraphQL input validation. Before
     // this fix, `payload.targetAccountId` passed straight through to the loader with no
     // validation; a malformed id reached Postgres as `WHERE id = '<value>'` on a `uuid` column,
     // raised 22P02 invalid-uuid, and the handler's bare `catch` around the strict permission
@@ -302,7 +204,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(400);
     });
 
-    it('issues an access-token-only credential with the standard claims including act.sub, and writes one audit row — identical outcome to REST', async () => {
+    it('issues an access-token-only credential with the standard claims including act.sub, and writes one audit row', async () => {
       const res = await request(app.getHttpServer())
         .post('/graphql')
         .set('Authorization', `Bearer ${requesterToken}`)
@@ -343,58 +245,25 @@ describe('impersonate-token — guarded transports (e2e)', () => {
       expect(rows[0].refresh_token_id).toBeNull();
     });
 
-    // Closes the exact scenario "Impersonations are queryable by actor" from the
-    // oauth-account-impersonation delta spec: an auditor queries the credential audit log
-    // filtered by acting account and gets every impersonation that account performed, without
-    // decoding any token. Depends on the IMPERSONATION row the previous test just wrote — also
-    // proves the row is REPRESENTABLE over GraphQL (the actor was hand-maintained SDL that the
-    // regen never touches; before this fix, reading it raised
-    // `Enum "OAuthCredentialGrantTypeEnum" cannot represent value: "IMPERSONATION"`).
-    it('is queryable by acting account via oAuthGetCredentials, with the actor selectable — no enum error', async () => {
-      const QUERY = `query ($query: QueryStatementInput) {
-        oAuthGetCredentials(query: $query) {
-          grantType
-          accountId
-          impersonatorAccountId
-          impersonatorAccount { id }
-        }
-      }`;
+    // Closes the scenario "Impersonations are queryable by actor" from the
+    // oauth-account-impersonation delta spec at the storage level: the credential audit log is
+    // filterable by the acting account. No GraphQL or REST read of the audit row exists any more
+    // (the `o-auth/credential` read operations were retired: nothing consumed them), so the
+    // log is read straight from the table.
+    it('records the impersonation in the audit log, filterable by acting account', async () => {
+      const { rows } = await db.execute<Row>(sql`
+        SELECT grant_type, account_id, impersonator_account_id
+        FROM o_auth_credential
+        WHERE impersonator_account_id = ${REQUESTER_ID}
+      `);
 
-      const res = await request(app.getHttpServer())
-        .post('/graphql')
-        .set('Authorization', `Bearer ${requesterToken}`)
-        .set('Content-Type', 'application/json')
-        .send({
-          query: QUERY,
-          variables: {
-            query: {
-              where: { impersonatorAccountId: { eq: REQUESTER_ID } },
-              relations: { impersonatorAccount: true },
-            },
-          },
-        })
-        .expect(200);
-
-      expect(res.body.errors).toBeUndefined();
-      const rows = res.body.data.oAuthGetCredentials as Array<Record<string, unknown>>;
-      // REQUESTER performed TWO impersonations in this suite (REST + GraphQL happy-path tests
-      // above) — "every impersonation this account performed is returned" means BOTH, proving
-      // the filter-by-actor scenario for real rather than trivially matching a single row.
-      expect(rows).toHaveLength(2);
-
-      const graphqlRow = rows.find((row) => row.accountId === TARGET_ID_GRAPHQL);
-      const restRow = rows.find((row) => row.accountId === TARGET_ID_REST);
-      expect(graphqlRow).toMatchObject({
-        grantType: 'IMPERSONATION',
-        accountId: TARGET_ID_GRAPHQL,
-        impersonatorAccountId: REQUESTER_ID,
+      // REQUESTER performed exactly ONE impersonation in this suite (the GraphQL happy path).
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        grant_type: 'IMPERSONATION',
+        account_id: TARGET_ID_GRAPHQL,
+        impersonator_account_id: REQUESTER_ID,
       });
-      expect(restRow).toMatchObject({
-        grantType: 'IMPERSONATION',
-        accountId: TARGET_ID_REST,
-        impersonatorAccountId: REQUESTER_ID,
-      });
-      expect((graphqlRow!.impersonatorAccount as { id: string }).id).toBe(REQUESTER_ID);
     });
   });
 });

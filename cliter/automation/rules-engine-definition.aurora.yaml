@@ -112,10 +112,10 @@ excludedOperations:
   - min
   - sum
   - update
-  - updateById
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/rules-engine-definition/dto/automation-create-rules-engine-definition.dto.ts
-  - src/@api/automation/rules-engine-definition/controllers/automation-update-rules-engine-definition-by-id.controller.ts
-  - src/@api/automation/rules-engine-definition/resolvers/automation-update-rules-engine-definition-by-id.resolver.ts

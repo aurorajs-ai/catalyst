@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDrizzleBaselineViewRepository } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.repository.js';
+import { HandlerMeta, LiteralObject, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamGetBaselineViewsService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineViewRepository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineSample[]>
+  {
+    const rows = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return rows;
+  }
+
+}

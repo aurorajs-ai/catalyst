@@ -3,7 +3,7 @@
 // Sequelize include) and the port's mapping/not-found contract (HR-BRIDGES-002:
 // adapter under @bridges/, IIamClientReader port signature unchanged).
 import { OAuthFindClientByIdService } from '@app/o-auth/client/index.js';
-import { NotFoundException } from '@nestjs/common';
+import { HttpStatus, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { OAuthClientReaderAdapter } from './o-auth-client-reader.adapter.js';
@@ -54,5 +54,17 @@ describe('OAuthClientReaderAdapter', () => {
     await expect(adapter.findByIdWithApplications('missing')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it('carries statusCode 404 and the translation in the exception body, so GraphQL clients get a translated NOT_FOUND', async () => {
+    findByIdService.main.mockResolvedValue(null);
+
+    await expect(adapter.findByIdWithApplications('missing')).rejects.toMatchObject({
+      response: {
+        statusCode: HttpStatus.NOT_FOUND,
+        translation: 'o-auth.error.clientNotFound',
+        placeholders: { id: 'missing' },
+      },
+    });
   });
 });

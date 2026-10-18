@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:caa0fdb8251b2658670b722b13b58f113256d632",
+      "integrity": "sha1:44444043d38906069790e53ee1d7625a4f7b8eb7",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/authorization-code.columns.ts"
     },
     {
@@ -13,11 +13,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.detail-config.ts"
     },
     {
-      "integrity": "sha1:d3d08aff13d1f23e885a6bfcd1793a91bb861147",
+      "integrity": "sha1:57f76cd40730131464709f79d031e7328965b1d4",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.graphql.ts"
     },
     {
-      "integrity": "sha1:82dd216677c8d4cc02a0a1f833856f2b558d4544",
+      "integrity": "sha1:f094ec1b4578f2626982d273a4bfe187cecd029c",
       "path": "frontend/src/app/domains/admin/apps/o-auth/authorization-code/data-access/authorization-code.list-config.ts"
     },
     {

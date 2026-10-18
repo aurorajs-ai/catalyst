@@ -18,7 +18,7 @@ import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
 
 /**
- * GraphQL twin of `POST /api/o-auth/impersonate` (mutation: `oAuthCreateImpersonateToken`). Pure
+ * GraphQL transport of the impersonate-token flow (mutation: `oAuthCreateImpersonateToken`). Pure
  * transport layer:
  *   - `@Auth('oAuth.credential.impersonalize')` (class-level) enforces the JWT + permission gate
  *     BEFORE this method ever runs.

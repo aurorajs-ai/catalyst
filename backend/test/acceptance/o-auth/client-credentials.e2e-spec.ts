@@ -6,7 +6,7 @@
  * account:
  *
  *   - the token is issued over `POST /o-auth/token` with HTTP Basic, with no refresh token
- *   - the bearer authorizes by the SERVICE account's permissions (allowed vs Forbidden on real `@Auth` routes)
+ *   - the bearer authorizes by the SERVICE account's permissions (allowed vs Forbidden on real `@Auth` GraphQL operations)
  *   - wrong secret and unknown client are indistinguishable, and carry `WWW-Authenticate: Basic`
  *   - an application without the grant, a public application, a client with no SERVICE account and
  *     a client with two are all refused, and a refusal never persists a credential or token row
@@ -304,30 +304,37 @@ describe('o-auth — client credentials grant (e2e)', () => {
   });
 
   describe('the token acts as the SERVICE account', () => {
-    it('is accepted by an endpoint whose permission the account holds through its role', async () => {
+    const PAGINATE_TAGS = `query ($query: QueryStatementInput) { iamPaginateTags(query: $query) { total } }`;
+    const PAGINATE_ROLES = `query ($query: QueryStatementInput) { iamPaginateRoles(query: $query) { total } }`;
+
+    it('is accepted by an operation whose permission the account holds through its role', async () => {
       const issued = await clientCredentials(confidential.code);
 
       const res = await request(app.getHttpServer())
-        .post('/iam/tags/get')
+        .post('/graphql')
         .set('Authorization', `Bearer ${issued.body.access_token}`)
         .set('Content-Type', 'application/json')
-        .send({});
+        .send({ query: PAGINATE_TAGS, variables: { query: { limit: 1 } } })
+        .expect(200);
 
-      expect(res.status).toBe(200);
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.iamPaginateTags).toEqual({ total: expect.any(Number) });
     });
 
-    it('is refused as Forbidden by an endpoint requiring a permission the account lacks', async () => {
+    it('is refused as Forbidden by an operation requiring a permission the account lacks', async () => {
       const issued = await clientCredentials(confidential.code);
 
       const res = await request(app.getHttpServer())
-        .post('/iam/roles/get')
+        .post('/graphql')
         .set('Authorization', `Bearer ${issued.body.access_token}`)
         .set('Content-Type', 'application/json')
-        .send({});
+        .send({ query: PAGINATE_ROLES, variables: { query: { limit: 1 } } })
+        .expect(200); // GraphQL transport: errors travel in the body, HTTP status stays 200
 
       // 403 proves the bearer was accepted and only the permission check refused it; an `invalid_token` is a 401.
-      expect(res.status).toBe(403);
-      expect(res.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+      expect(res.body.data?.iamPaginateRoles).toBeFalsy();
+      expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+      expect(res.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
     });
   });
 

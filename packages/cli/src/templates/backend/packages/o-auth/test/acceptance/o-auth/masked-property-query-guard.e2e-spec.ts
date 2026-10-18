@@ -8,11 +8,13 @@
  *   2. An aggregation alias onto a declared field via the untyped GraphQL `paginate`
  *      (`Pagination.rows: [JSON]!`). `@Format` masks by OUTPUT KEY, not by the queried column, so
  *      without the guard the raw value routes straight through under the alias.
- *   3. The same aggregation via the REST `.../get` endpoint with an arbitrary `as` key.
+ *   3. (retired with the REST CRUD routes of `o-auth` and `iam`: the same aggregation via the
+ *      REST `.../get` endpoint.)
  *   4. `where: { secret: { iLike: '<prefix>%' } }` — a prefix oracle: without the guard a correct
  *      prefix returns the row and a wrong prefix returns nothing.
  *   5. `order: [{ field: 'secret' }]` — must be rejected, not silently accepted.
- *   6. The same aggregation-alias shape against `IamUser.password` via `iamGetUsers`, proving the
+ *   6. The same aggregation-alias shape against `IamUser.password` through the `account.user`
+ *      relation (`iamGetAccounts`; `iamGetUsers` was retired), proving the
  *      guard is not aggregate-specific.
  *
  * (The numbering is kept for traceability; the former vector 1 duplicated vector 6.) Neither
@@ -64,13 +66,12 @@ const ALLOWED_ORIGIN = 'https://hub.e2e-masked-guard.test';
 const REDIRECT_URI = 'https://app.e2e-masked-guard.test/auth/callback';
 
 const APPLICATION_GET_PERMISSION = 'oAuth.application.get';
-const USER_GET_PERMISSION = 'iam.user.get';
 // The bypass vectors go through aggregates that declare NO masked property of their own and reach
 // one BY RELATION, so they need those parents' own read permissions — and nothing more.
 const ACCOUNT_GET_PERMISSION = 'iam.account.get';
 // The write-path oracle needs only a WRITE permission on the parent, never a read of the secret.
-const USER_UPDATE_PERMISSION = 'iam.user.update';
-const USER_DELETE_PERMISSION = 'iam.user.delete';
+const ACCOUNT_UPDATE_PERMISSION = 'iam.account.update';
+const ACCOUNT_DELETE_PERMISSION = 'iam.account.delete';
 
 /**
  * The rejection every vector below must produce, asserted specifically rather than as "some error
@@ -111,8 +112,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   const SUITE_APP_CODE = `e2e-masked-guard-${SUITE_RUN_KEY}`;
 
   const READER_ID = randomUUID(); // holds ONLY the modules' own get permissions
-  const WRITER_ID = randomUUID(); // holds ONLY iam.user.update — no read of any secret
-  const DELETER_ID = randomUUID(); // holds ONLY iam.user.delete — the destructive variant
+  const WRITER_ID = randomUUID(); // holds ONLY iam.account.update — no read of any secret
+  const DELETER_ID = randomUUID(); // holds ONLY iam.account.delete — the destructive variant
   const OWNER_ID = randomUUID();
   const IAM_USER_ID = randomUUID();
   // Every bcrypt hash starts with it: a response carrying it carries a stored secret.
@@ -223,14 +224,10 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
     // The reader holds ONLY the two `get` permissions this suite exercises — never
     // `dPermissions.all` — so every rejection below is a guard decision, not an authz gap.
-    await insertAccount(READER_ID, [
-      APPLICATION_GET_PERMISSION,
-      USER_GET_PERMISSION,
-      ACCOUNT_GET_PERMISSION,
-    ]);
+    await insertAccount(READER_ID, [APPLICATION_GET_PERMISSION, ACCOUNT_GET_PERMISSION]);
     await insertAccount(OWNER_ID, []);
-    await insertAccount(WRITER_ID, [USER_UPDATE_PERMISSION]);
-    await insertAccount(DELETER_ID, [USER_DELETE_PERMISSION]);
+    await insertAccount(WRITER_ID, [ACCOUNT_UPDATE_PERMISSION]);
+    await insertAccount(DELETER_ID, [ACCOUNT_DELETE_PERMISSION]);
 
     await db.execute(sql`
       INSERT INTO iam_user (id, account_id, name, password, created_at)
@@ -326,33 +323,6 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   });
 
   // ──────────────────────────────────────────────────────────────────
-  // Vector 3 — REST `.../get` with an arbitrary `as` key
-  // ──────────────────────────────────────────────────────────────────
-  it('vector 3 (REST .../get, arbitrary alias): must not leak secret', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/o-auth/applications/get')
-      .set('Authorization', `Bearer ${readerToken}`)
-      // Explicit Content-Type: the e2e harness's `mime` mock makes superagent's implicit
-      // `.type('json')` shorthand resolve to `null`, breaking `.send({...})`'s serialization —
-      // same documented gotcha as user-sensitive-fields-masking.e2e-spec.ts case 3.
-      .set('Content-Type', 'application/json')
-      .send({
-        query: {
-          where: { id: { eq: SUITE_APP_ID } },
-          aggregation: {
-            fields: [{ fn: 'max', field: 'secret', as: 'whatever' }],
-            groupBy: ['id'],
-          },
-        },
-      });
-
-    expect(res.status).toBe(403);
-    expect(res.body.translation).toBe('Errors.MaskedPropertyNotQueryable');
-    expect(res.body.params).toEqual({ property: 'secret', aggregate: 'OAuthApplication' });
-    expect(JSON.stringify(res.body)).not.toContain(BCRYPT_HASH_MARKER);
-  });
-
-  // ──────────────────────────────────────────────────────────────────
   // Vector 4 — `where.token.iLike` prefix oracle
   // ──────────────────────────────────────────────────────────────────
   it('vector 4 (iLike prefix oracle): a correct and an incorrect prefix must be indistinguishable', async () => {
@@ -416,9 +386,11 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   // ──────────────────────────────────────────────────────────────────
   // Vector 6 — the same aggregation-alias shape against IamUser.password
   // ──────────────────────────────────────────────────────────────────
-  it('vector 6 (IamUser variant): iamGetUsers must not leak password via an alias', async () => {
+  it('vector 6 (IamUser variant): iamGetAccounts must not leak user.password via an alias', async () => {
+    // `iamGetUsers` was retired (nothing consumed it); the IamUser aggregate is still reachable
+    // through the `account.user` relation, which is where this vector now aims.
     const QUERY = `query ($query: QueryStatementInput) {
-      iamGetUsers(query: $query) { id name }
+      iamGetAccounts(query: $query) { id }
     }`;
 
     const res = await request(app.getHttpServer())
@@ -429,9 +401,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         query: QUERY,
         variables: {
           query: {
-            where: { id: { eq: IAM_USER_ID } },
+            where: { id: { eq: OWNER_ID } },
             aggregation: {
-              fields: [{ fn: 'max', field: 'password', as: 'name' }],
+              fields: [{ fn: 'max', field: 'user.password', as: 'name' }],
               groupBy: ['id'],
             },
           },
@@ -512,16 +484,16 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
   // COMMITTED the row and only THEN returned 403 from the guarded read that followed.
   // ──────────────────────────────────────────────────────────────────
   describe('the write paths are guarded, and a rejected write mutates nothing', () => {
-    const readPersistedName = async (): Promise<string> => {
-      const result = await db.execute(sql`SELECT name FROM iam_user WHERE id = ${IAM_USER_ID}`);
-      return (result as unknown as { rows: { name: string }[] }).rows[0].name;
+    const readPersistedUsername = async (): Promise<string> => {
+      const result = await db.execute(sql`SELECT username FROM iam_account WHERE id = ${OWNER_ID}`);
+      return (result as unknown as { rows: { username: string }[] }).rows[0].username;
     };
 
-    it('iamUpdateUserById cannot be used as a prefix oracle through constraint', async () => {
-      const MUTATION = `mutation ($payload: IamUpdateUserByIdInput!, $constraint: QueryStatementInput) {
-        iamUpdateUserById(payload: $payload, constraint: $constraint) { id }
+    it('iamUpdateAccountById cannot be used as a prefix oracle through a user.password constraint', async () => {
+      const MUTATION = `mutation ($payload: IamUpdateAccountByIdInput!, $constraint: QueryStatementInput) {
+        iamUpdateAccountById(payload: $payload, constraint: $constraint) { id }
       }`;
-      const nameBefore = await readPersistedName();
+      const usernameBefore = await readPersistedUsername();
       const send = (pattern: string) =>
         request(app.getHttpServer())
           .post('/graphql')
@@ -530,8 +502,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           .send({
             query: MUTATION,
             variables: {
-              payload: { id: IAM_USER_ID, name: 'MUTATED-BY-ORACLE' },
-              constraint: { where: { password: { iLike: pattern } } },
+              payload: { id: OWNER_ID, username: 'MUTATED-BY-ORACLE' },
+              constraint: { where: { user: { password: { iLike: pattern } } } },
             },
           });
 
@@ -543,14 +515,13 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       // No oracle: the two responses are byte-identical instead of 200-vs-404.
       expect(JSON.stringify(hit.body)).toBe(JSON.stringify(miss.body));
       // Data integrity: the assertion ran BEFORE any SQL, so the row was never touched.
-      expect(await readPersistedName()).toBe(nameBefore);
+      expect(await readPersistedUsername()).toBe(usernameBefore);
     });
 
-    it('iamDeleteUserById cannot be used as an oracle, and the row survives the rejection', async () => {
-      // The destructive variant: a caller holding ONLY iam.user.delete. Before the guard this was
-      // the same 200-vs-404 binary as the update oracle, except a HIT also destroyed the row.
+    it('iamDeleteAccountById cannot be used as an oracle, and the row survives the rejection', async () => {
+      // The destructive variant: a caller holding ONLY iam.account.delete.
       const MUTATION = `mutation ($id: ID!, $constraint: QueryStatementInput) {
-        iamDeleteUserById(id: $id, constraint: $constraint) { id }
+        iamDeleteAccountById(id: $id, constraint: $constraint) { id }
       }`;
       const send = (pattern: string) =>
         request(app.getHttpServer())
@@ -560,8 +531,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           .send({
             query: MUTATION,
             variables: {
-              id: IAM_USER_ID,
-              constraint: { where: { password: { iLike: pattern } } },
+              id: OWNER_ID,
+              constraint: { where: { user: { password: { iLike: pattern } } } },
             },
           });
 
@@ -573,30 +544,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       expect(JSON.stringify(hit.body)).toBe(JSON.stringify(miss.body));
 
       // Data integrity, the half that matters most here: the row is still there.
-      const survivors = await db.execute(sql`SELECT id FROM iam_user WHERE id = ${IAM_USER_ID}`);
+      const survivors = await db.execute(sql`SELECT id FROM iam_account WHERE id = ${OWNER_ID}`);
       expect((survivors as unknown as { rows: unknown[] }).rows).toHaveLength(1);
-    });
-
-    it('iamUpdateUsers does not commit the row before rejecting', async () => {
-      const MUTATION = `mutation ($payload: IamUpdateUsersInput!, $query: QueryStatementInput) {
-        iamUpdateUsers(payload: $payload, query: $query) { id }
-      }`;
-      const nameBefore = await readPersistedName();
-
-      const res = await request(app.getHttpServer())
-        .post('/graphql')
-        .set('Authorization', `Bearer ${writerToken}`)
-        .set('Content-Type', 'application/json')
-        .send({
-          query: MUTATION,
-          variables: {
-            payload: { name: 'MUTATED-BEFORE-403' },
-            query: { where: { password: { iLike: `${RAW_PASSWORD_VALUE.slice(0, 20)}%` } } },
-          },
-        });
-
-      expectMaskedPropertyRejection(res.body, 'IamUser');
-      expect(await readPersistedName()).toBe(nameBefore);
     });
   });
 
@@ -677,23 +626,6 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       expect(originalError.params).toEqual({ property: 'secret', aggregate: 'OAuthApplication' });
     });
 
-    it('REST: returns HTTP 403 with the same statusCode/message/translation/params fields', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/o-auth/applications/get')
-        .set('Authorization', `Bearer ${readerToken}`)
-        .set('Content-Type', 'application/json')
-        .send(buildAggregationVariables());
-
-      expect(res.status).toBe(403);
-      expect(res.body).toEqual({
-        statusCode: 403,
-        error: 'Forbidden',
-        message: expect.any(String),
-        translation: 'Errors.MaskedPropertyNotQueryable',
-        params: { property: 'secret', aggregate: 'OAuthApplication' },
-      });
-    });
-
     it('discloses nothing: the response never contains the stored secret hash', async () => {
       // Two more assertions used to sit here — the response body has no SQL keyword and no
       // parametrized-SQL placeholder ($1, $2, ...). Removed (SPEC CONFORMITY gate finding,
@@ -705,10 +637,10 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       // through a REAL repository call and a REAL HTTP response, and confirms the guard's
       // rejection — not some other, unformatted, path — is what the caller actually received.
       const res = await request(app.getHttpServer())
-        .post('/o-auth/applications/get')
+        .post('/graphql')
         .set('Authorization', `Bearer ${readerToken}`)
         .set('Content-Type', 'application/json')
-        .send(buildAggregationVariables());
+        .send({ query: AGGREGATION_QUERY, variables: buildAggregationVariables() });
 
       const serialized = JSON.stringify(res.body);
       expect(serialized).not.toContain(BCRYPT_HASH_MARKER);

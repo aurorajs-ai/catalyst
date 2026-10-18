@@ -169,11 +169,29 @@ aggregateProperties:
             description: Reference to the account in this account-role association
         excludedOperations:
           - count
+          - operation: create
+            layers:
+              - rest
+              - graphql
+              - ui
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - operation: findById
+            layers:
+              - rest
+              - graphql
+              - ui
+          - get
           - getRaw
           - max
           - min
+          - paginate
           - sum
+          - update
           - updateAndIncrement
+          - updateById
           - upsert
         excludedFiles:
           - src/app/domains/admin/apps/iam/role-account/features/role-account-detail.component.ts
@@ -223,11 +241,21 @@ aggregateProperties:
             description: Reference to the account in this account-tenant association
         excludedOperations:
           - count
+          - create
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - findById
+          - get
           - getRaw
           - max
           - min
+          - paginate
           - sum
+          - update
           - updateAndIncrement
+          - updateById
           - upsert
         excludedFiles:
           - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-detail.component.ts
@@ -307,12 +335,40 @@ additionalApis:
     resolverType: mutation
     httpMethod: post
 excludedOperations:
+  - operation: count
+    layers:
+      - rest
+  - operation: create
+    layers:
+      - rest
   - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - operation: find
+    layers:
+      - rest
+      - graphql
+      - ui
+  - operation: findById
+    layers:
+      - rest
+  - operation: get
+    layers:
+      - rest
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
+  - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert
 excludedFiles:
   - src/@api/iam/account/resolvers/iam-create-accounts.resolver.ts

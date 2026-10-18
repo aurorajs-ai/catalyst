@@ -35,6 +35,10 @@ import gql from 'graphql-tag';
      schema (this change's whole point); surfaced across ~11 modules on the first real `--force`
      regen. Mirror the backend template's gate here so a module that excludes e.g. `deleteById`
      does not get a frontend document calling a mutation the backend never emitted. */
+  const allowPaginate = !it.filters.isOperationExcluded(it.schema, 'paginate', 'ui');
+  const allowGet = !it.filters.isOperationExcluded(it.schema, 'get', 'ui');
+  const allowFindById = !it.filters.isOperationExcluded(it.schema, 'findById', 'ui');
+  const allowFind = !it.filters.isOperationExcluded(it.schema, 'find', 'ui');
   const allowCreate = !it.filters.isOperationExcluded(it.schema, 'create', 'ui');
   const allowInsert = !it.filters.isOperationExcluded(it.schema, 'createBatch', 'ui');
   const allowUpdateById = !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
@@ -43,7 +47,13 @@ import gql from 'graphql-tag';
   const allowDelete = !it.filters.isOperationExcluded(it.schema, 'delete', 'ui');
 
   const typeItems = [];
-  for (const op of [opPaginate, opGet, opFindById, opFind]) {
+  for (const [op, allowed] of [
+    [opPaginate, allowPaginate],
+    [opGet, allowGet],
+    [opFindById, allowFindById],
+    [opFind, allowFind],
+  ]) {
+    if (!allowed) continue;
     typeItems.push(`type ${op}Query`, `type ${op}QueryVariables`);
   }
   for (const [op, allowed] of [
@@ -188,6 +198,7 @@ _%>
 `;
 
 // default methods
+<% if (allowPaginate) { -%>
 export const paginationQuery: TypedDocumentNode<<%= opPaginate %>Query, <%= opPaginate %>QueryVariables> = gql`
   query <%= bcPascal %>Paginate<%= modsPascal %> (
     $query: QueryStatementInput
@@ -203,7 +214,9 @@ export const paginationQuery: TypedDocumentNode<<%= opPaginate %>Query, <%= opPa
     }
   }
 `;
+<% } -%>
 
+<% if (allowGet) { -%>
 export const getQuery: TypedDocumentNode<<%= opGet %>Query, <%= opGet %>QueryVariables> = gql`
   query <%= bcPascal %>Get<%= modsPascal %> (
     $query: QueryStatementInput
@@ -221,7 +234,9 @@ export const getQuery: TypedDocumentNode<<%= opGet %>Query, <%= opGet %>QueryVar
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowFindById) { -%>
 export const findByIdQuery: TypedDocumentNode<<%= opFindById %>Query, <%= opFindById %>QueryVariables> = gql`
   query <%= bcPascal %>Find<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -243,7 +258,9 @@ export const findByIdQuery: TypedDocumentNode<<%= opFindById %>Query, <%= opFind
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowFind) { -%>
 export const findQuery: TypedDocumentNode<<%= opFind %>Query, <%= opFind %>QueryVariables> = gql`
   query <%= bcPascal %>Find<%= modPascal %> (
     $query: QueryStatementInput
@@ -261,6 +278,7 @@ export const findQuery: TypedDocumentNode<<%= opFind %>Query, <%= opFind %>Query
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
 <% if (allowCreate) { -%>
 export const createMutation: TypedDocumentNode<<%= opCreate %>Mutation, <%= opCreate %>MutationVariables> = gql`

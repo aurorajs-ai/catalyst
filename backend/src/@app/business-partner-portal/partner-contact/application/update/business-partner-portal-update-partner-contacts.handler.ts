@@ -35,8 +35,7 @@ export class BusinessPartnerPortalUpdatePartnerContactsHandler {
     // A bulk update has no single "existing" contact to resolve the effective target partner
     // against (the by-id path's D7 guard does that per row) — the rows a bulk query matches can
     // span multiple partners, so there is no single target to check. No legitimate flow moves
-    // contacts in bulk today, so the payload is rejected outright rather than resolved per row —
-    // mirrors IamUpdateAccountsHandler's `hasAddChildTenants` bulk rejection.
+    // contacts in bulk today, so the payload is rejected outright rather than resolved per row.
     if ('businessPartnerId' in payload) {
       throw new ConflictException({
         message:

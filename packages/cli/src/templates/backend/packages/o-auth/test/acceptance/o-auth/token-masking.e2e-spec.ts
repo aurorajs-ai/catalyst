@@ -164,14 +164,12 @@ describe('token confidentiality — access-token and refresh-token surfaces (e2e
     expect(row.refreshToken).toEqual({ id: REFRESH_TOKEN_ID, tokenHash: TOKEN_HASH });
   });
 
-  it('oAuthGetRefreshTokens: returns the row and a nested accessToken that carries no token value', async () => {
+  // `oAuthGetRefreshTokens` was retired (nothing consumed it); `oAuthPaginateRefreshTokens` is the
+  // remaining read surface of the refresh-token rows. Its `rows` is a JSON scalar, so the whole
+  // row (and the eager-loaded relation) is compared instead of a field selection.
+  it('oAuthPaginateRefreshTokens: returns the row and a nested accessToken that carries no token value', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
-      oAuthGetRefreshTokens(query: $query) {
-        id
-        tokenHash
-        isRevoked
-        accessToken { id accountId }
-      }
+      oAuthPaginateRefreshTokens(query: $query) { total count rows }
     }`;
 
     const res = await request(app.getHttpServer())
@@ -191,19 +189,19 @@ describe('token confidentiality — access-token and refresh-token surfaces (e2e
 
     expect(res.body.errors).toBeUndefined();
 
-    const rows = res.body.data.oAuthGetRefreshTokens as Array<Record<string, unknown>>;
+    const rows = res.body.data.oAuthPaginateRefreshTokens.rows as Array<Record<string, unknown>>;
     expect(rows).toHaveLength(1);
     const [row] = rows;
 
     expect(row).toMatchObject({ id: REFRESH_TOKEN_ID, tokenHash: TOKEN_HASH });
-    expect(row.accessToken).toEqual({ id: ACCESS_TOKEN_ID, accountId: OWNER_ID });
+    expect(row).not.toHaveProperty('token');
+    expect(row.accessToken).toMatchObject({ id: ACCESS_TOKEN_ID, accountId: OWNER_ID });
+    expect(row.accessToken).not.toHaveProperty('token');
   });
 
   it.each([
     ['oAuthGetAccessTokens', 'token'],
-    ['oAuthGetRefreshTokens', 'token'],
     ['oAuthGetAccessTokens', 'refreshToken { token }'],
-    ['oAuthGetRefreshTokens', 'accessToken { token }'],
   ])(
     '%s: selecting `%s` is rejected because the field does not exist',
     async (operation, selection) => {

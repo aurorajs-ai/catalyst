@@ -102,12 +102,29 @@ aggregateProperties:
               avoidConstraint: true
         excludedOperations:
           - count
+          - operation: create
+            layers:
+              - rest
+              - graphql
+              - ui
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - operation: findById
+            layers:
+              - rest
+              - graphql
+              - ui
+          - get
           - getRaw
           - max
           - min
+          - paginate
           - sum
           - update
           - updateAndIncrement
+          - updateById
           - upsert
   - name: createdAt
     description: |
@@ -126,12 +143,35 @@ aggregateProperties:
     nullable: true
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - rest
   - createBatch
   - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - operation: find
+    layers:
+      - rest
+      - graphql
+      - ui
+  - operation: findById
+    layers:
+      - rest
+  - operation: get
+    layers:
+      - rest
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
   - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert

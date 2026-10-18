@@ -12,7 +12,7 @@
  *   - a reset unlocks a locked user, who can then sign in with the new password
  *   - a reset ends the access token, the refresh token and the hub session
  *   - the sixth link request from one client in the window is 429
- *   - GraphQL exposes neither mutation, and filtering users by `rememberToken` stays 403
+ *   - GraphQL exposes neither mutation, and filtering users by `rememberToken` (through `account.user`) stays 403
  *
  * MAIL. `MailerService` is overridden with a capture: the link is read from the `sendMail`
  * context, so no SMTP server is involved. The override assumes the mailer is mounted, which the
@@ -58,7 +58,7 @@ import {
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
 
-const ADMIN_PERMISSIONS = ['iam.user.get'];
+const ADMIN_PERMISSIONS = ['iam.account.get'];
 const INVALID_TOKEN_KEY = 'iam.error.invalidPasswordResetToken';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-password-reset.test';
@@ -567,20 +567,27 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
     });
 
     it('keeps filtering users by rememberToken forbidden with 403', async () => {
-      const where = await request(app.getHttpServer())
-        .post('/iam/users/paginate')
-        .set('Authorization', bearer(adminToken))
-        .set('Content-Type', 'application/json')
-        .send({ query: { where: { rememberToken: { eq: sha256Hex('anything') } } } });
-      expect(where.status).toBe(403);
-      expect(where.body).toMatchObject({ translation: 'Errors.MaskedPropertyNotQueryable' });
+      // The `iam/user` reads were retired; the user is still reachable through `account.user`.
+      const QUERY = `query ($query: QueryStatementInput) {
+        iamPaginateAccounts(query: $query) { total }
+      }`;
+      const send = (query: Record<string, unknown>) =>
+        request(app.getHttpServer())
+          .post('/graphql')
+          .set('Authorization', bearer(adminToken))
+          .set('Content-Type', 'application/json')
+          .send({ query: QUERY, variables: { query } });
 
-      const order = await request(app.getHttpServer())
-        .post('/iam/users/paginate')
-        .set('Authorization', bearer(adminToken))
-        .set('Content-Type', 'application/json')
-        .send({ query: { order: [{ field: 'rememberToken', dir: 'asc' }] } });
-      expect(order.status).toBe(403);
+      const where = await send({
+        where: { user: { rememberToken: { eq: sha256Hex('anything') } } },
+      });
+      expect(where.body.errors?.[0]?.extensions?.originalError).toMatchObject({
+        statusCode: 403,
+        translation: 'Errors.MaskedPropertyNotQueryable',
+      });
+
+      const order = await send({ order: [{ field: 'user.rememberToken', dir: 'asc' }] });
+      expect(order.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
     });
   });
 });

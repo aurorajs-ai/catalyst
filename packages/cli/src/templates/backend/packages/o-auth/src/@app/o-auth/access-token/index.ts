@@ -14,7 +14,6 @@ import { OAuthCountAccessTokenService } from './application/count/o-auth-count-a
 import { OAuthCreateAccessTokenService } from './application/create/o-auth-create-access-token.service.js';
 import { OAuthDeleteAccessTokenByIdService } from './application/delete/o-auth-delete-access-token-by-id.service.js';
 import { OAuthFindAccessTokenByIdService } from './application/find/o-auth-find-access-token-by-id.service.js';
-import { OAuthFindAccessTokenService } from './application/find/o-auth-find-access-token.service.js';
 import { OAuthGetAccessTokensService } from './application/get/o-auth-get-access-tokens.service.js';
 import { OAuthPaginateAccessTokensService } from './application/paginate/o-auth-paginate-access-tokens.service.js';
 
@@ -23,7 +22,6 @@ import { OAuthCountAccessTokenHandler } from './application/count/o-auth-count-a
 import { OAuthCreateAccessTokenHandler } from './application/create/o-auth-create-access-token.handler.js';
 import { OAuthDeleteAccessTokenByIdHandler } from './application/delete/o-auth-delete-access-token-by-id.handler.js';
 import { OAuthFindAccessTokenByIdHandler } from './application/find/o-auth-find-access-token-by-id.handler.js';
-import { OAuthFindAccessTokenHandler } from './application/find/o-auth-find-access-token.handler.js';
 import { OAuthGetAccessTokensHandler } from './application/get/o-auth-get-access-tokens.handler.js';
 import { OAuthPaginateAccessTokensHandler } from './application/paginate/o-auth-paginate-access-tokens.handler.js';
 
@@ -33,7 +31,6 @@ export {
   OAuthCreateAccessTokenService,
   OAuthDeleteAccessTokenByIdService,
   OAuthFindAccessTokenByIdService,
-  OAuthFindAccessTokenService,
   OAuthGetAccessTokensService,
   OAuthPaginateAccessTokensService,
 };
@@ -44,7 +41,6 @@ export {
   OAuthCreateAccessTokenHandler,
   OAuthDeleteAccessTokenByIdHandler,
   OAuthFindAccessTokenByIdHandler,
-  OAuthFindAccessTokenHandler,
   OAuthGetAccessTokensHandler,
   OAuthPaginateAccessTokensHandler,
 };
@@ -55,7 +51,6 @@ export const OAuthAccessTokenHandlers = [
   OAuthCountAccessTokenHandler,
   OAuthGetAccessTokensHandler,
   OAuthFindAccessTokenByIdHandler,
-  OAuthFindAccessTokenHandler,
   OAuthDeleteAccessTokenByIdHandler,
 ];
 
@@ -63,7 +58,6 @@ export const OAuthAccessTokenServices = [
   OAuthCreateAccessTokenService,
   OAuthPaginateAccessTokensService,
   OAuthGetAccessTokensService,
-  OAuthFindAccessTokenService,
   OAuthFindAccessTokenByIdService,
   OAuthCountAccessTokenService,
   OAuthDeleteAccessTokenByIdService,

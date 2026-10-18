@@ -1,0 +1,70 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/baseline-view.aurora.yaml
+
+type IamBaselineSample {
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamCreateBaselineViewInput
+{
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamUpdateBaselineViewByIdInput {
+  id: ID!
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input IamUpdateBaselineViewsInput {
+  id: ID
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  iamFindBaselineView(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamFindBaselineViewById(
+    id: ID
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamGetBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamPaginateBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+}
+
+type Mutation {
+  iamCreateBaselineView(
+    payload: IamCreateBaselineViewInput!
+  ): IamBaselineSample
+
+  iamUpdateBaselineViewById(
+    payload: IamUpdateBaselineViewByIdInput!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamDeleteBaselineViewById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+}

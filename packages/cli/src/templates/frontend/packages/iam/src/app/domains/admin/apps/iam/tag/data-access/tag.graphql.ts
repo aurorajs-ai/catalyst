@@ -10,10 +10,6 @@ import {
   type IamDeleteTagByIdMutationVariables,
   type IamFindTagByIdQuery,
   type IamFindTagByIdQueryVariables,
-  type IamFindTagQuery,
-  type IamFindTagQueryVariables,
-  type IamGetTagsQuery,
-  type IamGetTagsQueryVariables,
   type IamPaginateTagsQuery,
   type IamPaginateTagsQueryVariables,
   type IamTagFieldsFragment,
@@ -45,16 +41,6 @@ export const paginationQuery: TypedDocumentNode<
   }
 `;
 
-export const getQuery: TypedDocumentNode<IamGetTagsQuery, IamGetTagsQueryVariables> = gql`
-  query IamGetTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: iamGetTags(query: $query, constraint: $constraint) {
-      id
-      ...IamTagFields
-    }
-  }
-  ${iamTagFields}
-`;
-
 export const findByIdQuery: TypedDocumentNode<IamFindTagByIdQuery, IamFindTagByIdQueryVariables> =
   gql`
     query IamFindTagById($id: ID, $constraint: QueryStatementInput) {
@@ -65,16 +51,6 @@ export const findByIdQuery: TypedDocumentNode<IamFindTagByIdQuery, IamFindTagByI
     }
     ${iamTagFields}
   `;
-
-export const findQuery: TypedDocumentNode<IamFindTagQuery, IamFindTagQueryVariables> = gql`
-  query IamFindTag($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: iamFindTag(query: $query, constraint: $constraint) {
-      id
-      ...IamTagFields
-    }
-  }
-  ${iamTagFields}
-`;
 
 export const createMutation: TypedDocumentNode<
   IamCreateTagMutation,

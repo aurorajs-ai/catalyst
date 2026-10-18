@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 
-import type { ExcludedLayer, ExcludedOperationLayers } from '../domain/excluded-operations.js';
+import type { ExcludedOperationLayers, ResolvedExcludedLayer } from '../domain/excluded-operations.js';
 
 import { toKebabCase } from './string-utils.js';
 
@@ -20,6 +20,7 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'count', '__bounded_context_name__-count-__module_name__.service.ts'],
     ],
     create: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'dto', '__bounded_context_name__-create-__module_name__.dto.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-create-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-create-__module_name__.controller.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-create-__module_name__.resolver.spec.ts'],
@@ -48,6 +49,46 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_names__.handler.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_names__.service.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_names__.service.ts'],
+    ],
+    deleteById: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-delete-__module_name__-by-id.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-delete-__module_name__-by-id.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-delete-__module_name__-by-id.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-delete-__module_name__-by-id.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_name__-by-id.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_name__-by-id.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_name__-by-id.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'delete', '__bounded_context_name__-delete-__module_name__-by-id.service.ts'],
+    ],
+    find: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-find-__module_name__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-find-__module_name__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-find-__module_name__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-find-__module_name__.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__.service.ts'],
+    ],
+    findById: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-find-__module_name__-by-id.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-find-__module_name__-by-id.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-find-__module_name__-by-id.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-find-__module_name__-by-id.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__-by-id.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__-by-id.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__-by-id.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'find', '__bounded_context_name__-find-__module_name__-by-id.service.ts'],
+    ],
+    get: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-get-__module_names__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-get-__module_names__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-get-__module_names__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-get-__module_names__.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'get', '__bounded_context_name__-get-__module_names__.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'get', '__bounded_context_name__-get-__module_names__.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'get', '__bounded_context_name__-get-__module_names__.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'get', '__bounded_context_name__-get-__module_names__.service.ts'],
     ],
     getRaw: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-get-raw-__module_names__.controller.spec.ts'],
@@ -81,6 +122,16 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min', '__bounded_context_name__-min-__module_name__.service.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'min', '__bounded_context_name__-min-__module_name__.service.ts'],
     ],
+    paginate: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-paginate-__module_names__.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-paginate-__module_names__.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-paginate-__module_names__.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-paginate-__module_names__.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'paginate', '__bounded_context_name__-paginate-__module_names__.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'paginate', '__bounded_context_name__-paginate-__module_names__.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'paginate', '__bounded_context_name__-paginate-__module_names__.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'paginate', '__bounded_context_name__-paginate-__module_names__.service.ts'],
+    ],
     sum: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-sum-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-sum-__module_name__.controller.ts'],
@@ -108,6 +159,16 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-and-increment-__module_names__.service.spec.ts'],
         ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-and-increment-__module_names__.service.ts'],
     ],
+    updateById: [
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-update-__module_name__-by-id.controller.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-update-__module_name__-by-id.controller.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-update-__module_name__-by-id.resolver.spec.ts'],
+        ['src', '@api', '__bounded_context_name__', '__module_name__', 'resolvers', '__bounded_context_name__-update-__module_name__-by-id.resolver.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-__module_name__-by-id.handler.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-__module_name__-by-id.handler.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-__module_name__-by-id.service.spec.ts'],
+        ['src', '@app', '__bounded_context_name__', '__module_name__', 'application', 'update', '__bounded_context_name__-update-__module_name__-by-id.service.ts'],
+    ],
     upsert: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-upsert-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-upsert-__module_name__.controller.ts'],
@@ -121,9 +182,18 @@ export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     ],
 };
 
-/** The layer a pattern path belongs to, from its `@api` / `@app` segment. */
-export function layerOfPattern(parts: string[]): ExcludedLayer {
-  return parts[1] === '@api' ? 'api' : 'app';
+/**
+ * The layer a pattern path belongs to, from its path segment: a REST controller
+ * or DTO is `rest`, a resolver is `graphql`, anything under `@app` is `app`.
+ */
+export function layerOfPattern(parts: string[]): ResolvedExcludedLayer {
+  if (parts[1] === '@app') return 'app';
+
+  const folder = parts[4];
+  if (folder === 'controllers' || folder === 'dto') return 'rest';
+  if (folder === 'resolvers') return 'graphql';
+
+  throw new Error(`OPERATIONS_PATTERN_PATHS entry "${parts.join('/')}" has no layer: its @api folder must be controllers, dto or resolvers.`);
 }
 
 /**
@@ -131,7 +201,7 @@ export function layerOfPattern(parts: string[]): ExcludedLayer {
  * path is suppressed only when its OWN layer is excluded. An operation with no
  * pattern entry (plain `updateById`, `find`) has none.
  */
-function patternsOfExcludedLayers(operation: string, layers: ExcludedLayer[]): string[][] {
+function patternsOfExcludedLayers(operation: string, layers: ResolvedExcludedLayer[]): string[][] {
   if (!Object.hasOwn(OPERATIONS_PATTERN_PATHS, operation)) return [];
 
   return OPERATIONS_PATTERN_PATHS[operation].filter((parts) => layers.includes(layerOfPattern(parts)));

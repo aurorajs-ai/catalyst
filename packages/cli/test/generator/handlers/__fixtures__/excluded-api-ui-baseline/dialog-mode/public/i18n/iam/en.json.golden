@@ -1,0 +1,12 @@
+{
+  "baseline-dialog": {
+    "Name": "Name",
+    "Code": "Code",
+    "IsActive": "IsActive",
+    "Title": "BaselineDialogs",
+    "BaselineDialog": "BaselineDialog",
+    "BaselineDialogDetails": "BaselineDialog details",
+    "BaselineDialogDetailsDescription": "Fill in the baseline dialog information.",
+    "NoBaselineDialogsFound": "No baseline dialogs found."
+  }
+}

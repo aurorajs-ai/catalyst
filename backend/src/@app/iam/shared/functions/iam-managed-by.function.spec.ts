@@ -57,6 +57,7 @@ describe('iamAssertManagedRecordWritable', () => {
     } catch (error) {
       expect(error).toMatchObject({
         response: {
+          statusCode: 409,
           translation: 'iam.error.managedRecordLocked',
           placeholders: { managedBy: MANAGED_BY },
         },

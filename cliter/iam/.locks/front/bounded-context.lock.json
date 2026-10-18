@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.detail-config.ts"
     },
     {
-      "integrity": "sha1:f114b5b19d0dbf191e1f94520cd019de6a8ed0a4",
+      "integrity": "sha1:bcab5205c2e1f79003e622df7b92385003b377b9",
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-detail.component.ts"
     },
     {
-      "integrity": "sha1:f8e8f7b0245036e053b2ac1cc001f7d1122c3cbb",
+      "integrity": "sha1:dc384494a0c05d3310898690d497ebdf22964c73",
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:802fca6354178d39ec1edc47cc0931c8e3aced3c",
+      "integrity": "sha1:1c820ddce343cce87c102ec2f9e1da5879329642",
       "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list.component.ts"
     },
     {

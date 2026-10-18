@@ -159,6 +159,31 @@ describe('inert dialog (follow-up #7) — *-form.component.ts file-tree emission
     expect(fs.existsSync(formFilePath())).to.equal(true);
   });
 
+  it('names findById, not create/updateById, when findById excluded from ui is what orphans the form', async () => {
+    const schema = makeSchema({ excludedOperations: ['findById'] });
+
+    fs.mkdirSync(path.dirname(formFilePath()), { recursive: true });
+    fs.writeFileSync(formFilePath(), '// stale form\n', 'utf8');
+
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (console as any).warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(' '));
+    };
+
+    try {
+      await generateModuleFiles(buildCtx(schema), makeResult());
+    } finally {
+      console.warn = originalWarn;
+    }
+
+    const warning = warnings.find((line) => line.includes('ORPHAN FORM COMPONENT'));
+    expect(warning, 'expected an [ORPHAN FORM COMPONENT] warning').to.exist;
+    expect(warning).to.contain('findById');
+    expect(warning).to.not.contain('both `create` and `updateById`');
+  });
+
   it('(complementary) does NOT warn when no stale form file exists', async () => {
     const schema = makeSchema({ excludedOperations: ['create', 'updateById'] });
 

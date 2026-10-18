@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDrizzleBaselineDialogRepository } from '@app/iam/baseline-dialog/infrastructure/drizzle/iam-drizzle-baseline-dialog.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamFindBaselineDialogByIdService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineDialogRepository,
+  ) {}
+
+  async main(
+        id: string,
+        constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineSample>
+  {
+    const baselineDialog = await this.repository.findById(
+            id,
+            {
+        constraint,
+        handlerMeta,
+              },
+    );
+
+    return baselineDialog;
+  }
+
+}

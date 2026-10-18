@@ -4,7 +4,6 @@
 */
 // 1 - export DTOs
 export { IamBaselineViewDto } from './dto/iam-baseline-view.dto.js';
-export { IamCreateBaselineViewDto } from './dto/iam-create-baseline-view.dto.js';
 export { IamUpdateBaselineViewByIdDto } from './dto/iam-update-baseline-view-by-id.dto.js';
 export { IamUpdateBaselineViewsDto } from './dto/iam-update-baseline-views.dto.js';
 

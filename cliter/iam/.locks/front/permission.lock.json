@@ -13,11 +13,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.detail-config.ts"
     },
     {
-      "integrity": "sha1:c74300bfd7ab4cf966eb6e361223d9e1a604e79e",
+      "integrity": "sha1:0955f1bd951e5f0667171d439c612452f09c8d04",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.graphql.ts"
     },
     {
-      "integrity": "sha1:198ab61c8484a961d305f42aca3a66e01312af58",
+      "integrity": "sha1:241c9f156122493e0abc55f05ef6f18d72d0c733",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/permission.list-config.ts"
     },
     {

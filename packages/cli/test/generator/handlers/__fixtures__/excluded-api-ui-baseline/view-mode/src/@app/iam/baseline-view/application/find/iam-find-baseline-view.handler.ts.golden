@@ -1,0 +1,39 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamFindBaselineViewService } from '@app/iam/baseline-view/application/find/iam-find-baseline-view.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-view/domain/index.js';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class IamFindBaselineViewHandler
+{
+  constructor(
+    private readonly findService: IamFindBaselineViewService,
+  ) {}
+
+  @Format(IamBaselineSampleFieldSchema)
+  async main(
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineView>
+  {
+    const baselineView = await this.findService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!baselineView) {
+      throw new NotFoundException(
+        `IamBaselineSample not found`,
+      );
+    }
+
+    return baselineView;
+  }
+}

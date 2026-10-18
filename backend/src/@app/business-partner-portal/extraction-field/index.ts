@@ -11,7 +11,6 @@ export { businessPartnerPortalExtractionFieldTable } from './infrastructure/driz
 
 // 3 - import services
 import { BusinessPartnerPortalCreateExtractionFieldsService } from './application/create/business-partner-portal-create-extraction-fields.service.js';
-import { BusinessPartnerPortalDeleteExtractionFieldByIdService } from './application/delete/business-partner-portal-delete-extraction-field-by-id.service.js';
 import { BusinessPartnerPortalDeleteExtractionFieldsService } from './application/delete/business-partner-portal-delete-extraction-fields.service.js';
 import { BusinessPartnerPortalFindExtractionFieldByIdService } from './application/find/business-partner-portal-find-extraction-field-by-id.service.js';
 import { BusinessPartnerPortalFindExtractionFieldService } from './application/find/business-partner-portal-find-extraction-field.service.js';
@@ -21,7 +20,6 @@ import { BusinessPartnerPortalUpdateExtractionFieldByIdService } from './applica
 
 // 4 - import handlers
 import { BusinessPartnerPortalCreateExtractionFieldsHandler } from './application/create/business-partner-portal-create-extraction-fields.handler.js';
-import { BusinessPartnerPortalDeleteExtractionFieldByIdHandler } from './application/delete/business-partner-portal-delete-extraction-field-by-id.handler.js';
 import { BusinessPartnerPortalDeleteExtractionFieldsHandler } from './application/delete/business-partner-portal-delete-extraction-fields.handler.js';
 import { BusinessPartnerPortalFindExtractionFieldByIdHandler } from './application/find/business-partner-portal-find-extraction-field-by-id.handler.js';
 import { BusinessPartnerPortalFindExtractionFieldHandler } from './application/find/business-partner-portal-find-extraction-field.handler.js';
@@ -32,7 +30,6 @@ import { BusinessPartnerPortalUpdateExtractionFieldByIdHandler } from './applica
 // 5 - export services
 export {
   BusinessPartnerPortalCreateExtractionFieldsService,
-  BusinessPartnerPortalDeleteExtractionFieldByIdService,
   BusinessPartnerPortalDeleteExtractionFieldsService,
   BusinessPartnerPortalFindExtractionFieldByIdService,
   BusinessPartnerPortalFindExtractionFieldService,
@@ -44,7 +41,6 @@ export {
 // 6 - export handlers
 export {
   BusinessPartnerPortalCreateExtractionFieldsHandler,
-  BusinessPartnerPortalDeleteExtractionFieldByIdHandler,
   BusinessPartnerPortalDeleteExtractionFieldsHandler,
   BusinessPartnerPortalFindExtractionFieldByIdHandler,
   BusinessPartnerPortalFindExtractionFieldHandler,
@@ -60,7 +56,6 @@ export const BusinessPartnerPortalExtractionFieldHandlers = [
   BusinessPartnerPortalFindExtractionFieldByIdHandler,
   BusinessPartnerPortalFindExtractionFieldHandler,
   BusinessPartnerPortalUpdateExtractionFieldByIdHandler,
-  BusinessPartnerPortalDeleteExtractionFieldByIdHandler,
   BusinessPartnerPortalDeleteExtractionFieldsHandler,
 ];
 
@@ -71,6 +66,5 @@ export const BusinessPartnerPortalExtractionFieldServices = [
   BusinessPartnerPortalFindExtractionFieldService,
   BusinessPartnerPortalFindExtractionFieldByIdService,
   BusinessPartnerPortalUpdateExtractionFieldByIdService,
-  BusinessPartnerPortalDeleteExtractionFieldByIdService,
   BusinessPartnerPortalDeleteExtractionFieldsService,
 ];
