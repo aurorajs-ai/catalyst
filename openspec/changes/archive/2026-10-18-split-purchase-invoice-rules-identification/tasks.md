@@ -53,4 +53,4 @@ citation in the same task (the new rule's id exists only after promote; task 8.2
 
 ## 9. After archive
 
-- [ ] 9.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-016 and scaffold its replacement in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md`; fill the new rule's body (Spanish), set it `active`, replace the `@rule BR-BPP-PURCHASE-INVOICE-HEADER-016` citations in the touched code with the new id, refresh the pointers to -016 in BR-…-007 and -014 (`Reglas relacionadas`, `Trigger en`), and verify `pnpm br:generate && pnpm br:validate` exit 0
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-016 and scaffold its replacement in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md`; fill the new rule's body (Spanish), set it `active`, replace the `@rule BR-BPP-PURCHASE-INVOICE-HEADER-016` citations in the touched code with the new id, refresh the pointers to -016 in BR-…-007 and -014 (`Reglas relacionadas`, `Trigger en`), and verify `pnpm br:generate && pnpm br:validate` exit 0
