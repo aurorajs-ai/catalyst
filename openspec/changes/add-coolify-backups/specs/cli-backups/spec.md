@@ -72,7 +72,7 @@ For each selected environment that declares `backups`, `catalyst provision` SHAL
 - a timer for the deploy identity `<project>.<env>` that runs the backup job at the declared `schedule`;
 - the project's destination configuration, holding the destination secrets, readable only by root;
 - for `sftp`, the declared `host_key` in a `known_hosts` file readable only by root, which the destination configuration uses, so the destination's host key is verified on every connection;
-- the environment's backup settings: the identifiers of the backend's uploads volumes and, when `back.database` is declared, of the PostgreSQL resource, the declared `retention_days`, and whether copies are encrypted.
+- the environment's backup settings: the identifiers of the backend's uploads volumes and, when `back.database` is declared, of the PostgreSQL resource, and the declared `retention_days`. Whether copies are encrypted lives only in the destination configuration.
 
 The schedule MUST be validated on the server with `systemd-analyze calendar` before any timer is written. An invalid expression MUST stop the run with an error that names the environment and the expression. For a selected environment that does not declare `backups`, the run MUST leave no timer for its identity. A second run with unchanged declarations and secrets MUST report no backup change. The run MUST NOT take a copy.
 
@@ -154,14 +154,18 @@ Every server-side part of the backups (the timer, the lock, the temporary and re
 - **THEN** the command exits non-zero, says that a backup of that environment is in progress, and the running job is unaffected
 
 ### Requirement: Copies are encrypted when declared
-With `encryption: true`, the job SHALL encrypt every file of the copy on the server, with the declared encryption password, before it leaves the server, and a restore SHALL decrypt it. Without it, copies are stored as produced. The guide MUST state in a prominent note that losing the encryption password makes every encrypted copy unrecoverable.
+With `encryption: true`, the job SHALL encrypt every file of the copy on the server, with the declared encryption password, before it leaves the server, and a restore SHALL decrypt it. Without it, copies are stored as produced. After `encryption` is switched, copies written in the previous mode MUST NOT be listed or restorable with the current mode, and retention MUST still delete them by age. The guide MUST state in a prominent note that losing the encryption password makes every encrypted copy unrecoverable, and what happens to the copies of the previous mode.
+
+#### Scenario: Retention after switching encryption on
+- **WHEN** `encryption` was switched from `false` to `true`, `retention_days` is `7`, and the destination holds plain copies dated 3 and 8 days ago
+- **THEN** after the next run the copy dated 8 days ago is deleted, the one dated 3 days ago remains, and `catalyst backup list` shows neither of them
 
 #### Scenario: Encrypted copy
 - **WHEN** `encryption` is `true` and a copy is taken
 - **THEN** the files at the destination are not readable as a PostgreSQL dump or a gzip archive without the password, and `catalyst backup restore` of that copy restores the data
 
 ### Requirement: Listing the copies
-`catalyst backup list --env <env>` SHALL print the complete copies of that environment's identity at the destination, newest first, each with its id, its date in UTC, its total size and its contents (`db+files` or `files`). It MUST fail when the environment does not declare `backups`, naming `environments.<env>.backups`.
+`catalyst backup list --env <env>` SHALL print the complete copies of that environment's identity at the destination, newest first, each with its id, its date in UTC, its total size and its contents (`db+files` or `files`). It MUST fail when the environment does not declare `backups`, naming `environments.<env>.backups`. A folder whose manifest is missing, empty or unreadable as a manifest is not a copy and is skipped; a manifest that cannot be read at all (a wrong encryption password, the network, the credentials) MUST fail the command with the destination's own message, never hide the copy.
 
 #### Scenario: Two copies
 - **WHEN** the destination holds two complete copies of `prod` and one copy without a manifest
@@ -216,7 +220,7 @@ They travel only on the standard input of the remote process. The destination co
 - **THEN** none of those variables is in the child's environment
 
 ### Requirement: The audit reports the last successful copy
-`catalyst provision audit` SHALL print, for each environment in scope that declares `backups`, the UTC time and id of its last successful copy, or that it has none. The report MUST NOT change the audit's exit code, and the audit MUST NOT contact the destination.
+`catalyst provision audit` SHALL print, for each environment in scope that declares `backups`, the UTC time and id of its last successful copy, or that it has none. The report MUST NOT change the audit's exit code, and the audit MUST NOT contact the destination. A server whose last copy cannot be read produces a warning line naming the host and the environment, and the audit goes on with its other environments and its result unchanged. The audit of a server that has no rclone or no timer yet MUST report them as drift and MUST NOT abort.
 
 #### Scenario: Last copy reported
 - **WHEN** the audit runs for an environment whose last successful copy finished at 2026-10-17 03:01:12 UTC

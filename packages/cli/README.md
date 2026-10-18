@@ -521,7 +521,7 @@ ssh-keyscan -p 22 backups.example.com > host_key.txt      # add -t ed25519 to ge
 ssh-keygen -lf host_key.txt                                # prints the fingerprint
 ```
 
-Compare that fingerprint with the one your destination's provider publishes. Paste the line as `host_key`: one line, `<host> <key type> <base64 key>`, with `[<host>]:<port>` instead of `<host>` when the port is not 22. The key type is `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521` or `ssh-rsa`. A missing or malformed `host_key` is reported with the other declaration errors before any credential is read.
+Compare that fingerprint with the one your destination's provider publishes. Paste the line as `host_key`: one line, `<host> <key type> <base64 key>`, with `[<host>]:<port>` instead of `<host>` when the port is not 22. The key type is `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521` or `ssh-rsa` (an RSA key is verified with `rsa-sha2-512` and `rsa-sha2-256` signatures, which every current OpenSSH server offers). A missing or malformed `host_key` is reported with the other declaration errors before any credential is read.
 
 The server connects only to a host that presents that key. When the destination's host key changes (a reinstall, a key rotation), every copy fails before uploading anything and the journal records the host-key error, until you verify the new key and update `host_key`, then run `catalyst provision`.
 
@@ -532,6 +532,8 @@ With `encryption: true` every file of the copy is encrypted on the server, with 
 > **Losing `CATALYST_BACKUP_ENCRYPTION_PASSWORD` loses every encrypted copy.** Nothing can recover them. Keep the password in a password manager, outside the repository and outside this server.
 
 With `encryption: true`, rclone's authenticated encryption also makes a forged or altered file at the destination fail at download or verification. Without encryption, a restore trusts the destination's content: anyone with write access to the destination could plant a copy whose SQL then runs on restore. Keep the destination credential limited to this purpose.
+
+**Switching `encryption` on an existing destination.** The mode applies to the copies taken from then on. Copies written in the previous mode are not listed by `catalyst backup list` and cannot be restored with the current mode (to restore one, switch `encryption` back and run `catalyst provision`). Retention keeps deleting them: it decides by the age in the folder name, whichever mode wrote the copy.
 
 ### How a copy is verified
 
