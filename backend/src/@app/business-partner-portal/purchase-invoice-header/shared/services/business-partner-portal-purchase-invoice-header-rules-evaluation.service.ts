@@ -25,25 +25,46 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
 } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ACTION,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
+} from './business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.js';
 
 const ACTION = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_RULES_ENGINE_ACTION;
+const IDENTIFICATION_ACTION =
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ACTION;
+
+const STATE_RELATIONS: QueryStatement = {
+  relations: { state: { relations: { category: true } } },
+};
+
+type InvoiceHandlerMeta = HandlerMeta & { currentAccount?: AuthenticatedAccount };
 
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation {
   result: AutomationRulesEngineEvaluationResult;
   /** A `DELETE` action succeeded: the invoice no longer exists. */
   isDeleted: boolean;
+}
+
+export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvaluation {
+  result: AutomationRulesEngineEvaluationResult;
   /** An `ASSOCIATE_TO_SUPPLIER` action succeeded: the invoice has a supplier it did not have. */
   isSupplierAssociated: boolean;
 }
 
 /**
- * One rules-engine execution on an invoice: the evaluation and the trace of what it did commit in
- * ONE transaction (the recorder writes through the same repository options), and only after that
- * commit does the state the invoice ended in announce itself, so a notice never describes a move
- * that rolled back. The same goes for the deferred release of a `HOLD`: its job is enqueued only
- * once the invoice is committed as HELD, and a `FORWARD_PDF` mail leaves only after the commit too,
- * on every evaluation (the PRD wants a re-evaluation to forward again). Both the identification pipeline and the manual
- * correction run it.
+ * The two rules-engine tables of an invoice, each evaluated by its own entry method: `identifySupplier()`
+ * for the supplier-identification table and `main()` for the business table. Each execution and the
+ * trace of what it did commit in ONE transaction of its own (the recorder writes through the same
+ * repository options), so the identification commits before the business evaluation starts and
+ * nothing slow ever has to run inside a transaction between them.
+ *
+ * Only `main()` has post-commit effects, because only business actions can produce them: after the
+ * commit the state the invoice ended in announces itself, so a notice never describes a move that
+ * rolled back. The same goes for the deferred release of a `HOLD`: its job is enqueued only once
+ * the invoice is committed as HELD, and a `FORWARD_PDF` mail leaves only after the commit too, on
+ * every evaluation (the PRD wants a re-evaluation to forward again). Both the identification
+ * pipeline and the manual correction run the two entry methods, identification first.
  *
  * Reached by leaf path, like the other invoice services the identification pipeline uses: a barrel
  * import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
@@ -66,40 +87,38 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     private readonly deleteSupplierDocumentService: BusinessPartnerPortalDeleteSupplierDocumentByIdService,
   ) {}
 
+  /** Evaluates the supplier-identification table: it only decides the supplier, so it has no post-commit effect. */
+  async identifySupplier({
+    invoiceId,
+    handlerMeta,
+  }: {
+    invoiceId: string;
+    handlerMeta?: InvoiceHandlerMeta;
+  }): Promise<BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvaluation> {
+    const { result } = await this.evaluateAndRecord(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
+      invoiceId,
+      handlerMeta,
+    );
+
+    return {
+      result,
+      isSupplierAssociated: this.hasSucceeded(result, IDENTIFICATION_ACTION.ASSOCIATE_TO_SUPPLIER),
+    };
+  }
+
   async main({
     invoiceId,
     handlerMeta,
   }: {
     invoiceId: string;
-    handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount };
+    handlerMeta?: InvoiceHandlerMeta;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation> {
-    const stateRelations: QueryStatement = {
-      relations: { state: { relations: { category: true } } },
-    };
-    const before = await this.findInvoiceService.main(invoiceId, stateRelations, handlerMeta);
-    const accountId = handlerMeta?.currentAccount?.id ?? null;
-
-    // `db.transaction` types its result as `unknown`: the callback returns the evaluation result.
-    const result = (await this.db.transaction(async (tx) => {
-      const txHandlerMeta: HandlerMeta = {
-        ...handlerMeta,
-        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
-      };
-      const evaluated = await this.evaluator.evaluate(
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
-        before,
-        txHandlerMeta.repositoryOptions!,
-      );
-
-      // A succeeded DELETE removed the invoice together with its traces (BR-BPP-PURCHASE-INVOICE-HEADER-022):
-      // recording now would insert rows for an invoice that no longer exists. The deletion is audited only
-      // when the caller passes auditing; the identification pipeline does not, so it leaves no record.
-      if (!this.hasSucceeded(evaluated, ACTION.DELETE)) {
-        await this.recorder.main(evaluated, accountId, txHandlerMeta);
-      }
-
-      return evaluated;
-    })) as AutomationRulesEngineEvaluationResult;
+    const { result, before, accountId } = await this.evaluateAndRecord(
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+      invoiceId,
+      handlerMeta,
+    );
 
     const succeeded = (actionTypeCode: string): boolean =>
       this.hasSucceeded(result, actionTypeCode);
@@ -122,7 +141,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     }
 
     if (!isDeleted) {
-      const after = await this.findInvoiceService.main(invoiceId, stateRelations, handlerMeta);
+      const after = await this.findInvoiceService.main(invoiceId, STATE_RELATIONS, handlerMeta);
 
       if (after.stateId !== before.stateId && after.state) {
         await this.stateEnteredService.main(after, {
@@ -151,7 +170,45 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
       }
     }
 
-    return { result, isDeleted, isSupplierAssociated: succeeded(ACTION.ASSOCIATE_TO_SUPPLIER) };
+    return { result, isDeleted };
+  }
+
+  /**
+   * Reads the invoice, evaluates `entityType` on it and records the trace in ONE transaction.
+   * `before` is the invoice as read when the evaluation started, with its state and category, which
+   * the business entry method compares with the state the invoice ends in.
+   */
+  private async evaluateAndRecord(
+    entityType: string,
+    invoiceId: string,
+    handlerMeta?: InvoiceHandlerMeta,
+  ) {
+    const before = await this.findInvoiceService.main(invoiceId, STATE_RELATIONS, handlerMeta);
+    const accountId = handlerMeta?.currentAccount?.id ?? null;
+
+    // `db.transaction` types its result as `unknown`: the callback returns the evaluation result.
+    const result = (await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+      };
+      const evaluated = await this.evaluator.evaluate(
+        entityType,
+        before,
+        txHandlerMeta.repositoryOptions!,
+      );
+
+      // A succeeded DELETE removed the invoice together with its traces (BR-BPP-PURCHASE-INVOICE-HEADER-022):
+      // recording now would insert rows for an invoice that no longer exists. The deletion is audited only
+      // when the caller passes auditing; the identification pipeline does not, so it leaves no record.
+      if (!this.hasSucceeded(evaluated, ACTION.DELETE)) {
+        await this.recorder.main(evaluated, accountId, txHandlerMeta);
+      }
+
+      return evaluated;
+    })) as AutomationRulesEngineEvaluationResult;
+
+    return { result, before, accountId };
   }
 
   private hasSucceeded(

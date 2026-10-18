@@ -8,11 +8,13 @@ import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from
 import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from './business-partner-portal-purchase-invoice-identification.types.js';
 
 /**
- * The identification pipeline: resolve, the rules-engine evaluation, verdict, the duplicate check,
- * then the tax validation. The outcome of the first is the whole input of the verdict. The rules go
- * between them so an `ASSOCIATE_TO_SUPPLIER` action (CIF equivalence) is seen by the verdict: it
- * neither blocks the invoice for lack of a supplier nor warns of a CIF mismatch the rule explained.
- * A `DELETE` action ends the pipeline: the invoice is gone. It reads data already stored, so
+ * The identification pipeline: resolve, the supplier-identification rules, the business rules,
+ * verdict, the duplicate check, then the tax validation. The outcome of the first is the whole
+ * input of the verdict. The identification table goes first and commits before the business table
+ * starts, so an `ASSOCIATE_TO_SUPPLIER` action (CIF equivalence) is seen by the business rules and
+ * by the verdict: it neither blocks the invoice for lack of a supplier nor warns of a CIF mismatch
+ * the rule explained. The order between the two tables is fixed here, not by rule priority. A
+ * business `DELETE` ends the pipeline: the invoice is gone. It reads data already stored, so
  * running it again never calls the OCR provider nor an AI. The last three only apply to an invoice
  * still in `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is
  * left alone.
@@ -37,10 +39,12 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
   ): Promise<{ isDeleted: boolean }> {
     const outcome = await this.resolveService.main({ invoiceId, origin });
     // Only the account travels: the pipeline steps run without a caller transaction.
-    const { isDeleted, isSupplierAssociated } = await this.rulesEvaluationService.main({
+    const evaluation = {
       invoiceId,
       ...(account ? { handlerMeta: { currentAccount: account } } : {}),
-    });
+    };
+    const { isSupplierAssociated } = await this.rulesEvaluationService.identifySupplier(evaluation);
+    const { isDeleted } = await this.rulesEvaluationService.main(evaluation);
 
     if (isDeleted) return { isDeleted };
 

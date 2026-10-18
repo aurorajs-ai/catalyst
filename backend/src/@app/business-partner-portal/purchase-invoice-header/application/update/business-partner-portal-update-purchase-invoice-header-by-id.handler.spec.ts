@@ -35,7 +35,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const createTraceService = { main: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
   const identificationService = { main: vi.fn() };
-  const rulesEvaluationService = { main: vi.fn() };
+  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
   const customFieldValueService = { save: vi.fn() };
   const tx = { marker: 'UPDATE_TX' };
   const db = { transaction: vi.fn() };
@@ -77,9 +77,13 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
     customFieldValueService.save.mockImplementation(async () => {
       sequence.push('save');
     });
+    rulesEvaluationService.identifySupplier.mockImplementation(async () => {
+      sequence.push('identification rules');
+      return { isSupplierAssociated: false, result: { rules: [] } };
+    });
     rulesEvaluationService.main.mockImplementation(async () => {
       sequence.push('rules');
-      return { isDeleted: false, isSupplierAssociated: false, result: { rules: [] } };
+      return { isDeleted: false, result: { rules: [] } };
     });
 
     const moduleRef = await Test.createTestingModule({
@@ -290,7 +294,15 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
 
       expect(db.transaction).toHaveBeenCalledTimes(1);
       // The rules evaluation that follows every save runs after the assignment committed.
-      expect(sequence).toEqual(['begin', 'update', 'trace', 'save', 'commit', 'rules']);
+      expect(sequence).toEqual([
+        'begin',
+        'update',
+        'trace',
+        'save',
+        'commit',
+        'identification rules',
+        'rules',
+      ]);
 
       const [delta, constraint, meta] = updateByIdService.main.mock.calls[0];
       expect(delta).toEqual({
@@ -503,12 +515,23 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         state: { code, category: { code: category } },
       });
 
-    it('runs ONLY the rules evaluation after the save commits, with the invoice and the handler meta (account included)', async () => {
+    it('runs ONLY the two rules evaluations after the save commits, identification first, with the invoice and the handler meta (account included)', async () => {
       inState('IN_REVIEW');
 
       await handler.main({ id, notes: 'fixed' } as any, undefined, correctionMeta as any);
 
-      expect(sequence).toEqual(['begin', 'update', 'save', 'commit', 'rules']);
+      expect(sequence).toEqual([
+        'begin',
+        'update',
+        'save',
+        'commit',
+        'identification rules',
+        'rules',
+      ]);
+      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledWith({
+        invoiceId: id,
+        handlerMeta: correctionMeta,
+      });
       expect(rulesEvaluationService.main).toHaveBeenCalledWith({
         invoiceId: id,
         handlerMeta: correctionMeta,
@@ -523,6 +546,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       await handler.main({ id, notes: 'a' } as any, undefined, correctionMeta as any);
       await handler.main({ id, notes: 'b' } as any, undefined, correctionMeta as any);
 
+      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledTimes(2);
       expect(rulesEvaluationService.main).toHaveBeenCalledTimes(2);
     });
 
@@ -536,6 +560,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       );
 
       expect(identificationService.main).toHaveBeenCalledTimes(1);
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 
@@ -546,6 +571,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         handler.main({ id, notes: 'late' } as any, undefined, correctionMeta as any),
       ).rejects.toThrow(ConflictException);
 
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 
@@ -557,6 +583,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
         handler.main({ id, notes: 'x' } as any, undefined, correctionMeta as any),
       ).rejects.toThrow('update failed');
 
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 
@@ -581,7 +608,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       });
       rulesEvaluationService.main.mockImplementation(async () => {
         sequence.push('rules');
-        return { isDeleted: true, isSupplierAssociated: false, result: { rules: [] } };
+        return { isDeleted: true, result: { rules: [] } };
       });
 
       await expect(
@@ -629,7 +656,14 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       expect(customFieldValueService.save).toHaveBeenCalledWith(id, customFieldValues, 'update', {
         transaction: tx,
       });
-      expect(sequence).toEqual(['begin', 'update', 'save', 'commit', 'rules']);
+      expect(sequence).toEqual([
+        'begin',
+        'update',
+        'save',
+        'commit',
+        'identification rules',
+        'rules',
+      ]);
     });
 
     it('keeps them out of the row delta', async () => {
