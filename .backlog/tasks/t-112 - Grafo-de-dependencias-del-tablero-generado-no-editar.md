@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 17:41'
+updated_date: '2026-10-18 17:50'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -34,7 +34,7 @@ LISTAS — sin dependencias abiertas
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
   T-239 [To Do] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
-  T-241 [To Do] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
+  T-241 [In Progress] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-250 [To Do] - Declarar en el YAML una ayuda por campo y pintarla como tooltip en el formulario generado

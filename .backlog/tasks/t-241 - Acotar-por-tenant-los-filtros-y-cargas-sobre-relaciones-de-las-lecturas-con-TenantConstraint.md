@@ -3,10 +3,10 @@ id: T-241
 title: >-
   Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con
   @TenantConstraint
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-05 12:14'
-updated_date: '2026-10-05 12:14'
+updated_date: '2026-10-18 17:45'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
