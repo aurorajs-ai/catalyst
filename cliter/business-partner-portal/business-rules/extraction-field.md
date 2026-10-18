@@ -144,6 +144,10 @@ Al arrancar la aplicacion y ante cada evento de creacion, actualizacion o borrad
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-field-changed.listener.spec.ts:'reconciles once on %s'` (`it.each` sobre los seis eventos)
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-field-changed.listener.spec.ts:'does not reconcile on an unrelated event'`
 
+### Reglas relacionadas
+
+- **BR-BPP-EXTRACTION-FIELD-004** — extiende esta regla: antes de borrar la fila `CUSTOM` de un campo que sale del diccionario, la misma transaccion borra su configuracion de plantilla y de perfiles.
+
 ---
 
 ## BR-BPP-EXTRACTION-FIELD-003 — Los campos fijos se siembran una sola vez, con el diccionario sin filas fijas
@@ -184,3 +188,71 @@ En el arranque, el sistema siembra los 20 campos `FIXED` solo si el diccionario 
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'writes the 20 rows in ONE createBatch inside ONE transaction'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed.seeder.spec.ts:'lets a write failure escape onApplicationBootstrap(), so the boot fails and Drizzle rolls back'`
 - `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-fixed-seed.data.spec.ts:'recomputes every literal id from its scope and code (uuidv5, not copied) and keeps them unique'`
+
+---
+
+## BR-BPP-EXTRACTION-FIELD-004 — Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-10-18-add-extraction-profiles/proposal.md`                |
+| Trigger en | business-partner-portal/extraction-field (reconciliacion de campos `CUSTOM`) |
+| Efecto en  | business-partner-portal/extraction-template-field, legal-entity-extraction-field y partner-extraction-field (filas que apuntan al campo borrado) |
+
+### Enunciado
+
+Cuando la reconciliacion borra de una vez las filas `CUSTOM` del diccionario que ya no tienen definicion activa, borra antes, en la misma transaccion, todas las filas de configuracion que apuntan a ellas: las de la plantilla global, las de las plantillas de sociedad y las de los perfiles de proveedor. Solo se borran las filas de los campos que salen; si la transaccion falla, no se borra nada, ni la configuracion ni el diccionario.
+
+### Diagrama de cascada
+
+```
+reconciliacion de campos CUSTOM (arranque o evento de tools)
+  │
+  ▼
+¿hay filas CUSTOM sin definicion activa (staleIds)?
+  │
+  ▼ si (si no: sale sin abrir transaccion ni borrar)
+transaccion unica
+  ├─ crea las filas CUSTOM que faltan
+  ├─ borra extraction-template-field         donde extractionFieldId ∈ staleIds
+  ├─ borra legal-entity-extraction-field     donde extractionFieldId ∈ staleIds
+  ├─ borra partner-extraction-field          donde extractionFieldId ∈ staleIds
+  └─ borra extraction-field (diccionario)    donde id ∈ staleIds
+```
+
+### Casos exhaustivos
+
+| #   | Situacion                                                                                         | Resultado |
+| --- | ------------------------------------------------------------------------------------------------- | --------- |
+| 1   | Un campo `CUSTOM` sale del diccionario y tiene filas en los tres niveles                         | Las tres filas se borran en la misma transaccion, antes de la fila del diccionario |
+| 2   | Un campo que sale solo tiene fila en uno o dos de los niveles                                    | Se borran las que existen; los niveles sin fila no producen error |
+| 3   | Salen varios campos a la vez                                                                     | Cada nivel recibe un unico borrado con todos los `staleIds` |
+| 4   | Hay filas de configuracion de campos que permanecen en el diccionario                            | No se tocan |
+| 5   | No hay ninguna fila `CUSTOM` obsoleta (aunque se creen filas nuevas)                             | No se borra ninguna fila de configuracion |
+| 6   | Las filas `CUSTOM` ya coinciden con las definiciones activas                                     | No abre transaccion y no borra nada |
+| 7   | Falla el borrado de configuracion de cualquiera de los tres niveles                              | El error revierte la transaccion: la fila del diccionario y la configuracion siguen como estaban |
+| 8   | Falla el borrado de la fila del diccionario despues de borrar la configuracion                   | La transaccion se revierte: la configuracion borrada se recupera |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:103` — `staleIds`: ids de las filas `CUSTOM` sin definicion activa; son los unicos campos cuya configuracion se borra.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:107` — salida anticipada cuando no hay filas que crear ni obsoletas: ni transaccion ni borrados.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:119` — solo con `staleIds` no vacio se borra configuracion.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:122` — criterio comun a los tres niveles: `extractionFieldId` dentro de `staleIds`.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:125` — recorre los tres handlers de borrado (plantilla global, sociedad, proveedor) con el mismo `handlerMeta` de la transaccion.
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.ts:137` — el borrado del diccionario va despues, en la misma transaccion.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.spec.ts:'deletes the configuration rows of the stale fields before the dictionary row, in the same transaction'` (casos 1, 3).
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.spec.ts:'does not touch the configuration rows of fields that stay in the dictionary'` (caso 4).
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.spec.ts:'deletes no configuration row when nothing is stale, even if it creates rows'` (caso 5).
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.spec.ts:'opens no transaction and deletes no configuration row when the rows already match'` (caso 6).
+- `backend/src/@app/business-partner-portal/extraction-field/shared/services/business-partner-portal-extraction-field-custom-reconciler.service.spec.ts:'keeps the dictionary row when a configuration delete fails, by letting the error roll the transaction back'` (caso 7).
+
+### Reglas relacionadas
+
+- **BR-BPP-EXTRACTION-FIELD-002** — extendida por esta regla: la reconciliacion sigue borrando la fila `CUSTOM` de una definicion que deja de estar activa; esta regla anade que su configuracion se borra antes, en la misma transaccion.
+- **BR-BPP-EXTRACTION-FIELD-001** — define el conjunto de campos `CUSTOM` cuya salida dispara este borrado; el contenido del diccionario no cambia.
