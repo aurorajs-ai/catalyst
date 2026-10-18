@@ -3,10 +3,10 @@ id: T-287
 title: >-
   Retirar la API sin consumidores de o-auth e iam con capas rest y graphql en
   excludedOperations
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-18 09:52'
+updated_date: '2026-10-18 10:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -121,5 +121,10 @@ Puerta de artefactos arquitectónicos (design.md D2): el responsable aprueba de 
 created: 2026-10-18 08:44
 ---
 Matiz del criterio 1 (judgment-day ronda 1, 2026-10-18): layers: [api, ui] genera lo mismo que antes para toda operación cuyo conjunto de artefactos no cambió. La excepción es create: con api (que incluye rest) ahora también retira su DTO REST, porque el DTO de create pasó a la capa rest. El CHANGELOG lo marca como BREAKING junto al cambio de la forma simple.
+---
+
+created: 2026-10-18 10:02
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

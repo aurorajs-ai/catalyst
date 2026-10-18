@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 09:16'
+updated_date: '2026-10-18 10:06'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -52,7 +52,6 @@ LISTAS — sin dependencias abiertas
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores
   T-286 [To Do] - Medir y cerrar el acceso a OAuthRefreshToken.tokenHash por relaciones desde las lecturas vivas de iam
-  T-287 [In Progress] - Retirar la API sin consumidores de o-auth e iam con capas rest y graphql en excludedOperations
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.3
