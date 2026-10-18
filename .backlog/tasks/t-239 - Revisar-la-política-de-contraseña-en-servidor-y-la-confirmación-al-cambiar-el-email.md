@@ -3,9 +3,10 @@ id: T-239
 title: >-
   Revisar la política de contraseña en servidor y la confirmación al cambiar el
   email
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-03 17:58'
+updated_date: '2026-10-18 19:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
