@@ -9,9 +9,8 @@ import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations — weight columns render in kilograms, reusing the single kg-label
 // helper the results block and the `gramsToKg` pipe also consume (`@rule BR-PROD` domain unit
 // convention)
-import { formatSecondsAsHms, kilogramsLabel } from '../shared';
+import { PRODUCTION_ORDER_STATUS_COLORS, formatSecondsAsHms, kilogramsLabel } from '../shared';
 // #endregion
-import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 // #region AI customizations — equipments column formatting (design.md D13)
 import {
   formatPositionEquipmentsLabel,

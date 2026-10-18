@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * PostToolUse hook — lint de imports según HR-BARRELS-004 y HR-BARRELS-002 sobre
+ * PostToolUse hook — lint de imports según HR-BARRELS-005 y HR-BARRELS-002 sobre
  * el fichero que Claude acaba de escribir o editar.
  *
  * Por qué un hook y no solo el pre-commit: el pre-commit corre sobre staged
@@ -27,7 +27,7 @@
  *
  * Respuesta JSON al harness:
  *   - Violación blocking (HR-BARRELS-002 hoy) → { decision: "block", reason: "..." }
- *   - Solo informational (HR-BARRELS-004 hoy) → { hookSpecificOutput: { ... } }
+ *   - Solo informational (HR-BARRELS-005 hoy) → { hookSpecificOutput: { ... } }
  *   - Fichero generado, sin hallazgos, o cualquier error interno → exit 0 sin output
  *
  * Fail-open: el hook NUNCA revienta el flujo del agente por un fallo propio.
@@ -104,9 +104,9 @@ interface RuleMeta {
 }
 
 interface RuleIndex {
-  rule004: RuleMeta;
+  rule005: RuleMeta;
   rule002: RuleMeta;
-  rule004Active: boolean;
+  rule005Active: boolean;
   rule002Active: boolean;
 }
 
@@ -129,15 +129,16 @@ function loadRuleMeta(repoRoot: string): RuleIndex {
   // HR-BARRELS-001 was derogated and replaced by HR-BARRELS-003 (task 5.1/5.5), which was in
   // turn derogated and replaced by HR-BARRELS-004 (T-45: the dynamic-import exception had been
   // edited in place onto HR-BARRELS-003 instead of derogate+create — see
-  // cliter/harness-rules/barrels.md). The deep-path check is now governed by the new id,
+  // cliter/harness-rules/barrels.md), itself replaced by HR-BARRELS-005 (T-235: intra-BC `@app`
+  // exemption). The deep-path check is now governed by the new id,
   // matching the shared script's own `loadRuleMeta` (scripts/harness-rules/lint-barrels.ts).
-  const rule004 = toMeta('HR-BARRELS-004');
+  const rule005 = toMeta('HR-BARRELS-005');
   const rule002 = toMeta('HR-BARRELS-002');
 
   return {
-    rule004,
+    rule005,
     rule002,
-    rule004Active: rule004.state === 'active',
+    rule005Active: rule005.state === 'active',
     rule002Active: rule002.state === 'active',
   };
 }
@@ -209,15 +210,15 @@ async function main(): Promise<void> {
       filePath,
       process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
     );
-    const { rule004, rule002, rule004Active, rule002Active } = loadRuleMeta(repoRoot);
+    const { rule005, rule002, rule005Active, rule002Active } = loadRuleMeta(repoRoot);
     const tsconfigPaths = loadBackendPaths(repoRoot);
 
     const rawFindings = lintFile(filePath, content, tsconfigPaths, repoRoot);
 
     // Filtrar por reglas activas. El tag interno 'kind: 001' identifica la
     // FAMILIA de chequeo (deep-path) heredada de HR-BARRELS-001, no el id de
-    // catálogo que la gobierna hoy — ese es HR-BARRELS-004 (T-45).
-    const findings001 = rule004Active
+    // catálogo que la gobierna hoy — ese es HR-BARRELS-005 (T-235).
+    const findings001 = rule005Active
       ? rawFindings.filter((f) => f.kind === '001')
       : [];
     const findings002 = rule002Active
@@ -231,18 +232,18 @@ async function main(): Promise<void> {
     // Calcular severidad predominante (D6 del design)
     const exitCode = computeExitCode(
       allFindings.map((f) => ({ kind: f.kind, isGenerated: false })),
-      rule004.severity,
+      rule005.severity,
       rule002.severity,
-      rule004Active,
+      rule005Active,
       rule002Active,
     );
 
     if (exitCode === 1) {
       // Violación blocking → decision: block. Los hallazgos que bloquean son los de
-      // CUALQUIER regla cuya severidad sea blocking (D6: si la 004 sube a blocking en
+      // CUALQUIER regla cuya severidad sea blocking (D6: si la 005 sube a blocking en
       // el catálogo, entra aquí sola, con su título y detalle correctos).
       const blockingFindings = allFindings.filter(
-        (f) => (f.kind === '001' ? rule004.severity : rule002.severity) === 'blocking',
+        (f) => (f.kind === '001' ? rule005.severity : rule002.severity) === 'blocking',
       );
       const ruleIds = [...new Set(blockingFindings.map((f) => `HR-BARRELS-${f.kind}`))].join(', ');
       const lines = blockingFindings.map((f) => {
@@ -277,7 +278,7 @@ async function main(): Promise<void> {
       });
 
       const additionalContext = [
-        `HR-BARRELS-004 (informational): deep-path imports detectados.`,
+        `HR-BARRELS-005 (informational): deep-path imports detectados.`,
         ...infLines,
         'Importa por barrel en lugar de por fichero de implementación.',
       ].join('\n');
