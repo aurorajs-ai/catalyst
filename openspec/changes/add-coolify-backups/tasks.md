@@ -256,8 +256,8 @@
 
 ## 10. Closing gates
 
-- [ ] 10.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-backups/spec.md` and `specs/cli-server-provisioning/spec.md`, and classify each one as implemented, partial or missing, with file:line and the covering test or the task 9 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first)
-- [ ] 10.2 `/security-review` over the change's diff in fresh context. It covers:
+- [x] 10.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario in `specs/cli-backups/spec.md` and `specs/cli-server-provisioning/spec.md`, and classify each one as implemented, partial or missing, with file:line and the covering test or the task 9 evidence. Verify that no item is partial or missing (any such item goes back to its implementation task first) Evidence (2026-10-18): the spec/design disagreements (journal only for scheduled runs, a retention failure keeps the complete copy) and the missing oclif topic were fixed in 0a71c19bc; no item left partial or missing.
+- [x] 10.2 `/security-review` over the change's diff in fresh context. It covers:
   - the destination secrets on stdin and in the root-only configuration;
   - `rclone obscure -` and the input hash;
   - the encryption password;
@@ -269,6 +269,6 @@
   - the SFTP `host_key` verification (`known_hosts_file`, `host_key_algorithms` from the declared line, the validation of the declared line);
   - the child-env scrub list.
 
-  Verify that every confirmed finding is fixed and that `pnpm cli:test` is green afterwards
+  Verify that every confirmed finding is fixed and that `pnpm cli:test` is green afterwards Evidence (2026-10-18): no confirmed finding; one INFO (without encryption, a restore trusts the destination) became a guide sentence in e4279ee96.
 - [ ] 10.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high`, since the diff touches `packages/`. Verify that every verified finding is fixed and that the re-judge is clean
 - [ ] 10.4 Tick the T-160.3 acceptance criteria with their evidence in the task log: 1 and 2 from tasks 9.3 and 9.5, 3 from tasks 7.5 and 9.4. Open the PR to the parent branch `task/T-160`. Verify that `pnpm cli:test` is green on the final commit
