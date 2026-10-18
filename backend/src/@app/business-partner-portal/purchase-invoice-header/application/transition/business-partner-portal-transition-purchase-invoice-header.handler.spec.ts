@@ -2,6 +2,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
+import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -78,6 +79,11 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
         // The real "entered state" decision: only the mail delivery behind it is faked.
         BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
+        // The real state-entered service enqueues step 2 jobs through it; no step 2 state is entered here.
+        {
+          provide: BusinessPartnerPortalExtractionStepTwoProducerService,
+          useValue: { enqueue: vi.fn() },
+        },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceIdentificationService,
           useValue: identificationService,

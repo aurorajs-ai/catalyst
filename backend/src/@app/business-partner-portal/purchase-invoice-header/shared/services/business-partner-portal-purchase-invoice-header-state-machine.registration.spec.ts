@@ -60,7 +60,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
     );
   });
 
-  it('declares the eleven PRD states, each in a declared category with a color and a unique sort', async () => {
+  it('declares the thirteen states (the eleven of the PRD and the two of step 2), each in a declared category with a color and a unique sort', async () => {
     const declaration = await declared();
     const states = allStates(declaration);
     const categoryCodes = declaration.categories.map((c) => c.code);
@@ -78,11 +78,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
         'SENT_TO_SAP',
         'SEND_ERROR',
         'ARCHIVED',
+        'EXTENSION_IN_PROGRESS',
+        'EXTENSION_FAILED',
       ]),
     );
     expect(states.every((s) => categoryCodes.includes(s.categoryCode))).toBe(true);
     expect(states.every((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))).toBe(true);
-    expect(new Set(states.map((s) => s.sort)).size).toBe(11);
+    expect(new Set(states.map((s) => s.sort)).size).toBe(13);
   });
 
   it('puts every state in the category the PRD table assigns', async () => {
@@ -103,6 +105,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
       SENT_TO_SAP: 'SENT',
       SEND_ERROR: 'ERROR',
       ARCHIVED: 'ARCHIVED',
+      EXTENSION_IN_PROGRESS: 'ENTRY',
+      EXTENSION_FAILED: 'REVIEW',
     });
   });
 
@@ -169,6 +173,37 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration', (
         'HELD>READY_TO_SEND:manual',
         'SEND_ERROR>READY_TO_SEND:manual',
         'SEND_ERROR>READY_TO_SEND:auto',
+      ]),
+    );
+  });
+
+  it('declares the step 2 states as non-minimum: the client may edit them, the code never depends on deleting them', async () => {
+    const declaration = await declared();
+
+    expect(declaration.minimumStates.map((s) => s.code)).not.toContain('EXTENSION_IN_PROGRESS');
+    expect(declaration.minimumStates.map((s) => s.code)).not.toContain('EXTENSION_FAILED');
+    expect(
+      allStates(declaration)
+        .filter((s) => s.code.startsWith('EXTENSION_'))
+        .every((s) => !s.isInitial),
+    ).toBe(true);
+  });
+
+  it('declares the five step 2 edges, each in its own mode', async () => {
+    const declaration = await declared();
+    const edges = declaration
+      .initialConfiguration!.transitions.map(
+        (t) => `${t.fromCode}>${t.toCode}:${t.isAutomatic ? 'auto' : 'manual'}`,
+      )
+      .filter((edge) => edge.includes('EXTENSION_'));
+
+    expect(sorted(edges)).toEqual(
+      sorted([
+        'EXTRACTED>EXTENSION_IN_PROGRESS:auto',
+        'EXTENSION_IN_PROGRESS>EXTRACTED:auto',
+        'EXTENSION_IN_PROGRESS>EXTENSION_FAILED:auto',
+        'EXTENSION_FAILED>EXTENSION_IN_PROGRESS:manual',
+        'EXTENSION_FAILED>EXTRACTED:manual',
       ]),
     );
   });

@@ -5,6 +5,10 @@
  *   `initialConfiguration` are seeded once and belong to the client afterwards.
  * - `PENDING_APPROVAL` is reserved: configured, but no transition enters or leaves it, so nothing
  *   reaches it until the approval evolution adds its edges.
+ * - `EXTENSION_IN_PROGRESS` and `EXTENSION_FAILED` are the step 2 pair: the first pass waits in the
+ *   first while the model reads, and the exhausted attempts end in the second, which offers the two
+ *   manual exits. Their sort follows the last state so the numbers stay unique: a machine that
+ *   already exists cannot be renumbered, and a data migration adds them with these same values.
  * - No transition ships with roles: a manual one is fail-closed until an administrator assigns
  *   roles through the transition-role pivot.
  */
@@ -40,6 +44,8 @@ export const BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE = {
   SENT_TO_SAP: 'SENT_TO_SAP',
   SEND_ERROR: 'SEND_ERROR',
   ARCHIVED: 'ARCHIVED',
+  EXTENSION_IN_PROGRESS: 'EXTENSION_IN_PROGRESS',
+  EXTENSION_FAILED: 'EXTENSION_FAILED',
 } as const;
 
 export type BusinessPartnerPortalPurchaseInvoiceHeaderCategoryCode =
@@ -145,6 +151,20 @@ const declaration: AutomationStateMachineDeclaration = {
         color: '#a3a3a3',
         sort: 8,
       },
+      {
+        code: STATE.EXTENSION_IN_PROGRESS,
+        name: 'Extension in progress',
+        categoryCode: CATEGORY.ENTRY,
+        color: '#06b6d4',
+        sort: 12,
+      },
+      {
+        code: STATE.EXTENSION_FAILED,
+        name: 'Extension failed',
+        categoryCode: CATEGORY.REVIEW,
+        color: '#e11d48',
+        sort: 13,
+      },
     ],
     transitions: [
       { fromCode: STATE.RECEIVED, toCode: STATE.EXTRACTED, isAutomatic: true },
@@ -168,6 +188,13 @@ const declaration: AutomationStateMachineDeclaration = {
       { fromCode: STATE.SEND_ERROR, toCode: STATE.READY_TO_SEND, isAutomatic: false },
       { fromCode: STATE.SEND_ERROR, toCode: STATE.READY_TO_SEND, isAutomatic: true },
       { fromCode: STATE.SENT_TO_SAP, toCode: STATE.ARCHIVED, isAutomatic: true },
+      // Step 2: pause while the model reads, resume, or end in review when the attempts run out.
+      { fromCode: STATE.EXTRACTED, toCode: STATE.EXTENSION_IN_PROGRESS, isAutomatic: true },
+      { fromCode: STATE.EXTENSION_IN_PROGRESS, toCode: STATE.EXTRACTED, isAutomatic: true },
+      { fromCode: STATE.EXTENSION_IN_PROGRESS, toCode: STATE.EXTENSION_FAILED, isAutomatic: true },
+      // The two exclusive exits of a failed step 2: repeat only step 2, or correct and re-identify.
+      { fromCode: STATE.EXTENSION_FAILED, toCode: STATE.EXTENSION_IN_PROGRESS, isAutomatic: false },
+      { fromCode: STATE.EXTENSION_FAILED, toCode: STATE.EXTRACTED, isAutomatic: false },
     ],
   },
 };
