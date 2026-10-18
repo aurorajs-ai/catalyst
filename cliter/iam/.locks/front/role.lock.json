@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/index.ts"
     },
     {
-      "integrity": "sha1:108f8b275e1aba097ced88deb1db8bf4c54ecece",
+      "integrity": "sha1:f0bcc7f6afb086db7378bffce988812b521fba44",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-detail.component.ts"
     },
     {
@@ -83,6 +83,14 @@
     {
       "integrity": "sha1:f2291ef522744a3c638e1ad9eb1781b3fdd29823",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.list-config.ts"
+    },
+    {
+      "integrity": "sha1:b759a87a62a3a279fef328370beb46ddca204203",
+      "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:d565953a599a81b4fdce38aa209551bc5a3a18da",
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/index.ts"
     }
   ],
   "version": "0.2.0"

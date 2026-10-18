@@ -34,7 +34,7 @@ import {
   deleteMutation as permissionRoleDeleteMutation,
   getQuery as permissionRoleGetQuery,
   insertMutation as permissionRoleInsertMutation,
-} from '../../permission-role/data-access/permission-role.graphql';
+} from '../../permission-role/data-access';
 import { ROLE_DETAIL_CONFIG } from '../data-access/role.detail-config';
 import { ROLE_LIST_CONFIG } from '../data-access/role.list-config';
 import { RoleFormComponent } from './role-form.component';

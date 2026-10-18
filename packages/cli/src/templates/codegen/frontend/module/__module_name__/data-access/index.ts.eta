@@ -1,8 +1,12 @@
+<%_
+const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+/* A pivot pass never emits the resolvers: re-exporting them would dangle (TS2307). */
+const suffixes = it.isPivot
+  ? ['graphql', 'list-config', 'detail-config']
+  : ['graphql', 'list-config', 'detail-config', 'resolvers'];
+_%>
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= modKebab %>.aurora.yaml
  */
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.graphql';
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.list-config';
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.detail-config';
-export * from './<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolvers';
+<%~ suffixes.map((suffix) => `export * from './${modKebab}.${suffix}';`).join('\n') %>
