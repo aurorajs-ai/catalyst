@@ -3,10 +3,10 @@ id: T-288
 title: >-
   Separar las reglas de facturas en una tabla de identificación del proveedor y
   otra de negocio
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-18 16:46'
-updated_date: '2026-10-18 18:26'
+updated_date: '2026-10-18 19:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -88,3 +88,12 @@ Verificación: 1472 tests del BC en verde; prueba de arranque del AppModule en v
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #472
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 19:02
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
