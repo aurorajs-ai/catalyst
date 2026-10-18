@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-17 23:54'
+updated_date: '2026-10-18 15:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,8 +15,6 @@ labels:
   - 'bc:o-auth'
 milestone: m-25
 dependencies: []
-references:
-  - T-284
 priority: high
 type: bug
 ordinal: 158001

@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 10:06'
+updated_date: '2026-10-18 15:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,14 +43,12 @@ LISTAS — sin dependencias abiertas
   T-254 [To Do] - Centralizar los buzones de correo en un catálogo N:1 de tools
   T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
   T-257 [To Do] - Reenviar el PDF a los buzones asociados al código de reparto de ACME
-  T-258 [To Do] - Hacer que excludedOperations retire los endpoints by-id y el DTO de create en el backend
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
   T-276 [In Progress] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables
   T-278 [To Do] - Actualizar el PRD de ACME (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-284 [To Do] - Valorar y retirar la API GraphQL de o-auth/credential, sin consumidores
   T-286 [To Do] - Medir y cerrar el acceso a OAuthRefreshToken.tokenHash por relaciones desde las lecturas vivas de iam
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281

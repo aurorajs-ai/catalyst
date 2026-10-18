@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-18 10:02'
+updated_date: '2026-10-18 15:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -16,8 +16,6 @@ labels:
 milestone: m-25
 dependencies: []
 references:
-  - T-284
-  - T-258
   - T-279
 priority: high
 type: chore
