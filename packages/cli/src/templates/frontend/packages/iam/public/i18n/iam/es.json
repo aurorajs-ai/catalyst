@@ -75,6 +75,7 @@
   },
   "error": {
     "wrongCurrentPassword": "La contraseña actual no es correcta",
+    "currentPasswordRequired": "Para cambiar el email es necesaria la contraseña actual",
     "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",
     "avatarMalformed": "La foto no es una imagen válida",
     "avatarInvalidType": "El tipo de foto {{ mimetype }} no está permitido. Usa PNG, JPEG o WebP",

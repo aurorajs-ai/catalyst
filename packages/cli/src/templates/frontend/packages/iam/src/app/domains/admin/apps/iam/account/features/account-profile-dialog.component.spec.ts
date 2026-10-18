@@ -153,6 +153,12 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
 }
 
+/** Types a new email and the current password the server now demands for that change. */
+function changeEmail(fixture: ComponentFixture<unknown>, email: string): void {
+  type(fixture, '#profile-email', email);
+  type(fixture, '[data-testid="profile-current-password"] input', 'Secret-1!');
+}
+
 function type(fixture: ComponentFixture<unknown>, selector: string, value: string): void {
   const input = el<HTMLInputElement>(fixture, selector);
   input.value = value;
@@ -297,9 +303,9 @@ describe('AccountProfileDialog', () => {
 
     it('compares against what was last saved: reverting the email after a save sends it again', async () => {
       const { fixture, apollo } = await open();
-      type(fixture, '#profile-email', 'b@example.com');
+      changeEmail(fixture, 'b@example.com');
       await click(fixture, '[data-testid="save-profile"]');
-      type(fixture, '#profile-email', 'ana@example.com');
+      changeEmail(fixture, 'ana@example.com');
 
       await click(fixture, '[data-testid="save-profile"]');
 
@@ -311,13 +317,78 @@ describe('AccountProfileDialog', () => {
       const { fixture, apollo } = await open({
         mutate: throwError(() => new Error('uniqueEmail')),
       });
-      type(fixture, '#profile-email', 'b@example.com');
+      changeEmail(fixture, 'b@example.com');
       await click(fixture, '[data-testid="save-profile"]');
       type(fixture, '#profile-email', 'ana@example.com');
 
       await click(fixture, '[data-testid="save-profile"]');
 
       expect(apollo.mutate.mock.calls[1][0].variables.payload).not.toHaveProperty('email');
+    });
+
+    describe('email change needs the current password', () => {
+      const PASSWORD_FIELD = '[data-testid="profile-current-password"] input';
+
+      function typePassword(fixture: ComponentFixture<unknown>, value: string): void {
+        type(fixture, PASSWORD_FIELD, value);
+      }
+
+      it('shows the password field only while the email differs from the stored one', async () => {
+        const { fixture } = await open();
+        expect(el(fixture, PASSWORD_FIELD)).toBeNull();
+
+        type(fixture, '#profile-email', 'b@example.com');
+        expect(el(fixture, PASSWORD_FIELD)).not.toBeNull();
+
+        type(fixture, '#profile-email', 'ana@example.com');
+        expect(el(fixture, PASSWORD_FIELD)).toBeNull();
+      });
+
+      it('sends nothing for a changed email while the password is empty', async () => {
+        const { fixture, apollo } = await open();
+        type(fixture, '#profile-email', 'b@example.com');
+
+        await click(fixture, '[data-testid="save-profile"]');
+
+        expect(apollo.mutate).not.toHaveBeenCalled();
+      });
+
+      it('sends currentPassword together with the changed email', async () => {
+        const { fixture, apollo } = await open();
+        type(fixture, '#profile-email', 'b@example.com');
+        typePassword(fixture, 'Secret-1!');
+
+        await click(fixture, '[data-testid="save-profile"]');
+
+        const { payload } = apollo.mutate.mock.calls[0][0].variables;
+        expect(payload.email).toBe('b@example.com');
+        expect(payload.currentPassword).toBe('Secret-1!');
+      });
+
+      it('asks for no password on a username-only change and sends none', async () => {
+        const { fixture, apollo } = await open();
+        type(fixture, '#profile-username', 'ana2');
+        expect(el(fixture, PASSWORD_FIELD)).toBeNull();
+
+        await click(fixture, '[data-testid="save-profile"]');
+
+        expect(apollo.mutate.mock.calls[0][0].variables.payload).not.toHaveProperty(
+          'currentPassword',
+        );
+      });
+
+      it('hides the field and forgets the password once the email is saved', async () => {
+        const { fixture, apollo } = await open();
+        type(fixture, '#profile-email', 'b@example.com');
+        typePassword(fixture, 'Secret-1!');
+        await click(fixture, '[data-testid="save-profile"]');
+        await settle(fixture);
+        expect(el(fixture, PASSWORD_FIELD)).toBeNull();
+
+        type(fixture, '#profile-email', 'c@example.com');
+        expect(el<HTMLInputElement>(fixture, PASSWORD_FIELD).value).toBe('');
+        expect(apollo.mutate).toHaveBeenCalledOnce();
+      });
     });
 
     it('does not send a photo with the personal fields', async () => {
@@ -366,11 +437,11 @@ describe('AccountProfileDialog', () => {
       });
 
       expect(el(fixture, '#profile-name')).toBeNull();
-      type(fixture, '#profile-email', 'Svc.New@Example.com');
+      changeEmail(fixture, 'Svc.New@Example.com');
       await click(fixture, '[data-testid="save-profile"]');
 
       expect(apollo.mutate.mock.calls[0][0].variables).toEqual({
-        payload: { email: 'svc.new@example.com' },
+        payload: { email: 'svc.new@example.com', currentPassword: 'Secret-1!' },
       });
     });
   });
