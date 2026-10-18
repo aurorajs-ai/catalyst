@@ -28,6 +28,9 @@
   // mode embed (uses the form-embed with parentValue). We branch at
   // runtime via `@if (mode() === 'embed')`.
   const supportsEmbed = it.schema.front?.embedSupport === true;
+  /* The form-embed declares no input for the parent FK (it injects it from
+     parentValue), so the embed branch must not bind its relation. */
+  const embedParentFk = supportsEmbed ? it.filters.getEmbedParentFkProperty(it.schema.aggregateProperties) : undefined;
 
   // Per-relation bindings (see view-frame.eta for full convention).
   const RELATIONAL_TYPES = new Set([
@@ -51,7 +54,9 @@
       relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+      isEmbedParentFk: p === embedParentFk,
     }));
+  const dcEmbedRelMeta = dcRelMeta.filter(m => !m.isEmbedParentFk);
 
   // migrate-custom-field-capture-to-signal-forms: same uniform Save gate as
   // view-frame.eta, for every Save button in this partial (standalone form
@@ -75,6 +80,19 @@ _%>
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
             [parentValue]="parentFilter()?.value ?? ''"
+<% for (const meta of dcEmbedRelMeta) { -%>
+<% if (meta.isAsync) { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+            [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+            (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+            (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+            [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+<% } -%>
             (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
           />

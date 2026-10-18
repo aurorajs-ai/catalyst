@@ -58,6 +58,8 @@ export {
   templateToAngularInterpolation,
 } from './display-field.js';
 
+export { getEmbedParentFkProperty } from './embed-parent-fk.js';
+
 export { getFormHtmlId } from './form-id.js';
 
 export {

@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalLegalEntityContactDto } from '@api/business-partner-portal/legal-entity-contact/index.js';
+import { BusinessPartnerPortalLegalEntityExtractionFieldDto } from '@api/business-partner-portal/legal-entity-extraction-field/index.js';
 import { CommonAdministrativeAreaLevel1Dto } from '@api/common/administrative-area-level-1/index.js';
 import { CommonAdministrativeAreaLevel2Dto } from '@api/common/administrative-area-level-2/index.js';
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
@@ -229,6 +230,13 @@ export class BusinessPartnerPortalLegalEntityDto {
       "One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is arecipient of invoice-processing notices for this legal entity, subscribed to a subset of theclosed notice-type catalog. NULL or empty indicates no contacts registered yet.",
   })
   contacts?: WrapperType<BusinessPartnerPortalLegalEntityContactDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalLegalEntityExtractionFieldDto],
+    description:
+      "One-to-many relationship with the legal entity's extraction profile rows, the legal-entity level of the extraction profile. Each row configures one dictionary field (required flag, context, admitted values) for the invoices addressed to this legal entity and replaces the global row of that field whole. NULL or empty indicates the legal entity adds nothing to the global profile.",
+  })
+  extractionFields?: WrapperType<BusinessPartnerPortalLegalEntityExtractionFieldDto>[];
 
   @ApiProperty({
     type: String,

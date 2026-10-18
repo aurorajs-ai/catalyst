@@ -3,10 +3,10 @@ id: T-285
 title: >-
   Responder 403 cuando a una cuenta autenticada le falta el permiso de un
   endpoint @Auth
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-17 20:55'
-updated_date: '2026-10-17 22:52'
+updated_date: '2026-10-17 23:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -68,4 +68,24 @@ Evidencia de los criterios (rama task/T-285, commits e468dde36 y 42f7dea9d):
 - Espejo regenerado con `publish.mjs`; `test:packager` 334/334 y `cli:test` 3689 en verde.
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/464
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #464
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-17 23:02
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

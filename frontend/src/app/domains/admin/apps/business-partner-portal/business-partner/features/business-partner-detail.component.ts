@@ -19,6 +19,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { PartnerAddressListComponent } from '../../partner-address/features';
 import { PartnerContactListComponent } from '../../partner-contact/features';
+import { PartnerExtractionFieldListComponent } from '../../partner-extraction-field/features';
 import { BUSINESS_PARTNER_DETAIL_CONFIG } from '../data-access/business-partner.detail-config';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';
 import { BusinessPartnerFormComponent } from './business-partner-form.component';
@@ -32,6 +33,7 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
     HlmSpinnerImports,
     BusinessPartnerFormComponent,
     PartnerContactListComponent,
+    PartnerExtractionFieldListComponent,
     PartnerAddressListComponent,
   ],
   providers: [provideIcons({ lucideBuilding2 }), provideTranslocoScope('business-partner-portal')],
@@ -116,6 +118,26 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
                 surface="card"
               />
               <!-- #endregion AI customizations -->
+            </div>
+          </section>
+        }
+
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.partner-extraction-field.Title') }}
+              </h3>
+            </div>
+            <div hlmCardContent>
+              <au-partner-extraction-field-list
+                [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                mode="embed"
+                surface="card"
+              />
             </div>
           </section>
         }

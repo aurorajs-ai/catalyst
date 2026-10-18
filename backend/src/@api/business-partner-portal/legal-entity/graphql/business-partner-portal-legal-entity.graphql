@@ -119,6 +119,10 @@ type BusinessPartnerPortalLegalEntity {
   """
   contacts: [BusinessPartnerPortalLegalEntityContact]
   """
+  One-to-many relationship with the legal entity's extraction profile rows, the legal-entity level of the extraction profile. Each row configures one dictionary field (required flag, context, admitted values) for the invoices addressed to this legal entity and replaces the global row of that field whole. NULL or empty indicates the legal entity adds nothing to the global profile.
+  """
+  extractionFields: [BusinessPartnerPortalLegalEntityExtractionField]
+  """
   Timestamp when the legal entity record was created. Automatically set on record creation.Part of the audit trail of master data.
   """
   createdAt: GraphQLISODateTime
