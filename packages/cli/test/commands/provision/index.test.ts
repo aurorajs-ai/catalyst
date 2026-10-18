@@ -17,21 +17,20 @@ import { deployKeyFromSeed } from '../../../src/deploy/domain/deploy-key.js';
 import { type ProvisionRun, ProvisionService } from '../../../src/deploy/services/provision.service.js';
 import { unusedBackups } from '../../deploy/fixtures/unused-backups.js';
 
-const PLESK_ENV_VARS = ['IONOS_API_KEY', 'PLESK_API_KEY', 'PLESK_HOST'];
+const CREDENTIAL_ENV_VARS = ['IONOS_API_KEY'];
 
 describe('provision', () => {
   it('shows help with --help flag', async () => {
     const { stdout } = await runCommand('provision --help');
     expect(stdout).to.contain('Provision Aurora project infrastructure');
-    expect(stdout).to.contain('--ftp-password');
-    expect(stdout).to.contain('--db-password');
-    expect(stdout).to.contain('--skip-dns');
-    expect(stdout).to.contain('--skip-hosting');
-    expect(stdout).to.contain('--skip-cicd');
     expect(stdout).to.contain('--config');
-    expect(stdout).to.contain('--plesk-ssh-user');
     expect(stdout).to.contain('--env');
-    expect(stdout).to.contain('--target');
+    expect(stdout).to.contain('--full-upgrade');
+    for (const removed of ['--ftp-password', '--db-password', '--plesk-ssh-user', '--skip-', '--target']) {
+      expect(stdout).to.not.contain(removed);
+    }
+
+    expect(stdout).to.not.match(/plesk|ftp/i);
   });
 
   it('documents --full-upgrade with its Docker restart warning', async () => {
@@ -80,7 +79,7 @@ describe('provision', () => {
         path,
         [
           'project: { name: demo, repo: org/demo }',
-          `server: { host: 203.0.113.10, plan: Default, ssh: { user: root, private_key: ${keyPath} } }`,
+          `server: { host: 203.0.113.10, ssh: { user: root, private_key: ${keyPath} } }`,
           'deployment:',
           `  provider: ${provider}`,
           '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
@@ -161,18 +160,6 @@ describe('provision', () => {
 
       expect(received).to.deep.equal([{ deployKeys: [], fullUpgrade: true }]);
     });
-
-    it('is rejected for a provider that is not coolify', async () => {
-      const { error } = await runCommand([
-        'provision',
-        '--config',
-        configWith('plesk'),
-        '--full-upgrade',
-      ]);
-
-      expect(error?.message).to.contain('--full-upgrade');
-      expect(error?.message).to.contain('coolify');
-    });
   });
 
   describe('coolify application layer: local inputs', () => {
@@ -207,7 +194,7 @@ describe('provision', () => {
         path,
         [
           'project: { name: demo, repo: org/demo }',
-          `server: { host: 203.0.113.10, plan: Default, ssh: { user: root, private_key: ${keyPath} } }`,
+          `server: { host: 203.0.113.10, ssh: { user: root, private_key: ${keyPath} } }`,
           'deployment:',
           '  provider: coolify',
           ...(extra.dns ? ['  dns: { provider: ionos }'] : []),
@@ -452,9 +439,10 @@ describe('provision', () => {
     });
   });
 
-  it('does not require --ftp-password globally (can be per-env)', async () => {
-    const { stdout } = await runCommand('provision --help');
-    expect(stdout).not.to.contain('(required)');
+  it('rejects a flag that only the retired hosting path read', async () => {
+    const { error } = await runCommand(['provision', '--ftp-password', 'x']);
+
+    expect(error?.message).to.contain('Nonexistent flag');
   });
 
   describe('deployment provider', () => {
@@ -463,7 +451,7 @@ describe('provision', () => {
 
     beforeEach(() => {
       tempDir = mkdtempSync(join(tmpdir(), 'provision-cmd-'));
-      for (const name of PLESK_ENV_VARS) {
+      for (const name of CREDENTIAL_ENV_VARS) {
         savedEnv[name] = process.env[name];
         delete process.env[name];
       }
@@ -471,7 +459,7 @@ describe('provision', () => {
 
     afterEach(() => {
       rmSync(tempDir, { force: true, recursive: true });
-      for (const name of PLESK_ENV_VARS) {
+      for (const name of CREDENTIAL_ENV_VARS) {
         if (savedEnv[name] === undefined) {
           delete process.env[name];
         } else {
@@ -486,7 +474,7 @@ describe('provision', () => {
         path,
         [
           'project: { name: demo, repo: org/demo }',
-          'server: { host: 203.0.113.10, plan: Default }',
+          'server: { host: 203.0.113.10 }',
           deployment,
           'environments:',
           '  prod:',
@@ -502,22 +490,23 @@ describe('provision', () => {
       const { error } = await runCommand(['provision', '--config', configWith('')]);
 
       expect(error?.message).to.contain('deployment.provider');
-      expect(error?.message).to.contain('plesk');
+      expect(error?.message).to.not.contain('plesk');
       expect(error?.message).to.contain('coolify');
       expect(error?.message).to.not.contain('Missing environment variables');
     });
 
-    it('takes the existing Plesk path when the provider is plesk', async () => {
+    it('rejects plesk as an unknown provider before any remote action', async () => {
       const { error } = await runCommand([
         'provision',
         '--config',
         configWith('deployment: { provider: plesk }'),
-        '--ftp-password',
-        'x',
       ]);
 
-      expect(error?.message).to.contain('Missing environment variables');
-      expect(error?.message).to.contain('IONOS_API_KEY');
+      expect(error?.message).to.contain('deployment.provider');
+      expect(error?.message).to.contain('(found "plesk")');
+      expect(error?.message).to.contain('Accepted values: coolify.');
+      expect(error?.message).to.not.contain('Plesk projects');
+      expect(error?.message).to.not.contain('Missing environment variables');
     });
 
     it('rejects an unknown provider', async () => {

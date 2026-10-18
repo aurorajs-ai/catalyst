@@ -17,7 +17,7 @@ export interface Spinner {
  *
  * Implementations decide whether to write to the terminal (interactive CLI),
  * to a file for CI logs, or to a silent sink for tests. The business logic in
- * `DeployService` depends only on this interface, never on `chalk` / `ora`.
+ * `ProvisionService` depends only on this interface, never on `chalk` / `ora`.
  */
 export interface LoggerPort {
   /** Print an error-level message. Does not throw. */

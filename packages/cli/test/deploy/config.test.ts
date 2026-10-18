@@ -30,7 +30,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back:
@@ -65,7 +64,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   dev:
     back:
@@ -81,7 +79,6 @@ environments:
   prod:
     server:
       host: 10.0.0.1
-      plan: Premium
     back:
       domain: api.test.com
       dns_zone: test.com
@@ -114,7 +111,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back:
@@ -135,7 +131,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   dev:
     source: develop
@@ -162,7 +157,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 back:
   domain: api.test.com
   dns_zone: test.com
@@ -179,31 +173,6 @@ back:
     );
   });
 
-  it('defaults dns_record_type to A', () => {
-    const path = writeYaml(`
-project:
-  name: test-project
-  email: test@test.com
-  repo: org/repo
-server:
-  host: 1.2.3.4
-  plan: Default
-environments:
-  prod:
-    back:
-      domain: api.test.com
-      dns_zone: test.com
-      database:
-        type: postgresql
-        name: test_db
-        user: test_user
-`);
-
-    const config = loadConfig(path);
-    const env = config.environments.get('prod')!;
-    expect(env.back?.dnsRecordType).to.equal('A');
-  });
-
   it('parses deployment.dns.provider and back.redis per environment', () => {
     const path = writeYaml(`
 project:
@@ -215,7 +184,6 @@ deployment:
     provider: ionos
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   dev:
     back:
@@ -243,7 +211,6 @@ deployment:
   provider: coolify
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back: {}
@@ -267,7 +234,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back:
@@ -303,7 +269,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back:
@@ -323,7 +288,6 @@ project:
   repo: org/repo
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod:
     back:
@@ -557,7 +521,6 @@ environments:
       const path = writeYaml(`${baseYaml}
 server:
   host: 1.2.3.4
-  plan: Default
 environments:
   prod: {}
 `);

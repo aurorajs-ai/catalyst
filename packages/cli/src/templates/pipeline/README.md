@@ -7,7 +7,7 @@
 ```
 pipeline/
   <ci-platform>/            e.g. github
-    <hosting-platform>/     e.g. coolify, plesk
+    <hosting-platform>/     e.g. coolify
       <files laid out as they land in the project>
 ```
 

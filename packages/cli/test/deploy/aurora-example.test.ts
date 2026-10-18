@@ -49,22 +49,10 @@ describe('aurora.example.yaml', () => {
     readKeyHead: () => OPENSSH_KEY_HEAD,
   };
 
-  it('loads as shipped and resolves the plesk provider', () => {
-    const config = loadFrom(readFileSync(EXAMPLE_PATH, 'utf8'));
-
-    expect(resolveDeployment(config, ['dev', 'prod'], io)).to.deep.equal({
-      provider: 'plesk',
-    });
-  });
-
   it('resolves to a coolify server once its commented blocks are enabled', () => {
     const shipped = readFileSync(EXAMPLE_PATH, 'utf8');
-    const withoutPlesk = shipped.replace(
-      /^deployment:\n {2}provider: plesk\n/m,
-      '',
-    );
     const text = uncommentBlock(
-      uncommentBlock(withoutPlesk, '# deployment:'),
+      uncommentBlock(shipped, '# deployment:'),
       '# ssh:',
     );
 
@@ -82,9 +70,8 @@ describe('aurora.example.yaml', () => {
 
   it('resolves its commented backups blocks once they are enabled', () => {
     const shipped = readFileSync(EXAMPLE_PATH, 'utf8');
-    const withoutPlesk = shipped.replace(/^deployment:\n {2}provider: plesk\n/m, '');
     const text = uncommentBlock(
-      uncommentBlock(uncommentBlock(withoutPlesk, '# deployment:'), '# ssh:'),
+      uncommentBlock(uncommentBlock(shipped, '# deployment:'), '# ssh:'),
       '# backups:',
     );
 
