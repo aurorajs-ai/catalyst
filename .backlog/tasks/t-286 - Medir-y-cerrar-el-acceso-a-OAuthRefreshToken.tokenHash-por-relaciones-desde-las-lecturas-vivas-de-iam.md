@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-10-17 23:54'
-updated_date: '2026-10-18 16:28'
+updated_date: '2026-10-18 16:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -71,4 +71,6 @@ Decisión 2026-10-18 (con el propietario): fuga medida y SIN IMPACTO; la tarea s
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** sin evidencia
+
+Verificación posterior 2026-10-18: RFC 9700 (descargada con curl) tampoco se viola. §4.14.1 repite los requisitos de RFC 6749 (confidencialidad del token en tránsito y almacenamiento, TLS, vínculo al cliente, no generable ni adivinable); §4.14.2 trata ámbito, detección de reutilización (rotación o sender-constrained) y caducidad. Ninguna sección habla de exponer el hash guardado; 'hash' solo aparece para at_hash y el code_challenge de PKCE.
 <!-- SECTION:NOTES:END -->

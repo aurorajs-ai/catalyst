@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 16:11'
+updated_date: '2026-10-18 16:41'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,7 +49,6 @@ LISTAS — sin dependencias abiertas
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-286 [In Progress] - Medir y cerrar el acceso a OAuthRefreshToken.tokenHash por relaciones desde las lecturas vivas de iam
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-160 [In Progress] - Desplegar con Coolify cualquier aplicación creada con catalyst new  espera a: T-160.3
