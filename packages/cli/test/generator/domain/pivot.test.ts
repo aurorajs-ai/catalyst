@@ -195,16 +195,21 @@ describe("pivot domain helpers", () => {
       // be an orphaned, unreferenced file — and pivots cannot be i18n anyway.
       expect(paths).to.include('permission-role-list-translations-cell.component.ts');
       expect(paths).to.include('permission-role.columns.ts');
-      expect(paths).to.include('index.ts');
-      expect(paths).to.include('data-access/index.ts');
+      // Module and features barrels are excluded by their own path: a bare
+      // `index.ts` would match every barrel by suffix, data-access/index.ts too (T-291).
+      expect(paths).to.include('permission-role/index.ts');
+      expect(paths).to.include('features/index.ts');
+      expect(paths).to.not.include('index.ts');
+      expect(paths).to.not.include('data-access/index.ts');
       expect(paths).to.include('permission-role.resolvers.ts');
     });
   });
 
   describe('getPivotFrontendKeptFiles', () => {
-    it('returns 3 data-access paths (resolvers excluded — dead code without routes)', () => {
+    it('returns 4 data-access paths (resolvers excluded — dead code without routes)', () => {
       const paths = getPivotFrontendKeptFiles('permission-role');
-      expect(paths).to.have.lengthOf(3);
+      expect(paths).to.have.lengthOf(4);
+      expect(paths).to.include('data-access/index.ts');
       expect(paths).to.include('data-access/permission-role.list-config.ts');
       expect(paths).to.include('data-access/permission-role.detail-config.ts');
       expect(paths).to.include('data-access/permission-role.graphql.ts');

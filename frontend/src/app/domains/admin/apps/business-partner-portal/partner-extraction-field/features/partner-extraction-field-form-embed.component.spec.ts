@@ -1,12 +1,12 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTransloco } from '@jsverse/transloco';
 import { StringList } from '@aurora';
+import { provideTransloco } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPartnerExtractionField } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
-import { getQuery as getPivotQuery } from '../../business-partner-legal-entity/data-access/business-partner-legal-entity.graphql';
+import { getQuery as getPivotQuery } from '../../business-partner-legal-entity/data-access';
 import { getQuery as getTemplateFieldsQuery } from '../../extraction-template-field';
 import { getQuery as getLegalEntityFieldsQuery } from '../../legal-entity-extraction-field';
 import { PartnerExtractionFieldFormEmbedComponent } from './partner-extraction-field-form-embed.component';
