@@ -7,9 +7,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations — kg and HH:MM:SS cell labels shared with the lot list and the results block
-import { formatSecondsAsHms, kilogramsLabel } from '../shared';
+import { PRODUCTION_ORDER_STATUS_COLORS, formatSecondsAsHms, kilogramsLabel } from '../shared';
 // #endregion
-import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 
 export const getProductionOrderHeaderStandaloneColumns = (properties?: {
   translator?: TranslocoService;
