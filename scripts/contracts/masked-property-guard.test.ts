@@ -44,7 +44,7 @@ const REGISTRY_FILE = path.join(BACKEND_SRC, '@config/drizzle/aurora-field-schem
  */
 const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; properties: string[] }[] = [
   // Password reset: the single-use token digest lives in `rememberToken` and the reset looks the
-  // user up by it (BR-IAM-USER-002). Reviewed in `add-iam-password-reset`.
+  // user up by it (BR-IAM-USER-016). Reviewed in `add-iam-password-reset`.
   {
     file: 'backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts',
     aggregate: 'IamUser',

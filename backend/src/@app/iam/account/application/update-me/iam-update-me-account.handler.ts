@@ -52,7 +52,7 @@ export class IamUpdateMeAccountHandler {
    * the token (`currentAccount`), never an id from the payload, and the managedBy reservation is
    * deliberately not applied: the owner acting on their own data is not the administration API.
    *
-   * @rule BR-IAM-ACCOUNT-003 — none of the derived columns can reach this write.
+   * @rule BR-IAM-ACCOUNT-012 — none of the derived columns can reach this write.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })

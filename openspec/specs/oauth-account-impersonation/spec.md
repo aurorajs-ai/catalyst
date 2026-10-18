@@ -7,16 +7,22 @@ refused, and what audit evidence every impersonation leaves behind.
 
 ## Requirements
 
-### Requirement: Impersonation is a dedicated flow exposed over both transports
+### Requirement: Impersonation is a dedicated flow exposed over GraphQL
 
-The system SHALL expose account impersonation as a dedicated OAuth protocol flow over GraphQL
-(mutation `oAuthCreateImpersonateToken`) and REST (`POST /api/o-auth/impersonate`), and both
-transports MUST delegate to the same composite handler without replicating any validation, veto, or
-issuance logic. Impersonation MUST NOT be exposed as an additional `grant_type` of
+The system SHALL expose account impersonation as a dedicated OAuth protocol flow over GraphQL only
+(mutation `oAuthCreateImpersonateToken`), and the resolver MUST delegate to the composite handler
+without replicating any validation, veto, or issuance logic. No REST route exposes impersonation
+(`POST /api/o-auth/impersonate` is retired). Impersonation MUST NOT be exposed as an additional `grant_type` of
 `POST /api/o-auth/token`: that endpoint authenticates an application by its declared client
 authentication method, whereas impersonation is requested by an already-authenticated principal
 presenting a Bearer token. The flow follows the hand-written protocol-flow structure per HR-FLOWS-001,
 and its canonical transport-agnostic input is declared in the flows domain layer.
+
+The mutation answers the issued token with the camelCase fields `accessToken`, `tokenType` and
+`expiresIn` and no refresh token. The issued token carries the actor as `act.sub` and the target as
+`sub` (claim set defined by `oauth-token-issuance`, "JWT payload contains only minimal claims"), and
+like every access token it is revocable through its `jti` row. Successor of BR-OAUTH-CREDENTIAL-004
+(to be promoted).
 
 #### Scenario: GraphQL mutation delegates to the composite handler
 
@@ -26,15 +32,25 @@ and its canonical transport-agnostic input is declared in the flows domain layer
 
 #### Scenario: REST endpoint delegates to the same composite handler
 
-- **WHEN** an authorized client calls `POST /api/o-auth/impersonate` with a target account id
-- **THEN** the controller parses the request and invokes the same composite handler with the canonical input
-- **AND** it responds with HTTP 200 and the issued impersonation credential
+- **WHEN** a client calls `POST /api/o-auth/impersonate`
+- **THEN** the route does not exist, so no REST controller delegates to the composite handler and the request is not served by any impersonation handler
 
 #### Scenario: Neither transport carries its own decision logic
 
-- **WHEN** the impersonation controller and resolver are inspected
-- **THEN** neither contains the permission checks, the vetoes, the token TTL, or the audit write
-- **AND** both call the composite handler exactly once per request
+- **WHEN** the impersonation resolver is inspected (it is the only transport left)
+- **THEN** it contains neither the permission checks, the vetoes, the token TTL, nor the audit write
+- **AND** it calls the composite handler exactly once per request
+
+#### Scenario: The mutation keeps its field names
+
+- **WHEN** an authorized client calls `oAuthCreateImpersonateToken`
+- **THEN** the result exposes `accessToken`, `tokenType`, `expiresIn` and no refresh token
+
+#### Scenario: Impersonation token names target and actor with standard claims
+
+- **WHEN** an administrator `admin-9` impersonates account `abc-123`
+- **THEN** the issued token's `sub` is `"abc-123"` and its `act.sub` is `"admin-9"`
+- **AND** it carries no `aci` claim
 
 #### Scenario: The token endpoint keeps its grant set
 
@@ -284,9 +300,12 @@ and permissions everywhere.
 The system MUST persist exactly one credential audit record per successful impersonation, recording
 the grant type as impersonation, the target account, the acting account, the issued access token, the
 requester's IP address, and the requester's user agent, with no refresh token reference. A refused
-impersonation MUST NOT persist a record. The acting account MUST be queryable as a stored field, so
+impersonation MUST NOT persist a record. The acting account MUST be stored as a queryable field, so
 that "every impersonation performed by this account" and "every impersonation suffered by this
-account" are both direct queries against the audit log.
+account" are both direct queries against the audit store. No GraphQL or REST operation reads the
+audit log (`oAuthGetCredentials` and the other credential read operations are retired); the record is
+written internally on every successful impersonation and read directly from the store. Successor of
+BR-OAUTH-CREDENTIAL-003 (to be promoted).
 
 #### Scenario: Successful impersonation writes one record
 
@@ -303,7 +322,7 @@ account" are both direct queries against the audit log.
 
 #### Scenario: Impersonations are queryable by actor
 
-- **WHEN** an auditor queries the credential audit log filtered by acting account
+- **WHEN** the audit store is queried filtered by acting account
 - **THEN** every impersonation that account performed is returned, without decoding any token
 
 #### Scenario: The audit record carries no secret
@@ -347,27 +366,6 @@ issued, no audit row written — rather than falling back to a snapshot it canno
 - **AND** no token is issued and no audit row is written
 - **AND** the refusal is distinguishable from the anti-escalation vetoes (V1/V2/V3) and from the
   target existence/active/clientId refusals, since none of those conditions apply here
-
-### Requirement: The REST impersonation response uses RFC 6749 member names
-
-`POST /api/o-auth/impersonate` MUST answer HTTP 200 with the body `{ "access_token": <jwt>, "token_type": "Bearer", "expires_in": <seconds> }` (RFC 6749 §5.1 member names) and no other member; in particular no `refresh_token`. The GraphQL mutation `oAuthCreateImpersonateToken` keeps its camelCase fields `accessToken`, `tokenType`, `expiresIn`. Both transports return the same token from the same composite handler. The issued token carries the actor as `act.sub` and the target as `sub` (claim set defined by `oauth-token-issuance`, "JWT payload contains only minimal claims"), and like every access token it is revocable through its `jti` row.
-
-#### Scenario: REST body uses snake_case members
-
-- **WHEN** an authorized client calls `POST /api/o-auth/impersonate` for an eligible target
-- **THEN** the response body has exactly the keys `access_token`, `token_type`, `expires_in`
-- **AND** `token_type` is `"Bearer"`
-
-#### Scenario: GraphQL keeps its field names
-
-- **WHEN** an authorized client calls `oAuthCreateImpersonateToken`
-- **THEN** the result exposes `accessToken`, `tokenType`, `expiresIn`
-
-#### Scenario: Impersonation token names target and actor with standard claims
-
-- **WHEN** an administrator `admin-9` impersonates account `abc-123`
-- **THEN** the issued token's `sub` is `"abc-123"` and its `act.sub` is `"admin-9"`
-- **AND** it carries no `aci` claim
 
 ### Requirement: Ending an impersonation revokes its access token
 

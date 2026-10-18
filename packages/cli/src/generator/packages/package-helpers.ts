@@ -336,7 +336,7 @@ const IDENTITY_AGGREGATES = [
 /**
  * Register `iam` and `o-auth` in both Drizzle aggregators. The first lets their repositories query;
  * the second feeds the masked-property query guard, which does not walk an unregistered aggregate
- * (a masked property reachable by relation from it becomes queryable again, BR-IAM-USER-002).
+ * (a masked property reachable by relation from it becomes queryable again, BR-IAM-USER-016).
  * The packages ship no `*.aurora.yaml`, so the aggregates are declared here.
  */
 export async function wireIdentityDrizzle(ctx: PackageInstallerContext): Promise<void> {

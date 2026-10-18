@@ -58,5 +58,5 @@
 
 ## 8. After archive
 
-- [ ] 8.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-OAUTH-CREDENTIAL-003, BR-OAUTH-CREDENTIAL-004, BR-IAM-USER-002, BR-IAM-USER-005, BR-IAM-USER-009, BR-IAM-ACCOUNT-002, BR-IAM-ACCOUNT-003, BR-IAM-ACCOUNT-008 and BR-IAM-TENANT-001 and create their successors, and update the «Implementa» lines of BR-OAUTH-CREDENTIAL-001 and BR-IAM-ROLE-003; verify `pnpm br:validate` passes
-- [ ] 8.2 Archive T-284 and T-258 on the board once T-287 is in `main`; verify both are under `.backlog/completed/` or archived
+- [x] 8.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-OAUTH-CREDENTIAL-003, BR-OAUTH-CREDENTIAL-004, BR-IAM-USER-002, BR-IAM-USER-005, BR-IAM-USER-009, BR-IAM-ACCOUNT-002, BR-IAM-ACCOUNT-003, BR-IAM-ACCOUNT-008 and BR-IAM-TENANT-001 and create their successors, and update the «Implementa» lines of BR-OAUTH-CREDENTIAL-001 and BR-IAM-ROLE-003; verify `pnpm br:validate` passes (BR-AUTOMATION-RULES-ENGINE-007, BR-IAM-ACCOUNT-004 and BR-IAM-ACCOUNT-006 were also found to cite retired code and were derogated with successors in the same pass)
+- [x] 8.2 Archive T-284 and T-258 on the board once T-287 is in `main`; verify both are under `.backlog/completed/` or archived

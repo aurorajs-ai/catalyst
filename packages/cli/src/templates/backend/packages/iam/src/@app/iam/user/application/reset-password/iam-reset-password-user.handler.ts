@@ -17,7 +17,7 @@ export interface IamResetPasswordPayload {
   password: string;
 }
 
-// The one trusted lookup of IamUser by `rememberToken` (BR-IAM-USER-002). A literal at the call
+// The one trusted lookup of IamUser by `rememberToken` (BR-IAM-USER-016). A literal at the call
 // site on purpose: the contract test audits it and the reviewed allowlist pins it.
 const REMEMBER_TOKEN_LOOKUP_EXEMPTION = unsafeAllowMaskedPropertyQuery({
   aggregate: 'IamUser',
@@ -40,8 +40,8 @@ export class IamResetPasswordUserHandler {
    * the link stays usable. It skips absent keys, hence the explicit checks below. `@ApplySchema`
    * is not used: its `@Format` half has nothing to format on a boolean.
    *
-   * @rule BR-IAM-USER-002 — the token lookup is a nominated exemption of the masked-property guard.
-   * @rule BR-IAM-ACCOUNT-006 — a new password ends every session of the account, revoked
+   * @rule BR-IAM-USER-016 — the token lookup is a nominated exemption of the masked-property guard.
+   * @rule BR-IAM-ACCOUNT-016 — a new password ends every session of the account, revoked
    * synchronously after the write; a failed revocation fails the request, password already stored.
    */
   @Sanitize({ schema: IamUserFieldSchema, operation: 'update' })

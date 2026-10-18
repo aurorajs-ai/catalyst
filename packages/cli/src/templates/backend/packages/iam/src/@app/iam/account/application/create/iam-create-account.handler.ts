@@ -56,8 +56,8 @@ export class IamCreateAccountHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
-   * @rule BR-IAM-ACCOUNT-008 — managedBy is written from meta.managedBy (or null), never from the client.
+   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-014 — managedBy is written from meta.managedBy (or null), never from the client.
    */
   @EmitEvent('iam.account.created')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'create' })

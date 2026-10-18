@@ -681,7 +681,7 @@ export class AccountFormComponent {
     () => this.mode() === 'edit' && this.accountType() === IamAccountTypeEnum.USER,
   );
   // Permission is the only gate: the reset is not an account update, so a managed (locked)
-  // record keeps it (design D-reset, BR-IAM-ACCOUNT-008).
+  // record keeps it (design D-reset, BR-IAM-ACCOUNT-014).
   protected readonly canResetTwoFactor = computed(() =>
     this.currentAccount.hasPermission('iam.account.resetTwoFactor'),
   );
