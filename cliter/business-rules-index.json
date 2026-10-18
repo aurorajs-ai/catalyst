@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-17T22:46:16.997Z",
-  "totalFiles": 35,
-  "totalRules": 222,
-  "activeRules": 183,
+  "generatedAt": "2026-10-18T08:42:23.635Z",
+  "totalFiles": 36,
+  "totalRules": 225,
+  "activeRules": 186,
   "derogatedRules": 39,
   "proposedRules": 0,
   "byId": {
@@ -1180,6 +1180,42 @@
       "severity": "blocking",
       "last_updated": "2026-10-16"
     },
+    "BR-BPP-EXTRACTION-FIELD-004": {
+      "id": "BR-BPP-EXTRACTION-FIELD-004",
+      "title": "Al salir un campo personalizado del diccionario se borran antes, en la misma transacción, sus filas de la plantilla global, de las plantillas de sociedad y de los perfiles de proveedor",
+      "filePath": "cliter/business-partner-portal/business-rules/extraction-field.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/extraction-field"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/extraction-field/**",
+        "backend/src/@api/business-partner-portal/extraction-field/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/**",
+        "cliter/business-partner-portal/extraction-field.aurora.yaml"
+      ],
+      "keywords": [
+        "extraction field dictionary",
+        "diccionario de extraccion",
+        "extraction field",
+        "campo de extraccion",
+        "context",
+        "contexto",
+        "fixed field",
+        "campo fijo",
+        "custom field",
+        "campo personalizado",
+        "reconciliation",
+        "reconciliacion",
+        "seed",
+        "siembra"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-16"
+    },
     "BR-BPP-LEGAL-ENTITY-001": {
       "id": "BR-BPP-LEGAL-ENTITY-001",
       "title": "isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente",
@@ -1446,6 +1482,86 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-09-16"
+    },
+    "BR-BPP-PARTNER-EXTRACTION-FIELD-001": {
+      "id": "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "title": "El perfil efectivo de una factura se calcula al leer: por cada campo manda entera la fila más concreta (proveedor, sociedad de la factura, global), sin sumar contextos, y el contexto del diccionario se devuelve aparte",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-extraction-field.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-extraction-field",
+        "business-partner-portal/legal-entity-extraction-field",
+        "business-partner-portal/extraction-template-field"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-extraction-field/**",
+        "backend/src/@app/business-partner-portal/legal-entity-extraction-field/**",
+        "backend/src/@app/business-partner-portal/extraction-template-field/**",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-extraction-profile.*",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/**",
+        "cliter/business-partner-portal/partner-extraction-field.aurora.yaml",
+        "cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml",
+        "cliter/business-partner-portal/extraction-template-field.aurora.yaml"
+      ],
+      "keywords": [
+        "extraction profile",
+        "perfil de extraccion",
+        "effective profile",
+        "perfil efectivo",
+        "extraction template",
+        "plantilla de extraccion",
+        "admitted values",
+        "valores admitidos",
+        "prefill",
+        "precarga"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-18"
+    },
+    "BR-BPP-PARTNER-EXTRACTION-FIELD-002": {
+      "id": "BR-BPP-PARTNER-EXTRACTION-FIELD-002",
+      "title": "Cada nivel tiene como mucho una fila por campo del diccionario, y una fila nueva se precarga con el valor efectivo del nivel superior sin quedar enlazada a él",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-extraction-field.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-extraction-field",
+        "business-partner-portal/legal-entity-extraction-field",
+        "business-partner-portal/extraction-template-field"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-extraction-field/**",
+        "backend/src/@app/business-partner-portal/legal-entity-extraction-field/**",
+        "backend/src/@app/business-partner-portal/extraction-template-field/**",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-extraction-profile.*",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/**",
+        "cliter/business-partner-portal/partner-extraction-field.aurora.yaml",
+        "cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml",
+        "cliter/business-partner-portal/extraction-template-field.aurora.yaml"
+      ],
+      "keywords": [
+        "extraction profile",
+        "perfil de extraccion",
+        "effective profile",
+        "perfil efectivo",
+        "extraction template",
+        "plantilla de extraccion",
+        "admitted values",
+        "valores admitidos",
+        "prefill",
+        "precarga"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-18"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-001": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -14191,12 +14307,15 @@
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
       "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004",
       "BR-BPP-LEGAL-ENTITY-001",
       "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-LEGAL-ENTITY-003",
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002",
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
       "BR-BPP-PURCHASE-INVOICE-HEADER-002",
       "BR-BPP-PURCHASE-INVOICE-HEADER-003",
@@ -14723,7 +14842,8 @@
     "business-partner-portal/extraction-field": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "business-partner-portal/legal-entity": [
       "BR-BPP-LEGAL-ENTITY-001",
@@ -14734,6 +14854,18 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005"
+    ],
+    "business-partner-portal/partner-extraction-field": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "business-partner-portal/legal-entity-extraction-field": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "business-partner-portal/extraction-template-field": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
     ],
     "business-partner-portal/purchase-invoice-header": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -15638,72 +15770,86 @@
     "extraction field dictionary": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "diccionario de extraccion": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "extraction field": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "campo de extraccion": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "context": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "contexto": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "fixed field": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "campo fijo": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "custom field": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "campo personalizado": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "reconciliation": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "reconciliacion": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "seed": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "siembra": [
       "BR-BPP-EXTRACTION-FIELD-001",
       "BR-BPP-EXTRACTION-FIELD-002",
-      "BR-BPP-EXTRACTION-FIELD-003"
+      "BR-BPP-EXTRACTION-FIELD-003",
+      "BR-BPP-EXTRACTION-FIELD-004"
     ],
     "legal entity": [
       "BR-BPP-LEGAL-ENTITY-001",
@@ -15978,6 +16124,46 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005"
+    ],
+    "extraction profile": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "perfil de extraccion": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "effective profile": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "perfil efectivo": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "extraction template": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "plantilla de extraccion": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "admitted values": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "valores admitidos": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "prefill": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+    ],
+    "precarga": [
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+      "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
     ],
     "purchase invoice": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -23697,7 +23883,8 @@
       "ruleIds": [
         "BR-BPP-EXTRACTION-FIELD-001",
         "BR-BPP-EXTRACTION-FIELD-002",
-        "BR-BPP-EXTRACTION-FIELD-003"
+        "BR-BPP-EXTRACTION-FIELD-003",
+        "BR-BPP-EXTRACTION-FIELD-004"
       ]
     },
     {
@@ -23705,7 +23892,8 @@
       "ruleIds": [
         "BR-BPP-EXTRACTION-FIELD-001",
         "BR-BPP-EXTRACTION-FIELD-002",
-        "BR-BPP-EXTRACTION-FIELD-003"
+        "BR-BPP-EXTRACTION-FIELD-003",
+        "BR-BPP-EXTRACTION-FIELD-004"
       ]
     },
     {
@@ -23713,7 +23901,8 @@
       "ruleIds": [
         "BR-BPP-EXTRACTION-FIELD-001",
         "BR-BPP-EXTRACTION-FIELD-002",
-        "BR-BPP-EXTRACTION-FIELD-003"
+        "BR-BPP-EXTRACTION-FIELD-003",
+        "BR-BPP-EXTRACTION-FIELD-004"
       ]
     },
     {
@@ -23721,7 +23910,8 @@
       "ruleIds": [
         "BR-BPP-EXTRACTION-FIELD-001",
         "BR-BPP-EXTRACTION-FIELD-002",
-        "BR-BPP-EXTRACTION-FIELD-003"
+        "BR-BPP-EXTRACTION-FIELD-003",
+        "BR-BPP-EXTRACTION-FIELD-004"
       ]
     },
     {
@@ -23810,6 +24000,76 @@
         "BR-BPP-003",
         "BR-BPP-004",
         "BR-BPP-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/partner-extraction-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/legal-entity-extraction-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/extraction-template-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-extraction-profile.*",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/**",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "cliter/business-partner-portal/partner-extraction-field.aurora.yaml",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
+      ]
+    },
+    {
+      "pattern": "cliter/business-partner-portal/extraction-template-field.aurora.yaml",
+      "ruleIds": [
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-001",
+        "BR-BPP-PARTNER-EXTRACTION-FIELD-002"
       ]
     },
     {

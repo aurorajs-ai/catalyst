@@ -61,6 +61,9 @@ export class BusinessPartnerPortalExtractionProfileService {
     private readonly getPartnerExtractionFieldsHandler: BusinessPartnerPortalGetPartnerExtractionFieldsHandler,
   ) {}
 
+  /**
+   * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
+   */
   async main(
     invoiceId: string,
     handlerMeta?: HandlerMeta,
