@@ -187,6 +187,7 @@ case "$1" in
       echo 'pg_dump: error: connection failed' >&2
       exit 1
     }
+    [ "${FAKE_SLOW_DUMP:-}" = 1 ] && /bin/sleep 1
     printf 'DUMP:%s' "$*"
     ;;
   run)
@@ -242,6 +243,7 @@ reply() { printf '%s\n%s' "$1" "$2"; }
 case "$method $url" in
   "POST "*"/applications/"*"/stop")
     echo stop >> "$FAKE_LOG/calls"
+    [ "${FAKE_SLOW_STOP:-}" = 1 ] && /bin/sleep 1
     reply '{"message":"Application stopping request queued."}' "${FAKE_STOP_CODE:-200}"
     ;;
   "POST "*"/applications/"*"/start")
@@ -360,6 +362,20 @@ run_case() {
     return 1
   fi
   echo "ok   $name"
+}
+
+# Like run_case, but stdout and stderr are one pipe whose reader exits after <lines> lines, as when an
+# SSH client goes away: the next write raises SIGPIPE in the script. The exit code is in $log/code.
+run_piped() { # <lines the reader takes> <args...>
+  lines=$1
+  shift
+  (
+    . "$work/case.env"
+    export FAKE_LOG="$log" FAKE_DEST="$dest" PATH="$work/bin:$PATH"
+    { "${TEST_SH:-sh}" "$work/script" "$@" < "$work/case.stdin"; echo $? > "$log/code"; } 2>&1 | head -n "$lines" > /dev/null
+  )
+  # The reader is gone: let the script finish its cleanup.
+  /bin/sleep 2
 }
 
 expect() { # <description> <condition command...>
@@ -1013,6 +1029,23 @@ for signal in HUP PIPE; do
       expect "nothing was uploaded" no_rclone '^copy '
     }
 done
+
+# The client is gone and stdout and stderr are a closed pipe: the cleanup's own messages must not
+# abort it (a SIGPIPE inside the exit trap would skip the backend start and the removal).
+restore_world db+files
+setenv FAKE_SLOW_STOP 1
+run_piped 2 restore alpha.prod "$RID"
+echo "case: a restore whose client vanished after the stop still cleans up"
+expect "the restore stopped the backend" test "$(call_count stop)" = 1
+expect "the backend is started again" test "$(call_count start)" = 1
+expect "the restore directory is gone" no_temp
+expect "no import was attempted" test "$(call_count import)" = 0
+new_case
+setenv FAKE_SLOW_DUMP 1
+run_piped 1 run alpha.prod
+echo "case: a run whose client vanished still removes its work directory"
+expect "the work directory is gone" no_temp
+expect "no success is recorded" no_file "$var/alpha.prod/last-success"
 
 restore_world db+files
 setenv FAKE_FAIL download

@@ -333,6 +333,8 @@ if [ "$sub" = run ]; then
   # shellcheck disable=SC2329 # runs through the EXIT trap
   cleanup_run() {
     status=$?
+    # A vanished client closes stdout and stderr: the cleanup's writes must fail, not abort it.
+    trap '' PIPE
     rm -rf "$work"
     if [ "$status" -ne 0 ] && [ "$uploading" = 1 ] && [ "$complete" = 0 ]; then
       # Only a copy that started uploading has a folder: delete/rmdirs of a missing one fail on SFTP.
@@ -455,6 +457,7 @@ json_get() { printf '%s' "$api_body" | python3 -c 'import sys,json;print(json.lo
 
 # shellcheck disable=SC2329 # runs through the EXIT trap
 cleanup_restore() {
+  trap '' PIPE
   if [ "$stopped" = 1 ] && [ "$started" = 0 ]; then
     started=1
     err 'starting the backend again'
