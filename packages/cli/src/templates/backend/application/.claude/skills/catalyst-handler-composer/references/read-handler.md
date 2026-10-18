@@ -24,7 +24,8 @@ Four read archetypes exist, distinguished by what they return:
 
 ## Canonical signatures
 
-All from `backend/src/@app/iam/tag/application/`.
+`find-by-id` and `paginate` come from `backend/src/@app/iam/tag/application/`; `find` and `get` come
+from `backend/src/@app/reporting/report-category/application/`, because `iam/tag` exposes neither.
 
 ### `find-by-id`
 
@@ -57,22 +58,22 @@ export class IamFindTagByIdHandler {
 
 ```typescript
 @Injectable()
-export class IamFindTagHandler {
-  constructor(private readonly findService: IamFindTagService) {}
+export class ReportingFindReportCategoryHandler {
+  constructor(private readonly findService: ReportingFindReportCategoryService) {}
 
-  @Format(IamTagFieldSchema)
+  @Format(ReportingReportCategoryFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
-  ): Promise<IamTag> {
-    const tag = await this.findService.main(queryStatement, constraint, handlerMeta);
+  ): Promise<ReportingReportCategory> {
+    const reportCategory = await this.findService.main(queryStatement, constraint, handlerMeta);
 
-    if (!tag) {
-      throw new NotFoundException(`IamTag not found`);
+    if (!reportCategory) {
+      throw new NotFoundException(`ReportingReportCategory not found`);
     }
 
-    return tag;
+    return reportCategory;
   }
 }
 ```
@@ -81,15 +82,15 @@ export class IamFindTagHandler {
 
 ```typescript
 @Injectable()
-export class IamGetTagsHandler {
-  constructor(private readonly getService: IamGetTagsService) {}
+export class ReportingGetReportCategoriesHandler {
+  constructor(private readonly getService: ReportingGetReportCategoriesService) {}
 
-  @Format(IamTagFieldSchema)
+  @Format(ReportingReportCategoryFieldSchema)
   async main(
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
-  ): Promise<IamTag[]> {
+  ): Promise<ReportingReportCategory[]> {
     return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }

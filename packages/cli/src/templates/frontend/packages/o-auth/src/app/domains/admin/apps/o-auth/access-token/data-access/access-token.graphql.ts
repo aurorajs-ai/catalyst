@@ -7,10 +7,6 @@ import {
   type OAuthAccessTokenFieldsFragment,
   type OAuthDeleteAccessTokenByIdMutation,
   type OAuthDeleteAccessTokenByIdMutationVariables,
-  type OAuthFindAccessTokenByIdQuery,
-  type OAuthFindAccessTokenByIdQueryVariables,
-  type OAuthFindAccessTokenQuery,
-  type OAuthFindAccessTokenQueryVariables,
   type OAuthGetAccessTokensQuery,
   type OAuthGetAccessTokensQueryVariables,
   type OAuthPaginateAccessTokensQuery,
@@ -72,32 +68,6 @@ export const getQuery: TypedDocumentNode<
 > = gql`
   query OAuthGetAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
-      id
-      ...OAuthAccessTokenFields
-    }
-  }
-  ${oAuthAccessTokenFields}
-`;
-
-export const findByIdQuery: TypedDocumentNode<
-  OAuthFindAccessTokenByIdQuery,
-  OAuthFindAccessTokenByIdQueryVariables
-> = gql`
-  query OAuthFindAccessTokenById($id: ID, $constraint: QueryStatementInput) {
-    object: oAuthFindAccessTokenById(id: $id, constraint: $constraint) {
-      id
-      ...OAuthAccessTokenFields
-    }
-  }
-  ${oAuthAccessTokenFields}
-`;
-
-export const findQuery: TypedDocumentNode<
-  OAuthFindAccessTokenQuery,
-  OAuthFindAccessTokenQueryVariables
-> = gql`
-  query OAuthFindAccessToken($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: oAuthFindAccessToken(query: $query, constraint: $constraint) {
       id
       ...OAuthAccessTokenFields
     }

@@ -25,14 +25,6 @@
       "path": "backend/src/@app/o-auth/access-token/application/find/o-auth-find-access-token-by-id.service.ts"
     },
     {
-      "integrity": "sha1:16c2c5e0649d5fade0a4c85557e6c9abc9c19bf3",
-      "path": "backend/src/@app/o-auth/access-token/application/find/o-auth-find-access-token.handler.ts"
-    },
-    {
-      "integrity": "sha1:322230cb2362d68daf9a8a06deb9375191b7f6ce",
-      "path": "backend/src/@app/o-auth/access-token/application/find/o-auth-find-access-token.service.ts"
-    },
-    {
       "integrity": "sha1:ba030af5e3189a061d07c7c38df845cb094ae0c5",
       "path": "backend/src/@app/o-auth/access-token/application/get/o-auth-get-access-tokens.handler.ts"
     },
@@ -57,7 +49,7 @@
       "path": "backend/src/@app/o-auth/access-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:f07be339b20e9f6405bf58bc4cf27c0d66f6fc9b",
+      "integrity": "sha1:9723d898d59b04b9bcf86b8b32a89a75d993a668",
       "path": "backend/src/@app/o-auth/access-token/index.ts"
     },
     {
@@ -73,36 +65,8 @@
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
-      "integrity": "sha1:6ca2d212140608a2f55b146c5d65434ec285fb84",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-count-access-token.controller.ts"
-    },
-    {
-      "integrity": "sha1:8f3e15c62f58f81eca195a5fbebd1994fa1f8259",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-delete-access-token-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:03328ea70d0beb3cc5fd0c177baa91d93c1c7dd0",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-find-access-token-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:4816d09447644820dd432bb025a357ce35467668",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-find-access-token.controller.ts"
-    },
-    {
-      "integrity": "sha1:f142c1c0183a70da8395d6a3772b8f561c5afb7b",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-get-access-tokens.controller.ts"
-    },
-    {
-      "integrity": "sha1:ca1ece39dadfe5b7d698cf630c567a6cd17c4354",
-      "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-paginate-access-tokens.controller.ts"
-    },
-    {
       "integrity": "sha1:2e9b3315f6778f06d15e8d29f5b46ff6fefe2fef",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-access-token.dto.ts"
-    },
-    {
-      "integrity": "sha1:18183c78683d80cf39cdf69b4ad796dbf864bede",
-      "path": "backend/src/@api/o-auth/access-token/dto/o-auth-create-access-token.dto.ts"
     },
     {
       "integrity": "sha1:28045dfc1ef0d6c04d8412c400bce3696229a8ba",
@@ -113,15 +77,15 @@
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-update-access-tokens.dto.ts"
     },
     {
-      "integrity": "sha1:6c421a94e3a8db2cbf8401cba315a1fdb3cf32c4",
+      "integrity": "sha1:78fe381e37a1f9afcbf11cf62f805b0beac6e805",
       "path": "backend/src/@api/o-auth/access-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:0c258d66a3af729b1c1d18236eb90e1d358d0f28",
+      "integrity": "sha1:145bc55208e54f38c6db666cb8d727e6bff36db9",
       "path": "backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql"
     },
     {
-      "integrity": "sha1:a5bab4fff83904814c244e45e9b4e2e7086243b9",
+      "integrity": "sha1:e2d5cc90693f4fc336f0457f01c62225105f1e88",
       "path": "backend/src/@api/o-auth/access-token/index.ts"
     },
     {
@@ -131,14 +95,6 @@
     {
       "integrity": "sha1:2e300e9bc22dd7fe584a5d31b536c0d2695307cb",
       "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-delete-access-token-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:1b513969d689cd3db782ea313d5daf2bbf18ccd5",
-      "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-find-access-token-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:343f87e77b83beb375fb6e9c3781c0db012d8cc2",
-      "path": "backend/src/@api/o-auth/access-token/resolvers/o-auth-find-access-token.resolver.ts"
     },
     {
       "integrity": "sha1:a7fe68757c8427acc532d85b0259ff3d07d06a8a",

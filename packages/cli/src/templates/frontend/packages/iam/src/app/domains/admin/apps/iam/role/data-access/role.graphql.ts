@@ -6,25 +6,15 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type IamCreateRoleMutation,
   type IamCreateRoleMutationVariables,
-  type IamCreateRolesMutation,
-  type IamCreateRolesMutationVariables,
   type IamDeleteRoleByIdMutation,
   type IamDeleteRoleByIdMutationVariables,
-  type IamDeleteRolesMutation,
-  type IamDeleteRolesMutationVariables,
   type IamFindRoleByIdQuery,
   type IamFindRoleByIdQueryVariables,
-  type IamFindRoleQuery,
-  type IamFindRoleQueryVariables,
-  type IamGetRolesQuery,
-  type IamGetRolesQueryVariables,
   type IamPaginateRolesQuery,
   type IamPaginateRolesQueryVariables,
   type IamRoleFieldsFragment,
   type IamUpdateRoleByIdMutation,
   type IamUpdateRoleByIdMutationVariables,
-  type IamUpdateRolesMutation,
-  type IamUpdateRolesMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -76,16 +66,6 @@ export const paginationQuery: TypedDocumentNode<
   }
 `;
 
-export const getQuery: TypedDocumentNode<IamGetRolesQuery, IamGetRolesQueryVariables> = gql`
-  query IamGetRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: iamGetRoles(query: $query, constraint: $constraint) {
-      id
-      ...IamRoleFields
-    }
-  }
-  ${iamRoleFields}
-`;
-
 export const findByIdQuery: TypedDocumentNode<IamFindRoleByIdQuery, IamFindRoleByIdQueryVariables> =
   gql`
     query IamFindRoleById($id: ID, $constraint: QueryStatementInput) {
@@ -97,16 +77,6 @@ export const findByIdQuery: TypedDocumentNode<IamFindRoleByIdQuery, IamFindRoleB
     ${iamRoleFields}
   `;
 
-export const findQuery: TypedDocumentNode<IamFindRoleQuery, IamFindRoleQueryVariables> = gql`
-  query IamFindRole($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: iamFindRole(query: $query, constraint: $constraint) {
-      id
-      ...IamRoleFields
-    }
-  }
-  ${iamRoleFields}
-`;
-
 export const createMutation: TypedDocumentNode<
   IamCreateRoleMutation,
   IamCreateRoleMutationVariables
@@ -117,15 +87,6 @@ export const createMutation: TypedDocumentNode<
     }
   }
   ${iamRoleFields}
-`;
-
-export const insertMutation: TypedDocumentNode<
-  IamCreateRolesMutation,
-  IamCreateRolesMutationVariables
-> = gql`
-  mutation IamCreateRoles($payload: [IamCreateRoleInput]!) {
-    iamCreateRoles(payload: $payload)
-  }
 `;
 
 export const updateByIdMutation: TypedDocumentNode<
@@ -140,40 +101,12 @@ export const updateByIdMutation: TypedDocumentNode<
   ${iamRoleFields}
 `;
 
-export const updateMutation: TypedDocumentNode<
-  IamUpdateRolesMutation,
-  IamUpdateRolesMutationVariables
-> = gql`
-  mutation IamUpdateRoles(
-    $payload: IamUpdateRolesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateRoles(payload: $payload, query: $query, constraint: $constraint) {
-      ...IamRoleFields
-    }
-  }
-  ${iamRoleFields}
-`;
-
 export const deleteByIdMutation: TypedDocumentNode<
   IamDeleteRoleByIdMutation,
   IamDeleteRoleByIdMutationVariables
 > = gql`
   mutation IamDeleteRoleById($id: ID!, $constraint: QueryStatementInput) {
     iamDeleteRoleById(id: $id, constraint: $constraint) {
-      ...IamRoleFields
-    }
-  }
-  ${iamRoleFields}
-`;
-
-export const deleteMutation: TypedDocumentNode<
-  IamDeleteRolesMutation,
-  IamDeleteRolesMutationVariables
-> = gql`
-  mutation IamDeleteRoles($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    iamDeleteRoles(query: $query, constraint: $constraint) {
       ...IamRoleFields
     }
   }

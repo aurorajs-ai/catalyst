@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSampleDto } from '@api/iam/baseline-view/index.js';
+import { IamDeleteBaselineViewByIdHandler } from '@app/iam/baseline-view/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Delete, Param } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-view')
+@Controller('iam/baseline-view/delete')
+export class IamDeleteBaselineViewByIdController {
+  constructor(
+    private readonly handler: IamDeleteBaselineViewByIdHandler,
+  ) {}
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete baseline-view by id' })
+  @ApiOkResponse({ description: 'The record has been deleted successfully.', type: IamBaselineViewDto })
+    async main(
+            @Param('id') id: string,
+        @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+          ) {
+    return await this.handler.main(
+                  id,
+            constraint,
+      {
+        timezone,
+                      },
+    );
+  }
+}

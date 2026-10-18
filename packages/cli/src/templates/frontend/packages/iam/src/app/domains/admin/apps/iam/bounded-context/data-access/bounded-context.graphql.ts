@@ -7,24 +7,16 @@ import {
   type IamBoundedContextFieldsFragment,
   type IamCreateBoundedContextMutation,
   type IamCreateBoundedContextMutationVariables,
-  type IamCreateBoundedContextsMutation,
-  type IamCreateBoundedContextsMutationVariables,
   type IamDeleteBoundedContextByIdMutation,
   type IamDeleteBoundedContextByIdMutationVariables,
-  type IamDeleteBoundedContextsMutation,
-  type IamDeleteBoundedContextsMutationVariables,
   type IamFindBoundedContextByIdQuery,
   type IamFindBoundedContextByIdQueryVariables,
-  type IamFindBoundedContextQuery,
-  type IamFindBoundedContextQueryVariables,
   type IamGetBoundedContextsQuery,
   type IamGetBoundedContextsQueryVariables,
   type IamPaginateBoundedContextsQuery,
   type IamPaginateBoundedContextsQueryVariables,
   type IamUpdateBoundedContextByIdMutation,
   type IamUpdateBoundedContextByIdMutationVariables,
-  type IamUpdateBoundedContextsMutation,
-  type IamUpdateBoundedContextsMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -81,19 +73,6 @@ export const findByIdQuery: TypedDocumentNode<
   ${iamBoundedContextFields}
 `;
 
-export const findQuery: TypedDocumentNode<
-  IamFindBoundedContextQuery,
-  IamFindBoundedContextQueryVariables
-> = gql`
-  query IamFindBoundedContext($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: iamFindBoundedContext(query: $query, constraint: $constraint) {
-      id
-      ...IamBoundedContextFields
-    }
-  }
-  ${iamBoundedContextFields}
-`;
-
 export const createMutation: TypedDocumentNode<
   IamCreateBoundedContextMutation,
   IamCreateBoundedContextMutationVariables
@@ -104,15 +83,6 @@ export const createMutation: TypedDocumentNode<
     }
   }
   ${iamBoundedContextFields}
-`;
-
-export const insertMutation: TypedDocumentNode<
-  IamCreateBoundedContextsMutation,
-  IamCreateBoundedContextsMutationVariables
-> = gql`
-  mutation IamCreateBoundedContexts($payload: [IamCreateBoundedContextInput]!) {
-    iamCreateBoundedContexts(payload: $payload)
-  }
 `;
 
 export const updateByIdMutation: TypedDocumentNode<
@@ -130,40 +100,12 @@ export const updateByIdMutation: TypedDocumentNode<
   ${iamBoundedContextFields}
 `;
 
-export const updateMutation: TypedDocumentNode<
-  IamUpdateBoundedContextsMutation,
-  IamUpdateBoundedContextsMutationVariables
-> = gql`
-  mutation IamUpdateBoundedContexts(
-    $payload: IamUpdateBoundedContextsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateBoundedContexts(payload: $payload, query: $query, constraint: $constraint) {
-      ...IamBoundedContextFields
-    }
-  }
-  ${iamBoundedContextFields}
-`;
-
 export const deleteByIdMutation: TypedDocumentNode<
   IamDeleteBoundedContextByIdMutation,
   IamDeleteBoundedContextByIdMutationVariables
 > = gql`
   mutation IamDeleteBoundedContextById($id: ID!, $constraint: QueryStatementInput) {
     iamDeleteBoundedContextById(id: $id, constraint: $constraint) {
-      ...IamBoundedContextFields
-    }
-  }
-  ${iamBoundedContextFields}
-`;
-
-export const deleteMutation: TypedDocumentNode<
-  IamDeleteBoundedContextsMutation,
-  IamDeleteBoundedContextsMutationVariables
-> = gql`
-  mutation IamDeleteBoundedContexts($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    iamDeleteBoundedContexts(query: $query, constraint: $constraint) {
       ...IamBoundedContextFields
     }
   }

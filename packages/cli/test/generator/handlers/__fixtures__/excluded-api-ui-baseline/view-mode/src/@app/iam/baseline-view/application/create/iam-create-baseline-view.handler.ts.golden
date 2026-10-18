@@ -1,0 +1,40 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample, IamCreateBaselineViewInput } from '@api/graphql.js';
+import { IamCreateBaselineViewService } from '@app/iam/baseline-view/application/create/iam-create-baseline-view.service.js';
+import { IamFindBaselineViewByIdService } from '@app/iam/baseline-view/application/find/iam-find-baseline-view-by-id.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-view/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamCreateBaselineViewHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: IamCreateBaselineViewService,
+    private readonly findByIdService: IamFindBaselineViewByIdService,
+  ) {}
+
+  @EmitEvent('iam.baselineView.created')
+  @ApplySchema({ schema: IamBaselineSampleFieldSchema, operation: 'create' })
+  async main(
+    payload: IamCreateBaselineViewInput,
+            handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineView>
+  {
+    await this.createService.main(
+      payload,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(
+            payload.id,
+            {},
+      handlerMeta,
+    );
+  }
+}

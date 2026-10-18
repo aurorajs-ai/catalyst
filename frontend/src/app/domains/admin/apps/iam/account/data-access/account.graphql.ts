@@ -17,16 +17,12 @@ import {
   type IamCreateAccountMutationVariables,
   type IamDeleteAccountByIdMutation,
   type IamDeleteAccountByIdMutationVariables,
-  type IamDeleteAccountsMutation,
-  type IamDeleteAccountsMutationVariables,
   type IamDisableTwoFactorMeAccountMutation,
   type IamDisableTwoFactorMeAccountMutationVariables,
   type IamEnrollTwoFactorMeAccountMutation,
   type IamEnrollTwoFactorMeAccountMutationVariables,
   type IamFindAccountByIdQuery,
   type IamFindAccountByIdQueryVariables,
-  type IamFindAccountQuery,
-  type IamFindAccountQueryVariables,
   type IamGetAccountsQuery,
   type IamGetAccountsQueryVariables,
   type IamMeAccountQuery,
@@ -43,8 +39,6 @@ import {
   type IamResetTwoFactorAccountMutationVariables,
   type IamUpdateAccountByIdMutation,
   type IamUpdateAccountByIdMutationVariables,
-  type IamUpdateAccountsMutation,
-  type IamUpdateAccountsMutationVariables,
   type IamUpdateMeAccountMutation,
   type IamUpdateMeAccountMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -155,16 +149,6 @@ export const findByIdQuery: TypedDocumentNode<
   ${iamAccountFields}
 `;
 
-export const findQuery: TypedDocumentNode<IamFindAccountQuery, IamFindAccountQueryVariables> = gql`
-  query IamFindAccount($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: iamFindAccount(query: $query, constraint: $constraint) {
-      id
-      ...IamAccountFields
-    }
-  }
-  ${iamAccountFields}
-`;
-
 export const createMutation: TypedDocumentNode<
   IamCreateAccountMutation,
   IamCreateAccountMutationVariables
@@ -192,22 +176,6 @@ export const updateByIdMutation: TypedDocumentNode<
   ${iamAccountFields}
 `;
 
-export const updateMutation: TypedDocumentNode<
-  IamUpdateAccountsMutation,
-  IamUpdateAccountsMutationVariables
-> = gql`
-  mutation IamUpdateAccounts(
-    $payload: IamUpdateAccountsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateAccounts(payload: $payload, query: $query, constraint: $constraint) {
-      ...IamAccountFields
-    }
-  }
-  ${iamAccountFields}
-`;
-
 export const deleteByIdMutation: TypedDocumentNode<
   IamDeleteAccountByIdMutation,
   IamDeleteAccountByIdMutationVariables
@@ -220,17 +188,6 @@ export const deleteByIdMutation: TypedDocumentNode<
   ${iamAccountFields}
 `;
 
-export const deleteMutation: TypedDocumentNode<
-  IamDeleteAccountsMutation,
-  IamDeleteAccountsMutationVariables
-> = gql`
-  mutation IamDeleteAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    iamDeleteAccounts(query: $query, constraint: $constraint) {
-      ...IamAccountFields
-    }
-  }
-  ${iamAccountFields}
-`;
 // Queries additionalApis
 export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQueryVariables> = gql`
   query IamMeAccount {

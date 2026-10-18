@@ -53,14 +53,6 @@
       "path": "backend/src/@app/automation/rules-engine-condition/application/paginate/automation-paginate-rules-engine-conditions.service.ts"
     },
     {
-      "integrity": "sha1:af5c94022a9b1f03b2f949adbb2482a4201e27f6",
-      "path": "backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:c716b497bc3c722a3dfebc66fd3db2e44d57bde8",
-      "path": "backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.service.ts"
-    },
-    {
       "integrity": "sha1:d972592379de7b04ea138ba5d9f86b71e43797c8",
       "path": "backend/src/@app/automation/rules-engine-condition/domain/automation-rules-engine-condition.field-schema.ts"
     },
@@ -69,7 +61,7 @@
       "path": "backend/src/@app/automation/rules-engine-condition/domain/index.ts"
     },
     {
-      "integrity": "sha1:b225e618dd6cb7cab2167e3e2c60205731dfc24f",
+      "integrity": "sha1:23c75a468d7a8110adbcb0a8d712b2d4803e146a",
       "path": "backend/src/@app/automation/rules-engine-condition/index.ts"
     },
     {
@@ -89,14 +81,6 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:49e14f265a583ce2e3f4082ddfdb3dec33b6ffc3",
-      "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-create-rules-engine-condition.controller.ts"
-    },
-    {
-      "integrity": "sha1:528edba3dfaf05291ef5d6ee42d227a8cdbaa96d",
-      "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-delete-rules-engine-condition-by-id.controller.ts"
-    },
-    {
       "integrity": "sha1:9b1e85771dc2d84978a8056207cf83e801deb5ac",
       "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-find-rules-engine-condition-by-id.controller.ts"
     },
@@ -113,23 +97,15 @@
       "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-paginate-rules-engine-conditions.controller.ts"
     },
     {
-      "integrity": "sha1:cf9ca1fd91fe0becd6cb9c82e34306484c25dc25",
-      "path": "backend/src/@api/automation/rules-engine-condition/controllers/automation-update-rules-engine-condition-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:ec064a121014d617f6bf517c23f05a8d1bfaf12e",
+      "integrity": "sha1:ab67a7724afc84853a0d23b3da3d97a31cf2b13d",
       "path": "backend/src/@api/automation/rules-engine-condition/dto/automation-rules-engine-condition.dto.ts"
     },
     {
-      "integrity": "sha1:e7dad1927e0e0c5624d2b145b0cc8744015ddf9d",
-      "path": "backend/src/@api/automation/rules-engine-condition/dto/automation-create-rules-engine-condition.dto.ts"
-    },
-    {
-      "integrity": "sha1:1f03d1b3df98d57c6017a7050ad6b12c23882a25",
+      "integrity": "sha1:dbe6490b0ae7537caf210cb6c5bcd00e5bd368e0",
       "path": "backend/src/@api/automation/rules-engine-condition/dto/automation-update-rules-engine-condition-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:cf9632fb8ea25e95798d1ab202d4625630d13228",
+      "integrity": "sha1:7a3c2feeae44fdb1d072fea8c786a33ca9892748",
       "path": "backend/src/@api/automation/rules-engine-condition/dto/automation-update-rules-engine-conditions.dto.ts"
     },
     {
@@ -137,20 +113,12 @@
       "path": "backend/src/@api/automation/rules-engine-condition/dto/index.ts"
     },
     {
-      "integrity": "sha1:9d2fdc548ddf1d6748db4671f6d3a4193b991965",
+      "integrity": "sha1:350209726c890c3faab730539bf991fbb8bd1a86",
       "path": "backend/src/@api/automation/rules-engine-condition/graphql/automation-rules-engine-condition.graphql"
     },
     {
       "integrity": "sha1:a3a5cdf82d29a4a798a6b90c7c6b410dfddd91a2",
       "path": "backend/src/@api/automation/rules-engine-condition/index.ts"
-    },
-    {
-      "integrity": "sha1:5899f470e3d7d41dae64ab2b31a4fc79512abba1",
-      "path": "backend/src/@api/automation/rules-engine-condition/resolvers/automation-create-rules-engine-condition.resolver.ts"
-    },
-    {
-      "integrity": "sha1:397cf1e178c35a39e626a08e6508379d5c3c25f7",
-      "path": "backend/src/@api/automation/rules-engine-condition/resolvers/automation-delete-rules-engine-condition-by-id.resolver.ts"
     },
     {
       "integrity": "sha1:c08cd211dc81a0a2b170db061d8174e7655b8be7",
@@ -167,10 +135,6 @@
     {
       "integrity": "sha1:1c6a0503ccc6f40965d3bb3288153b26cdfdb80c",
       "path": "backend/src/@api/automation/rules-engine-condition/resolvers/automation-paginate-rules-engine-conditions.resolver.ts"
-    },
-    {
-      "integrity": "sha1:9b603637b3a1f6c4deab6045003257a98393aab0",
-      "path": "backend/src/@api/automation/rules-engine-condition/resolvers/automation-update-rules-engine-condition-by-id.resolver.ts"
     }
   ],
   "version": "0.2.0"

@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamFindBaselineDialogByIdHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamFindBaselineDialogByIdResolver
+{
+  constructor(
+    private readonly handler: IamFindBaselineDialogByIdHandler,
+  ) {}
+
+  @Query('iamFindBaselineDialogById')
+    async main(
+            @Args('id') id: string,
+        @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+      ): Promise<IamBaselineDialog>
+  {
+    return await this.handler.main(
+                  id,
+            constraint,
+      {
+        timezone,
+              },
+    );
+  }
+}

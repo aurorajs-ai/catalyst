@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:2e5a8ccf89e6d807f490fab30902c38ec5fcc30b",
+      "integrity": "sha1:7b1c6428486da7491c17924620ded7ab31b5b755",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/tenant.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.detail-config.ts"
     },
     {
-      "integrity": "sha1:53b2d8042356434b8393bec22c690a2e09ec90c1",
+      "integrity": "sha1:3e0aa0711b0ede25602ea085a5e6907f579562cf",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.graphql.ts"
     },
     {

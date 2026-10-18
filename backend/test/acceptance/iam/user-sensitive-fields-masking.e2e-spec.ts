@@ -16,7 +16,7 @@
  * `test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts`
  * — combined with the mocked-JWT-strategy + supertest-over-REST recipe from
  * `test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts`. The REAL
- * `IamCreateUserHandler`, `IamFindUserByIdHandler`, `IamPaginateUsersHandler`,
+ * `IamCreateUserHandler`, `IamPaginateAccountsHandler`,
  * `IamFindAccountByIdHandler` and their REAL `@Format`/`@ApplySchema`-wired field schema run
  * behind the REAL `@Auth` guards; only the auth STRATEGY is swapped (`local-provider`, with
  * `LocalProviderAdapter`/`ACCOUNT_LOADER` overridden) so a JWT `sub` resolves to a fixture
@@ -34,9 +34,8 @@
  * `undefined` into the barrel's exported arrays. See identical note in
  * `hub-app-provisioning.e2e-spec.ts`. Only TYPE-ONLY imports are used at module scope.
  *
- * Case 4 (nested masking via `account.user{}`) IS covered here: `IamFindAccountByIdController`
- * (gated by `iam.account.get`) is already mounted as part of the real `AppModule`, so exercising
- * it costs nothing extra once the module is bootstrapped for the other cases.
+ * Cases 2-4 read the user through `account.user{}` (`iamFindAccountById` and `iamPaginateAccounts`,
+ * gated by `iam.account.get`): the `iam/user` read transports were retired.
  *
  * @see cliter/iam/business-rules/user.md — BR-IAM-USER-001
  */
@@ -78,10 +77,6 @@ const PLAINTEXT_PASSWORD = 'Sentinel-Password-123!';
 const BCRYPT_HASH_PATTERN = /^\$2[aby]?\$\d{2}\$/;
 
 const accountNoPerms = { id: 'e2e-user-masking-no-perms', dPermissions: { all: [] as string[] } };
-const accountWithUserGet = {
-  id: 'e2e-user-masking-with-get',
-  dPermissions: { all: ['iam.user.get'] },
-};
 const accountWithAccountGet = {
   id: 'e2e-user-masking-with-account-get',
   dPermissions: { all: ['iam.account.get'] },
@@ -94,7 +89,6 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
   let previousPublicKeyPath: string | undefined;
 
   let tokenNoPerms: string;
-  let tokenWithUserGet: string;
   let tokenWithAccountGet: string;
 
   let userRepository: IamDrizzleUserRepository;
@@ -126,7 +120,6 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
 
     const accountsBySub: Record<string, unknown> = {
       [accountNoPerms.id]: accountNoPerms,
-      [accountWithUserGet.id]: accountWithUserGet,
       [accountWithAccountGet.id]: accountWithAccountGet,
     };
 
@@ -212,7 +205,6 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
 
     const jwt = new JwtService({ secret: TEST_JWT_SECRET });
     tokenNoPerms = jwt.sign({ sub: accountNoPerms.id });
-    tokenWithUserGet = jwt.sign({ sub: accountWithUserGet.id });
     tokenWithAccountGet = jwt.sign({ sub: accountWithAccountGet.id });
   }, 60_000);
 
@@ -247,66 +239,86 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-009)', () => {
     expect(raw!.password).toMatch(BCRYPT_HASH_PATTERN);
   });
 
-  it('case 2 — REST find-by-id masks the 3 sensitive fields for an account with iam.user.get', async () => {
-    const res = await request(app.getHttpServer())
-      .post(`/iam/user/find/${sentinelUserId}`)
-      .set('Authorization', authHeader(tokenWithUserGet))
-      .expect(200);
+  // The REST and GraphQL reads of `iam/user` were retired (nothing consumed them): the IamUser
+  // aggregate is read only through the `account.user` relation, so that is where masking is proved.
+  const graphqlWith = (token: string | undefined, query: string, variables: object) => {
+    const req = request(app.getHttpServer())
+      .post('/graphql')
+      // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
+      .set('Content-Type', 'application/json');
+    if (token) req.set('Authorization', authHeader(token));
+    return req.send({ query, variables });
+  };
 
-    expect(res.body).not.toHaveProperty('twoFactorAuthenticationSecret');
-    expect(res.body).not.toHaveProperty('rememberToken');
-    expect(res.body).not.toHaveProperty('password');
+  const FIND_ACCOUNT_WITH_USER = `
+    query ($id: ID, $constraint: QueryStatementInput) {
+      iamFindAccountById(id: $id, constraint: $constraint) {
+        id
+        user {
+          id
+          name
+          password
+          rememberToken
+          twoFactorAuthenticationSecret
+        }
+      }
+    }
+  `;
+
+  it('case 2 — account.user (find-by-id) masks the 3 sensitive fields for an account with iam.account.get', async () => {
+    const res = await graphqlWith(tokenWithAccountGet, FIND_ACCOUNT_WITH_USER, {
+      id: sentinelAccountId,
+      constraint: { relations: { user: true } },
+    }).expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+    const { user } = res.body.data.iamFindAccountById;
+    expect(user.twoFactorAuthenticationSecret).toBeNull();
+    expect(user.rememberToken).toBeNull();
+    expect(user.password).toBeNull();
 
     // Non-sensitive fields still come through — masking is field-scoped, not record-scoped.
-    expect(res.body.id).toBe(sentinelUserId);
-    expect(res.body.name).toBe('E2E Sentinel');
+    expect(user.id).toBe(sentinelUserId);
+    expect(user.name).toBe('E2E Sentinel');
   });
 
-  it('case 3 — REST paginate masks the 3 sensitive fields on every row', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/iam/users/paginate')
-      .set('Authorization', authHeader(tokenWithUserGet))
-      // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
-      .set('Content-Type', 'application/json')
-      .send({ query: { where: { id: { eq: sentinelUserId } } } })
-      .expect(200);
+  it('case 3 — account paginate (untyped JSON rows) masks the 3 sensitive fields on the nested user', async () => {
+    const res = await graphqlWith(
+      tokenWithAccountGet,
+      `query ($query: QueryStatementInput) { iamPaginateAccounts(query: $query) { rows } }`,
+      { query: { where: { id: { eq: sentinelAccountId } }, relations: { user: true } } },
+    ).expect(200);
 
-    expect(res.body.rows).toHaveLength(1);
-    const [row] = res.body.rows;
+    expect(res.body.errors).toBeUndefined();
+    const rows = res.body.data.iamPaginateAccounts.rows as Array<{ user: Record<string, unknown> }>;
+    expect(rows).toHaveLength(1);
+    const [row] = rows;
 
-    expect(row).not.toHaveProperty('twoFactorAuthenticationSecret');
-    expect(row).not.toHaveProperty('rememberToken');
-    expect(row).not.toHaveProperty('password');
-    expect(row.id).toBe(sentinelUserId);
+    expect(row.user).not.toHaveProperty('twoFactorAuthenticationSecret');
+    expect(row.user).not.toHaveProperty('rememberToken');
+    expect(row.user).not.toHaveProperty('password');
+    expect(row.user.id).toBe(sentinelUserId);
+    expect(JSON.stringify(res.body)).not.toContain(TWO_FA_SENTINEL);
+    expect(JSON.stringify(res.body)).not.toContain(REMEMBER_TOKEN_SENTINEL);
   });
 
-  it('case 4 — nested masking: account.user{} recurses @Format over the related IamUser', async () => {
-    const res = await request(app.getHttpServer())
-      .post(`/iam/account/find/${sentinelAccountId}`)
-      .set('Authorization', authHeader(tokenWithAccountGet))
-      // Same `mime`-mock constraint as case 3 above — explicit Content-Type required for `.send()`.
-      .set('Content-Type', 'application/json')
-      .send({ constraint: { relations: { user: true } } })
-      .expect(200);
+  it('case 4 — no iam.account.get permission: rejected with 403 before reaching the sensitive data', async () => {
+    const res = await graphqlWith(tokenNoPerms, FIND_ACCOUNT_WITH_USER, {
+      id: sentinelAccountId,
+      constraint: { relations: { user: true } },
+    }).expect(200); // GraphQL transport: errors travel in the body, HTTP status stays 200
 
-    expect(res.body.user).toBeDefined();
-    expect(res.body.user).not.toHaveProperty('twoFactorAuthenticationSecret');
-    expect(res.body.user).not.toHaveProperty('rememberToken');
-    expect(res.body.user).not.toHaveProperty('password');
-    expect(res.body.user.name).toBe('E2E Sentinel');
-  });
-
-  it('case 5 — no iam.user.get permission: rejected with 403 before reaching the sensitive data', async () => {
-    const res = await request(app.getHttpServer())
-      .post(`/iam/user/find/${sentinelUserId}`)
-      .set('Authorization', authHeader(tokenNoPerms))
-      .expect(403);
-
-    expect(res.body.statusCode).toBe(403);
-    expect(res.body).not.toHaveProperty('twoFactorAuthenticationSecret');
+    expect(res.body.data?.iamFindAccountById).toBeFalsy();
+    expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+    expect(JSON.stringify(res.body)).not.toContain('twoFactorAuthenticationSecret":"');
   });
 
   it('rejects an unauthenticated request with 401 (no token at all)', async () => {
-    await request(app.getHttpServer()).post(`/iam/user/find/${sentinelUserId}`).expect(401);
+    const res = await graphqlWith(undefined, FIND_ACCOUNT_WITH_USER, {
+      id: sentinelAccountId,
+    }).expect(200);
+
+    expect(res.body.data?.iamFindAccountById).toBeFalsy();
+    expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(401);
   });
 });

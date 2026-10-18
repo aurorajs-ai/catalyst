@@ -21,13 +21,11 @@ import { IamCountAccountService } from './application/count/iam-count-account.se
 import { IamCreateAccountService } from './application/create/iam-create-account.service.js';
 import { IamCreateAccountsService } from './application/create/iam-create-accounts.service.js';
 import { IamDeleteAccountByIdService } from './application/delete/iam-delete-account-by-id.service.js';
-import { IamDeleteAccountsService } from './application/delete/iam-delete-accounts.service.js';
 import { IamFindAccountByIdService } from './application/find/iam-find-account-by-id.service.js';
 import { IamFindAccountService } from './application/find/iam-find-account.service.js';
 import { IamGetAccountsService } from './application/get/iam-get-accounts.service.js';
 import { IamPaginateAccountsService } from './application/paginate/iam-paginate-accounts.service.js';
 import { IamUpdateAccountByIdService } from './application/update/iam-update-account-by-id.service.js';
-import { IamUpdateAccountsService } from './application/update/iam-update-accounts.service.js';
 
 // 4 - import handlers
 import { IamActivateTwoFactorMeAccountHandler } from './application/activate-two-factor-me/iam-activate-two-factor-me-account.handler.js';
@@ -37,7 +35,6 @@ import { IamCheckUniqueUsernameAccountHandler } from './application/check-unique
 import { IamCountAccountHandler } from './application/count/iam-count-account.handler.js';
 import { IamCreateAccountHandler } from './application/create/iam-create-account.handler.js';
 import { IamDeleteAccountByIdHandler } from './application/delete/iam-delete-account-by-id.handler.js';
-import { IamDeleteAccountsHandler } from './application/delete/iam-delete-accounts.handler.js';
 import { IamDisableTwoFactorMeAccountHandler } from './application/disable-two-factor-me/iam-disable-two-factor-me-account.handler.js';
 import { IamEnrollTwoFactorMeAccountHandler } from './application/enroll-two-factor-me/iam-enroll-two-factor-me-account.handler.js';
 import { IamFindAccountByIdHandler } from './application/find/iam-find-account-by-id.handler.js';
@@ -51,7 +48,6 @@ import { IamRegenerateTwoFactorRecoveryCodesMeAccountHandler } from './applicati
 import { IamResetTwoFactorAccountHandler } from './application/reset-two-factor/iam-reset-two-factor-account.handler.js';
 import { IamUpdateMeAccountHandler } from './application/update-me/iam-update-me-account.handler.js';
 import { IamUpdateAccountByIdHandler } from './application/update/iam-update-account-by-id.handler.js';
-import { IamUpdateAccountsHandler } from './application/update/iam-update-accounts.handler.js';
 
 // 5 - export services
 export {
@@ -59,13 +55,11 @@ export {
   IamCreateAccountService,
   IamCreateAccountsService,
   IamDeleteAccountByIdService,
-  IamDeleteAccountsService,
   IamFindAccountByIdService,
   IamFindAccountService,
   IamGetAccountsService,
   IamPaginateAccountsService,
   IamUpdateAccountByIdService,
-  IamUpdateAccountsService,
 };
 
 // 6 - export handlers
@@ -77,7 +71,6 @@ export {
   IamCountAccountHandler,
   IamCreateAccountHandler,
   IamDeleteAccountByIdHandler,
-  IamDeleteAccountsHandler,
   IamDisableTwoFactorMeAccountHandler,
   IamEnrollTwoFactorMeAccountHandler,
   IamFindAccountByIdHandler,
@@ -90,7 +83,6 @@ export {
   IamRegenerateTwoFactorRecoveryCodesMeAccountHandler,
   IamResetTwoFactorAccountHandler,
   IamUpdateAccountByIdHandler,
-  IamUpdateAccountsHandler,
   IamUpdateMeAccountHandler,
 };
 
@@ -102,9 +94,7 @@ export const IamAccountHandlers = [
   IamFindAccountByIdHandler,
   IamFindAccountHandler,
   IamUpdateAccountByIdHandler,
-  IamUpdateAccountsHandler,
   IamDeleteAccountByIdHandler,
-  IamDeleteAccountsHandler,
   IamMeAccountHandler,
   IamUpdateMeAccountHandler,
   IamChangePasswordMeAccountHandler,
@@ -128,7 +118,5 @@ export const IamAccountServices = [
   IamFindAccountByIdService,
   IamCountAccountService,
   IamUpdateAccountByIdService,
-  IamUpdateAccountsService,
   IamDeleteAccountByIdService,
-  IamDeleteAccountsService,
 ];

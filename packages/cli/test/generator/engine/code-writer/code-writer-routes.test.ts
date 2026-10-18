@@ -276,6 +276,99 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userListResolver');
     });
 
+    it('paginate excluded, view mode: no list route and no ListResolver import, /new and /edit/:id still inserted', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', false, ['paginate']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user'");
+      expect(out).not.to.contain('userListResolver');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('findById excluded, view mode: omits every detail route (no detail component, no DetailResolver), keeps the list route', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', true, ['findById']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).not.to.contain('user-detail.component');
+    });
+
+    it('findById excluded from [rest] only, view mode: the detail routes stay', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', false, [
+        { layers: ['rest'], operation: 'findById' },
+      ]).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('reconciliation: findById later excluded removes the stale /new and /edit/:id routes', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false, ['findById']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain('user-detail.component');
+    });
+
+    it('reconciliation: paginate later excluded removes the stale list route and its ListResolver import, keeps the detail routes', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      expect(readRoutes(sandbox.srcDir, 'iam')).to.contain('userListResolver');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', false, ['paginate']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user',");
+      expect(out).not.to.contain('user-list.component');
+      expect(out).not.to.contain('userListResolver');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('reconciliation: paginate later excluded in dialog mode removes the stale list route', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog', false, ['paginate']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user'");
+      expect(out).not.to.contain('userListResolver');
+    });
+
+    it('reconciliation: paginate later excluded leaves a hand-written route at the list path untouched (ownership)', async () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';\n\nexport const iamRoutes: Routes = [\n  {\n    path: 'user',\n    loadComponent: () => import('./user/custom-user-page.component'),\n  },\n];\n`,
+      );
+
+      await makeCodeWriter(sandbox.srcDir, 'dialog', false, ['paginate']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).to.contain('custom-user-page.component');
+    });
+
     // add-excluded-operation-layers: the route belongs to the `ui` layer.
     it('create excluded from [api, ui], view mode: omits /new and the i18n variant, keeps /edit/:id', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');

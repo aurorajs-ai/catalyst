@@ -28,8 +28,8 @@ type Mutation {
   Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
   the JWT-authenticated caller. Guarded by `@Auth('oAuth.credential.impersonalize')`. Refuses
   (403 Forbidden) impersonating a peer permission holder, chaining impersonations, or
-  self-impersonation; refuses (404/400) an unusable target. Delegates to the same composite
-  handler as `POST /api/o-auth/impersonate`.
+  self-impersonation; refuses (404/400) an unusable target. Delegates to the impersonate-token
+  composite handler.
   """
   oAuthCreateImpersonateToken(
     payload: OAuthCreateImpersonateTokenInput!

@@ -93,9 +93,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/state-machine-category/dto/automation-create-state-machine-category.dto.ts
-  - src/@api/automation/state-machine-category/controllers/automation-delete-state-machine-category-by-id.controller.ts
-  - src/@api/automation/state-machine-category/resolvers/automation-delete-state-machine-category-by-id.resolver.ts
-  - src/@app/automation/state-machine-category/application/delete/automation-delete-state-machine-category-by-id.handler.ts
-  - src/@app/automation/state-machine-category/application/delete/automation-delete-state-machine-category-by-id.service.ts

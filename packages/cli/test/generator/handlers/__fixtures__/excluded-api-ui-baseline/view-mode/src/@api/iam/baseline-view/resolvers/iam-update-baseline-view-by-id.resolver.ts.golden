@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample, IamUpdateBaselineViewByIdInput } from '@api/graphql.js';
+import { IamUpdateBaselineViewByIdHandler } from '@app/iam/baseline-view/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamUpdateBaselineViewByIdResolver
+{
+  constructor(
+    private readonly handler: IamUpdateBaselineViewByIdHandler,
+  ) {}
+
+  @Mutation('iamUpdateBaselineViewById')
+    async main(
+    @Args('payload') payload: IamUpdateBaselineViewByIdInput,
+        @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+          ): Promise<IamBaselineView>
+  {
+    return await this.handler.main(
+      payload,
+            constraint,
+      {
+        timezone,
+                      },
+    );
+  }
+}

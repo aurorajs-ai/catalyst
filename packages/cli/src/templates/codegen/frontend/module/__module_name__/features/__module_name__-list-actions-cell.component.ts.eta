@@ -15,7 +15,8 @@
   // for `updateById` — the Edit button/lápiz and its input/method are omitted
   // when the aggregate excludes the update operation. Independent from
   // deleteByIdExcluded above.
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
+  /* Edit opens the detail side, which needs `findById` in the `ui` layer (see the list template). */
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !it.filters.isDetailAvailable(it.schema);
 
   const lucideIcons = ['lucideMoreHorizontal'];
   if (!updateByIdExcluded) lucideIcons.push('lucidePencil');

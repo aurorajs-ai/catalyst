@@ -9,14 +9,8 @@ import {
   type OAuthCreateAuthorizationCodeMutationVariables,
   type OAuthDeleteAuthorizationCodeByIdMutation,
   type OAuthDeleteAuthorizationCodeByIdMutationVariables,
-  type OAuthDeleteAuthorizationCodesMutation,
-  type OAuthDeleteAuthorizationCodesMutationVariables,
   type OAuthFindAuthorizationCodeByIdQuery,
   type OAuthFindAuthorizationCodeByIdQueryVariables,
-  type OAuthFindAuthorizationCodeQuery,
-  type OAuthFindAuthorizationCodeQueryVariables,
-  type OAuthGetAuthorizationCodesQuery,
-  type OAuthGetAuthorizationCodesQueryVariables,
   type OAuthPaginateAuthorizationCodesQuery,
   type OAuthPaginateAuthorizationCodesQueryVariables,
   type OAuthUpdateAuthorizationCodeByIdMutation,
@@ -74,38 +68,12 @@ export const paginationQuery: TypedDocumentNode<
   }
 `;
 
-export const getQuery: TypedDocumentNode<
-  OAuthGetAuthorizationCodesQuery,
-  OAuthGetAuthorizationCodesQueryVariables
-> = gql`
-  query OAuthGetAuthorizationCodes($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: oAuthGetAuthorizationCodes(query: $query, constraint: $constraint) {
-      id
-      ...OAuthAuthorizationCodeFields
-    }
-  }
-  ${oAuthAuthorizationCodeFields}
-`;
-
 export const findByIdQuery: TypedDocumentNode<
   OAuthFindAuthorizationCodeByIdQuery,
   OAuthFindAuthorizationCodeByIdQueryVariables
 > = gql`
   query OAuthFindAuthorizationCodeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindAuthorizationCodeById(id: $id, constraint: $constraint) {
-      id
-      ...OAuthAuthorizationCodeFields
-    }
-  }
-  ${oAuthAuthorizationCodeFields}
-`;
-
-export const findQuery: TypedDocumentNode<
-  OAuthFindAuthorizationCodeQuery,
-  OAuthFindAuthorizationCodeQueryVariables
-> = gql`
-  query OAuthFindAuthorizationCode($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: oAuthFindAuthorizationCode(query: $query, constraint: $constraint) {
       id
       ...OAuthAuthorizationCodeFields
     }
@@ -146,21 +114,6 @@ export const deleteByIdMutation: TypedDocumentNode<
 > = gql`
   mutation OAuthDeleteAuthorizationCodeById($id: ID!, $constraint: QueryStatementInput) {
     oAuthDeleteAuthorizationCodeById(id: $id, constraint: $constraint) {
-      ...OAuthAuthorizationCodeFields
-    }
-  }
-  ${oAuthAuthorizationCodeFields}
-`;
-
-export const deleteMutation: TypedDocumentNode<
-  OAuthDeleteAuthorizationCodesMutation,
-  OAuthDeleteAuthorizationCodesMutationVariables
-> = gql`
-  mutation OAuthDeleteAuthorizationCodes(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    oAuthDeleteAuthorizationCodes(query: $query, constraint: $constraint) {
       ...OAuthAuthorizationCodeFields
     }
   }

@@ -1,5 +1,5 @@
 import type { HandlerMeta, QueryStatement, WhereClause } from '@aurorajs.dev/core-back';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, HttpStatus } from '@nestjs/common';
 
 /**
  * `HandlerMeta.meta.managedBy` convention (design D2 of add-iam-managed-by):
@@ -41,6 +41,7 @@ export function iamAssertManagedRecordWritable(
   if (recordManagedBy === callerManagedBy) return;
 
   throw new ConflictException({
+    statusCode: HttpStatus.CONFLICT,
     message: `This record is managed by "${recordManagedBy}" and cannot be written by another caller`,
     translation: 'iam.error.managedRecordLocked',
     placeholders: { managedBy: recordManagedBy },

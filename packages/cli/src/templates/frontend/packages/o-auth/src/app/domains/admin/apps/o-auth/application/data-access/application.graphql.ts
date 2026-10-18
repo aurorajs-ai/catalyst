@@ -11,8 +11,6 @@ import {
   type OAuthDeleteApplicationByIdMutationVariables,
   type OAuthFindApplicationByIdQuery,
   type OAuthFindApplicationByIdQueryVariables,
-  type OAuthFindApplicationQuery,
-  type OAuthFindApplicationQueryVariables,
   type OAuthGetApplicationsQuery,
   type OAuthGetApplicationsQueryVariables,
   type OAuthPaginateApplicationsQuery,
@@ -81,19 +79,6 @@ export const findByIdQuery: TypedDocumentNode<
 > = gql`
   query OAuthFindApplicationById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindApplicationById(id: $id, constraint: $constraint) {
-      id
-      ...OAuthApplicationFields
-    }
-  }
-  ${oAuthApplicationFields}
-`;
-
-export const findQuery: TypedDocumentNode<
-  OAuthFindApplicationQuery,
-  OAuthFindApplicationQueryVariables
-> = gql`
-  query OAuthFindApplication($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: oAuthFindApplication(query: $query, constraint: $constraint) {
       id
       ...OAuthApplicationFields
     }

@@ -143,28 +143,3 @@ input IamUpdateUsersInput {
   rememberToken: GraphQLString
   meta: JSON
 }
-type Query {
-  iamFindUser(query: QueryStatementInput, constraint: QueryStatementInput): IamUser
-
-  iamFindUserById(id: ID, constraint: QueryStatementInput): IamUser
-
-  iamGetUsers(query: QueryStatementInput, constraint: QueryStatementInput): [IamUser]!
-
-  iamPaginateUsers(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
-
-  iamCountUser(query: QueryStatementInput, constraint: QueryStatementInput): Int
-}
-
-type Mutation {
-  iamUpdateUserById(payload: IamUpdateUserByIdInput!, constraint: QueryStatementInput): IamUser
-
-  iamUpdateUsers(
-    payload: IamUpdateUsersInput!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamUser]!
-
-  iamDeleteUserById(id: ID!, constraint: QueryStatementInput): IamUser
-
-  iamDeleteUsers(query: QueryStatementInput, constraint: QueryStatementInput): [IamUser]!
-}
