@@ -78,7 +78,7 @@ The CLI SHALL accept only a private key file that the OpenSSH client can read. W
 - **THEN** the command fails without prompting, and the error tells the developer to run `ssh-add` with that key
 
 ### Requirement: Remote execution never exposes secrets
-Every remote command SHALL run over the OpenSSH client in non-interactive mode, with key authentication only. The CLI MUST pass arguments without local shell interpolation and MUST deliver secrets (the sudo password, the Coolify admin password) through the standard input of the remote process. A secret MUST NOT appear in a local or remote process argument list, in an environment variable visible to the local process list, in the CLI log file, in console output, or in a file written to disk in clear text by the CLI. The only clear-text copy is Coolify's own `/data/coolify/source/.env`, which holds `ROOT_USER_PASSWORD` by Coolify's design (root-only directory); the CLI writes no other file with a secret, and Ansible module arguments never carry one. On first contact, an unknown host key MUST be recorded. When a recorded host key changes, the connection MUST be refused.
+Every remote command SHALL run over the OpenSSH client in non-interactive mode, with key authentication only. The CLI MUST pass arguments without local shell interpolation and MUST deliver secrets (the sudo password, the Coolify admin password, and the secrets of the other capabilities that run over this channel) through the standard input of the remote process. A secret MUST NOT appear in a local or remote process argument list, in an environment variable visible to the local process list, in the CLI log file, in console output, or in a file written to disk in clear text by the CLI. The clear-text copies allowed on the server are Coolify's own `/data/coolify/source/.env`, which holds `ROOT_USER_PASSWORD` by Coolify's design (root-only directory), and the files that a capability names as its own allowed copy: the deploy token file (`cli-app-deployment`) and the backup destination configuration (`cli-backups`). The CLI writes no other file with a secret, and Ansible module arguments never carry one. On first contact, an unknown host key MUST be recorded. When a recorded host key changes, the connection MUST be refused.
 
 #### Scenario: Secret absent from logs and argv
 - **WHEN** provisioning runs with a sudo password and a Coolify admin password
@@ -120,7 +120,10 @@ For each distinct server of the selected environments, `catalyst provision` with
 - Docker networks allocated only from the declared `deployment.host.docker_address_pool`;
 - Docker and Coolify installed at exactly the declared Coolify version, with Coolify auto-update disabled, the declared admin account created, and Coolify's record of its own host using the declared SSH port;
 - Coolify's REST API enabled, reachable only from the server itself (port 8000 stays closed from outside);
-- a deploy account `catalyst-deploy` with a locked password, no sudo rights and no membership in the `docker` group. Its `authorized_keys` hold exactly one entry per project and environment on the server (the deploy identity `<project>.<env>`, so projects that share a server do not collide), each carrying `restrict` and a forced command that runs the CLI-shipped deploy script for that identity. The deploy script itself is present, owned by root and not writable by the deploy account.
+- a deploy account `catalyst-deploy` with a locked password, no sudo rights and no membership in the `docker` group. Its `authorized_keys` hold exactly one entry per project and environment on the server (the deploy identity `<project>.<env>`, so projects that share a server do not collide), each carrying `restrict` and a forced command that runs the CLI-shipped deploy script for that identity. The deploy script itself is present, owned by root and not writable by the deploy account;
+- rclone at exactly the version pinned by the CLI, and the CLI-shipped backup script, owned by root and writable by no other account;
+- for each selected environment that declares `backups` (capability `cli-backups`), a timer for its deploy identity that runs the backup script at the declared `schedule`. Each schedule is validated with `systemd-analyze calendar` before any timer is written, and an invalid one stops the run with an error that names the environment and the expression. A selected environment without `backups` has no timer. The timer of an identity that is not part of the run is left untouched, so projects that share a server keep their own timers;
+- when the project's backup destination is `sftp`, its declared `host_key` in a `known_hosts` file of that project, owned by root and readable only by root.
 
 #### Scenario: Fresh server
 - **WHEN** provisioning runs against a fresh Ubuntu 24.04 server
@@ -165,6 +168,14 @@ For each distinct server of the selected environments, `catalyst provision` with
 #### Scenario: Entry of the earlier environment-only format
 - **WHEN** the deploy account's `authorized_keys` hold an entry whose forced command and comment carry an environment name with no project
 - **THEN** `catalyst provision audit` reports it as drift, and the next `catalyst provision` of any project on that server removes it
+
+#### Scenario: Invalid backup schedule
+- **WHEN** a selected environment declares `backups` with `schedule: "every night"`
+- **THEN** provisioning stops with a non-zero exit, the error names the environment and `every night`, and no backup timer is written by the run
+
+#### Scenario: Backup timer edited by hand
+- **WHEN** someone changed the `OnCalendar` line of a declared backup timer, or edited the backup script, on a provisioned server
+- **THEN** `catalyst provision audit` reports the backup item as drift and exits non-zero without changing the server, and a following `catalyst provision` restores the declared timer and the shipped script
 
 ### Requirement: Key-only SSH is applied without locking the developer out
 Provisioning SHALL disable SSH password authentication only after a key-based login with the declared user and key has succeeded in the same run. Before reloading the SSH daemon, it MUST validate the new configuration. After the reload, it MUST open a fresh key-based connection to confirm access before it reports success.
