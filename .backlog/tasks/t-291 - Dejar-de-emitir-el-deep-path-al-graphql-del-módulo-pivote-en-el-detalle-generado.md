@@ -3,17 +3,17 @@ id: T-291
 title: >-
   Dejar de emitir el deep-path al graphql del módulo pivote en el detalle
   generado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-18 20:10'
+updated_date: '2026-10-18 21:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'mode:supervised'
   - 'bc:cli'
-dependencies:
-  - T-255
+dependencies: []
 references:
   - T-235
 priority: low
@@ -50,3 +50,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 21:01
+---
+Dependencia de T-255 retirada: solo existía por el directorio entero de plantillas que T-255 declara. T-255 no tiene diff; su alcance concreto (columns.ts.eta, ColumnDefinition, build-filter-where.ts, filtros por URL) no comparte motivo con el import del graphql del pivote (detail.component.ts.eta:342-345).
+---
+<!-- COMMENTS:END -->
