@@ -95,7 +95,7 @@ const translatedText = (labelI18n: Record<string, string> | null, fallback: stri
  * names none. Their definitions are listed once at boot, because the registrar is static per
  * process, so a definition created after boot appears in the rules only after a restart.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration implements OnApplicationBootstrap {
@@ -268,7 +268,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
    * DATE and BOOLEAN have no engine type of their own and compare as TEXT. MULTISELECT and ENCRYPTED
    * have no comparable form and are not registered.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
    */
   private customField(
     definition: ToolsCustomFieldDefinitionSnapshot,
