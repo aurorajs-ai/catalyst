@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-18 00:37'
+updated_date: '2026-10-18 08:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -92,5 +92,10 @@ Sin consumidor: el resto del inventario, incluidas las cuatro masivas iamUpdateA
 created: 2026-10-18 00:30
 ---
 Puerta de artefactos arquitectónicos (design.md D2): el responsable aprueba de forma explícita el 2026-10-18 partir la capa api de excludedOperations en rest y graphql, con api como atajo de las dos, y ampliar OPERATIONS_PATTERN_PATHS con find, findById, get, paginate, updateById, deleteById y el DTO de create.
+---
+
+created: 2026-10-18 08:44
+---
+Matiz del criterio 1 (judgment-day ronda 1, 2026-10-18): layers: [api, ui] genera lo mismo que antes para toda operación cuyo conjunto de artefactos no cambió. La excepción es create: con api (que incluye rest) ahora también retira su DTO REST, porque el DTO de create pasó a la capa rest. El CHANGELOG lo marca como BREAKING junto al cambio de la forma simple.
 ---
 <!-- COMMENTS:END -->
