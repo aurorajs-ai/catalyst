@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-03 17:58'
-updated_date: '2026-10-18 19:27'
+updated_date: '2026-10-18 19:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -36,8 +36,8 @@ Test command: pnpm --filter aurora-back test src/@app/iam/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El propietario decide si el servidor exige una longitud mínima de contraseña y cuál
-- [ ] #2 Si se exige, todas las rutas que escriben una contraseña (perfil, administración, alta) la rechazan con un error i18n
+- [x] #1 El propietario decide si el servidor exige una longitud mínima de contraseña y cuál
+- [x] #2 Si se exige, todas las rutas que escriben una contraseña (perfil, administración, alta) la rechazan con un error i18n
 - [ ] #3 El propietario decide si cambiar el email desde el perfil exige la contraseña actual
 - [ ] #4 Si se exige, el cambio de email sin la contraseña correcta se rechaza con un error i18n
 <!-- AC:END -->
@@ -49,3 +49,9 @@ Test command: pnpm --filter aurora-back test src/@app/iam/
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión #1 (2026-10-18): el propietario acepta el mínimo actual de 8 caracteres sin clave i18n. Evidencia: el servidor ya lo exige vía PasswordTypeHandler (packages/core-back/src/modules/type-handlers/handlers/password.type-handler.ts:14), invocado por sanitizeRecord (sanitize-record.function.ts:181) en alta (iam-create-user.handler.ts:22, iam-create-users.handler.ts:20), administración y perfil (iam-update-user-by-id.handler.ts:28) y restablecimiento (iam-reset-password-user.handler.ts:47). La premisa de T-229 era incorrecta. #2 sin código: el error queda como texto plano porque el formulario ya valida 8 caracteres antes de enviar.
+<!-- SECTION:NOTES:END -->
