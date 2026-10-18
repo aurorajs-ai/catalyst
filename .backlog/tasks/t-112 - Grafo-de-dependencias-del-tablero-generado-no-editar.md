@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 17:31'
+updated_date: '2026-10-18 17:41'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,7 +49,7 @@ LISTAS — sin dependencias abiertas
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de ACME
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
   T-288 [In Progress] - Separar las reglas de facturas en una tabla de identificación del proveedor y otra de negocio
-  T-289 [To Do] - Retirar del CLI el proveedor de despliegue Plesk
+  T-289 [In Progress] - Retirar del CLI el proveedor de despliegue Plesk
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de ACME y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161

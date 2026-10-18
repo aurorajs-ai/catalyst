@@ -4,7 +4,7 @@ title: Retirar del CLI el proveedor de despliegue Plesk
 status: In Progress
 assignee: []
 created_date: '2026-10-18 17:04'
-updated_date: '2026-10-18 17:28'
+updated_date: '2026-10-18 17:39'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -37,7 +37,7 @@ Test command: pnpm cli:test
 - [ ] #2 El juego de pipeline `github/plesk` y el workflow `.github/workflows/deploy-unified.yml` del monorepo ya no existen, y el espejo del packager queda regenerado
 - [ ] #3 `aurora.example.yaml`, `packages/cli/README.md`, `packages/cli/CLAUDE.md`, `docs/provision.md`, la skill `catalyst-cli` y las specs de OpenSpec no nombran Plesk ni campos que solo usaba Plesk, como `ftp_login`
 - [ ] #4 Los adaptadores que también usa Coolify (IONOS DNS y GitHub CI/CD) siguen funcionando, y `pnpm cli:test` queda en verde
-- [ ] #5 El `aurora.yaml` deja de aceptar las claves que solo lee el camino de Plesk (medido el 2026-10-18 en `src/deploy`): `front`/`back` `ftp_login`, `startup_file`, `dns_record_type` y `dns_value`, y `server.plan`. Una clave retirada en un YAML es un error de validación que la nombra. Se mantienen las que también usa Coolify, como `dns_zone`, `dot_env_enc` y `env_configuration`
+- [ ] #5 El CLI deja de leer las claves que solo usaba el camino de Plesk: `front`/`back` `ftp_login`, `startup_file`, `dns_record_type`, `dns_value` y `server.plan`. Estas claves desaparecen del modelo de `config.ts`. El `aurora.yaml` de la raíz y `aurora.example.yaml` no contienen ninguna de ellas. Se mantienen las que también usa Coolify: `dns_zone`, `dot_env_enc` y `env_configuration`
 - [ ] #6 Las variables de entorno solo de Plesk (`PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY`) desaparecen del código, de la lista de limpieza del entorno de los procesos hijos y de la documentación
 <!-- AC:END -->
 
@@ -48,3 +48,12 @@ Test command: pnpm cli:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 17:39
+---
+2026-10-18 — Decisión del propietario en la exploración: el CLI no añade ninguna comprobación de claves retiradas en el aurora.yaml de cada proyecto; las claves desconocidas se siguen ignorando como hasta ahora. Basta con verificar una vez que el aurora.yaml de la raíz y aurora.example.yaml no contienen claves retiradas. Se reescribe el criterio #5 en consecuencia.
+---
+<!-- COMMENTS:END -->
