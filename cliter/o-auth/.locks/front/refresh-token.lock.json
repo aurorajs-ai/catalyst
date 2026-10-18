@@ -9,15 +9,15 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/refresh-token.columns.ts"
     },
     {
-      "integrity": "sha1:77cbe68a44e9e6847e8e3fa63c75ffa4a4880fa0",
+      "integrity": "sha1:78bf260b5e884754c683bc804a2e4e90014b5ed3",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:2eb65a3c4177c7ceb1ca9c056a2d5d51083ef632",
+      "integrity": "sha1:9754fcbabf8554ad9979310af28773a2dc5a159e",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.graphql.ts"
     },
     {
-      "integrity": "sha1:93f80e5700b877b60044582ae4dc2cc641f0669c",
+      "integrity": "sha1:def29ddab1f6d0e808cdcdd99514801a8ebbc5fb",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.list-config.ts"
     },
     {

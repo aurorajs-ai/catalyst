@@ -13,11 +13,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.detail-config.ts"
     },
     {
-      "integrity": "sha1:5f24d7e0ce7996e643965916d19c3b9b1a9a084c",
+      "integrity": "sha1:8be04e76d533392a1f9412bbdd9ccb57376a954f",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.graphql.ts"
     },
     {
-      "integrity": "sha1:48700aa2375d99d2931cbbdd9b0363c83113fbe5",
+      "integrity": "sha1:bbd3992a05058ded59705cf1693f5b80ad833374",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.list-config.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/index.ts"
     },
     {
-      "integrity": "sha1:347a4e6b4ef688d83346137a9ffbaa8bab4bf514",
+      "integrity": "sha1:2122adb0cf1a26cf36169b74d77a094b1368d344",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-form.component.ts"
     },
     {

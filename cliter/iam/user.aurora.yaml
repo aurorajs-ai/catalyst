@@ -172,13 +172,34 @@ additionalApis:
     resolverType: mutation
     httpMethod: post
 excludedOperations:
+  - count
   - create
   - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - find
+  - operation: findById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - get
   - getRaw
   - max
   - min
+  - paginate
   - sum
+  - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
   - upsert
 excludedFiles:
   - src/@api/iam/user/resolvers/iam-forgot-password-user.resolver.ts

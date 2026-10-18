@@ -26,10 +26,9 @@ import {
 import { OAuthCreateImpersonateTokenService } from './services/o-auth-create-impersonate-token.service.js';
 
 /**
- * Composite handler for the impersonate-token flow — one business flow, two transports
- * (design D1). Both `OAuthCreateImpersonateTokenController` (REST `POST /api/o-auth/impersonate`)
- * and `OAuthCreateImpersonateTokenResolver` (GraphQL `oAuthCreateImpersonateToken` mutation) parse
- * their on-wire shape into an `OAuthCreateImpersonateTokenInput` and call `handler.main(input)`.
+ * Composite handler for the impersonate-token flow (design D1). Its transport,
+ * `OAuthCreateImpersonateTokenResolver` (GraphQL `oAuthCreateImpersonateToken` mutation), parses
+ * its on-wire shape into an `OAuthCreateImpersonateTokenInput` and calls `handler.main(input)`.
  *
  * This handler owns the three anti-escalation vetoes (design D5) and the target
  * existence/active/clientId refusal. It deliberately performs its OWN account load — unlike the

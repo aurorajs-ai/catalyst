@@ -124,11 +124,6 @@ type Mutation {
     payload: SapIntegrationCreateSapEventLogInput!
   ): SapIntegrationSapEventLog
 
-  sapIntegrationUpdateSapEventLogById(
-    payload: SapIntegrationUpdateSapEventLogByIdInput!
-    constraint: QueryStatementInput
-  ): SapIntegrationSapEventLog
-
   sapIntegrationUpdateSapEventLogs(
     payload: SapIntegrationUpdateSapEventLogsInput!
     query: QueryStatementInput

@@ -79,9 +79,22 @@ excludedOperations:
   - create
   - createBatch
   - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - get
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
   - update
   - updateAndIncrement
@@ -90,20 +103,16 @@ excludedOperations:
 excludedFiles:
   - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-token.controller.ts
   - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-tokens.controller.ts
-  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-token-by-id.controller.ts
   - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-tokens.controller.ts
   - src/@api/o-auth/refresh-token/controllers/o-auth-upsert-refresh-token.controller.ts
   - src/@api/o-auth/refresh-token/seeder/o-auth-refresh-token.seeder.ts
   - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-token.resolver.ts
   - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-tokens.resolver.ts
-  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-token-by-id.resolver.ts
   - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-tokens.resolver.ts
   - src/@api/o-auth/refresh-token/resolvers/o-auth-upsert-refresh-token.resolver.ts
   - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.handler.ts
   - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.service.ts
   - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.handler.ts
   - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.service.ts
-  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.handler.ts
-  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-token-by-id.service.ts
   - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.handler.ts
   - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.service.ts

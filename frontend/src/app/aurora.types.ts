@@ -1227,7 +1227,7 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
 
 export type BusinessPartnerPortalExtractionField = {
   __typename?: 'BusinessPartnerPortalExtractionField';
-  /** Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope. Fixed at creation (createOnly). */
+  /** Identifier of the field. For a FIXED entry it is the Aurora (persisted) field name; for a CUSTOM entry it is the key of the custom field definition, whose maximum length is also 64. Unique within its scope and origin: a FIXED and a CUSTOM entry may share a code, because they are different fields (a fixed value is an invoice column, a custom value lives in the custom field store). Fixed at creation (createOnly). */
   code: Scalars['GraphQLString']['output'];
   /** Administrator-written text that tells a model what the field is and where it usually appears in the document. NULL means no context has been written yet. The only column editable after creation. */
   context?: Maybe<Scalars['GraphQLString']['output']>;
@@ -1241,7 +1241,7 @@ export type BusinessPartnerPortalExtractionField = {
   origin: BusinessPartnerPortalExtractionFieldOriginEnum;
   /** Auto-incrementing sequential identifier. Used for internal ordering and optimized queries. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with code it is unique, so the same code may appear once under each scope. Fixed at creation (createOnly). */
+  /** Part of the invoice the field belongs to. HEADER: a field of the purchase invoice header. LINE: a field of an invoice position. Together with origin and code it is unique, so the same code may appear once under each scope and origin. Fixed at creation (createOnly). */
   scope: BusinessPartnerPortalExtractionFieldScopeEnum;
   /** Timestamp of the last modification of the entry. Automatically updated on any field change. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -4776,89 +4776,49 @@ export type Mutation = {
   iamChangePasswordMeAccount: Scalars['Boolean']['output'];
   iamCreateAccount?: Maybe<IamAccount>;
   iamCreateBoundedContext?: Maybe<IamBoundedContext>;
-  iamCreateBoundedContexts: Scalars['Boolean']['output'];
   iamCreatePermission?: Maybe<IamPermission>;
-  iamCreatePermissionRole?: Maybe<IamPermissionRole>;
-  iamCreatePermissions: Scalars['Boolean']['output'];
   iamCreatePermissionsRoles: Scalars['Boolean']['output'];
   iamCreateRole?: Maybe<IamRole>;
-  iamCreateRoleAccount?: Maybe<IamRoleAccount>;
-  iamCreateRoles: Scalars['Boolean']['output'];
-  iamCreateRolesAccounts: Scalars['Boolean']['output'];
   iamCreateTag?: Maybe<IamTag>;
   iamCreateTenant?: Maybe<IamTenant>;
-  iamCreateTenantAccount?: Maybe<IamTenantAccount>;
-  iamCreateTenants: Scalars['Boolean']['output'];
-  iamCreateTenantsAccounts: Scalars['Boolean']['output'];
   iamDeleteAccountById?: Maybe<IamAccount>;
-  iamDeleteAccounts: Array<Maybe<IamAccount>>;
   iamDeleteBoundedContextById?: Maybe<IamBoundedContext>;
-  iamDeleteBoundedContexts: Array<Maybe<IamBoundedContext>>;
   iamDeletePermissionById?: Maybe<IamPermission>;
-  iamDeletePermissionRoleById?: Maybe<IamPermissionRole>;
-  iamDeletePermissions: Array<Maybe<IamPermission>>;
   iamDeletePermissionsRoles: Array<Maybe<IamPermissionRole>>;
-  iamDeleteRoleAccountById?: Maybe<IamRoleAccount>;
   iamDeleteRoleById?: Maybe<IamRole>;
-  iamDeleteRoles: Array<Maybe<IamRole>>;
-  iamDeleteRolesAccounts: Array<Maybe<IamRoleAccount>>;
   iamDeleteTagById?: Maybe<IamTag>;
-  iamDeleteTenantAccountById?: Maybe<IamTenantAccount>;
   iamDeleteTenantById?: Maybe<IamTenant>;
-  iamDeleteTenants: Array<Maybe<IamTenant>>;
-  iamDeleteTenantsAccounts: Array<Maybe<IamTenantAccount>>;
-  iamDeleteUserById?: Maybe<IamUser>;
-  iamDeleteUsers: Array<Maybe<IamUser>>;
   iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
   iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
   iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
   iamResetTwoFactorAccount: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
-  iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
-  iamUpdateBoundedContexts: Array<Maybe<IamBoundedContext>>;
   iamUpdateMeAccount: IamAccount;
   iamUpdatePermissionById?: Maybe<IamPermission>;
-  iamUpdatePermissionRoleById?: Maybe<IamPermissionRole>;
-  iamUpdatePermissions: Array<Maybe<IamPermission>>;
-  iamUpdatePermissionsRoles: Array<Maybe<IamPermissionRole>>;
-  iamUpdateRoleAccountById?: Maybe<IamRoleAccount>;
   iamUpdateRoleById?: Maybe<IamRole>;
-  iamUpdateRoles: Array<Maybe<IamRole>>;
-  iamUpdateRolesAccounts: Array<Maybe<IamRoleAccount>>;
   iamUpdateTagById?: Maybe<IamTag>;
-  iamUpdateTenantAccountById?: Maybe<IamTenantAccount>;
   iamUpdateTenantById?: Maybe<IamTenant>;
-  iamUpdateTenants: Array<Maybe<IamTenant>>;
-  iamUpdateTenantsAccounts: Array<Maybe<IamTenantAccount>>;
-  iamUpdateUserById?: Maybe<IamUser>;
-  iamUpdateUsers: Array<Maybe<IamUser>>;
   lacremCreateShipment?: Maybe<LacremShipment>;
   oAuthCreateApplication?: Maybe<OAuthApplication>;
-  oAuthCreateApplicationClient?: Maybe<OAuthApplicationClient>;
-  oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   /**
    * Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
    * the JWT-authenticated caller. Guarded by `@Auth('oAuth.credential.impersonalize')`. Refuses
    * (403 Forbidden) impersonating a peer permission holder, chaining impersonations, or
-   * self-impersonation; refuses (404/400) an unusable target. Delegates to the same composite
-   * handler as `POST /api/o-auth/impersonate`.
+   * self-impersonation; refuses (404/400) an unusable target. Delegates to the impersonate-token
+   * composite handler.
    */
   oAuthCreateImpersonateToken: OAuthImpersonateTokens;
   oAuthCreateScope?: Maybe<OAuthScope>;
   oAuthDeleteAccessTokenById?: Maybe<OAuthAccessToken>;
   oAuthDeleteApplicationById?: Maybe<OAuthApplication>;
-  oAuthDeleteApplicationClientById?: Maybe<OAuthApplicationClient>;
-  oAuthDeleteApplicationsClients: Array<Maybe<OAuthApplicationClient>>;
   oAuthDeleteAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
-  oAuthDeleteAuthorizationCodes: Array<Maybe<OAuthAuthorizationCode>>;
   oAuthDeleteClientById?: Maybe<OAuthClient>;
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
-  oAuthUpdateApplicationClientById?: Maybe<OAuthApplicationClient>;
   oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
@@ -4954,13 +4914,11 @@ export type Mutation = {
   sapIntegrationDeleteSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
   sapIntegrationDeleteSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationDeleteSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
-  sapIntegrationUpdateSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationUpdateSapEventLogs: Array<Maybe<SapIntegrationSapEventLog>>;
   sapIntegrationUpdateSapPullRecordById?: Maybe<SapIntegrationSapPullRecord>;
   sapIntegrationUpdateSapPullRecords: Array<Maybe<SapIntegrationSapPullRecord>>;
   sapIntegrationUpdateSapPullSourceById?: Maybe<SapIntegrationSapPullSource>;
   sapIntegrationUpdateSapPullSources: Array<Maybe<SapIntegrationSapPullSource>>;
-  sapIntegrationUpdateSapSyncErrorById?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpdateSapSyncErrors: Array<Maybe<SapIntegrationSapSyncError>>;
   sapIntegrationUpdateSapSyncStateById?: Maybe<SapIntegrationSapSyncState>;
   sapIntegrationUpdateSapSyncStates: Array<Maybe<SapIntegrationSapSyncState>>;
@@ -5704,20 +5662,8 @@ export type MutationIamCreateBoundedContextArgs = {
   payload: IamCreateBoundedContextInput;
 };
 
-export type MutationIamCreateBoundedContextsArgs = {
-  payload: Array<InputMaybe<IamCreateBoundedContextInput>>;
-};
-
 export type MutationIamCreatePermissionArgs = {
   payload: IamCreatePermissionInput;
-};
-
-export type MutationIamCreatePermissionRoleArgs = {
-  payload: IamCreatePermissionRoleInput;
-};
-
-export type MutationIamCreatePermissionsArgs = {
-  payload: Array<InputMaybe<IamCreatePermissionInput>>;
 };
 
 export type MutationIamCreatePermissionsRolesArgs = {
@@ -5728,18 +5674,6 @@ export type MutationIamCreateRoleArgs = {
   payload: IamCreateRoleInput;
 };
 
-export type MutationIamCreateRoleAccountArgs = {
-  payload: IamCreateRoleAccountInput;
-};
-
-export type MutationIamCreateRolesArgs = {
-  payload: Array<InputMaybe<IamCreateRoleInput>>;
-};
-
-export type MutationIamCreateRolesAccountsArgs = {
-  payload: Array<InputMaybe<IamCreateRoleAccountInput>>;
-};
-
 export type MutationIamCreateTagArgs = {
   payload: IamCreateTagInput;
 };
@@ -5748,26 +5682,9 @@ export type MutationIamCreateTenantArgs = {
   payload: IamCreateTenantInput;
 };
 
-export type MutationIamCreateTenantAccountArgs = {
-  payload: IamCreateTenantAccountInput;
-};
-
-export type MutationIamCreateTenantsArgs = {
-  payload: Array<InputMaybe<IamCreateTenantInput>>;
-};
-
-export type MutationIamCreateTenantsAccountsArgs = {
-  payload: Array<InputMaybe<IamCreateTenantAccountInput>>;
-};
-
 export type MutationIamDeleteAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationIamDeleteAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamDeleteBoundedContextByIdArgs = {
@@ -5775,25 +5692,9 @@ export type MutationIamDeleteBoundedContextByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type MutationIamDeleteBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationIamDeletePermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationIamDeletePermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  permissionId: Scalars['ID']['input'];
-  roleId: Scalars['ID']['input'];
-};
-
-export type MutationIamDeletePermissionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamDeletePermissionsRolesArgs = {
@@ -5801,25 +5702,9 @@ export type MutationIamDeletePermissionsRolesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type MutationIamDeleteRoleAccountByIdArgs = {
-  accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-  roleId: Scalars['ID']['input'];
-};
-
 export type MutationIamDeleteRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationIamDeleteRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamDeleteRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamDeleteTagByIdArgs = {
@@ -5827,35 +5712,9 @@ export type MutationIamDeleteTagByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type MutationIamDeleteTenantAccountByIdArgs = {
-  accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-  tenantId: Scalars['ID']['input'];
-};
-
 export type MutationIamDeleteTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationIamDeleteTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamDeleteTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamDeleteUserByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationIamDeleteUsersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamDisableTwoFactorMeAccountArgs = {
@@ -5876,21 +5735,9 @@ export type MutationIamUpdateAccountByIdArgs = {
   payload: IamUpdateAccountByIdInput;
 };
 
-export type MutationIamUpdateAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationIamUpdateBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateBoundedContextByIdInput;
-};
-
-export type MutationIamUpdateBoundedContextsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateBoundedContextsInput;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamUpdateMeAccountArgs = {
@@ -5902,43 +5749,9 @@ export type MutationIamUpdatePermissionByIdArgs = {
   payload: IamUpdatePermissionByIdInput;
 };
 
-export type MutationIamUpdatePermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdatePermissionRoleByIdInput;
-};
-
-export type MutationIamUpdatePermissionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdatePermissionsInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamUpdatePermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdatePermissionsRolesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamUpdateRoleAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateRoleAccountByIdInput;
-};
-
 export type MutationIamUpdateRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
-};
-
-export type MutationIamUpdateRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateRolesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamUpdateRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateRolesAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationIamUpdateTagByIdArgs = {
@@ -5946,37 +5759,9 @@ export type MutationIamUpdateTagByIdArgs = {
   payload: IamUpdateTagByIdInput;
 };
 
-export type MutationIamUpdateTenantAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateTenantAccountByIdInput;
-};
-
 export type MutationIamUpdateTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantByIdInput;
-};
-
-export type MutationIamUpdateTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateTenantsInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamUpdateTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateTenantsAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationIamUpdateUserByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUserByIdInput;
-};
-
-export type MutationIamUpdateUsersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateUsersInput;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationLacremCreateShipmentArgs = {
@@ -5985,14 +5770,6 @@ export type MutationLacremCreateShipmentArgs = {
 
 export type MutationOAuthCreateApplicationArgs = {
   payload: OAuthCreateApplicationInput;
-};
-
-export type MutationOAuthCreateApplicationClientArgs = {
-  payload: OAuthCreateApplicationClientInput;
-};
-
-export type MutationOAuthCreateApplicationsClientsArgs = {
-  payload: Array<InputMaybe<OAuthCreateApplicationClientInput>>;
 };
 
 export type MutationOAuthCreateAuthorizationCodeArgs = {
@@ -6021,25 +5798,9 @@ export type MutationOAuthDeleteApplicationByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type MutationOAuthDeleteApplicationClientByIdArgs = {
-  applicationId: Scalars['ID']['input'];
-  clientId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationOAuthDeleteApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationOAuthDeleteAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationOAuthDeleteAuthorizationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationOAuthDeleteClientByIdArgs = {
@@ -6060,11 +5821,6 @@ export type MutationOAuthDeleteScopeByIdArgs = {
 export type MutationOAuthUpdateApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationByIdInput;
-};
-
-export type MutationOAuthUpdateApplicationClientByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: OAuthUpdateApplicationClientByIdInput;
 };
 
 export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
@@ -6508,11 +6264,6 @@ export type MutationSapIntegrationDeleteSapSyncStatesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type MutationSapIntegrationUpdateSapEventLogByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: SapIntegrationUpdateSapEventLogByIdInput;
-};
-
 export type MutationSapIntegrationUpdateSapEventLogsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapEventLogsInput;
@@ -6539,11 +6290,6 @@ export type MutationSapIntegrationUpdateSapPullSourcesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapPullSourcesInput;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationSapIntegrationUpdateSapSyncErrorByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: SapIntegrationUpdateSapSyncErrorByIdInput;
 };
 
 export type MutationSapIntegrationUpdateSapSyncErrorsArgs = {
@@ -6859,9 +6605,9 @@ export type OAuthAuthorizationCode = {
   clientId: Scalars['ID']['output'];
   /** Opaque authorization code string. Cryptographically random, URL-safe. Presented to the client application for exchange via the token endpoint. Must be unique and single-use. */
   code: Scalars['GraphQLString']['output'];
-  /** PKCE code challenge value. Reserved for future PKCE implementation. Will contain the S256 hash of the code verifier sent by public clients (RFC 7636). */
+  /** PKCE code challenge value: the S256 hash of the code verifier (RFC 7636), mandatory on every authorization request and verified when the code is exchanged. Public clients (tokenEndpointAuthMethod NONE) rely on it in place of a secret. */
   codeChallenge?: Maybe<Scalars['GraphQLString']['output']>;
-  /** PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended. */
+  /** PKCE code challenge method. Always 'S256': the authorization endpoint rejects 'plain' and an absent method (RFC 7636). */
   codeChallengeMethod?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the authorization code was created. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -6976,14 +6722,6 @@ export type OAuthCreateClientInput = {
   scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
-/**
- * Write-contract shape for OAuthCredentialCreateCredentialService.main(), used to type the audit-row
- * payload the four issuance writers (PASSWORD, REFRESH_TOKEN, AUTHORIZATION_CODE, IMPERSONATION) pass
- * in. No `Mutation` field references this input — no public write surface is opened by declaring it;
- * it exists solely so the canonical create-input type the codegen expects (`@api/graphql`) is
- * available to import. Shaped like the generator's other create inputs: id + scalars + FK ids, no
- * `rowId`, no audit timestamps, no relation navigation fields.
- */
 export type OAuthCreateCredentialInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
   accountId: Scalars['ID']['input'];
@@ -7036,10 +6774,8 @@ export type OAuthCredential = {
   /** Reference to the IamAccount whose credentials produced this issuance. For IMPERSONATION rows this is the TARGET account (the one being impersonated), not the actor. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time. */
   accountId: Scalars['ID']['output'];
   /** Timestamp when the credential row was created. Equivalent to the moment the token was issued. Indexed for time-range audit queries and for the retention purge job. */
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** Soft-delete timestamp. NULL means active row. The retention job uses hard DELETE (not soft) for storage efficiency, but the column exists to allow ad-hoc soft-deletes by operators if needed before the retention window. */
-  deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. CLIENT_CREDENTIALS = Client Credentials Grant (RFC 6749 §4.4), the token acts as the client's SERVICE account. Indexed for filtering audit queries by grant type. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** OAuth2 grant type used in this issuance. PASSWORD = historical value of rows issued before the password grant was removed; no writer emits it any more and it is kept so those rows still serialize until retention purges them. REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. CLIENT_CREDENTIALS = Client Credentials Grant (RFC 6749 §4.4), the token acts as the client's SERVICE account. Indexed for filtering audit queries by grant type. */
   grantType: OAuthCredentialGrantTypeEnum;
   /** Unique identifier for the credential log entry. UUID v4 format, generated automatically on creation. Primary key. */
   id: Scalars['ID']['output'];
@@ -7054,7 +6790,7 @@ export type OAuthCredential = {
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. Useful for chronological audit queries (ORDER BY rowId DESC LIMIT N is faster than ORDER BY createdAt DESC). */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the credential row was last updated. Credential rows are typically write-once; this column is maintained by Aurora's standard timestamp lifecycle. */
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** User-Agent header sent with the token request. Truncated to 255 characters if longer. Nullable because some clients (curl, internal services) may not send it. Useful in forensics to identify the device or library origin of an issuance. */
   userAgent?: Maybe<Scalars['GraphQLString']['output']>;
 };
@@ -7237,6 +6973,28 @@ export type OAuthUpdateClientsInput = {
   redirect?: InputMaybe<Scalars['GraphQLString']['input']>;
   refreshTokenLifetimeSeconds?: InputMaybe<Scalars['GraphQLInt']['input']>;
   scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type OAuthUpdateCredentialByIdInput = {
+  accessTokenId?: InputMaybe<Scalars['ID']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  grantType?: InputMaybe<OAuthCredentialGrantTypeEnum>;
+  id: Scalars['ID']['input'];
+  impersonatorAccountId?: InputMaybe<Scalars['ID']['input']>;
+  ipAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
+  refreshTokenId?: InputMaybe<Scalars['ID']['input']>;
+  userAgent?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type OAuthUpdateCredentialsInput = {
+  accessTokenId?: InputMaybe<Scalars['ID']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  grantType?: InputMaybe<OAuthCredentialGrantTypeEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  impersonatorAccountId?: InputMaybe<Scalars['ID']['input']>;
+  ipAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
+  refreshTokenId?: InputMaybe<Scalars['ID']['input']>;
+  userAgent?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateRefreshTokenByIdInput = {
@@ -8140,85 +7898,41 @@ export type Query = {
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
-  iamCountUser?: Maybe<Scalars['Int']['output']>;
-  iamFindAccount?: Maybe<IamAccount>;
   iamFindAccountById?: Maybe<IamAccount>;
-  iamFindBoundedContext?: Maybe<IamBoundedContext>;
   iamFindBoundedContextById?: Maybe<IamBoundedContext>;
-  iamFindPermission?: Maybe<IamPermission>;
   iamFindPermissionById?: Maybe<IamPermission>;
-  iamFindPermissionRole?: Maybe<IamPermissionRole>;
-  iamFindPermissionRoleById?: Maybe<IamPermissionRole>;
-  iamFindRole?: Maybe<IamRole>;
-  iamFindRoleAccount?: Maybe<IamRoleAccount>;
-  iamFindRoleAccountById?: Maybe<IamRoleAccount>;
   iamFindRoleById?: Maybe<IamRole>;
-  iamFindTag?: Maybe<IamTag>;
   iamFindTagById?: Maybe<IamTag>;
-  iamFindTenant?: Maybe<IamTenant>;
-  iamFindTenantAccount?: Maybe<IamTenantAccount>;
-  iamFindTenantAccountById?: Maybe<IamTenantAccount>;
   iamFindTenantById?: Maybe<IamTenant>;
-  iamFindUser?: Maybe<IamUser>;
-  iamFindUserById?: Maybe<IamUser>;
   iamGetAccounts: Array<Maybe<IamAccount>>;
   iamGetBoundedContexts: Array<Maybe<IamBoundedContext>>;
-  iamGetPermissions: Array<Maybe<IamPermission>>;
   iamGetPermissionsRoles: Array<Maybe<IamPermissionRole>>;
-  iamGetRoles: Array<Maybe<IamRole>>;
-  iamGetRolesAccounts: Array<Maybe<IamRoleAccount>>;
-  iamGetTags: Array<Maybe<IamTag>>;
   iamGetTenants: Array<Maybe<IamTenant>>;
-  iamGetTenantsAccounts: Array<Maybe<IamTenantAccount>>;
-  iamGetUsers: Array<Maybe<IamUser>>;
   iamMeAccount: IamAccount;
   iamMeAvatarAccount?: Maybe<Scalars['String']['output']>;
   iamMeTwoFactorAccount: IamTwoFactorStatus;
   iamPaginateAccounts: Pagination;
   iamPaginateBoundedContexts: Pagination;
   iamPaginatePermissions: Pagination;
-  iamPaginatePermissionsRoles: Pagination;
   iamPaginateRoles: Pagination;
-  iamPaginateRolesAccounts: Pagination;
   iamPaginateTags: Pagination;
   iamPaginateTenants: Pagination;
-  iamPaginateTenantsAccounts: Pagination;
-  iamPaginateUsers: Pagination;
   lacremFindShipment?: Maybe<LacremShipment>;
   lacremFindShipmentById?: Maybe<LacremShipment>;
   lacremGetShipments: Array<Maybe<LacremShipment>>;
   lacremPaginateShipments: Pagination;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
-  oAuthFindAccessToken?: Maybe<OAuthAccessToken>;
-  oAuthFindAccessTokenById?: Maybe<OAuthAccessToken>;
-  oAuthFindApplication?: Maybe<OAuthApplication>;
   oAuthFindApplicationById?: Maybe<OAuthApplication>;
-  oAuthFindApplicationClient?: Maybe<OAuthApplicationClient>;
-  oAuthFindApplicationClientById?: Maybe<OAuthApplicationClient>;
-  oAuthFindAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthFindAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
-  oAuthFindClient?: Maybe<OAuthClient>;
   oAuthFindClientById?: Maybe<OAuthClient>;
-  oAuthFindCredential?: Maybe<OAuthCredential>;
-  oAuthFindCredentialById?: Maybe<OAuthCredential>;
-  oAuthFindRefreshToken?: Maybe<OAuthRefreshToken>;
-  oAuthFindRefreshTokenById?: Maybe<OAuthRefreshToken>;
-  oAuthFindScope?: Maybe<OAuthScope>;
   oAuthFindScopeById?: Maybe<OAuthScope>;
   oAuthGetAccessTokens: Array<Maybe<OAuthAccessToken>>;
   oAuthGetApplications: Array<Maybe<OAuthApplication>>;
-  oAuthGetApplicationsClients: Array<Maybe<OAuthApplicationClient>>;
-  oAuthGetAuthorizationCodes: Array<Maybe<OAuthAuthorizationCode>>;
   oAuthGetClients: Array<Maybe<OAuthClient>>;
-  oAuthGetCredentials: Array<Maybe<OAuthCredential>>;
-  oAuthGetRefreshTokens: Array<Maybe<OAuthRefreshToken>>;
-  oAuthGetScopes: Array<Maybe<OAuthScope>>;
   oAuthPaginateAccessTokens: Pagination;
   oAuthPaginateApplications: Pagination;
-  oAuthPaginateApplicationsClients: Pagination;
   oAuthPaginateAuthorizationCodes: Pagination;
   oAuthPaginateClients: Pagination;
-  oAuthPaginateCredentials: Pagination;
   oAuthPaginateRefreshTokens: Pagination;
   oAuthPaginateScopes: Pagination;
   productionPlanningFindAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
@@ -9373,24 +9087,9 @@ export type QueryIamCountAccountArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamCountUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamFindAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryIamFindBoundedContextArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryIamFindBoundedContextByIdArgs = {
@@ -9398,41 +9097,9 @@ export type QueryIamFindBoundedContextByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryIamFindPermissionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamFindPermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryIamFindPermissionRoleArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindPermissionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  permissionId?: InputMaybe<Scalars['ID']['input']>;
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryIamFindRoleArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindRoleAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindRoleAccountByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-  roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type QueryIamFindRoleByIdArgs = {
@@ -9440,43 +9107,12 @@ export type QueryIamFindRoleByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryIamFindTagArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamFindTagByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryIamFindTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindTenantAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindTenantAccountByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-  tenantId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type QueryIamFindTenantByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryIamFindUserArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamFindUserByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -9491,42 +9127,12 @@ export type QueryIamGetBoundedContextsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamGetPermissionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamGetPermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamGetRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamGetRolesAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamGetTagsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamGetTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamGetTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamGetUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9546,17 +9152,7 @@ export type QueryIamPaginatePermissionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryIamPaginatePermissionsRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryIamPaginateRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9567,16 +9163,6 @@ export type QueryIamPaginateTagsArgs = {
 };
 
 export type QueryIamPaginateTenantsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateTenantsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryIamPaginateUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9606,40 +9192,9 @@ export type QueryOAuthCountAccessTokenArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryOAuthFindAccessTokenArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthFindAccessTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryOAuthFindApplicationArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryOAuthFindApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryOAuthFindApplicationClientArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthFindApplicationClientByIdArgs = {
-  applicationId?: InputMaybe<Scalars['ID']['input']>;
-  clientId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthFindAuthorizationCodeArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryOAuthFindAuthorizationCodeByIdArgs = {
@@ -9647,39 +9202,9 @@ export type QueryOAuthFindAuthorizationCodeByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryOAuthFindClientArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryOAuthFindClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryOAuthFindCredentialArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthFindCredentialByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryOAuthFindRefreshTokenArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthFindRefreshTokenByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryOAuthFindScopeArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryOAuthFindScopeByIdArgs = {
@@ -9697,32 +9222,7 @@ export type QueryOAuthGetApplicationsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryOAuthGetApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthGetAuthorizationCodesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryOAuthGetClientsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthGetCredentialsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthGetRefreshTokensArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthGetScopesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9737,22 +9237,12 @@ export type QueryOAuthPaginateApplicationsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryOAuthPaginateApplicationsClientsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryOAuthPaginateAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryOAuthPaginateClientsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryOAuthPaginateCredentialsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -26974,86 +26464,6 @@ export type IamFindAccountByIdQuery = {
   } | null;
 };
 
-export type IamFindAccountQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindAccountQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamAccount';
-    id: string;
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      twoFactorAuthenticationLastUsedStep?: number | null;
-      twoFactorAuthenticationFailedAttempts: number;
-      twoFactorAuthenticationLockedUntil?: string | null;
-      twoFactorAuthenticationChallengeExpiresAt?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
 export type IamCreateAccountMutationVariables = Exact<{
   payload: IamCreateAccountInput;
 }>;
@@ -27211,86 +26621,6 @@ export type IamUpdateAccountByIdMutation = {
   } | null;
 };
 
-export type IamUpdateAccountsMutationVariables = Exact<{
-  payload: IamUpdateAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateAccountsMutation = {
-  __typename?: 'Mutation';
-  iamUpdateAccounts: Array<{
-    __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      twoFactorAuthenticationLastUsedStep?: number | null;
-      twoFactorAuthenticationFailedAttempts: number;
-      twoFactorAuthenticationLockedUntil?: string | null;
-      twoFactorAuthenticationChallengeExpiresAt?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
 export type IamDeleteAccountByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
@@ -27368,85 +26698,6 @@ export type IamDeleteAccountByIdMutation = {
       meta?: any | null;
     } | null;
   } | null;
-};
-
-export type IamDeleteAccountsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteAccountsMutation = {
-  __typename?: 'Mutation';
-  iamDeleteAccounts: Array<{
-    __typename?: 'IamAccount';
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    clientId: string;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-    tenants?: Array<{
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-    user?: {
-      __typename?: 'IamUser';
-      id: string;
-      rowId: number;
-      name: string;
-      surname?: string | null;
-      mobile?: string | null;
-      langId?: string | null;
-      isTwoFactorAuthenticationEnabled: boolean;
-      twoFactorAuthenticationLastUsedStep?: number | null;
-      twoFactorAuthenticationFailedAttempts: number;
-      twoFactorAuthenticationLockedUntil?: string | null;
-      twoFactorAuthenticationChallengeExpiresAt?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null>;
 };
 
 export type IamMeAccountQueryVariables = Exact<{ [key: string]: never }>;
@@ -27661,26 +26912,6 @@ export type IamFindBoundedContextByIdQuery = {
   } | null;
 };
 
-export type IamFindBoundedContextQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindBoundedContextQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamBoundedContext';
-    id: string;
-    rowId: number;
-    name: string;
-    root: string;
-    sort?: number | null;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
 export type IamCreateBoundedContextMutationVariables = Exact<{
   payload: IamCreateBoundedContextInput;
 }>;
@@ -27697,16 +26928,6 @@ export type IamCreateBoundedContextMutation = {
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
-};
-
-export type IamCreateBoundedContextsMutationVariables = Exact<{
-  payload:
-    Array<InputMaybe<IamCreateBoundedContextInput>> | InputMaybe<IamCreateBoundedContextInput>;
-}>;
-
-export type IamCreateBoundedContextsMutation = {
-  __typename?: 'Mutation';
-  iamCreateBoundedContexts: boolean;
 };
 
 export type IamUpdateBoundedContextByIdMutationVariables = Exact<{
@@ -27728,26 +26949,6 @@ export type IamUpdateBoundedContextByIdMutation = {
   } | null;
 };
 
-export type IamUpdateBoundedContextsMutationVariables = Exact<{
-  payload: IamUpdateBoundedContextsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateBoundedContextsMutation = {
-  __typename?: 'Mutation';
-  iamUpdateBoundedContexts: Array<{
-    __typename?: 'IamBoundedContext';
-    rowId: number;
-    name: string;
-    root: string;
-    sort?: number | null;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
 export type IamDeleteBoundedContextByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
@@ -27767,25 +26968,6 @@ export type IamDeleteBoundedContextByIdMutation = {
   } | null;
 };
 
-export type IamDeleteBoundedContextsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteBoundedContextsMutation = {
-  __typename?: 'Mutation';
-  iamDeleteBoundedContexts: Array<{
-    __typename?: 'IamBoundedContext';
-    rowId: number;
-    name: string;
-    root: string;
-    sort?: number | null;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
 export type IamPermissionRoleFieldsFragment = {
   __typename?: 'IamPermissionRole';
   permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
@@ -27799,16 +26981,6 @@ export type IamPermissionRoleFieldsFragment = {
     hasHiddenVerticalNavigation?: boolean | null;
     isMaster: boolean;
   } | null;
-};
-
-export type IamPaginatePermissionsRolesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginatePermissionsRolesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
 export type IamGetPermissionsRolesQueryVariables = Exact<{
@@ -27836,79 +27008,6 @@ export type IamGetPermissionsRolesQuery = {
   } | null>;
 };
 
-export type IamFindPermissionRoleByIdQueryVariables = Exact<{
-  permissionId?: InputMaybe<Scalars['ID']['input']>;
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindPermissionRoleByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamPermissionRole';
-    permissionId: string;
-    roleId: string;
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null;
-};
-
-export type IamFindPermissionRoleQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindPermissionRoleQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamPermissionRole';
-    permissionId: string;
-    roleId: string;
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null;
-};
-
-export type IamCreatePermissionRoleMutationVariables = Exact<{
-  payload: IamCreatePermissionRoleInput;
-}>;
-
-export type IamCreatePermissionRoleMutation = {
-  __typename?: 'Mutation';
-  iamCreatePermissionRole?: {
-    __typename?: 'IamPermissionRole';
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null;
-};
-
 export type IamCreatePermissionsRolesMutationVariables = Exact<{
   payload:
     Array<InputMaybe<IamCreatePermissionRoleInput>> | InputMaybe<IamCreatePermissionRoleInput>;
@@ -27917,77 +27016,6 @@ export type IamCreatePermissionsRolesMutationVariables = Exact<{
 export type IamCreatePermissionsRolesMutation = {
   __typename?: 'Mutation';
   iamCreatePermissionsRoles: boolean;
-};
-
-export type IamUpdatePermissionRoleByIdMutationVariables = Exact<{
-  payload: IamUpdatePermissionRoleByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdatePermissionRoleByIdMutation = {
-  __typename?: 'Mutation';
-  iamUpdatePermissionRoleById?: {
-    __typename?: 'IamPermissionRole';
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null;
-};
-
-export type IamUpdatePermissionsRolesMutationVariables = Exact<{
-  payload: IamUpdatePermissionsRolesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdatePermissionsRolesMutation = {
-  __typename?: 'Mutation';
-  iamUpdatePermissionsRoles: Array<{
-    __typename?: 'IamPermissionRole';
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null>;
-};
-
-export type IamDeletePermissionRoleByIdMutationVariables = Exact<{
-  permissionId: Scalars['ID']['input'];
-  roleId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeletePermissionRoleByIdMutation = {
-  __typename?: 'Mutation';
-  iamDeletePermissionRoleById?: {
-    __typename?: 'IamPermissionRole';
-    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-  } | null;
 };
 
 export type IamDeletePermissionsRolesMutationVariables = Exact<{
@@ -28051,86 +27079,12 @@ export type IamPaginatePermissionsQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type IamGetPermissionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetPermissionsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamPermission';
-    id: string;
-    rowId: number;
-    name: string;
-    boundedContextId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    boundedContext?: {
-      __typename?: 'IamBoundedContext';
-      id: string;
-      rowId: number;
-      name: string;
-      root: string;
-      sort?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamFindPermissionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type IamFindPermissionByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamPermission';
-    id: string;
-    rowId: number;
-    name: string;
-    boundedContextId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    boundedContext?: {
-      __typename?: 'IamBoundedContext';
-      id: string;
-      rowId: number;
-      name: string;
-      root: string;
-      sort?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-  } | null;
-};
-
-export type IamFindPermissionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindPermissionQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'IamPermission';
@@ -28197,15 +27151,6 @@ export type IamCreatePermissionMutation = {
   } | null;
 };
 
-export type IamCreatePermissionsMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreatePermissionInput>> | InputMaybe<IamCreatePermissionInput>;
-}>;
-
-export type IamCreatePermissionsMutation = {
-  __typename?: 'Mutation';
-  iamCreatePermissions: boolean;
-};
-
 export type IamUpdatePermissionByIdMutationVariables = Exact<{
   payload: IamUpdatePermissionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
@@ -28240,43 +27185,6 @@ export type IamUpdatePermissionByIdMutation = {
       isMaster: boolean;
     } | null> | null;
   } | null;
-};
-
-export type IamUpdatePermissionsMutationVariables = Exact<{
-  payload: IamUpdatePermissionsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdatePermissionsMutation = {
-  __typename?: 'Mutation';
-  iamUpdatePermissions: Array<{
-    __typename?: 'IamPermission';
-    rowId: number;
-    name: string;
-    boundedContextId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    boundedContext?: {
-      __typename?: 'IamBoundedContext';
-      id: string;
-      rowId: number;
-      name: string;
-      root: string;
-      sort?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-  } | null>;
 };
 
 export type IamDeletePermissionByIdMutationVariables = Exact<{
@@ -28315,42 +27223,6 @@ export type IamDeletePermissionByIdMutation = {
   } | null;
 };
 
-export type IamDeletePermissionsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeletePermissionsMutation = {
-  __typename?: 'Mutation';
-  iamDeletePermissions: Array<{
-    __typename?: 'IamPermission';
-    rowId: number;
-    name: string;
-    boundedContextId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    boundedContext?: {
-      __typename?: 'IamBoundedContext';
-      id: string;
-      rowId: number;
-      name: string;
-      root: string;
-      sort?: number | null;
-      isActive: boolean;
-    } | null;
-    roles?: Array<{
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamRoleAccountFieldsFragment = {
   __typename?: 'IamRoleAccount';
   role?: {
@@ -28381,353 +27253,6 @@ export type IamRoleAccountFieldsFragment = {
     meta?: any | null;
     managedBy?: string | null;
   } | null;
-};
-
-export type IamPaginateRolesAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateRolesAccountsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type IamGetRolesAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetRolesAccountsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamRoleAccount';
-    roleId: string;
-    accountId: string;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
-};
-
-export type IamFindRoleAccountByIdQueryVariables = Exact<{
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindRoleAccountByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamRoleAccount';
-    roleId: string;
-    accountId: string;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamFindRoleAccountQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindRoleAccountQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamRoleAccount';
-    roleId: string;
-    accountId: string;
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamCreateRoleAccountMutationVariables = Exact<{
-  payload: IamCreateRoleAccountInput;
-}>;
-
-export type IamCreateRoleAccountMutation = {
-  __typename?: 'Mutation';
-  iamCreateRoleAccount?: {
-    __typename?: 'IamRoleAccount';
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamCreateRolesAccountsMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreateRoleAccountInput>> | InputMaybe<IamCreateRoleAccountInput>;
-}>;
-
-export type IamCreateRolesAccountsMutation = {
-  __typename?: 'Mutation';
-  iamCreateRolesAccounts: boolean;
-};
-
-export type IamUpdateRoleAccountByIdMutationVariables = Exact<{
-  payload: IamUpdateRoleAccountByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateRoleAccountByIdMutation = {
-  __typename?: 'Mutation';
-  iamUpdateRoleAccountById?: {
-    __typename?: 'IamRoleAccount';
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamUpdateRolesAccountsMutationVariables = Exact<{
-  payload: IamUpdateRolesAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateRolesAccountsMutation = {
-  __typename?: 'Mutation';
-  iamUpdateRolesAccounts: Array<{
-    __typename?: 'IamRoleAccount';
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
-};
-
-export type IamDeleteRoleAccountByIdMutationVariables = Exact<{
-  roleId: Scalars['ID']['input'];
-  accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteRoleAccountByIdMutation = {
-  __typename?: 'Mutation';
-  iamDeleteRoleAccountById?: {
-    __typename?: 'IamRoleAccount';
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamDeleteRolesAccountsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteRolesAccountsMutation = {
-  __typename?: 'Mutation';
-  iamDeleteRolesAccounts: Array<{
-    __typename?: 'IamRoleAccount';
-    role?: {
-      __typename?: 'IamRole';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      defaultRedirection?: string | null;
-      hasHiddenVerticalNavigation?: boolean | null;
-      isMaster: boolean;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
 };
 
 export type IamRoleFieldsFragment = {
@@ -28775,100 +27300,12 @@ export type IamPaginateRolesQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type IamGetRolesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetRolesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamRole';
-    id: string;
-    rowId: number;
-    name: string;
-    code?: string | null;
-    defaultRedirection?: string | null;
-    hasHiddenVerticalNavigation?: boolean | null;
-    isMaster: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    permissions?: Array<{
-      __typename?: 'IamPermission';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamFindRoleByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type IamFindRoleByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamRole';
-    id: string;
-    rowId: number;
-    name: string;
-    code?: string | null;
-    defaultRedirection?: string | null;
-    hasHiddenVerticalNavigation?: boolean | null;
-    isMaster: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    permissions?: Array<{
-      __typename?: 'IamPermission';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type IamFindRoleQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindRoleQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'IamRole';
@@ -28949,12 +27386,6 @@ export type IamCreateRoleMutation = {
   } | null;
 };
 
-export type IamCreateRolesMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreateRoleInput>> | InputMaybe<IamCreateRoleInput>;
-}>;
-
-export type IamCreateRolesMutation = { __typename?: 'Mutation'; iamCreateRoles: boolean };
-
 export type IamUpdateRoleByIdMutationVariables = Exact<{
   payload: IamUpdateRoleByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
@@ -28996,50 +27427,6 @@ export type IamUpdateRoleByIdMutation = {
       meta?: any | null;
     } | null> | null;
   } | null;
-};
-
-export type IamUpdateRolesMutationVariables = Exact<{
-  payload: IamUpdateRolesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateRolesMutation = {
-  __typename?: 'Mutation';
-  iamUpdateRoles: Array<{
-    __typename?: 'IamRole';
-    rowId: number;
-    name: string;
-    code?: string | null;
-    defaultRedirection?: string | null;
-    hasHiddenVerticalNavigation?: boolean | null;
-    isMaster: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    permissions?: Array<{
-      __typename?: 'IamPermission';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null>;
 };
 
 export type IamDeleteRoleByIdMutationVariables = Exact<{
@@ -29085,49 +27472,6 @@ export type IamDeleteRoleByIdMutation = {
   } | null;
 };
 
-export type IamDeleteRolesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteRolesMutation = {
-  __typename?: 'Mutation';
-  iamDeleteRoles: Array<{
-    __typename?: 'IamRole';
-    rowId: number;
-    name: string;
-    code?: string | null;
-    defaultRedirection?: string | null;
-    hasHiddenVerticalNavigation?: boolean | null;
-    isMaster: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    permissions?: Array<{
-      __typename?: 'IamPermission';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamTagFieldsFragment = {
   __typename?: 'IamTag';
   rowId: number;
@@ -29146,46 +27490,12 @@ export type IamPaginateTagsQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type IamGetTagsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetTagsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamTag';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
 export type IamFindTagByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type IamFindTagByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamTag';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type IamFindTagQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindTagQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'IamTag';
@@ -29275,361 +27585,6 @@ export type IamTenantAccountFieldsFragment = {
     meta?: any | null;
     managedBy?: string | null;
   } | null;
-};
-
-export type IamPaginateTenantsAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateTenantsAccountsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type IamGetTenantsAccountsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetTenantsAccountsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamTenantAccount';
-    tenantId: string;
-    accountId: string;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
-};
-
-export type IamFindTenantAccountByIdQueryVariables = Exact<{
-  tenantId?: InputMaybe<Scalars['ID']['input']>;
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindTenantAccountByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamTenantAccount';
-    tenantId: string;
-    accountId: string;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamFindTenantAccountQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindTenantAccountQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamTenantAccount';
-    tenantId: string;
-    accountId: string;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamCreateTenantAccountMutationVariables = Exact<{
-  payload: IamCreateTenantAccountInput;
-}>;
-
-export type IamCreateTenantAccountMutation = {
-  __typename?: 'Mutation';
-  iamCreateTenantAccount?: {
-    __typename?: 'IamTenantAccount';
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamCreateTenantsAccountsMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreateTenantAccountInput>> | InputMaybe<IamCreateTenantAccountInput>;
-}>;
-
-export type IamCreateTenantsAccountsMutation = {
-  __typename?: 'Mutation';
-  iamCreateTenantsAccounts: boolean;
-};
-
-export type IamUpdateTenantAccountByIdMutationVariables = Exact<{
-  payload: IamUpdateTenantAccountByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateTenantAccountByIdMutation = {
-  __typename?: 'Mutation';
-  iamUpdateTenantAccountById?: {
-    __typename?: 'IamTenantAccount';
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamUpdateTenantsAccountsMutationVariables = Exact<{
-  payload: IamUpdateTenantsAccountsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateTenantsAccountsMutation = {
-  __typename?: 'Mutation';
-  iamUpdateTenantsAccounts: Array<{
-    __typename?: 'IamTenantAccount';
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
-};
-
-export type IamDeleteTenantAccountByIdMutationVariables = Exact<{
-  tenantId: Scalars['ID']['input'];
-  accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteTenantAccountByIdMutation = {
-  __typename?: 'Mutation';
-  iamDeleteTenantAccountById?: {
-    __typename?: 'IamTenantAccount';
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null;
-};
-
-export type IamDeleteTenantsAccountsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteTenantsAccountsMutation = {
-  __typename?: 'Mutation';
-  iamDeleteTenantsAccounts: Array<{
-    __typename?: 'IamTenantAccount';
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-  } | null>;
 };
 
 export type IamTenantFieldsFragment = {
@@ -29789,58 +27744,6 @@ export type IamFindTenantByIdQuery = {
   } | null;
 };
 
-export type IamFindTenantQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindTenantQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamTenant';
-    id: string;
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null;
-};
-
 export type IamCreateTenantMutationVariables = Exact<{
   payload: IamCreateTenantInput;
 }>;
@@ -29891,12 +27794,6 @@ export type IamCreateTenantMutation = {
   } | null;
 };
 
-export type IamCreateTenantsMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreateTenantInput>> | InputMaybe<IamCreateTenantInput>;
-}>;
-
-export type IamCreateTenantsMutation = { __typename?: 'Mutation'; iamCreateTenants: boolean };
-
 export type IamUpdateTenantByIdMutationVariables = Exact<{
   payload: IamUpdateTenantByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
@@ -29946,58 +27843,6 @@ export type IamUpdateTenantByIdMutation = {
       managedBy?: string | null;
     } | null> | null;
   } | null;
-};
-
-export type IamUpdateTenantsMutationVariables = Exact<{
-  payload: IamUpdateTenantsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateTenantsMutation = {
-  __typename?: 'Mutation';
-  iamUpdateTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
 };
 
 export type IamDeleteTenantByIdMutationVariables = Exact<{
@@ -30051,57 +27896,6 @@ export type IamDeleteTenantByIdMutation = {
   } | null;
 };
 
-export type IamDeleteTenantsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteTenantsMutation = {
-  __typename?: 'Mutation';
-  iamDeleteTenants: Array<{
-    __typename?: 'IamTenant';
-    rowId: number;
-    parentId?: string | null;
-    name: string;
-    code?: string | null;
-    logo?: any | null;
-    isActive: boolean;
-    meta?: any | null;
-    managedBy?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    parent?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-      managedBy?: string | null;
-    } | null> | null;
-  } | null>;
-};
-
 export type IamUserFieldsFragment = {
   __typename?: 'IamUser';
   rowId: number;
@@ -30137,335 +27931,6 @@ export type IamUserFieldsFragment = {
     dTenants: Array<string>;
     meta?: any | null;
   } | null;
-};
-
-export type IamPaginateUsersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamPaginateUsersQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type IamGetUsersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamGetUsersQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'IamUser';
-    id: string;
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type IamFindUserByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindUserByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamUser';
-    id: string;
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type IamFindUserQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamFindUserQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'IamUser';
-    id: string;
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type IamUpdateUserByIdMutationVariables = Exact<{
-  payload: IamUpdateUserByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateUserByIdMutation = {
-  __typename?: 'Mutation';
-  iamUpdateUserById?: {
-    __typename?: 'IamUser';
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type IamUpdateUsersMutationVariables = Exact<{
-  payload: IamUpdateUsersInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamUpdateUsersMutation = {
-  __typename?: 'Mutation';
-  iamUpdateUsers: Array<{
-    __typename?: 'IamUser';
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
-};
-
-export type IamDeleteUserByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteUserByIdMutation = {
-  __typename?: 'Mutation';
-  iamDeleteUserById?: {
-    __typename?: 'IamUser';
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type IamDeleteUsersMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type IamDeleteUsersMutation = {
-  __typename?: 'Mutation';
-  iamDeleteUsers: Array<{
-    __typename?: 'IamUser';
-    rowId: number;
-    accountId: string;
-    name: string;
-    surname?: string | null;
-    mobile?: string | null;
-    langId?: string | null;
-    isTwoFactorAuthenticationEnabled: boolean;
-    twoFactorAuthenticationLastUsedStep?: number | null;
-    twoFactorAuthenticationFailedAttempts: number;
-    twoFactorAuthenticationLockedUntil?: string | null;
-    twoFactorAuthenticationChallengeExpiresAt?: string | null;
-    rememberTokenExpiresAt?: string | null;
-    meta?: any | null;
-    failedLoginAttempts: number;
-    lockedUntil?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-  } | null>;
 };
 
 export type IamCountAccountsQueryVariables = Exact<{
@@ -30657,92 +28122,6 @@ export type OAuthGetAccessTokensQuery = {
   } | null>;
 };
 
-export type OAuthFindAccessTokenByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindAccessTokenByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthAccessToken';
-    id: string;
-    rowId: number;
-    clientId: string;
-    accountId?: string | null;
-    isRevoked: boolean;
-    expiresAt?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    refreshToken?: {
-      __typename?: 'OAuthRefreshToken';
-      id: string;
-      rowId: number;
-      tokenHash: string;
-      familyId: string;
-      isRevoked: boolean;
-      expiresAt?: string | null;
-    } | null;
-  } | null;
-};
-
-export type OAuthFindAccessTokenQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindAccessTokenQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthAccessToken';
-    id: string;
-    rowId: number;
-    clientId: string;
-    accountId?: string | null;
-    isRevoked: boolean;
-    expiresAt?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-    refreshToken?: {
-      __typename?: 'OAuthRefreshToken';
-      id: string;
-      rowId: number;
-      tokenHash: string;
-      familyId: string;
-      isRevoked: boolean;
-      expiresAt?: string | null;
-    } | null;
-  } | null;
-};
-
 export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
@@ -30860,40 +28239,6 @@ export type OAuthFindApplicationByIdQueryVariables = Exact<{
 }>;
 
 export type OAuthFindApplicationByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthApplication';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    clients?: Array<{
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null> | null;
-  } | null;
-};
-
-export type OAuthFindApplicationQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindApplicationQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'OAuthApplication';
@@ -31060,90 +28405,12 @@ export type OAuthPaginateAuthorizationCodesQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type OAuthGetAuthorizationCodesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthGetAuthorizationCodesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'OAuthAuthorizationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null>;
-};
-
 export type OAuthFindAuthorizationCodeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type OAuthFindAuthorizationCodeByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthAuthorizationCode';
-    id: string;
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null;
-};
-
-export type OAuthFindAuthorizationCodeQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindAuthorizationCodeQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'OAuthAuthorizationCode';
@@ -31290,44 +28557,6 @@ export type OAuthDeleteAuthorizationCodeByIdMutation = {
   } | null;
 };
 
-export type OAuthDeleteAuthorizationCodesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthDeleteAuthorizationCodesMutation = {
-  __typename?: 'Mutation';
-  oAuthDeleteAuthorizationCodes: Array<{
-    __typename?: 'OAuthAuthorizationCode';
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null>;
-};
-
 export type OAuthClientFieldsFragment = {
   __typename?: 'OAuthClient';
   rowId: number;
@@ -31403,40 +28632,6 @@ export type OAuthFindClientByIdQueryVariables = Exact<{
 }>;
 
 export type OAuthFindClientByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthClient';
-    id: string;
-    rowId: number;
-    grantType: OAuthClientGrantTypeEnum;
-    scopeOptions?: Array<string> | null;
-    name: string;
-    isMaster: boolean;
-    authUrl?: string | null;
-    redirect?: string | null;
-    accessTokenLifetimeSeconds?: number | null;
-    refreshTokenLifetimeSeconds?: number | null;
-    isActive: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    applications?: Array<{
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
-    } | null> | null;
-  } | null;
-};
-
-export type OAuthFindClientQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindClientQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'OAuthClient';
@@ -31593,93 +28788,6 @@ export type OAuthPaginateRefreshTokensQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type OAuthGetRefreshTokensQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthGetRefreshTokensQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'OAuthRefreshToken';
-    id: string;
-    rowId: number;
-    accessTokenId: string;
-    tokenHash: string;
-    familyId: string;
-    isRevoked: boolean;
-    expiresAt?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    accessToken?: {
-      __typename?: 'OAuthAccessToken';
-      id: string;
-      rowId: number;
-      accountId?: string | null;
-      isRevoked: boolean;
-      expiresAt?: string | null;
-    } | null;
-  } | null>;
-};
-
-export type OAuthFindRefreshTokenByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindRefreshTokenByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthRefreshToken';
-    id: string;
-    rowId: number;
-    accessTokenId: string;
-    tokenHash: string;
-    familyId: string;
-    isRevoked: boolean;
-    expiresAt?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    accessToken?: {
-      __typename?: 'OAuthAccessToken';
-      id: string;
-      rowId: number;
-      accountId?: string | null;
-      isRevoked: boolean;
-      expiresAt?: string | null;
-    } | null;
-  } | null;
-};
-
-export type OAuthFindRefreshTokenQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindRefreshTokenQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthRefreshToken';
-    id: string;
-    rowId: number;
-    accessTokenId: string;
-    tokenHash: string;
-    familyId: string;
-    isRevoked: boolean;
-    expiresAt?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    accessToken?: {
-      __typename?: 'OAuthAccessToken';
-      id: string;
-      rowId: number;
-      accountId?: string | null;
-      isRevoked: boolean;
-      expiresAt?: string | null;
-    } | null;
-  } | null;
-};
-
 export type OAuthDeleteRefreshTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
@@ -31728,50 +28836,12 @@ export type OAuthPaginateScopesQuery = {
   pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
 };
 
-export type OAuthGetScopesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthGetScopesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'OAuthScope';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    roleIds?: Array<string> | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
 export type OAuthFindScopeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 export type OAuthFindScopeByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'OAuthScope';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    roleIds?: Array<string> | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type OAuthFindScopeQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthFindScopeQuery = {
   __typename?: 'Query';
   object?: {
     __typename?: 'OAuthScope';

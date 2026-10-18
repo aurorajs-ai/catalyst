@@ -17,9 +17,7 @@ export {
   SapIntegrationFindSapEventLogController,
   SapIntegrationGetSapEventLogsController,
   SapIntegrationPaginateSapEventLogsController,
-  SapIntegrationUpdateSapEventLogByIdController,
   SapIntegrationUpdateSapEventLogsController,
-  SapIntegrationUpsertSapEventLogController,
 };
 
 // 3 - export resolvers
@@ -31,7 +29,6 @@ export {
   SapIntegrationFindSapEventLogResolver,
   SapIntegrationGetSapEventLogsResolver,
   SapIntegrationPaginateSapEventLogsResolver,
-  SapIntegrationUpdateSapEventLogByIdResolver,
   SapIntegrationUpdateSapEventLogsResolver,
   SapIntegrationUpsertSapEventLogResolver,
 };
@@ -44,9 +41,7 @@ import { SapIntegrationFindSapEventLogByIdController } from './controllers/sap-i
 import { SapIntegrationFindSapEventLogController } from './controllers/sap-integration-find-sap-event-log.controller.js';
 import { SapIntegrationGetSapEventLogsController } from './controllers/sap-integration-get-sap-event-logs.controller.js';
 import { SapIntegrationPaginateSapEventLogsController } from './controllers/sap-integration-paginate-sap-event-logs.controller.js';
-import { SapIntegrationUpdateSapEventLogByIdController } from './controllers/sap-integration-update-sap-event-log-by-id.controller.js';
 import { SapIntegrationUpdateSapEventLogsController } from './controllers/sap-integration-update-sap-event-logs.controller.js';
-import { SapIntegrationUpsertSapEventLogController } from './controllers/sap-integration-upsert-sap-event-log.controller.js';
 
 // 5 - import resolvers
 import { SapIntegrationCreateSapEventLogResolver } from './resolvers/sap-integration-create-sap-event-log.resolver.js';
@@ -56,7 +51,6 @@ import { SapIntegrationFindSapEventLogByIdResolver } from './resolvers/sap-integ
 import { SapIntegrationFindSapEventLogResolver } from './resolvers/sap-integration-find-sap-event-log.resolver.js';
 import { SapIntegrationGetSapEventLogsResolver } from './resolvers/sap-integration-get-sap-event-logs.resolver.js';
 import { SapIntegrationPaginateSapEventLogsResolver } from './resolvers/sap-integration-paginate-sap-event-logs.resolver.js';
-import { SapIntegrationUpdateSapEventLogByIdResolver } from './resolvers/sap-integration-update-sap-event-log-by-id.resolver.js';
 import { SapIntegrationUpdateSapEventLogsResolver } from './resolvers/sap-integration-update-sap-event-logs.resolver.js';
 import { SapIntegrationUpsertSapEventLogResolver } from './resolvers/sap-integration-upsert-sap-event-log.resolver.js';
 
@@ -66,9 +60,7 @@ export const SapIntegrationSapEventLogApiControllers = [
   SapIntegrationGetSapEventLogsController,
   SapIntegrationFindSapEventLogByIdController,
   SapIntegrationFindSapEventLogController,
-  SapIntegrationUpdateSapEventLogByIdController,
   SapIntegrationUpdateSapEventLogsController,
-  SapIntegrationUpsertSapEventLogController,
   SapIntegrationDeleteSapEventLogByIdController,
   SapIntegrationDeleteSapEventLogsController,
 ];
@@ -79,7 +71,6 @@ export const SapIntegrationSapEventLogApiResolvers = [
   SapIntegrationGetSapEventLogsResolver,
   SapIntegrationFindSapEventLogByIdResolver,
   SapIntegrationFindSapEventLogResolver,
-  SapIntegrationUpdateSapEventLogByIdResolver,
   SapIntegrationUpdateSapEventLogsResolver,
   SapIntegrationUpsertSapEventLogResolver,
   SapIntegrationDeleteSapEventLogByIdResolver,

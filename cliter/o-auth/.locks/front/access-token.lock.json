@@ -9,11 +9,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/access-token.columns.ts"
     },
     {
-      "integrity": "sha1:c93e4d021b1e91f2a0bde54cd83ddbd4ec2b0f78",
+      "integrity": "sha1:6bec86ff1bb9ed32853052683da5e0f7dedcb1e1",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:805f73577476adf00492804bcaf7df7b06c732e6",
+      "integrity": "sha1:c2d2768e425954b2e312ca2bf8469b016a39a47e",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/access-token.graphql.ts"
     },
     {
