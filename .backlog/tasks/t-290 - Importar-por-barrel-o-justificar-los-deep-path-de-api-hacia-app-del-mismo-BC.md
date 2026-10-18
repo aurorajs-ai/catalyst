@@ -4,7 +4,7 @@ title: Importar por barrel o justificar los deep-path de @api hacia @app del mis
 status: In Progress
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 20:57'
+updated_date: '2026-10-18 21:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,15 +42,28 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada uno de los 25 imports pasa a barrel o queda como deep-path con un comentario que explica el ciclo que evita
-- [ ] #2 La prueba app.e2e arranca el AppModule completo en verde tras el cambio
-- [ ] #3 pnpm hr:lint-barrels ya no lista ninguno de los imports que pasaron a barrel
+- [x] #1 Cada uno de los 25 imports pasa a barrel o queda como deep-path con un comentario que explica el ciclo que evita
+- [x] #2 La prueba app.e2e arranca el AppModule completo en verde tras el cambio
+- [x] #3 pnpm hr:lint-barrels ya no lista ninguno de los imports que pasaron a barrel
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-10-18, rama task/T-290, commit a1dbc93ee):
+- AC1: los 25 imports pasan a barrel; no queda ningún deep-path. Se rompió el ciclo entre el barrel shared del BC y el barrel shared de purchase-invoice-header (6 imports intra-BC a fichero hoja). El único import hoja que protege un ciclo medido (identification.service → rules-evaluation) lleva su comentario.
+- AC2: sonda app.e2e (pnpm test:e2e test/app.e2e-spec.ts) en verde sobre el estado final.
+- AC3: pnpm hr:lint-barrels no lista ninguno de los 25 imports.
+- Suite completa del backend: 5625 en verde; 1 fallo previo en main y ajeno (aurora-field-schemas.spec.ts espera 98 agregados y hay 102).
+- Revisión: judgment-day (juez único + 2 re-juicios) y /code-review medium; hallazgos verificados y corregidos.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/477
+<!-- SECTION:NOTES:END -->
