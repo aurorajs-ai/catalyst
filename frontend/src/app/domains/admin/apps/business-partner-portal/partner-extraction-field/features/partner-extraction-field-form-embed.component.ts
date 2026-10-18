@@ -275,6 +275,7 @@ export class PartnerExtractionFieldFormEmbedComponent {
   // of the supplier (first returned wins), else the global row, fills `isRequired`,
   // `context` and `admittedValues`, and nothing else is stored.
   private readonly injector = inject(Injector);
+  /** @rule BR-BPP-PARTNER-EXTRACTION-FIELD-002 */
   private readonly prefillFromAbove = effect((onCleanup) => {
     const extractionFieldId = this.signalForm.extractionFieldId().value();
     if (this.mode() !== 'new' || !extractionFieldId) return;

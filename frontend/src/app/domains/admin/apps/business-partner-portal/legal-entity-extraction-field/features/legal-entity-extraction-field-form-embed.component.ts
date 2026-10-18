@@ -271,6 +271,7 @@ export class LegalEntityExtractionFieldFormEmbedComponent {
   // A new row is a guide, not a link: the global row of the picked field fills
   // `isRequired`, `context` and `admittedValues`, and nothing else is stored.
   private readonly injector = inject(Injector);
+  /** @rule BR-BPP-PARTNER-EXTRACTION-FIELD-002 */
   private readonly prefillFromGlobalRow = effect((onCleanup) => {
     const extractionFieldId = this.signalForm.extractionFieldId().value();
     if (this.mode() !== 'new' || !extractionFieldId) return;

@@ -64,4 +64,4 @@
 
 ## 11. Closing
 
-- [ ] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the extension of `BR-BPP-EXTRACTION-FIELD-002` and the new rules in `extraction-field` and `partner-extraction-field`; then add their `@rule` citations to the reconciler, the merge and the effective-profile service, and run `pnpm br:validate`
+- [x] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the extension of `BR-BPP-EXTRACTION-FIELD-002` and the new rules in `extraction-field` and `partner-extraction-field`; then add their `@rule` citations to the reconciler, the merge and the effective-profile service, and run `pnpm br:validate`
