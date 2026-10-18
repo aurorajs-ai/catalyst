@@ -10,6 +10,9 @@ import {
   BusinessPartnerPortalDeleteExtractionFieldsHandler,
   BusinessPartnerPortalGetExtractionFieldsHandler,
 } from '@app/business-partner-portal/extraction-field/index.js';
+import { BusinessPartnerPortalDeleteExtractionTemplateFieldsHandler } from '@app/business-partner-portal/extraction-template-field/index.js';
+import { BusinessPartnerPortalDeleteLegalEntityExtractionFieldsHandler } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
+import { BusinessPartnerPortalDeletePartnerExtractionFieldsHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
 import {
@@ -35,6 +38,10 @@ const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
  * header or the line only through its group's `entityTypes`, which `listActiveDefinitions` already
  * resolves. A key active on both entity types yields one row per scope.
  *
+ * Before a stale row is deleted, the extraction configuration rows (global template, legal-entity
+ * template and supplier profile) that reference it are deleted in the same transaction, so either
+ * all of them go or none does. Rows of fields that stay are never touched.
+ *
  * Runs at bootstrap and on every custom field definition or group event (see the listener). Writes
  * go through the generated handlers in ONE transaction. No lock, no retry: overlapping runs are
  * settled by the unique `(scope, origin, code)` index, and a run that loses rolls back and is logged by
@@ -45,6 +52,7 @@ const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
  * @rule BR-TOOLS-CUSTOM-FIELD-004
  * @rule BR-BPP-EXTRACTION-FIELD-001
  * @rule BR-BPP-EXTRACTION-FIELD-002
+ * @rule BR-BPP-EXTRACTION-FIELD-004
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionFieldCustomReconcilerService implements OnApplicationBootstrap {
@@ -56,6 +64,9 @@ export class BusinessPartnerPortalExtractionFieldCustomReconcilerService impleme
     private readonly getExtractionFieldsHandler: BusinessPartnerPortalGetExtractionFieldsHandler,
     private readonly createExtractionFieldsHandler: BusinessPartnerPortalCreateExtractionFieldsHandler,
     private readonly deleteExtractionFieldsHandler: BusinessPartnerPortalDeleteExtractionFieldsHandler,
+    private readonly deleteExtractionTemplateFieldsHandler: BusinessPartnerPortalDeleteExtractionTemplateFieldsHandler,
+    private readonly deleteLegalEntityExtractionFieldsHandler: BusinessPartnerPortalDeleteLegalEntityExtractionFieldsHandler,
+    private readonly deletePartnerExtractionFieldsHandler: BusinessPartnerPortalDeletePartnerExtractionFieldsHandler,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -106,6 +117,23 @@ export class BusinessPartnerPortalExtractionFieldCustomReconcilerService impleme
       }
 
       if (staleIds.length > 0) {
+        // The configuration rows reference the dictionary row without a database constraint
+        // (`avoidConstraint`), so they leave first, in this same transaction: an orphan is a bug.
+        const configurationRowsOfStaleFields = {
+          where: { extractionFieldId: { in: staleIds } },
+        } satisfies QueryStatement;
+        for (const deleteConfigurationRows of [
+          this.deleteExtractionTemplateFieldsHandler,
+          this.deleteLegalEntityExtractionFieldsHandler,
+          this.deletePartnerExtractionFieldsHandler,
+        ]) {
+          await deleteConfigurationRows.main(
+            configurationRowsOfStaleFields,
+            undefined,
+            handlerMeta,
+          );
+        }
+
         await this.deleteExtractionFieldsHandler.main(
           { where: { id: { in: staleIds } } } satisfies QueryStatement,
           undefined,

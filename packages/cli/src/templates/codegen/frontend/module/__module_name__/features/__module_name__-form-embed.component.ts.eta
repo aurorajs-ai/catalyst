@@ -25,9 +25,7 @@
   // a FormControl — it is injected programmatically at submit time using
   // `parentValue()`. The codegen finds the FK by looking for a many-to-one
   // back-reference in this module's aggregateProperties.
-  const ownFkProp = (it.schema.aggregateProperties || []).find(
-    p => p.relationship?.type === 'many-to-one'
-  );
+  const ownFkProp = it.filters.getEmbedParentFkProperty(it.schema.aggregateProperties);
   if (!ownFkProp) {
     throw new Error(
       '[SPEC-15] form-embed cannot generate: ' + it.schema.boundedContextName + '/' + it.schema.moduleName + ' has no many-to-one relationship. The form-embed needs a parent FK to inject programmatically.'

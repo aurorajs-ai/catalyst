@@ -3,6 +3,9 @@ import {
   BusinessPartnerPortalDeleteExtractionFieldsHandler,
   BusinessPartnerPortalGetExtractionFieldsHandler,
 } from '@app/business-partner-portal/extraction-field/index.js';
+import { BusinessPartnerPortalDeleteExtractionTemplateFieldsHandler } from '@app/business-partner-portal/extraction-template-field/index.js';
+import { BusinessPartnerPortalDeleteLegalEntityExtractionFieldsHandler } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
+import { BusinessPartnerPortalDeletePartnerExtractionFieldsHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
@@ -53,7 +56,18 @@ async function build(definitions: Record<string, { key: string }[]>, stored: Sto
     ),
   };
   const create = { main: vi.fn().mockResolvedValue(true) };
-  const remove = { main: vi.fn().mockResolvedValue([]) };
+  const callOrder: string[] = [];
+  const recordedDelete = (name: string) => ({
+    // Untyped arguments, like the `vi.fn()` doubles above: the specs read `mock.calls[n][i]`.
+    main: vi.fn(async (..._args: any[]) => {
+      callOrder.push(name);
+      return [];
+    }),
+  });
+  const remove = recordedDelete('dictionary');
+  const removeTemplateRows = recordedDelete('template');
+  const removeLegalEntityRows = recordedDelete('legalEntity');
+  const removePartnerRows = recordedDelete('partner');
   const { db, tx } = createDbConnection();
 
   const moduleRef = await Test.createTestingModule({
@@ -64,6 +78,18 @@ async function build(definitions: Record<string, { key: string }[]>, stored: Sto
       { provide: BusinessPartnerPortalGetExtractionFieldsHandler, useValue: get },
       { provide: BusinessPartnerPortalCreateExtractionFieldsHandler, useValue: create },
       { provide: BusinessPartnerPortalDeleteExtractionFieldsHandler, useValue: remove },
+      {
+        provide: BusinessPartnerPortalDeleteExtractionTemplateFieldsHandler,
+        useValue: removeTemplateRows,
+      },
+      {
+        provide: BusinessPartnerPortalDeleteLegalEntityExtractionFieldsHandler,
+        useValue: removeLegalEntityRows,
+      },
+      {
+        provide: BusinessPartnerPortalDeletePartnerExtractionFieldsHandler,
+        useValue: removePartnerRows,
+      },
     ],
   }).compile();
 
@@ -73,6 +99,10 @@ async function build(definitions: Record<string, { key: string }[]>, stored: Sto
     get,
     create,
     remove,
+    removeTemplateRows,
+    removeLegalEntityRows,
+    removePartnerRows,
+    callOrder,
     db,
     tx,
   };
@@ -226,6 +256,94 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
 
     expect(db.transaction).not.toHaveBeenCalled();
     expect(create.main).not.toHaveBeenCalled();
+    expect(remove.main).not.toHaveBeenCalled();
+  });
+
+  it('deletes the configuration rows of the stale fields before the dictionary row, in the same transaction', async () => {
+    const {
+      service,
+      remove,
+      removeTemplateRows,
+      removeLegalEntityRows,
+      removePartnerRows,
+      callOrder,
+      db,
+      tx,
+    } = await build({}, [row('stale-1', 'HEADER', 'gone'), row('stale-2', 'LINE', 'gone-too')]);
+
+    await service.main();
+
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    for (const configurationDelete of [
+      removeTemplateRows,
+      removeLegalEntityRows,
+      removePartnerRows,
+    ]) {
+      expect(configurationDelete.main).toHaveBeenCalledTimes(1);
+      const [query, constraint, handlerMeta] = configurationDelete.main.mock.calls[0];
+      expect(query).toEqual({ where: { extractionFieldId: { in: ['stale-1', 'stale-2'] } } });
+      expect(constraint).toBeUndefined();
+      expect(handlerMeta?.repositoryOptions?.transaction).toBe(tx);
+    }
+    expect(remove.main).toHaveBeenCalledTimes(1);
+    expect(callOrder.at(-1)).toBe('dictionary');
+    expect(callOrder.slice(0, 3).sort()).toEqual(['legalEntity', 'partner', 'template']);
+  });
+
+  it('does not touch the configuration rows of fields that stay in the dictionary', async () => {
+    const { service, removeTemplateRows, removeLegalEntityRows, removePartnerRows } = await build(
+      { [HEADER_ENTITY_TYPE]: [definition('kept')] },
+      [row('kept-id', 'HEADER', 'kept'), row('stale-id', 'HEADER', 'gone')],
+    );
+
+    await service.main();
+
+    for (const configurationDelete of [
+      removeTemplateRows,
+      removeLegalEntityRows,
+      removePartnerRows,
+    ]) {
+      expect(configurationDelete.main.mock.calls[0][0]).toEqual({
+        where: { extractionFieldId: { in: ['stale-id'] } },
+      });
+    }
+  });
+
+  it('deletes no configuration row when nothing is stale, even if it creates rows', async () => {
+    const { service, removeTemplateRows, removeLegalEntityRows, removePartnerRows } = await build(
+      { [HEADER_ENTITY_TYPE]: [definition('fresh')] },
+      [],
+    );
+
+    await service.main();
+
+    expect(removeTemplateRows.main).not.toHaveBeenCalled();
+    expect(removeLegalEntityRows.main).not.toHaveBeenCalled();
+    expect(removePartnerRows.main).not.toHaveBeenCalled();
+  });
+
+  it('opens no transaction and deletes no configuration row when the rows already match', async () => {
+    const { service, removeTemplateRows, removeLegalEntityRows, removePartnerRows, db } =
+      await build({ [HEADER_ENTITY_TYPE]: [definition('costCenter')] }, [
+        row('1', 'HEADER', 'costCenter'),
+      ]);
+
+    await service.main();
+
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(removeTemplateRows.main).not.toHaveBeenCalled();
+    expect(removeLegalEntityRows.main).not.toHaveBeenCalled();
+    expect(removePartnerRows.main).not.toHaveBeenCalled();
+  });
+
+  it('keeps the dictionary row when a configuration delete fails, by letting the error roll the transaction back', async () => {
+    const { service, remove, removePartnerRows } = await build({}, [
+      row('stale-id', 'HEADER', 'gone'),
+    ]);
+    removePartnerRows.main.mockRejectedValue(new Error('delete failed'));
+
+    await expect(service.main()).rejects.toThrow('delete failed');
+
     expect(remove.main).not.toHaveBeenCalled();
   });
 

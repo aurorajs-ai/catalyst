@@ -2,6 +2,8 @@ export * from './invoice-ocr/index.js';
 export * from './mailbox-ingestion/index.js';
 export * from './purchase-invoice-extraction/index.js';
 export * from './purchase-invoice-identification/index.js';
+export * from './services/business-partner-portal-extraction-profile.merge.js';
+export * from './services/business-partner-portal-extraction-profile.service.js';
 export * from './services/business-partner-portal-iam-provisioning.service.js';
 export * from './services/business-partner-portal-notice-notification.service.js';
 export * from './services/business-partner-portal-payment-method-catalog-seed.data.js';
