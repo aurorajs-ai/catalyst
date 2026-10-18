@@ -11,10 +11,6 @@
 - **WHEN** `deployment.provider` is `azure`
 - **THEN** the command exits non-zero before any remote action, and the error lists the accepted values
 
-#### Scenario: Retired Plesk provider
-- **WHEN** `deployment.provider` is `plesk` and the developer runs `catalyst provision` or `catalyst provision audit`
-- **THEN** the command exits non-zero before any remote action, the error names `deployment.provider` and the value `coolify`, and no DNS, hosting or CI/CD operation runs
-
 #### Scenario: Other commands unaffected
 - **WHEN** the developer runs `catalyst deploy --env dev --dry-run` with an `aurora.yaml` that has no `deployment` section
 - **THEN** the command behaves exactly as before this change

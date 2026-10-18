@@ -63,7 +63,6 @@ export function createBackupAdapter(options: { logger: LoggerPort; remoteShell: 
   });
 }
 
-type CoolifyDeployment = Extract<ResolvedDeployment, { provider: 'coolify' }>;
 
 /** Everything the application layer reads on the laptop. A `dnsProvider` of `ionos` always comes with its key, and exists only when a domain is declared. */
 export type CoolifyAppSecrets = {
@@ -100,7 +99,7 @@ export function defaultCoolifyInputsIo(): CoolifyInputsIo {
  * deploy key candidate per environment, and `IONOS_API_KEY` only when a DNS provider and at least one domain are declared.
  */
 export function readCoolifyAppSecrets(
-  deployment: CoolifyDeployment,
+  deployment: ResolvedDeployment,
   io: CoolifyInputsIo = defaultCoolifyInputsIo(),
 ): CoolifyAppSecrets {
   const runtime = new Map<string, Record<string, string>>();
@@ -156,7 +155,7 @@ export function defaultBackupInputsIo(): BackupInputsIo {
  * returns `undefined`, when no selected environment declares `backups`.
  */
 export function readBackupSecrets(
-  deployment: CoolifyDeployment,
+  deployment: ResolvedDeployment,
   io: BackupInputsIo = defaultBackupInputsIo(),
 ): BackupDestinationSecrets | undefined {
   const declaresBackups = deployment.servers.some((server) =>
@@ -180,7 +179,7 @@ export async function createCoolifyRun(options: {
   /** The destination secrets, read before any remote action; absent when no environment declares backups. */
   backupSecrets?: BackupDestinationSecrets;
   cicd: CiCdPort;
-  deployment: CoolifyDeployment;
+  deployment: ResolvedDeployment;
   fullUpgrade: boolean;
   logger: LoggerPort;
   platformSecrets: CoolifyPlatformSecrets;

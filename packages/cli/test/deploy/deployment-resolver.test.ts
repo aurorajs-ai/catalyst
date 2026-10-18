@@ -91,10 +91,6 @@ function errorOf(action: () => unknown): string {
 }
 
 function coolifyServers(result: ResolvedDeployment) {
-  if (result.provider !== 'coolify') {
-    throw new Error('expected the coolify provider');
-  }
-
   return result.servers;
 }
 
@@ -115,10 +111,6 @@ describe('resolveDeployment', () => {
 
   function resolveBackups(config: AuroraConfig) {
     const result = resolveDeployment(config, ['prod'], io);
-    if (result.provider !== 'coolify') {
-      throw new Error('expected the coolify provider');
-    }
-
     return result;
   }
 
@@ -399,7 +391,6 @@ describe('resolveDeployment', () => {
 
       expect(result).to.deep.equal({
         dnsProvider: undefined,
-        provider: 'coolify',
         servers: [
           {
             admin: { email: 'ops@example.com', username: 'admin' },
@@ -622,7 +613,7 @@ describe('resolveDeployment', () => {
 
       const result = resolveDeployment(makeConfig({ deployment }), ['prod'], io);
 
-      expect(result.provider === 'coolify' && result.dnsProvider).to.equal('ionos');
+      expect(result.dnsProvider).to.equal('ionos');
     });
 
     it('rejects a dns_zone when no dns provider is declared', () => {

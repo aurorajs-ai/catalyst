@@ -25,7 +25,7 @@ function makeSingleEnvConfig(): AuroraConfig {
   });
   return {
     environments,
-    project: { email: 'test@test.com', name: 'test-project', repo: 'org/repo' },
+    project: { name: 'test-project', repo: 'org/repo' },
     server: { host: '1.2.3.4' },
   };
 }
@@ -64,7 +64,7 @@ function makeMultiEnvConfig(): AuroraConfig {
   });
   return {
     environments,
-    project: { email: 'test@test.com', name: 'test-project', repo: 'org/repo' },
+    project: { name: 'test-project', repo: 'org/repo' },
     server: { host: '1.2.3.4' },
   };
 }

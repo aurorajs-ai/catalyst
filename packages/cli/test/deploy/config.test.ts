@@ -26,7 +26,6 @@ describe('loadConfig', () => {
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -60,7 +59,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -107,7 +105,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -127,7 +124,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -153,7 +149,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -230,7 +225,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -265,7 +259,6 @@ sheets:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4
@@ -284,7 +277,6 @@ environments:
     const path = writeYaml(`
 project:
   name: test-project
-  email: test@test.com
   repo: org/repo
 server:
   host: 1.2.3.4

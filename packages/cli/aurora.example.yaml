@@ -2,11 +2,11 @@
 # Copy this file to aurora.yaml and fill in your values.
 #
 # At least one environment must be defined under the "environments" block.
-# CI/CD secrets are prefixed with the upper-case environment name (e.g. PROD_DEPLOY_SSH_KEY).
+# CI/CD secrets are prefixed with the upper-case environment name, with "-" replaced by "_"
+# (e.g. PROD_DEPLOY_SSH_KEY; the environment "pre-prod" gives PRE_PROD_DEPLOY_SSH_KEY).
 
 project:
   name: mi-proyecto
-  email: admin@midominio.com # optional: project contact email
   repo: mi-org/mi-proyecto # GitHub org/repo
 
 # Google Sheets sync (optional)
@@ -92,13 +92,16 @@ environments:
     front:
       domain: dev-app.midominio.com
       dns_zone: midominio.com
-      dir: frontend # optional, default: "frontend"
       # env_configuration: development  # optional, defaults to env name ("dev")
 
   prod:
     source: qa # promotes qa → prod (pushes to environments/prod)
     server: # override server for prod
       host: 10.0.0.1
+      # ssh:
+      #   user: root
+      #   private_key: ~/.ssh/project.pem
+      #   port: 22 # optional, default: 22
     back:
       domain: api.midominio.com
       dns_zone: midominio.com

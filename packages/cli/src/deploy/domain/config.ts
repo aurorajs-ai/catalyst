@@ -77,7 +77,7 @@ interface RawSheetsConfig {
 interface RawConfig {
   deployment?: RawDeploymentConfig;
   environments: Record<string, RawEnvironmentConfig>;
-  project: { email?: string; name: string; repo: string };
+  project: { name: string; repo: string };
   server: RawServerConfig;
   sheets?: RawSheetsConfig;
 }
@@ -184,7 +184,7 @@ export interface SheetsConfig {
 export interface AuroraConfig {
   deployment?: DeploymentConfig;
   environments: Map<string, EnvironmentConfig>;
-  project: { email?: string; name: string; repo: string };
+  project: { name: string; repo: string };
   server: ServerConfig;
   sheets?: SheetsConfig;
 }
@@ -282,7 +282,6 @@ export function loadConfig(configPath: string): AuroraConfig {
   const config: AuroraConfig = {
     environments: new Map(),
     project: {
-      email: raw.project.email,
       name: raw.project.name,
       repo: raw.project.repo,
     },
