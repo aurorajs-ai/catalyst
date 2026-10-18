@@ -1,4 +1,5 @@
 import type { DnsLookup } from '../domain/admin-email-domain.js';
+import type { BackupDestination } from '../domain/backup-declaration.js';
 import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type {
   CoolifyEnvironmentTarget,
@@ -6,6 +7,7 @@ import type {
 } from '../domain/deployment-resolver.js';
 import type { TcpProbe } from '../domain/port-probe.js';
 import type { ApplicationPort } from '../ports/application.port.js';
+import type { BackupPort } from '../ports/backup.port.js';
 import type { DnsPort } from '../ports/dns.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type { PlatformItem, PlatformPort } from '../ports/platform.port.js';
@@ -19,6 +21,8 @@ import { SSH_AREA } from '../ports/platform.port.js';
 const ACCESS_CHECK_TIMEOUT_MS = 30_000;
 
 export interface ProvisionPorts {
+  /** The read side the audit uses: no destination secret. */
+  backups: BackupPort;
   logger: LoggerPort;
   platform: PlatformPort;
   remoteShell: RemoteShellPort;
@@ -42,6 +46,10 @@ export type DnsWiring = { dns: DnsPort; dnsProvider: 'ionos' } | { dns?: undefin
 /** What one `provision` run needs beyond the server layer: the application layer and its inputs. */
 export type ProvisionRun = DnsWiring & {
   applications: ApplicationPort;
+  /** The declared destination (public values), for the sftp host key the playbook writes. */
+  backupDestination?: BackupDestination;
+  /** Sets up the backups of an environment that declares them; built with the destination secrets. */
+  backups: BackupPort;
   /**
    * Picks the deploy keys a server must hold after the run, given the entries it holds now: the
    * kept ones plus the rotated candidates. Required: nothing is kept by default.
@@ -57,6 +65,11 @@ export interface ServerAudit {
   violations: string[];
 }
 
+export interface AuditRun {
+  /** The declaration `provision` passed to the platform, so the audit judges the same timers and files. */
+  backupDestination?: BackupDestination;
+}
+
 export interface AuditReport {
   /** True only when no server has drift and no port violates the expectation. */
   clean: boolean;
@@ -70,7 +83,7 @@ export class ProvisionService {
     private readonly options: ProvisionServiceOptions,
   ) {}
 
-  async audit(targets: CoolifyServerTarget[]): Promise<AuditReport> {
+  async audit(targets: CoolifyServerTarget[], run: AuditRun = {}): Promise<AuditReport> {
     const { logger, platform } = this.ports;
     const servers: ServerAudit[] = [];
 
@@ -79,7 +92,10 @@ export class ProvisionService {
 
       // eslint-disable-next-line no-await-in-loop
       const audit = await this.inServer(server, async () =>
-        platform.auditPlatform(server, { deployKeys: await platform.readDeployKeys(server) }),
+        platform.auditPlatform(server, {
+          ...(run.backupDestination && { backupDestination: run.backupDestination }),
+          deployKeys: await platform.readDeployKeys(server),
+        }),
       );
       // eslint-disable-next-line no-await-in-loop
       const violations = await probePorts(server.host, server.port, this.options.tcpProbe ?? tcpProbe);
@@ -91,6 +107,9 @@ export class ProvisionService {
       for (const violation of violations) {
         logger.warn(violation);
       }
+
+      // eslint-disable-next-line no-await-in-loop
+      await this.reportLastBackups(server);
 
       servers.push({ drifted: audit.drifted, host: server.host, violations });
     }
@@ -120,7 +139,11 @@ export class ProvisionService {
         const current = await platform.readDeployKeys(server);
         const deployKeys = run.chooseDeployKeys(server, current);
 
-        return platform.ensurePlatform(server, { deployKeys, fullUpgrade: run.fullUpgrade });
+        return platform.ensurePlatform(server, {
+          ...(run.backupDestination && { backupDestination: run.backupDestination }),
+          deployKeys,
+          fullUpgrade: run.fullUpgrade,
+        });
       });
       logger.success(
         `${server.host}: ${result.changed.length} item(s) changed${result.changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
@@ -255,6 +278,10 @@ export class ProvisionService {
     const result = await run.applications.ensureApplications(environment);
     changed.push(...result.changed);
 
+    if (environment.backups) {
+      changed.push(...(await run.backups.ensureBackups(environment, result.resources)));
+    }
+
     logger.success(
       `${server.host}/${environment.name}: ${changed.length} application item(s) changed${changed.map((item) => `\n  - ${item.area}: ${item.description}`).join('')}`,
     );
@@ -263,5 +290,31 @@ export class ProvisionService {
     );
 
     return { onlyByPush: result.appliesOnlyByPush, roles: result.appliesAtNextDeployment };
+  }
+
+  /**
+   * Informs, never judges: a missing copy is not drift, and a copy that cannot be read is a warning,
+   * so neither changes the audit result nor stops the audit of the other environments.
+   */
+  private async reportLastBackups(server: CoolifyServerTarget): Promise<void> {
+    for (const environment of server.environments) {
+      if (!environment.backups) {
+        continue;
+      }
+
+      const label = `${server.host}/${environment.name}`;
+
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const last = await this.ports.backups.lastSuccess(environment);
+        this.ports.logger.info(
+          last
+            ? `${label}: last successful backup ${last.date.toISOString()} (${last.id})`
+            : `${label}: no successful copy yet`,
+        );
+      } catch (error) {
+        this.ports.logger.warn(`${label}: last backup unknown: ${(error as Error).message}`);
+      }
+    }
   }
 }

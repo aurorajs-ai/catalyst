@@ -56,7 +56,9 @@ export default class ProvisionAudit extends Command {
 
     let report;
     try {
-      report = await this.createService().audit(deployment.servers);
+      report = await this.createService().audit(deployment.servers, {
+        backupDestination: deployment.backupDestination,
+      });
     } catch (error) {
       return this.error((error as Error).message);
     }

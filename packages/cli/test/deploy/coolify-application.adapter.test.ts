@@ -72,6 +72,9 @@ class FakeServer implements RemoteShellPort {
   ghcrConfig = false;
   /** Coolify answers without an `fqdn` for an application created with no domain. */
   omitFqdn = false;
+  /** What the preflight probe prints: by default the SSH user is root. */
+  preflightOutput =
+    '[os-release]\nID=ubuntu\nVERSION_ID="24.04"\n[nproc]\n2\n[meminfo]\nMemTotal: 4015148 kB\n[df]\nFilesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda1 30298176 4879136 25402656 17% /\n[id]\n0\n[sudo]\nrc=0\n';
   readonly resources = new Map<string, Record<string, unknown>>();
   revoked: string[] = [];
   readonly rows = new Map<string, Row[]>();
@@ -123,9 +126,7 @@ class FakeServer implements RemoteShellPort {
       }
 
       case 'preflight': {
-        return ok(
-          '[os-release]\nID=ubuntu\nVERSION_ID="24.04"\n[nproc]\n2\n[meminfo]\nMemTotal: 4015148 kB\n[df]\nFilesystem 1024-blocks Used Available Capacity Mounted\n/dev/sda1 30298176 4879136 25402656 17% /\n[id]\n0\n[sudo]\nrc=0\n',
-        );
+        return ok(this.preflightOutput);
       }
 
       case 'read-file': {
@@ -437,6 +438,7 @@ function arrange(
     decrypted?: Record<string, string>;
     ghcrToken?: string | undefined;
     server?: FakeServer;
+    sudoPassword?: string | undefined;
   } = {},
 ): Rig {
   const server = options.server ?? new FakeServer();
@@ -450,7 +452,7 @@ function arrange(
     ghcrToken: 'ghcrToken' in options ? options.ghcrToken : GHCR_TOKEN,
     oauth: new Map([['prod', { privateKey: PEM_PRIVATE, publicKey: PEM_PUBLIC }]]),
     runtime: new Map([['prod', options.decrypted ?? DECRYPTED]]),
-    sudoPassword: SUDO_PASSWORD,
+    sudoPassword: 'sudoPassword' in options ? options.sudoPassword : SUDO_PASSWORD,
   };
   const adapter = new CoolifyApplicationAdapter({
     cicd,
@@ -513,6 +515,18 @@ describe('CoolifyApplicationAdapter', () => {
     expect([...order].sort((a, b) => a - b)).to.deep.equal(order);
   });
 
+  it('stops before any API call when sudo asks for a password and none was given, never sending "undefined"', async () => {
+    const server = new FakeServer();
+    server.preflightOutput = server.preflightOutput.replace('[id]\n0\n[sudo]\nrc=0\n', '[id]\n1000\n[sudo]\nrc=1\nsudo: a password is required\n');
+    const { adapter } = arrange({ server, sudoPassword: undefined });
+
+    const message = await rejection(adapter.ensureApplications(makeTarget()));
+
+    expect(message).to.include('CATALYST_SUDO_PASSWORD');
+    expect(server.kinds()).to.deep.equal(['preflight']);
+    expect(JSON.stringify(server.calls)).to.not.include('undefined');
+  });
+
   it('creates the resources from the declarations and reports them by name', async () => {
     const { adapter, server } = arrange();
 
@@ -529,6 +543,40 @@ describe('CoolifyApplicationAdapter', () => {
       'created application prod-frontend',
     ]);
     expect(result.appliesAtNextDeployment).to.deep.equal([]);
+  });
+
+  it('returns the backend and PostgreSQL uuids for the backups', async () => {
+    const { adapter, server } = arrange();
+
+    const result = await adapter.ensureApplications(makeTarget());
+
+    const uuidOf = (name: string): string =>
+      [...server.resources.values()].find((resource) => resource.name === name)!.uuid as string;
+    expect(result.resources).to.deep.equal({
+      backendUuid: uuidOf('prod-backend'),
+      postgresUuid: uuidOf('prod-postgres'),
+    });
+  });
+
+  it('returns no PostgreSQL uuid when the environment declares no database', async () => {
+    const { adapter, server } = arrange();
+    const target = makeTarget();
+    target.back.database = undefined;
+
+    const result = await adapter.ensureApplications(target);
+
+    const backend = [...server.resources.values()].find((resource) => resource.name === 'prod-backend')!;
+    expect(result.resources).to.deep.equal({ backendUuid: backend.uuid });
+    expect(result.resources).to.not.have.property('postgresUuid');
+  });
+
+  it('returns the same uuids on a second run', async () => {
+    const { adapter } = arrange();
+
+    const first = await adapter.ensureApplications(makeTarget());
+    const second = await adapter.ensureApplications(makeTarget());
+
+    expect(second.resources).to.deep.equal(first.resources);
   });
 
   it('sends the generated database passwords only in the create bodies', async () => {

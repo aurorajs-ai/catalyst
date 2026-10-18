@@ -1,7 +1,8 @@
 /* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
 
-import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
+import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
   RemoteRunOptions,
@@ -15,6 +16,25 @@ import {
   PREFLIGHT_PROBE_SCRIPT,
   ROOT_USER_PROBE_SCRIPT,
 } from '../../src/deploy/domain/preflight.js';
+
+function environment(name: string, backups?: CoolifyEnvironmentTarget['backups']): CoolifyEnvironmentTarget {
+  return {
+    back: { dir: 'backend', dotEnvEnc: `.env.${name}.enc`, image: 'ghcr.io/o/p/backend', redis: false },
+    ...(backups && { backups }),
+    front: { envConfiguration: name, image: 'ghcr.io/o/p/frontend' },
+    name,
+    project: { name: 'alpha', repo: 'o/p' },
+    server: { host: '203.0.113.10', port: 22, privateKeyPath: '/k', user: 'root' },
+    source: 'main',
+  };
+}
+
+function varsOf(shell: FakeRemoteShell): Record<string, unknown> {
+  const { argv } = shell.callOf('playbook');
+
+  return JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
+}
+
 
 const TARGET: CoolifyServerTarget = {
   admin: { email: 'ops@avvale.com', username: 'admin' },
@@ -305,6 +325,9 @@ describe('CoolifyPlatformAdapter', () => {
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
       expect(vars).to.deep.equal({
         automatic_reboot: '04:00',
+        backup_known_hosts: [],
+        backup_schedules: [],
+        backup_unscheduled: [],
         coolify_admin_email: 'ops@avvale.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
@@ -328,6 +351,54 @@ describe('CoolifyPlatformAdapter', () => {
       const { argv } = shell.callOf('playbook');
       const vars = JSON.parse(argv[argv.indexOf('-e') + 1]) as Record<string, unknown>;
       expect(vars.deploy_keys).to.deep.equal([{ identity: 'alpha.prod', public_key: publicKey }]);
+    });
+
+    describe('backups', () => {
+      const SFTP: BackupDestination = {
+        encryption: true,
+        host: 'backups.example.com',
+        hostKey: 'backups.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholder',
+        path: '/copies',
+        port: 22,
+        type: 'sftp',
+        user: 'shop',
+      };
+      const withBackups: CoolifyServerTarget = {
+        ...TARGET,
+        environments: [
+          environment('prod', { contents: 'files', retentionDays: 30, schedule: '*-*-* 03:00:00' }),
+          environment('dev'),
+        ],
+      };
+
+      it('passes the schedules and the declared sftp host key of the run to the playbook', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).ensurePlatform(withBackups, { backupDestination: SFTP, fullUpgrade: false });
+
+        const vars = varsOf(shell);
+        expect(vars.backup_schedules).to.deep.equal([{ identity: 'alpha.prod', schedule: '*-*-* 03:00:00' }]);
+        expect(vars.backup_unscheduled).to.deep.equal(['alpha.dev']);
+        expect(vars.backup_known_hosts).to.deep.equal([{ line: SFTP.type === 'sftp' ? SFTP.hostKey : '', project: 'alpha' }]);
+      });
+
+      it('passes the same variables to the audit', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).auditPlatform(withBackups, { backupDestination: SFTP });
+
+        const vars = varsOf(shell);
+        expect(vars.backup_known_hosts).to.have.length(1);
+        expect(vars.backup_schedules).to.have.length(1);
+      });
+
+      it('carries no destination secret: only the schedule and the public host key', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).ensurePlatform(withBackups, { backupDestination: SFTP, fullUpgrade: false });
+
+        expect(JSON.stringify(varsOf(shell))).to.not.match(/password|secret|encryption|key_pem|shop/i);
+      });
     });
 
     it('passes the full upgrade request of the run to the playbook', async () => {

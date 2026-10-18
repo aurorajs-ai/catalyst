@@ -79,9 +79,11 @@ src/deploy/
                 deployment-resolver.ts (validates `deployment` + `server.ssh`), admin-password.ts, admin-email-domain.ts, preflight.ts, playbook-vars.ts,
                 ansible-recap.ts, ssh-args.ts, port-probe.ts, privilege.ts (Coolify), sops.ts (decryptToString), runtime-config.ts, oauth-keys.ts,
                 deploy-key.ts (in-memory ed25519 key, keep/rotate plan), known-hosts.ts, curl-config.ts, coolify-token.ts,
-                coolify-desired-state.ts, coolify-diff.ts
-  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts, platform.port.ts, remote-shell.port.ts, application.port.ts
-  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger, coolify-platform, coolify-application, openssh-remote-shell
+                coolify-desired-state.ts, coolify-diff.ts,
+                backup-declaration.ts (validates `deployment.backups` and `environments.<env>.backups`), backup-secrets.ts, backup-rclone-config.ts,
+                backup-settings.ts, backup-entry-point.ts (argv, parsers and exit-code errors of the server script), backup-target.ts
+  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts, platform.port.ts, remote-shell.port.ts, application.port.ts, backup.port.ts
+  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger, coolify-platform, coolify-application, coolify-backup, coolify-session (the per-run Coolify token), openssh-remote-shell
   services/     deploy.service.ts (Plesk), provision.service.ts (Coolify); orchestration using only ports
   factories/    adapter.factory.ts (composition root: createAdapters for Plesk, createCoolifyAdapters for Coolify)
 ```
@@ -96,7 +98,7 @@ The command resolves the provider once (`resolveDeployment`) and branches to `De
 
 **Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml` for the canonical schema, including the full secrets/variables matrix per target). Each env can override the global `server:` and define `back:` / `front:` targets.
 
-**Credentials (env vars):** Plesk: `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key). Coolify: `CATALYST_SUDO_PASSWORD` (only when the SSH user's sudo asks for a password), `CATALYST_COOLIFY_ADMIN_PASSWORD` (only while the Coolify root user does not exist), `CATALYST_GHCR_TOKEN` (a classic token with `read:packages`, for the server's `docker login ghcr.io`; not needed when the server already holds a `ghcr.io` credential), `SOPS_AGE_KEY_FILE` (the age key; default `<back.dir>/.keys/age.txt`), `IONOS_API_KEY` (read only when `deployment.dns.provider: ionos` is declared).
+**Credentials (env vars):** Plesk: `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key). Coolify: `CATALYST_SUDO_PASSWORD` (only when the SSH user's sudo asks for a password), `CATALYST_COOLIFY_ADMIN_PASSWORD` (only while the Coolify root user does not exist), `CATALYST_GHCR_TOKEN` (a classic token with `read:packages`, for the server's `docker login ghcr.io`; not needed when the server already holds a `ghcr.io` credential), `SOPS_AGE_KEY_FILE` (the age key; default `<back.dir>/.keys/age.txt`), `IONOS_API_KEY` (read only when `deployment.dns.provider: ionos` is declared), and the backup destination secrets `CATALYST_BACKUP_S3_ACCESS_KEY`, `CATALYST_BACKUP_S3_SECRET_KEY`, `CATALYST_BACKUP_AZURE_KEY`, `CATALYST_BACKUP_GCS_CREDENTIALS_FILE`, `CATALYST_BACKUP_SFTP_PASSWORD` or `CATALYST_BACKUP_SFTP_KEY_FILE`, `CATALYST_BACKUP_FTPS_PASSWORD` and `CATALYST_BACKUP_ENCRYPTION_PASSWORD` (only those of the declared type, read by `provision` only when a selected environment declares `backups`). The secret ones are in `CLI_SECRET_ENV_VARS`, so no spawned process inherits them.
 
 **Coolify:** `PlatformPort` (`ensurePlatform`, `auditPlatform`) speaks intent; `CoolifyPlatformAdapter` implements it by uploading `ansible/coolify-server/` through `RemoteShellPort` (system OpenSSH client, key-only, arguments as arrays) and running it on the target with a pinned `ansible-core` virtualenv. `ProvisionService` checks the admin email domain, runs one server at a time, re-checks SSH access after an SSH change, prints the dashboard SSH tunnel and, for `provision audit`, combines the playbook's drift with the port probe (the declared SSH port open; 8000, 6001, 6002 closed). The audit never runs the bootstrap. Secrets come from the environment and travel only on the remote process's standard input. The bundle's contents, pins and operating notes are in `ansible/README.md`.
 
@@ -109,6 +111,14 @@ The command resolves the provider once (`resolveDeployment`) and branches to `De
 **File-based secret resolution (plan-resolver.ts):** OAuth keys auto-generated under `{dir}/oauth-{private,public}.key` if missing; `DOT_ENV` read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`); `SOPS_AGE_SECRET_KEY` from env var.
 
 **Plesk Node.js setup:** `enable` and `set-version` use the Plesk XML API (no SSH needed). The app-root defaults to `/httpdocs`; the startup-file is auto-detected from `package.json` `main`. SSH is used only for installing the deploy key — set `PLESK_SSH_KEY` to the private key path; see README.md for per-machine setup.
+
+## Backup Module
+
+`provision` sets up scheduled, off-server copies of an environment (database and uploads volumes) for the Coolify provider, and `catalyst backup list|run|restore --env <env>` (`src/commands/backup/`) operates them. The declarations are `deployment.backups.destination` (`s3`, `azure`, `gcs`, `sftp` or `ftps`) and `environments.<env>.backups` (`schedule`, `retention_days`); `resolveDeployment` validates them with every other error in one message, and `readBackupSecrets` (`adapter.factory.ts`) reads only the declared type's variables before any remote action. `backup list`, `run` and `restore` read no destination secret. The guide is "Backups" in `README.md`; the server side is "Backup contract" in `ansible/README.md`.
+
+**`BackupPort`** (`ensureBackups`, `listCopies`, `runBackup`, `restoreCopy`, `lastSuccess`) speaks intent; `CoolifyBackupAdapter` implements it by running the entry point `/usr/local/lib/catalyst/catalyst-backup <subcommand> <identity> [<copy id>]` through `RemoteShellPort`, with `catalyst-backup`'s exit codes mapped to errors (`backup-entry-point.ts`). The script (`ansible/coolify-server/roles/backup/files/catalyst-backup`, POSIX `sh`) runs the job, the retention and the restore on the server; the CLI never orchestrates those steps itself, so the lock and the cleanup hold on the machine that has the data. `ProvisionService` calls `ensureBackups` after `ensureApplications` of each environment that declares `backups`, with the `resources` (backend and PostgreSQL uuids) the application layer returns, and `provision audit` prints each environment's last successful copy without changing its result.
+
+**Secret contract:** the destination credentials, the encryption password and the restore token reach the server only on the standard input of the entry point (after the sudo password line), never in argv, an environment variable of a spawned process, a log line or an error message. A restore opens a per-run Coolify session with the abilities `deploy`, `write` and `read` (`coolify-session.ts`, never `root`) and revokes it in `finally`.
 
 ## Deploy Module (Pipeline Trigger)
 

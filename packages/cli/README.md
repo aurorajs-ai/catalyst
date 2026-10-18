@@ -67,6 +67,7 @@ USAGE
 * [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
 * [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
 * [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
+* [`catalyst backup`](docs/backup.md) - List, take and restore the backup copies of a Coolify environment
 * [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
@@ -459,6 +460,135 @@ With a declared domain (cases 1 and 2) the commands above are the whole flow. Wi
 GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` and `<ENV>_FRONT_ENV_CONFIGURATION`. The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
 
 **Rotating the deploy key**: delete the GitHub secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`. A new key pair is generated in memory, the server's entry is replaced (the old key stops working at once) and the new private half is written to GitHub.
+
+## Backups
+
+`provision` can leave scheduled, off-server copies of an environment: its database and its uploaded files. A timer on the server takes each copy, uploads it to a destination you declare, checks it, and deletes the copies older than the retention you declare. `catalyst backup` lists copies, takes one on demand and restores one. Backups need `deployment.provider: coolify`.
+
+A copy holds what the CLI created for that environment: the database when `back.database` is declared (a `pg_dump` in PostgreSQL's custom format), and the two uploads volumes always. An environment without `back.database` is valid: its copies hold the volumes only. Every copy is full: there are no incremental copies.
+
+The database and the files are copied seconds apart, not as one atomic snapshot. A file uploaded between the dump and the archive can exist without its row, or the reverse. A file that changes or disappears while its volume is archived is logged as a warning and does not fail the run.
+
+### Declaring them
+
+One destination per project, one schedule and retention per environment:
+
+```yaml
+deployment:
+  provider: coolify
+  backups:
+    destination:
+      type: sftp              # s3 | azure | gcs | sftp | ftps
+      host: backups.example.com
+      port: 22
+      user: my-project
+      host_key: "backups.example.com ssh-ed25519 AAAAC3Nz…"   # sftp only, required
+      path: /copies           # base folder (sftp, ftps) or prefix inside the bucket or container
+      encryption: true        # optional, default false
+environments:
+  prod:
+    back:
+      database: { type: postgresql, name: prod_db, user: prod_user }   # optional
+    backups:                  # without this block the environment has no backups
+      schedule: "*-*-* 03:00:00"
+      retention_days: 30
+```
+
+The fields of each type. Every field listed is required; `encryption` is optional:
+
+| `type` | Fields | Secrets (environment variables of `catalyst provision`) |
+| --- | --- | --- |
+| `s3` | `endpoint`, `bucket`, `region`, `path` | `CATALYST_BACKUP_S3_ACCESS_KEY`, `CATALYST_BACKUP_S3_SECRET_KEY` |
+| `azure` | `account`, `container`, `path` | `CATALYST_BACKUP_AZURE_KEY` |
+| `gcs` | `bucket`, `path` | `CATALYST_BACKUP_GCS_CREDENTIALS_FILE`: the path to a service-account JSON file, which the CLI reads |
+| `sftp` | `host`, `port`, `user`, `host_key`, `path` | exactly one of `CATALYST_BACKUP_SFTP_PASSWORD` or `CATALYST_BACKUP_SFTP_KEY_FILE` (the path to a private key, which the CLI reads) |
+| `ftps` | `host`, `port`, `user`, `path` | `CATALYST_BACKUP_FTPS_PASSWORD` |
+
+With `encryption: true`, `CATALYST_BACKUP_ENCRYPTION_PASSWORD` is also required. Only the variables of the declared type are read, and only when a selected environment declares `backups`. A missing variable, an unreadable file, a credentials file that is not JSON, or both SFTP variables set stops `provision` before any remote action, naming the variable and the type. `catalyst backup list`, `run` and `restore` read none of them. The secrets are never written to `aurora.yaml`, and they travel only on the standard input of the server's process.
+
+`port` is an integer from 1 to 65535. `path` for `s3`, `azure` and `gcs` is a prefix inside the bucket or container.
+
+**A dedicated credential.** Create the credential for this use only, limited to the destination folder or bucket, with write, read, list and delete rights. Delete is needed because retention removes old copies. Root on the server can read the destination credentials (they sit in a root-only file), which is why a credential limited to one folder matters.
+
+### SFTP or FTPS
+
+Prefer SFTP. It uses one port that works behind firewalls and NAT, and the server's host key is pinned in `aurora.yaml`. FTPS needs a passive port range open and a TLS certificate that the server's CA store trusts (rclone verifies it, and explicit TLS on the declared port is the only mode).
+
+**The SFTP `host_key`.** It is the line `ssh-keyscan` prints for the destination, which you verify once:
+
+```bash
+ssh-keyscan -q -p 22 backups.example.com > host_key.txt   # -q drops the version comments; add -t ed25519 to get one key type
+ssh-keygen -lf host_key.txt                                # prints the fingerprint
+```
+
+Compare that fingerprint with the one your destination's provider publishes. Paste the line as `host_key`: one line, `<host> <key type> <base64 key>`, with `[<host>]:<port>` instead of `<host>` when the port is not 22. The key type is `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521` or `ssh-rsa` (an RSA key is verified with `rsa-sha2-512` and `rsa-sha2-256` signatures, which every current OpenSSH server offers). A missing or malformed `host_key` is reported with the other declaration errors before any credential is read.
+
+The server connects only to a host that presents that key. When the destination's host key changes (a reinstall, a key rotation), every copy fails before uploading anything and the journal records the host-key error, until you verify the new key and update `host_key`, then run `catalyst provision`.
+
+### Encryption
+
+With `encryption: true` every file of the copy is encrypted on the server, with rclone's crypt, before it leaves it. The folder and file names stay readable at the destination (project, environment, date, id, volume names); the contents do not.
+
+> **Losing `CATALYST_BACKUP_ENCRYPTION_PASSWORD` loses every encrypted copy.** Nothing can recover them. Keep the password in a password manager, outside the repository and outside this server.
+
+With `encryption: true`, rclone's authenticated encryption also makes a forged or altered file at the destination fail at download or verification. Without encryption, a restore trusts the destination's content: anyone with write access to the destination could plant a copy whose SQL then runs on restore. Keep the destination credential limited to this purpose.
+
+**Switching `encryption` on an existing destination.** The mode applies to the copies taken from then on. Copies written in the previous mode are not listed by `catalyst backup list` and cannot be restored with the current mode (to restore one, switch `encryption` back and run `catalyst provision`). Retention keeps deleting them: it decides by the age in the folder name, whichever mode wrote the copy.
+
+### How a copy is verified
+
+After the upload the job checks the copy against the local files. Where the destination reports a hash, it compares sizes and hashes: S3, Azure, GCS and SFTP with a shell do. Otherwise (FTPS, and SFTP without a shell, as hosted SFTP accounts usually are) it downloads the copy once and compares the bytes. The download is streamed and compared in memory, and nothing is written to disk. Its cost is a transfer equal to the copy's size on every run, which counts against the destination's bandwidth or egress. With encryption the same rule applies to the encrypted files.
+
+### Schedule and retention
+
+`schedule` is a systemd calendar expression in the server's time, on one line. `retention_days` is an integer of at least 1.
+
+| `schedule` | Runs |
+| --- | --- |
+| `"*-*-* 03:00:00"` | every day at 03:00 |
+| `daily` | every day at 00:00 |
+| `"Mon *-*-* 02:30:00"` | every Monday at 02:30 |
+| `"*-*-* 00/6:00:00"` | every six hours |
+
+`provision` validates the expression on the server with `systemd-analyze calendar` before it writes any timer, and an invalid one (`every night`) stops the run naming the environment and the expression. After each successful run the job deletes the copies of that environment whose folder-name date is older than `retention_days`, and only folders that match the copy layout: a folder you create by hand at the destination is never touched.
+
+### Setting up, and the first copy
+
+```bash
+export CATALYST_BACKUP_SFTP_PASSWORD=...         # the secrets of the declared type
+catalyst provision --env prod                    # timers, destination configuration, settings
+catalyst backup run --env prod                   # the first copy, now
+catalyst backup list --env prod
+```
+
+`provision` takes no copy. A second `provision` with unchanged declarations and secrets reports no backup change. Removing an environment's `backups` block and running `provision` removes its timer and leaves the copies. The destination configuration and the settings written on the server stay until you remove them by hand (`/etc/catalyst/backup/`).
+
+### The commands
+
+```bash
+catalyst backup list --env prod                         # ID, date (UTC), size, contents; newest first
+catalyst backup run --env prod                          # the same job as the timer; prints the new id
+catalyst backup restore --env prod --copy 7k2m9qx4ab    # restores that copy
+```
+
+Each needs `--env`, an environment that declares `backups`, and a `coolify` provider. A copy id is 10 characters of `23456789abcdefghjkmnpqrstuvwxyz`; `restore` rejects any other value before it contacts the server. `list` shows the contents of each copy: `db+files`, or `files` for an environment without a database. A run that is still in progress, a scheduled one included, makes a second run of the same environment exit non-zero.
+
+**`restore` replaces data, with no confirmation prompt.** It restores what the copy contains into the same environment, in this order:
+
+1. downloads the copy to a temporary directory on the server (never through your laptop) and verifies it;
+2. stops the backend;
+3. replaces the database with the dump, in one transaction, through Coolify's database import (a copy without a dump leaves the database untouched). If the import fails, the database is as it was and the volumes are untouched;
+4. makes each uploads volume exactly as in the copy: files that are not in the copy are removed;
+5. starts the backend.
+
+An unknown or malformed id changes nothing. If a step after the stop fails, the restore still starts the backend, removes the temporary directory and exits non-zero naming the step. No scheduled or on-demand copy of that environment runs during a restore. Running it again with the same copy is safe. Coolify's import refuses dumps over 10 GiB, so a larger database cannot be restored this way. A failed import is reported with its status; the `pg_restore` messages are in the Coolify dashboard. Starting the backend is a Coolify deployment, which pulls the image again: the server's registry credential must still be valid, or the restore ends with `start failed` and the backend stopped. The cause is in that deployment's log in the Coolify dashboard; after a new `CATALYST_GHCR_TOKEN` and `catalyst provision`, run the restore again.
+
+### Where to look
+
+- Failures of scheduled runs are in the server's journal: `journalctl -u 'catalyst-backup@*'`. A successful run writes no error line. `catalyst backup run` and `restore` show their failure, and the failed step, in the CLI. When only the retention fails, the new copy is complete and listed: `backup run` says so and exits non-zero.
+- `catalyst provision audit` prints, per environment that declares `backups`, the UTC time and id of its last successful copy, or that it has none yet. It reads that from the server and never contacts the destination, and it does not change the audit's exit code. An old date is how a failing schedule shows.
+- The audit also reports drift in the timers and in the SFTP host-key file.
+- The server's side (the role, the script, its exit codes and the files it keeps) is in `ansible/README.md`, "Backup contract".
 
 ## Security notes
 

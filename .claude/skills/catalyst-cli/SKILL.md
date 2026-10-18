@@ -225,6 +225,7 @@ catalyst sheets diff --bc <bc>             # Compare YAML vs Sheet
 catalyst deploy --env <name>               # Trigger CI/CD pipeline
 catalyst provision --env <name>            # Provision per aurora.yaml `deployment.provider`: plesk = DNS + hosting + CI/CD secrets; coolify = server layer over SSH + application layer (guide: `packages/cli/README.md`, "Deploy to Coolify")
 catalyst provision audit --env <name>      # Coolify only: read-only drift + port probe, non-zero on drift (never installs; run provision first)
+catalyst backup list|run|restore --env <name>  # Coolify only: list, take or restore (`--copy <id>`, replaces data without a prompt) a backup copy; declared in aurora.yaml `deployment.backups` + `environments.<env>.backups`; guide: `packages/cli/README.md`, "Backups"; server contract: `packages/cli/ansible/README.md`, "Backup contract"
 
 catalyst keys                              # Generate RSA private/public key pair
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
