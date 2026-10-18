@@ -2318,6 +2318,7 @@ export interface IamUpdateMeUserInput {
 export interface IamUpdateMeAccountInput {
     email?: Nullable<GraphQLString>;
     username?: Nullable<GraphQLString>;
+    currentPassword?: Nullable<GraphQLString>;
     user?: Nullable<IamUpdateMeUserInput>;
 }
 
