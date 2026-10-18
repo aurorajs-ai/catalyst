@@ -66,7 +66,7 @@ export interface IamTwoFactorEnrollment {
  * The secret is encrypted here, explicitly, because the column is `readOnly` and so the
  * field-schema write pipeline (which would otherwise encrypt an `encrypted` property) is closed.
  *
- * @rule BR-IAM-USER-009
+ * @rule BR-IAM-USER-017
  */
 @Injectable()
 export class IamTwoFactorService {

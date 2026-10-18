@@ -34,7 +34,7 @@ export class IamUpdateTenantByIdHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-TENANT-001 — a record managed by another module refuses this write with a 409.
+   * @rule BR-IAM-TENANT-002 — a record managed by another module refuses this write with a 409.
    */
   @EmitEvent('iam.tenant.updated')
   @ApplySchema({ schema: IamTenantFieldSchema, operation: 'update' })

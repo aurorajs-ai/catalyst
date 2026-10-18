@@ -21,8 +21,8 @@ export class IamResetTwoFactorAccountHandler {
 
   /**
    * Administrator reset, guarded by its own permission at the transport. It is not an account
-   * update, so the managedBy reservation does not apply (BR-IAM-ACCOUNT-008) and it works while the
-   * capability is off; it revokes no token or session (BR-IAM-ACCOUNT-006 is untouched), so no
+   * update, so the managedBy reservation does not apply (BR-IAM-ACCOUNT-014) and it works while the
+   * capability is off; it revokes no token or session (BR-IAM-ACCOUNT-016 is untouched), so no
    * revoker is injected here.
    */
   async main(payload: IamResetTwoFactorPayload, handlerMeta?: HandlerMeta): Promise<boolean> {
