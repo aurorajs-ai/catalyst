@@ -1,10 +1,10 @@
 ---
 id: T-235
 title: 'Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-02 07:10'
-updated_date: '2026-10-02 07:11'
+updated_date: '2026-10-18 19:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
