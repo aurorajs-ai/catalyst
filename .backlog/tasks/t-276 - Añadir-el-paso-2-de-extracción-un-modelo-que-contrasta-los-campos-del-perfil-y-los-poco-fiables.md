@@ -3,10 +3,10 @@ id: T-276
 title: >-
   Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil
   y los poco fiables
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-18 09:02'
+updated_date: '2026-10-18 16:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ milestone: m-15
 dependencies:
   - T-273
   - T-275
+  - T-288
 references:
   - >-
     .backlog/tasks/t-271 -
@@ -88,5 +89,15 @@ Diseño completo (válido salvo el orden respecto a la identificación): rama ta
 created: 2026-10-16 16:33
 ---
 2026-10-16 — Criterio #8 añadido en la sesión de T-275: el propietario asigna aquí la salida a revisión por «obligatorio y ausente» (caso IAG7: código de agencia obligatorio solo para ciertos proveedores). T-275 devuelve isRequired en el perfil efectivo.
+---
+
+created: 2026-10-18 16:46
+---
+2026-10-18 — Decisión del propietario en la sesión de explore: el paso 2 corre entre resolve y el motor de reglas, y las reglas de facturas se parten en dos entidades del motor (identificación con solo ASSOCIATE_TO_SUPPLIER, después negocio). Así el modelo conoce el proveedor que asigna una regla de correspondencia de CIF sin evaluar las reglas dos veces. Ese corte va en T-288, que T-276 necesita antes: el orden queda resolve → reglas de identificación → paso 2 → reglas de negocio → verdict. El paso 2 solo corre en la primera pasada (origen IDENTIFICATION) y al reprocesar desde el estado de fallo; RE_IDENTIFICATION nunca llama al modelo.
+---
+
+created: 2026-10-18 16:46
+---
+2026-10-18 — Vuelve a To Do con la dependencia de T-288: el paso 2 necesita el orden de dos entidades del motor que crea T-288. Se retoma cuando T-288 se fusione; el worktree .claude/worktrees/T-276 queda creado y sin cambios.
 ---
 <!-- COMMENTS:END -->
