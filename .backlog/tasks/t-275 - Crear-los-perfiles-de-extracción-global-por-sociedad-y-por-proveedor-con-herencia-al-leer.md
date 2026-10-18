@@ -3,10 +3,10 @@ id: T-275
 title: >-
   Crear los perfiles de extracción global, por sociedad y por proveedor, con
   herencia al leer
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-18 07:42'
+updated_date: '2026-10-18 07:58'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -106,5 +106,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-10-17 21:22
 ---
 2026-10-17 — Desbloqueada por el propietario. El Blocked venía del reconciliador (In Progress huérfano, sin cambios en 24 h) mientras se hacía T-283, de la que depende. T-274 y T-283 están en Done; la sesión interactiva retoma T-275 en su worktree.
+---
+
+created: 2026-10-18 07:58
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
