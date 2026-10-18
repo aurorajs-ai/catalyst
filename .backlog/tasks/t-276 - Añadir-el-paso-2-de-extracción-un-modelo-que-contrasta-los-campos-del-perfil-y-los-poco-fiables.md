@@ -3,10 +3,10 @@ id: T-276
 title: >-
   Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil
   y los poco fiables
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-18 16:46'
+updated_date: '2026-10-18 19:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -99,5 +99,10 @@ created: 2026-10-18 16:46
 created: 2026-10-18 16:46
 ---
 2026-10-18 — Vuelve a To Do con la dependencia de T-288: el paso 2 necesita el orden de dos entidades del motor que crea T-288. Se retoma cuando T-288 se fusione; el worktree .claude/worktrees/T-276 queda creado y sin cambios.
+---
+
+created: 2026-10-18 19:01
+---
+2026-10-18 — Se retoma tras fusionar T-288 (PR #472, c09d79f01). El worktree .claude/worktrees/T-276 está al día con main. El paso 2 corre entre identifySupplier() y main() del servicio de evaluación de reglas.
 ---
 <!-- COMMENTS:END -->
