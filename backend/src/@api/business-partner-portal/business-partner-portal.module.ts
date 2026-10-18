@@ -34,16 +34,19 @@ import {
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
 // its create + update handlers. The state machine registration declares the invoice lifecycle at
 // boot; the state-entered service decides what entering a state implies (the review notice) and is
-// consumed by the transition handler. The rules engine registration declares the invoice's fields
-// and actions at boot; the rules evaluation service runs one execution on an invoice (evaluation +
-// trace in one transaction, state effects after the commit) for the identification pipeline and the
-// update handler.
+// consumed by the transition handler. Two rules-engine registrations declare the invoice's two
+// tables at boot (supplier identification, with `ASSOCIATE_TO_SUPPLIER` only, and business), sharing
+// the fields the fields service declares once; the rules evaluation service runs one execution of
+// either table on an invoice (evaluation + trace in one transaction, state effects after the commit
+// for the business table) for the identification pipeline and the update handler.
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
   BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
   BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+  BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 // Records the actions of one rules-engine execution in the invoice trace; the evaluation service
 // calls it in the same transaction as `evaluate()`.
@@ -254,7 +257,9 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
     BusinessPartnerPortalSupplierLegalEntityConditionService,
     // Effective extraction profile of an invoice (global, legal entity, supplier merged at read time).
