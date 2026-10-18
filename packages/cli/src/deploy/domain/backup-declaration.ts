@@ -198,23 +198,3 @@ export function validateEnvironmentBackups(
     schedule: schedule!,
   };
 }
-
-function needsCoolify(key: string): string {
-  return `${key} is declared, but backups need deployment.provider "coolify". Remove it, or switch the provider.`;
-}
-
-/** A `backups` declaration under Plesk would silently do nothing: it is an error naming the key. */
-export function backupsUnderPlesk(
-  deployment: { backups?: unknown },
-  environments: Array<{ backups?: unknown; name: string }>,
-): string[] {
-  const errors = deployment.backups === undefined ? [] : [needsCoolify('deployment.backups')];
-
-  for (const environment of environments) {
-    if (environment.backups !== undefined) {
-      errors.push(needsCoolify(`environments.${environment.name}.backups`));
-    }
-  }
-
-  return errors;
-}

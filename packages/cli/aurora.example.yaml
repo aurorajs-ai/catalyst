@@ -2,11 +2,11 @@
 # Copy this file to aurora.yaml and fill in your values.
 #
 # At least one environment must be defined under the "environments" block.
-# CI/CD secrets are prefixed with ENV_TARGET_ (e.g. PROD_BACK_SSH_PRIVATE_KEY).
+# CI/CD secrets are prefixed with the upper-case environment name, with "-" replaced by "_"
+# (e.g. PROD_DEPLOY_SSH_KEY; the environment "pre-prod" gives PRE_PROD_DEPLOY_SSH_KEY).
 
 project:
   name: mi-proyecto
-  email: admin@midominio.com # optional: Let's Encrypt email (default: Plesk admin email)
   repo: mi-org/mi-proyecto # GitHub org/repo
 
 # Google Sheets sync (optional)
@@ -20,12 +20,8 @@ sheets:
       spreadsheet_id: "YOUR_SPREADSHEET_ID"
       description: "Common module schemas"
 
-# Deployment provider, required by "catalyst provision": plesk | coolify
-deployment:
-  provider: plesk
-
-# Coolify instead of Plesk: replace the deployment block above with this one
-# and enable server.ssh below (plan is Plesk only). Every key is required.
+# Deployment provider, required by "catalyst provision": coolify. Enable this block
+# and server.ssh below. Every key is required.
 # deployment:
 #   provider: coolify
 #   host:
@@ -51,7 +47,7 @@ deployment:
 #       encryption: false # optional: true encrypts every file with rclone crypt
 # The admin password is not declared here: set CATALYST_COOLIFY_ADMIN_PASSWORD.
 
-# With Coolify, each environment's back and front are required, and:
+# Each environment's back and front are required, and:
 #   back.redis: true            optional; absent = no Redis
 #   back.domain / front.domain  optional; absent = Coolify generates the public domain
 #   back.database.type          must be postgresql
@@ -66,9 +62,8 @@ deployment:
 #   encryption: true also needs CATALYST_BACKUP_ENCRYPTION_PASSWORD
 
 server:
-  host: 192.168.1.1 # IP or hostname (used for DNS, Plesk, CI/CD)
-  plan: "Default Domain"
-  # Coolify only. private_key must be an OpenSSH key (convert .ppk with puttygen).
+  host: 192.168.1.1 # IP or hostname (used for DNS and CI/CD)
+  # private_key must be an OpenSSH key (convert .ppk with puttygen).
   # ssh:
   #   user: root
   #   private_key: ~/.ssh/project.pem
@@ -80,18 +75,15 @@ environments:
     back:
       domain: dev-api.midominio.com
       dns_zone: midominio.com
-      dns_record_type: A # A | CNAME (default: A)
-      # dns_value: otro.dominio.com     # only needed for CNAME; A records use server.host
       dir: backend # optional, default: "backend"
       dot_env_enc: ".env.dev.enc" # optional, default: ".env.{env}.enc"
-      ftp_login: mi_usuario_ftp # optional, default: project.name
       database:
-        type: postgresql # postgresql | mysql
+        type: postgresql
         name: dev_db
         user: dev_user
-      # redis: true # Coolify only: also create a Redis database (default: none)
+      # redis: true # also create a Redis database (default: none)
 
-    # Coolify only: scheduled copies of this environment. Requires deployment.backups.destination.
+    # Scheduled copies of this environment. Requires deployment.backups.destination.
     # The copy holds the database when back.database is declared, and the uploads volumes always.
     # backups:
     #   schedule: "*-*-* 03:00:00" # systemd OnCalendar expression, server time
@@ -100,17 +92,16 @@ environments:
     front:
       domain: dev-app.midominio.com
       dns_zone: midominio.com
-      dns_record_type: A # A | CNAME (default: A)
-      # dns_value: otro.dominio.com     # only needed for CNAME; A records use server.host
-      dir: frontend # optional, default: "frontend"
       # env_configuration: development  # optional, defaults to env name ("dev")
-      ftp_login: mi_usuario_ftp # optional, default: project.name
 
   prod:
     source: qa # promotes qa → prod (pushes to environments/prod)
     server: # override server for prod
       host: 10.0.0.1
-      plan: "Premium Plan"
+      # ssh:
+      #   user: root
+      #   private_key: ~/.ssh/project.pem
+      #   port: 22 # optional, default: 22
     back:
       domain: api.midominio.com
       dns_zone: midominio.com

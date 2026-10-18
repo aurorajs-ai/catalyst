@@ -1,6 +1,6 @@
 /**
  * The secrets the CLI itself reads from its environment. No child process it spawns (ssh, scp, gh,
- * sops, git, ssh-keygen) receives them: a child gets a secret only through the variable it
+ * sops, git) receives them: a child gets a secret only through the variable it
  * documents as its own secret input (`GH_TOKEN` for gh, `SOPS_AGE_KEY_FILE` for sops), which are
  * not in this list.
  */
@@ -15,7 +15,6 @@ export const CLI_SECRET_ENV_VARS: readonly string[] = [
   'CATALYST_GHCR_TOKEN',
   'CATALYST_SUDO_PASSWORD',
   'IONOS_API_KEY',
-  'PLESK_API_KEY',
   'SOPS_AGE_SECRET_KEY',
 ];
 

@@ -36,7 +36,7 @@ describe('sheets diff', () => {
       const configPath = join(tempDir, 'aurora.yaml');
       writeFileSync(
         configPath,
-        `project:\n  name: test\n  repo: org/repo\nserver:\n  host: 1.2.3.4\n  plan: Default\nenvironments:\n  prod:\n    back:\n      domain: api.test.com\n      dns_zone: test.com\n`,
+        `project:\n  name: test\n  repo: org/repo\nserver:\n  host: 1.2.3.4\nenvironments:\n  prod:\n    back:\n      domain: api.test.com\n      dns_zone: test.com\n`,
         'utf8',
       );
       const { error } = await runCommand(
