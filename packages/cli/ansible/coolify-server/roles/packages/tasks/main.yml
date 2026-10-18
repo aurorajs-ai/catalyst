@@ -1,0 +1,68 @@
+# Writes the package index, so it never runs in check mode: the audit reads the index the daily
+# update keeps fresh.
+- name: Refresh the package index
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: not ansible_check_mode
+
+# The default run applies what unattended-upgrades applies: the Ubuntu -security origin of this
+# release. Reading the plan with `apt-get -s` keeps check mode free of writes and makes the audit
+# and the run judge the same packages (phased updates and holds included). A simulation prints
+# `Inst <pkg> [<old>] (<new> <origin>[, <origin>...] [<arch>])`; the origin list holds every
+# archive that carries the candidate version.
+- name: Find the pending security updates
+  ansible.builtin.shell: |
+    set -o pipefail
+    codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+    apt-get -s dist-upgrade | awk -v codename="$codename" '$1 == "Inst" && $0 ~ ("Ubuntu:[^/]*/" codename "-security[],[:space:]]") { print $2 }'
+  args:
+    executable: /bin/bash
+  register: pending_security_updates
+  check_mode: false
+  changed_when: false
+
+- name: Apply the pending security updates
+  ansible.builtin.apt:
+    name: "{{ pending_security_updates.stdout_lines }}"
+    state: latest
+    only_upgrade: true
+  when: not (full_upgrade | bool) and pending_security_updates.stdout_lines | length > 0
+
+# An upgrade of every package can upgrade docker-ce, whose postinst restarts the Docker daemon,
+# Coolify and every application. It is an action of the run (`provision --full-upgrade`), never
+# part of the declared state.
+- name: Upgrade all installed packages
+  ansible.builtin.apt:
+    upgrade: dist
+  when: full_upgrade | bool
+
+- name: Install unattended-upgrades
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+
+- name: Run the package update and the unattended upgrade daily
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+# Numbered after 50unattended-upgrades so that these values win over the packaged ones.
+- name: Configure unattended upgrades for security origins and the reboot window
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/52catalyst-unattended-upgrades
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      Unattended-Upgrade::Allowed-Origins:: "${distro_id}:${distro_codename}-security";
+      Unattended-Upgrade::Automatic-Reboot "{{ 'false' if automatic_reboot == false else 'true' }}";
+      {% if automatic_reboot != false %}
+      Unattended-Upgrade::Automatic-Reboot-Time "{{ automatic_reboot }}";
+      Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+      {% endif %}

@@ -8,7 +8,7 @@ import fse from 'fs-extra';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from './lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from './lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/monorepo';
@@ -56,12 +56,15 @@ async function copyMonorepo() {
       // installs its OWN node_modules. Globbing them pulls hundreds of thousands of files into
       // `publish/` (measured: 17 GB and still climbing before the run was killed). They are
       // per-developer workspaces, so they must never reach the scaffold either way.
-      ignore: ['.claude/settings.local.json', '.claude/worktrees/**'],
+      //
+      // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
+      // mirror stores undotted and so would no longer hide it.
+      ignore: ['.claude/settings.local.json', '.claude/worktrees/**', '.husky/_/**'],
     },
   );
 
   for (const file of files) {
-    await fse.copy(file, `${PUBLISH}/${file}`);
+    await fse.copy(file, `${PUBLISH}/${mirrorPath(file)}`);
   }
   console.log(`✓ Copied ${files.length} monorepo files`);
 }

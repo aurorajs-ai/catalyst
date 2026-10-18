@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
+import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/frontend/application';
@@ -81,7 +81,7 @@ async function copyApplication(boundedContextNames) {
   );
 
   for (const file of files) {
-    await fse.copy(`frontend/${file}`, `${PUBLISH}/${file}`);
+    await fse.copy(`frontend/${file}`, `${PUBLISH}/${mirrorPath(file)}`);
   }
   console.log(`✓ Copied ${files.length} application files`);
 }

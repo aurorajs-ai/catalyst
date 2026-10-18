@@ -4,9 +4,12 @@ import * as path from 'node:path';
 import { readAppVersion } from './app-version.provider.js';
 
 describe('readAppVersion', () => {
-  const fakePackageJsonPath = path.join('/private/tmp', 'fake-package.json');
+  let fakeDir: string;
+  let fakePackageJsonPath: string;
 
   beforeEach(() => {
+    fakeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-version-test-'));
+    fakePackageJsonPath = path.join(fakeDir, 'package.json');
     // Write a fake package.json with a known version
     fs.writeFileSync(
       fakePackageJsonPath,
@@ -16,9 +19,7 @@ describe('readAppVersion', () => {
   });
 
   afterEach(() => {
-    if (fs.existsSync(fakePackageJsonPath)) {
-      fs.unlinkSync(fakePackageJsonPath);
-    }
+    fs.rmSync(fakeDir, { recursive: true, force: true });
   });
 
   it('reads the version from a valid package.json', () => {

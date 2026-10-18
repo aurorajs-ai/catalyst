@@ -64,20 +64,31 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 
 ## Provision Module (Ports & Adapters)
 
-The `provision` command automates Aurora project infrastructure setup: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub. It supports multi-environment configs.
+The `provision` command automates Aurora project infrastructure setup. The provider is declared in `aurora.yaml` (`deployment.provider`: `plesk` | `coolify`) and is never inferred: a missing or unknown value stops the command before any credential is read. It supports multi-environment configs.
 
-**Command:** `aurora provision [--env dev] [--target back]`
+- `plesk`: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub (`DeployService`).
+- `coolify`: the server layer (hardening, firewall, Docker, Coolify at a pinned version, its API enabled, the deploy account) applied over SSH by an Ansible bundle, then the application layer per environment through the Coolify API (`ProvisionService`).
+
+**Commands:** `aurora provision [--env dev] [--target back] [--full-upgrade]`, `aurora provision audit [--env dev]`. `--full-upgrade` (Coolify only) also upgrades every installed package, which can upgrade Docker and restart Coolify and the applications; without it only security updates are applied. The audit never takes it.
 
 **Architecture:** Hexagonal / Ports & Adapters pattern under `src/deploy/`:
 
 ```
 src/deploy/
-  domain/       model.ts (value objects), config.ts (YAML loader), credentials.ts (env vars), plan-builder.ts (env/target resolution), plan-resolver.ts (file-based secrets)
-  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts
-  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger
-  services/     deploy.service.ts (orchestration using only ports)
-  factories/    adapter.factory.ts (composition root, wires adapters to ports)
+  domain/       model.ts (value objects), config.ts (YAML loader), credentials.ts (env vars), plan-builder.ts (env/target resolution), plan-resolver.ts (file-based secrets),
+                deployment-resolver.ts (validates `deployment` + `server.ssh`), admin-password.ts, admin-email-domain.ts, preflight.ts, playbook-vars.ts,
+                ansible-recap.ts, ssh-args.ts, port-probe.ts, privilege.ts (Coolify), sops.ts (decryptToString), runtime-config.ts, oauth-keys.ts,
+                deploy-key.ts (in-memory ed25519 key, keep/rotate plan), known-hosts.ts, curl-config.ts, coolify-token.ts,
+                coolify-desired-state.ts, coolify-diff.ts,
+                backup-declaration.ts (validates `deployment.backups` and `environments.<env>.backups`), backup-secrets.ts, backup-rclone-config.ts,
+                backup-settings.ts, backup-entry-point.ts (argv, parsers and exit-code errors of the server script), backup-target.ts
+  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts, platform.port.ts, remote-shell.port.ts, application.port.ts, backup.port.ts
+  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger, coolify-platform, coolify-application, coolify-backup, coolify-session (the per-run Coolify token), openssh-remote-shell
+  services/     deploy.service.ts (Plesk), provision.service.ts (Coolify); orchestration using only ports
+  factories/    adapter.factory.ts (composition root: createAdapters for Plesk, createCoolifyAdapters for Coolify)
 ```
+
+The command resolves the provider once (`resolveDeployment`) and branches to `DeployService` or `ProvisionService`.
 
 **Key design decisions:**
 
@@ -87,11 +98,27 @@ src/deploy/
 
 **Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml` for the canonical schema, including the full secrets/variables matrix per target). Each env can override the global `server:` and define `back:` / `front:` targets.
 
-**Credentials (env vars):** `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key).
+**Credentials (env vars):** Plesk: `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key). Coolify: `CATALYST_SUDO_PASSWORD` (only when the SSH user's sudo asks for a password), `CATALYST_COOLIFY_ADMIN_PASSWORD` (only while the Coolify root user does not exist), `CATALYST_GHCR_TOKEN` (a classic token with `read:packages`, for the server's `docker login ghcr.io`; not needed when the server already holds a `ghcr.io` credential), `SOPS_AGE_KEY_FILE` (the age key; default `<back.dir>/.keys/age.txt`), `IONOS_API_KEY` (read only when `deployment.dns.provider: ionos` is declared), and the backup destination secrets `CATALYST_BACKUP_S3_ACCESS_KEY`, `CATALYST_BACKUP_S3_SECRET_KEY`, `CATALYST_BACKUP_AZURE_KEY`, `CATALYST_BACKUP_GCS_CREDENTIALS_FILE`, `CATALYST_BACKUP_SFTP_PASSWORD` or `CATALYST_BACKUP_SFTP_KEY_FILE`, `CATALYST_BACKUP_FTPS_PASSWORD` and `CATALYST_BACKUP_ENCRYPTION_PASSWORD` (only those of the declared type, read by `provision` only when a selected environment declares `backups`). The secret ones are in `CLI_SECRET_ENV_VARS`, so no spawned process inherits them.
+
+**Coolify:** `PlatformPort` (`ensurePlatform`, `auditPlatform`) speaks intent; `CoolifyPlatformAdapter` implements it by uploading `ansible/coolify-server/` through `RemoteShellPort` (system OpenSSH client, key-only, arguments as arrays) and running it on the target with a pinned `ansible-core` virtualenv. `ProvisionService` checks the admin email domain, runs one server at a time, re-checks SSH access after an SSH change, prints the dashboard SSH tunnel and, for `provision audit`, combines the playbook's drift with the port probe (the declared SSH port open; 8000, 6001, 6002 closed). The audit never runs the bootstrap. Secrets come from the environment and travel only on the remote process's standard input. The bundle's contents, pins and operating notes are in `ansible/README.md`.
+
+**Coolify application layer:** `ApplicationPort.ensureApplications(environmentTarget)` creates and aligns, per environment, the Coolify project and environment, PostgreSQL and Redis when declared, the backend and frontend docker-image applications, the uploads volume, the backend variables, the deploy trigger and its GitHub secret and variables. `CoolifyApplicationAdapter` sequences it; `coolify-desired-state.ts` and `coolify-diff.ts` are pure (request bodies, and the diff against the API shapes measured on a real server), so a second run reports zero changes. Resources are identified by name and never deleted. A differing `ports_exposes` on an existing application is an error, since Coolify's proxy does not apply it. `ProvisionService.provision(targets, run)` takes a `ProvisionRun` (the application port, the required `chooseDeployKeys`, and a DNS port only when `deployment.dns.provider` is declared); `adapter.factory.ts` reads every local input first (`readCoolifyAppSecrets`: decrypted file, OAuth keys, registry token, one deploy key candidate per environment) and builds the run (`createCoolifyRun`), so a missing input stops the command before any remote call.
+
+**Transport and secret contract (application layer):** every API call is one `RemoteShellPort.run` of `curl --config -` on the server (`curl-config.ts`: constants plus a validated path in argv; the token, method and JSON body in a config on stdin). The per-run `root` session token is issued and revoked through `docker exec coolify php artisan tinker` (`coolify-token.ts`), judged by the `TOKEN=` marker and never by an exit code, and it is revoked in `finally`. The deploy token (`deploy`, `read`) is created and stored by one server-side pipe, so it never travels back over SSH. Decrypted variables, OAuth keys, deploy key halves, the registry token and database passwords come in through constructors and travel only on stdin; no secret reaches argv, a log line, a result or an error message (API errors carry the status, never the body). The private deploy key reaches only `CiCdPort.setSecrets`, and its fingerprint variable is written last as the commit marker.
+
+**Deploy account:** the `deploy` role of the Ansible bundle holds the `catalyst-deploy` account and one restricted `authorized_keys` entry per environment, built from public keys only (`deploy_keys` playbook variable). `PlatformPort.readDeployKeys` reads the entries from the server (a missing file means none; any other failure throws).
 
 **File-based secret resolution (plan-resolver.ts):** OAuth keys auto-generated under `{dir}/oauth-{private,public}.key` if missing; `DOT_ENV` read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`); `SOPS_AGE_SECRET_KEY` from env var.
 
 **Plesk Node.js setup:** `enable` and `set-version` use the Plesk XML API (no SSH needed). The app-root defaults to `/httpdocs`; the startup-file is auto-detected from `package.json` `main`. SSH is used only for installing the deploy key — set `PLESK_SSH_KEY` to the private key path; see README.md for per-machine setup.
+
+## Backup Module
+
+`provision` sets up scheduled, off-server copies of an environment (database and uploads volumes) for the Coolify provider, and `catalyst backup list|run|restore --env <env>` (`src/commands/backup/`) operates them. The declarations are `deployment.backups.destination` (`s3`, `azure`, `gcs`, `sftp` or `ftps`) and `environments.<env>.backups` (`schedule`, `retention_days`); `resolveDeployment` validates them with every other error in one message, and `readBackupSecrets` (`adapter.factory.ts`) reads only the declared type's variables before any remote action. `backup list`, `run` and `restore` read no destination secret. The guide is "Backups" in `README.md`; the server side is "Backup contract" in `ansible/README.md`.
+
+**`BackupPort`** (`ensureBackups`, `listCopies`, `runBackup`, `restoreCopy`, `lastSuccess`) speaks intent; `CoolifyBackupAdapter` implements it by running the entry point `/usr/local/lib/catalyst/catalyst-backup <subcommand> <identity> [<copy id>]` through `RemoteShellPort`, with `catalyst-backup`'s exit codes mapped to errors (`backup-entry-point.ts`). The script (`ansible/coolify-server/roles/backup/files/catalyst-backup`, POSIX `sh`) runs the job, the retention and the restore on the server; the CLI never orchestrates those steps itself, so the lock and the cleanup hold on the machine that has the data. `ProvisionService` calls `ensureBackups` after `ensureApplications` of each environment that declares `backups`, with the `resources` (backend and PostgreSQL uuids) the application layer returns, and `provision audit` prints each environment's last successful copy without changing its result.
+
+**Secret contract:** the destination credentials, the encryption password and the restore token reach the server only on the standard input of the entry point (after the sudo password line), never in argv, an environment variable of a spawned process, a log line or an error message. A restore opens a per-run Coolify session with the abilities `deploy`, `write` and `read` (`coolify-session.ts`, never `root`) and revokes it in `finally`.
 
 ## Deploy Module (Pipeline Trigger)
 
@@ -106,6 +133,10 @@ The `deploy` command triggers CI/CD pipelines by pushing source branches to `env
 **Domain logic:** `src/deploy/domain/trigger.ts` — `triggerDeploy()` runs `git push origin {source}:environments/{env}`. Accepts injectable `GitRunner` for testing (follows `sops.ts` pattern).
 
 **No `--target` flag** (the workflow filters by path changes). **No `--force` flag** (too dangerous for a deploy trigger).
+
+## Pipeline sets
+
+`aurora pipeline [--force]` copies a **set** from `src/templates/pipeline/<ci-platform>/<hosting-platform>/` into the project. The files of a set are laid out as they land (`github/plesk` holds `.github/workflows/deploy.yml`; `github/coolify` holds that workflow plus `backend/Dockerfile`, `frontend/Dockerfile` and their `Dockerfile.dockerignore`). The command lists every file of the set, dotfiles included; if any destination exists it writes nothing and names them all unless `--force`. It reads the sets next to the compiled module (`dist/templates/pipeline` once built), and `pipeline/README.md` is never copied. What belongs in a set, and how to add one, is in `src/templates/pipeline/README.md`. The `github/coolify` workflow pushes `<image>:<sha>` and `<image>:<env>` to GHCR and ends with an SSH call to the deploy account's forced command; the deployment guide is in `README.md` ("Deploy to Coolify").
 
 ## Env Module (SOPS)
 
@@ -264,9 +295,13 @@ The full contract (scenarios, argument order, exclusion) lives in `openspec/spec
 
 A frontend package ships, beside its template tree, `templates/frontend/navigation-i18n/<folder>/{en,es}.json`: the `navigation.<Key>` translations of its bounded contexts, built by the packager from the monorepo dictionaries. `catalyst add` merges them into the consumer's `public/i18n/navigation/{lang}.json` add-if-missing (`mergeNavigationI18n`, `src/generator/handlers/handler-utils.ts`): an existing value is never overwritten, not even with `--force`. No installer is involved.
 
+## Scaffold dotfiles
+
+`npm pack` always drops `.gitignore` and `.npmrc` from a tarball, whatever `package.json#files` says. The scaffold mirror therefore stores them as `gitignore` and `npmrc` (`templates/monorepo/{gitignore,npmrc}`, `templates/backend/application/gitignore`, `templates/frontend/application/gitignore`). The packager writes them through one table, `SCAFFOLD_DOTFILES` in `scripts/packager/lib/scaffold-dotfiles.mjs`; `copyDirRecursive` (`src/generator/handlers/handler-utils.ts`) restores the dot on copy through the same two entries, for `catalyst new` and `catalyst add` alike. Keep both tables equal; never add the dotted names back to the mirror.
+
 ## CI/CD
 
-Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root. Fresh does not mean it builds: `.github/workflows/scaffold-build-check.yml` builds the CLI from the PR, runs `catalyst new` outside the repository and compiles the backend (`nest build`, then loads the compiled module graph), then runs `catalyst add identity` and compiles both stacks, then `catalyst add reporting` and compiles both stacks again, then `catalyst add production-planning` and compiles both stacks once more. It runs on PRs that touch `scripts/packager/**` or what `new` and `add` read (`templates/{backend,frontend,monorepo}`, `commands/{new,add}`, `generator/{handlers,packages}`, `generator/domain/config.ts`), needs no database or secret, and installs the scaffold from npm (it carries no lockfile).
+Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root. Fresh does not mean it builds: `.github/workflows/scaffold-build-check.yml` builds the CLI from the PR, packs it (`npm pack`) and installs the tarball under `$RUNNER_TEMP` like a user would, runs `catalyst new` from that install outside the repository, asserts the scaffold dotfiles exist and compiles the backend (`nest build`, then loads the compiled module graph), then runs `catalyst add identity` and compiles both stacks, then `catalyst add reporting` and compiles both stacks again, then `catalyst add production-planning` and compiles both stacks once more. It runs on PRs that touch `scripts/packager/**` or what `new` and `add` read (`templates/{backend,frontend,monorepo}`, `commands/{new,add}`, `generator/{handlers,packages}`, `generator/domain/config.ts`), needs no database or secret, and installs the scaffold from npm (it carries no lockfile).
 
 Publishing is manual, through the monorepo's shared release orchestration: `pnpm release:cli` from the root (`scripts/release-cli.ts` → `scripts/release-helpers.ts`) runs build → test → version bump → commit → tag (`catalyst-cli-vX.Y.Z`) → `pnpm publish` (OTP prompt) → push. See `openspec/changes/consolidate-cli-into-monorepo/design.md` (D2/D3) for why this replaced the package's own CI-driven release (retired: no automatic release-on-push, no CI publish token) — once archived, that decision record moves to `openspec/changes/archive/`.
 

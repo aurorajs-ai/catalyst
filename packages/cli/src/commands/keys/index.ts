@@ -44,7 +44,7 @@ export default class Keys extends Command {
     const privatePath = join(dir, 'oauth-private.key');
     const publicPath = join(dir, 'oauth-public.key');
 
-    writeFileSync(privatePath, privateKey);
+    writeFileSync(privatePath, privateKey, { mode: 0o600 });
     writeFileSync(publicPath, publicKey);
 
     this.log('');

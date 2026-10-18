@@ -1,0 +1,20 @@
+
+PLAY [localhost] ***************************************************************
+
+TASK [Write marker file] *******************************************************
+[WARNING]: Platform linux on host localhost is using the discovered Python
+interpreter at /usr/bin/python3.12, but future installation of another Python
+interpreter could change the meaning of that path. See
+https://docs.ansible.com/ansible-
+core/2.17/reference_appendices/interpreter_discovery.html for more information.
+changed: [localhost]
+
+TASK [Ensure root dir exists] **************************************************
+ok: [localhost]
+
+TASK [Fail on purpose] *********************************************************
+fatal: [localhost]: FAILED! => {"changed": true, "cmd": ["/bin/false"], "delta": "0:00:00.002401", "end": "2026-10-13 22:04:31.439713", "msg": "non-zero return code", "rc": 1, "start": "2026-10-13 22:04:31.437312", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=2    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+

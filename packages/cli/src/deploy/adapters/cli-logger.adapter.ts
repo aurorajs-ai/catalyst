@@ -37,7 +37,7 @@ export class CliLoggerAdapter implements LoggerPort {
       'utf8',
     );
 
-    console.log(chalk.dim(`  Revisa ${this.logFilePath} para más detalles.`));
+    console.log(chalk.dim(`  See ${this.logFilePath} for details.`));
   }
 
   step(label: string): Spinner {

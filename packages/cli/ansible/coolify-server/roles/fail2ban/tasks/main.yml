@@ -1,0 +1,29 @@
+- name: Install fail2ban
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+
+# The upstream defaults are written out so a change to any of them shows up as drift.
+- name: Enable the sshd jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/catalyst-sshd.local
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [sshd]
+      enabled = true
+      port = {{ ssh_port }}
+      bantime = 10m
+      findtime = 10m
+      maxretry = 5
+  notify: Restart fail2ban
+
+- name: Enable and start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+
+- name: Apply fail2ban changes now
+  ansible.builtin.meta: flush_handlers
