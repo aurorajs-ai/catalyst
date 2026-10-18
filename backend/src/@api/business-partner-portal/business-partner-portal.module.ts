@@ -16,6 +16,7 @@ import { BusinessPartnerPortalExtractionFieldSharedProviders } from '@app/busine
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
 import {
+  BusinessPartnerPortalExtractionProfileService,
   BusinessPartnerPortalIamProvisioningService,
   BusinessPartnerPortalNoticeNotificationService,
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
@@ -118,9 +119,17 @@ import {
   BusinessPartnerPortalExtractionFieldApiResolvers,
 } from './extraction-field/index.js';
 import {
+  BusinessPartnerPortalExtractionTemplateFieldApiControllers,
+  BusinessPartnerPortalExtractionTemplateFieldApiResolvers,
+} from './extraction-template-field/index.js';
+import {
   BusinessPartnerPortalLegalEntityContactApiControllers,
   BusinessPartnerPortalLegalEntityContactApiResolvers,
 } from './legal-entity-contact/index.js';
+import {
+  BusinessPartnerPortalLegalEntityExtractionFieldApiControllers,
+  BusinessPartnerPortalLegalEntityExtractionFieldApiResolvers,
+} from './legal-entity-extraction-field/index.js';
 import {
   BusinessPartnerPortalLegalEntityApiControllers,
   BusinessPartnerPortalLegalEntityApiResolvers,
@@ -133,6 +142,10 @@ import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
 } from './partner-contact/index.js';
+import {
+  BusinessPartnerPortalPartnerExtractionFieldApiControllers,
+  BusinessPartnerPortalPartnerExtractionFieldApiResolvers,
+} from './partner-extraction-field/index.js';
 import {
   BusinessPartnerPortalPartnerPaymentMethodApiControllers,
   BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
@@ -190,6 +203,9 @@ import {
     ...BusinessPartnerPortalPurchaseInvoiceTraceApiControllers,
     ...BusinessPartnerPortalPartnerAddressApiControllers,
     ...BusinessPartnerPortalExtractionFieldApiControllers,
+    ...BusinessPartnerPortalExtractionTemplateFieldApiControllers,
+    ...BusinessPartnerPortalLegalEntityExtractionFieldApiControllers,
+    ...BusinessPartnerPortalPartnerExtractionFieldApiControllers,
   ],
   providers: [
     {
@@ -241,6 +257,8 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
     BusinessPartnerPortalSupplierLegalEntityConditionService,
+    // Effective extraction profile of an invoice (global, legal entity, supplier merged at read time).
+    BusinessPartnerPortalExtractionProfileService,
     BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
@@ -262,6 +280,9 @@ import {
     ...BusinessPartnerPortalPurchaseInvoiceTraceApiResolvers,
     ...BusinessPartnerPortalPartnerAddressApiResolvers,
     ...BusinessPartnerPortalExtractionFieldApiResolvers,
+    ...BusinessPartnerPortalExtractionTemplateFieldApiResolvers,
+    ...BusinessPartnerPortalLegalEntityExtractionFieldApiResolvers,
+    ...BusinessPartnerPortalPartnerExtractionFieldApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

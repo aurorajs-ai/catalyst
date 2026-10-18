@@ -156,5 +156,8 @@
   "SapPullSources": "SAP pull sources",
   "SapPullRecords": "SAP pull records",
   "PartnerAddresses": "Partner addresses",
-  "ExtractionFields": "Extraction dictionary"
+  "ExtractionFields": "Extraction dictionary",
+  "ExtractionTemplateFields": "Extraction template",
+  "LegalEntityExtractionFields": "Legal entity extraction fields",
+  "PartnerExtractionFields": "Partner extraction fields"
 }

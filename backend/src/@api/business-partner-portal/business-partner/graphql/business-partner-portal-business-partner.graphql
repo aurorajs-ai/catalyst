@@ -60,6 +60,10 @@ type BusinessPartnerPortalBusinessPartner {
   """
   contacts: [BusinessPartnerPortalPartnerContact]
   """
+  One-to-many relationship with the supplier's extraction profile rows, the most specific level of the extraction profile. Each row configures one dictionary field (required flag, context, admitted values) for the invoices of this supplier and replaces the legal-entity and global rows of that field whole. NULL or empty indicates the supplier adds nothing to the less specific levels.
+  """
+  extractionFields: [BusinessPartnerPortalPartnerExtractionField]
+  """
   One-to-many relationship with partner addresses. Represents all physical locations of this business partner (billing, shipping, office, warehouse). The address of type BILLING is the billing address of the partner. NULL or empty indicates no addresses registered.
   """
   addresses: [BusinessPartnerPortalPartnerAddress]
