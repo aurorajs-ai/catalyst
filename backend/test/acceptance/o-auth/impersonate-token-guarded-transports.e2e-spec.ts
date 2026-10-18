@@ -172,7 +172,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
         .set('Authorization', `Bearer ${noPermissionToken}`)
         .set('Content-Type', 'application/json')
         .send({ targetAccountId: TARGET_ID_REST })
-        .expect(401); // AuthorizationPermissionsGuard's UnauthorizedException carries 403 in the body
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -281,6 +281,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
 
       expect(res.body.data?.oAuthCreateImpersonateToken).toBeFalsy();
       expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+      expect(res.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
     });
 
     // S1 (judgment day, round 1) — GraphQL validation parity with the REST F9 fix above. Before

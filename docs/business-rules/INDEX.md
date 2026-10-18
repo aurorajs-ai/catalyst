@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-10-16T10:02:02.297Z`
-- Reglas totales: **220**
-  - Activas: 181
+- Generado: `2026-10-17T22:46:16.997Z`
+- Reglas totales: **222**
+  - Activas: 183
   - Derogadas: 39
   - Propuestas: 0
-- Archivos: 34
+- Archivos: 35
 
 ## Catálogo
 
@@ -153,6 +153,7 @@
 | `BR-OAUTH-ACCESSTOKEN-004` | El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-005` | Ningún grant (password, refresh_token, authorization_code) emite tokens para una cuenta inactiva | o-auth | access-token, refresh-token | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-006` | Ningún grant (refresh_token, authorization_code) emite tokens para una cuenta inactiva (sucesora de BR-OAUTH-ACCESSTOKEN-005) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-007` | El grant client_credentials emite el token para la única cuenta SERVICE activa del cliente | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-APPLICATION-002` | El método de autenticación declarado en `OAuthApplication.tokenEndpointAuthMethod` decide si el token endpoint y la revocación exigen secreto: `NONE` se identifica solo con `client_id`; `CLIENT_SECRET_BASIC` exige HTTP Basic con secreto bcrypt | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-APPLICATION-003` | El secret de OAuthApplication, cuando existe, se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara; una aplicación `NONE` no tiene secret (sucesora de BR-OAUTH-APPLICATION-001) | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/application.md) |
@@ -162,6 +163,7 @@
 | `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `derogated` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-006` | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | o-auth | authorization-code | `active` | `blocking` | 2026-10-02 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-CLIENT-001` | Un cliente inactivo se trata como inexistente | o-auth | client | `active` | `blocking` | 2026-10-17 | [link](../../cliter/o-auth/business-rules/client.md) |
 | `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL corto y no renovable | o-auth | credential | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas | o-auth | credential | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |

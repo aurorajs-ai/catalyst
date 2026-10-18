@@ -806,8 +806,8 @@ Guardar una definición hace que las reglas persistidas de esa definición sean 
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1558` — `'removes the rule of a removed row and the cells of a removed column'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1589` — `'lets a client read a generated rule with its definition, row, conditions and actions'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1721` — `'rejects a save that moves a stored definition to another entity and changes nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2210` — `it.each` `'exposes no write operation on %s over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2226` — `it.each` `'exposes no write route on %s over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2278` — `it.each` `'exposes no write operation on %s over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2294` — `it.each` `'exposes no write route on %s over REST'`
 
 ### Reglas relacionadas
 
@@ -950,7 +950,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1830` — `'reorders the rows of a definition atomically over REST'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1845` — `'reorders the rows over GraphQL and the definitions over REST'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1875` y `:1896` — `it.each` de listas que no son el conjunto actual
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2380` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2448` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
 
 ### Reglas relacionadas
 
@@ -1084,7 +1084,7 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 | 8  | Cuenta con solo el permiso de filas que cambia la estructura                                             | `ForbiddenException` 403 con el listado de permisos que faltan; HTTP 403 en REST; nada escrito                                                                         |
 | 9  | Cuenta con solo el permiso de estructura que cambia una celda                                            | Igual que el caso 8                                                                                                                                                    |
 | 10 | Cuenta con solo el permiso de filas que cambia una celda; cuenta con solo el de estructura que renombra o crea una definición vacía | Procede                                                                                                                  |
-| 11 | Cuenta sin ninguno de los dos permisos                                                                   | Lo rechaza el guard `@Auth` antes del manejador: GraphQL 403; REST HTTP 401 con cuerpo `statusCode: 403`                                                               |
+| 11 | Cuenta sin ninguno de los dos permisos                                                                   | Lo rechaza el guard `@Auth` antes del manejador: REST HTTP 403 con cuerpo `statusCode: 403`; GraphQL `originalError.statusCode` 403 y `extensions.code` `FORBIDDEN`                                                               |
 | 12 | Llamada sin token válido                                                                                 | 401                                                                                                                                                                    |
 | 13 | Reordenar las definiciones de una entidad; borrar una definición                                         | Permiso de estructura (`@Auth('automation.rulesEngineDefinition.update')`; el borrado usa `.update`, no el `.delete` generado)                                         |
 | 14 | Reordenar las filas de una definición                                                                    | Permiso de filas (`@Auth('automation.rulesEngineDefinitionRow.update')`)                                                                                               |
@@ -1121,17 +1121,18 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:332` — `'accepts a row change from an account that holds only the rows permission'`
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:341` — `'checks the permissions before it validates anything'`
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:352` — `'treats a request with no account as having no permission'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1976` — `'answers 401 to an anonymous caller on every operation, over REST'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2001` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2020` — `'rejects an account with neither definition permission at the guard'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2037` — `'lets an account holding only the rows permission change a cell'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2046` — `'rejects, with a 403 from the handler, an account holding only the rows permission that adds a column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2066` — `'rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2082` — `'lets an account holding only the structure permission rename a definition and create an empty one'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2102` — `'requires both permissions to create a definition that already carries rows'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2117` — `'requires the structure permission to reorder the definitions of an entity'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2145` — `'requires the rows permission to reorder the rows of a definition'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2177` — `'requires the structure permission to delete a definition'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1987` — `'answers 401 to an anonymous caller on every operation, over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2012` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2031` — `'rejects an account with neither definition permission at the guard'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2087` — `'rejects a save from an account with neither definition permission at the guard'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2105` — `'lets an account holding only the rows permission change a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2114` — `'rejects, with a 403 from the handler, an account holding only the rows permission that adds a column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2134` — `'rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2150` — `'lets an account holding only the structure permission rename a definition and create an empty one'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2170` — `'requires both permissions to create a definition that already carries rows'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2185` — `'requires the structure permission to reorder the definitions of an entity'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2213` — `'requires the rows permission to reorder the rows of a definition'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2245` — `'requires the structure permission to delete a definition'`
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:321` — `describe('definitionDirtyParts')`
 
 ### Reglas relacionadas
@@ -1143,5 +1144,5 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 
 **Severidad `blocking`**: sin la separación, quien solo debe rellenar valores de la tabla podría añadir o quitar columnas, y quien solo diseña la estructura podría cambiar los valores que gobiernan los envíos; son dos responsabilidades distintas del administrador.
 
-**Diferencias título vs. código**: coincide. Matiz: hay dos formas de rechazo. El guard `@Auth` (cuenta sin ninguno de los dos permisos) lanza una `UnauthorizedException` cuyo cuerpo dice `statusCode: 403`, por lo que REST responde HTTP 401; el manejador lanza `ForbiddenException` por una parte no permitida, y REST responde HTTP 403. Además, con `@Auth` de la operación de guardado basta uno de los dos permisos para entrar: la exigencia por parte la hace el manejador, no el guard.
+**Diferencias título vs. código**: coincide. Matiz: hay dos rechazos, ambos `ForbiddenException` (REST HTTP 403; GraphQL `originalError.statusCode` 403). El guard `@Auth` (cuenta sin ninguno de los dos permisos) lista en el mensaje los permisos declarados en `@Auth`; el manejador, por una parte no permitida, lista solo los permisos que faltan. Además, con `@Auth` de la operación de guardado basta uno de los dos permisos para entrar: la exigencia por parte la hace el manejador, no el guard.
 
