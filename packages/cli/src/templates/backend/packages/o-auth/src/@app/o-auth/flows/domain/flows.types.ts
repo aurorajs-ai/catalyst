@@ -233,10 +233,9 @@ export interface OAuthRevokeTokenResponse {
 }
 
 /**
- * Canonical input accepted by the composite `OAuthCreateImpersonateTokenHandler`. Both transports
- * (REST `POST /api/o-auth/impersonate` + GraphQL `oAuthCreateImpersonateToken`) parse their
- * on-wire shape into THIS shape and call `handler.main(input)`. Both transports are already
- * guarded by `@Auth('oAuth.credential.impersonalize')`, so `requesterAccountId` here is always the
+ * Canonical input accepted by the composite `OAuthCreateImpersonateTokenHandler`. Its transport
+ * (GraphQL `oAuthCreateImpersonateToken`) parses its on-wire shape into THIS shape and calls
+ * `handler.main(input)`. The transport is already guarded by `@Auth('oAuth.credential.impersonalize')`, so `requesterAccountId` here is always the
  * JWT-authenticated caller — NOT a client-supplied value.
  *
  * The handler owns the three anti-escalation vetoes (D5) and the not-found/inactive/no-client

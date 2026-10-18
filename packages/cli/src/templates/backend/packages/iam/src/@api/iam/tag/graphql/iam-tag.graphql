@@ -43,11 +43,7 @@ input IamUpdateTagsInput {
   name: GraphQLString
 }
 type Query {
-  iamFindTag(query: QueryStatementInput, constraint: QueryStatementInput): IamTag
-
   iamFindTagById(id: ID, constraint: QueryStatementInput): IamTag
-
-  iamGetTags(query: QueryStatementInput, constraint: QueryStatementInput): [IamTag]!
 
   iamPaginateTags(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }

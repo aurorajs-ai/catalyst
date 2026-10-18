@@ -6,12 +6,6 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type OAuthDeleteRefreshTokenByIdMutation,
   type OAuthDeleteRefreshTokenByIdMutationVariables,
-  type OAuthFindRefreshTokenByIdQuery,
-  type OAuthFindRefreshTokenByIdQueryVariables,
-  type OAuthFindRefreshTokenQuery,
-  type OAuthFindRefreshTokenQueryVariables,
-  type OAuthGetRefreshTokensQuery,
-  type OAuthGetRefreshTokensQueryVariables,
   type OAuthPaginateRefreshTokensQuery,
   type OAuthPaginateRefreshTokensQueryVariables,
   type OAuthRefreshTokenFieldsFragment,
@@ -51,45 +45,6 @@ export const paginationQuery: TypedDocumentNode<
       count
     }
   }
-`;
-
-export const getQuery: TypedDocumentNode<
-  OAuthGetRefreshTokensQuery,
-  OAuthGetRefreshTokensQueryVariables
-> = gql`
-  query OAuthGetRefreshTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: oAuthGetRefreshTokens(query: $query, constraint: $constraint) {
-      id
-      ...OAuthRefreshTokenFields
-    }
-  }
-  ${oAuthRefreshTokenFields}
-`;
-
-export const findByIdQuery: TypedDocumentNode<
-  OAuthFindRefreshTokenByIdQuery,
-  OAuthFindRefreshTokenByIdQueryVariables
-> = gql`
-  query OAuthFindRefreshTokenById($id: ID, $constraint: QueryStatementInput) {
-    object: oAuthFindRefreshTokenById(id: $id, constraint: $constraint) {
-      id
-      ...OAuthRefreshTokenFields
-    }
-  }
-  ${oAuthRefreshTokenFields}
-`;
-
-export const findQuery: TypedDocumentNode<
-  OAuthFindRefreshTokenQuery,
-  OAuthFindRefreshTokenQueryVariables
-> = gql`
-  query OAuthFindRefreshToken($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: oAuthFindRefreshToken(query: $query, constraint: $constraint) {
-      id
-      ...OAuthRefreshTokenFields
-    }
-  }
-  ${oAuthRefreshTokenFields}
 `;
 
 export const deleteByIdMutation: TypedDocumentNode<

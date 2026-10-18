@@ -22,10 +22,10 @@
  * detect it. The message assertion (`IamTag not found`) proves the error really originated inside
  * the package rather than in consumer code.
  *
- * GROUP B — transport mapping only. The REST/GraphQL cases below never reach core-back's throw
+ * GROUP B — transport mapping only. The GraphQL cases below never reach core-back's throw
  * sites: `IamUpdateTagByIdHandler` and `IamDeleteTagByIdHandler` PRE-CHECK with `findByIdService`
  * and throw their OWN `NotFoundException`, imported from the consumer's `@nestjs/common` — the
- * copy that was never duplicated. So these four cases exercise the HANDLER's not-found path and
+ * copy that was never duplicated. So these two cases exercise the HANDLER's not-found path and
  * how each transport maps it to a status, which is worth guarding, but they say NOTHING about the
  * package boundary. They assert on the response message as well as the status precisely so a
  * plain routing 404 cannot satisfy them.
@@ -221,33 +221,11 @@ describe('core-back exceptions — declared status survives the package boundary
     /** What `IamUpdateTagByIdHandler` / `IamDeleteTagByIdHandler` build. Carries the id. */
     const handlerNotFoundMessage = () => `IamTag with id: ${missingTagId}, not found`;
 
-    it('case 1 — REST update-by-id on a missing id answers 404 with the handler message', async () => {
-      const res = await request(app.getHttpServer())
-        .put('/iam/tag/update')
-        .set('Authorization', authHeader())
-        // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
-        .set('Content-Type', 'application/json')
-        .send({ id: missingTagId, name: 'does-not-matter' });
-
-      expect(res.status).toBe(404);
-      // Body assertion: a 404 from an unmatched route would carry "Cannot PUT /..." instead.
-      expect(res.body.message).toBe(handlerNotFoundMessage());
-    });
-
-    it('case 2 — REST delete-by-id on a missing id answers 404 with the handler message', async () => {
-      const res = await request(app.getHttpServer())
-        .delete(`/iam/tag/delete/${missingTagId}`)
-        .set('Authorization', authHeader());
-
-      expect(res.status).toBe(404);
-      expect(res.body.message).toBe(handlerNotFoundMessage());
-    });
-
-    it('case 3 — GraphQL update-by-id on a missing id reports 404 with the handler message', async () => {
+    it('case 1 — GraphQL update-by-id on a missing id reports 404 with the handler message', async () => {
       const res = await request(app.getHttpServer())
         .post('/graphql')
         .set('Authorization', authHeader())
-        .set('Content-Type', 'application/json') // see case 1 — `mime` mock breaks the shorthand
+        .set('Content-Type', 'application/json') // explicit Content-Type: the `mime` mock breaks superagent's implicit `.type('json')` shorthand
         .send({
           query: `mutation ($payload: IamUpdateTagByIdInput!) {
             iamUpdateTagById(payload: $payload) { id name }
@@ -263,11 +241,11 @@ describe('core-back exceptions — declared status survives the package boundary
       expect(error.message).toBe(handlerNotFoundMessage());
     });
 
-    it('case 4 — GraphQL delete-by-id on a missing id reports 404 with the handler message', async () => {
+    it('case 2 — GraphQL delete-by-id on a missing id reports 404 with the handler message', async () => {
       const res = await request(app.getHttpServer())
         .post('/graphql')
         .set('Authorization', authHeader())
-        .set('Content-Type', 'application/json') // see case 1 — `mime` mock breaks the shorthand
+        .set('Content-Type', 'application/json') // explicit Content-Type: the `mime` mock breaks superagent's implicit `.type('json')` shorthand
         .send({
           query: `mutation ($id: ID!) {
             iamDeleteTagById(id: $id) { id name }
