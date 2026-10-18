@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-18 19:01'
+updated_date: '2026-10-18 20:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -104,5 +104,10 @@ created: 2026-10-18 16:46
 created: 2026-10-18 19:01
 ---
 2026-10-18 — Se retoma tras fusionar T-288 (PR #472, c09d79f01). El worktree .claude/worktrees/T-276 está al día con main. El paso 2 corre entre identifySupplier() y main() del servicio de evaluación de reglas.
+---
+
+created: 2026-10-18 20:10
+---
+2026-10-18 — Arreglo adyacente aprobado por el propietario: backend/test/acceptance/business-partner-portal/purchase-invoice-header-state-machine.e2e-spec.ts pasa a esperar los trece estados (EXTENSION_IN_PROGRESS y EXTENSION_FAILED). Va en la misma PR; no cambia ningún criterio.
 ---
 <!-- COMMENTS:END -->
