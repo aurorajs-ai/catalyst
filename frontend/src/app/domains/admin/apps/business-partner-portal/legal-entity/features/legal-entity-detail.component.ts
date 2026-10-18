@@ -50,6 +50,7 @@ import {
   getQuery as businessPartnerLegalEntityGetQuery,
   insertMutation as businessPartnerLegalEntityInsertMutation,
 } from '../../business-partner-legal-entity/data-access/business-partner-legal-entity.graphql';
+import { LegalEntityExtractionFieldListComponent } from '../../legal-entity-extraction-field/features';
 import { mutateTestMailboxConnectionLegalEntity } from '../data-access/legal-entity-actions.fetcher';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
@@ -66,6 +67,7 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
     HlmAlertImports,
     /* #endregion customizations */
     LegalEntityFormComponent,
+    LegalEntityExtractionFieldListComponent,
     GridSelectMultipleElements,
   ],
   providers: [
@@ -219,6 +221,26 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
                 (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
                 (linkRequested)="businessPartnerPivot.link($event)"
                 (unlinkRequested)="businessPartnerPivot.unlink($event)"
+              />
+            </div>
+          </section>
+        }
+
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.legal-entity-extraction-field.Title') }}
+              </h3>
+            </div>
+            <div hlmCardContent>
+              <au-legal-entity-extraction-field-list
+                [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
+                mode="embed"
+                surface="card"
               />
             </div>
           </section>

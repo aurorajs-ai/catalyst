@@ -2,12 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { deleteByIdMutation, getQuery, paginationQuery } from './permission-role.graphql';
+import { getQuery } from './permission-role.graphql';
 
 export const PERMISSION_ROLE_LIST_CONFIG = {
-  queryPagination: paginationQuery,
-  paginationKey: 'pagination',
   queryGet: getQuery,
   getKey: 'objects',
-  mutationDeleteObjectById: deleteByIdMutation,
 } as const;

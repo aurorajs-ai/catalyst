@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-15 11:16'
+updated_date: '2026-10-18 16:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ milestone: m-15
 dependencies:
   - T-273
   - T-275
+  - T-288
 references:
   - >-
     .backlog/tasks/t-271 -
@@ -34,7 +35,7 @@ ordinal: 145001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el OCR del paso 1 lee mal los campos que cada proveedor pone a su manera (el localizador por línea, el código de agencia), y no conoce al proveedor. Hace falta un segundo paso que, ya identificado el proveedor, busque esos campos con su contexto.
-Evidencia: PRD doc-12, decisiones 2, 3 y 8; PRD ACME F5 (localizador y código de agencia). El commit 86f9803e1 de la rama local task/T-271 tiene un adaptador de Claude con salida estructurada, el modo lote y el job aplazado con DelayedError, con sus tests, para reutilizar.
+Evidencia: PRD doc-12, decisiones 2, 3 y 8; PRD ACME F5 (localizador y código de agencia). La rama task/T-271 (commit 86f9803e1, en origin) tiene un adaptador de Claude con salida estructurada, el modo lote y el job aplazado con DelayedError, con sus tests: se pueden copiar ficheros concretos a mano; la rama no se fusiona.
 Hecho cuando: después de la identificación y antes del motor de reglas, un paso 2 opcional lee con un modelo los campos del perfil efectivo del proveedor y los campos con dato de confianza baja, concilia el resultado con el del paso 1 y marca las discrepancias.
 
 Artefactos nuevos permitidos: el puerto del paso 2 con su adaptador de Anthropic (backend/src/@app/business-partner-portal/anthropic/) y su adaptador vacío, y su cola.
@@ -59,6 +60,7 @@ Files to touch:
 - [ ] #5 El adaptador de Anthropic admite modo lote con una clave de key-value; en modo lote el job se aplaza sin registrar un fallo y recoge el resultado en pasadas posteriores, con tests
 - [ ] #6 Un fallo del modelo se reintenta con espera creciente; agotados los intentos, la factura queda en un estado de revisión y puede reprocesar solo el paso 2
 - [ ] #7 ANTHROPIC_API_KEY se lee del .env cifrado con SOPS y sin ella el backend no arranca mientras el adaptador de Anthropic esté conectado
+- [ ] #8 Si un campo que el perfil efectivo declara obligatorio queda sin valor tras el paso 2, la factura pasa a un estado de revisión para que el administrador lo complete a mano, con tests
 <!-- AC:END -->
 
 ## Definition of Done
@@ -80,3 +82,22 @@ Files to touch:
 5. El job recibe solo el id y arma el contexto desde lo guardado en cada intento (documento original, supplier_document.ocrData, purchase_invoice_header.extractedData, cabecera y líneas actuales): al reprocesar, el resultado en memoria ya no existe.
 Diseño completo (válido salvo el orden respecto a la identificación): rama task/T-270, openspec/changes/add-portal-async-invoice-extension/proposal.md.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-16 16:33
+---
+2026-10-16 — Criterio #8 añadido en la sesión de T-275: el propietario asigna aquí la salida a revisión por «obligatorio y ausente» (caso ACME: código de agencia obligatorio solo para ciertos proveedores). T-275 devuelve isRequired en el perfil efectivo.
+---
+
+created: 2026-10-18 16:46
+---
+2026-10-18 — Decisión del propietario en la sesión de explore: el paso 2 corre entre resolve y el motor de reglas, y las reglas de facturas se parten en dos entidades del motor (identificación con solo ASSOCIATE_TO_SUPPLIER, después negocio). Así el modelo conoce el proveedor que asigna una regla de correspondencia de CIF sin evaluar las reglas dos veces. Ese corte va en T-288, que T-276 necesita antes: el orden queda resolve → reglas de identificación → paso 2 → reglas de negocio → verdict. El paso 2 solo corre en la primera pasada (origen IDENTIFICATION) y al reprocesar desde el estado de fallo; RE_IDENTIFICATION nunca llama al modelo.
+---
+
+created: 2026-10-18 16:46
+---
+2026-10-18 — Vuelve a To Do con la dependencia de T-288: el paso 2 necesita el orden de dos entidades del motor que crea T-288. Se retoma cuando T-288 se fusione; el worktree .claude/worktrees/T-276 queda creado y sin cambios.
+---
+<!-- COMMENTS:END -->

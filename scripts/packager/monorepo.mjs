@@ -29,6 +29,9 @@ async function copyMonorepo() {
       'cliter/harness-rules/**',
       'docs/**',
       'openspec/config.yaml',
+      // pnpm patches of dependencies: the copied `pnpm-workspace.yaml` points at them through
+      // `patchedDependencies`, so a scaffold without the files would fail `pnpm install`.
+      'patches/**',
       'scripts/_catalog-runtime/**',
       // The dispatcher ships with the harness it belongs to: `.claude/**` already carries the
       // `catalyst-backlog` skill, the task block of the hook and the Task Gate that describe it.

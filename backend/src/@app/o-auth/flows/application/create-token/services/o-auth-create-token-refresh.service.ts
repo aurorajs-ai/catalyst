@@ -43,6 +43,9 @@ export class OAuthCreateTokenRefreshService {
     private readonly createCredential: OAuthCreateCredentialService,
   ) {}
 
+  /**
+   * @rule BR-OAUTH-CLIENT-001 — an inactive issuing client fails the binding check (step 4).
+   */
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
     // 1. Authenticate the application by its declared method (public: client_id only;
     // confidential: Basic credentials) — do NOT filter by grantType. RFC 6749 §6: the refresh
@@ -84,9 +87,10 @@ export class OAuthCreateTokenRefreshService {
     // 4. Binding check (RFC 6749 §10.4): confirm the issuing client belongs to the
     // authenticated application. The application was loaded with `clients` eager-loaded
     // (via oAuthAuthenticateApplication → relations: { clients: true }), so this
-    // is an in-memory check — no extra DB round-trip.
+    // is an in-memory check — no extra DB round-trip. An inactive issuing client counts as one
+    // that does not belong: an inactive client is treated as nonexistent in every token grant.
     const issuingClientBelongsToApp = (application.clients ?? []).some(
-      (client) => client?.id === accessRow.clientId,
+      (client) => client?.id === accessRow.clientId && client.isActive,
     );
     if (!issuingClientBelongsToApp) throw new UnauthorizedClientError();
 

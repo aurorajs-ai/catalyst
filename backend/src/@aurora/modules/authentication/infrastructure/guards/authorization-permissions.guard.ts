@@ -1,5 +1,5 @@
 import { Api, Arr } from '@aurorajs.dev/core-back';
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 
@@ -17,7 +17,7 @@ export class AuthorizationPermissionsGuard implements CanActivate {
 
     if (Arr.intersects(apiPermissions, accountPermissions)) return true;
 
-    throw new UnauthorizedException({
+    throw new ForbiddenException({
       statusCode: 403,
       message:
         'Forbidden resource, requires the following permissions ' + apiPermissions.join(', '),

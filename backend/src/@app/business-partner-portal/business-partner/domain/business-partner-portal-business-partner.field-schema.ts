@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerAddressFieldSchema } from '@app/business-partner-portal/partner-address/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
+import { BusinessPartnerPortalPartnerExtractionFieldFieldSchema } from '@app/business-partner-portal/partner-extraction-field/domain/index.js';
 import { BusinessPartnerPortalPartnerPaymentMethodFieldSchema } from '@app/business-partner-portal/partner-payment-method/domain/index.js';
 import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
@@ -103,6 +104,12 @@ export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalPartnerContactFieldSchema,
+  },
+  {
+    name: 'extractionFields',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPartnerExtractionFieldFieldSchema,
   },
   {
     name: 'addresses',

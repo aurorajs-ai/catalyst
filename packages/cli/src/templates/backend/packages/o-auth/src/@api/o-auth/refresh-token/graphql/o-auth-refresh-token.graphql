@@ -68,18 +68,6 @@ input OAuthUpdateRefreshTokensInput {
   expiresAt: GraphQLISODateTime
 }
 type Query {
-  oAuthFindRefreshToken(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): OAuthRefreshToken
-
-  oAuthFindRefreshTokenById(id: ID, constraint: QueryStatementInput): OAuthRefreshToken
-
-  oAuthGetRefreshTokens(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [OAuthRefreshToken]!
-
   oAuthPaginateRefreshTokens(
     query: QueryStatementInput
     constraint: QueryStatementInput

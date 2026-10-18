@@ -72,9 +72,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/state-machine-machine/dto/automation-create-state-machine-machine.dto.ts
-  - src/@api/automation/state-machine-machine/controllers/automation-delete-state-machine-machine-by-id.controller.ts
-  - src/@api/automation/state-machine-machine/resolvers/automation-delete-state-machine-machine-by-id.resolver.ts
-  - src/@app/automation/state-machine-machine/application/delete/automation-delete-state-machine-machine-by-id.handler.ts
-  - src/@app/automation/state-machine-machine/application/delete/automation-delete-state-machine-machine-by-id.service.ts

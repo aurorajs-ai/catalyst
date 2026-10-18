@@ -1,8 +1,12 @@
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
+import {
+  InvalidClientError,
+  OAuthCreateTokenHandler,
+  UnauthorizedClientError,
+} from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import type { Mock } from 'vitest';
 import { OAuthCreateTokenController } from './o-auth-create-token.controller.js';
 
@@ -30,9 +34,18 @@ const basic = (clientId: string, clientSecret: string): string =>
 describe('OAuthCreateTokenController (transport — pure mapping)', () => {
   let controller: OAuthCreateTokenController;
   let handler: { main: Mock };
+  let response: { setHeader: Mock };
+
+  /** The five request inputs of `main`; the passthrough response is appended by `callMain`. */
+  const callMain = (
+    ...args: Parameters<typeof controller.main> extends [...infer Request, Response]
+      ? Request
+      : never
+  ) => controller.main(...args, response as unknown as Response);
 
   const buildModule = async (): Promise<void> => {
     handler = { main: vi.fn().mockResolvedValue(buildHandlerResponse()) };
+    response = { setHeader: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OAuthCreateTokenController],
@@ -53,7 +66,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       await buildModule();
 
       await expect(
-        controller.main(basic('cli', 'sec'), undefined, 'jest/test', buildRequest(), {
+        callMain(basic('cli', 'sec'), undefined, 'jest/test', buildRequest(), {
           grant_type: 'refresh_token',
           refresh_token: 'r',
         }),
@@ -65,7 +78,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       await buildModule();
 
       await expect(
-        controller.main(basic('cli', 'sec'), 'application/json', 'jest/test', buildRequest(), {
+        callMain(basic('cli', 'sec'), 'application/json', 'jest/test', buildRequest(), {
           grant_type: 'refresh_token',
           refresh_token: 'r',
         }),
@@ -75,7 +88,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('accepts content-type with charset suffix', async () => {
       await buildModule();
 
-      await controller.main(
+      await callMain(
         basic('cli', 'sec'),
         'application/x-www-form-urlencoded; charset=utf-8',
         'jest/test',
@@ -91,7 +104,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('decodes the Basic header into clientId + clientSecret', async () => {
       await buildModule();
 
-      await controller.main(
+      await callMain(
         basic('aurora-cli', 'top-secret-12345'),
         FORM_URLENCODED,
         'jest/test',
@@ -111,7 +124,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('identifies a public client by the client_id form parameter when there is no Authorization header', async () => {
       await buildModule();
 
-      await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'r',
         client_id: 'aurora',
@@ -129,7 +142,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('never reads a client_secret form parameter', async () => {
       await buildModule();
 
-      await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'r',
         client_id: 'aurora',
@@ -144,7 +157,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('forwards an EMPTY client_id when there is neither an Authorization header nor a client_id', async () => {
       await buildModule();
 
-      await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'r',
       });
@@ -157,7 +170,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('lets the Basic header win over a client_id form parameter', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'r',
         client_id: 'someone-else',
@@ -175,7 +188,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('forwards EMPTY Basic credentials when Authorization scheme is not Basic', async () => {
       await buildModule();
 
-      await controller.main('Bearer some-token', FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain('Bearer some-token', FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'r',
       });
@@ -188,7 +201,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('forwards EMPTY Basic credentials when Basic header is malformed (no colon)', async () => {
       await buildModule();
 
-      await controller.main(
+      await callMain(
         `Basic ${Buffer.from('noColonHere').toString('base64')}`,
         FORM_URLENCODED,
         'jest/test',
@@ -206,7 +219,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('maps grant_type=password to UNSUPPORTED (the grant no longer exists)', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'password',
         username: 'carlos',
         password: 'hunter2',
@@ -220,7 +233,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('maps grant_type=refresh_token to canonical REFRESH_TOKEN', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         refresh_token: 'opaque-current',
       });
@@ -237,7 +250,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('maps grant_type=authorization_code to canonical AUTHORIZATION_CODE', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'authorization_code',
         code: 'auth-code-abc',
         redirect_uri: 'https://client.example.com/callback',
@@ -255,17 +268,48 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       );
     });
 
-    it('maps an unknown grant_type to UNSUPPORTED for the handler to reject', async () => {
+    it('maps grant_type=client_credentials to canonical CLIENT_CREDENTIALS', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'client_credentials',
       });
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({
-          grantType: 'UNSUPPORTED',
+          grantType: 'CLIENT_CREDENTIALS',
           rawGrantType: 'client_credentials',
+          clientId: 'cli',
+          clientSecret: 'sec',
+          clientAuthMethod: 'basic',
+        }),
+      );
+    });
+
+    it('does not forward a scope field: the grant ignores it', async () => {
+      await buildModule();
+
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'client_credentials',
+        scope: 'invoices:read',
+      });
+
+      const forwarded = handler.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(forwarded).not.toHaveProperty('scope');
+      expect(Object.values(forwarded)).not.toContain('invoices:read');
+    });
+
+    it('maps an unknown grant_type to UNSUPPORTED for the handler to reject', async () => {
+      await buildModule();
+
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          grantType: 'UNSUPPORTED',
+          rawGrantType: 'urn:ietf:params:oauth:grant-type:device_code',
         }),
       );
     });
@@ -273,7 +317,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('maps a missing grant_type to UNSUPPORTED', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {});
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {});
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({ grantType: 'UNSUPPORTED' }),
@@ -281,11 +325,72 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     });
   });
 
+  // RFC 6749 §5.2: a 401 for a client that authenticated through the Authorization header MUST
+  // carry WWW-Authenticate with that scheme; RFC 7617 §2 requires the realm parameter.
+  describe('WWW-Authenticate on invalid_client', () => {
+    it('sets the Basic challenge and rethrows when the request authenticated through the Authorization header', async () => {
+      await buildModule();
+      const failure = new InvalidClientError();
+      handler.main.mockRejectedValue(failure);
+
+      await expect(
+        callMain(basic('cli', 'wrong'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+          grant_type: 'client_credentials',
+        }),
+      ).rejects.toBe(failure);
+
+      expect(response.setHeader).toHaveBeenCalledWith('WWW-Authenticate', 'Basic realm="o-auth"');
+    });
+
+    it('sets the challenge for every grant, not only client credentials', async () => {
+      await buildModule();
+      handler.main.mockRejectedValue(new InvalidClientError());
+
+      await expect(
+        callMain(basic('cli', 'wrong'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+          grant_type: 'refresh_token',
+          refresh_token: 'r',
+        }),
+      ).rejects.toBeInstanceOf(InvalidClientError);
+
+      expect(response.setHeader).toHaveBeenCalledWith('WWW-Authenticate', 'Basic realm="o-auth"');
+    });
+
+    it('sets no header when the client was identified only by the client_id parameter', async () => {
+      await buildModule();
+      handler.main.mockRejectedValue(new InvalidClientError());
+
+      await expect(
+        callMain(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+          grant_type: 'refresh_token',
+          refresh_token: 'r',
+          client_id: 'aurora',
+        }),
+      ).rejects.toBeInstanceOf(InvalidClientError);
+
+      expect(response.setHeader).not.toHaveBeenCalled();
+    });
+
+    it('sets no header and rethrows unchanged for an error other than invalid_client', async () => {
+      await buildModule();
+      const failure = new UnauthorizedClientError();
+      handler.main.mockRejectedValue(failure);
+
+      await expect(
+        callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+          grant_type: 'client_credentials',
+        }),
+      ).rejects.toBe(failure);
+
+      expect(response.setHeader).not.toHaveBeenCalled();
+    });
+  });
+
   describe('request context extraction', () => {
     it('passes through ipAddress from req.ip', async () => {
       await buildModule();
 
-      await controller.main(
+      await callMain(
         basic('cli', 'sec'),
         FORM_URLENCODED,
         'Mozilla/5.0',
@@ -301,7 +406,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('passes null ipAddress when req.ip is undefined', async () => {
       await buildModule();
 
-      await controller.main(
+      await callMain(
         basic('cli', 'sec'),
         FORM_URLENCODED,
         undefined,
@@ -326,7 +431,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         }),
       );
 
-      const result = await controller.main(
+      const result = await callMain(
         basic('cli', 'sec'),
         FORM_URLENCODED,
         'jest/test',
@@ -347,7 +452,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
     it('forwards undefined for non-string body fields', async () => {
       await buildModule();
 
-      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
         grant_type: 'refresh_token',
         // intentionally NOT strings — controller must guard with `typeof === 'string'`
         refresh_token: 123,

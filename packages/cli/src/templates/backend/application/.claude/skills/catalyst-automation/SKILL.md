@@ -269,10 +269,10 @@ generated rules and knows nothing about definitions. A "free" rule is a one-row 
   permission of every part it changes, so a rows-only editor may fill cells and a structure-only
   editor may rename or add a column, and creating a definition that already carries rows needs both;
   deleting a column removes its cells under the structure permission alone. The check runs before
-  any write. Two rejection shapes exist: `@Auth` (an account holding neither permission) throws an
-  `UnauthorizedException` whose body says `statusCode: 403`, so REST answers HTTP 401 with that
-  body; the save handler throws a `ForbiddenException` for a part the account may not change, so
-  REST answers HTTP 403. A caller with no valid token gets 401.
+  any write. Both rejections are a `ForbiddenException` (REST HTTP 403; GraphQL `originalError`
+  403): `@Auth` for an account holding neither permission, the save handler for a part the account
+  may not change. They differ by message: the guard lists the permissions declared in `@Auth`, the
+  handler lists only the missing parts. A caller with no valid token gets 401.
 - **Priority is derived, never typed.** `priority = 10 × (position of the row among all rows of the
   entity ordered by (definition.sort, row.sort))`, renumbered for the whole entity by every save,
   delete and reorder, so rows of different definitions never interleave and no tie persists. To

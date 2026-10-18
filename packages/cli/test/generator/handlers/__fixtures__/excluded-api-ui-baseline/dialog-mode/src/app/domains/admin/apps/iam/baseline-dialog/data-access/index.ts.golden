@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-dialog.aurora.yaml
+ */
+export * from './baseline-dialog.graphql';
+export * from './baseline-dialog.list-config';
+export * from './baseline-dialog.detail-config';
+export * from './baseline-dialog.resolvers';

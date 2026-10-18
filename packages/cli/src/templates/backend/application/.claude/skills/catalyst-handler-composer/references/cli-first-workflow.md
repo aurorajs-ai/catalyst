@@ -87,6 +87,12 @@ Operations the CLI recognizes:
 | `upsert`              | Insert or update depending on key presence      |
 | `max` / `min` / `sum` | Aggregate handlers over a column                |
 
+Each entry is a plain string (the operation in every layer it has) or `{ operation, layers }` with
+layers from `rest`, `graphql`, `api`, `app` and `ui`, to retire one transport or keep the `@app`
+service. The layers, which operations have which, and the DTO coupling between `upsert`/`updateById`
+and `createBatch`/`create` are in the `excludedOperations` section of
+`.claude/skills/catalyst-schema/types-reference.md`.
+
 To add an operation the YAML currently excludes: remove it from `excludedOperations` and run
 `catalyst generate back module --name=<bc>/<module> --force`. The CLI emits the handler, service,
 resolver, controller, DTO, and GraphQL fragment. To remove an operation that was previously

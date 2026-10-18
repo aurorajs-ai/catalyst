@@ -88,7 +88,22 @@
   // flicker). T-122: unified via `it.filters.hasForeignKeyRelationshipProperties`
   // -- previously many-to-one only, leaving a one-to-one+field FK's column
   // (emitted by columns.ts.eta) never actually requested from the server.
-  const hasForeignKey = it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
+  /* Each resolver reads an operation the sibling data-access templates gate on
+     the `ui` layer (list-config / detail-config omit `queryPagination` /
+     `queryObject` when `paginate` / `findById` are excluded), so a resolver
+     whose operation is excluded is not emitted. NewResolver loads the existing
+     row only on its translation path (`:id/:langId`), which needs `findById`. */
+  const listEmitted = !it.filters.isOperationExcluded(it.schema, 'paginate', 'ui');
+  const detailEmitted = !it.filters.isOperationExcluded(it.schema, 'findById', 'ui');
+  const i18nNew = it.isI18n && detailEmitted;
+
+  // The `relations` node is derived from `get<Mod>StandaloneColumns()`, so it
+  // exists only while `<mod>.columns.ts` is emitted — the same `isAllowFile`
+  // gate the module barrel (`index.ts.eta`) uses. A YAML that lists the columns
+  // file in `excludedFiles` gets no relations node and no import of it.
+  const columnsEmitted = it.filters.isAllowFile(`${modKebab}.columns.ts`, it.schema.excludedFiles);
+  const hasForeignKey = columnsEmitted && listEmitted
+    && it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
   const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
   // Sync option relations preload all rows via queryGet (returns T[] directly);
@@ -101,11 +116,21 @@
   // the own aggregate's first-page pagination. queryGet only when at least one
   // sync option relation exists. map only when at least one async option relation
   // exists (sync queryGet returns T[] directly, no pipe needed).
-  const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
+  // Every symbol is imported only while a resolver that uses it is emitted:
+  // the own-aggregate list resolver (`listEmitted`), the detail resolver or the
+  // i18n NewResolver (both read through `queryFindById`), and the relation
+  // option loaders (`hasRelational`).
+  const usesFindById = detailEmitted || i18nNew;
+  const auroraItems = [];
+  if (listEmitted || hasRelational) auroraItems.push('buildSortOrder');
+  if (listEmitted || hasAsyncOptionRel) auroraItems.push('DEFAULT_PAGE_SIZE');
+  if (usesFindById) auroraItems.push('queryFindById');
+  if (listEmitted || hasAsyncOptionRel) auroraItems.push('queryPaginate');
+  if (listEmitted) auroraItems.push('type DataTableData');
   if (hasSyncOptionRel) auroraItems.push('queryGet');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
 
-  const aggregateTypeItems = ['type ' + aggregate];
+  const aggregateTypeItems = listEmitted || usesFindById ? ['type ' + aggregate] : [];
   for (const meta of relMeta) {
     if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
       aggregateTypeItems.push('type ' + meta.targetAggregate);
@@ -114,11 +139,11 @@
 
   const importsArray = [
     { items: ['type ResolveFn'], path: '@angular/router' },
-    { items: auroraItems, path: '@aurora' },
-    { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
-    { items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' },
-    { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
+  if (auroraItems.length > 0) importsArray.push({ items: auroraItems, path: '@aurora' });
+  if (aggregateTypeItems.length > 0) importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
+  if (usesFindById) importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' });
+  if (listEmitted) importsArray.push({ items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' });
 
   // static-graphql-documents (R2 follow-up, risk (a) from design.md): `queryFindById`'s inferred
   // TData[TKey] carries `| undefined` (graphql-codegen's `typescript-operations` emits nullable
@@ -136,7 +161,7 @@
   // requires the FULL entity, so the coalesced value additionally needs `as ${aggregate} | null`
   // — a type-only narrowing cast (the resolved object is real, just structurally narrower than
   // the canonical type used for component typing; consumers only ever read the selected subset).
-  if (!hasRelational) {
+  if (!hasRelational && usesFindById) {
     importsArray.push({ items: ['map'], path: 'rxjs' });
   }
 
@@ -144,7 +169,7 @@
      BASE language, never the target :langId — the backend i18n join resolves
      the companion translation solely from Content-Language, so reading the
      original text to translate means reading in the base lang. */
-  if (it.isI18n) {
+  if (i18nNew) {
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
@@ -253,6 +278,7 @@ _%>
   const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
 <% if (hasRelational) { -%>
+<% if (listEmitted) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>>;
 <% if (listLoadsOptions) { -%>
@@ -284,7 +310,8 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 <% } -%>
 };
 
-<% if (it.isI18n) { -%>
+<% } -%>
+<% if (i18nNew) { -%>
 export const <%= modCamel %>NewResolver: ResolveFn<{
   item?: <%= aggregate %> | null;
 <%= emitOptionsTypeFields() %>
@@ -312,6 +339,7 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
   return forkJoin({ <%= emitOptionsForkJoinFields() %> });
 };
 <% } -%>
+<% if (detailEmitted) { -%>
 
 export const <%= modCamel %>DetailResolver: ResolveFn<{
   item: <%= aggregate %> | null;
@@ -343,7 +371,9 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
 };
+<% } -%>
 <% } else { -%>
+<% if (listEmitted) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
   const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasForeignKey) { -%>
@@ -364,7 +394,8 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
   });
 };
 
-<% if (it.isI18n) { -%>
+<% } -%>
+<% if (i18nNew) { -%>
 export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boolean> = (route) => {
   const id = route.paramMap.get('id');
   const langId = route.paramMap.get('langId');
@@ -384,6 +415,7 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 <% } -%>
+<% if (detailEmitted) { -%>
 
 export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> = (route) => {
   const id = route.paramMap.get('id');
@@ -411,4 +443,5 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
   );
 <% } -%>
 };
+<% } -%>
 <% } -%>

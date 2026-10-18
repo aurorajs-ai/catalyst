@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPartnerAddressDto } from '@api/business-partner-portal/partner-address/index.js';
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
+import { BusinessPartnerPortalPartnerExtractionFieldDto } from '@api/business-partner-portal/partner-extraction-field/index.js';
 import { BusinessPartnerPortalPartnerPaymentMethodDto } from '@api/business-partner-portal/partner-payment-method/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
@@ -121,6 +122,13 @@ export class BusinessPartnerPortalBusinessPartnerDto {
       'One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.',
   })
   contacts?: WrapperType<BusinessPartnerPortalPartnerContactDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalPartnerExtractionFieldDto],
+    description:
+      "One-to-many relationship with the supplier's extraction profile rows, the most specific level of the extraction profile. Each row configures one dictionary field (required flag, context, admitted values) for the invoices of this supplier and replaces the legal-entity and global rows of that field whole. NULL or empty indicates the supplier adds nothing to the less specific levels.",
+  })
+  extractionFields?: WrapperType<BusinessPartnerPortalPartnerExtractionFieldDto>[];
 
   @ApiProperty({
     type: () => [BusinessPartnerPortalPartnerAddressDto],

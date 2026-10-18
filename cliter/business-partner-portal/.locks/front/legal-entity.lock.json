@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a3ef38416e05c336644bce128a610e77d8e46100",
+      "integrity": "sha1:e91bbd6aed20ef9ba1e283b582f5ef6c602d0e2a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts"
     },
     {

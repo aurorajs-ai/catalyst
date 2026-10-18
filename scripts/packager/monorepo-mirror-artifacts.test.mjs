@@ -93,6 +93,32 @@ describe('the emitted .husky/pre-commit', () => {
   });
 });
 
+describe('the emitted pnpm patches', () => {
+  const workspace = fs.readFileSync(path.join(TEMPLATE_DIR, 'pnpm-workspace.yaml'), 'utf8');
+  const patchPaths = [
+    ...workspace.matchAll(/^[ \t]+['"]?[^'":\n]+@[^'":\n]+['"]?:[ \t]+(patches\/\S+\.patch)[ \t]*$/gm),
+  ].map((match) => match[1]);
+
+  it('declares at least one patchedDependencies entry, so scaffolded apps get the patched dependency', () => {
+    assert.match(workspace, /^patchedDependencies:/m);
+    assert.ok(patchPaths.length > 0, 'expected a patches/<name>.patch path under patchedDependencies');
+  });
+
+  it('ships every patch file the emitted workspace points at', () => {
+    for (const patchPath of patchPaths) {
+      assert.ok(
+        fs.existsSync(path.join(TEMPLATE_DIR, patchPath)),
+        `${patchPath} is declared in pnpm-workspace.yaml but missing from the template: pnpm install would fail`,
+      );
+    }
+  });
+
+  it('copies patches/ in full, README included', () => {
+    assert.deepEqual(fileNamesIn(TEMPLATE_DIR, 'patches'), fileNamesIn(REPO_ROOT, 'patches'));
+    assert.ok(fileNamesIn(TEMPLATE_DIR, 'patches').includes('README.md'));
+  });
+});
+
 describe('the emitted generated-catalog artifacts', () => {
   it("normalizes cliter/business-rules-index.json's generatedAt to a fixed sentinel", () => {
     const index = JSON.parse(

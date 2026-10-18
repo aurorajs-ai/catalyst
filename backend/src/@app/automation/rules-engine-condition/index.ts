@@ -16,7 +16,6 @@ import { AutomationFindRulesEngineConditionByIdService } from './application/fin
 import { AutomationFindRulesEngineConditionService } from './application/find/automation-find-rules-engine-condition.service.js';
 import { AutomationGetRulesEngineConditionsService } from './application/get/automation-get-rules-engine-conditions.service.js';
 import { AutomationPaginateRulesEngineConditionsService } from './application/paginate/automation-paginate-rules-engine-conditions.service.js';
-import { AutomationUpdateRulesEngineConditionByIdService } from './application/update/automation-update-rules-engine-condition-by-id.service.js';
 
 // 4 - import handlers
 import { AutomationCreateRulesEngineConditionHandler } from './application/create/automation-create-rules-engine-condition.handler.js';
@@ -25,7 +24,6 @@ import { AutomationFindRulesEngineConditionByIdHandler } from './application/fin
 import { AutomationFindRulesEngineConditionHandler } from './application/find/automation-find-rules-engine-condition.handler.js';
 import { AutomationGetRulesEngineConditionsHandler } from './application/get/automation-get-rules-engine-conditions.handler.js';
 import { AutomationPaginateRulesEngineConditionsHandler } from './application/paginate/automation-paginate-rules-engine-conditions.handler.js';
-import { AutomationUpdateRulesEngineConditionByIdHandler } from './application/update/automation-update-rules-engine-condition-by-id.handler.js';
 
 // 5 - export services
 export {
@@ -35,7 +33,6 @@ export {
   AutomationFindRulesEngineConditionService,
   AutomationGetRulesEngineConditionsService,
   AutomationPaginateRulesEngineConditionsService,
-  AutomationUpdateRulesEngineConditionByIdService,
 };
 
 // 6 - export handlers
@@ -46,7 +43,6 @@ export {
   AutomationFindRulesEngineConditionHandler,
   AutomationGetRulesEngineConditionsHandler,
   AutomationPaginateRulesEngineConditionsHandler,
-  AutomationUpdateRulesEngineConditionByIdHandler,
 };
 
 export const AutomationRulesEngineConditionHandlers = [
@@ -55,7 +51,6 @@ export const AutomationRulesEngineConditionHandlers = [
   AutomationGetRulesEngineConditionsHandler,
   AutomationFindRulesEngineConditionByIdHandler,
   AutomationFindRulesEngineConditionHandler,
-  AutomationUpdateRulesEngineConditionByIdHandler,
   AutomationDeleteRulesEngineConditionByIdHandler,
 ];
 
@@ -65,6 +60,5 @@ export const AutomationRulesEngineConditionServices = [
   AutomationGetRulesEngineConditionsService,
   AutomationFindRulesEngineConditionService,
   AutomationFindRulesEngineConditionByIdService,
-  AutomationUpdateRulesEngineConditionByIdService,
   AutomationDeleteRulesEngineConditionByIdService,
 ];

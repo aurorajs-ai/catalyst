@@ -35,6 +35,7 @@ on:
       - 'cliter/harness-rules/**'
       - 'docs/**'
       - 'openspec/config.yaml'
+      - 'patches/**'
       - 'scripts/_catalog-runtime/**'
       - 'scripts/backlog/**'
       - 'scripts/business-rules/**'

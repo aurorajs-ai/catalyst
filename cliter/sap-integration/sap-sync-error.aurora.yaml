@@ -108,3 +108,6 @@ excludedOperations:
   - update
   - updateAndIncrement
   - updateById
+  - operation: upsert
+    layers:
+      - rest

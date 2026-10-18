@@ -11,8 +11,6 @@ import {
   type OAuthDeleteClientByIdMutationVariables,
   type OAuthFindClientByIdQuery,
   type OAuthFindClientByIdQueryVariables,
-  type OAuthFindClientQuery,
-  type OAuthFindClientQueryVariables,
   type OAuthGetClientsQuery,
   type OAuthGetClientsQueryVariables,
   type OAuthPaginateClientsQuery,
@@ -83,17 +81,6 @@ export const findByIdQuery: TypedDocumentNode<
   }
   ${oAuthClientFields}
 `;
-
-export const findQuery: TypedDocumentNode<OAuthFindClientQuery, OAuthFindClientQueryVariables> =
-  gql`
-    query OAuthFindClient($query: QueryStatementInput, $constraint: QueryStatementInput) {
-      object: oAuthFindClient(query: $query, constraint: $constraint) {
-        id
-        ...OAuthClientFields
-      }
-    }
-    ${oAuthClientFields}
-  `;
 
 export const createMutation: TypedDocumentNode<
   OAuthCreateClientMutation,

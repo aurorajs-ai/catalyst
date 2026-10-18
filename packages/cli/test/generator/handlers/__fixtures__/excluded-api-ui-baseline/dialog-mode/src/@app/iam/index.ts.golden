@@ -1,0 +1,15 @@
+import { IamBaselineDialogHandlers, IamBaselineDialogServices, IamDrizzleBaselineDialogRepository } from './baseline-dialog/index.js';
+
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+export const IamHandlers = [
+  ...IamBaselineDialogHandlers
+];
+export const IamServices = [
+  ...IamBaselineDialogServices
+];
+export const IamRepositories = [
+  IamDrizzleBaselineDialogRepository
+];

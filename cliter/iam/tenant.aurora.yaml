@@ -122,11 +122,21 @@ aggregateProperties:
               avoidConstraint: true
         excludedOperations:
           - count
+          - create
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - findById
+          - get
           - getRaw
           - max
           - min
+          - paginate
           - sum
+          - update
           - updateAndIncrement
+          - updateById
           - upsert
         excludedFiles:
           - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-detail.component.ts
@@ -159,9 +169,31 @@ aggregateProperties:
     nullable: true
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - rest
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+  - operation: get
+    layers:
+      - rest
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
+  - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert

@@ -376,7 +376,7 @@ function hasText(value: string | null | undefined): value is string {
   return value !== null && value !== undefined && value !== '';
 }
 
-/** The address shape the server accepts; the string-list input reuses it to reject at typing time. */
+/** The address shape the server accepts; the `EMAIL_LIST` cell passes it to `au-string-list` as its validator. */
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value);
 }

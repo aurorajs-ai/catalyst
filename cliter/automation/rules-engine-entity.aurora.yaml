@@ -76,9 +76,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/rules-engine-entity/dto/automation-create-rules-engine-entity.dto.ts
-  - src/@api/automation/rules-engine-entity/controllers/automation-delete-rules-engine-entity-by-id.controller.ts
-  - src/@api/automation/rules-engine-entity/resolvers/automation-delete-rules-engine-entity-by-id.resolver.ts
-  - src/@app/automation/rules-engine-entity/application/delete/automation-delete-rules-engine-entity-by-id.handler.ts
-  - src/@app/automation/rules-engine-entity/application/delete/automation-delete-rules-engine-entity-by-id.service.ts

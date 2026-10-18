@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/es.json"
+    },
+    {
+      "integrity": "sha1:5b2f526088daa44d1cd93aa3fe0612d7ecf2eb21",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e5048fb6e50f1baf7b89e821968bcc5ed894e933",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.routes.ts"
+    },
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:c7cd1249de91405537971b075ab0c6f8515a4078",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/legal-entity-extraction-field.columns.ts"
+    },
+    {
+      "integrity": "sha1:e7e0e1c32f05a2bf6811256f886a418c3ab5a0b0",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3ff9a8e831f879399d06909d837a942c640dff92",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.graphql.ts"
+    },
+    {
+      "integrity": "sha1:53c6d2af944fce94000cd57c88338e1fc86bb971",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.list-config.ts"
+    },
+    {
+      "integrity": "sha1:274df894a82401e4477a18e1ae8995ae241a3f3d",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/legal-entity-extraction-field.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:337025821f1104c711299106ccd98edf7c9bb1cc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:8a47d5b3346c78d603a19f7e0b3e5f56b121d3a1",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:d7954a3a48fdfd82edc6cfcb860b5166df686f70",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-form.component.ts"
+    },
+    {
+      "integrity": "sha1:604236c988fb8a569011e2c0227a392eb06b7eaf",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:3c7b287497bb9963f057eba7468c41a5aaf434c8",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1eabb8cb97483c4f4fcfe5efb85cac3b463eeeec",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/index.ts"
+    },
+    {
+      "integrity": "sha1:04ddcb537f2d24a3d79f71d096b02a18ba087ef2",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/index.ts"
+    },
+    {
+      "integrity": "sha1:5a827bf00684adf44bd0cfa6bb35af3eb6bc1fc8",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,0 +1,37 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamDrizzleBaselineDialogRepository } from '@app/iam/baseline-dialog/infrastructure/drizzle/iam-drizzle-baseline-dialog.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDeleteBaselineDialogsService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineDialogRepository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    const baselineDialogs = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    if (baselineDialogs.length === 0) return;
+
+    await this.repository.delete({
+      queryStatement,
+      constraint,
+      handlerMeta,
+      deleteOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

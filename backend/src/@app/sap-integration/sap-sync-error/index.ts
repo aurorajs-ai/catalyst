@@ -17,7 +17,6 @@ import { SapIntegrationFindSapSyncErrorByIdService } from './application/find/sa
 import { SapIntegrationFindSapSyncErrorService } from './application/find/sap-integration-find-sap-sync-error.service.js';
 import { SapIntegrationGetSapSyncErrorsService } from './application/get/sap-integration-get-sap-sync-errors.service.js';
 import { SapIntegrationPaginateSapSyncErrorsService } from './application/paginate/sap-integration-paginate-sap-sync-errors.service.js';
-import { SapIntegrationUpdateSapSyncErrorByIdService } from './application/update/sap-integration-update-sap-sync-error-by-id.service.js';
 import { SapIntegrationUpdateSapSyncErrorsService } from './application/update/sap-integration-update-sap-sync-errors.service.js';
 import { SapIntegrationUpsertSapSyncErrorService } from './application/upsert/sap-integration-upsert-sap-sync-error.service.js';
 
@@ -29,7 +28,6 @@ import { SapIntegrationFindSapSyncErrorByIdHandler } from './application/find/sa
 import { SapIntegrationFindSapSyncErrorHandler } from './application/find/sap-integration-find-sap-sync-error.handler.js';
 import { SapIntegrationGetSapSyncErrorsHandler } from './application/get/sap-integration-get-sap-sync-errors.handler.js';
 import { SapIntegrationPaginateSapSyncErrorsHandler } from './application/paginate/sap-integration-paginate-sap-sync-errors.handler.js';
-import { SapIntegrationUpdateSapSyncErrorByIdHandler } from './application/update/sap-integration-update-sap-sync-error-by-id.handler.js';
 import { SapIntegrationUpdateSapSyncErrorsHandler } from './application/update/sap-integration-update-sap-sync-errors.handler.js';
 import { SapIntegrationUpsertSapSyncErrorHandler } from './application/upsert/sap-integration-upsert-sap-sync-error.handler.js';
 
@@ -39,7 +37,6 @@ export const SapIntegrationSapSyncErrorHandlers = [
   SapIntegrationGetSapSyncErrorsHandler,
   SapIntegrationFindSapSyncErrorByIdHandler,
   SapIntegrationFindSapSyncErrorHandler,
-  SapIntegrationUpdateSapSyncErrorByIdHandler,
   SapIntegrationUpdateSapSyncErrorsHandler,
   SapIntegrationUpsertSapSyncErrorHandler,
   SapIntegrationDeleteSapSyncErrorByIdHandler,
@@ -52,7 +49,6 @@ export const SapIntegrationSapSyncErrorServices = [
   SapIntegrationGetSapSyncErrorsService,
   SapIntegrationFindSapSyncErrorService,
   SapIntegrationFindSapSyncErrorByIdService,
-  SapIntegrationUpdateSapSyncErrorByIdService,
   SapIntegrationUpdateSapSyncErrorsService,
   SapIntegrationUpsertSapSyncErrorService,
   SapIntegrationDeleteSapSyncErrorByIdService,
@@ -67,7 +63,6 @@ export {
   SapIntegrationFindSapSyncErrorService,
   SapIntegrationGetSapSyncErrorsService,
   SapIntegrationPaginateSapSyncErrorsService,
-  SapIntegrationUpdateSapSyncErrorByIdService,
   SapIntegrationUpdateSapSyncErrorsService,
   SapIntegrationUpsertSapSyncErrorService,
 };
@@ -81,8 +76,6 @@ export {
   SapIntegrationFindSapSyncErrorHandler,
   SapIntegrationGetSapSyncErrorsHandler,
   SapIntegrationPaginateSapSyncErrorsHandler,
-  SapIntegrationUpdateSapSyncErrorByIdHandler,
   SapIntegrationUpdateSapSyncErrorsHandler,
   SapIntegrationUpsertSapSyncErrorHandler,
 };
-

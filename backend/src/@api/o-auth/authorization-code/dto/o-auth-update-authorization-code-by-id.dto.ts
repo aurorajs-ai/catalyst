@@ -51,14 +51,14 @@ export class OAuthUpdateAuthorizationCodeByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'PKCE code challenge value. Reserved for future PKCE implementation. Will contain the S256 hash of the code verifier sent by public clients (RFC 7636).',
+      'PKCE code challenge value: the S256 hash of the code verifier (RFC 7636), mandatory on every authorization request and verified when the code is exchanged. Public clients (tokenEndpointAuthMethod NONE) rely on it in place of a secret.',
   })
   codeChallenge?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "PKCE code challenge method. Reserved for future PKCE implementation. Expected values: 'S256' or 'plain' (RFC 7636). S256 is strongly recommended.",
+      "PKCE code challenge method. Always 'S256': the authorization endpoint rejects 'plain' and an absent method (RFC 7636).",
   })
   codeChallengeMethod?: string;
 

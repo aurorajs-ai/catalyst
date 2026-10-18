@@ -1,5 +1,8 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { StringList } from '@aurora';
 import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
@@ -7,6 +10,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
 import automationEn from '../../../../../../../../public/i18n/automation/en.json';
+import rootEn from '../../../../../../../../public/i18n/en.json';
 import type { DefinitionDraft, RulesEngineCatalog } from '../data-access';
 import { RulesEngineDefinitionEditor } from './rules-engine-definition-editor.component';
 
@@ -95,7 +99,10 @@ async function setup(
     imports: [
       RulesEngineDefinitionEditor,
       TranslocoTestingModule.forRoot({
-        langs: { en: {}, 'automation/en': automationEn as unknown as Translation },
+        langs: {
+          en: rootEn as unknown as Translation,
+          'automation/en': automationEn as unknown as Translation,
+        },
         translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
       }),
     ],
@@ -140,6 +147,41 @@ function byLabel<T extends HTMLElement = HTMLInputElement>(
   expect(label, `label "${text}" #${nth}`).toBeDefined();
 
   return root(fixture).querySelector(`[id="${label.getAttribute('for')}"]`) as T;
+}
+
+/** The list dialog is portalled into the CDK overlay container, outside the fixture. */
+function inDialog<T extends HTMLElement>(testId: string): T | null {
+  return TestBed.inject(OverlayContainer)
+    .getContainerElement()
+    .querySelector<T>(`[data-testid="string-list-${testId}"]`);
+}
+
+function allInDialog(testId: string): HTMLElement[] {
+  return Array.from(
+    TestBed.inject(OverlayContainer)
+      .getContainerElement()
+      .querySelectorAll<HTMLElement>(`[data-testid="string-list-${testId}"]`),
+  );
+}
+
+/** Opens the allowed-values dialog of the nth restricted column. */
+async function openList(fixture: ComponentFixture<unknown>, nth = 0): Promise<void> {
+  root(fixture).querySelectorAll<HTMLElement>('[data-testid="string-list-trigger"]')[nth].click();
+  await settle(fixture);
+}
+
+async function submitInDialog(fixture: ComponentFixture<unknown>, text: string): Promise<void> {
+  const input = inDialog<HTMLInputElement>('search')!;
+
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await settle(fixture);
+}
+
+async function applyDialog(fixture: ComponentFixture<unknown>): Promise<void> {
+  inDialog<HTMLButtonElement>('apply')!.click();
+  await settle(fixture);
 }
 
 function button(fixture: ComponentFixture<unknown>, label: string): HTMLButtonElement {
@@ -215,8 +257,7 @@ describe('RulesEngineDefinitionEditor', () => {
     it('should show the allowed values only for a free-value field compared to a value', async () => {
       const { fixture } = await setup();
 
-      const lists = () =>
-        root(fixture).querySelectorAll('automation-rules-engine-string-list-input');
+      const lists = () => root(fixture).querySelectorAll('au-string-list');
 
       expect(root(fixture).textContent).toContain('A-1');
       expect(lists()).toHaveLength(2);
@@ -456,22 +497,79 @@ describe('RulesEngineDefinitionEditor', () => {
     it('should set the allowed values and fall back to unrestricted when emptied', async () => {
       const state = await setup();
 
-      const input = state.fixture.nativeElement.querySelector(
-        'automation-rules-engine-string-list-input input',
-      ) as HTMLInputElement;
-
-      typeInto(state.fixture, input, 'C-3');
-      testButton(state.fixture, 'add').click();
-      await settle(state.fixture);
+      await openList(state.fixture);
+      await submitInDialog(state.fixture, 'C-3');
+      await applyDialog(state.fixture);
 
       expect(lastChange(state).columns[0].allowedValues).toEqual(['A-1', 'B-2', 'C-3']);
 
+      await openList(state.fixture);
       for (const value of ['A-1', 'B-2', 'C-3']) {
-        button(state.fixture, `Remove ${value}`).click();
+        const row = allInDialog('row').find((candidate) => candidate.dataset['value'] === value)!;
+
+        (row.querySelector('[data-testid="string-list-remove"]') as HTMLElement).click();
         await settle(state.fixture);
       }
+      await applyDialog(state.fixture);
 
       expect(lastChange(state).columns[0].allowedValues).toBeNull();
+    });
+
+    it('should keep a comma or semicolon inside one allowed value', async () => {
+      const state = await setup();
+
+      await openList(state.fixture);
+      await submitInDialog(state.fixture, 'Smith, John');
+      await applyDialog(state.fixture);
+
+      expect(lastChange(state).columns[0].allowedValues).toEqual(['A-1', 'B-2', 'Smith, John']);
+    });
+
+    it('should still add one allowed value per line of a pasted multi-line text', async () => {
+      const state = await setup();
+
+      await openList(state.fixture);
+
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+
+      Object.defineProperty(event, 'clipboardData', {
+        value: { getData: () => 'C-3\nSmith, John' },
+      });
+      inDialog<HTMLInputElement>('search')!.dispatchEvent(event);
+      await settle(state.fixture);
+      await applyDialog(state.fixture);
+
+      expect(lastChange(state).columns[0].allowedValues).toEqual([
+        'A-1',
+        'B-2',
+        'C-3',
+        'Smith, John',
+      ]);
+    });
+
+    it('should reject a duplicate allowed value without changing the column', async () => {
+      const state = await setup();
+      const before = state.changed.length;
+
+      await openList(state.fixture);
+      await submitInDialog(state.fixture, 'A-1');
+
+      expect(inDialog('error')!.textContent).toContain('«A-1» is already in the list.');
+      expect(inDialog<HTMLButtonElement>('apply')!.disabled).toBe(true);
+      expect(state.changed).toHaveLength(before);
+    });
+
+    it('should name the trigger through the visible label of the column', async () => {
+      const { fixture } = await setup();
+      const label = Array.from(root(fixture).querySelectorAll('label')).find(
+        (candidate) => candidate.textContent!.trim() === 'Allowed values',
+      )!;
+
+      expect(
+        root(fixture)
+          .querySelector(`[id="${label.getAttribute('for')}"]`)!
+          .getAttribute('data-testid'),
+      ).toBe('string-list-trigger');
     });
   });
 
@@ -587,11 +685,9 @@ describe('RulesEngineDefinitionEditor', () => {
       expect(button(fixture, 'Remove column Note equals').disabled).toBe(true);
       expect(button(fixture, 'Remove column Hold').disabled).toBe(true);
       expect(button(fixture, 'Move Code equals later').disabled).toBe(true);
-      expect(
-        root(fixture)
-          .querySelector('automation-rules-engine-string-list-input input')!
-          .hasAttribute('disabled'),
-      ).toBe(true);
+      const list = fixture.debugElement.query(By.directive(StringList)).componentInstance;
+
+      expect(list.disabled()).toBe(true);
 
       expect(byLabel(fixture, 'Row 1, Note equals').disabled).toBe(false);
       expect(testButton(fixture, 'add-row').disabled).toBe(false);

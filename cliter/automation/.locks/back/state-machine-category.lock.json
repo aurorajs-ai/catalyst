@@ -81,10 +81,6 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
-    },
-    {
       "integrity": "sha1:11b6b86bae64987c916e961d1a96e3d11f364b67",
       "path": "backend/src/@api/automation/state-machine-category/controllers/automation-find-state-machine-category-by-id.controller.ts"
     },

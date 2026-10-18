@@ -68,11 +68,6 @@ input IamUpdateBoundedContextsInput {
   isActive: GraphQLBoolean
 }
 type Query {
-  iamFindBoundedContext(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): IamBoundedContext
-
   iamFindBoundedContextById(id: ID, constraint: QueryStatementInput): IamBoundedContext
 
   iamGetBoundedContexts(
@@ -89,23 +84,10 @@ type Query {
 type Mutation {
   iamCreateBoundedContext(payload: IamCreateBoundedContextInput!): IamBoundedContext
 
-  iamCreateBoundedContexts(payload: [IamCreateBoundedContextInput]!): Boolean!
-
   iamUpdateBoundedContextById(
     payload: IamUpdateBoundedContextByIdInput!
     constraint: QueryStatementInput
   ): IamBoundedContext
 
-  iamUpdateBoundedContexts(
-    payload: IamUpdateBoundedContextsInput!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamBoundedContext]!
-
   iamDeleteBoundedContextById(id: ID!, constraint: QueryStatementInput): IamBoundedContext
-
-  iamDeleteBoundedContexts(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamBoundedContext]!
 }

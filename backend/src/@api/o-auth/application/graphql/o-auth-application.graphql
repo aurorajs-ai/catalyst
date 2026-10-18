@@ -82,11 +82,6 @@ input OAuthUpdateApplicationsInput {
   clientIds: [ID!]
 }
 type Query {
-  oAuthFindApplication(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): OAuthApplication
-
   oAuthFindApplicationById(id: ID, constraint: QueryStatementInput): OAuthApplication
 
   oAuthGetApplications(

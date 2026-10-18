@@ -13,7 +13,6 @@ export { oAuthClientTable } from './infrastructure/drizzle/o-auth-drizzle-client
 import { OAuthCreateClientService } from './application/create/o-auth-create-client.service.js';
 import { OAuthDeleteClientByIdService } from './application/delete/o-auth-delete-client-by-id.service.js';
 import { OAuthFindClientByIdService } from './application/find/o-auth-find-client-by-id.service.js';
-import { OAuthFindClientService } from './application/find/o-auth-find-client.service.js';
 import { OAuthGetClientsService } from './application/get/o-auth-get-clients.service.js';
 import { OAuthPaginateClientsService } from './application/paginate/o-auth-paginate-clients.service.js';
 import { OAuthUpdateClientByIdService } from './application/update/o-auth-update-client-by-id.service.js';
@@ -22,7 +21,6 @@ import { OAuthUpdateClientByIdService } from './application/update/o-auth-update
 import { OAuthCreateClientHandler } from './application/create/o-auth-create-client.handler.js';
 import { OAuthDeleteClientByIdHandler } from './application/delete/o-auth-delete-client-by-id.handler.js';
 import { OAuthFindClientByIdHandler } from './application/find/o-auth-find-client-by-id.handler.js';
-import { OAuthFindClientHandler } from './application/find/o-auth-find-client.handler.js';
 import { OAuthGetClientsHandler } from './application/get/o-auth-get-clients.handler.js';
 import { OAuthPaginateClientsHandler } from './application/paginate/o-auth-paginate-clients.handler.js';
 import { OAuthUpdateClientByIdHandler } from './application/update/o-auth-update-client-by-id.handler.js';
@@ -32,7 +30,6 @@ export {
   OAuthCreateClientService,
   OAuthDeleteClientByIdService,
   OAuthFindClientByIdService,
-  OAuthFindClientService,
   OAuthGetClientsService,
   OAuthPaginateClientsService,
   OAuthUpdateClientByIdService,
@@ -43,7 +40,6 @@ export {
   OAuthCreateClientHandler,
   OAuthDeleteClientByIdHandler,
   OAuthFindClientByIdHandler,
-  OAuthFindClientHandler,
   OAuthGetClientsHandler,
   OAuthPaginateClientsHandler,
   OAuthUpdateClientByIdHandler,
@@ -54,7 +50,6 @@ export const OAuthClientHandlers = [
   OAuthPaginateClientsHandler,
   OAuthGetClientsHandler,
   OAuthFindClientByIdHandler,
-  OAuthFindClientHandler,
   OAuthUpdateClientByIdHandler,
   OAuthDeleteClientByIdHandler,
 ];
@@ -63,7 +58,6 @@ export const OAuthClientServices = [
   OAuthCreateClientService,
   OAuthPaginateClientsService,
   OAuthGetClientsService,
-  OAuthFindClientService,
   OAuthFindClientByIdService,
   OAuthUpdateClientByIdService,
   OAuthDeleteClientByIdService,

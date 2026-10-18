@@ -165,6 +165,9 @@ settings:
 overrides:
   rxjs: 7.8.2
 
+patchedDependencies:
+  '@spartan-ng/brain@1.5.0': a1188fae69bffe32a52f94f44df5185d339bea4c2cf4a2f3f0802b82dde66b0d
+
 importers:
 
   .:
@@ -508,7 +511,7 @@ importers:
         version: 32.5.0
       '@spartan-ng/brain':
         specifier: 1.5.0
-        version: 1.5.0(3433234f85919d52e51d98981aa29c08)
+        version: 1.5.0(patch_hash=a1188fae69bffe32a52f94f44df5185d339bea4c2cf4a2f3f0802b82dde66b0d)(3433234f85919d52e51d98981aa29c08)
       '@tanstack/angular-table':
         specifier: ^8.21.4
         version: 8.21.4(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))
@@ -19283,7 +19286,7 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@spartan-ng/brain@1.5.0(3433234f85919d52e51d98981aa29c08)':
+  '@spartan-ng/brain@1.5.0(patch_hash=a1188fae69bffe32a52f94f44df5185d339bea4c2cf4a2f3f0802b82dde66b0d)(3433234f85919d52e51d98981aa29c08)':
     dependencies:
       '@angular/cdk': 22.2.0(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(@angular/forms@22.2.0(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(@angular/platform-browser@22.2.0(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.2.0(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/common': 22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2))(rxjs@7.8.2)

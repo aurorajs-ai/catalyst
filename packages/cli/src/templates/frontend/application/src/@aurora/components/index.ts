@@ -24,4 +24,5 @@ export * from './password-input';
 export * from './progress-uploader';
 export * from './search-select';
 export * from './status-badge';
+export * from './string-list';
 export * from './types';

@@ -182,8 +182,6 @@ input IamUpdateAccountsInput {
   user: IamUpdateUsersInput
 }
 type Query {
-  iamFindAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamAccount
-
   iamFindAccountById(id: ID, constraint: QueryStatementInput): IamAccount
 
   iamGetAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
@@ -212,15 +210,7 @@ type Mutation {
     constraint: QueryStatementInput
   ): IamAccount
 
-  iamUpdateAccounts(
-    payload: IamUpdateAccountsInput!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamAccount]!
-
   iamDeleteAccountById(id: ID!, constraint: QueryStatementInput): IamAccount
-
-  iamDeleteAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
 
   # additionalApis
   iamUpdateMeAccount(payload: IamUpdateMeAccountInput!): IamAccount!

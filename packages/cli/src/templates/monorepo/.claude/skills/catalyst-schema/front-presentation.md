@@ -207,3 +207,44 @@ The generator emits a `console.warn` for exactly this case — read it.
 **Name a group after the concept it holds, not after one of its fields** — `contact`, not
 `email`. The module's own key names deserve the same care: a group called `title` renders its
 heading with the list page's title text.
+
+---
+
+## String lists — `widget.type: dialog-string-list` and `inline-string-list`
+
+Both widgets edit a free-text `string[]` through the `au-string-list` control (search, add one or
+many, remove). They are valid **only** on `type: array` with `arrayOptions.type: varchar`:
+
+```yaml
+# ✅ CORRECT — cliter/o-auth/client.aurora.yaml
+- name: redirectUris
+  type: array
+  arrayOptions:
+    type: varchar
+  widget:
+    type: dialog-string-list
+```
+
+Declare them on anything else (a scalar `varchar`, an enum array) and generation aborts before a
+single file is written, naming the property:
+
+```text
+[string-list ERROR] o-auth/client.redirectUris declares widget.type: 'dialog-string-list' but is
+type: 'varchar'. This widget requires type: array with arrayOptions.type: varchar.
+```
+
+A `varchar[]` with **no** widget keeps rendering nothing in the form, as before.
+
+| Widget                | Renders                                                              | Pick it when                                                                    |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `dialog-string-list`  | A one-line summary ("26 items in the list") that opens a dialog      | The place is dense, or the form is already inside a dialog (`front.detailMode: dialog`) |
+| `inline-string-list`  | A collapsible panel inside the form; every change is applied at once | The detail page has vertical room for a list of up to ~320px                    |
+
+**When the options are a given closed set, do not use these.** A `string[]` the user picks from a
+known list is a `select` / `multiple-select` over an enum array, or `multiple-search-select`
+for related records. The string-list widgets are for values the user types.
+
+What the YAML does **not** control: `sortable`, `alphabetical`, `insertPosition`, `bulkAdd`,
+`separators` and `validator` have no YAML keys, so a generated field uses the defaults (stored in
+insertion order, new values at the end, bulk add on). A hand-written consumer sets them on
+`<au-string-list>`. The texts come from the root `StringList.*` i18n keys.

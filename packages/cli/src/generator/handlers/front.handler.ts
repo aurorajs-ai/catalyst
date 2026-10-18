@@ -32,7 +32,10 @@ import {
   hasFormTabsProperties,
   hasI18nProperties,
   isAllowFile,
+  isDetailAvailable,
+  isDetailComponentEmitted,
   isFormComponentEmitted,
+  isListComponentEmitted,
   isOperationExcluded,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
@@ -73,6 +76,10 @@ export async function generateFrontModule(
   // ahead of every emission step so "aborts BEFORE any file is written" is
   // literal — validateGridMultiNotInDialog no-ops when detailMode !== 'dialog'.
   validateGridMultiNotInDialog(schema);
+
+  // 0a. string-list widgets edit a string[]: any other declared type fails
+  // before a file is written, same hoisting rationale as above.
+  validateStringListWidgets(schema);
 
   // 0b. static-graphql-documents: opCreate/opInsert operation-name collision
   // fail-fast — same hoisting rationale as above.
@@ -289,15 +296,10 @@ export async function generateModuleFiles(
 
   const options = buildOptions(ctx.schema, ctx);
 
-  // Dialog mode: skip the detail component (`isFilePathAllowed` matches via `endsWith`,
-  // so the bare filename is enough — the planner doesn't need the full target path).
+  // `isFilePathAllowed` matches via `endsWith`, so the bare filename is enough —
+  // the planner doesn't need the full target path.
   const modKebab = toKebabCase(schema.moduleName);
   if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
-    options.excludedFiles = [
-      ...(options.excludedFiles ?? []),
-      `${modKebab}-detail.component.ts`,
-    ];
-
     // harden-generator-emission-contract (section 5, follow-up #7; amended
     // in the harden-generator-emission-contract follow-up review): with
     // `create` AND `updateById` both excluded there is no affordance left to
@@ -322,6 +324,25 @@ export async function generateModuleFiles(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
+  }
+
+  // `<MOD>_LIST_CONFIG` / `<MOD>_DETAIL_CONFIG` omit `queryPagination` /
+  // `queryObject` when `paginate` / `findById` are excluded from `ui`, and the
+  // composables the two components call require them: such a component would
+  // not compile, so it is not written. The barrel consumes the same predicates.
+  if (!isListComponentEmitted(schema)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-list.component.ts`,
+    ];
+  }
+
+  // Dialog mode has no detail shell, so the predicate is false there too.
+  if (!isDetailComponentEmitted(schema)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-detail.component.ts`,
+    ];
   }
 
   // SPEC-15: skip form-embed unless `front.embedSupport: true`. The template throws without
@@ -392,8 +413,11 @@ function emitOrphanFormComponentWarning(
   const excludedByFile = !isAllowFile(formFile, schema.excludedFiles);
   const reason = excludedByFile
     ? `the aggregate's \`excludedFiles\` matches \`${formFile}\``
-    : '`front.detailMode: dialog` with both `create` and `updateById` excluded leaves no ' +
-      'affordance to open the dialog this form would be embedded in';
+    : isDetailAvailable(schema)
+      ? '`front.detailMode: dialog` with both `create` and `updateById` excluded leaves no ' +
+        'affordance to open the dialog this form would be embedded in'
+      : '`findById` is excluded for the `ui` layer, which leaves no detail to open the ' +
+        'dialog this form would be embedded in';
 
   console.warn(
     `[ORPHAN FORM COMPONENT] ${bcKebab}/${modKebab}/features/${formFile} — no longer generated: ` +
@@ -698,6 +722,42 @@ export function validateGridMultiNotInDialog(
 }
 
 /**
+ * `dialog-string-list` and `inline-string-list` render `<au-string-list>`, a control for a
+ * `string[]`, so they are valid ONLY on `type: array` with `arrayOptions.type: varchar`. Any other
+ * declaration (a scalar, an enum array) would bind the control to a value it cannot edit, so it is a
+ * generation error (fail fast, schema-first): it aborts BEFORE any file is written — translation
+ * files included — naming the offending `<bc>/<module>.<property>`, the declared widget, the actual
+ * type and the valid declaration. `generateFrontModule` calls this validator at step 0, beside
+ * `validateGridMultiNotInDialog`.
+ */
+export function validateStringListWidgets(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  const stringListWidgets = new Set<string>([
+    WidgetType.DIALOG_STRING_LIST,
+    WidgetType.INLINE_STRING_LIST,
+  ]);
+
+  for (const property of schema.aggregateProperties ?? []) {
+    const widgetType = property.widget?.type;
+    if (!widgetType || !stringListWidgets.has(widgetType)) continue;
+
+    const isVarcharArray =
+      property.type === 'array' && property.arrayOptions?.type === 'varchar';
+    if (isVarcharArray) continue;
+
+    const actual =
+      property.type === 'array' && property.arrayOptions?.type
+        ? `type: 'array', arrayOptions.type: '${property.arrayOptions.type}'`
+        : `type: '${property.type}'`;
+
+    throw new Error(
+      `[string-list ERROR] ${schema.boundedContextName}/${schema.moduleName}.${property.name} declares widget.type: '${widgetType}' but is ${actual}. This widget requires type: array with arrayOptions.type: varchar.`,
+    );
+  }
+}
+
+/**
  * static-graphql-documents (D4 prerequisite): `__module_name__.graphql.ts.eta`
  * derives `opCreate = <Bc>Create<ModPascal>` (create-one mutation) and
  * `opInsert = <Bc>Create<ModsPascal>` (create-many `insertMutation`) from
@@ -747,7 +807,8 @@ export function validateOperationNameCollision(
   // are emitted CONDITIONALLY — `graphql.ts.eta`'s own allowCreate/allowInsert/
   // allowUpdateById/allowUpdate/allowDeleteById/allowDelete gates mirror
   // `excludedOperations` exactly (opPaginate/opGet/opFindById/opFind are
-  // never excludable). An additionalApi deriving a name that only collides
+  // gated by `ui` too, but this guard still always reserves their names).
+  // An additionalApi deriving a name that only collides
   // with an EXCLUDED standard operation collides with nothing: that
   // operation is never emitted, so filter it out of the comparison set
   // instead of falsely flagging it.

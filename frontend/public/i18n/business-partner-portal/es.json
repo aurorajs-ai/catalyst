@@ -40,7 +40,9 @@
       "OTHER": "Otro"
     },
     "Website": "Sitio web",
-    "Addresses": "Direcciones"
+    "Addresses": "Direcciones",
+    "TinKeys": "TinKeys",
+    "ExtractionFields": "Campos de extracción"
   },
   "partner-contact": {
     "Account": "Cuenta",
@@ -395,7 +397,9 @@
     "MailboxConnectionError.MAILBOX_UNREACHABLE": "no se ha podido alcanzar el buzón.",
     "MailboxConnectionError.FOLDER_NOT_FOUND": "falta una carpeta de la ingesta en el buzón; crea la carpeta Inbox/Processed.",
     "MailboxConnectionError.PROVIDER_UNAVAILABLE": "el proveedor de correo no está disponible; inténtalo más tarde.",
-    "MailboxConnectionError.UNEXPECTED_RESPONSE": "el proveedor de correo ha devuelto una respuesta inesperada."
+    "MailboxConnectionError.UNEXPECTED_RESPONSE": "el proveedor de correo ha devuelto una respuesta inesperada.",
+    "Contacts": "Contacts",
+    "ExtractionFields": "Campos de extracción"
   },
   "legal-entity-contact": {
     "RowId": "ID de fila",
@@ -522,5 +526,64 @@
     "PartnerAddressDetails": "Detalle de la dirección",
     "PartnerAddressDetailsDescription": "Completa la información de la dirección.",
     "NoPartnerAddressesFound": "No se encontraron direcciones."
+  },
+  "extraction-field": {
+    "RowId": "ID de fila",
+    "Scope": "Ámbito",
+    "Code": "Código",
+    "Origin": "Origen",
+    "Context": "Contexto",
+    "Scope.HEADER": "Cabecera",
+    "Scope.LINE": "Línea",
+    "Origin.FIXED": "Fijo",
+    "Origin.CUSTOM": "Personalizado",
+    "Title": "Diccionario de extracción",
+    "ExtractionField": "Campo de extracción",
+    "ExtractionFieldDetails": "Detalle del campo de extracción",
+    "ExtractionFieldDetailsDescription": "Edita el contexto que guía la extracción de este campo.",
+    "NoExtractionFieldsFound": "No se encontraron campos de extracción."
+  },
+  "extraction-template-field": {
+    "RowId": "ID de fila",
+    "ExtractionFieldId": "Campo de extracción",
+    "ExtractionField": "Campo de extracción",
+    "IsRequired": "Obligatorio",
+    "Context": "Contexto",
+    "AdmittedValues": "Valores admitidos",
+    "Title": "Plantilla de extracción",
+    "ExtractionTemplateField": "Campo de la plantilla de extracción",
+    "ExtractionTemplateFieldDetails": "Detalle del campo de la plantilla de extracción",
+    "ExtractionTemplateFieldDetailsDescription": "Define el perfil por defecto de este campo de extracción: si es obligatorio, su contexto y sus valores admitidos.",
+    "NoExtractionTemplateFieldsFound": "No se encontraron campos de la plantilla de extracción."
+  },
+  "legal-entity-extraction-field": {
+    "RowId": "ID de fila",
+    "LegalEntityId": "Sociedad",
+    "LegalEntity": "Sociedad",
+    "ExtractionFieldId": "Campo de extracción",
+    "ExtractionField": "Campo de extracción",
+    "IsRequired": "Obligatorio",
+    "Context": "Contexto",
+    "AdmittedValues": "Valores admitidos",
+    "Title": "Campos de extracción de la sociedad",
+    "LegalEntityExtractionField": "Campo de extracción de la sociedad",
+    "LegalEntityExtractionFieldDetails": "Detalle del campo de extracción de la sociedad",
+    "LegalEntityExtractionFieldDetailsDescription": "Configura este campo de extracción para la sociedad; prevalece sobre la plantilla de extracción.",
+    "NoLegalEntityExtractionFieldsFound": "No se encontraron campos de extracción de la sociedad."
+  },
+  "partner-extraction-field": {
+    "RowId": "ID de fila",
+    "BusinessPartnerId": "Partner",
+    "BusinessPartner": "Proveedor",
+    "ExtractionFieldId": "Campo de extracción",
+    "ExtractionField": "Campo de extracción",
+    "IsRequired": "Obligatorio",
+    "Context": "Contexto",
+    "AdmittedValues": "Valores admitidos",
+    "Title": "Campos de extracción del partner",
+    "PartnerExtractionField": "Campo de extracción del partner",
+    "PartnerExtractionFieldDetails": "Detalle del campo de extracción del partner",
+    "PartnerExtractionFieldDetailsDescription": "Configura este campo de extracción para el partner; prevalece sobre sus sociedades y la plantilla de extracción.",
+    "NoPartnerExtractionFieldsFound": "No se encontraron campos de extracción del partner."
   }
 }

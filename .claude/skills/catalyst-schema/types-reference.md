@@ -294,26 +294,48 @@ excludedOperations:
   - deleteById                  # plain: every layer the operation has
   - operation: create           # qualified: only the listed layers
     layers: [api, ui]
+  - operation: paginate         # retire REST only; GraphQL, @app and ui stay
+    layers: [rest]
 ```
 
-### The three layers
+### The five layers
 
 | Layer | Covers |
 | ----- | ------ |
-| `api` | The operation's `@api` controller and resolver files, their specs, their barrel entries and the GraphQL mutation or query field in the module SDL. The create DTO and the `<Bc>Create<Mod>Input` SDL type are outside every layer. |
+| `rest` | The operation's REST controller and its spec, their barrel entries, and the REST DTO when the operation has one (only `create`). |
+| `graphql` | The operation's resolver and its spec, their barrel entries, and the GraphQL mutation or query field in the module SDL. |
+| `api` | Shorthand for `rest` plus `graphql`. It exists in the YAML only; listing it together with `rest` or `graphql` resolves to the union. |
 | `app` | The `@app` handler AND service of the operation, and their barrel entries. The handler is the application use case (sanitizing, events), not an API piece. |
-| `ui` | Every frontend emission: route, New button, GraphQL mutation document, detail-config mutation object, resolver options, dialog wiring. Only `create`, `createBatch`, `update`, `updateById`, `delete` and `deleteById` have it. |
+| `ui` | Every frontend emission: route, New button, GraphQL document, detail-config mutation object, resolver options, dialog wiring. Only the operations listed below have it. |
 
-A plain string equals the qualified entry listing every layer the operation has, so an existing YAML generates the same output whichever form it uses. Two entries for one operation combine as the union of their layers.
+Outside every layer, so no entry removes them: the aggregate DTO and the SDL input and output types (`<Bc>Create<Mod>Input`, the aggregate type) that the `@app` layer imports.
 
-Typical use: `{ operation: create, layers: [api, ui] }` removes the public create (controller, resolver, mutation, `/new` route, New button) and keeps the `@app` create service, so an internal `@bridges` port can still create records.
+A plain string equals the qualified entry listing every layer the operation has. Two entries for one operation combine as the union of their layers.
+
+### Which operations have which layers
+
+| Operation | Layers |
+| --------- | ------ |
+| `count`, `max`, `min`, `sum`, `getRaw`, `upsert` | `rest`, `graphql`, `app` |
+| `create`, `createBatch`, `update`, `updateById`, `delete`, `deleteById`, `find`, `findById`, `get`, `paginate` | `rest`, `graphql`, `app`, `ui` |
+| `updateAndIncrement` | `app` only (no REST controller, resolver or frontend emission) |
+
+The `ui` layer exists only for the operations the frontend gates (`FRONTEND_GATED_OPERATIONS` in `packages/cli/src/generator/domain/excluded-operations.ts`). The layers of every other operation come from the artifact paths of `OPERATIONS_PATTERN_PATHS` (`packages/cli/src/generator/utils/path-allowed.ts`): a path under `controllers` or `dto` is `rest`, under `resolvers` is `graphql`, under `@app` is `app`.
+
+Typical uses:
+
+- `{ operation: create, layers: [api, ui] }` removes the public create (controller, resolver, mutation, `/new` route, New button) and keeps the `@app` create service, so an internal `@bridges` port can still create records.
+- `{ operation: paginate, layers: [rest] }` retires the REST route of an operation that stays live over GraphQL.
+- A plain `deleteById` retires the operation in every layer, `@app` handler and service included. Where another handler or a `@bridges` adapter still imports that service, qualify the entry with the layers that keep `app`.
 
 ### Load-time errors
 
-Loading fails, naming the module, the entry and the supported layers, for: a layer the operation does not have (`{ operation: deleteById, layers: [api] }`, `{ operation: count, layers: [ui] }`); a layer name outside `api`, `app`, `ui`; an unknown operation or one with no generated layer in a qualified entry; a malformed entry (missing `operation` or `layers`, an extra key, empty or non-list `layers`).
+Loading fails, naming the module, the entry and the supported layers, for: a layer the operation does not have (`{ operation: updateAndIncrement, layers: [api] }`, `{ operation: count, layers: [ui] }`); a layer name outside `api`, `rest`, `graphql`, `app`, `ui`; an unknown operation or one with no generated layer in a qualified entry; a malformed entry (missing `operation` or `layers`, an extra key, empty or non-list `layers`).
 
 ### The declaration is yours
 
 The generator does not check that the layers you exclude fit together. `[app]` alone leaves an emitted resolver importing a missing handler, and `[api]` without `ui` leaves the frontend calling a missing mutation; both show up at the consumer's type check or build.
+
+The `createBatch` REST controller imports a DTO that belongs to another operation, the `create` DTO (`rest` of `create`), so excluding `rest` of `create` without `createBatch` breaks compilation. Exclude `rest` of `create` together with `createBatch`, or keep both. This also holds for `{ operation: create, layers: [api, ...] }`, because `api` includes `rest`.
 
 The guards that need an operation gone entirely still require its FULL exclusion, meaning every layer it has: `getRaw` on masked or tenant modules, `upsert` on tenant or `createOnly` modules, and the frontend operation-name collision check.

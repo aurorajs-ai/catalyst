@@ -1,0 +1,27 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
+import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import { Module } from '@nestjs/common';
+import { IamHandlers, IamServices, IamRepositories } from '@app/iam/index.js';
+import { IamBaselineDialogApiControllers, IamBaselineDialogApiResolvers } from './baseline-dialog/index.js';
+
+@Module({
+  imports: [
+    SharedModule,
+  ],
+  controllers: [
+    ...IamBaselineDialogApiControllers
+  ],
+  providers: [
+    { provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) },
+    ...IamHandlers,
+    ...IamServices,
+    ...IamRepositories,
+    ...IamBaselineDialogApiResolvers
+  ],
+})
+export class IamModule {}
