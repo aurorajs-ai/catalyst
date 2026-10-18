@@ -246,6 +246,19 @@ describe('IamUpdateMeAccountHandler', () => {
       expect(verifier.main).not.toHaveBeenCalled();
     });
 
+    it.each([null, '', '   '])(
+      'refuses clearing the email (%j) without currentPassword: it cuts off account recovery',
+      async (email) => {
+        const error = await update({ email }).catch((e: unknown) => e);
+
+        expect((error as BadRequestException).getResponse()).toMatchObject({
+          translation: 'iam.error.currentPasswordRequired',
+        });
+        expect(verifier.main).not.toHaveBeenCalled();
+        expect(accountWrites()).toEqual([]);
+      },
+    );
+
     it('refuses a wrong password with the shared 400 body and writes nothing', async () => {
       verifier.main.mockResolvedValue(null);
 

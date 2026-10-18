@@ -95,7 +95,9 @@ export class IamUpdateMeAccountHandler {
     }
 
     // Only an actual email change asks for the password; the username does not (not declared).
-    if (accountChanges.email && accountChanges.email !== existing.email) {
+    // Key presence, not truthiness: clearing the email (null, '') is a change too, and it cuts
+    // off account recovery by reset link.
+    if ('email' in accountChanges && accountChanges.email !== existing.email) {
       const { currentPassword } = payload;
 
       // Before the verifier: an empty value would spend a login attempt for nothing.
