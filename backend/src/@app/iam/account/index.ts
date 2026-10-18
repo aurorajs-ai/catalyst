@@ -62,6 +62,11 @@ export {
   IamUpdateAccountByIdService,
 };
 
+/* #region AI customizations */
+// Hand-written event subscriber, registered in the BC module providers (not in the generated arrays).
+export { IamAccountUpdatedCacheInvalidatorSubscriber } from './application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+/* #endregion AI customizations */
+
 // 6 - export handlers
 export {
   IamActivateTwoFactorMeAccountHandler,

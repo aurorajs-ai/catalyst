@@ -1,6 +1,6 @@
-import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service.js';
+import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/index.js';
 import { reportCategories } from '@app/reporting/reporting.seed.js';
-import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
+import { ReportingSystemReportLoaderService } from '@app/reporting/shared/index.js';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

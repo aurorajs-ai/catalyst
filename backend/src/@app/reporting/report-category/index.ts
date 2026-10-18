@@ -44,6 +44,11 @@ export {
   ReportingUpdateReportCategoryByIdService,
 };
 
+/* #region AI customizations */
+// Hand-written (not part of the generated arrays): the seeder and the module inject it.
+export { ReportingSeedReportCategoriesService } from './application/create/reporting-seed-report-categories.service.js';
+/* #endregion AI customizations */
+
 // 6 - export handlers
 export {
   ReportingCreateReportCategoryHandler,

@@ -53,10 +53,6 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
  * commit (the release of a blocked invoice, or the rules evaluation alone). The callers differ in
  * everything around it; they must not differ here.
  *
- * Imports are by leaf file, never the `shared` barrels: the identification services reach the
- * transition handler's dependencies, and a barrel import would close the require cycle documented
- * in `shared/purchase-invoice-extraction/index.ts`.
- *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
