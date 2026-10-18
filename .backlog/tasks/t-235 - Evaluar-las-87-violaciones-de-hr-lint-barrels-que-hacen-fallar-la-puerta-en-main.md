@@ -1,10 +1,10 @@
 ---
 id: T-235
 title: 'Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 07:10'
-updated_date: '2026-10-18 20:18'
+updated_date: '2026-10-18 20:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,3 +73,12 @@ Corrección a la nota anterior: T-290 cubre 24 imports `@api`→`@app` del mismo
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #475
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 20:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

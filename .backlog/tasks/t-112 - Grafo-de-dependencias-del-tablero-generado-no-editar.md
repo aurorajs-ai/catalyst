@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 20:21'
+updated_date: '2026-10-18 20:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -30,9 +30,7 @@ LISTAS — sin dependencias abiertas
   T-161 [To Do] - Validar pronto el volumen: colas, listado y archivado
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-231 [To Do] - Login por magic link activable por configuración
-  T-235 [In Progress] - Evaluar las 87 violaciones de HR-BARRELS-004 que hr:lint-barrels avisa en main
   T-238 [To Do] - Sincronizar el contacto del portal con los cambios del perfil del usuario
-  T-239 [In Progress] - Revisar la política de contraseña en servidor y la confirmación al cambiar el email
   T-240 [To Do] - Personalizar el logo y el título de la aplicación por instalación
   T-241 [In Progress] - Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con @TenantConstraint
   T-243 [To Do] - Exigir la sociedad al subir una factura desde el portal del proveedor
