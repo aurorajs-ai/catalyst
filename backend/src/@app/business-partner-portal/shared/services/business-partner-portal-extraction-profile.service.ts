@@ -1,6 +1,3 @@
-// Deep imports, NOT the module barrels: the BC `shared` barrel re-exports this file and the
-// invoice-header barrel loads `shared`, so a barrel import closes a cycle that leaves a handler
-// undefined in DI.
 import { BusinessPartnerPortalGetExtractionTemplateFieldsHandler } from '@app/business-partner-portal/extraction-template-field/application/get/business-partner-portal-get-extraction-template-fields.handler.js';
 import { BusinessPartnerPortalGetLegalEntityExtractionFieldsHandler } from '@app/business-partner-portal/legal-entity-extraction-field/application/get/business-partner-portal-get-legal-entity-extraction-fields.handler.js';
 import { BusinessPartnerPortalGetPartnerExtractionFieldsHandler } from '@app/business-partner-portal/partner-extraction-field/application/get/business-partner-portal-get-partner-extraction-fields.handler.js';
