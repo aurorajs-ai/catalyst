@@ -132,6 +132,7 @@ describe('provision', () => {
                   appliesAtNextDeployment: [],
                   appliesOnlyByPush: [],
                   changed: [],
+                  resources: { backendUuid: 'backend1' },
                   urls: { backend: '', frontend: '' },
                 };
               },

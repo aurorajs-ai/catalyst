@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 
 import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
 import type { Privilege } from '../domain/privilege.js';
-import type { ApplicationPort, ApplicationResult } from '../ports/application.port.js';
+import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../ports/application.port.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type { PlatformItem } from '../ports/platform.port.js';
@@ -28,16 +28,12 @@ import {
 import { diffApplication, diffVariables, type EnvRow } from '../domain/coolify-diff.js';
 import {
   type AppUuids,
-  assertRevoked,
   buildAppsFileRead,
   buildAppsFileWrite,
   buildDeployTokenCommand,
   buildDeployTokenCountCommand,
-  buildRevokeCommand,
-  buildSessionTokenCommand,
   buildTokenFileCheck,
   parseDeployTokenCount,
-  parseSessionToken,
   readDeployTokenResult,
 } from '../domain/coolify-token.js';
 import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.js';
@@ -52,6 +48,7 @@ import { buildKnownHosts } from '../domain/known-hosts.js';
 import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.js';
 import { privilegeFor } from '../domain/privilege.js';
 import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
+import { closeSession, openSession } from './coolify-session.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
 const API_TIMEOUT_MS = 90_000;
@@ -133,18 +130,20 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     const remote = target.server;
     const privilege = await this.detectPrivilege(remote);
     const spinner = this.logger.step(`Configuring the applications of ${target.name} on ${remote.host}`);
-    const token = await this.openSession(remote, privilege);
+    const token = await openSession(this.remoteShell, remote, privilege, ['root']);
     const run: Run = { environment: target, items: [], privilege, remote, token: token.token };
     let failure: unknown;
     let appliesAtNextDeployment: ApplicationRole[] = [];
     let appliesOnlyByPush: ApplicationRole[] = [];
     let urls = { backend: '', frontend: '' };
+    let addressed: ApplicationResources = { backendUuid: '' };
 
     try {
       await this.ensureRegistryCredential(run);
       const resources = await this.ensureResources(run);
       appliesAtNextDeployment = resources.appliesAtNextDeployment;
       urls = resources.urls;
+      addressed = resources.addressed;
       await this.ensureDeployTrigger(run, resources.applications);
       const frontEnvConfigurationChanged = await this.ensureGithub(run);
       // Baked into the image at build time: a deployed frontend only gets it from a new build.
@@ -159,7 +158,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     }
 
     try {
-      await this.closeSession(run, token.id);
+      await closeSession(this.remoteShell, remote, privilege, token.id);
     } catch (error) {
       if (failure === undefined) {
         failure = error;
@@ -175,7 +174,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
 
     spinner.succeed(`The applications of ${target.name} on ${remote.host} are ready`);
 
-    return { appliesAtNextDeployment, appliesOnlyByPush, changed: run.items, urls };
+    return { appliesAtNextDeployment, appliesOnlyByPush, changed: run.items, resources: addressed, urls };
   }
 
   private async api(run: Run, method: CurlMethod, path: string, body?: unknown): Promise<unknown> {
@@ -204,11 +203,6 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     if (result.exitCode !== 0) {
       throw new Error(`${what} failed on ${remote.host} (exit ${result.exitCode}): ${tail(result.stderr)}`);
     }
-  }
-
-  private async closeSession(run: Run, id: string): Promise<void> {
-    const result = await this.privileged(run, buildRevokeCommand(id));
-    assertRevoked(result.stdout);
   }
 
   private async detectPrivilege(remote: RemoteTarget): Promise<Privilege> {
@@ -446,7 +440,12 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
    * Returns the application uuids and the already deployed applications whose configuration changed
    * (variables, or any PATCHed field such as a domain).
    */
-  private async ensureResources(run: Run): Promise<{ applications: AppUuids; appliesAtNextDeployment: ApplicationRole[]; urls: { backend: string; frontend: string } }> {
+  private async ensureResources(run: Run): Promise<{
+    addressed: ApplicationResources;
+    applications: AppUuids;
+    appliesAtNextDeployment: ApplicationRole[];
+    urls: { backend: string; frontend: string };
+  }> {
     const { environment } = run;
     const servers = (await this.api(run, 'GET', 'servers')) as Array<{ is_coolify_host?: boolean; uuid: string }>;
     const server = servers.find((candidate) => candidate.is_coolify_host);
@@ -499,6 +498,10 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     }
 
     return {
+      addressed: {
+        backendUuid: backend.uuid,
+        ...(databases.postgres && { postgresUuid: databases.postgres.uuid }),
+      },
       applications: { backend: backend.uuid, frontend: frontend.uuid },
       appliesAtNextDeployment,
       urls: { backend: backend.url, frontend: frontend.url },
@@ -570,21 +573,6 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
     };
 
     return result.deployments.some((deployment) => deployment.status === 'finished');
-  }
-
-  private async openSession(
-    remote: RemoteTarget,
-    privilege: Privilege,
-  ): Promise<{ id: string; token: string }> {
-    const name = `catalyst-provision-${randomBytes(6).toString('hex')}`;
-    const result = await this.remoteShell.run({
-      argv: [...privilege.prefix, ...buildSessionTokenCommand(name, ['root'])],
-      stdin: privilege.stdinHead || undefined,
-      target: remote,
-      timeoutMs: PROBE_TIMEOUT_MS,
-    });
-
-    return parseSessionToken(result.stdout);
   }
 
   /** Runs a command as root. `what` turns a non-zero exit into an error; without it the caller reads the exit code. */

@@ -2,6 +2,14 @@ import type { ApplicationRole } from '../domain/coolify-desired-state.js';
 import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
 import type { PlatformItem } from './platform.port.js';
 
+/** The Coolify resources the backups of an environment need to address. */
+export interface ApplicationResources {
+  /** The backend application: its uploads volumes are named after it. */
+  backendUuid: string;
+  /** The PostgreSQL resource; present only when the environment declares `back.database`. */
+  postgresUuid?: string;
+}
+
 export interface ApplicationResult {
   /**
    * The applications that had already been deployed and whose configuration (variables or any
@@ -16,6 +24,7 @@ export interface ApplicationResult {
   appliesOnlyByPush: ApplicationRole[];
   /** Everything the run created or changed, by layer area. Labels carry names, never values. */
   changed: PlatformItem[];
+  resources: ApplicationResources;
   /**
    * Public URL of each application: `https://<domain>` when declared. When no domain is declared it is
    * the value Coolify returns: `http://<application uuid>.<server IPv4>.sslip.io`, plain HTTP.
