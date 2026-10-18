@@ -213,14 +213,14 @@
   - a failed restore import reports its status, and the `pg_restore` messages are in the Coolify dashboard.
 
   Verify that every command in it is run in task 9.5
-- [ ] 8.2 Update `packages/cli/ansible/README.md`: the `backup` role in the role list and the commands paragraph; a "Backup contract" section (the layout, the id, the server paths, the units, the entry point and its exit codes, what a replacement must keep); the rclone and helper-image pins in the bump table, with the bump steps; the harness command. Verify that the paths it cites exist
-- [ ] 8.3 Update `packages/cli/CLAUDE.md`, in present state only:
+- [x] 8.2 Update `packages/cli/ansible/README.md`: the `backup` role in the role list and the commands paragraph; a "Backup contract" section (the layout, the id, the server paths, the units, the entry point and its exit codes, what a replacement must keep); the rclone and helper-image pins in the bump table, with the bump steps; the harness command. Verify that the paths it cites exist
+- [x] 8.3 Update `packages/cli/CLAUDE.md`, in present state only:
   - the "Provision Module" section: the domain, ports and adapters lists, the backup step, the credentials line with the `CATALYST_BACKUP_*` variables;
   - a short "Backup Module" section (`catalyst backup list|run|restore`, `BackupPort`, the entry point, the secret contract).
 
   Verify that the paths it cites exist
-- [ ] 8.4 Add a `catalyst backup` line to `.claude/skills/catalyst-cli/SKILL.md`, pointing to the guide's "Backups" section and to the "Backup contract" of `ansible/README.md`. Regenerate the monorepo mirror with `node scripts/packager/publish.mjs` and run `catalyst-update-skill-registry`. Verify that the mirror drift check and the registry are clean
-- [ ] 8.5 Regenerate the oclif docs (`oclif readme --multi`). Verify that `docs/backup.md` lists `list`, `run` and `restore` with their flags
+- [x] 8.4 Add a `catalyst backup` line to `.claude/skills/catalyst-cli/SKILL.md`, pointing to the guide's "Backups" section and to the "Backup contract" of `ansible/README.md`. Regenerate the monorepo mirror with `node scripts/packager/publish.mjs` and run `catalyst-update-skill-registry`. Verify that the mirror drift check and the registry are clean
+- [x] 8.5 Regenerate the oclif docs (`oclif readme --multi`). Verify that `docs/backup.md` lists `list`, `run` and `restore` with their flags
 
 ## 9. Real-server verification
 
