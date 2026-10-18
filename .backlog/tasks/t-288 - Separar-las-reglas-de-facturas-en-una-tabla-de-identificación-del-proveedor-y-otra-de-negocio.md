@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-18 16:46'
-updated_date: '2026-10-18 18:25'
+updated_date: '2026-10-18 18:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,10 +58,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -76,4 +76,15 @@ Files to touch:
 - #6 BR-BPP-PURCHASE-INVOICE-HEADER-024 activa y -016 derogada; CONTEXT.md describe las dos tablas; br:validate 0 errores y 0 avisos.
 - #7 backend/.claude/skills/catalyst-automation/SKILL.md documenta varias entidades por BC; REGISTRY.md actualizado.
 Verificación: 1472 tests del BC en verde; prueba de arranque del AppModule en verde; conformidad con la especificación completa; judgment-day con dos jueces aprobado (riesgo aceptado por el propietario: un checkout antiguo puede recrear ASSOCIATE_TO_SUPPLIER en la base de desarrollo compartida, anotado en design.md); espejo regenerado, test:packager 345/345 y cli:test 4755 en verde.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `backend/.claude/skills/` y crea una entidad nueva del motor de reglas aprobada por el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #472
 <!-- SECTION:NOTES:END -->
