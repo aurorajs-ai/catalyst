@@ -1,0 +1,31 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamGetBaselineDialogsService } from '@app/iam/baseline-dialog/application/get/iam-get-baseline-dialogs.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-dialog/domain/index.js';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamGetBaselineDialogsHandler
+{
+  constructor(
+    private readonly getService: IamGetBaselineDialogsService,
+  ) {}
+
+  @Format(IamBaselineSampleFieldSchema)
+  async main(
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineDialog[]>
+  {
+    return await this.getService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

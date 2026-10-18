@@ -1962,15 +1962,26 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   // =============================================================================================
 
   describe('authentication and authorization', () => {
-    // Two different failures reach the caller, and this suite asserts each one as it really is:
-    // - `@Auth` (AuthorizationPermissionsGuard) rejects an account that holds none of the listed
-    //   permissions with an UnauthorizedException whose BODY says statusCode 403: the HTTP status
-    //   over REST is 401, the body and the GraphQL `originalError` say 403.
-    // - The save handler rejects a part the account may not change with a ForbiddenException: the
-    //   HTTP status over REST is 403 as well.
+    // The save handler throws a ForbiddenException of the same status and body shape as the guard,
+    // so a status check cannot tell who rejected. The guard's message lists the permissions declared
+    // in `@Auth`; the save handler's lists only the MISSING parts. Reorder and delete have no
+    // permission check of their own, so a 403 there can only come from the guard.
+    const guardMessage = (...permissions: string[]) =>
+      `Forbidden resource, requires the following permissions ${permissions.join(', ')}`;
+
+    const expectGuardRejection = (res: { status: number; body: Row }, message: string) => {
+      expect(res.status).toBe(403);
+      expect(res.body).toEqual({ statusCode: 403, message, error: 'Forbidden' });
+    };
+
+    // For reorder and delete only: no handler check exists there, so the status alone is the guard's.
     const guardRejection = (res: { status: number; body: Row }) => {
-      expect(res.status).toBe(401);
+      expect(res.status).toBe(403);
       expect(res.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+    };
+
+    const expectGuardGraphqlRejection = (body: GraphqlBody, message: string) => {
+      expect(originalErrorOf(body)).toEqual({ statusCode: 403, message, error: 'Forbidden' });
     };
 
     it('answers 401 to an anonymous caller on every operation, over REST', async () => {
@@ -2019,18 +2030,75 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
     it('rejects an account with neither definition permission at the guard', async () => {
       const table = await buildTable(editableTable('no-permission'));
+      const reorderDefinitions = {
+        entityId: table.payload.entityId,
+        definitionIds: [],
+      };
+      const reorderRows = { definitionId: table.payload.id, rowIds: [] };
+      const definitionMessage = guardMessage(STRUCTURE_PERMISSION);
+      const rowsMessage = guardMessage(ROWS_PERMISSION);
 
-      guardRejection(
+      expectGuardRejection(
+        await restAs(
+          noPermissionToken,
+          'post',
+          '/automation/rules-engine-definition/reorder',
+          reorderDefinitions,
+        ),
+        definitionMessage,
+      );
+      expectGuardRejection(
+        await restAs(
+          noPermissionToken,
+          'post',
+          '/automation/rules-engine-definition-row/reorder',
+          reorderRows,
+        ),
+        rowsMessage,
+      );
+      expectGuardRejection(
+        await restAs(
+          noPermissionToken,
+          'delete',
+          `/automation/rules-engine-definition/delete/${table.payload.id}`,
+        ),
+        definitionMessage,
+      );
+      expectGuardGraphqlRejection(
+        (
+          await graphqlAs(noPermissionToken, REORDER_DEFINITIONS_MUTATION, {
+            payload: reorderDefinitions,
+          })
+        ).body,
+        definitionMessage,
+      );
+      expectGuardGraphqlRejection(
+        (await graphqlAs(noPermissionToken, REORDER_ROWS_MUTATION, { payload: reorderRows })).body,
+        rowsMessage,
+      );
+      expectGuardGraphqlRejection(
+        (await graphqlAs(noPermissionToken, DELETE_DEFINITION_MUTATION, { id: table.payload.id }))
+          .body,
+        definitionMessage,
+      );
+      expect(await footprint(table.payload.id)).toEqual(NOTHING);
+    });
+
+    it('rejects a save from an account with neither definition permission at the guard', async () => {
+      // No rows: the handler would list only the structure permission, the guard lists both.
+      const table = await buildTable({ ...editableTable('no-permission-save'), rows: [] });
+      const message = guardMessage(STRUCTURE_PERMISSION, ROWS_PERMISSION);
+
+      expectGuardRejection(
         await restAs(
           noPermissionToken,
           'post',
           '/automation/rules-engine-definition/save',
           table.payload,
         ),
+        message,
       );
-      expect(originalErrorOf((await saveAs(noPermissionToken, table.payload)).body)).toMatchObject({
-        statusCode: 403,
-      });
+      expectGuardGraphqlRejection((await saveAs(noPermissionToken, table.payload)).body, message);
       expect(await footprint(table.payload.id)).toEqual(NOTHING);
     });
 

@@ -9,6 +9,11 @@
  * documents, detail-config, resolvers, list component and routes patch, for a
  * view-mode module and a dialog-mode module. Stored files carry a `.golden`
  * suffix so the test tsconfig and the linters do not treat them as source.
+ *
+ * One deliberate difference from the pre-change capture (retire-unconsumed-auth-api,
+ * design D3): the create REST DTO belongs to the `rest` layer, so a plain `create`
+ * no longer emits it. The stored expectation was amended for exactly that file, its
+ * two barrel exports and its lock entry; every other stored file is the original.
  */
 
 import { expect } from 'chai';
@@ -67,6 +72,10 @@ describe("excludedOperations: ['create'] — emission equals the stored pre-chan
 
       it('writes exactly the stored file set', () => {
         expect(Object.keys(emitted)).to.deep.equal(Object.keys(baseline));
+      });
+
+      it('no longer emits the create REST DTO', () => {
+        expect(Object.keys(emitted).filter((filePath) => /-create-baseline-(dialog|view)\.dto\.ts$/.test(filePath))).to.deep.equal([]);
       });
 
       it('writes every file with the stored content', () => {

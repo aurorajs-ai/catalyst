@@ -60,7 +60,6 @@ import {
 } from '../authentication/authentication-access-token.fixture.js';
 
 const ACCOUNT_UPDATE_PERMISSION = 'iam.account.update';
-const USER_UPDATE_PERMISSION = 'iam.user.update';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-revocation.test';
 const FOREIGN_ORIGIN = 'https://evil.e2e-revocation.test';
@@ -208,19 +207,23 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       .get('/iam/account/me')
       .set('Authorization', `Bearer ${accessToken}`);
 
-  const updateAccount = (body: Record<string, unknown>) =>
-    request(app.getHttpServer())
-      .put('/iam/account/update')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .set('Content-Type', 'application/json')
-      .send(body);
+  // The REST CRUD routes of `iam` were retired; the account update travels over GraphQL, which
+  // also carries the nested `user` write (a password change) through the same handler.
+  const UPDATE_ACCOUNT_BY_ID = `mutation ($payload: IamUpdateAccountByIdInput!) {
+    iamUpdateAccountById(payload: $payload) { id }
+  }`;
 
-  const updateUser = (body: Record<string, unknown>) =>
-    request(app.getHttpServer())
-      .put('/iam/user/update')
+  const updateAccountById = async (payload: Record<string, unknown>) => {
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
       .set('Authorization', `Bearer ${adminToken}`)
       .set('Content-Type', 'application/json')
-      .send(body);
+      .send({ query: UPDATE_ACCOUNT_BY_ID, variables: { payload } })
+      .expect(200); // GraphQL transport: errors travel in the body, HTTP status stays 200
+
+    expect(res.body.errors).toBeUndefined();
+    return res;
+  };
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'local-provider';
@@ -264,7 +267,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       VALUES (${APP_ID}, ${CODE_CLIENT_ID})
     `);
 
-    await insertAccount(ADMIN_ID, [ACCOUNT_UPDATE_PERMISSION, USER_UPDATE_PERMISSION]);
+    await insertAccount(ADMIN_ID, [ACCOUNT_UPDATE_PERMISSION]);
     adminToken = (
       await createAccessTokenFixture(db, jwtSigner, {
         accountId: ADMIN_ID,
@@ -369,7 +372,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const { access_token, refresh_token, sessionCookie } = await login(principal);
       expect((await authorize(sessionCookie)).searchParams.get('code')).toEqual(expect.any(String));
 
-      await updateAccount({ id: principal.accountId, isActive: false }).expect(200);
+      await updateAccountById({ id: principal.accountId, isActive: false });
 
       await me(access_token).expect(401);
       const refreshed = await refreshGrant(refresh_token).expect(400);
@@ -382,7 +385,10 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const principal = await createPrincipal();
       const { access_token, refresh_token, sessionCookie } = await login(principal);
 
-      await updateUser({ id: principal.userId, password: `${PASSWORD}-changed` }).expect(200);
+      await updateAccountById({
+        id: principal.accountId,
+        user: { id: principal.userId, password: `${PASSWORD}-changed` },
+      });
 
       await me(access_token).expect(401);
       await refreshGrant(refresh_token).expect(400);

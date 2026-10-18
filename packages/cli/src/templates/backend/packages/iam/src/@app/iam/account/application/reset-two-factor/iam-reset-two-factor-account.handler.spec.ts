@@ -22,7 +22,7 @@ describe('IamResetTwoFactorAccountHandler', () => {
     };
 
     // Only these two collaborators exist in the module: a handler that also needed the session
-    // revoker (BR-IAM-ACCOUNT-006) or the managedBy guard's collaborators would fail to compile.
+    // revoker (BR-IAM-ACCOUNT-016) or the managedBy guard's collaborators would fail to compile.
     const module = await Test.createTestingModule({
       providers: [
         IamResetTwoFactorAccountHandler,

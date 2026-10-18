@@ -1,0 +1,6 @@
+/**
+ * @aurora-catalyst-generated
+ * @source frontend/src/app/domains/admin/apps/iam/iam.navigation.ts
+ */
+
+export const iamIcons = {};

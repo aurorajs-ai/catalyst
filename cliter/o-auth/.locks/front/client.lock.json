@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.detail-config.ts"
     },
     {
-      "integrity": "sha1:b9ff513c53921ffb1f183564f386cbb50c40bdd4",
+      "integrity": "sha1:732aca0abfbd24eca7a6d3b60fedafe7ec61e268",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.graphql.ts"
     },
     {

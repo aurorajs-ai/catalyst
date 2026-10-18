@@ -85,10 +85,6 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
-    },
-    {
       "integrity": "sha1:b06989f852476bac5cde193ddf6b10710224c353",
       "path": "backend/src/@api/automation/rules-engine-operator/controllers/automation-find-rules-engine-operator-by-id.controller.ts"
     },

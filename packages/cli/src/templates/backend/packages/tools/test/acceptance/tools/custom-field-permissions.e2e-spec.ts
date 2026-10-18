@@ -294,7 +294,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/create`)
         .set('Authorization', authHeader(accountNone.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -302,7 +302,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/create`)
         .set('Authorization', authHeader(foreignAccount.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -317,7 +317,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .put(`/${basePath}/update`)
         .set('Authorization', authHeader(accountNone.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -332,7 +332,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .delete(`/${basePath}/delete/e2e-id`)
         .set('Authorization', authHeader(accountNone.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -347,7 +347,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/find/e2e-id`)
         .set('Authorization', authHeader(accountNone.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -366,7 +366,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/create`)
         .set('Authorization', authHeader(getOnlyAccount.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -374,7 +374,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .put(`/${basePath}/update`)
         .set('Authorization', authHeader(getOnlyAccount.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 
@@ -382,7 +382,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .delete(`/${basePath}/delete/e2e-id`)
         .set('Authorization', authHeader(getOnlyAccount.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
   });
@@ -396,7 +396,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/paginate`)
         .set('Authorization', authHeader(accountNone.id))
-        .expect(401);
+        .expect(403);
       expect(res.body.statusCode).toBe(403);
     });
 

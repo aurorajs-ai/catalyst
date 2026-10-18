@@ -1,0 +1,48 @@
+boundedContextName: iam
+moduleName: embed-parent-fk-widget
+moduleNames: embed-parent-fk-widgets
+aggregateName: IamEmbedParentFkWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+excludedOperations:
+  - upsert
+front:
+  displayField: name
+  embedSupport: true
+  detailMode: dialog
+# `permissionId` is the FIRST many-to-one, so it is the embed parent FK (the
+# form-embed injects it at submit time and declares no input for it) even
+# though it carries a relational widget. `roleId` is the second many-to-one
+# and the only relation the embed form actually renders.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: search-select
+  - name: roleId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamRole
+      avoidConstraint: false
+      field: role
+      modulePath: iam/role
+    widget:
+      type: search-select

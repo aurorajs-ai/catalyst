@@ -5,13 +5,13 @@
 // 1 - export DTOs
 export { AutomationReorderRulesEngineDefinitionDto } from './dto/automation-reorder-rules-engine-definition.dto.js';
 export { AutomationRulesEngineDefinitionDto } from './dto/automation-rules-engine-definition.dto.js';
+export { AutomationUpdateRulesEngineDefinitionByIdDto } from './dto/automation-update-rules-engine-definition-by-id.dto.js';
 export {
   AutomationSaveRulesEngineDefinitionCellDto,
   AutomationSaveRulesEngineDefinitionColumnDto,
   AutomationSaveRulesEngineDefinitionDto,
   AutomationSaveRulesEngineDefinitionRowDto,
 } from './dto/automation-save-rules-engine-definition.dto.js';
-export { AutomationUpdateRulesEngineDefinitionByIdDto } from './dto/automation-update-rules-engine-definition-by-id.dto.js';
 export { AutomationUpdateRulesEngineDefinitionsDto } from './dto/automation-update-rules-engine-definitions.dto.js';
 
 // 2 - export controllers

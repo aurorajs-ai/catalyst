@@ -221,10 +221,6 @@
       "path": "src/@api/iam/baseline-dialog/dto/iam-baseline-dialog.dto.ts"
     },
     {
-      "integrity": "sha1:c5d412c5a5a2eb3954dc8dfb87b82b18ea2aec87",
-      "path": "src/@api/iam/baseline-dialog/dto/iam-create-baseline-dialog.dto.ts"
-    },
-    {
       "integrity": "sha1:81abef0005aa6738b22eb11b7fabb689c1c25782",
       "path": "src/@api/iam/baseline-dialog/dto/iam-update-baseline-dialog-by-id.dto.ts"
     },
@@ -233,7 +229,7 @@
       "path": "src/@api/iam/baseline-dialog/dto/iam-update-baseline-dialogs.dto.ts"
     },
     {
-      "integrity": "sha1:b849aef5493eefc72d74d00c950a3a19408e4885",
+      "integrity": "sha1:4cb885699ea0ec589934a92d3c479ceecb052b58",
       "path": "src/@api/iam/baseline-dialog/dto/index.ts"
     },
     {
@@ -241,7 +237,7 @@
       "path": "src/@api/iam/baseline-dialog/graphql/iam-baseline-dialog.graphql"
     },
     {
-      "integrity": "sha1:c00cd4bfb1e20981ac73b16b0c4e4830e504c3ef",
+      "integrity": "sha1:929e740af90031adaafaa41e209bd930ef094e6c",
       "path": "src/@api/iam/baseline-dialog/index.ts"
     },
     {

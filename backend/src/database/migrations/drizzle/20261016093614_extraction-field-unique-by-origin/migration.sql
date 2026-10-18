@@ -1,0 +1,2 @@
+DROP INDEX "bpp_extraction_field_scope_code";--> statement-breakpoint
+CREATE UNIQUE INDEX "bpp_extraction_field_scope_origin_code" ON "business_partner_portal_extraction_field" ("scope","origin","code");

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
+updated_date: '2026-10-18 16:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -14,8 +15,8 @@ labels:
   - 'bc:business-partner-portal'
 milestone: m-15
 dependencies:
-  - T-274
   - T-276
+  - T-288
 documentation:
   - >-
     .backlog/docs/doc-12 -

@@ -6,7 +6,6 @@
 export {
   OAuthAuthorizeController,
   OAuthConfirmTwoFactorEnrollmentController,
-  OAuthCreateImpersonateTokenController,
   OAuthCreateTokenController,
   OAuthGetJwksController,
   OAuthLogoutController,
@@ -22,7 +21,6 @@ export { OAuthCreateImpersonateTokenResolver };
 // 3 - import controllers
 import { OAuthAuthorizeController } from './controllers/o-auth-authorize.controller.js';
 import { OAuthConfirmTwoFactorEnrollmentController } from './controllers/o-auth-confirm-two-factor-enrollment.controller.js';
-import { OAuthCreateImpersonateTokenController } from './controllers/o-auth-create-impersonate-token.controller.js';
 import { OAuthCreateTokenController } from './controllers/o-auth-create-token.controller.js';
 import { OAuthGetJwksController } from './controllers/o-auth-get-jwks.controller.js';
 import { OAuthLogoutController } from './controllers/o-auth-logout.controller.js';
@@ -37,7 +35,6 @@ import { OAuthCreateImpersonateTokenResolver } from './resolvers/o-auth-create-i
 export const OAuthFlowsApiControllers = [
   OAuthAuthorizeController,
   OAuthConfirmTwoFactorEnrollmentController,
-  OAuthCreateImpersonateTokenController,
   OAuthCreateTokenController,
   OAuthGetJwksController,
   OAuthLogoutController,

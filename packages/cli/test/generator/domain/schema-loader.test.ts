@@ -1093,23 +1093,29 @@ describe('schema-loader', () => {
         const result = loadWithExcludedOperations(['create', 'deleteById', 'count', 'updateAndIncrement']);
 
         expect(excludedLayersOf(result)).to.deep.equal({
-          count: ['api', 'app'],
-          create: ['api', 'app', 'ui'],
-          deleteById: ['ui'],
+          count: ['rest', 'graphql', 'app'],
+          create: ['rest', 'graphql', 'app', 'ui'],
+          deleteById: ['rest', 'graphql', 'app', 'ui'],
           updateAndIncrement: ['app'],
         });
       });
 
-      it('keeps a plain operation with no generated layer declared, with no layers', () => {
+      it('keeps an unknown plain operation as a key with no layers', () => {
+        const result = loadWithExcludedOperations(['frobnicate']);
+
+        expect(excludedLayersOf(result)).to.deep.equal({ frobnicate: [] });
+      });
+
+      it('resolves a plain read operation to every layer it has, the frontend included', () => {
         const result = loadWithExcludedOperations(['find']);
 
-        expect(excludedLayersOf(result)).to.deep.equal({ find: [] });
+        expect(excludedLayersOf(result)).to.deep.equal({ find: ['rest', 'graphql', 'app', 'ui'] });
       });
 
       it('resolves a qualified entry to the listed layers only', () => {
         const result = loadWithExcludedOperations([{ layers: ['api', 'ui'], operation: 'create' }]);
 
-        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['rest', 'graphql', 'ui'] });
       });
 
       it('resolves a mixed list of plain and qualified entries', () => {
@@ -1119,8 +1125,8 @@ describe('schema-loader', () => {
         ]);
 
         expect(excludedLayersOf(result)).to.deep.equal({
-          create: ['api', 'ui'],
-          deleteById: ['ui'],
+          create: ['rest', 'graphql', 'ui'],
+          deleteById: ['rest', 'graphql', 'app', 'ui'],
         });
       });
 
@@ -1130,13 +1136,13 @@ describe('schema-loader', () => {
           { layers: ['api'], operation: 'create' },
         ]);
 
-        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['rest', 'graphql', 'ui'] });
       });
 
       it('lets a plain string widen a qualified entry of the same operation to every layer', () => {
         const result = loadWithExcludedOperations([{ layers: ['api'], operation: 'create' }, 'create']);
 
-        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'app', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['rest', 'graphql', 'app', 'ui'] });
       });
 
       it('resolves to no excluded operation when the YAML declares none', () => {
@@ -1182,7 +1188,7 @@ describe('schema-loader', () => {
           createOnlyModule,
         );
 
-        expect(excludedLayersOf(result)).to.deep.equal({ upsert: ['api', 'app'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ upsert: ['rest', 'graphql', 'app'] });
       });
 
       it('accepts two qualified entries that together cover every layer of upsert', () => {
@@ -1197,6 +1203,30 @@ describe('schema-loader', () => {
         ).to.not.throw();
       });
 
+      it('accepts rest, graphql and app declared as three separate entries', () => {
+        expect(() =>
+          loadWithExcludedOperations(
+            [
+              { layers: ['rest'], operation: 'upsert' },
+              { layers: ['graphql'], operation: 'upsert' },
+              { layers: ['app'], operation: 'upsert' },
+            ],
+            createOnlyModule,
+          ),
+        ).to.not.throw();
+      });
+
+      it('refuses upsert excluded from one transport and app, because the other transport is still emitted', () => {
+        let message = '';
+        try {
+          loadWithExcludedOperations([{ layers: ['rest', 'app'], operation: 'upsert' }], createOnlyModule);
+        } catch (error) {
+          message = (error as Error).message;
+        }
+
+        expect(message).to.include('declares "createOnly" but does not exclude "upsert"');
+      });
+
       it('still accepts the plain string upsert', () => {
         expect(() => loadWithExcludedOperations(['upsert'], createOnlyModule)).to.not.throw();
       });
@@ -1204,11 +1234,11 @@ describe('schema-loader', () => {
 
     describe('load errors', () => {
       it('rejects a layer the operation does not have, naming the module, the entry and the supported layers', () => {
-        const message = loadError([{ layers: ['api'], operation: 'deleteById' }]);
+        const message = loadError([{ layers: ['rest'], operation: 'updateAndIncrement' }]);
 
         expect(message).to.include('iam/user');
-        expect(message).to.include('{"layers":["api"],"operation":"deleteById"}');
-        expect(message).to.match(/supported layers.*\bui\b/i);
+        expect(message).to.include('{"layers":["rest"],"operation":"updateAndIncrement"}');
+        expect(message).to.match(/supported layers.*\bapp\b/i);
       });
 
       it('rejects the frontend layer on an operation with no frontend emission', () => {
@@ -1216,7 +1246,7 @@ describe('schema-loader', () => {
 
         expect(message).to.include('iam/user');
         expect(message).to.include('"operation":"count"');
-        expect(message).to.match(/supported layers.*\bapi\b.*\bapp\b/i);
+        expect(message).to.match(/supported layers.*\brest\b.*\bgraphql\b.*\bapp\b/i);
       });
 
       it('rejects an unknown layer name, naming the valid layer names', () => {
@@ -1224,7 +1254,7 @@ describe('schema-loader', () => {
 
         expect(message).to.include('iam/user');
         expect(message).to.include('handler');
-        expect(message).to.match(/\bapi\b.*\bapp\b.*\bui\b/);
+        expect(message).to.include('api, rest, graphql, app, ui');
       });
 
       it('rejects an unknown operation in a qualified entry', () => {
@@ -1234,11 +1264,10 @@ describe('schema-loader', () => {
         expect(message).to.include('frobnicate');
       });
 
-      it('rejects a qualified entry of an operation with no generated layer', () => {
-        const message = loadError([{ layers: ['api'], operation: 'find' }]);
+      it('accepts a qualified entry of a read operation now that it has layers', () => {
+        const result = loadWithExcludedOperations([{ layers: ['api', 'ui'], operation: 'find' }]);
 
-        expect(message).to.include('iam/user');
-        expect(message).to.include('"operation":"find"');
+        expect(excludedLayersOf(result)).to.deep.equal({ find: ['rest', 'graphql', 'ui'] });
       });
 
       it('rejects an entry without layers', () => {
@@ -1303,7 +1332,7 @@ describe('schema-loader', () => {
                     aggregateName: 'IamUserTag',
                     aggregateProperties: [{ name: 'id', nullable: false, primaryKey: true, type: 'id' }],
                     boundedContextName: 'iam',
-                    excludedOperations: [{ layers: ['api'], operation: 'deleteById' }],
+                    excludedOperations: [{ layers: ['rest'], operation: 'updateAndIncrement' }],
                     moduleName: 'user-tag',
                     moduleNames: 'user-tags',
                   },

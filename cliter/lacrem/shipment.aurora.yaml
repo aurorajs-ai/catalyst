@@ -119,13 +119,4 @@ excludedOperations:
   - updateById
   - upsert
 excludedFiles:
-  - src/@api/lacrem/shipment/controllers/lacrem-delete-shipment-by-id.controller.ts
-  - src/@api/lacrem/shipment/resolvers/lacrem-delete-shipment-by-id.resolver.ts
-  - src/@app/lacrem/shipment/application/delete/lacrem-delete-shipment-by-id.handler.ts
-  - src/@app/lacrem/shipment/application/delete/lacrem-delete-shipment-by-id.service.ts
-  - src/@api/lacrem/shipment/controllers/lacrem-update-shipment-by-id.controller.ts
-  - src/@api/lacrem/shipment/resolvers/lacrem-update-shipment-by-id.resolver.ts
-  - src/@api/lacrem/shipment/dto/lacrem-update-shipment-by-id.dto.ts
   - src/@api/lacrem/shipment/dto/lacrem-update-shipments.dto.ts
-  - src/@app/lacrem/shipment/application/update/lacrem-update-shipment-by-id.handler.ts
-  - src/@app/lacrem/shipment/application/update/lacrem-update-shipment-by-id.service.ts

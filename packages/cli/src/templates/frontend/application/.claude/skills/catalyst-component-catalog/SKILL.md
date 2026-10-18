@@ -81,6 +81,10 @@ If you need to use an `@aurora/components` export but `Glob frontend/src/@aurora
 
 This rule exists because silently inferred usage is the primary source of drift between generated modules and the `@aurora/` platform layer.
 
+## Patched dependency: `@spartan-ng/brain`
+
+`@spartan-ng/brain` is patched (`patchedDependencies` in `pnpm-workspace.yaml`): while the topmost overlay is a dialog with a backdrop stacked above another one, an outside click no longer closes the dialog below it (a backdrop-less overlay on top, such as a select, combobox, popover or tooltip, is NOT covered: the click can still dismiss the dialog below). Read why, and how a patch is added or dropped, in `patches/README.md` before bumping Spartan or changing dialog behaviour. The patch travels to scaffolded apps with the packager.
+
 ## Related Skills
 
 - **`catalyst-component-story-composer`** — sibling skill for **authoring** stories when a component has no documentation or needs an update. Fires when AUTHORING a component; this one fires when CONSUMING one.

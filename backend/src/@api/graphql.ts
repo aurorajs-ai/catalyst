@@ -29,6 +29,16 @@ export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     OTHER = "OTHER"
 }
 
+export enum BusinessPartnerPortalExtractionFieldScopeEnum {
+    HEADER = "HEADER",
+    LINE = "LINE"
+}
+
+export enum BusinessPartnerPortalExtractionFieldOriginEnum {
+    FIXED = "FIXED",
+    CUSTOM = "CUSTOM"
+}
+
 export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
     DUPLICATE_INVOICE = "DUPLICATE_INVOICE",
     BLOCKED_WITHOUT_SUPPLIER = "BLOCKED_WITHOUT_SUPPLIER",
@@ -222,7 +232,8 @@ export enum OAuthCredentialGrantTypeEnum {
     PASSWORD = "PASSWORD",
     REFRESH_TOKEN = "REFRESH_TOKEN",
     AUTHORIZATION_CODE = "AUTHORIZATION_CODE",
-    IMPERSONATION = "IMPERSONATION"
+    IMPERSONATION = "IMPERSONATION",
+    CLIENT_CREDENTIALS = "CLIENT_CREDENTIALS"
 }
 
 export enum ProductionPlanningEquipmentTypeEnum {
@@ -811,6 +822,46 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     meta?: Nullable<JSON>;
 }
 
+export interface BusinessPartnerPortalCreateExtractionFieldInput {
+    id: string;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: GraphQLString;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionFieldByIdInput {
+    id: string;
+    context?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionFieldsInput {
+    id?: Nullable<string>;
+    context?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalCreateExtractionTemplateFieldInput {
+    id: string;
+    extractionFieldId: string;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionTemplateFieldByIdInput {
+    id: string;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdateExtractionTemplateFieldsInput {
+    id?: Nullable<string>;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
 export interface BusinessPartnerPortalCreateLegalEntityContactInput {
     id: string;
     legalEntityId: string;
@@ -839,6 +890,29 @@ export interface BusinessPartnerPortalUpdateLegalEntityContactsInput {
     langId?: Nullable<string>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BusinessPartnerPortalCreateLegalEntityExtractionFieldInput {
+    id: string;
+    legalEntityId: string;
+    extractionFieldId: string;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntityExtractionFieldByIdInput {
+    id: string;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntityExtractionFieldsInput {
+    id?: Nullable<string>;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
 }
 
 export interface BusinessPartnerPortalCreateLegalEntityInput {
@@ -1054,6 +1128,29 @@ export interface BusinessPartnerPortalUpdatePartnerContactsInput {
     isUser?: Nullable<GraphQLBoolean>;
     accountId?: Nullable<string>;
     notes?: Nullable<GraphQLString>;
+}
+
+export interface BusinessPartnerPortalCreatePartnerExtractionFieldInput {
+    id: string;
+    businessPartnerId: string;
+    extractionFieldId: string;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdatePartnerExtractionFieldByIdInput {
+    id: string;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
+}
+
+export interface BusinessPartnerPortalUpdatePartnerExtractionFieldsInput {
+    id?: Nullable<string>;
+    isRequired?: Nullable<GraphQLBoolean>;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
 }
 
 export interface BusinessPartnerPortalCreatePartnerPaymentMethodInput {
@@ -2641,6 +2738,28 @@ export interface OAuthCreateCredentialInput {
     userAgent?: Nullable<GraphQLString>;
 }
 
+export interface OAuthUpdateCredentialByIdInput {
+    id: string;
+    grantType?: Nullable<OAuthCredentialGrantTypeEnum>;
+    accountId?: Nullable<string>;
+    impersonatorAccountId?: Nullable<string>;
+    accessTokenId?: Nullable<string>;
+    refreshTokenId?: Nullable<string>;
+    ipAddress?: Nullable<GraphQLString>;
+    userAgent?: Nullable<GraphQLString>;
+}
+
+export interface OAuthUpdateCredentialsInput {
+    id?: Nullable<string>;
+    grantType?: Nullable<OAuthCredentialGrantTypeEnum>;
+    accountId?: Nullable<string>;
+    impersonatorAccountId?: Nullable<string>;
+    accessTokenId?: Nullable<string>;
+    refreshTokenId?: Nullable<string>;
+    ipAddress?: Nullable<GraphQLString>;
+    userAgent?: Nullable<GraphQLString>;
+}
+
 export interface OAuthCreateImpersonateTokenInput {
     targetAccountId: string;
 }
@@ -3646,10 +3765,22 @@ export interface IQuery {
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     businessPartnerPortalPaginateBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindExtractionField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
+    businessPartnerPortalFindExtractionFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
+    businessPartnerPortalGetExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField>[] | Promise<Nullable<BusinessPartnerPortalExtractionField>[]>;
+    businessPartnerPortalPaginateExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindExtractionTemplateField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField> | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>>;
+    businessPartnerPortalFindExtractionTemplateFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField> | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>>;
+    businessPartnerPortalGetExtractionTemplateFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField>[] | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>[]>;
+    businessPartnerPortalPaginateExtractionTemplateFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindLegalEntityContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalFindLegalEntityContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalGetLegalEntityContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
     businessPartnerPortalPaginateLegalEntityContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindLegalEntityExtractionField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField> | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>>;
+    businessPartnerPortalFindLegalEntityExtractionFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField> | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>>;
+    businessPartnerPortalGetLegalEntityExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>[]>;
+    businessPartnerPortalPaginateLegalEntityExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindLegalEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
@@ -3664,6 +3795,10 @@ export interface IQuery {
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalPaginatePartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPartnerExtractionField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField> | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>>;
+    businessPartnerPortalFindPartnerExtractionFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField> | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>>;
+    businessPartnerPortalGetPartnerExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField>[] | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>[]>;
+    businessPartnerPortalPaginatePartnerExtractionFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPartnerPaymentMethod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalFindPartnerPaymentMethodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalGetPartnerPaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod>[] | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
@@ -3765,7 +3900,6 @@ export interface IQuery {
     hubGetApps(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp>[] | Promise<Nullable<HubApp>[]>;
     hubPaginateApps(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     hubMyPreferencesApp(): HubAppPreference[] | Promise<HubAppPreference[]>;
-    iamFindAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamFindAccountById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamGetAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamPaginateAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
@@ -3775,79 +3909,36 @@ export interface IQuery {
     iamCheckUniqueUsernameAccount(username: string, avoidUsernames?: Nullable<string[]>): boolean | Promise<boolean>;
     iamCheckUniqueEmailAccount(email: string, avoidEmails?: Nullable<string[]>): boolean | Promise<boolean>;
     iamMeTwoFactorAccount(): IamTwoFactorStatus | Promise<IamTwoFactorStatus>;
-    iamFindBoundedContext(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamFindBoundedContextById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
     iamGetBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
     iamPaginateBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindPermissionRole(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamFindPermissionRoleById(permissionId?: Nullable<string>, roleId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
     iamGetPermissionsRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
-    iamPaginatePermissionsRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindPermission(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
     iamFindPermissionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamGetPermissions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
     iamPaginatePermissions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindRoleAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamFindRoleAccountById(roleId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamGetRolesAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
-    iamPaginateRolesAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindRole(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
     iamFindRoleById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamGetRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
     iamPaginateRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindTag(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamFindTagById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamGetTags(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag>[] | Promise<Nullable<IamTag>[]>;
     iamPaginateTags(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindTenantAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamFindTenantAccountById(tenantId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamGetTenantsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
-    iamPaginateTenantsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamFindTenantById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamGetTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
     iamPaginateTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamFindUser(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamFindUserById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamGetUsers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamPaginateUsers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    iamCountUser(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     lacremFindShipment(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<LacremShipment> | Promise<Nullable<LacremShipment>>;
     lacremFindShipmentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<LacremShipment> | Promise<Nullable<LacremShipment>>;
     lacremGetShipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<LacremShipment>[] | Promise<Nullable<LacremShipment>[]>;
     lacremPaginateShipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindAccessToken(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
-    oAuthFindAccessTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthGetAccessTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
     oAuthPaginateAccessTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     oAuthCountAccessToken(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    oAuthFindApplicationClient(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthFindApplicationClientById(applicationId?: Nullable<string>, clientId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthGetApplicationsClients(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
-    oAuthPaginateApplicationsClients(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindApplication(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthFindApplicationById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthGetApplications(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication>[] | Promise<Nullable<OAuthApplication>[]>;
     oAuthPaginateApplications(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindAuthorizationCode(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
     oAuthFindAuthorizationCodeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthGetAuthorizationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
     oAuthPaginateAuthorizationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindClient(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthFindClientById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthGetClients(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient>[] | Promise<Nullable<OAuthClient>[]>;
     oAuthPaginateClients(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindCredential(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
-    oAuthFindCredentialById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthCredential> | Promise<Nullable<OAuthCredential>>;
-    oAuthGetCredentials(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthCredential>[] | Promise<Nullable<OAuthCredential>[]>;
-    oAuthPaginateCredentials(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindRefreshToken(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
-    oAuthFindRefreshTokenById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
-    oAuthGetRefreshTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthRefreshToken>[] | Promise<Nullable<OAuthRefreshToken>[]>;
     oAuthPaginateRefreshTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    oAuthFindScope(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthFindScopeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
-    oAuthGetScopes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope>[] | Promise<Nullable<OAuthScope>[]>;
     oAuthPaginateScopes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     productionPlanningFindAccountProductionOrderPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
     productionPlanningFindAccountProductionOrderPositionById(accountId?: Nullable<string>, productionOrderPositionId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
@@ -4008,10 +4099,19 @@ export interface IMutation {
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
+    businessPartnerPortalUpdateExtractionFieldById(payload: BusinessPartnerPortalUpdateExtractionFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionField> | Promise<Nullable<BusinessPartnerPortalExtractionField>>;
+    businessPartnerPortalCreateExtractionTemplateField(payload: BusinessPartnerPortalCreateExtractionTemplateFieldInput): Nullable<BusinessPartnerPortalExtractionTemplateField> | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>>;
+    businessPartnerPortalUpdateExtractionTemplateFieldById(payload: BusinessPartnerPortalUpdateExtractionTemplateFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField> | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>>;
+    businessPartnerPortalUpdateExtractionTemplateFields(payload: BusinessPartnerPortalUpdateExtractionTemplateFieldsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField>[] | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>[]>;
+    businessPartnerPortalDeleteExtractionTemplateFieldById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalExtractionTemplateField> | Promise<Nullable<BusinessPartnerPortalExtractionTemplateField>>;
     businessPartnerPortalCreateLegalEntityContact(payload: BusinessPartnerPortalCreateLegalEntityContactInput): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalUpdateLegalEntityContactById(payload: BusinessPartnerPortalUpdateLegalEntityContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalUpdateLegalEntityContacts(payload: BusinessPartnerPortalUpdateLegalEntityContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
     businessPartnerPortalDeleteLegalEntityContactById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
+    businessPartnerPortalCreateLegalEntityExtractionField(payload: BusinessPartnerPortalCreateLegalEntityExtractionFieldInput): Nullable<BusinessPartnerPortalLegalEntityExtractionField> | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>>;
+    businessPartnerPortalUpdateLegalEntityExtractionFieldById(payload: BusinessPartnerPortalUpdateLegalEntityExtractionFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField> | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>>;
+    businessPartnerPortalUpdateLegalEntityExtractionFields(payload: BusinessPartnerPortalUpdateLegalEntityExtractionFieldsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>[]>;
+    businessPartnerPortalDeleteLegalEntityExtractionFieldById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityExtractionField> | Promise<Nullable<BusinessPartnerPortalLegalEntityExtractionField>>;
     businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
@@ -4026,6 +4126,10 @@ export interface IMutation {
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalDeletePartnerContactById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
+    businessPartnerPortalCreatePartnerExtractionField(payload: BusinessPartnerPortalCreatePartnerExtractionFieldInput): Nullable<BusinessPartnerPortalPartnerExtractionField> | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>>;
+    businessPartnerPortalUpdatePartnerExtractionFieldById(payload: BusinessPartnerPortalUpdatePartnerExtractionFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField> | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>>;
+    businessPartnerPortalUpdatePartnerExtractionFields(payload: BusinessPartnerPortalUpdatePartnerExtractionFieldsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField>[] | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>[]>;
+    businessPartnerPortalDeletePartnerExtractionFieldById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerExtractionField> | Promise<Nullable<BusinessPartnerPortalPartnerExtractionField>>;
     businessPartnerPortalCreatePartnerPaymentMethod(payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalUpdatePartnerPaymentMethodById(payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
     businessPartnerPortalDeletePartnerPaymentMethodById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
@@ -4120,9 +4224,7 @@ export interface IMutation {
     hubSaveMyLaunchpadLayoutApp(payload: HubSaveMyLaunchpadLayoutInput): GraphQLBoolean | Promise<GraphQLBoolean>;
     iamCreateAccount(payload: IamCreateAccountInput): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
     iamUpdateAccountById(payload: IamUpdateAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamUpdateAccounts(payload: IamUpdateAccountsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamDeleteAccountById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount> | Promise<Nullable<IamAccount>>;
-    iamDeleteAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamAccount>[] | Promise<Nullable<IamAccount>[]>;
     iamUpdateMeAccount(payload: IamUpdateMeAccountInput): IamAccount | Promise<IamAccount>;
     iamChangePasswordMeAccount(currentPassword: string, newPassword: string): boolean | Promise<boolean>;
     iamEnrollTwoFactorMeAccount(): IamTwoFactorEnrollment | Promise<IamTwoFactorEnrollment>;
@@ -4131,68 +4233,30 @@ export interface IMutation {
     iamRegenerateTwoFactorRecoveryCodesMeAccount(code: string): IamTwoFactorRecoveryCodes | Promise<IamTwoFactorRecoveryCodes>;
     iamResetTwoFactorAccount(id: string): boolean | Promise<boolean>;
     iamCreateBoundedContext(payload: IamCreateBoundedContextInput): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamCreateBoundedContexts(payload: Nullable<IamCreateBoundedContextInput>[]): boolean | Promise<boolean>;
     iamUpdateBoundedContextById(payload: IamUpdateBoundedContextByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamUpdateBoundedContexts(payload: IamUpdateBoundedContextsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
     iamDeleteBoundedContextById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext> | Promise<Nullable<IamBoundedContext>>;
-    iamDeleteBoundedContexts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamBoundedContext>[] | Promise<Nullable<IamBoundedContext>[]>;
-    iamCreatePermissionRole(payload: IamCreatePermissionRoleInput): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
     iamCreatePermissionsRoles(payload: Nullable<IamCreatePermissionRoleInput>[]): boolean | Promise<boolean>;
-    iamUpdatePermissionRoleById(payload: IamUpdatePermissionRoleByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
-    iamUpdatePermissionsRoles(payload: IamUpdatePermissionsRolesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
-    iamDeletePermissionRoleById(permissionId: string, roleId: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole> | Promise<Nullable<IamPermissionRole>>;
     iamDeletePermissionsRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermissionRole>[] | Promise<Nullable<IamPermissionRole>[]>;
     iamCreatePermission(payload: IamCreatePermissionInput): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamCreatePermissions(payload: Nullable<IamCreatePermissionInput>[]): boolean | Promise<boolean>;
     iamUpdatePermissionById(payload: IamUpdatePermissionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamUpdatePermissions(payload: IamUpdatePermissionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
     iamDeletePermissionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission> | Promise<Nullable<IamPermission>>;
-    iamDeletePermissions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamPermission>[] | Promise<Nullable<IamPermission>[]>;
-    iamCreateRoleAccount(payload: IamCreateRoleAccountInput): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamCreateRolesAccounts(payload: Nullable<IamCreateRoleAccountInput>[]): boolean | Promise<boolean>;
-    iamUpdateRoleAccountById(payload: IamUpdateRoleAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamUpdateRolesAccounts(payload: IamUpdateRolesAccountsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
-    iamDeleteRoleAccountById(roleId: string, accountId: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount> | Promise<Nullable<IamRoleAccount>>;
-    iamDeleteRolesAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRoleAccount>[] | Promise<Nullable<IamRoleAccount>[]>;
     iamCreateRole(payload: IamCreateRoleInput): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamCreateRoles(payload: Nullable<IamCreateRoleInput>[]): boolean | Promise<boolean>;
     iamUpdateRoleById(payload: IamUpdateRoleByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamUpdateRoles(payload: IamUpdateRolesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
     iamDeleteRoleById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole> | Promise<Nullable<IamRole>>;
-    iamDeleteRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamRole>[] | Promise<Nullable<IamRole>[]>;
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
-    iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamUpdateTenantsAccounts(payload: IamUpdateTenantsAccountsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
-    iamDeleteTenantAccountById(tenantId: string, accountId: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
-    iamDeleteTenantsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount>[] | Promise<Nullable<IamTenantAccount>[]>;
     iamCreateTenant(payload: IamCreateTenantInput): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamCreateTenants(payload: Nullable<IamCreateTenantInput>[]): boolean | Promise<boolean>;
     iamUpdateTenantById(payload: IamUpdateTenantByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamUpdateTenants(payload: IamUpdateTenantsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
     iamDeleteTenantById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
-    iamDeleteTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
-    iamUpdateUserById(payload: IamUpdateUserByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamUpdateUsers(payload: IamUpdateUsersInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
-    iamDeleteUserById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    iamDeleteUsers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser>[] | Promise<Nullable<IamUser>[]>;
     lacremCreateShipment(payload: LacremCreateShipmentInput): Nullable<LacremShipment> | Promise<Nullable<LacremShipment>>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
-    oAuthCreateApplicationClient(payload: OAuthCreateApplicationClientInput): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthCreateApplicationsClients(payload: Nullable<OAuthCreateApplicationClientInput>[]): boolean | Promise<boolean>;
-    oAuthUpdateApplicationClientById(payload: OAuthUpdateApplicationClientByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthDeleteApplicationClientById(applicationId: string, clientId: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient> | Promise<Nullable<OAuthApplicationClient>>;
-    oAuthDeleteApplicationsClients(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplicationClient>[] | Promise<Nullable<OAuthApplicationClient>[]>;
     oAuthCreateApplication(payload: OAuthCreateApplicationInput): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthUpdateApplicationById(payload: OAuthUpdateApplicationByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthDeleteApplicationById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthCreateAuthorizationCode(payload: OAuthCreateAuthorizationCodeInput): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
     oAuthUpdateAuthorizationCodeById(payload: OAuthUpdateAuthorizationCodeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
     oAuthDeleteAuthorizationCodeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode> | Promise<Nullable<OAuthAuthorizationCode>>;
-    oAuthDeleteAuthorizationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAuthorizationCode>[] | Promise<Nullable<OAuthAuthorizationCode>[]>;
     oAuthCreateClient(payload: OAuthCreateClientInput): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthUpdateClientById(payload: OAuthUpdateClientByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
@@ -4276,7 +4340,6 @@ export interface IMutation {
     reportingExecuteReportReport(payload: ReportingExecuteReportInput): ReportingReportResult | Promise<ReportingReportResult>;
     reportingToggleReportFavoriteReport(payload: ReportingUpdateReportByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     sapIntegrationCreateSapEventLog(payload: SapIntegrationCreateSapEventLogInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
-    sapIntegrationUpdateSapEventLogById(payload: SapIntegrationUpdateSapEventLogByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationUpdateSapEventLogs(payload: SapIntegrationUpdateSapEventLogsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
     sapIntegrationUpsertSapEventLog(payload: SapIntegrationUpdateSapEventLogByIdInput): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationDeleteSapEventLogById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
@@ -4295,7 +4358,6 @@ export interface IMutation {
     sapIntegrationDeleteSapPullSourceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource> | Promise<Nullable<SapIntegrationSapPullSource>>;
     sapIntegrationDeleteSapPullSources(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapPullSource>[] | Promise<Nullable<SapIntegrationSapPullSource>[]>;
     sapIntegrationCreateSapSyncError(payload: SapIntegrationCreateSapSyncErrorInput): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
-    sapIntegrationUpdateSapSyncErrorById(payload: SapIntegrationUpdateSapSyncErrorByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationUpdateSapSyncErrors(payload: SapIntegrationUpdateSapSyncErrorsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError>[] | Promise<Nullable<SapIntegrationSapSyncError>[]>;
     sapIntegrationUpsertSapSyncError(payload: SapIntegrationUpdateSapSyncErrorByIdInput): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
     sapIntegrationDeleteSapSyncErrorById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncError> | Promise<Nullable<SapIntegrationSapSyncError>>;
@@ -4604,10 +4666,36 @@ export interface BusinessPartnerPortalBusinessPartner {
     phoneCountryPrefix?: Nullable<GraphQLString>;
     phoneSanitized?: Nullable<GraphQLString>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalPartnerContact>[]>;
+    extractionFields?: Nullable<Nullable<BusinessPartnerPortalPartnerExtractionField>[]>;
     addresses?: Nullable<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
     partnerPaymentMethods?: Nullable<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
     legalEntities?: Nullable<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     meta?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalExtractionField {
+    id: string;
+    rowId: GraphQLInt;
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum;
+    code: GraphQLString;
+    origin: BusinessPartnerPortalExtractionFieldOriginEnum;
+    context?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalExtractionTemplateField {
+    id: string;
+    rowId: GraphQLInt;
+    extractionFieldId: string;
+    extractionField?: Nullable<BusinessPartnerPortalExtractionField>;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4624,6 +4712,21 @@ export interface BusinessPartnerPortalLegalEntityContact {
     lang?: Nullable<CommonLang>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalLegalEntityExtractionField {
+    id: string;
+    rowId: GraphQLInt;
+    legalEntityId: string;
+    legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
+    extractionFieldId: string;
+    extractionField?: Nullable<BusinessPartnerPortalExtractionField>;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4666,6 +4769,7 @@ export interface BusinessPartnerPortalLegalEntity {
     businessPartners?: Nullable<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     meta?: Nullable<JSON>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
+    extractionFields?: Nullable<Nullable<BusinessPartnerPortalLegalEntityExtractionField>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4727,6 +4831,21 @@ export interface BusinessPartnerPortalPartnerContact {
     accountId?: Nullable<string>;
     account?: Nullable<IamAccount>;
     notes?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalPartnerExtractionField {
+    id: string;
+    rowId: GraphQLInt;
+    businessPartnerId: string;
+    businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
+    extractionFieldId: string;
+    extractionField?: Nullable<BusinessPartnerPortalExtractionField>;
+    isRequired: GraphQLBoolean;
+    context?: Nullable<GraphQLString>;
+    admittedValues?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -5595,9 +5714,8 @@ export interface OAuthCredential {
     refreshToken?: Nullable<OAuthRefreshToken>;
     ipAddress?: Nullable<GraphQLString>;
     userAgent?: Nullable<GraphQLString>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
-    deletedAt?: Nullable<GraphQLTimestamp>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthImpersonateTokens {

@@ -1,0 +1,39 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSampleDto } from '@api/iam/baseline-dialog/index.js';
+import { IamFindBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-dialog')
+@Controller('iam/baseline-dialog/find')
+export class IamFindBaselineDialogController
+{
+  constructor(
+    private readonly handler: IamFindBaselineDialogHandler,
+  ) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Find baseline-dialog according to query' })
+  @ApiOkResponse({ description: 'The record has been successfully created.', type: IamBaselineDialogDto })
+  @ApiBody({ type: Object })
+  @ApiQuery({ name: 'query', type: Object })
+    async main(
+        @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+      )
+  {
+    return await this.handler.main(
+            queryStatement,
+      constraint,
+      {
+        timezone,
+              },
+    );
+  }
+}

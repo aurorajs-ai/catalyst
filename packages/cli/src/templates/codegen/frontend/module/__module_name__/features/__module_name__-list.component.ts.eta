@@ -36,13 +36,17 @@
   // code-writer no longer emits (create excluded) or a mutation the backend
   // never implements is a dead click, not a harmless no-op. Gates ONLY the
   // New button + (dialog mode) its onNew() handler.
-  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui');
+  /* New and Edit both open the detail side (the routed detail shell, or the aggregate
+     shell of the dialog), which needs `findById` in the `ui` layer: without it neither
+     affordance exists, the same way an excluded `create` / `updateById` removes its own. */
+  const detailAvailable = it.filters.isDetailAvailable(it.schema);
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !detailAvailable;
   // judgment-day follow-up (static-graphql-documents dual review): the SAME
   // rationale applies to `updateById` — the lápiz/Edit affordance (cell
   // wiring, dialog-mode fetch-and-open-edit, view-mode navigate-to-edit-route)
   // is gated independently. `deleteById` has its OWN independent gate
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and
@@ -82,6 +86,7 @@
     const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
     const targetPascal = it.fmt.toPascalCase(targetMod);
     return {
+      property: p,
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
       relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
       targetAggregate,
@@ -96,6 +101,17 @@
   const hasRelational = relMeta.length > 0;
   const dialogNeedsRelational = dialogEmitted && hasRelational;
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
+  /* mode="embed" has no route resolver, so the sync relations load their own
+     options on init, with the same queryGet shape the resolver emits. Async
+     relations already self-load through useAsyncSearchList. */
+  /* The embed parent FK is injected by the form-embed from parentValue and has
+     no input there: never load its options (form-embed and dialog-frame share
+     the same rule through it.filters.getEmbedParentFkProperty). */
+  const embedParentFk = supportsEmbed ? it.filters.getEmbedParentFkProperty(it.schema.aggregateProperties) : undefined;
+  const embedOptionRels = supportsEmbed && dialogNeedsRelational
+    ? relMeta.filter(m => !m.isAsync && m.property !== embedParentFk)
+    : [];
+  const embedLoadsOptions = embedOptionRels.length > 0;
 
   // SPEC-17: aggregate has at least one FK relation (many-to-one, or
   // one-to-one with `field`) → list-component imports getRelationsNode and
@@ -142,6 +158,10 @@
   if (supportsEmbed) {
     angularCoreItems.push('computed', 'input', 'type OnInit');
   }
+  /* queryGet calls inject(Apollo) and ngOnInit is no injection context. */
+  if (embedLoadsOptions) {
+    angularCoreItems.push('Injector', 'runInInjectionContext');
+  }
   if (hasCustomFields && !supportsEmbed) {
     angularCoreItems.push('computed');
   }
@@ -170,6 +190,7 @@
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
+  if (embedLoadsOptions) auroraItems.push('buildSortOrder', 'queryGet');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
   if (hasCustomFields) {
     auroraItems.push(
@@ -293,6 +314,23 @@
         seenLc.add(key);
         importsArray.push({ items: [lcName], path: lcPath });
       }
+    }
+  }
+
+  /* Target list-configs come from the target module barrel (HR-BARRELS-001),
+     same path the resolver uses. */
+  if (embedLoadsOptions) {
+    const seenBarrels = new Set();
+    for (const meta of embedOptionRels) {
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+      const barrelPath = targetBcKebab === bcKebab
+        ? `../../${targetModKebab}`
+        : `../../../${targetBcKebab}/${targetModKebab}`;
+      const key = barrelPath + '::' + meta.targetUpperSnake;
+      if (seenBarrels.has(key)) continue;
+      seenBarrels.add(key);
+      importsArray.push({ items: [meta.targetUpperSnake + '_LIST_CONFIG'], path: barrelPath });
     }
   }
 
@@ -492,6 +530,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
+<% if (embedLoadsOptions) { -%>
+  private readonly injector = inject(Injector);
+<% } -%>
 
   // widgets
 <% if (!deleteByIdExcluded) { -%>
@@ -798,6 +839,13 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+<% for (const meta of embedOptionRels) { -%>
+      runInInjectionContext(this.injector, () =>
+        queryGet(<%= meta.targetUpperSnake %>_LIST_CONFIG.queryGet, <%= meta.targetUpperSnake %>_LIST_CONFIG.getKey, {
+          query: { order: buildSortOrder([]) },
+        }),
+      ).subscribe((rows) => this.<%= meta.relSingular %>Options.set(rows as <%= meta.targetAggregate %>[]));
+<% } -%>
     }
   }
 <% } -%>

@@ -1,7 +1,7 @@
 import { OAuthFindClientByIdService } from '@app/o-auth/client/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client/index.js';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class OAuthClientReaderAdapter implements IIamClientReader {
@@ -15,6 +15,7 @@ export class OAuthClientReaderAdapter implements IIamClientReader {
 
     if (!client) {
       throw new NotFoundException({
+        statusCode: HttpStatus.NOT_FOUND,
         message: `OAuthClient with id: ${id}, not found`,
         translation: 'o-auth.error.clientNotFound',
         placeholders: { id },

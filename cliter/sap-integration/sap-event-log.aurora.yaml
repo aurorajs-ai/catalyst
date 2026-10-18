@@ -107,4 +107,11 @@ excludedOperations:
   - sum
   - update
   - updateAndIncrement
-  - updateById
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - operation: upsert
+    layers:
+      - rest

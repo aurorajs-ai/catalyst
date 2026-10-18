@@ -17,7 +17,8 @@ export interface OAuthCreateTokenResponse {
   access_token: string;
   token_type: 'Bearer';
   expires_in: number;
-  refresh_token: string;
+  /** Absent for `client_credentials`: RFC 6749 §4.4.3 says a refresh token SHOULD NOT be included. */
+  refresh_token?: string;
 }
 
 /**
@@ -54,6 +55,12 @@ export interface OAuthCreateTokenAuthorizationCodeInput extends OAuthClientIdent
   userAgent: string | null;
 }
 
+/** Inputs the client-credentials grant sub-service receives: the client identification only. */
+export interface OAuthCreateTokenClientCredentialsInput extends OAuthClientIdentification {
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
 /**
  * Canonical input accepted by the composite `OAuthCreateTokenHandler`. The REST controller
  * parses its on-wire shape into THIS shape, with `grantType` already normalized to the
@@ -76,7 +83,7 @@ export interface OAuthCreateTokenAuthorizationCodeInput extends OAuthClientIdent
  * `unsupported_grant_type`.
  */
 export interface OAuthCreateTokenInput extends OAuthClientIdentification {
-  grantType: 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'UNSUPPORTED';
+  grantType: 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'CLIENT_CREDENTIALS' | 'UNSUPPORTED';
   /** Raw on-wire grant string when `grantType === 'UNSUPPORTED'`; useful for telemetry. */
   rawGrantType?: string;
   /** Required when `grantType === 'REFRESH_TOKEN'`. */
@@ -226,10 +233,9 @@ export interface OAuthRevokeTokenResponse {
 }
 
 /**
- * Canonical input accepted by the composite `OAuthCreateImpersonateTokenHandler`. Both transports
- * (REST `POST /api/o-auth/impersonate` + GraphQL `oAuthCreateImpersonateToken`) parse their
- * on-wire shape into THIS shape and call `handler.main(input)`. Both transports are already
- * guarded by `@Auth('oAuth.credential.impersonalize')`, so `requesterAccountId` here is always the
+ * Canonical input accepted by the composite `OAuthCreateImpersonateTokenHandler`. Its transport
+ * (GraphQL `oAuthCreateImpersonateToken`) parses its on-wire shape into THIS shape and calls
+ * `handler.main(input)`. The transport is already guarded by `@Auth('oAuth.credential.impersonalize')`, so `requesterAccountId` here is always the
  * JWT-authenticated caller — NOT a client-supplied value.
  *
  * The handler owns the three anti-escalation vetoes (D5) and the not-found/inactive/no-client

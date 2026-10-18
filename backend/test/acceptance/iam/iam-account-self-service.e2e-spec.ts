@@ -11,7 +11,7 @@
  *   - a `managedBy` account edits its own profile, while `iamUpdateAccountById` on itself stays 409
  *   - an SVG data URI is refused; a valid WebP data URI is read back through `iamMeAvatarAccount`
  *   - `iamMeAccount` shows the new name right after `iamUpdateMeAccount` (principal cache evicted)
- *   - user and account pages carry no `avatar`
+ *   - an account page that loads the user carries no `avatar`
  *
  * FIXTURE ISOLATION. Everything the suite touches is owned by it (own application, client,
  * accounts, tokens, sessions) and keyed to ids generated per run; `afterAll` removes it. The
@@ -472,13 +472,20 @@ describe('iam/account — self-service profile (e2e)', () => {
       expect((await userRow(owner.userId)).mobile).toBe('+34600111222');
       expect((await accountRow(owner.accountId)).managed_by).toBe('business-partner-portal');
 
-      const adminPath = await request(app.getHttpServer())
-        .put('/iam/account/update')
-        .set('Authorization', bearer(access_token))
-        .set('Content-Type', 'application/json')
-        .send({ id: owner.accountId, email: `admin-path-${owner.accountId}@test.local` })
-        .expect(409);
-      expect(adminPath.body.translation).toBe('iam.error.managedRecordLocked');
+      const adminPath = await graphql(
+        access_token,
+        `
+          mutation ($payload: IamUpdateAccountByIdInput!) {
+            iamUpdateAccountById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: owner.accountId, email: `admin-path-${owner.accountId}@test.local` } },
+      ).expect(200); // GraphQL transport: errors travel in the body, HTTP status stays 200
+      const adminPathError = adminPath.body.errors?.[0]?.extensions?.originalError;
+      expect(adminPathError?.statusCode).toBe(409);
+      expect(adminPathError?.translation).toBe('iam.error.managedRecordLocked');
       expect((await accountRow(owner.accountId)).email).toBe(
         `e2e-self-service-${owner.accountId}@test.local`,
       );
@@ -556,33 +563,31 @@ describe('iam/account — self-service profile (e2e)', () => {
   });
 
   describe('light listings', () => {
-    it('carries no avatar on a user page nor on an account page that loads the user', async () => {
+    it('carries no avatar on an account page that loads the user', async () => {
       const owner = await createPrincipal();
       const { access_token } = await login(owner);
       await updateMe(access_token, { user: { avatar: WEBP_DATA_URI } }).expect(201);
       expect((await userRow(owner.userId)).avatar).toBe(WEBP_DATA_URI);
 
-      const users = await request(app.getHttpServer())
-        .post('/iam/users/paginate')
-        .set('Authorization', bearer(adminToken))
-        .set('Content-Type', 'application/json')
-        .send({ query: { where: { id: { eq: owner.userId } } } })
-        .expect(200);
-      expect(users.body.rows).toHaveLength(1);
-      expect(users.body.rows[0].id).toBe(owner.userId);
-      expect(users.body.rows[0]).not.toHaveProperty('avatar');
-
-      const accounts = await request(app.getHttpServer())
-        .post('/iam/accounts/paginate')
-        .set('Authorization', bearer(adminToken))
-        .set('Content-Type', 'application/json')
-        .send({
-          query: { where: { id: { eq: owner.accountId } }, relations: { user: true } },
-        })
-        .expect(200);
-      expect(accounts.body.rows).toHaveLength(1);
-      expect(accounts.body.rows[0].user.id).toBe(owner.userId);
-      expect(accounts.body.rows[0].user).not.toHaveProperty('avatar');
+      // The `iam/user` pages were retired; the account page is the one that carries the user.
+      const accounts = await graphql(
+        adminToken,
+        `
+          query ($query: QueryStatementInput) {
+            iamPaginateAccounts(query: $query) {
+              rows
+            }
+          }
+        `,
+        { query: { where: { id: { eq: owner.accountId } }, relations: { user: true } } },
+      ).expect(200);
+      expect(accounts.body.errors).toBeUndefined();
+      const rows = accounts.body.data.iamPaginateAccounts.rows as Array<{
+        user: { id: string };
+      }>;
+      expect(rows).toHaveLength(1);
+      expect(rows[0].user.id).toBe(owner.userId);
+      expect(rows[0].user).not.toHaveProperty('avatar');
     });
   });
 });

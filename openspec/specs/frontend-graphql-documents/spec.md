@@ -123,7 +123,7 @@ The runtime GraphQL field-composition mechanism SHALL be removed entirely. The s
 
 The frontend codegen SHALL respect the schema's `excludedOperations` array across the FULL emission surface it reaches, not only the raw `<module>.graphql.ts` document — a mutation the backend does not implement (an operation excluded there, or simply absent from the schema) MUST NOT be referenced anywhere in the generated frontend, whether as a document, a config property, a route, or a UI affordance. This closes a gap the change's own validation surfaced: `<module>.graphql.ts` previously emitted `createMutation`/`insertMutation`/`updateByIdMutation`/`updateMutation`/`deleteByIdMutation`/`deleteMutation` unconditionally, regardless of `excludedOperations` — unlike the backend SDL template, which already gates every one of the six via `isAllowPath`/`isOperationExcluded`. Never validated before this change wired `documents` into `graphql-codegen` (its whole purpose).
 
-The frontend gate SHALL read the `ui` layer of the operation (see `module-generation-cli`, "`excludedOperations` accepts a layer-qualified entry"). An operation is excluded from the frontend when it is listed as a plain string (every layer, `ui` included) or as a layer-qualified entry whose `layers` include `ui`. A qualified entry WITHOUT `ui` (for example `{ operation: create, layers: [api] }`) leaves the whole frontend surface of the operation emitted, even though the backend no longer implements the mutation: the YAML declares, the generator does not infer, and the resulting missing mutation is visible at the consumer's build. Every gate listed below, the `<mod>/new` and `<mod>/edit/:id` route emission, and the "no inert dialog" / form-emission decision SHALL use this same `ui` reading.
+The frontend gate SHALL read the `ui` layer of the operation (see `module-generation-cli`, "`excludedOperations` accepts a layer-qualified entry"). An operation is excluded from the frontend when it is listed as a plain string (every layer, `ui` included) or as a layer-qualified entry whose `layers` include `ui`. A qualified entry WITHOUT `ui` (for example `{ operation: create, layers: [api] }`, or `{ operation: paginate, layers: [graphql] }`) leaves the whole frontend surface of the operation emitted, even though the backend no longer implements the mutation or query: the frontend gate reads ONLY the `ui` layer, never `rest`, `graphql` or `api`, so the YAML declares `ui` explicitly, the generator does not infer, and the resulting missing field is visible at the consumer's build. Every gate listed below, the `<mod>/new` and `<mod>/edit/:id` route emission, and the "no inert dialog" / form-emission decision SHALL use this same `ui` reading.
 
 The gate applies per verb, independently:
 
@@ -133,6 +133,7 @@ The gate applies per verb, independently:
 - `update` excluded ⇒ no `updateMutation`.
 - `deleteById` excluded ⇒ no `deleteByIdMutation`, no `mutationDeleteObjectById` (this gate already existed for the list/detail/actions-cell UI prior to this change; this requirement extends it to the config layer, which previously still imported the now-absent mutation).
 - `delete` excluded ⇒ no `deleteMutation`.
+- `paginate`, `get`, `findById` and `find` excluded ⇒ `<module>.graphql.ts` MUST NOT emit the matching read document nor the generated type imports that document would use, so `graphql-codegen` never receives a document for a field the backend schema no longer declares. The four reads are gated exactly like the six mutations, by the same `ui` reading.
 
 The gate also applies to everything the omitted affordances leave behind — an excluded operation MUST NOT leave dead scaffolding in the emitted component:
 
@@ -205,6 +206,25 @@ This requirement does NOT cover custom, bespoke-shaped `additionalApis` (declara
 - **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: create, layers: [api] }`
 - **WHEN** the frontend module codegen runs
 - **THEN** `<module>.graphql.ts` exports `createMutation`, the `<mod>/new` route is emitted and the list renders the "New" button
+
+#### Scenario: a read excluded from every transport and the frontend emits no document
+
+- **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: paginate, layers: [rest, graphql, ui] }`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` emits no `paginate` document and none of its type imports
+- **AND** the documents of the reads and mutations that are not excluded are still emitted
+
+#### Scenario: a plain-string read exclusion emits no document
+
+- **GIVEN** an aggregate whose `excludedOperations` contains the plain string `findById`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` emits no `findById` document nor its type imports
+
+#### Scenario: a read excluded only from graphql keeps its frontend document
+
+- **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: get, layers: [graphql] }`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` still emits the `get` document, because the frontend gate reads only `ui`
 
 #### Scenario: dialog mode with create and updateById both excluded from ui emits no dialog
 

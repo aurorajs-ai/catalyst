@@ -9,18 +9,34 @@
 
 import { layerOfPattern, OPERATIONS_PATTERN_PATHS } from '../utils/path-allowed.js';
 
-/** The three places an operation can be emitted: the `@api` surface, the `@app` use case, the frontend. */
+/**
+ * The places an operation can be emitted: the REST controllers and DTOs, the
+ * GraphQL resolvers and SDL fields, the `@app` use case, the frontend. `api` is
+ * the declared shorthand of `rest` plus `graphql`: it exists in the YAML
+ * vocabulary and never in the resolved form.
+ */
 export const EXCLUDED_LAYER = {
   API: 'api',
   APP: 'app',
+  GRAPHQL: 'graphql',
+  REST: 'rest',
   UI: 'ui',
 } as const;
 
 export type ExcludedLayer = (typeof EXCLUDED_LAYER)[keyof typeof EXCLUDED_LAYER];
 
-/** A layer-qualified `excludedOperations` item. */
+/** A layer an operation is actually emitted in: every declared layer except the `api` shorthand. */
+export type ResolvedExcludedLayer = Exclude<ExcludedLayer, 'api'>;
+
+/** A layer-qualified `excludedOperations` item, as declared. */
 export interface QualifiedExcludedOperation {
   layers: ExcludedLayer[];
+  operation: string;
+}
+
+/** A validated qualified item whose layers are already expanded (`api` → `rest` + `graphql`). */
+interface ResolvedQualifiedEntry {
+  layers: ResolvedExcludedLayer[];
   operation: string;
 }
 
@@ -28,10 +44,11 @@ export interface QualifiedExcludedOperation {
 export type ExcludedOperationEntry = QualifiedExcludedOperation | string;
 
 /**
- * The resolved form: operation → layers it is excluded from, in canonical order.
- * An operation with no generated layer (`find`) is still a key, with no layers.
+ * The resolved form: operation → layers it is excluded from, in canonical order,
+ * `api` already expanded. An unknown operation named as a plain string is still
+ * a key, with no layers.
  */
-export type ExcludedOperationLayers = Record<string, ExcludedLayer[]>;
+export type ExcludedOperationLayers = Record<string, ResolvedExcludedLayer[]>;
 
 /** Anything the exclusion readers accept: a loaded schema, a pivot schema or a hand-built one. */
 export interface ExcludedOperationsSource {
@@ -49,15 +66,43 @@ export const FRONTEND_GATED_OPERATIONS: readonly string[] = [
   'createBatch',
   'delete',
   'deleteById',
+  'find',
+  'findById',
+  'get',
+  'paginate',
   'update',
   'updateById',
 ];
 
-const LAYER_ORDER: readonly ExcludedLayer[] = [EXCLUDED_LAYER.API, EXCLUDED_LAYER.APP, EXCLUDED_LAYER.UI];
+/** What each declared layer stands for once resolved: only `api` is a shorthand. */
+const LAYER_EXPANSION: Record<ExcludedLayer, readonly ResolvedExcludedLayer[]> = {
+  api: [EXCLUDED_LAYER.REST, EXCLUDED_LAYER.GRAPHQL],
+  app: [EXCLUDED_LAYER.APP],
+  graphql: [EXCLUDED_LAYER.GRAPHQL],
+  rest: [EXCLUDED_LAYER.REST],
+  ui: [EXCLUDED_LAYER.UI],
+};
+
+/** The declared vocabulary, in the order the errors and the docs list it. */
+const DECLARED_LAYERS: readonly ExcludedLayer[] = [
+  EXCLUDED_LAYER.API,
+  EXCLUDED_LAYER.REST,
+  EXCLUDED_LAYER.GRAPHQL,
+  EXCLUDED_LAYER.APP,
+  EXCLUDED_LAYER.UI,
+];
+
+/** Canonical order of the resolved layers. */
+const LAYER_ORDER: readonly ResolvedExcludedLayer[] = [
+  EXCLUDED_LAYER.REST,
+  EXCLUDED_LAYER.GRAPHQL,
+  EXCLUDED_LAYER.APP,
+  EXCLUDED_LAYER.UI,
+];
 
 /** Layers an operation has, in canonical order — derived, so it cannot drift from the path table. */
-export function getSupportedLayers(operation: string): ExcludedLayer[] {
-  const present = new Set<ExcludedLayer>();
+export function getSupportedLayers(operation: string): ResolvedExcludedLayer[] {
+  const present = new Set<ResolvedExcludedLayer>();
 
   if (Object.hasOwn(OPERATIONS_PATTERN_PATHS, operation)) {
     for (const parts of OPERATIONS_PATTERN_PATHS[operation]) {
@@ -85,7 +130,7 @@ function entryError(moduleLabel: string, entry: unknown, reason: string): Error 
 function validateQualifiedEntry(
   entry: Record<string, unknown>,
   moduleLabel: string,
-): QualifiedExcludedOperation {
+): ResolvedQualifiedEntry {
   const { layers, operation } = entry;
   const extraKeys = Object.keys(entry).filter((key) => key !== 'operation' && key !== 'layers');
 
@@ -100,18 +145,18 @@ function validateQualifiedEntry(
     throw entryError(
       moduleLabel,
       entry,
-      `is malformed${extra}. A qualified entry has exactly the keys "operation" (a string) and "layers" (a non-empty list of ${LAYER_ORDER.join(', ')}).`,
+      `is malformed${extra}. A qualified entry has exactly the keys "operation" (a string) and "layers" (a non-empty list of ${DECLARED_LAYERS.join(', ')}).`,
     );
   }
 
   const unknownLayers = (layers as string[]).filter(
-    (layer) => !LAYER_ORDER.includes(layer as ExcludedLayer),
+    (layer) => !DECLARED_LAYERS.includes(layer as ExcludedLayer),
   );
   if (unknownLayers.length > 0) {
     throw entryError(
       moduleLabel,
       entry,
-      `declares the unknown layer ${unknownLayers.map((layer) => `"${layer}"`).join(', ')}. Valid layers: ${LAYER_ORDER.join(', ')}.`,
+      `declares the unknown layer ${unknownLayers.map((layer) => `"${layer}"`).join(', ')}. Valid layers: ${DECLARED_LAYERS.join(', ')}.`,
     );
   }
 
@@ -124,7 +169,11 @@ function validateQualifiedEntry(
     );
   }
 
-  const unsupported = (layers as ExcludedLayer[]).filter((layer) => !supported.includes(layer));
+  // Validate what each declared layer resolves to, so `api` is judged as the
+  // `rest` + `graphql` it stands for and the error names the layer the operation lacks.
+  const unsupported = (layers as ExcludedLayer[]).filter(
+    (layer) => !LAYER_EXPANSION[layer].every((resolvedLayer) => supported.includes(resolvedLayer)),
+  );
   if (unsupported.length > 0) {
     throw entryError(
       moduleLabel,
@@ -133,7 +182,10 @@ function validateQualifiedEntry(
     );
   }
 
-  return { layers: layers as ExcludedLayer[], operation };
+  return {
+    layers: (layers as ExcludedLayer[]).flatMap((layer) => LAYER_EXPANSION[layer]),
+    operation,
+  };
 }
 
 /**
@@ -148,11 +200,11 @@ export function resolveExcludedOperations(
 ): ExcludedOperationLayers {
   if (!Array.isArray(declared)) return {};
 
-  const collected = new Map<string, Set<ExcludedLayer>>();
+  const collected = new Map<string, Set<ResolvedExcludedLayer>>();
 
   for (const entry of declared as unknown[]) {
     let operation: string;
-    let layers: ExcludedLayer[];
+    let layers: ResolvedExcludedLayer[];
 
     if (typeof entry === 'string') {
       operation = entry;
@@ -167,7 +219,7 @@ export function resolveExcludedOperations(
       );
     }
 
-    const known = collected.get(operation) ?? new Set<ExcludedLayer>();
+    const known = collected.get(operation) ?? new Set<ResolvedExcludedLayer>();
     for (const layer of layers) known.add(layer);
     collected.set(operation, known);
   }
@@ -188,13 +240,16 @@ export function excludedLayersOf(source: ExcludedOperationsSource): ExcludedOper
   );
 }
 
-/** True when the operation is excluded from the given layer. */
+/** True when the operation is excluded from the given layer; `api` asks for both transports at once. */
 export function isExcludedFromLayer(
   layers: ExcludedOperationLayers,
   operation: string,
   layer: ExcludedLayer,
 ): boolean {
-  return Object.hasOwn(layers, operation) && layers[operation].includes(layer);
+  return (
+    Object.hasOwn(layers, operation) &&
+    LAYER_EXPANSION[layer].every((resolvedLayer) => layers[operation].includes(resolvedLayer))
+  );
 }
 
 /** True when the operation is excluded from EVERY layer it has (a plain string, or qualified entries covering them all). */

@@ -23,7 +23,11 @@ import type { Mock } from 'vitest';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
-import { InvalidClientError, InvalidGrantError } from '../../../domain/errors/index.js';
+import {
+  InvalidClientError,
+  InvalidGrantError,
+  UnauthorizedClientError,
+} from '../../../domain/errors/index.js';
 import type { OAuthCreateTokenAuthorizationCodeInput } from '../../../domain/flows.types.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './o-auth-create-token-authorization-code.service.js';
 
@@ -48,7 +52,9 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
-  clients: [{ id: CLIENT_ID, grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE }],
+  clients: [
+    { id: CLIENT_ID, grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE, isActive: true },
+  ],
   ...overrides,
 });
 
@@ -398,6 +404,22 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       expect(jwtSigner.signAccess).not.toHaveBeenCalled();
       expect(createAccessToken.main).not.toHaveBeenCalled();
       expect(createRefreshToken.main).not.toHaveBeenCalled();
+      expect(createCredential.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('unauthorized_client — inactive client', () => {
+    it('treats an inactive AUTHORIZATION_CODE client exactly like a missing one and consumes nothing', async () => {
+      findApplication.main.mockResolvedValue(
+        buildApplication({
+          clients: [{ id: CLIENT_ID, grantType: 'AUTHORIZATION_CODE', isActive: false }],
+        }),
+      );
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
+
+      expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
+      expect(jwtSigner.signAccess).not.toHaveBeenCalled();
       expect(createCredential.main).not.toHaveBeenCalled();
     });
   });

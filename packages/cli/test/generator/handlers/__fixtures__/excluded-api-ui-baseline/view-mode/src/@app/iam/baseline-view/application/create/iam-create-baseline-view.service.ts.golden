@@ -1,0 +1,29 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample, IamCreateBaselineViewInput } from '@api/graphql.js';
+import { IamDrizzleBaselineViewRepository } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.repository.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamCreateBaselineViewService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineViewRepository,
+  ) {}
+
+  async main(
+    payload: IamCreateBaselineViewInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+
+    await this.repository.create(
+      payload, {
+        createOptions: handlerMeta?.repositoryOptions,
+              },
+    );
+  }
+}

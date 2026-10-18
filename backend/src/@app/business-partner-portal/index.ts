@@ -9,10 +9,25 @@ import {
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalDrizzleExtractionFieldRepository,
+  BusinessPartnerPortalExtractionFieldHandlers,
+  BusinessPartnerPortalExtractionFieldServices,
+} from './extraction-field/index.js';
+import {
+  BusinessPartnerPortalDrizzleExtractionTemplateFieldRepository,
+  BusinessPartnerPortalExtractionTemplateFieldHandlers,
+  BusinessPartnerPortalExtractionTemplateFieldServices,
+} from './extraction-template-field/index.js';
+import {
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
   BusinessPartnerPortalLegalEntityContactHandlers,
   BusinessPartnerPortalLegalEntityContactServices,
 } from './legal-entity-contact/index.js';
+import {
+  BusinessPartnerPortalDrizzleLegalEntityExtractionFieldRepository,
+  BusinessPartnerPortalLegalEntityExtractionFieldHandlers,
+  BusinessPartnerPortalLegalEntityExtractionFieldServices,
+} from './legal-entity-extraction-field/index.js';
 import {
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalLegalEntityHandlers,
@@ -28,6 +43,11 @@ import {
   BusinessPartnerPortalPartnerContactHandlers,
   BusinessPartnerPortalPartnerContactServices,
 } from './partner-contact/index.js';
+import {
+  BusinessPartnerPortalDrizzlePartnerExtractionFieldRepository,
+  BusinessPartnerPortalPartnerExtractionFieldHandlers,
+  BusinessPartnerPortalPartnerExtractionFieldServices,
+} from './partner-extraction-field/index.js';
 import {
   BusinessPartnerPortalDrizzlePartnerPaymentMethodRepository,
   BusinessPartnerPortalPartnerPaymentMethodHandlers,
@@ -90,6 +110,10 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownHandlers,
   ...BusinessPartnerPortalPurchaseInvoiceTraceHandlers,
   ...BusinessPartnerPortalPartnerAddressHandlers,
+  ...BusinessPartnerPortalExtractionFieldHandlers,
+  ...BusinessPartnerPortalExtractionTemplateFieldHandlers,
+  ...BusinessPartnerPortalLegalEntityExtractionFieldHandlers,
+  ...BusinessPartnerPortalPartnerExtractionFieldHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalBusinessPartnerServices,
@@ -106,6 +130,10 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownServices,
   ...BusinessPartnerPortalPurchaseInvoiceTraceServices,
   ...BusinessPartnerPortalPartnerAddressServices,
+  ...BusinessPartnerPortalExtractionFieldServices,
+  ...BusinessPartnerPortalExtractionTemplateFieldServices,
+  ...BusinessPartnerPortalLegalEntityExtractionFieldServices,
+  ...BusinessPartnerPortalPartnerExtractionFieldServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
@@ -124,4 +152,8 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePartnerAddressRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValueRepository,
+  BusinessPartnerPortalDrizzleExtractionFieldRepository,
+  BusinessPartnerPortalDrizzleExtractionTemplateFieldRepository,
+  BusinessPartnerPortalDrizzleLegalEntityExtractionFieldRepository,
+  BusinessPartnerPortalDrizzlePartnerExtractionFieldRepository,
 ];

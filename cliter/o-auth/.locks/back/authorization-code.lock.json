@@ -5,83 +5,59 @@
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
-      "integrity": "sha1:bc612f975af90db6a1c8caf82512db6c05bd87d8",
+      "integrity": "sha1:9a9a7a4a676505d5641f86a441a2245002d7e720",
       "path": "backend/src/@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.handler.ts"
     },
     {
-      "integrity": "sha1:feeedb74c52448e2a4448599dcaeff42b91d9a37",
+      "integrity": "sha1:14297b9b8d7c902b1e9de37b9e4e21b6398e0e3e",
       "path": "backend/src/@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.service.ts"
     },
     {
-      "integrity": "sha1:50892177e9edb4a77ce507fb959d136e287a1ce0",
+      "integrity": "sha1:819fdcd4783240b28f243dd2196645cb2f109eb3",
       "path": "backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:511c4ada8913c328542371f5a008729f5e17d815",
+      "integrity": "sha1:a8dcfc31cae4cd9d9531d05f13b1f154d5b2ffe7",
       "path": "backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.service.ts"
     },
     {
-      "integrity": "sha1:7d027c3fca9bc185f69aa496bc36633992c49766",
-      "path": "backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-codes.handler.ts"
-    },
-    {
-      "integrity": "sha1:023ccda6ae1a8c19a14f8871eaa22c3787786588",
-      "path": "backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-codes.service.ts"
-    },
-    {
-      "integrity": "sha1:55a04245dbd9cd6d07ef965dbb9c101ab9524668",
+      "integrity": "sha1:11822f93c03d849c226b4d1525d1932167414e34",
       "path": "backend/src/@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:8a0ea0708b44f21716cbff495ddbe3bda255d1af",
+      "integrity": "sha1:5019268ab8c1d18a216ff220a10779386012ea03",
       "path": "backend/src/@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service.ts"
     },
     {
-      "integrity": "sha1:53e1c9027b6ffdab3f459b1fe92e9312784aa486",
-      "path": "backend/src/@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code.handler.ts"
-    },
-    {
-      "integrity": "sha1:9fa46a8741f3633b5812a0a4183b71522f751593",
-      "path": "backend/src/@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code.service.ts"
-    },
-    {
-      "integrity": "sha1:22cc362bf00e24d1d77085070c2a63a31878d6ce",
-      "path": "backend/src/@app/o-auth/authorization-code/application/get/o-auth-get-authorization-codes.handler.ts"
-    },
-    {
-      "integrity": "sha1:a346e506861e2fd7404787dbbda07414d0032faa",
-      "path": "backend/src/@app/o-auth/authorization-code/application/get/o-auth-get-authorization-codes.service.ts"
-    },
-    {
-      "integrity": "sha1:6132dd10532cf37ad49b8d24929a746ee3cd4b69",
+      "integrity": "sha1:ee9f214ef6035c333936f289dbac9b9e653a67d2",
       "path": "backend/src/@app/o-auth/authorization-code/application/paginate/o-auth-paginate-authorization-codes.handler.ts"
     },
     {
-      "integrity": "sha1:27f59f2312b9b1bfb60e1020127d2f27aa0d31c2",
+      "integrity": "sha1:429771082a5020d7b2f4330c149b7ba9651f45b2",
       "path": "backend/src/@app/o-auth/authorization-code/application/paginate/o-auth-paginate-authorization-codes.service.ts"
     },
     {
-      "integrity": "sha1:869884fae33c83d52160b82296457087857d360a",
+      "integrity": "sha1:9cb9695e4d7228c36a7fe5315fe3662ea44c218a",
       "path": "backend/src/@app/o-auth/authorization-code/application/update/o-auth-update-authorization-code-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:e378a996844d78003a265a2a5957162ede6f3b15",
+      "integrity": "sha1:1da1df13c90e3bb8ca27006d72508bdb86ac93e7",
       "path": "backend/src/@app/o-auth/authorization-code/application/update/o-auth-update-authorization-code-by-id.service.ts"
     },
     {
-      "integrity": "sha1:ea4243f47ee234daab31fc1a1f0ff815050fd41b",
+      "integrity": "sha1:6a3c350bd20a4f8a63a8a626d9f799bb7446e6a6",
       "path": "backend/src/@app/o-auth/authorization-code/domain/o-auth-authorization-code.field-schema.ts"
     },
     {
-      "integrity": "sha1:f4f8478d9d97552839d0004b84c9ce94e950cf36",
+      "integrity": "sha1:a65ce226838405ded9df2be61567f6918808778e",
       "path": "backend/src/@app/o-auth/authorization-code/domain/index.ts"
     },
     {
-      "integrity": "sha1:cbabeecff7e54b90c05db4f3416040289c65edfa",
+      "integrity": "sha1:cd75596711d5eceb0946de938975f0a671e6d5a2",
       "path": "backend/src/@app/o-auth/authorization-code/index.ts"
     },
     {
-      "integrity": "sha1:3f342a36bcd682b1d47c504172acaa59fa2734ca",
+      "integrity": "sha1:cd4159ae6ee613f3e35e668d929318aa8df76a84",
       "path": "backend/src/@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository.ts"
     },
     {
@@ -93,95 +69,47 @@
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
-      "integrity": "sha1:bc49a9ccd3b791f46ab3eb15781a44e34408866b",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-create-authorization-code.controller.ts"
-    },
-    {
-      "integrity": "sha1:703994c7484b7cf2e0b1a45b7adf4ae6b04969a7",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-delete-authorization-code-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:bc6ecb959396eac54cacdd876bce7b1fe615b53e",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-delete-authorization-codes.controller.ts"
-    },
-    {
-      "integrity": "sha1:19fa8f319b4306c1e765b66f4a57a643392a0f13",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-find-authorization-code-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:09a40f44d4c68fef1538a910ee90a12407c32acc",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-find-authorization-code.controller.ts"
-    },
-    {
-      "integrity": "sha1:7c5077b25e68c3b56d5334fd8a82521eca2ee048",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-get-authorization-codes.controller.ts"
-    },
-    {
-      "integrity": "sha1:9fe674afe14004896e2ecab4a3af6f49b068dfc4",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-paginate-authorization-codes.controller.ts"
-    },
-    {
-      "integrity": "sha1:81a054e0f0855fa8b8a331ef18896d4d9e637b92",
-      "path": "backend/src/@api/o-auth/authorization-code/controllers/o-auth-update-authorization-code-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:baf1572ced5129c88d26153fe693a2d6fecc25af",
+      "integrity": "sha1:70eb12520ebeb5016a2a4174456e34954980dd41",
       "path": "backend/src/@api/o-auth/authorization-code/dto/o-auth-authorization-code.dto.ts"
     },
     {
-      "integrity": "sha1:66399fce7e6f7574e12c5d2ddf040e6ba4780daf",
-      "path": "backend/src/@api/o-auth/authorization-code/dto/o-auth-create-authorization-code.dto.ts"
-    },
-    {
-      "integrity": "sha1:e34c1e7cdad02e256912fb7ffcb6aae07b552d4a",
+      "integrity": "sha1:8a8a99e3187d3e8f3448b69ab08fabd8df190adf",
       "path": "backend/src/@api/o-auth/authorization-code/dto/o-auth-update-authorization-code-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:ec6a4754ac766520724d9117dddbbf9eafd1cb6b",
+      "integrity": "sha1:a473d68fa7fa6d92fe0760fe532a3c7890209053",
       "path": "backend/src/@api/o-auth/authorization-code/dto/o-auth-update-authorization-codes.dto.ts"
     },
     {
-      "integrity": "sha1:51312ff1a71aae9f3c6f37cbe09590741e01ab19",
+      "integrity": "sha1:e2112ce3fd00325f484c8c79ac66f6edf94072bb",
       "path": "backend/src/@api/o-auth/authorization-code/dto/index.ts"
     },
     {
-      "integrity": "sha1:051651e2008328f8f17738806e362d04a13b68e7",
+      "integrity": "sha1:b6e7d7315fd5f96fecd2b44a7127e2d1d6d5a82e",
       "path": "backend/src/@api/o-auth/authorization-code/graphql/o-auth-authorization-code.graphql"
     },
     {
-      "integrity": "sha1:469547c6490ea59f4d3bbcbfce19b6c07f7e0415",
+      "integrity": "sha1:97d49138bf9b9f0c0a53243fdb0f7bfe5255d621",
       "path": "backend/src/@api/o-auth/authorization-code/index.ts"
     },
     {
-      "integrity": "sha1:4ca101db2164b545cc7f01644391c5fde7a64751",
+      "integrity": "sha1:49e406c6cbb9e1b6578a6e3cf86ef30e1939964f",
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-create-authorization-code.resolver.ts"
     },
     {
-      "integrity": "sha1:a2924bfdbb89790fb048ff141d9d946052a80c67",
+      "integrity": "sha1:04e24671624edea44f57ed2556513c7a602e3c9d",
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-delete-authorization-code-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:93a8c32ca095f1a43716dfeee763d79e1cc0bb77",
-      "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-delete-authorization-codes.resolver.ts"
-    },
-    {
-      "integrity": "sha1:6bc95eed8f59fcf569aa6bf927c5c72c97881b11",
+      "integrity": "sha1:2130d3f0bd735b773d1df0f1da8a9b4a44e2ef92",
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-find-authorization-code-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:8e9e83df8936848f01c9c72bf496df7cc8cd843c",
-      "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-find-authorization-code.resolver.ts"
-    },
-    {
-      "integrity": "sha1:c061122a5426e871fee7322eded63eea3fd101a9",
-      "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-get-authorization-codes.resolver.ts"
-    },
-    {
-      "integrity": "sha1:78a8520cddf043ed4c41d7c95f0e5da55f509834",
+      "integrity": "sha1:1d2bb19567b34e9c74c683d849162939cc5e1334",
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-paginate-authorization-codes.resolver.ts"
     },
     {
-      "integrity": "sha1:a9a9242f3f34183055547aced28f8d498d5f37cc",
+      "integrity": "sha1:10a533a0e6c7ad427714a336416d1bb21c4ef937",
       "path": "backend/src/@api/o-auth/authorization-code/resolvers/o-auth-update-authorization-code-by-id.resolver.ts"
     }
   ],

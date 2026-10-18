@@ -6,25 +6,15 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type IamCreatePermissionMutation,
   type IamCreatePermissionMutationVariables,
-  type IamCreatePermissionsMutation,
-  type IamCreatePermissionsMutationVariables,
   type IamDeletePermissionByIdMutation,
   type IamDeletePermissionByIdMutationVariables,
-  type IamDeletePermissionsMutation,
-  type IamDeletePermissionsMutationVariables,
   type IamFindPermissionByIdQuery,
   type IamFindPermissionByIdQueryVariables,
-  type IamFindPermissionQuery,
-  type IamFindPermissionQueryVariables,
-  type IamGetPermissionsQuery,
-  type IamGetPermissionsQueryVariables,
   type IamPaginatePermissionsQuery,
   type IamPaginatePermissionsQueryVariables,
   type IamPermissionFieldsFragment,
   type IamUpdatePermissionByIdMutation,
   type IamUpdatePermissionByIdMutationVariables,
-  type IamUpdatePermissionsMutation,
-  type IamUpdatePermissionsMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -69,17 +59,6 @@ export const paginationQuery: TypedDocumentNode<
   }
 `;
 
-export const getQuery: TypedDocumentNode<IamGetPermissionsQuery, IamGetPermissionsQueryVariables> =
-  gql`
-    query IamGetPermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
-      objects: iamGetPermissions(query: $query, constraint: $constraint) {
-        id
-        ...IamPermissionFields
-      }
-    }
-    ${iamPermissionFields}
-  `;
-
 export const findByIdQuery: TypedDocumentNode<
   IamFindPermissionByIdQuery,
   IamFindPermissionByIdQueryVariables
@@ -93,17 +72,6 @@ export const findByIdQuery: TypedDocumentNode<
   ${iamPermissionFields}
 `;
 
-export const findQuery: TypedDocumentNode<IamFindPermissionQuery, IamFindPermissionQueryVariables> =
-  gql`
-    query IamFindPermission($query: QueryStatementInput, $constraint: QueryStatementInput) {
-      object: iamFindPermission(query: $query, constraint: $constraint) {
-        id
-        ...IamPermissionFields
-      }
-    }
-    ${iamPermissionFields}
-  `;
-
 export const createMutation: TypedDocumentNode<
   IamCreatePermissionMutation,
   IamCreatePermissionMutationVariables
@@ -114,15 +82,6 @@ export const createMutation: TypedDocumentNode<
     }
   }
   ${iamPermissionFields}
-`;
-
-export const insertMutation: TypedDocumentNode<
-  IamCreatePermissionsMutation,
-  IamCreatePermissionsMutationVariables
-> = gql`
-  mutation IamCreatePermissions($payload: [IamCreatePermissionInput]!) {
-    iamCreatePermissions(payload: $payload)
-  }
 `;
 
 export const updateByIdMutation: TypedDocumentNode<
@@ -140,40 +99,12 @@ export const updateByIdMutation: TypedDocumentNode<
   ${iamPermissionFields}
 `;
 
-export const updateMutation: TypedDocumentNode<
-  IamUpdatePermissionsMutation,
-  IamUpdatePermissionsMutationVariables
-> = gql`
-  mutation IamUpdatePermissions(
-    $payload: IamUpdatePermissionsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdatePermissions(payload: $payload, query: $query, constraint: $constraint) {
-      ...IamPermissionFields
-    }
-  }
-  ${iamPermissionFields}
-`;
-
 export const deleteByIdMutation: TypedDocumentNode<
   IamDeletePermissionByIdMutation,
   IamDeletePermissionByIdMutationVariables
 > = gql`
   mutation IamDeletePermissionById($id: ID!, $constraint: QueryStatementInput) {
     iamDeletePermissionById(id: $id, constraint: $constraint) {
-      ...IamPermissionFields
-    }
-  }
-  ${iamPermissionFields}
-`;
-
-export const deleteMutation: TypedDocumentNode<
-  IamDeletePermissionsMutation,
-  IamDeletePermissionsMutationVariables
-> = gql`
-  mutation IamDeletePermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    iamDeletePermissions(query: $query, constraint: $constraint) {
       ...IamPermissionFields
     }
   }

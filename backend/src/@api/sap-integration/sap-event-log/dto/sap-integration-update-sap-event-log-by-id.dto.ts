@@ -51,21 +51,21 @@ export class SapIntegrationUpdateSapEventLogByIdDto {
   @ApiProperty({
     enum: SapIntegrationSapEventLogStatusEnum,
     description:
-      'Estado del ciclo de vida del evento en la tubería de integración. RECEIVED: almacenado en el log, pendiente de procesar por el worker. PROCESSED: el projector completó la proyección a la réplica local con éxito. DEAD_LETTERED: BullMQ agotó los reintentos; requiere intervención manual o replay.',
+      'Estado del ciclo de vida del evento en la tubería de integración. RECEIVED: almacenado en el log, pendiente de procesar por el worker. PROCESSED: el projector completó la proyección a la réplica local con éxito. DEAD_LETTERED: BullMQ agotó los reintentos; requiere intervención manual o replay. Es el único discriminador del resultado (procesado vs dead-letter); no existe columna booleana redundante. Indexado para los filtros del panel de monitorización.',
   })
   status?: SapIntegrationSapEventLogStatusEnum;
 
   @ApiProperty({
     type: Number,
     description:
-      'Número de intentos de procesamiento realizados por el worker BullMQ. Se incrementa en cada reintento. Cuando alcanza el máximo configurado, el evento pasa a DEAD_LETTERED.',
+      'Snapshot del número real de intentos de BullMQ (`job.attemptsMade`) capturado en la transición terminal. En éxito: el número de intento en que se procesó correctamente (1 si fue al primer intento, N si se recuperó tras reintentos). En dead-letter: el máximo de reintentos configurado. Durante los reintentos transitorios este campo permanece en 0 — solo las dos transiciones terminales escriben el resultado.',
   })
   attempts?: number;
 
   @ApiProperty({
     type: String,
     description:
-      'Timestamp del último intento de procesamiento. NULL indica que aún no se ha intentado procesar. Usado para calcular el lag de procesamiento y para diagnóstico de eventos atascados.',
+      'Timestamp del intento terminal (éxito o agotamiento de reintentos). NULL significa exactamente "RECEIVED sin intento terminal completado aún" — el job sigue en vuelo o en cola. Se escribe en ambas transiciones terminales: éxito (markProcessed) y agotamiento (markDeadLettered). Los fallos transitorios intermedios NO escriben este campo.',
   })
   lastAttemptAt?: string;
 

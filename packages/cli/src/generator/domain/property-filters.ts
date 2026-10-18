@@ -58,6 +58,8 @@ export {
   templateToAngularInterpolation,
 } from './display-field.js';
 
+export { getEmbedParentFkProperty } from './embed-parent-fk.js';
+
 export { getFormHtmlId } from './form-id.js';
 
 export {
@@ -579,8 +581,10 @@ const FORM_WIDGET_DISPATCH_TYPES = new Set<WidgetType>([
   WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   WidgetType.ASYNC_SEARCH_SELECT,
   WidgetType.COLOR_PICKER,
+  WidgetType.DIALOG_STRING_LIST,
   WidgetType.GRID_SELECT_ELEMENT,
   WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  WidgetType.INLINE_STRING_LIST,
   WidgetType.MULTIPLE_SEARCH_SELECT,
   WidgetType.MULTIPLE_SELECT,
   WidgetType.SEARCH_SELECT,
@@ -1013,9 +1017,59 @@ export function isFormComponentEmitted(
     const createExcluded = isOperationExcluded(schema, 'create', 'ui');
     const updateByIdExcluded = isOperationExcluded(schema, 'updateById', 'ui');
     if (createExcluded && updateByIdExcluded) return false;
+
+    // Without `findById` the list drops its aggregate shell (see
+    // `isDetailAvailable`), so no dialog opens and the form has no consumer.
+    if (!isDetailAvailable(schema)) return false;
   }
 
   return true;
+}
+
+/**
+ * Whether the detail side of the module can exist: `findById` is not excluded
+ * from the `ui` layer. `<MOD>_DETAIL_CONFIG` omits `queryObject` otherwise, and
+ * `useGraphqlDetail` / `useAggregateShell` require it, so nothing built on the
+ * detail config compiles. The New and Edit affordances, the detail component
+ * and its routes all depend on it.
+ */
+export function isDetailAvailable(schema: ExcludedOperationsSource): boolean {
+  return !isOperationExcluded(schema, 'findById', 'ui');
+}
+
+/**
+ * Whether `<mod>-list.component.ts` is emitted. `<MOD>_LIST_CONFIG` omits
+ * `queryPagination` when `paginate` is excluded from the `ui` layer, and
+ * `useGraphqlList` requires it, so the list component would not compile. The
+ * features barrel and the file planner share this predicate.
+ */
+export function isListComponentEmitted(
+  schema: ExcludedOperationsSource & { excludedFiles?: string[]; moduleName: string },
+): boolean {
+  const modKebab = toKebabCase(schema.moduleName);
+
+  return (
+    isAllowFile(`${modKebab}-list.component.ts`, schema.excludedFiles) &&
+    !isOperationExcluded(schema, 'paginate', 'ui')
+  );
+}
+
+/**
+ * Whether `<mod>-detail.component.ts` is emitted: view mode only (dialog mode
+ * has no detail shell) and only while `findById` is not excluded from `ui`.
+ */
+export function isDetailComponentEmitted(
+  schema: ExcludedOperationsSource & {
+    excludedFiles?: string[];
+    front?: { detailMode?: string };
+    moduleName: string;
+  },
+): boolean {
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return false;
+
+  const modKebab = toKebabCase(schema.moduleName);
+
+  return isAllowFile(`${modKebab}-detail.component.ts`, schema.excludedFiles) && isDetailAvailable(schema);
 }
 
 /**

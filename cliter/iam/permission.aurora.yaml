@@ -94,11 +94,27 @@ aggregateProperties:
               avoidConstraint: true
         excludedOperations:
           - count
+          - create
+          - operation: createBatch
+            layers:
+              - rest
+          - operation: delete
+            layers:
+              - rest
+          - deleteById
+          - find
+          - findById
+          - operation: get
+            layers:
+              - rest
           - getRaw
           - max
           - min
+          - paginate
           - sum
+          - update
           - updateAndIncrement
+          - updateById
           - upsert
         excludedFiles:
           - src/app/domains/admin/apps/iam/permission-role/features/permission-role-detail.component.ts
@@ -122,9 +138,41 @@ aggregateProperties:
     nullable: true
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - rest
+  - operation: createBatch
+    layers:
+      - rest
+      - graphql
+      - ui
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - operation: find
+    layers:
+      - rest
+      - graphql
+      - ui
+  - operation: findById
+    layers:
+      - rest
+  - operation: get
+    layers:
+      - rest
+      - graphql
+      - ui
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
+  - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert

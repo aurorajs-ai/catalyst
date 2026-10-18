@@ -98,9 +98,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - src/@api/automation/rules-engine-field/dto/automation-create-rules-engine-field.dto.ts
-  - src/@api/automation/rules-engine-field/controllers/automation-delete-rules-engine-field-by-id.controller.ts
-  - src/@api/automation/rules-engine-field/resolvers/automation-delete-rules-engine-field-by-id.resolver.ts
-  - src/@app/automation/rules-engine-field/application/delete/automation-delete-rules-engine-field-by-id.handler.ts
-  - src/@app/automation/rules-engine-field/application/delete/automation-delete-rules-engine-field-by-id.service.ts

@@ -36,6 +36,7 @@ vi.mock('@app/o-auth/shared/index.js', async (importActual) => ({
 }));
 
 import type { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { UnauthorizedClientError } from '@app/o-auth/flows/domain/errors/index.js';
 import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
@@ -548,6 +549,27 @@ describe('OAuthLogoutController', () => {
       ).rejects.toThrow(BadRequestException);
 
       expect(mockSessionService.revokeSessionByCookie).toHaveBeenCalledWith('copied.cookie.value');
+    });
+
+    it('still revokes the session and clears the cookie when the only client is inactive, then rejects with UnauthorizedClientError (no redirect)', async () => {
+      // An inactive client is treated as nonexistent: the resolver throws a 400, as it does for an
+      // unknown client_id. The session is terminated before the resolution, so it is gone anyway.
+      mockResolveClientWithoutSecret.mockRejectedValue(new UnauthorizedClientError());
+      const res = makeRes();
+
+      await expect(
+        controller.main(
+          CLIENT_ID,
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq('hub_session=copied.cookie.value') as Request,
+          res as unknown as Response,
+        ),
+      ).rejects.toThrow(UnauthorizedClientError);
+
+      expect(mockSessionService.revokeSessionByCookie).toHaveBeenCalledWith('copied.cookie.value');
+      expect(mockSessionService.clearSessionCookie).toHaveBeenCalledWith(res);
+      expect(res.redirect).not.toHaveBeenCalled();
     });
 
     it('is idempotent without a cookie: nothing to revoke, still redirects', async () => {

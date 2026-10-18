@@ -32,7 +32,13 @@ import {
   type WhereClause,
 } from '@aurorajs.dev/core-back';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/index.js';
-import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -50,8 +56,8 @@ export class IamCreateAccountHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
-   * @rule BR-IAM-ACCOUNT-008 — managedBy is written from meta.managedBy (or null), never from the client.
+   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-014 — managedBy is written from meta.managedBy (or null), never from the client.
    */
   @EmitEvent('iam.account.created')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'create' })
@@ -63,6 +69,7 @@ export class IamCreateAccountHandler {
     // #region pre-validate USER block
     if (payload.type === IamAccountTypeEnum.USER && !payload.user) {
       throw new BadRequestException({
+        statusCode: HttpStatus.BAD_REQUEST,
         message: 'User block is required for accounts of type USER',
         translation: 'iam.error.userBlockRequired',
       });
@@ -81,6 +88,7 @@ export class IamCreateAccountHandler {
     if (existingAccounts.length > 0) {
       if (payload.email && existingAccounts.some((existing) => existing.email === payload.email)) {
         throw new ConflictException({
+          statusCode: HttpStatus.CONFLICT,
           message: `The email ${payload.email} already exists`,
           translation: 'iam.error.uniqueEmail',
           placeholders: { email: payload.email },
@@ -88,6 +96,7 @@ export class IamCreateAccountHandler {
       }
       if (payload.code && existingAccounts.some((existing) => existing.code === payload.code)) {
         throw new ConflictException({
+          statusCode: HttpStatus.CONFLICT,
           message: `The code ${payload.code} already exists`,
           translation: 'iam.error.uniqueCode',
           placeholders: { code: payload.code },
@@ -95,6 +104,7 @@ export class IamCreateAccountHandler {
       }
       if (existingAccounts.some((existing) => existing.username === payload.username)) {
         throw new ConflictException({
+          statusCode: HttpStatus.CONFLICT,
           message: `The username ${payload.username} already exists`,
           translation: 'iam.error.uniqueUsername',
           placeholders: { username: payload.username },

@@ -106,11 +106,29 @@ aggregateProperties:
       Soft delete timestamp. NULL means active code. When set, code is excluded from normal queries but preserved for audit trail.
 excludedOperations:
   - count
+  - operation: create
+    layers:
+      - rest
   - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+  - get
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - rest
   - sum
   - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - rest
   - upsert

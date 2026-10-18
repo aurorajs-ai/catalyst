@@ -38,7 +38,13 @@ import {
   IIamAccountSessionRevoker,
 } from '@bridges/iam/account-session/index.js';
 import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/index.js';
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -58,8 +64,8 @@ export class IamUpdateAccountByIdHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
-   * @rule BR-IAM-ACCOUNT-008 — a record managed by another module refuses this write with a 409.
+   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-014 — a record managed by another module refuses this write with a 409.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
@@ -91,6 +97,7 @@ export class IamUpdateAccountByIdHandler {
     // #region type immutability (product decision: no conversion path — delete + recreate instead)
     if (payload.type !== undefined && payload.type !== existing.type) {
       throw new ConflictException({
+        statusCode: HttpStatus.CONFLICT,
         message: `The account type cannot be changed once created (current: ${existing.type})`,
         translation: 'iam.error.typeImmutable',
         placeholders: { type: existing.type },
@@ -118,6 +125,7 @@ export class IamUpdateAccountByIdHandler {
       if (collisions.length > 0) {
         if (payload.email && collisions.some((c) => c.email === payload.email)) {
           throw new ConflictException({
+            statusCode: HttpStatus.CONFLICT,
             message: `The email ${payload.email} already exists`,
             translation: 'iam.error.uniqueEmail',
             placeholders: { email: payload.email },
@@ -125,6 +133,7 @@ export class IamUpdateAccountByIdHandler {
         }
         if (payload.code && collisions.some((c) => c.code === payload.code)) {
           throw new ConflictException({
+            statusCode: HttpStatus.CONFLICT,
             message: `The code ${payload.code} already exists`,
             translation: 'iam.error.uniqueCode',
             placeholders: { code: payload.code },
@@ -132,6 +141,7 @@ export class IamUpdateAccountByIdHandler {
         }
         if (payload.username && collisions.some((c) => c.username === payload.username)) {
           throw new ConflictException({
+            statusCode: HttpStatus.CONFLICT,
             message: `The username ${payload.username} already exists`,
             translation: 'iam.error.uniqueUsername',
             placeholders: { username: payload.username },

@@ -115,8 +115,6 @@ input OAuthUpdateClientsInput {
   isActive: GraphQLBoolean
 }
 type Query {
-  oAuthFindClient(query: QueryStatementInput, constraint: QueryStatementInput): OAuthClient
-
   oAuthFindClientById(id: ID, constraint: QueryStatementInput): OAuthClient
 
   oAuthGetClients(query: QueryStatementInput, constraint: QueryStatementInput): [OAuthClient]!

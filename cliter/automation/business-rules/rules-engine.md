@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-10-07
+last_updated: 2026-10-18
 keywords:
   - motor de reglas
   - rules engine
@@ -393,7 +393,7 @@ Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
 | Efecto en | automation/rules-engine-condition, automation/rules-engine-action      |
@@ -424,9 +424,9 @@ Los handlers de create y de update de condición y de acción juzgan la fila tal
 
 - `backend/src/@app/automation/shared/functions/automation-rules-engine-condition-guard.function.ts:18` — `assertAutomationRulesEngineCondition`: campo de la entidad de la regla (`:21`), valor requerido (`:35`), valor prohibido (`:43`); cadena vacía cuenta como sin valor (`:33`).
 - `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.ts:40` — lee regla, campo y operador y llama a la guarda antes de `createService` (`:56`).
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.ts:54` — superpone el payload a lo persistido (`fieldId`, `operatorId`, `value`) y llama a la guarda (`:62`) antes de escribir.
+- `automation-update-rules-engine-condition-by-id.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — superpone el payload a lo persistido (`fieldId`, `operatorId`, `value`) y llama a la guarda (`:62`) antes de escribir.
 - `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.ts:38` — compara `entityId` del tipo de acción con el de la regla; rechazo en `:43`.
-- `backend/src/@app/automation/rules-engine-action/application/update/automation-update-rules-engine-action-by-id.handler.ts:47` — misma comprobación sobre el tipo resultante; rechazo en `:52`.
+- `automation-update-rules-engine-action-by-id.handler.ts` (eliminado por 2026-10-18-retire-unconsumed-auth-api) — misma comprobación sobre el tipo resultante; rechazo en `:52`.
 - `backend/src/@app/automation/shared/functions/automation-state-machine-bad-request.function.ts:12` — construye la `BadRequestException` con `statusCode`, `translation` y `params`.
 - `backend/src/i18n/en/automation.json:14` (y `es/automation.json`) — claves traducidas de los cuatro rechazos.
 - `cliter/automation/rules-engine-condition.aurora.yaml:35` y `rules-engine-action.aurora.yaml:35` — `ruleId` `createOnly`.
@@ -465,6 +465,10 @@ Los handlers de create y de update de condición y de acción juzgan la fila tal
 **Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un valor mal formado cambia el significado de la condición.
 
 **Diferencias título vs. código**: la regla se impone en los handlers (create y update), no en la base de datos; el registro del catálogo y cualquier escritura directa por servicios no pasan por ellos. Los casos 12 y 13 salen del código y las YAML, no tienen test propio.
+
+### Derogación
+
+Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/`. Reemplazada por **BR-AUTOMATION-RULES-ENGINE-017**. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ## BR-AUTOMATION-RULES-ENGINE-008 — Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos.
 
@@ -806,8 +810,8 @@ Guardar una definición hace que las reglas persistidas de esa definición sean 
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1558` — `'removes the rule of a removed row and the cells of a removed column'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1589` — `'lets a client read a generated rule with its definition, row, conditions and actions'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1721` — `'rejects a save that moves a stored definition to another entity and changes nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2210` — `it.each` `'exposes no write operation on %s over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2226` — `it.each` `'exposes no write route on %s over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2278` — `it.each` `'exposes no write operation on %s over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2294` — `it.each` `'exposes no write route on %s over REST'`
 
 ### Reglas relacionadas
 
@@ -950,7 +954,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1830` — `'reorders the rows of a definition atomically over REST'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1845` — `'reorders the rows over GraphQL and the definitions over REST'`
 - `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1875` y `:1896` — `it.each` de listas que no son el conjunto actual
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2380` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2448` — `'runs definitions of equal authoring priority in call order, whatever the names say'`
 
 ### Reglas relacionadas
 
@@ -1084,7 +1088,7 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 | 8  | Cuenta con solo el permiso de filas que cambia la estructura                                             | `ForbiddenException` 403 con el listado de permisos que faltan; HTTP 403 en REST; nada escrito                                                                         |
 | 9  | Cuenta con solo el permiso de estructura que cambia una celda                                            | Igual que el caso 8                                                                                                                                                    |
 | 10 | Cuenta con solo el permiso de filas que cambia una celda; cuenta con solo el de estructura que renombra o crea una definición vacía | Procede                                                                                                                  |
-| 11 | Cuenta sin ninguno de los dos permisos                                                                   | Lo rechaza el guard `@Auth` antes del manejador: GraphQL 403; REST HTTP 401 con cuerpo `statusCode: 403`                                                               |
+| 11 | Cuenta sin ninguno de los dos permisos                                                                   | Lo rechaza el guard `@Auth` antes del manejador: REST HTTP 403 con cuerpo `statusCode: 403`; GraphQL `originalError.statusCode` 403 y `extensions.code` `FORBIDDEN`                                                               |
 | 12 | Llamada sin token válido                                                                                 | 401                                                                                                                                                                    |
 | 13 | Reordenar las definiciones de una entidad; borrar una definición                                         | Permiso de estructura (`@Auth('automation.rulesEngineDefinition.update')`; el borrado usa `.update`, no el `.delete` generado)                                         |
 | 14 | Reordenar las filas de una definición                                                                    | Permiso de filas (`@Auth('automation.rulesEngineDefinitionRow.update')`)                                                                                               |
@@ -1121,17 +1125,18 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:332` — `'accepts a row change from an account that holds only the rows permission'`
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:341` — `'checks the permissions before it validates anything'`
 - `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:352` — `'treats a request with no account as having no permission'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1976` — `'answers 401 to an anonymous caller on every operation, over REST'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2001` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2020` — `'rejects an account with neither definition permission at the guard'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2037` — `'lets an account holding only the rows permission change a cell'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2046` — `'rejects, with a 403 from the handler, an account holding only the rows permission that adds a column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2066` — `'rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2082` — `'lets an account holding only the structure permission rename a definition and create an empty one'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2102` — `'requires both permissions to create a definition that already carries rows'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2117` — `'requires the structure permission to reorder the definitions of an entity'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2145` — `'requires the rows permission to reorder the rows of a definition'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2177` — `'requires the structure permission to delete a definition'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1987` — `'answers 401 to an anonymous caller on every operation, over REST'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2012` — `'answers 401 to an anonymous caller on every operation, over GraphQL'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2031` — `'rejects an account with neither definition permission at the guard'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2087` — `'rejects a save from an account with neither definition permission at the guard'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2105` — `'lets an account holding only the rows permission change a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2114` — `'rejects, with a 403 from the handler, an account holding only the rows permission that adds a column'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2134` — `'rejects, with a 403 from the handler, an account holding only the structure permission that changes a cell'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2150` — `'lets an account holding only the structure permission rename a definition and create an empty one'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2170` — `'requires both permissions to create a definition that already carries rows'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2185` — `'requires the structure permission to reorder the definitions of an entity'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2213` — `'requires the rows permission to reorder the rows of a definition'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2245` — `'requires the structure permission to delete a definition'`
 - `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:321` — `describe('definitionDirtyParts')`
 
 ### Reglas relacionadas
@@ -1143,5 +1148,61 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 
 **Severidad `blocking`**: sin la separación, quien solo debe rellenar valores de la tabla podría añadir o quitar columnas, y quien solo diseña la estructura podría cambiar los valores que gobiernan los envíos; son dos responsabilidades distintas del administrador.
 
-**Diferencias título vs. código**: coincide. Matiz: hay dos formas de rechazo. El guard `@Auth` (cuenta sin ninguno de los dos permisos) lanza una `UnauthorizedException` cuyo cuerpo dice `statusCode: 403`, por lo que REST responde HTTP 401; el manejador lanza `ForbiddenException` por una parte no permitida, y REST responde HTTP 403. Además, con `@Auth` de la operación de guardado basta uno de los dos permisos para entrar: la exigencia por parte la hace el manejador, no el guard.
+**Diferencias título vs. código**: coincide. Matiz: hay dos rechazos, ambos `ForbiddenException` (REST HTTP 403; GraphQL `originalError.statusCode` 403). El guard `@Auth` (cuenta sin ninguno de los dos permisos) lista en el mensaje los permisos declarados en `@Auth`; el manejador, por una parte no permitida, lista solo los permisos que faltan. Además, con `@Auth` de la operación de guardado basta uno de los dos permisos para entrar: la exigencia por parte la hace el manejador, no el guard.
 
+---
+
+## BR-AUTOMATION-RULES-ENGINE-017 — Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/proposal.md` |
+| Efecto en | automation/rules-engine-condition, automation/rules-engine-action      |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-007**; el invariante no cambia, pero los handlers de update-by-id de condición y de acción están retirados (nada los consumía), así que la regla vale para las escrituras que quedan: los handlers de create y el guardado de definiciones (**BR-AUTOMATION-RULES-ENGINE-015**, que reutiliza la misma función de guarda). Los handlers de create de condición y de acción rechazan con una `BadRequestException` traducida, antes de escribir, tres incumplimientos: un campo de otra entidad distinta de la de la regla, un valor ausente cuando el operador lo exige, y un valor presente cuando no lo admite (cadena vacía cuenta como ausente); y un tipo de acción de otra entidad. Un id inexistente de regla, campo u operador lo rechaza la clave foránea.
+
+### Casos exhaustivos
+
+| # | Operación                                                                       | Resultado                                                                                                                  |
+| - | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1 | Crear una condición con un campo de OTRA entidad                                | `BadRequestException` `automation.error.rulesEngineConditionFieldForeign` (params `fieldId`, `ruleId`); nada escrito       |
+| 2 | Operador que exige valor, valor `undefined`, `null` o `''`                      | `automation.error.rulesEngineConditionValueRequired` (param `operatorCode`)                                                |
+| 3 | Operador que no admite valor, valor no vacío                                    | `automation.error.rulesEngineConditionValueForbidden` (param `operatorCode`)                                               |
+| 4 | Operador que no admite valor, valor `undefined`, `null` o `''`                  | Procede                                                                                                                    |
+| 5 | Condición válida (campo de la entidad y valor coherente)                        | Se delega al servicio y se devuelve la fila persistida                                                                     |
+| 6 | Crear una acción con un tipo de acción de OTRA entidad                          | `BadRequestException` `automation.error.rulesEngineActionTypeForeign` (params `actionTypeId`, `ruleId`); nada escrito      |
+| 7 | Regla, campo u operador inexistente                                             | La guarda no lo rechaza (compara `undefined` con `undefined`); lo rechaza la clave foránea al escribir                     |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-condition-guard.function.ts:18` — `assertAutomationRulesEngineCondition`: campo de la entidad de la regla (`:21`), valor requerido (`:35`), valor prohibido (`:43`); cadena vacía cuenta como sin valor (`:33`).
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.ts:40-56` — lee regla, campo y operador y llama a la guarda (`:46`) antes de `createService` (`:56`).
+- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.ts:38-52` — compara `entityId` del tipo de acción con el de la regla; rechazo en `:43`.
+- `backend/src/@app/automation/shared/functions/automation-state-machine-bad-request.function.ts:12` — construye la `BadRequestException` con `statusCode`, `translation` y `params`.
+- `backend/src/i18n/en/automation.json:14-17` (y `es/automation.json`) — claves traducidas de los cuatro rechazos.
+
+### Tests
+
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:80` — `'rejects a field that belongs to another entity than the rule'`
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:93` — `it.each` `'rejects a missing value (%j) for an operator that takes one'`
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:116` — `'rejects a value'` (operador que no admite valor)
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:127` — `it.each` `'accepts an absent value (%j)'`
+- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:134` — `'delegates a valid condition to the service and returns the persisted row'`
+- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:59` — `'rejects an action type that belongs to another entity than the rule'`
+- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:79` — `'delegates a valid action to the service and returns the persisted row'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-007** — regla derogada que esta sucede (retirados los handlers de update-by-id de condición y de acción).
+- **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
+- **BR-AUTOMATION-STATE-MACHINE-006** — mismo patrón: guarda en el handler, rechazo traducido, comparación contra la fila persistida.
+- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si, pese a la guarda, el código ya no inscribe el campo, operador o acción.
+- **BR-AUTOMATION-RULES-ENGINE-015** — extiende esta regla: las mismas guardas se aplican al guardar una definición, con la misma función `assertAutomationRulesEngineCondition`, y se añade la comprobación de tipos de valores y parámetros. Las condiciones y acciones se escriben ahora solo desde la definición (**BR-AUTOMATION-RULES-ENGINE-012**).
+
+**Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un valor mal formado cambia el significado de la condición.
+
+**Diferencias título vs. código**: la regla se impone en los handlers de create, no en la base de datos; el registro del catálogo y cualquier escritura directa por servicios no pasan por ellos. El caso 7 sale del código, no tiene test propio.

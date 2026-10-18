@@ -51,35 +51,32 @@ excludedOperations:
   - createBatch
   - delete
   - deleteById
+  - operation: find
+    layers:
+      - api
+  - operation: findById
+    layers:
+      - api
+  - operation: get
+    layers:
+      - api
+      - app
   - getRaw
   - max
   - min
+  - operation: paginate
+    layers:
+      - api
+      - app
   - sum
   - update
   - updateAndIncrement
+  - operation: updateById
+    layers:
+      - api
   - upsert
 excludedFiles:
-  - src/@api/o-auth/session/controllers/o-auth-create-session.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-delete-session-by-id.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-find-session-by-id.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-find-session.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-get-sessions.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-paginate-sessions.controller.ts
-  - src/@api/o-auth/session/controllers/o-auth-update-session-by-id.controller.ts
-  - src/@api/o-auth/session/resolvers/o-auth-delete-session-by-id.resolver.ts
-  - src/@api/o-auth/session/resolvers/o-auth-find-session-by-id.resolver.ts
-  - src/@api/o-auth/session/resolvers/o-auth-find-session.resolver.ts
-  - src/@api/o-auth/session/resolvers/o-auth-get-sessions.resolver.ts
-  - src/@api/o-auth/session/resolvers/o-auth-paginate-sessions.resolver.ts
-  - src/@api/o-auth/session/resolvers/o-auth-update-session-by-id.resolver.ts
   - src/@api/o-auth/session/dto/o-auth-session.dto.ts
-  - src/@api/o-auth/session/dto/o-auth-create-session.dto.ts
   - src/@api/o-auth/session/dto/o-auth-update-session-by-id.dto.ts
   - src/@api/o-auth/session/dto/o-auth-update-sessions.dto.ts
   - src/@api/o-auth/session/dto/index.ts
-  - src/@app/o-auth/session/application/delete/o-auth-delete-session-by-id.handler.ts
-  - src/@app/o-auth/session/application/delete/o-auth-delete-session-by-id.service.ts
-  - src/@app/o-auth/session/application/get/o-auth-get-sessions.handler.ts
-  - src/@app/o-auth/session/application/get/o-auth-get-sessions.service.ts
-  - src/@app/o-auth/session/application/paginate/o-auth-paginate-sessions.handler.ts
-  - src/@app/o-auth/session/application/paginate/o-auth-paginate-sessions.service.ts

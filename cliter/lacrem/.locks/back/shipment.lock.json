@@ -13,35 +13,35 @@
       "path": "backend/src/@app/lacrem/shipment/application/create/lacrem-create-shipment.service.ts"
     },
     {
-      "integrity": "sha1:e4adadda1c34f2ac8b99a79c3aa130d0595e5ead",
+      "integrity": "sha1:435866bd736898dcc9c2be32a8229ad3221cddbb",
       "path": "backend/src/@app/lacrem/shipment/application/find/lacrem-find-shipment-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:29522a69ea5abb975542ae6dbcc0f57ebc3eee64",
+      "integrity": "sha1:2c8f3fc2f3b392580cbb9f99ad0cdd0064e4b225",
       "path": "backend/src/@app/lacrem/shipment/application/find/lacrem-find-shipment-by-id.service.ts"
     },
     {
-      "integrity": "sha1:e7f51e57d45ccb237ca681dc23f5b47032aaca5c",
+      "integrity": "sha1:6e21136f91f9d933474243625c3053d53588c929",
       "path": "backend/src/@app/lacrem/shipment/application/find/lacrem-find-shipment.handler.ts"
     },
     {
-      "integrity": "sha1:cbe74992b94b9d944e46ae20d93ed45fb2fb7457",
+      "integrity": "sha1:e2a1df0ea6480075e0b4c100e18e25c80e24d09e",
       "path": "backend/src/@app/lacrem/shipment/application/find/lacrem-find-shipment.service.ts"
     },
     {
-      "integrity": "sha1:2473cbf520ba4db384aafd615dbadaed4c04a119",
+      "integrity": "sha1:f55af5de8a42259dc875ddd960f030a0f628d6b6",
       "path": "backend/src/@app/lacrem/shipment/application/get/lacrem-get-shipments.handler.ts"
     },
     {
-      "integrity": "sha1:3b17390b1470f75d233bded7859f510f90b6f918",
+      "integrity": "sha1:41e248d5a4ceef83dccc60f57ae9bde497bfea0a",
       "path": "backend/src/@app/lacrem/shipment/application/get/lacrem-get-shipments.service.ts"
     },
     {
-      "integrity": "sha1:158cbb3548ee09083e74160e86819cf456c6f575",
+      "integrity": "sha1:5f76b7d594a03d5cf93df2977f4ed70dec81fd4f",
       "path": "backend/src/@app/lacrem/shipment/application/paginate/lacrem-paginate-shipments.handler.ts"
     },
     {
-      "integrity": "sha1:c662964b0ea32cbe908fef2e067eb6e34a75ef9b",
+      "integrity": "sha1:52aea9e5bbd4079556643b26f999ccb003846396",
       "path": "backend/src/@app/lacrem/shipment/application/paginate/lacrem-paginate-shipments.service.ts"
     },
     {
@@ -49,47 +49,43 @@
       "path": "backend/src/@app/lacrem/shipment/domain/lacrem-shipment.field-schema.ts"
     },
     {
-      "integrity": "sha1:29bc132d1595bff4e979f17fcd06351590f3950d",
+      "integrity": "sha1:03baccfbe3bf3b34900d404096cc0c7489ee324e",
       "path": "backend/src/@app/lacrem/shipment/domain/index.ts"
     },
     {
-      "integrity": "sha1:0ec862e01989213aa6364ffbb550d09a4f639d5d",
+      "integrity": "sha1:2752ad14dc000b0b83bd97aa9c820f4dd6b78058",
       "path": "backend/src/@app/lacrem/shipment/index.ts"
     },
     {
-      "integrity": "sha1:839cec629a817dadf2c540562e487538b063c8ff",
+      "integrity": "sha1:4e42838741ce2e0a2ba32312c60f2073f1cf6918",
       "path": "backend/src/@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.repository.ts"
     },
     {
-      "integrity": "sha1:007a99a52f4c39775061781068ef93c3f6d9f164",
+      "integrity": "sha1:a4d71615a313ba733959b1be3e1a403fc34affb1",
       "path": "backend/src/@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.schema.ts"
-    },
-    {
-      "integrity": "sha1:ebe27a0771db980a75f4928015b7d92e624501b8",
-      "path": "backend/src/@api/lacrem/lacrem.seeder.ts"
     },
     {
       "integrity": "sha1:6a21901dfcf70bcc38bd496f18a2a097a851b94c",
       "path": "backend/src/@api/lacrem/shipment/controllers/lacrem-create-shipment.controller.ts"
     },
     {
-      "integrity": "sha1:df766264142a11e08b57727fdc1447725d0a4687",
+      "integrity": "sha1:acaa08e85edd1cf8ebbf80c9a1b6332b8ceb34c0",
       "path": "backend/src/@api/lacrem/shipment/controllers/lacrem-find-shipment-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:16fb0d0ac04de8398e2118dec854faae92456c51",
+      "integrity": "sha1:e4b26508b4b2715b7646175c32a3db0b75faa5ac",
       "path": "backend/src/@api/lacrem/shipment/controllers/lacrem-find-shipment.controller.ts"
     },
     {
-      "integrity": "sha1:238b5b5b3f9af26a3786346a3fd46f4c65e59073",
+      "integrity": "sha1:c50c60b42fe2741685fd0f1da5b25a7626b7db10",
       "path": "backend/src/@api/lacrem/shipment/controllers/lacrem-get-shipments.controller.ts"
     },
     {
-      "integrity": "sha1:f0d4149ed773cc6865e2ecb3b5af2392f7d8cedf",
+      "integrity": "sha1:e95a37de615590cdac844511274908e48214f17e",
       "path": "backend/src/@api/lacrem/shipment/controllers/lacrem-paginate-shipments.controller.ts"
     },
     {
-      "integrity": "sha1:93f5eb1168462c430c8263b892e98badafd8d2b7",
+      "integrity": "sha1:865f02e10b0d9804fefb1f25834ae38c690ac144",
       "path": "backend/src/@api/lacrem/shipment/dto/lacrem-shipment.dto.ts"
     },
     {
@@ -97,15 +93,15 @@
       "path": "backend/src/@api/lacrem/shipment/dto/lacrem-create-shipment.dto.ts"
     },
     {
-      "integrity": "sha1:ca31d6b043425592170a672e849bffae92416002",
+      "integrity": "sha1:81dd81c0748f42764296d05554b8cb2de4f32a3c",
       "path": "backend/src/@api/lacrem/shipment/dto/index.ts"
     },
     {
-      "integrity": "sha1:37d1e437ad1ccdfffe2fd3d938d9233c82f76079",
+      "integrity": "sha1:8df11284a3c58cbf47573ce50f9da949cec4fe59",
       "path": "backend/src/@api/lacrem/shipment/graphql/lacrem-shipment.graphql"
     },
     {
-      "integrity": "sha1:656a1d95cc05385a1ee4123ed046961a3fa15bf5",
+      "integrity": "sha1:07a0adb7cc09742b01e064304ebdba6e462ee2be",
       "path": "backend/src/@api/lacrem/shipment/index.ts"
     },
     {
@@ -113,19 +109,19 @@
       "path": "backend/src/@api/lacrem/shipment/resolvers/lacrem-create-shipment.resolver.ts"
     },
     {
-      "integrity": "sha1:48f91669f0e56889086a2a3fe873f75237efd39f",
+      "integrity": "sha1:69581b79862c31232613c333a473a4d2325c0078",
       "path": "backend/src/@api/lacrem/shipment/resolvers/lacrem-find-shipment-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:ddfa24af837cb8b4ba0992945802c59ad50f6994",
+      "integrity": "sha1:329d3962e17eef1d79c98d6b6b9dde7b315520c2",
       "path": "backend/src/@api/lacrem/shipment/resolvers/lacrem-find-shipment.resolver.ts"
     },
     {
-      "integrity": "sha1:453c6ae90530b6c4689ba82edcfc72fe0a2b5d1b",
+      "integrity": "sha1:7ccdd7f913d997660970de72459dc2f69c76d23f",
       "path": "backend/src/@api/lacrem/shipment/resolvers/lacrem-get-shipments.resolver.ts"
     },
     {
-      "integrity": "sha1:194f384210fec118bd5dc89b4e5a7121a93f6589",
+      "integrity": "sha1:2caa921b6d740d0b6752184b653bd57639c14431",
       "path": "backend/src/@api/lacrem/shipment/resolvers/lacrem-paginate-shipments.resolver.ts"
     }
   ],

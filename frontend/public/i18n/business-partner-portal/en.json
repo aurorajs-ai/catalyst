@@ -40,7 +40,9 @@
       "OTHER": "Other"
     },
     "Website": "Website",
-    "Addresses": "Addresses"
+    "Addresses": "Addresses",
+    "TinKeys": "TinKeys",
+    "ExtractionFields": "Extraction fields"
   },
   "partner-contact": {
     "Account": "Account",
@@ -395,7 +397,9 @@
     "MailboxConnectionError.MAILBOX_UNREACHABLE": "the mailbox could not be reached.",
     "MailboxConnectionError.FOLDER_NOT_FOUND": "a folder of the ingestion does not exist in the mailbox; create the folder Inbox/Processed.",
     "MailboxConnectionError.PROVIDER_UNAVAILABLE": "the mail provider is not available; try again later.",
-    "MailboxConnectionError.UNEXPECTED_RESPONSE": "the mail provider returned an unexpected response."
+    "MailboxConnectionError.UNEXPECTED_RESPONSE": "the mail provider returned an unexpected response.",
+    "Contacts": "Contacts",
+    "ExtractionFields": "Extraction fields"
   },
   "legal-entity-contact": {
     "RowId": "Row ID",
@@ -522,5 +526,64 @@
     "PartnerAddressDetails": "Address details",
     "PartnerAddressDetailsDescription": "Fill in the address information.",
     "NoPartnerAddressesFound": "No addresses found."
+  },
+  "extraction-field": {
+    "RowId": "Row ID",
+    "Scope": "Scope",
+    "Code": "Code",
+    "Origin": "Origin",
+    "Context": "Context",
+    "Scope.HEADER": "Header",
+    "Scope.LINE": "Line",
+    "Origin.FIXED": "Fixed",
+    "Origin.CUSTOM": "Custom",
+    "Title": "Extraction dictionary",
+    "ExtractionField": "Extraction field",
+    "ExtractionFieldDetails": "Extraction field details",
+    "ExtractionFieldDetailsDescription": "Edit the context that guides the extraction of this field.",
+    "NoExtractionFieldsFound": "No extraction fields found."
+  },
+  "extraction-template-field": {
+    "RowId": "Row ID",
+    "ExtractionFieldId": "Extraction field",
+    "ExtractionField": "Extraction field",
+    "IsRequired": "Required",
+    "Context": "Context",
+    "AdmittedValues": "Admitted values",
+    "Title": "Extraction template",
+    "ExtractionTemplateField": "Extraction template field",
+    "ExtractionTemplateFieldDetails": "Extraction template field details",
+    "ExtractionTemplateFieldDetailsDescription": "Set the default profile of this extraction field: whether it is required, its context and its admitted values.",
+    "NoExtractionTemplateFieldsFound": "No extraction template fields found."
+  },
+  "legal-entity-extraction-field": {
+    "RowId": "Row ID",
+    "LegalEntityId": "Legal entity",
+    "LegalEntity": "Legal entity",
+    "ExtractionFieldId": "Extraction field",
+    "ExtractionField": "Extraction field",
+    "IsRequired": "Required",
+    "Context": "Context",
+    "AdmittedValues": "Admitted values",
+    "Title": "Legal entity extraction fields",
+    "LegalEntityExtractionField": "Legal entity extraction field",
+    "LegalEntityExtractionFieldDetails": "Legal entity extraction field details",
+    "LegalEntityExtractionFieldDetailsDescription": "Configure this extraction field for the legal entity; it overrides the extraction template.",
+    "NoLegalEntityExtractionFieldsFound": "No legal entity extraction fields found."
+  },
+  "partner-extraction-field": {
+    "RowId": "Row ID",
+    "BusinessPartnerId": "Partner",
+    "BusinessPartner": "Supplier",
+    "ExtractionFieldId": "Extraction field",
+    "ExtractionField": "Extraction field",
+    "IsRequired": "Required",
+    "Context": "Context",
+    "AdmittedValues": "Admitted values",
+    "Title": "Partner extraction fields",
+    "PartnerExtractionField": "Partner extraction field",
+    "PartnerExtractionFieldDetails": "Partner extraction field details",
+    "PartnerExtractionFieldDetailsDescription": "Configure this extraction field for the partner; it overrides its legal entities and the extraction template.",
+    "NoPartnerExtractionFieldsFound": "No partner extraction fields found."
   }
 }
