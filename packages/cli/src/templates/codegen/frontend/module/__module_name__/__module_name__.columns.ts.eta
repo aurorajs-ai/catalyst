@@ -74,7 +74,7 @@
   // `.name` for a plain-scalar target, `.searchTextName` for an
   // embedded-i18n one -- never a hardcoded `.name` guess.
   const ownFkProp = supportsEmbed
-    ? (it.schema.aggregateProperties || []).find(p => p.relationship?.type === 'many-to-one')
+    ? (it.filters.getEmbedParentFkProperty(it.schema.aggregateProperties) ?? null)
     : null;
   const ownFkTargetInfo = ownFkProp
     ? (relationTargetInfoByName.get(ownFkProp.name) ?? it.crossSchema.getTargetDisplayFieldInfo(ownFkProp.relationship.modulePath))

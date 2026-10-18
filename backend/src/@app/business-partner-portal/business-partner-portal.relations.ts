@@ -5,10 +5,13 @@
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
 import { businessPartnerPortalExtractionFieldTable } from '@app/business-partner-portal/extraction-field/index.js';
+import { businessPartnerPortalExtractionTemplateFieldTable } from '@app/business-partner-portal/extraction-template-field/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
+import { businessPartnerPortalLegalEntityExtractionFieldTable } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalPartnerAddressTable } from '@app/business-partner-portal/partner-address/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
+import { businessPartnerPortalPartnerExtractionFieldTable } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { businessPartnerPortalPartnerPaymentMethodTable } from '@app/business-partner-portal/partner-payment-method/index.js';
 import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/index.js';
 import {
@@ -48,6 +51,10 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
     businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable,
   businessPartnerPortalExtractionField: businessPartnerPortalExtractionFieldTable,
+  businessPartnerPortalExtractionTemplateField: businessPartnerPortalExtractionTemplateFieldTable,
+  businessPartnerPortalLegalEntityExtractionField:
+    businessPartnerPortalLegalEntityExtractionFieldTable,
+  businessPartnerPortalPartnerExtractionField: businessPartnerPortalPartnerExtractionFieldTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -55,6 +62,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     contacts: r.many.businessPartnerPortalPartnerContact({
       from: r.businessPartnerPortalBusinessPartner.id,
       to: r.businessPartnerPortalPartnerContact.businessPartnerId,
+    }),
+    extractionFields: r.many.businessPartnerPortalPartnerExtractionField({
+      from: r.businessPartnerPortalBusinessPartner.id,
+      to: r.businessPartnerPortalPartnerExtractionField.businessPartnerId,
     }),
     addresses: r.many.businessPartnerPortalPartnerAddress({
       from: r.businessPartnerPortalBusinessPartner.id,
@@ -139,10 +150,6 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     }),
   },
   businessPartnerPortalLegalEntity: {
-    contacts: r.many.businessPartnerPortalLegalEntityContact({
-      from: r.businessPartnerPortalLegalEntity.id,
-      to: r.businessPartnerPortalLegalEntityContact.legalEntityId,
-    }),
     businessPartners: r.many.businessPartnerPortalBusinessPartner({
       from: r.businessPartnerPortalLegalEntity.id.through(
         r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
@@ -150,6 +157,14 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       to: r.businessPartnerPortalBusinessPartner.id.through(
         r.businessPartnerPortalBusinessPartnerLegalEntity.businessPartnerId,
       ),
+    }),
+    contacts: r.many.businessPartnerPortalLegalEntityContact({
+      from: r.businessPartnerPortalLegalEntity.id,
+      to: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+    }),
+    extractionFields: r.many.businessPartnerPortalLegalEntityExtractionField({
+      from: r.businessPartnerPortalLegalEntity.id,
+      to: r.businessPartnerPortalLegalEntityExtractionField.legalEntityId,
     }),
   },
   businessPartnerPortalLegalEntityContact: {
@@ -210,4 +225,30 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     purchaseInvoicePosition: r.one.businessPartnerPortalPurchaseInvoicePosition(),
   },
   businessPartnerPortalExtractionField: {},
+  businessPartnerPortalExtractionTemplateField: {
+    extractionField: r.one.businessPartnerPortalExtractionField({
+      from: r.businessPartnerPortalExtractionTemplateField.extractionFieldId,
+      to: r.businessPartnerPortalExtractionField.id,
+    }),
+  },
+  businessPartnerPortalLegalEntityExtractionField: {
+    legalEntity: r.one.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalLegalEntityExtractionField.legalEntityId,
+      to: r.businessPartnerPortalLegalEntity.id,
+    }),
+    extractionField: r.one.businessPartnerPortalExtractionField({
+      from: r.businessPartnerPortalLegalEntityExtractionField.extractionFieldId,
+      to: r.businessPartnerPortalExtractionField.id,
+    }),
+  },
+  businessPartnerPortalPartnerExtractionField: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalPartnerExtractionField.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    extractionField: r.one.businessPartnerPortalExtractionField({
+      from: r.businessPartnerPortalPartnerExtractionField.extractionFieldId,
+      to: r.businessPartnerPortalExtractionField.id,
+    }),
+  },
 }));
