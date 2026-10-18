@@ -1,10 +1,10 @@
 ---
 id: T-289
 title: Retirar del CLI el proveedor de despliegue Plesk
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-18 17:04'
-updated_date: '2026-10-18 17:04'
+updated_date: '2026-10-18 17:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

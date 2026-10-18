@@ -1,10 +1,10 @@
 ---
 id: T-160
 title: Desplegar con Coolify cualquier aplicación creada con catalyst new
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-10-18 17:17'
+updated_date: '2026-10-18 17:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -59,6 +59,17 @@ Evidencia de los criterios (2026-10-18, PR #471 a main; entregas en #454, #459 y
 - #5: `product-context.test.ts` comprueba que ningún artefacto nombra un contexto de producto.
 - #6: un proyecto nuevo con `catalyst new` + `catalyst add identity` se desplegó siguiendo solo la guía final (design.md:682).
 - DoD: sobre la fusión con main (9119aa0db), `pnpm cli:test` 4755 en verde, 0 errores de lint; `pnpm test:packager` 345 en verde; espejo sin cambios.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #471
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -87,5 +98,10 @@ created: 2026-10-15 19:34
 created: 2026-10-18 17:12
 ---
 Bloqueado: la tarea está declarada mode:supervised — necesita una persona en sesión, nunca se despacha a un worker headless. Dos salidas: trabájala en una sesión interactiva, o quítale la etiqueta y ponle la otra en el MISMO edit — backlog task edit <id> --remove-label mode:supervised --add-label mode:headless — y vuelve a encolarla (--add-label por sí solo AÑADE, no sustituye, y dejaría las dos etiquetas mode: puestas a la vez).
+---
+
+created: 2026-10-18 17:27
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
