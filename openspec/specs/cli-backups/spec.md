@@ -19,7 +19,7 @@ When `deployment.provider` is `coolify`, an environment SHALL have backups only 
 - `schedule`: a systemd calendar expression on one line, with no control characters;
 - `retention_days`: an integer of at least 1.
 
-The copy of an environment holds what the CLI creates for it: the database when `back.database` is declared, and the backend's uploads volumes always. An environment that declares `backups` without `back.database` is valid, and its copies hold the uploads volumes only. An environment that declares `backups` while `deployment.backups.destination` is absent is an error. A `backups` declaration in a selected environment, or `deployment.backups`, under `deployment.provider` `plesk` is an error that names the key and states that backups need the `coolify` provider. Every missing or malformed declaration MUST be reported, all of them in one error, before any credential is read or remote action is taken. An unknown `type` MUST name the key and list the five accepted values.
+The copy of an environment holds what the CLI creates for it: the database when `back.database` is declared, and the backend's uploads volumes always. An environment that declares `backups` without `back.database` is valid, and its copies hold the uploads volumes only. An environment that declares `backups` while `deployment.backups.destination` is absent is an error. Every missing or malformed declaration MUST be reported, all of them in one error, before any credential is read or remote action is taken. An unknown `type` MUST name the key and list the five accepted values.
 
 #### Scenario: No backups block
 - **WHEN** environment `dev` declares no `backups` and `catalyst provision --env dev` runs
