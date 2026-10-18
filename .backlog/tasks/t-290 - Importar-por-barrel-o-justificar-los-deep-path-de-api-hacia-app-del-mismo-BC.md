@@ -1,18 +1,17 @@
 ---
 id: T-290
 title: Importar por barrel o justificar los deep-path de @api hacia @app del mismo BC
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 20:10'
+updated_date: '2026-10-18 20:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'mode:supervised'
   - 'bc:business-partner-portal'
-dependencies:
-  - T-276
+dependencies: []
 references:
   - T-235
 priority: low
