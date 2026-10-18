@@ -27,8 +27,17 @@ usage() {
   err "$1"
   exit 2
 }
+# A restore defers the message: its trap prints cleanup lines, and the CLI reports the LAST stderr
+# line, which must name the failed step.
+failed_step=''
+defer_failure=0
 fail() {
-  err "$1 failed"
+  if [ "$defer_failure" = 1 ]; then
+    failed_step=$1
+  else
+    err "$1 failed"
+  fi
+
   exit 1
 }
 
@@ -221,7 +230,15 @@ for line in sorted(sys.stdin.read().split("\n"), reverse=True):
 if [ "$sub" = list ]; then
   folders=$(copy_folders) || fail 'listing the copies'
   for folder in $folders; do
+    # rclone cat of a missing file exits 0 with EMPTY output (measured on MinIO and fake-gcs), and a
+    # folder written in the other encryption mode reads as garbage: a folder is a copy only when
+    # its manifest reads and starts with `contents <db+files|files>`.
     manifest=$(rc cat "$remote$project/$env/${folder}manifest") || continue
+    case "$(printf '%s\n' "$manifest" | sed -n '1s/^contents //p')" in
+      db+files | files) ;;
+      *) continue ;;
+    esac
+
     name=${folder%/}
     when=${name%%-*}
     id=${name#*-}
@@ -412,6 +429,7 @@ cleanup_restore() {
     api_call POST "applications/$backend_uuid/start" || :
   fi
   rm -rf "$restore_dir"
+  [ -z "$failed_step" ] || err "$failed_step failed"
 }
 
 # Only a copy with a manifest is complete.
@@ -437,6 +455,7 @@ esac
   exit 3
 }
 
+defer_failure=1
 trap cleanup_restore EXIT
 trap 'exit 1' INT TERM HUP
 

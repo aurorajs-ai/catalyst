@@ -136,6 +136,8 @@ case "$cmd" in
     exit 0
     ;;
   cat)
+    # Measured on MinIO and fake-gcs: a missing file is exit 0 and EMPTY output, not an error.
+    case "$first" in *"${FAKE_CAT_EMPTY:-@none@}"*) exit 0 ;; esac
     file=$(path_of "$first")
     [ -f "$file" ] || exit 1
     cat "$file"
@@ -347,6 +349,7 @@ folder_gone() { [ ! -e "$dest/$1" ]; }
 file_has() { grep -qF -- "$2" "$1"; }
 file_lacks() { ! grep -qF -- "$2" "$1" 2> /dev/null; }
 err_has() { grep -qF -- "$1" "$log/err"; }
+last_err_line() { grep -v '^$' "$log/err" | tail -n 1; }
 no_secret_in_argv() { # secrets never reach an argument list of any fake
   for f in rclone.argv docker.argv curl.argv; do
     ! grep -qF -- "$SECRET_PW" "$log/$f" 2> /dev/null || return 1
@@ -686,6 +689,23 @@ run_case "list prints the complete copies newest first" 0 list alpha.prod &&
   }
 
 new_case
+seed_copy alpha/prod/20261014T030000Z-bbbbbbbbbb files
+seed_copy alpha/prod/20261015T030000Z-cccccccccc files
+seed_copy alpha/prod/20261016T030000Z-dddddddddd files
+printf 'garbage without a contents line\n' > "$dest/alpha/prod/20261016T030000Z-dddddddddd/manifest"
+seed_copy alpha/prod/20261017T030000Z-eeeeeeeeee files
+setenv FAKE_CAT_EMPTY 20261015T030000Z-cccccccccc
+run_case "list skips a folder whose manifest reads as empty or does not parse" 0 list alpha.prod &&
+  {
+    expect "the two readable copies are listed" test "$(wc -l < "$log/out" | tr -d ' ')" = 2
+    expect "the newest readable copy is first" test "$(cut -f1 "$log/out" | sed -n 1p)" = eeeeeeeeee
+    expect "the older one follows" test "$(cut -f1 "$log/out" | sed -n 2p)" = bbbbbbbbbb
+    expect "the folder with the empty manifest is skipped" test -z "$(grep cccccccccc "$log/out")"
+    expect "the folder with a garbage manifest is skipped" test -z "$(grep dddddddddd "$log/out")"
+    expect "every row has four fields" test -z "$(awk -F'\t' 'NF != 4' "$log/out")"
+  }
+
+new_case
 setenv FAKE_LSF_MISSING 1
 run_case "list before the first copy of an SFTP destination prints nothing" 0 list alpha.prod &&
   {
@@ -743,6 +763,10 @@ run_case "restore of a copy without a manifest exits 4" 4 restore alpha.prod "$R
     expect "zero curl and docker calls" no_api_or_docker
     expect "nothing downloaded" test "$(call_count download)" = 0
   }
+restore_world db+files
+setenv FAKE_CAT_EMPTY "$RID"
+run_case "restore of a copy whose manifest reads as empty exits 4 and calls nothing" 4 restore alpha.prod "$RID" &&
+  expect "zero curl and docker calls" no_api_or_docker
 restore_world db+files
 setenv FAKE_LSF_MISSING 1
 run_case "restore on a destination without the folder exits 4" 4 restore alpha.prod "$RID" &&
@@ -809,6 +833,8 @@ setenv FAKE_IMPORT_STATUSES 'queued error'
 run_case "an import failure still starts the backend" 1 restore alpha.prod "$RID" &&
   {
     expect "the failure names the import" err_has 'database import'
+    expect "the last stderr line, which the CLI reports, names the failed step" test "$(last_err_line)" = 'catalyst-backup: database import failed'
+    expect "the backend restart is still announced before it" err_has 'starting the backend again'
     expect "no volume was touched" test "$(call_count extract)" = 0
     expect "the backend is started again" test "$(call_count start)" = 1
     expect "the restore directory is gone" no_temp
@@ -827,6 +853,7 @@ setenv FAKE_EXTRACT_EXIT 2
 run_case "a hostile archive (tar exit 2) fails at the volume step" 1 restore alpha.prod "$RID" &&
   {
     expect "the failure names the volume step" err_has 'volume'
+    expect "and it is the last stderr line" test "$(last_err_line)" = 'catalyst-backup: volume uploads-public failed'
     expect "the backend is started again" test "$(call_count start)" = 1
     expect "the restore directory is gone" no_temp
     expect "the extraction was not repeated for the next volume" test "$(call_count extract)" = 1
