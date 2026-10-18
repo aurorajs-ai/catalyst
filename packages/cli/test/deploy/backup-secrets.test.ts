@@ -54,7 +54,6 @@ function deployment(destination: BackupDestination | undefined, backups: boolean
   return {
     ...(destination && { backupDestination: destination }),
     dnsProvider: undefined,
-    provider: 'coolify' as const,
     servers: [{ ...SERVER, environments }],
   };
 }
