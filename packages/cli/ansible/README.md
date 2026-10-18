@@ -12,7 +12,7 @@ whole.
 
 - `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`, `deploy`, `backup`).
 - The pins: `requirements.txt` (`ansible-core`), `requirements.yml` (collections) and
-  `vars/pins.yml` (`ufw-docker` tag and checksum, rclone version and checksums, the backup helper image, supported releases, resource minimums).
+  `vars/pins.yml` (`ufw-docker` tag and checksum, rclone version and checksums, supported releases, resource minimums).
 - `run-playbook.sh` (secrets wrapper) and `bootstrap.sh` (creates the Ansible virtualenv).
 
 Does not belong here: anything a project chooses. Those declarations live in the project's
@@ -160,7 +160,8 @@ module: only the framework's names and the values declared in `aurora.yaml`.
 layer is shared, and removing it when one project declares none would break another's backups):
 
 - installs rclone from the pinned upstream `.deb` for the host's architecture, with its checksum (not
-  from an apt repository, so unattended upgrades never touch it);
+  from an apt repository, so unattended upgrades never touch it). In check mode nothing is downloaded:
+  the audit compares the installed package version with the pin and reports a difference as drift;
 - installs the script `/usr/local/lib/catalyst/catalyst-backup` (`0755 root`) and the service
   template `catalyst-backup@.service` (`Type=oneshot`, `ExecStart=… run %i`, `SyslogIdentifier=catalyst-backup`);
 - creates `/etc/catalyst/backup` and `/var/lib/catalyst-backup` (`0700 root`);
@@ -168,7 +169,8 @@ layer is shared, and removing it when one project declares none would break anot
   before it writes any timer;
 - writes one timer `catalyst-backup-<project>.<env>.timer` per entry of `backup_schedules`
   (`OnCalendar=<schedule>`, `Unit=catalyst-backup@<project>.<env>.service`), and removes the timers of the
-  identities in `backup_unscheduled`;
+  identities in `backup_unscheduled`. In check mode a timer file that the run would write is the
+  drift; the timer is enabled and started only when its unit already exists;
 - writes `/etc/catalyst/backup/<project>.known_hosts` (`0600 root`) from `backup_known_hosts`, the
   `host_key` the project declared for an SFTP destination (public data).
 
@@ -189,9 +191,13 @@ identities; `backup_known_hosts`: project and line).
 | `/run/lock/catalyst-backup-<project>.<env>.lock` | `root` | `run`, `restore` |
 
 The settings file holds the keys `CONTENTS` (`db+files` or `files`), `BACKEND_UUID`, `POSTGRES_UUID`,
-`POSTGRES_DB` and `POSTGRES_USER` (only with `db+files`), `RETENTION_DAYS`, `ENCRYPTED` (`true` or
-`false`) and `VOLUMES` (space-separated `<docker volume>:<name>` pairs). The script reads each key with
-a pattern that allows only its characters and never sources the file.
+`POSTGRES_DB` and `POSTGRES_USER` (only with `db+files`), `RETENTION_DAYS` and `VOLUMES`
+(space-separated `<docker volume>:<name>` pairs). The script reads each key with a pattern that allows
+only its characters and never sources the file.
+
+**The encryption mode is not a setting.** The script reads it from the project's rclone configuration:
+the type of the remote `catalyst-<project>` is `crypt` (encrypted) or `alias` (not), and its `remote`
+value is the base remote with the destination's path. A configuration without one of them is exit 3.
 
 **Layout at the destination**: `<path>/<project>/<env>/<YYYYMMDDTHHMMSSZ>-<id>/`, holding `database.dmp`
 (only with `db+files`), one `<name>.tar.gz` per uploads volume (`uploads-public`, `uploads-private`: the
@@ -221,7 +227,7 @@ Every payload arrives on stdin: argv holds constants and validated names only.
 | Exit code | Meaning |
 | --- | --- |
 | `0` | success |
-| `1` | a step failed; its name is on stderr |
+| `1` | a step failed; its name is the last stderr line, after rclone's own message and any cleanup |
 | `2` | usage: unknown subcommand, an invalid identity or copy id |
 | `3` | not configured: no settings or no destination configuration |
 | `4` | unknown copy: no complete copy with that id |
@@ -233,7 +239,14 @@ GNU tar image), uploads it, verifies it, writes the manifest, removes the direct
 2 or more fails the run. A run that fails after it started uploading deletes exactly its new folder
 (`rclone delete` and `rmdirs`, never `purge`); a run that fails earlier never touches the destination.
 Retention removes only folders its own listing returned, named like a copy, older than
-`retention_days`. The harness asserts that a successful run prints no `ERROR` line.
+`retention_days`. It lists and deletes through the base remote, not the used one: the folder names are
+the same in both modes, and a crypt remote does not see the plain files of copies written before
+encryption was switched on, which would then never expire. `list` and `restore` read the manifest
+through the used remote, so copies of the other mode read as empty and are skipped. `rclone cat` of a
+missing file exits 0 with empty output on object stores and 3 on SFTP and FTPS: both mean no manifest,
+any other exit (a wrong encryption password, the network) fails the command with rclone's message.
+`run` and `restore` end on SIGHUP, SIGINT, SIGPIPE and SIGTERM through their cleanup (the backend a
+restore stopped is started again). The harness asserts that a successful run prints no `ERROR` line.
 
 The script has a harness, `roles/backup/tests/catalyst-backup.test.sh`, that runs it against fake
 `rclone`, `docker`, `curl`, `flock`, `date`, `od` and `sleep` (`sh roles/backup/tests/catalyst-backup.test.sh`;
@@ -258,7 +271,7 @@ admin account.
 | Ansible collections | `coolify-server/requirements.yml` |
 | `ufw-docker` tag and sha256 | `coolify-server/vars/pins.yml` |
 | rclone version, `.deb` sha256 for `amd64` and `arm64` | `coolify-server/vars/pins.yml` (`rclone_version`, `rclone_sha256`) |
-| GNU tar helper image, by index digest | `coolify-server/vars/pins.yml` (`backup_helper_image`) and `helper_image` in `coolify-server/roles/backup/files/catalyst-backup` |
+| GNU tar helper image, by index digest | `helper_image` in `coolify-server/roles/backup/files/catalyst-backup` |
 
 The target keeps one virtualenv per requirements hash under `/opt/catalyst/ansible/`, so changing
 either requirements file makes the next `provision` build a new one.
@@ -281,8 +294,8 @@ on printing no `ERROR` line.
 
 To bump the helper image: pull the new tag, take its index digest (`docker buildx imagetools inspect
 <name>:<tag>`), check that it ships GNU tar and publishes `amd64` and `arm64`, and set the
-`<name>:<tag>@<digest>` reference in both places above (a test keeps them equal). The digest form
-keeps Coolify's docker cleanup from removing the image between runs.
+`<name>:<tag>@<digest>` reference in the script (a test checks its shape). The digest form keeps
+Coolify's docker cleanup from removing the image between runs.
 
 ## Recovery
 

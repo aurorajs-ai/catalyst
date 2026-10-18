@@ -114,7 +114,7 @@
   - the id: 10 symbols of the 31-symbol alphabet, bytes ≥ 248 discarded (fake `od` output);
   - the temp directory removed on success and on each failing step (dump, archive, copy, check), with exit 1, no manifest and a failure line on stderr;
   - retention at 3, 8 and 30 days plus a foreign folder;
-  - the verification method from `backend features`: `check --one-way` with a hash, `check --one-way --download` without one; with `ENCRYPTED=true`, `cryptcheck` with a base hash and `check --one-way --download` on the crypt remote without one; no `--size-only` in any argv;
+  - the verification method from `backend features`: `check --one-way` with a hash, `check --one-way --download` without one; with a `crypt` used remote in the project's rclone configuration, `cryptcheck` with a base hash and `check --one-way --download` on the crypt remote without one; no `--size-only` in any argv;
   - GNU tar exit 1 → the run succeeds with a warning line; exit 2 → exit 1, temp removed, no manifest;
   - retention runs `delete <folder>/` plus `rmdirs <folder>/` only on folders its own `lsf` listed in the run, never `purge`;
   - the failure cleanup: a failure at the dump or an archive makes no `delete`/`rmdirs` call; a failure after the upload started removes exactly the new folder;
