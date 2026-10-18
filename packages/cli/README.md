@@ -517,7 +517,7 @@ Prefer SFTP. It uses one port that works behind firewalls and NAT, and the serve
 **The SFTP `host_key`.** It is the line `ssh-keyscan` prints for the destination, which you verify once:
 
 ```bash
-ssh-keyscan -p 22 backups.example.com > host_key.txt      # add -t ed25519 to get one key type
+ssh-keyscan -q -p 22 backups.example.com > host_key.txt   # -q drops the version comments; add -t ed25519 to get one key type
 ssh-keygen -lf host_key.txt                                # prints the fingerprint
 ```
 
@@ -581,7 +581,7 @@ Each needs `--env`, an environment that declares `backups`, and a `coolify` prov
 4. makes each uploads volume exactly as in the copy: files that are not in the copy are removed;
 5. starts the backend.
 
-An unknown or malformed id changes nothing. If a step after the stop fails, the restore still starts the backend, removes the temporary directory and exits non-zero naming the step. No scheduled or on-demand copy of that environment runs during a restore. Running it again with the same copy is safe. Coolify's import refuses dumps over 10 GiB, so a larger database cannot be restored this way. A failed import is reported with its status; the `pg_restore` messages are in the Coolify dashboard.
+An unknown or malformed id changes nothing. If a step after the stop fails, the restore still starts the backend, removes the temporary directory and exits non-zero naming the step. No scheduled or on-demand copy of that environment runs during a restore. Running it again with the same copy is safe. Coolify's import refuses dumps over 10 GiB, so a larger database cannot be restored this way. A failed import is reported with its status; the `pg_restore` messages are in the Coolify dashboard. Starting the backend is a Coolify deployment, which pulls the image again: the server's registry credential must still be valid, or the restore ends with `start failed` and the backend stopped. The cause is in that deployment's log in the Coolify dashboard; after a new `CATALYST_GHCR_TOKEN` and `catalyst provision`, run the restore again.
 
 ### Where to look
 

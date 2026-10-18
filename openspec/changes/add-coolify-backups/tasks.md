@@ -198,7 +198,7 @@
 
 ## 8. Documentation and skill pointer
 
-- [ ] 8.1 Write the "Backups" section of the guide in `packages/cli/README.md`, following the spec's documentation requirement:
+- [x] 8.1 Write the "Backups" section of the guide in `packages/cli/README.md`, following the spec's documentation requirement:
   - the five types, with the inline `aurora.yaml` blocks and the SFTP-over-FTPS recommendation and its reason;
   - the SFTP `host_key`: `ssh-keyscan -p <port> <host>`, comparing its fingerprint (`ssh-keygen -lf`) with the one the destination's provider publishes, and what to do when the key changes;
   - what a copy holds (`db+files` or `files`, by `back.database`);
@@ -212,7 +212,7 @@
   - a live volume archived while the backend writes: a file changed during the read is logged as a warning, not a failure;
   - a failed restore import reports its status, and the `pg_restore` messages are in the Coolify dashboard.
 
-  Verify that every command in it is run in task 9.5
+  Verify that every command in it is run in task 9.5 Evidence (2026-10-18): every command of the guide ran in 9.5 (design.md "Final run [task 9.5]"); 9.5 corrected `ssh-keyscan -q` and added the registry-credential note.
 - [x] 8.2 Update `packages/cli/ansible/README.md`: the `backup` role in the role list and the commands paragraph; a "Backup contract" section (the layout, the id, the server paths, the units, the entry point and its exit codes, what a replacement must keep); the rclone and helper-image pins in the bump table, with the bump steps; the harness command. Verify that the paths it cites exist
 - [x] 8.3 Update `packages/cli/CLAUDE.md`, in present state only:
   - the "Provision Module" section: the domain, ports and adapters lists, the backup step, the credentials line with the `CATALYST_BACKUP_*` variables;
@@ -245,14 +245,14 @@
   - `provision audit` prints the last successful copy, and "no successful copy yet" before the first.
 - [x] 9.3 Restore on a VM: take a copy, then change a row, add an uploaded file and delete another, then run `catalyst backup restore --env prod --copy <id>`. Verify that the row and both files are as in the copy, that the backend is `running:healthy` and `/api/health` answers 200, and that no restore directory remains. Repeat with an environment without `back.database` (a `files` copy): `list` shows `files`, and the restore touches only the volumes. Then verify that an unknown id exits non-zero with the backend still running and nothing changed, and that a corrupt dump (replaced in a copy at the emulator) fails at the import, leaving the database unchanged, the volumes untouched and the backend running
 - [x] 9.4 Two projects on one VM, `alpha` and `beta`, both with `prod` backups. Verify that `beta`'s provision leaves `alpha`'s timer, configuration and state unchanged (timestamps), and that both jobs run at the same minute and both produce complete copies. During every run of 9.1–9.4, sample `ps -eo args` on the laptop and the VM, and search `aurora-deploy.log`, the console output and `journalctl` for every destination secret, the encryption password and the restore token. Verify that there are 0 occurrences (AC3, secrets)
-- [ ] 9.5 On the owner's public server (`194.164.160.215`, Ubuntu 26.04), with the real destination of task 1.2 (SFTP at the owner's storage provider, with its `host_key` verified once), follow only the 8.1 guide on the existing deployed project. Verify:
+- [x] 9.5 On the owner's public server (`194.164.160.215`, Ubuntu 26.04), with the real destination of task 1.2 (SFTP at the owner's storage provider, with its `host_key` verified once), follow only the 8.1 guide on the existing deployed project. Verify:
   - a scheduled copy happens at a near schedule;
   - nothing is left on the server after it;
   - `catalyst backup list` shows it;
   - a data change (a row and an uploaded file) followed by `catalyst backup restore` of the copy brings back the row and removes the file, with the backend healthy at its public URL (AC1, AC2);
   - no step outside the guide was needed.
 
-  Record the evidence and the durations under design.md M9
+  Record the evidence and the durations under design.md M9 Evidence (2026-10-18): design.md "Final run [task 9.5]": scheduled copy gjavrkzncs to HiDrive in 11 s, nothing left on the server, `list` in 3 s, restore in 29 s removed the added row and file, `/api/health` 200. One restore failed at the start on an invalid GHCR credential, outside the backup path; the guide now names it.
 
 ## 10. Closing gates
 
