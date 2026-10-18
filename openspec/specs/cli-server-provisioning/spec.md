@@ -5,11 +5,11 @@ Lets a developer bring any SSH-reachable Ubuntu server to the same hardened, Coo
 ## Requirements
 
 ### Requirement: Deployment provider is declared, never inferred
-`catalyst provision` and `catalyst provision audit` SHALL read the deployment provider from `deployment.provider` in the root `aurora.yaml`. The accepted values are `plesk` and `coolify`. When the key is absent or holds any other value, both commands MUST fail before any network or remote action, with an error that names the key and lists the accepted values. Commands that do not provision (`deploy`, `env`, `sheets`, `pipeline`) MUST NOT require the key.
+`catalyst provision` and `catalyst provision audit` SHALL read the deployment provider from `deployment.provider` in the root `aurora.yaml`. The only accepted value is `coolify`. When the key is absent or holds any other value, both commands MUST fail before any network or remote action, with an error that names the key and lists the accepted values. Commands that do not provision (`deploy`, `env`, `sheets`, `pipeline`) MUST NOT require the key.
 
 #### Scenario: Missing provider
 - **WHEN** the developer runs `catalyst provision` with an `aurora.yaml` that has no `deployment.provider`
-- **THEN** the command exits non-zero without contacting any server, and the error names `deployment.provider` and the values `plesk` and `coolify`
+- **THEN** the command exits non-zero without contacting any server, and the error names `deployment.provider` and the value `coolify`
 
 #### Scenario: Unknown provider
 - **WHEN** `deployment.provider` is `azure`
@@ -18,13 +18,6 @@ Lets a developer bring any SSH-reachable Ubuntu server to the same hardened, Coo
 #### Scenario: Other commands unaffected
 - **WHEN** the developer runs `catalyst deploy --env dev --dry-run` with an `aurora.yaml` that has no `deployment` section
 - **THEN** the command behaves exactly as before this change
-
-### Requirement: Plesk provisioning is unchanged
-When `deployment.provider` is `plesk`, `catalyst provision` SHALL run the same DNS, hosting and CI/CD sequence, with the same flags, credentials and output, that it ran before this change.
-
-#### Scenario: Plesk project after adding the provider key
-- **WHEN** a project that provisioned on Plesk adds `deployment.provider: plesk` and runs `catalyst provision --env dev`
-- **THEN** the same Plesk, IONOS and GitHub operations run in the same order as before
 
 ### Requirement: Coolify deployment declaration is validated
 When `deployment.provider` is `coolify`, the CLI SHALL require these declarations: `deployment.coolify.version` (an exact Coolify version), `deployment.coolify.admin.username`, `deployment.coolify.admin.email` (an address with one `@`, a local part and a domain containing a dot), `deployment.host.automatic_reboot` (a `HH:MM` time or `false`), `deployment.host.docker_address_pool` (an IPv4 CIDR for Docker networks), and for every server in scope `host`, `ssh.user` and `ssh.private_key` (a path to a private key file). `ssh.port` defaults to 22, the only default allowed, and when declared it MUST be an integer from 1 to 65535. Every missing or malformed declaration MUST be reported, all of them in one error, before any remote action.
