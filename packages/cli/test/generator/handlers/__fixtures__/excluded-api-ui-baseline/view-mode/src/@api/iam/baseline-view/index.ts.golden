@@ -1,0 +1,69 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+// 1 - export DTOs
+export { IamBaselineViewDto } from './dto/iam-baseline-view.dto.js';
+export { IamCreateBaselineViewDto } from './dto/iam-create-baseline-view.dto.js';
+export { IamUpdateBaselineViewByIdDto } from './dto/iam-update-baseline-view-by-id.dto.js';
+export { IamUpdateBaselineViewsDto } from './dto/iam-update-baseline-views.dto.js';
+
+// 2 - export controllers
+export {
+    IamCreateBaselineViewController,
+        IamPaginateBaselineViewsController,
+      IamGetBaselineViewsController,
+        IamFindBaselineViewByIdController,
+      IamFindBaselineViewController,
+      IamUpdateBaselineViewByIdController,
+          IamDeleteBaselineViewByIdController,
+              };
+
+// 3 - export resolvers
+export {
+    IamCreateBaselineViewResolver,
+        IamPaginateBaselineViewsResolver,
+      IamGetBaselineViewsResolver,
+        IamFindBaselineViewByIdResolver,
+      IamFindBaselineViewResolver,
+      IamUpdateBaselineViewByIdResolver,
+          IamDeleteBaselineViewByIdResolver,
+              };
+
+// 4 - import controllers
+import { IamCreateBaselineViewController } from './controllers/iam-create-baseline-view.controller.js';
+import { IamPaginateBaselineViewsController } from './controllers/iam-paginate-baseline-views.controller.js';
+import { IamGetBaselineViewsController } from './controllers/iam-get-baseline-views.controller.js';
+import { IamFindBaselineViewByIdController } from './controllers/iam-find-baseline-view-by-id.controller.js';
+import { IamFindBaselineViewController } from './controllers/iam-find-baseline-view.controller.js';
+import { IamUpdateBaselineViewByIdController } from './controllers/iam-update-baseline-view-by-id.controller.js';
+import { IamDeleteBaselineViewByIdController } from './controllers/iam-delete-baseline-view-by-id.controller.js';
+
+// 5 - import resolvers
+import { IamCreateBaselineViewResolver } from './resolvers/iam-create-baseline-view.resolver.js';
+import { IamPaginateBaselineViewsResolver } from './resolvers/iam-paginate-baseline-views.resolver.js';
+import { IamGetBaselineViewsResolver } from './resolvers/iam-get-baseline-views.resolver.js';
+import { IamFindBaselineViewByIdResolver } from './resolvers/iam-find-baseline-view-by-id.resolver.js';
+import { IamFindBaselineViewResolver } from './resolvers/iam-find-baseline-view.resolver.js';
+import { IamUpdateBaselineViewByIdResolver } from './resolvers/iam-update-baseline-view-by-id.resolver.js';
+import { IamDeleteBaselineViewByIdResolver } from './resolvers/iam-delete-baseline-view-by-id.resolver.js';
+
+export const IamBaselineViewApiControllers = [
+      IamCreateBaselineViewController,
+        IamPaginateBaselineViewsController,
+      IamGetBaselineViewsController,
+        IamFindBaselineViewByIdController,
+      IamFindBaselineViewController,
+      IamUpdateBaselineViewByIdController,
+          IamDeleteBaselineViewByIdController,
+              ];
+
+export const IamBaselineViewApiResolvers = [
+    IamCreateBaselineViewResolver,
+        IamPaginateBaselineViewsResolver,
+      IamGetBaselineViewsResolver,
+        IamFindBaselineViewByIdResolver,
+      IamFindBaselineViewResolver,
+      IamUpdateBaselineViewByIdResolver,
+          IamDeleteBaselineViewByIdResolver,
+              ];

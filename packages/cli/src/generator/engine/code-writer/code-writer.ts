@@ -1210,20 +1210,27 @@ export class CodeWriter {
     ): ObjectLiteralExpression | undefined =>
       findRouteElementsByPath(path)[0];
 
-    // Codegen ownership: a detail route is OURS only if its `loadComponent`
-    // points at THIS module's detail component. A hand-written custom route
-    // sharing the same `path` (e.g. a bespoke onboarding wizard mounted at
-    // `<module>/new`) must never be deleted during reconciliation.
-    const isOwnedDetailRoute = (element: ObjectLiteralExpression): boolean => {
+    // Codegen ownership: a detail or list route is OURS only if its
+    // `loadComponent` points at THIS module's detail or list component. A
+    // hand-written custom route sharing the same `path` (e.g. a bespoke
+    // onboarding wizard mounted at `<module>/new`) must never be deleted
+    // during reconciliation.
+    const isOwnedRoute = (
+      element: ObjectLiteralExpression,
+      component: 'detail' | 'list',
+    ): boolean => {
       const loadComponentProp = element.getProperty('loadComponent') as
         PropertyAssignment | undefined;
       const text = loadComponentProp?.getInitializer()?.getText();
       return (
         text?.includes(
-          `./${modKebab}/features/${modKebab}-detail.component`,
+          `./${modKebab}/features/${modKebab}-${component}.component`,
         ) ?? false
       );
     };
+
+    const isOwnedDetailRoute = (element: ObjectLiteralExpression): boolean =>
+      isOwnedRoute(element, 'detail');
 
     // Insert new elements before a trailing wildcard (`path: '**'`) catch-all
     // route when present — appending after it would put this module's routes
@@ -1247,7 +1254,20 @@ export class CodeWriter {
 
     // ── List route: insert-if-missing, NEVER rewritten if present — it may
     // carry user customizations (guards, extra data). Shared by both modes.
-    if (!findRouteElementByPath(modKebab)) {
+    // `paginate` excluded (ui): the resolvers template emits no ListResolver
+    // and the list component is not written, so an owned list route is
+    // removed like the owned detail routes below; a hand-written route at the
+    // same path stays.
+    const paginateExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'paginate',
+      'ui',
+    );
+    if (paginateExcluded) {
+      for (const element of findRouteElementsByPath(modKebab)) {
+        if (isOwnedRoute(element, 'list')) routesArray.removeElement(element);
+      }
+    } else if (!findRouteElementByPath(modKebab)) {
       addRouteElement(
         `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
       );
@@ -1282,6 +1302,16 @@ export class CodeWriter {
       'ui',
     );
 
+    // The edit routes resolve through `<mod>DetailResolver`, which the
+    // resolvers template emits only while `findById` is not excluded (ui).
+    // The detail component itself is not written without `findById` either,
+    // so then NO detail route may remain, `/new` included.
+    const findByIdExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'findById',
+      'ui',
+    );
+
     const expectedDetailPaths: string[] = (
       this.detailMode === DETAIL_MODE.DIALOG
         ? []
@@ -1289,6 +1319,8 @@ export class CodeWriter {
           ? allDetailPaths
           : [`${modKebab}/new`, `${modKebab}/edit/:id`]
     ).filter((path) => {
+      if (findByIdExcluded) return false;
+
       if (createExcluded && (path === `${modKebab}/new` || path === `${modKebab}/new/:id/:langId`)) {
         return false;
       }

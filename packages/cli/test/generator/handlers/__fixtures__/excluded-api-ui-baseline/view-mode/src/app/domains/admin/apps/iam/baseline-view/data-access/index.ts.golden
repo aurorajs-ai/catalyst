@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-view.aurora.yaml
+ */
+export * from './baseline-view.graphql';
+export * from './baseline-view.list-config';
+export * from './baseline-view.detail-config';
+export * from './baseline-view.resolvers';

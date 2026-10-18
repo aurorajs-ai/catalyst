@@ -1,0 +1,44 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDeleteBaselineDialogsService } from '@app/iam/baseline-dialog/application/delete/iam-delete-baseline-dialogs.service.js';
+import { IamGetBaselineDialogsService } from '@app/iam/baseline-dialog/application/get/iam-get-baseline-dialogs.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-dialog/domain/index.js';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamDeleteBaselineDialogsHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteService: IamDeleteBaselineDialogsService,
+    private readonly getService: IamGetBaselineDialogsService,
+  ) {}
+
+  @EmitEvent('iam.baselineDialog.deleted')
+  @Format(IamBaselineSampleFieldSchema)
+  async main(
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineDialog[]>
+  {
+    const baselineDialogs = await this.getService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    await this.deleteService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    return baselineDialogs;
+  }
+}

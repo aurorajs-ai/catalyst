@@ -1,0 +1,126 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import gql from 'graphql-tag';
+import { type TypedDocumentNode } from '@apollo/client/core';
+import { type IamBaselineSampleFieldsFragment, type IamCreateBaselineViewMutation, type IamCreateBaselineViewMutationVariables, type IamDeleteBaselineViewByIdMutation, type IamDeleteBaselineViewByIdMutationVariables, type IamFindBaselineViewByIdQuery, type IamFindBaselineViewByIdQueryVariables, type IamFindBaselineViewQuery, type IamFindBaselineViewQueryVariables, type IamGetBaselineViewsQuery, type IamGetBaselineViewsQueryVariables, type IamPaginateBaselineViewsQuery, type IamPaginateBaselineViewsQueryVariables, type IamUpdateBaselineViewByIdMutation, type IamUpdateBaselineViewByIdMutationVariables } from '@src/src/app/aurora.types';
+
+export const iamBaselineSampleFields: TypedDocumentNode<IamBaselineSampleFieldsFragment, unknown> = gql`
+  fragment IamBaselineSampleFields on IamBaselineSample {
+  name
+  code
+  isActive
+  }
+`;
+
+// default methods
+export const paginationQuery: TypedDocumentNode<IamPaginateBaselineViewsQuery, IamPaginateBaselineViewsQueryVariables> = gql`
+  query IamPaginateBaselineViews (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: iamPaginateBaselineViews (
+      query: $query
+      constraint: $constraint
+    ) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery: TypedDocumentNode<IamGetBaselineViewsQuery, IamGetBaselineViewsQueryVariables> = gql`
+  query IamGetBaselineViews (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: iamGetBaselineViews (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const findByIdQuery: TypedDocumentNode<IamFindBaselineViewByIdQuery, IamFindBaselineViewByIdQueryVariables> = gql`
+  query IamFindBaselineViewById (
+    $id: ID
+    $constraint: QueryStatementInput
+  ) {
+    object: iamFindBaselineViewById (
+      id: $id
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const findQuery: TypedDocumentNode<IamFindBaselineViewQuery, IamFindBaselineViewQueryVariables> = gql`
+  query IamFindBaselineView (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    object: iamFindBaselineView (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const createMutation: TypedDocumentNode<IamCreateBaselineViewMutation, IamCreateBaselineViewMutationVariables> = gql`
+  mutation IamCreateBaselineView (
+    $payload: IamCreateBaselineViewInput!
+  ) {
+    iamCreateBaselineView (
+      payload: $payload
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+
+export const updateByIdMutation: TypedDocumentNode<IamUpdateBaselineViewByIdMutation, IamUpdateBaselineViewByIdMutationVariables> = gql`
+  mutation IamUpdateBaselineViewById (
+    $payload: IamUpdateBaselineViewByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    iamUpdateBaselineViewById (
+      payload: $payload
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+
+export const deleteByIdMutation: TypedDocumentNode<IamDeleteBaselineViewByIdMutation, IamDeleteBaselineViewByIdMutationVariables> = gql`
+  mutation IamDeleteBaselineViewById (
+    $id: ID!
+    $constraint: QueryStatementInput
+  ) {
+    iamDeleteBaselineViewById (
+      id: $id
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+

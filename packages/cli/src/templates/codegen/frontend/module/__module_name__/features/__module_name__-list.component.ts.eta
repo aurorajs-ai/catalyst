@@ -36,13 +36,17 @@
   // code-writer no longer emits (create excluded) or a mutation the backend
   // never implements is a dead click, not a harmless no-op. Gates ONLY the
   // New button + (dialog mode) its onNew() handler.
-  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui');
+  /* New and Edit both open the detail side (the routed detail shell, or the aggregate
+     shell of the dialog), which needs `findById` in the `ui` layer: without it neither
+     affordance exists, the same way an excluded `create` / `updateById` removes its own. */
+  const detailAvailable = it.filters.isDetailAvailable(it.schema);
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !detailAvailable;
   // judgment-day follow-up (static-graphql-documents dual review): the SAME
   // rationale applies to `updateById` — the lápiz/Edit affordance (cell
   // wiring, dialog-mode fetch-and-open-edit, view-mode navigate-to-edit-route)
   // is gated independently. `deleteById` has its OWN independent gate
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and

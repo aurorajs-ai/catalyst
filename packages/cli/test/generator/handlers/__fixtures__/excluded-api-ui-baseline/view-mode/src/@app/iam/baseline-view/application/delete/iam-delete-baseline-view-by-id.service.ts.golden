@@ -1,0 +1,40 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamDrizzleBaselineViewRepository } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDeleteBaselineViewByIdService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineViewRepository,
+  ) {}
+
+  async main(
+        id: string,
+        constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    const baselineView = await this.repository
+      .findById(
+                id,
+                {
+          constraint,
+          handlerMeta,
+                  },
+      );
+
+    await this.repository
+      .deleteById(
+                baselineView.id,
+                {
+          deleteOptions: handlerMeta?.repositoryOptions,
+          handlerMeta,
+                  },
+      );
+  }
+}

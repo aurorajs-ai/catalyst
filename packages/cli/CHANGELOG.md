@@ -74,6 +74,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command prints `⚠ Skipped N existing file(s). Re-run with --force to
   overwrite them.`
 
+- **`excludedOperations` — `rest` and `graphql` layers, and six more operations
+  in the path table.** A layer-qualified entry (`{ operation, layers }`) now
+  accepts five layers: `rest` (REST controller and REST DTO), `graphql`
+  (resolver and its SDL field), `app` (handler and service), `ui` (frontend)
+  and `api`, which stays valid as the shorthand for `rest` plus `graphql`, so
+  an existing `layers: [api, ui]` entry generates the same output for every
+  operation whose artifact set did not change; `create` is the exception,
+  because `api` now also drops its REST DTO. One
+  transport of an operation can be retired while the other stays live, for
+  example `{ operation: paginate, layers: [rest] }`. `find`, `findById`,
+  `get`, `paginate`, `updateById` and `deleteById` now have their controller,
+  resolver, handler and service in the path table, and the `create` entry
+  gains its REST DTO under `rest`. The `createBatch` REST controller imports
+  the `create` DTO, so excluding `rest` of `create` without `createBatch`
+  fails at the consumer's type check. The `aurora-2.0` JSON schema accepts the
+  new layer names. See the `excludedOperations` section of
+  `catalyst-schema/types-reference.md`.
+
 ### Removed
 
 - **Stale `iam` and `o-auth` standalone installers** (`installers/iam.ts`,
@@ -86,6 +104,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   existed for it.
 
 ### Changed
+
+- **BREAKING — a plain `excludedOperations` string now removes the `@app`
+  handler and service of `find`, `findById`, `get`, `paginate`, `updateById`
+  and `deleteById`, and the REST DTO of `create`; a `create` entry qualified
+  with `api` or `rest` drops that DTO too.** Those operations had no
+  entry in the path table, so excluding them as a plain string retired nothing
+  in the backend; a plain string means every layer the operation has, and now
+  those operations have `rest`, `graphql` and `app`. Migration: where another
+  handler, a `@bridges` adapter or a seeder still imports the operation's
+  service, replace the plain entry with the layers that keep `app`, for example
+  `{ operation: findById, layers: [api, ui] }`. For `create`, keep
+  `createBatch` excluded as well (its controller imports the `create` DTO), or
+  exclude only `graphql`. Files that regeneration stops
+  emitting are not deleted by the CLI; delete them by hand.
+
+- **Frontend list and detail components, and their routes, follow the `ui`
+  exclusion of `paginate` and `findById`.** `<MOD>_LIST_CONFIG` omits
+  `queryPagination` and `<MOD>_DETAIL_CONFIG` omits `queryObject` when those
+  reads are excluded, and the composables the components call require them.
+  Now no list component is written (and the barrel exports none) when
+  `paginate` is excluded for `ui`, and no detail component when `findById` is.
+  Without `findById` every detail route goes too, `/new` included, the list
+  loses its New and Edit affordances and, in `dialog` mode, falls back to the
+  plain list composable and emits no form component. On regeneration, a list
+  route the generator owns is removed when `paginate` becomes excluded, as the
+  owned detail routes already were; a hand-written route at the same path
+  stays. Files that regeneration stops emitting are not deleted by the CLI.
 
 - **`catalyst generate` — TTY-aware `.origin` review.** After a run that
   produces one or more `.origin` files, `generate` now resolves an effective

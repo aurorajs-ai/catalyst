@@ -1,0 +1,70 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/baseline-dialog.aurora.yaml
+
+type IamBaselineSample {
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamCreateBaselineDialogInput
+{
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamUpdateBaselineDialogByIdInput {
+  id: ID!
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input IamUpdateBaselineDialogsInput {
+  id: ID
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  iamFindBaselineDialog(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamFindBaselineDialogById(
+    id: ID
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamGetBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamPaginateBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+}
+
+type Mutation {
+  iamCreateBaselineDialog(
+    payload: IamCreateBaselineDialogInput!
+  ): IamBaselineSample
+
+  iamUpdateBaselineDialogById(
+    payload: IamUpdateBaselineDialogByIdInput!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamDeleteBaselineDialogById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+}

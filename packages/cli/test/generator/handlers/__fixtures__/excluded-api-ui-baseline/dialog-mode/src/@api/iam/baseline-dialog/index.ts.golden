@@ -1,0 +1,69 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+// 1 - export DTOs
+export { IamBaselineDialogDto } from './dto/iam-baseline-dialog.dto.js';
+export { IamCreateBaselineDialogDto } from './dto/iam-create-baseline-dialog.dto.js';
+export { IamUpdateBaselineDialogByIdDto } from './dto/iam-update-baseline-dialog-by-id.dto.js';
+export { IamUpdateBaselineDialogsDto } from './dto/iam-update-baseline-dialogs.dto.js';
+
+// 2 - export controllers
+export {
+    IamCreateBaselineDialogController,
+        IamPaginateBaselineDialogsController,
+      IamGetBaselineDialogsController,
+        IamFindBaselineDialogByIdController,
+      IamFindBaselineDialogController,
+      IamUpdateBaselineDialogByIdController,
+          IamDeleteBaselineDialogByIdController,
+              };
+
+// 3 - export resolvers
+export {
+    IamCreateBaselineDialogResolver,
+        IamPaginateBaselineDialogsResolver,
+      IamGetBaselineDialogsResolver,
+        IamFindBaselineDialogByIdResolver,
+      IamFindBaselineDialogResolver,
+      IamUpdateBaselineDialogByIdResolver,
+          IamDeleteBaselineDialogByIdResolver,
+              };
+
+// 4 - import controllers
+import { IamCreateBaselineDialogController } from './controllers/iam-create-baseline-dialog.controller.js';
+import { IamPaginateBaselineDialogsController } from './controllers/iam-paginate-baseline-dialogs.controller.js';
+import { IamGetBaselineDialogsController } from './controllers/iam-get-baseline-dialogs.controller.js';
+import { IamFindBaselineDialogByIdController } from './controllers/iam-find-baseline-dialog-by-id.controller.js';
+import { IamFindBaselineDialogController } from './controllers/iam-find-baseline-dialog.controller.js';
+import { IamUpdateBaselineDialogByIdController } from './controllers/iam-update-baseline-dialog-by-id.controller.js';
+import { IamDeleteBaselineDialogByIdController } from './controllers/iam-delete-baseline-dialog-by-id.controller.js';
+
+// 5 - import resolvers
+import { IamCreateBaselineDialogResolver } from './resolvers/iam-create-baseline-dialog.resolver.js';
+import { IamPaginateBaselineDialogsResolver } from './resolvers/iam-paginate-baseline-dialogs.resolver.js';
+import { IamGetBaselineDialogsResolver } from './resolvers/iam-get-baseline-dialogs.resolver.js';
+import { IamFindBaselineDialogByIdResolver } from './resolvers/iam-find-baseline-dialog-by-id.resolver.js';
+import { IamFindBaselineDialogResolver } from './resolvers/iam-find-baseline-dialog.resolver.js';
+import { IamUpdateBaselineDialogByIdResolver } from './resolvers/iam-update-baseline-dialog-by-id.resolver.js';
+import { IamDeleteBaselineDialogByIdResolver } from './resolvers/iam-delete-baseline-dialog-by-id.resolver.js';
+
+export const IamBaselineDialogApiControllers = [
+      IamCreateBaselineDialogController,
+        IamPaginateBaselineDialogsController,
+      IamGetBaselineDialogsController,
+        IamFindBaselineDialogByIdController,
+      IamFindBaselineDialogController,
+      IamUpdateBaselineDialogByIdController,
+          IamDeleteBaselineDialogByIdController,
+              ];
+
+export const IamBaselineDialogApiResolvers = [
+    IamCreateBaselineDialogResolver,
+        IamPaginateBaselineDialogsResolver,
+      IamGetBaselineDialogsResolver,
+        IamFindBaselineDialogByIdResolver,
+      IamFindBaselineDialogResolver,
+      IamUpdateBaselineDialogByIdResolver,
+          IamDeleteBaselineDialogByIdResolver,
+              ];
