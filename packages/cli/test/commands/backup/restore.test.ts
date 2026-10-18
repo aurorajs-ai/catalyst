@@ -82,7 +82,7 @@ describe('backup restore', () => {
       await failureOf(() => restore(['--config', writeBackupConfig(dir), '--env', 'dev', '--copy', COPY_ID])),
     ).to.contain('environments.dev.backups');
     expect(
-      await failureOf(() => restore(['--config', writeBackupConfig(dir, 'plesk'), '--env', 'prod', '--copy', COPY_ID])),
+      await failureOf(() => restore(['--config', writeBackupConfig(dir, 'azure'), '--env', 'prod', '--copy', COPY_ID])),
     ).to.contain('coolify');
     expect(server.calls).to.have.length(0);
   });

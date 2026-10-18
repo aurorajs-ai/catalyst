@@ -23,21 +23,10 @@ A new CLI generated with oclif
 * [Dry run — show what would be pushed without executing](#dry-run--show-what-would-be-pushed-without-executing)
 * [Custom config path](#custom-config-path)
 * [Provision Setup](#provision-setup)
-* [Global passwords (used as fallback for all environments)](#global-passwords-used-as-fallback-for-all-environments)
-* [Per-environment passwords (take priority over global)](#per-environment-passwords-take-priority-over-global)
-* [DEV_FTP_PASSWORD=dev-ftp-pass](#dev_ftp_passworddev-ftp-pass)
-* [PROD_FTP_PASSWORD=prod-ftp-pass](#prod_ftp_passwordprod-ftp-pass)
-* [DEV_DB_PASSWORD=dev-db-pass](#dev_db_passworddev-db-pass)
-* [PROD_DB_PASSWORD=prod-db-pass](#prod_db_passwordprod-db-pass)
-* [1. Generate key (one time per machine)](#1-generate-key-one-time-per-machine)
-* [2. Copy to server (will ask for root password)](#2-copy-to-server-will-ask-for-root-password)
-* [3. Verify](#3-verify)
-* [Provision all environments (passwords from .env)](#provision-all-environments-passwords-from-env)
+* [Provision all environments](#provision-all-environments)
 * [Provision only dev](#provision-only-dev)
-* [Provision only prod backend](#provision-only-prod-backend)
-* [Provision only frontend (all environments)](#provision-only-frontend-all-environments)
-* [Skip DNS and CI/CD (applies to all plans)](#skip-dns-and-cicd-applies-to-all-plans)
-* [Pass passwords inline (overrides .env)](#pass-passwords-inline-overrides-env)
+* [Also upgrade every installed package (can restart Docker, Coolify and the applications)](#also-upgrade-every-installed-package-can-restart-docker-coolify-and-the-applications)
+* [Read-only drift check](#read-only-drift-check)
 * [Deploy to Coolify](#deploy-to-coolify)
 * [edit .env.prod, then:](#edit-envprod-then)
 * [declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod](#declare-aurorayaml-create-the-age-key-and-sopsyaml-write-backendenvprod)
@@ -181,86 +170,29 @@ Internally, the command runs `git push origin {source}:environments/{env}` for e
 
 # Provision Setup
 
-## Prerequisites
-
-### 1. Environment variables
-
-Create a `.env` file in your project root (next to `aurora.yaml`):
-
-```env
-IONOS_API_KEY=prefix.secret
-PLESK_API_KEY=your-plesk-api-key
-PLESK_HOST=plesk.yourserver.com
-PLESK_SSH_KEY=~/.ssh/plesk.yourserver.com
-PLESK_SSH_USER=root
-
-# Global passwords (used as fallback for all environments)
-FTP_PASSWORD=your-ftp-password
-DB_PASSWORD=your-db-password
-
-# Per-environment passwords (take priority over global)
-# DEV_FTP_PASSWORD=dev-ftp-pass
-# PROD_FTP_PASSWORD=prod-ftp-pass
-# DEV_DB_PASSWORD=dev-db-pass
-# PROD_DB_PASSWORD=prod-db-pass
-```
-
-### 2. SSH access to Plesk server
-
-The deploy key installation on the Plesk server requires SSH access. If SSH is not available, the CLI will show a warning with the public key to install manually — it does not block the deployment.
-
-To set up SSH access, generate a key named after the server and copy it:
-
-```bash
-# 1. Generate key (one time per machine)
-ssh-keygen -t ed25519 -C "aurora-cli@PLESK_HOST" -f ~/.ssh/PLESK_HOST -N ""
-
-# 2. Copy to server (will ask for root password)
-ssh-copy-id -i ~/.ssh/PLESK_HOST.pub root@PLESK_HOST
-
-# 3. Verify
-ssh -i ~/.ssh/PLESK_HOST root@PLESK_HOST "echo OK"
-```
-
-Replace `PLESK_HOST` with your actual server hostname (e.g., `s14.beopen.cloud`).
-
-Then add the key path to your `.env`:
-
-```env
-PLESK_SSH_KEY=~/.ssh/PLESK_HOST
-```
-
-### 3. Project config
-
-Copy `aurora.example.yaml` to `aurora.yaml` in your project and fill in your values.
+`catalyst provision` prepares a Coolify server and its applications from `aurora.yaml` (`deployment.provider: coolify`). Copy `aurora.example.yaml` to `aurora.yaml` in your project, fill in your values, and follow "Deploy to Coolify" below for the prerequisites and the environment variables each step reads.
 
 ## Usage
 
 ```bash
-# Provision all environments (passwords from .env)
+# Provision all environments
 catalyst provision
 
 # Provision only dev
 catalyst provision --env dev
 
-# Provision only prod backend
-catalyst provision --env prod --target back
+# Also upgrade every installed package (can restart Docker, Coolify and the applications)
+catalyst provision --env dev --full-upgrade
 
-# Provision only frontend (all environments)
-catalyst provision --target front
-
-# Skip DNS and CI/CD (applies to all plans)
-catalyst provision --skip-dns --skip-cicd
-
-# Pass passwords inline (overrides .env)
-catalyst provision --ftp-password s3cret --db-password dbpass
+# Read-only drift check
+catalyst provision audit --env dev
 ```
 
-GitHub secrets and variables are prefixed with `ENV_TARGET_` (e.g., `DEV_BACK_SSH_PRIVATE_KEY`, `PROD_FRONT_SERVER_HOST`).
+GitHub secrets and variables are prefixed with the upper-case environment name, with `-` replaced by `_` (e.g., `PROD_DEPLOY_SSH_KEY`, `PROD_DEPLOY_SSH_HOST`; the environment `pre-prod` gives `PRE_PROD_DEPLOY_SSH_KEY`).
 
 # Deploy to Coolify
 
-This guide takes a project from `catalyst new` and `catalyst add identity` to a frontend and a backend running on a Coolify server that `catalyst provision` prepares. It uses the `coolify` provider; the Plesk flow is described in "Provision Setup" above.
+This guide takes a project from `catalyst new` and `catalyst add identity` to a frontend and a backend running on a Coolify server that `catalyst provision` prepares. It uses the `coolify` provider.
 
 **CLI version.** The guide needs the release of the CLI that includes the `catalyst provision` application layer for the `coolify` provider. `catalyst --version` prints the installed release; the install line in "Usage" above installs the latest published one.
 

@@ -41,7 +41,7 @@ export default [
   {
     files: ['src/deploy/adapters/**/*.ts'],
     rules: {
-      // External APIs (Plesk, IONOS) require snake_case field names
+      // External APIs (IONOS) require snake_case field names
       camelcase: 'off',
       // fetch is stable in Node 18+; the lint rule hasn't caught up
       'n/no-unsupported-features/node-builtins': 'off',

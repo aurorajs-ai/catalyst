@@ -1,20 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
-import type { DatabaseType, DnsRecordType } from './model.js';
-
 interface RawTargetConfig {
   database?: { name: string; type: string; user: string };
   dir?: string;
-  dns_record_type?: string;
-  dns_value?: string;
   dns_zone?: string;
   domain?: string;
   dot_env_enc?: string;
   env_configuration?: string;
-  ftp_login?: string;
   redis?: boolean;
-  startup_file?: string;
 }
 
 interface RawSshConfig {
@@ -25,7 +19,6 @@ interface RawSshConfig {
 
 interface RawServerConfig {
   host: string;
-  plan: string;
   ssh?: RawSshConfig;
 }
 
@@ -84,26 +77,23 @@ interface RawSheetsConfig {
 interface RawConfig {
   deployment?: RawDeploymentConfig;
   environments: Record<string, RawEnvironmentConfig>;
-  project: { email?: string; name: string; repo: string };
+  project: { name: string; repo: string };
   server: RawServerConfig;
   sheets?: RawSheetsConfig;
 }
 
 export interface TargetConfig {
-  database?: { name: string; type: DatabaseType; user: string };
+  /** `type` stays a string until `resolveDeployment` validates it. */
+  database?: { name: string; type: string; user: string };
   dir?: string;
-  dnsRecordType: DnsRecordType;
-  dnsValue?: string;
-  /** Plesk requires it; the Coolify provider only with `deployment.dns.provider`. */
+  /** Required only with `deployment.dns.provider`. */
   dnsZone?: string;
-  /** Plesk requires it; optional for the Coolify provider (Coolify generates one). */
+  /** Optional: Coolify generates one when it is absent. */
   domain?: string;
   dotEnvEnc?: string;
   envConfiguration?: string;
-  ftpLogin?: string;
-  /** Coolify only: `true` creates a Redis database. Not validated here. */
+  /** `true` creates a Redis database. Not validated here. */
   redis?: boolean;
-  startupFile?: string;
 }
 
 export interface SshConfig {
@@ -114,8 +104,6 @@ export interface SshConfig {
 
 export interface ServerConfig {
   host: string;
-  /** Plesk only: the Coolify provider declares no plan. */
-  plan: string;
   ssh?: SshConfig;
 }
 
@@ -196,7 +184,7 @@ export interface SheetsConfig {
 export interface AuroraConfig {
   deployment?: DeploymentConfig;
   environments: Map<string, EnvironmentConfig>;
-  project: { email?: string; name: string; repo: string };
+  project: { name: string; repo: string };
   server: ServerConfig;
   sheets?: SheetsConfig;
 }
@@ -204,7 +192,6 @@ export interface AuroraConfig {
 function parseServerConfig(raw: RawServerConfig): ServerConfig {
   const server: ServerConfig = {
     host: raw.host,
-    plan: raw.plan,
   };
 
   if (raw.ssh) {
@@ -259,21 +246,17 @@ function parseDeploymentConfig(raw: RawDeploymentConfig): DeploymentConfig {
 function parseTargetConfig(raw: RawTargetConfig): TargetConfig {
   const target: TargetConfig = {
     dir: raw.dir,
-    dnsRecordType: (raw.dns_record_type ?? 'A') as DnsRecordType,
-    dnsValue: raw.dns_value,
     dnsZone: raw.dns_zone,
     domain: raw.domain,
     dotEnvEnc: raw.dot_env_enc,
     envConfiguration: raw.env_configuration,
-    ftpLogin: raw.ftp_login,
     redis: raw.redis,
-    startupFile: raw.startup_file,
   };
 
   if (raw.database) {
     target.database = {
       name: raw.database.name,
-      type: raw.database.type as DatabaseType,
+      type: raw.database.type,
       user: raw.database.user,
     };
   }
@@ -299,7 +282,6 @@ export function loadConfig(configPath: string): AuroraConfig {
   const config: AuroraConfig = {
     environments: new Map(),
     project: {
-      email: raw.project.email,
       name: raw.project.name,
       repo: raw.project.repo,
     },

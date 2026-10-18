@@ -11,7 +11,7 @@ export interface OauthKeys {
 
 /**
  * Reads `<dir>/oauth-{private,public}.key`, generating an RSA pair there first
- * when either file is missing. Shared by the Plesk and Coolify providers.
+ * when either file is missing. Used by the Coolify provider.
  */
 export function readOrGenerateOauthKeys(dir: string): OauthKeys {
   const privPath = join(dir, 'oauth-private.key');

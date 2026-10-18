@@ -3,7 +3,7 @@ import { Command, Flags } from '@oclif/core';
 
 import { loadConfig } from '../../deploy/domain/config.js';
 import { resolveDeployment } from '../../deploy/domain/deployment-resolver.js';
-import { resolveEnvironments } from '../../deploy/domain/plan-builder.js';
+import { resolveEnvironments } from '../../deploy/domain/environments.js';
 import {
   createCoolifyAdapters,
   readCoolifySecrets,
@@ -46,12 +46,6 @@ export default class ProvisionAudit extends Command {
       deployment = resolveDeployment(config, environments);
     } catch (error) {
       return this.error((error as Error).message);
-    }
-
-    if (deployment.provider !== 'coolify') {
-      return this.error(
-        `provision audit supports coolify; deployment.provider is "${deployment.provider}".`,
-      );
     }
 
     let report;

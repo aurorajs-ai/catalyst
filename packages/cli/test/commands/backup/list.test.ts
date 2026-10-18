@@ -77,7 +77,7 @@ describe('backup list', () => {
   });
 
   it('fails for a provider other than coolify', async () => {
-    const message = await failureOf(() => list(['--config', writeBackupConfig(dir, 'plesk'), '--env', 'prod']));
+    const message = await failureOf(() => list(['--config', writeBackupConfig(dir, 'azure'), '--env', 'prod']));
 
     expect(message).to.contain('coolify');
     expect(server.calls).to.have.length(0);
