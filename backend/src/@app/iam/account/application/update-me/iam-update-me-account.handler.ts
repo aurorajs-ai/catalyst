@@ -9,7 +9,10 @@ import { IamUpdateAccountByIdPayload } from '@app/iam/account/application/iam-ac
 import { IamUpdateAccountByIdService } from '@app/iam/account/application/update/iam-update-account-by-id.service.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { iamAssertValidAvatarDataUri } from '@app/iam/shared/index.js';
-import { IamUpdateUserByIdHandler } from '@app/iam/user/index.js';
+import {
+  IamFindUserByUsernamePasswordService,
+  IamUpdateUserByIdHandler,
+} from '@app/iam/user/index.js';
 import {
   ApplySchema,
   EmitEvent,
@@ -18,7 +21,12 @@ import {
   QueryStatement,
   type WhereClause,
 } from '@aurorajs.dev/core-back';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 /** The only keys the owner may write; anything else in the payload is dropped, never forwarded. */
@@ -45,6 +53,7 @@ export class IamUpdateMeAccountHandler {
     private readonly getAccountsService: IamGetAccountsService,
     private readonly updateByIdService: IamUpdateAccountByIdService,
     private readonly updateUserByIdHandler: IamUpdateUserByIdHandler,
+    private readonly findUserByUsernamePasswordService: IamFindUserByUsernamePasswordService,
   ) {}
 
   /**
@@ -53,6 +62,8 @@ export class IamUpdateMeAccountHandler {
    * deliberately not applied: the owner acting on their own data is not the administration API.
    *
    * @rule BR-IAM-ACCOUNT-012 — none of the derived columns can reach this write.
+   * @rule BR-IAM-USER-003 — the current-password check of an email change is a login attempt: a
+   * failure counts toward the lock, and a locked account is refused like a wrong password.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
@@ -81,6 +92,35 @@ export class IamUpdateMeAccountHandler {
 
     if (!existing) {
       throw new NotFoundException(`IamAccount with id: ${currentAccount.id}, not found`);
+    }
+
+    // Only an actual email change asks for the password; the username does not (not declared).
+    if (accountChanges.email && accountChanges.email !== existing.email) {
+      const { currentPassword } = payload;
+
+      // Before the verifier: an empty value would spend a login attempt for nothing.
+      if (!currentPassword) {
+        throw new BadRequestException({
+          statusCode: 400,
+          message: 'currentPassword is required to change the email',
+          translation: 'iam.error.currentPasswordRequired',
+        });
+      }
+
+      // The STORED username, never the requested one; null covers a wrong password and a locked
+      // account alike, so both answer with the same body.
+      const verified = await this.findUserByUsernamePasswordService.main(
+        existing.username,
+        currentPassword,
+      );
+
+      if (!verified) {
+        throw new BadRequestException({
+          statusCode: 400,
+          message: 'The current password is wrong',
+          translation: 'iam.error.wrongCurrentPassword',
+        });
+      }
     }
 
     // #region uniqueness validation (excluding self)
