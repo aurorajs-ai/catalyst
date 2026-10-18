@@ -20,7 +20,7 @@ export class IamDeleteTenantByIdHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-TENANT-001 — a record managed by another module refuses this delete with a 409.
+   * @rule BR-IAM-TENANT-002 — a record managed by another module refuses this delete with a 409.
    */
   @EmitEvent('iam.tenant.deleted')
   @Format(IamTenantFieldSchema)
