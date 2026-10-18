@@ -236,6 +236,24 @@ describe('the backup entry point', () => {
       expect(message).to.not.include('step one');
     });
 
+    it('says the copy is complete when the COPY= marker was printed before the failure, naming the retention', () => {
+      const { message } = backupExitError(1, {
+        ...context,
+        stderr: 'catalyst-backup: retention failed\n',
+        stdout: `uploading the copy\nCOPY=${ID}\napplying the retention\n`,
+      });
+
+      expect(message).to.include(`copy ${ID} of prod is complete`);
+      expect(message).to.include('retention failed');
+    });
+
+    it('does not claim a complete copy without the marker', () => {
+      const { message } = backupExitError(1, { ...context, stderr: 'catalyst-backup: upload failed\n', stdout: 'uploading the copy\n' });
+
+      expect(message).to.not.include('complete');
+      expect(message).to.include('upload failed');
+    });
+
     it('bounds the stderr line and states the code when stderr is empty', () => {
       expect(backupExitError(1, { ...context, stderr: 'x'.repeat(1000) }).message.length).to.be.lessThan(500);
       expect(backupExitError(2, { ...context, stderr: '' }).message).to.include('exit code 2');

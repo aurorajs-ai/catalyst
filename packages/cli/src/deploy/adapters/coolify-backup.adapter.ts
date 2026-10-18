@@ -212,6 +212,7 @@ export class CoolifyBackupAdapter implements BackupPort {
         environment: target.name,
         host: target.server.host,
         stderr: result.stderr,
+        stdout: result.stdout,
       });
     }
 

@@ -87,6 +87,19 @@ describe('backup run', () => {
     expect(message).to.contain('upload failed');
   });
 
+  it('says the copy is complete and the retention failed when only the retention failed', async () => {
+    server.answers.set('run', {
+      exitCode: 1,
+      stderr: 'catalyst-backup: retention failed\n',
+      stdout: `uploading the copy\nCOPY=${COPY_ID}\napplying the retention\n`,
+    });
+
+    const message = await failureOf(() => run(['--config', writeBackupConfig(dir), '--env', 'prod']));
+
+    expect(message).to.contain(`copy ${COPY_ID} of prod is complete`);
+    expect(message).to.contain('retention failed');
+  });
+
   it('says a backup is in progress when the lock is held', async () => {
     server.answers.set('run', { exitCode: 75, stderr: '', stdout: '' });
 

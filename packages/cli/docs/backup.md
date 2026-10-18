@@ -1,7 +1,7 @@
 `catalyst backup`
 =================
 
-List the complete backup copies of a Coolify environment at its destination, newest first: id, UTC date, size and contents. Reads no destination secret.
+List, take and restore the backup copies of a Coolify environment
 
 * [`catalyst backup list`](#catalyst-backup-list)
 * [`catalyst backup restore`](#catalyst-backup-restore)
