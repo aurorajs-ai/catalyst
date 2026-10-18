@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 
+import type { BackupDestination } from '../domain/backup-declaration.js';
 import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 import type { LoggerPort } from '../ports/logger.port.js';
@@ -107,6 +108,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   ): Promise<PlatformAudit> {
     return {
       drifted: await this.execute(target, 'audit', {
+        backupDestination: options?.backupDestination,
         deployKeys: options?.deployKeys ?? [],
         fullUpgrade: false,
       }),
@@ -119,6 +121,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   ): Promise<PlatformResult> {
     return {
       changed: await this.execute(target, 'ensure', {
+        backupDestination: options?.backupDestination,
         deployKeys: options?.deployKeys ?? [],
         fullUpgrade: options?.fullUpgrade ?? false,
       }),
@@ -258,7 +261,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
   private async execute(
     target: CoolifyServerTarget,
     mode: Mode,
-    options: { deployKeys: DeployKeyEntry[]; fullUpgrade: boolean },
+    options: { backupDestination?: BackupDestination; deployKeys: DeployKeyEntry[]; fullUpgrade: boolean },
   ): Promise<PlatformItem[]> {
     const remote = toRemoteTarget(target);
     const sudoMode = await this.preflight(target, remote);
@@ -285,6 +288,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
 
       return await this.runPlaybook(target, remote, privilege, {
         adminPasswordRequired,
+        backupDestination: options.backupDestination,
         deployKeys: options.deployKeys,
         fullUpgrade: options.fullUpgrade,
         mode,
@@ -367,13 +371,14 @@ export class CoolifyPlatformAdapter implements PlatformPort {
     privilege: Privilege,
     run: {
       adminPasswordRequired: boolean;
+      backupDestination?: BackupDestination;
       deployKeys: DeployKeyEntry[];
       fullUpgrade: boolean;
       mode: Mode;
       remoteBundle: string;
     },
   ): Promise<PlatformItem[]> {
-    const { adminPasswordRequired, deployKeys, fullUpgrade, mode, remoteBundle } = run;
+    const { adminPasswordRequired, backupDestination, deployKeys, fullUpgrade, mode, remoteBundle } = run;
     const verb = mode === 'audit' ? 'Auditing' : 'Provisioning';
     const spinner = this.logger.step(`${verb} ${target.host}`);
 
@@ -393,7 +398,7 @@ export class CoolifyPlatformAdapter implements PlatformPort {
         '-i',
         'localhost,',
         '-e',
-        JSON.stringify(buildPlaybookVars(target, { deployKeys, fullUpgrade })),
+        JSON.stringify(buildPlaybookVars(target, { backupDestination, deployKeys, fullUpgrade })),
         ...(mode === 'audit' ? ['--check', '--diff'] : []),
         `${remoteBundle}/site.yml`,
       ],

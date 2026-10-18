@@ -110,7 +110,7 @@ case "$cmd" in
       exit 1
     fi
     if [ "$cmd" = check ] && [ "$download" = 0 ] && [ -z "${FAKE_HASHES:-}" ]; then
-      echo 'ERROR : No common hash found - not using a hash for checks' >&2
+      echo 'ERROR : no usable hash - not using a hash for checks' >&2
     fi
     echo "$cmd $download" >> "$FAKE_LOG/verify"
     echo verify >> "$FAKE_LOG/calls"

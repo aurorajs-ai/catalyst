@@ -176,7 +176,7 @@
 
 ## 7. Provision service and commands
 
-- [ ] 7.1 RED: in `test/deploy/provision.service.test.ts`, cover:
+- [x] 7.1 RED: in `test/deploy/provision.service.test.ts`, cover:
   - `ensureBackups` called after `ensureApplications` only for environments that declare `backups`, with the returned `resources`;
   - its items in the environment summary under `backup`;
   - `ensurePlatform` receiving `backup_schedules`/`backup_unscheduled` from the declarations;
@@ -184,8 +184,8 @@
   - a missing destination secret failing before any remote call.
 
   Verify that the tests fail
-- [ ] 7.2 GREEN: change `src/deploy/services/provision.service.ts`, `createCoolifyAdapters` and `createCoolifyRun` in `src/deploy/factories/adapter.factory.ts`. `ProvisionRun` gains a required `backups: BackupPort`, and the composition root calls `readBackupSecrets` before any remote action. Verify that the 7.1 tests pass and the delivery-1 and delivery-2 service tests stay green
-- [ ] 7.3 RED: create `test/commands/backup/{list,run,restore}.test.ts`, and add cases to `test/commands/provision/{index,audit}.test.ts`:
+- [x] 7.2 GREEN: change `src/deploy/services/provision.service.ts`, `createCoolifyAdapters` and `createCoolifyRun` in `src/deploy/factories/adapter.factory.ts`. `ProvisionRun` gains a required `backups: BackupPort`, and the composition root calls `readBackupSecrets` before any remote action. Verify that the 7.1 tests pass and the delivery-1 and delivery-2 service tests stay green
+- [x] 7.3 RED: create `test/commands/backup/{list,run,restore}.test.ts`, and add cases to `test/commands/provision/{index,audit}.test.ts`:
   - `--env` is required; an environment without `backups` fails naming `environments.<env>.backups`; a provider other than `coolify` fails;
   - `restore` without `--copy`, or with a malformed id, fails before any adapter call;
   - `list` prints the table (ID, date UTC, size, contents) newest first, `run` prints the id, `restore` prints the result;
@@ -193,8 +193,8 @@
   - `provision` with a missing destination variable exits non-zero naming it before any remote action.
 
   Verify that the new cases fail and the existing ones keep their assertions
-- [ ] 7.4 GREEN: write `src/commands/backup/{list,run,restore}.ts` and wire `provision`/`provision audit`, with descriptions and examples. Verify that the 7.3 tests pass and that `pnpm cli:test` (lint included) is green
-- [ ] 7.5 Extend `test/deploy/product-context.test.ts` to search `ansible/coolify-server/roles/backup/**` and the backup domain modules for every bounded-context name in `backend/src/@app/*` and for `aurora-catalyst`. Verify that there is no match (AC3)
+- [x] 7.4 GREEN: write `src/commands/backup/{list,run,restore}.ts` and wire `provision`/`provision audit`, with descriptions and examples. Verify that the 7.3 tests pass and that `pnpm cli:test` (lint included) is green
+- [x] 7.5 Extend `test/deploy/product-context.test.ts` to search `ansible/coolify-server/roles/backup/**` and the backup domain modules for every bounded-context name in `backend/src/@app/*` and for `aurora-catalyst`. Verify that there is no match (AC3)
 
 ## 8. Documentation and skill pointer
 

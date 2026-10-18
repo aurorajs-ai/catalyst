@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { CoolifyServerTarget } from '../../../src/deploy/domain/deployment-resolver.js';
-import type { CoolifyInputsIo } from '../../../src/deploy/factories/adapter.factory.js';
+import type { BackupInputsIo, CoolifyInputsIo } from '../../../src/deploy/factories/adapter.factory.js';
 import type { CiCdPort } from '../../../src/deploy/ports/cicd.port.js';
 import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
 import type { EnsureOptions, PlatformPort } from '../../../src/deploy/ports/platform.port.js';
@@ -15,6 +15,7 @@ import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.por
 import Provision from '../../../src/commands/provision/index.js';
 import { deployKeyFromSeed } from '../../../src/deploy/domain/deploy-key.js';
 import { type ProvisionRun, ProvisionService } from '../../../src/deploy/services/provision.service.js';
+import { unusedBackups } from '../../deploy/fixtures/unused-backups.js';
 
 const PLESK_ENV_VARS = ['IONOS_API_KEY', 'PLESK_API_KEY', 'PLESK_HOST'];
 
@@ -114,7 +115,7 @@ describe('provision', () => {
           return {
             logger: silentLogger,
             service: new ProvisionService(
-              { logger: silentLogger, platform, remoteShell: unusedShell },
+              { backups: unusedBackups, logger: silentLogger, platform, remoteShell: unusedShell },
               { adminPasswordSet: false },
             ),
           };
@@ -137,6 +138,7 @@ describe('provision', () => {
                 };
               },
             },
+            backups: unusedBackups,
             chooseDeployKeys: (_server, current) => current,
             fullUpgrade,
           };
@@ -195,7 +197,7 @@ describe('provision', () => {
       rmSync(tempDir, { force: true, recursive: true });
     });
 
-    function configWith(extra: { dns?: boolean; domain?: boolean } = {}): string {
+    function configWith(extra: { backups?: boolean; dns?: boolean; domain?: boolean } = {}): string {
       const keyPath = join(tempDir, 'project.pem');
       writeFileSync(keyPath, '-----BEGIN OPENSSH PRIVATE KEY-----\n', 'utf8');
       const path = join(tempDir, 'aurora.yaml');
@@ -211,10 +213,14 @@ describe('provision', () => {
           ...(extra.dns ? ['  dns: { provider: ionos }'] : []),
           '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
           '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+          ...(extra.backups
+            ? ['  backups: { destination: { type: s3, endpoint: "https://s3.example.com", bucket: copies, region: eu-west-1, path: demo } }']
+            : []),
           'environments:',
           '  prod:',
           `    back: { database: { name: db, type: postgresql, user: u }, domain: ${extra.domain ? 'api.example.com' : 'null'}${extra.dns ? ', dns_zone: example.com' : ''} }`,
           `    front: ${target('app')}`,
+          ...(extra.backups ? ['    backups: { schedule: daily, retention_days: 30 }'] : []),
           '',
         ].join('\n'),
         'utf8',
@@ -232,6 +238,7 @@ describe('provision', () => {
     /** Runs the real command; every remote-facing port records its calls. */
     async function provisionWith(options: {
       authFails?: boolean;
+      backupEnv?: Record<string, string>;
       config: string;
       decrypted?: string;
       env?: Record<string, string>;
@@ -296,6 +303,20 @@ describe('provision', () => {
       };
 
       class TestProvision extends Provision {
+        protected override backupInputsIo(): BackupInputsIo {
+          return {
+            env: new Proxy(options.backupEnv ?? {}, {
+              get(target, property: string) {
+                spies.envReads.push(property);
+                return target[property];
+              },
+            }),
+            readFile() {
+              throw new Error('no file expected');
+            },
+          };
+        }
+
         protected override createCicd(): CiCdPort {
           return cicd;
         }
@@ -307,7 +328,10 @@ describe('provision', () => {
         protected override createService(): { logger: LoggerPort; service: ProvisionService } {
           return {
             logger: silentLogger,
-            service: new ProvisionService({ logger: silentLogger, platform, remoteShell }, { adminPasswordSet: false }),
+            service: new ProvisionService(
+              { backups: unusedBackups, logger: silentLogger, platform, remoteShell },
+              { adminPasswordSet: false },
+            ),
           };
         }
 
@@ -388,6 +412,37 @@ describe('provision', () => {
 
       expect(error?.message).to.contain('stop after the local inputs');
       expect(spies.envReads).to.not.include('IONOS_API_KEY');
+    });
+
+    it('names the missing destination variable before any remote action, GitHub included', async () => {
+      const { error, spies } = await provisionWith({ config: configWith({ backups: true }) });
+
+      expect(error?.message).to.contain('CATALYST_BACKUP_S3_ACCESS_KEY');
+      expect(error?.message).to.contain('CATALYST_BACKUP_S3_SECRET_KEY');
+      expect(error?.message).to.contain('s3');
+      expect(spies.cicdCalls).to.deep.equal([]);
+      expect(spies.platformCalls).to.deep.equal([]);
+      expect(spies.remoteCalls).to.deep.equal([]);
+    });
+
+    it('goes on to the server layer when the destination variables are set', async () => {
+      const { error, spies } = await provisionWith({
+        backupEnv: { CATALYST_BACKUP_S3_ACCESS_KEY: 'ak', CATALYST_BACKUP_S3_SECRET_KEY: 'sk' },
+        config: configWith({ backups: true }),
+      });
+
+      expect(error?.message).to.contain('stop after the local inputs');
+      expect(spies.platformCalls).to.deep.equal(['read keys']);
+    });
+
+    it('never reads a backup variable when no environment declares backups', async () => {
+      const { error, spies } = await provisionWith({
+        backupEnv: { CATALYST_BACKUP_S3_ACCESS_KEY: 'ak' },
+        config: configWith(),
+      });
+
+      expect(error?.message).to.contain('stop after the local inputs');
+      expect(spies.envReads.filter((name) => name.startsWith('CATALYST_BACKUP_'))).to.deep.equal([]);
     });
 
     it('reads the GitHub state of the repository before the first remote call', async () => {
