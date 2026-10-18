@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-18 08:44'
+updated_date: '2026-10-18 09:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -46,24 +46,24 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 excludedOperations admite las capas rest y graphql; api sigue siendo el atajo de las dos y los YAML que hoy declaran layers: [api, ui] generan lo mismo que antes
-- [ ] #2 OPERATIONS_PATTERN_PATHS tiene entradas find, findById, get, paginate, updateById y deleteById, y la entrada create incluye su DTO de @api
-- [ ] #3 La plantilla de documentos GraphQL del front omite las lecturas excluidas en la capa ui, y graphql-codegen del front pasa
-- [ ] #4 Antes de cambiar el significado de una exclusión sin capas se mide quién consume los servicios de @app de los YAML afectados, y los que los necesitan pasan a la forma con capas
-- [ ] #5 Los YAML de o-auth e iam declaran la retirada de todo su REST CRUD y de las operaciones GraphQL sin consumidor del inventario, y la regeneración no deja ficheros .origin sin reconciliar
-- [ ] #6 Las entradas de excludedFiles que solo cubrían estos huecos se retiran, y o-auth-credential.graphql vuelve a ser generado
-- [ ] #7 El backend arranca, el schema no expone ninguna operación retirada, y las rutas de protocolo OAuth, forgot-password y reset-password siguen respondiendo
-- [ ] #8 El e2e de client credentials usa un endpoint protegido que sigue existiendo
-- [ ] #9 El responsable aprueba de forma explícita el cambio de gramática tras la puerta de artefactos arquitectónicos documentada en design.md
-- [ ] #10 /security-review pasa sobre el diff y sus hallazgos confirmados están corregidos
+- [x] #1 excludedOperations admite las capas rest y graphql; api sigue siendo el atajo de las dos y los YAML que hoy declaran layers: [api, ui] generan lo mismo que antes
+- [x] #2 OPERATIONS_PATTERN_PATHS tiene entradas find, findById, get, paginate, updateById y deleteById, y la entrada create incluye su DTO de @api
+- [x] #3 La plantilla de documentos GraphQL del front omite las lecturas excluidas en la capa ui, y graphql-codegen del front pasa
+- [x] #4 Antes de cambiar el significado de una exclusión sin capas se mide quién consume los servicios de @app de los YAML afectados, y los que los necesitan pasan a la forma con capas
+- [x] #5 Los YAML de o-auth e iam declaran la retirada de todo su REST CRUD y de las operaciones GraphQL sin consumidor del inventario, y la regeneración no deja ficheros .origin sin reconciliar
+- [x] #6 Las entradas de excludedFiles que solo cubrían estos huecos se retiran, y o-auth-credential.graphql vuelve a ser generado
+- [x] #7 El backend arranca, el schema no expone ninguna operación retirada, y las rutas de protocolo OAuth, forgot-password y reset-password siguen respondiendo
+- [x] #8 El e2e de client credentials usa un endpoint protegido que sigue existiendo
+- [x] #9 El responsable aprueba de forma explícita el cambio de gramática tras la puerta de artefactos arquitectónicos documentada en design.md
+- [x] #10 /security-review pasa sobre el diff y sus hallazgos confirmados están corregidos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -84,6 +84,30 @@ create en forma simple (solo gana la retirada del DTO): refresh-token, access-to
 - iam: account find; user findById, updateById, deleteById; role find, get; permission find, get, createPermissions; role-account create, findById; bounded-context find, createBoundedContexts
 - Además conservan app los FindById que usa un handler hermano que se queda (D5).
 Sin consumidor: el resto del inventario, incluidas las cuatro masivas iamUpdateAccounts, iamDeleteAccounts, iamUpdateTenants, iamDeleteTenants (solo barrels y un comentario).
+
+## Evidencia de los criterios de aceptación
+
+- **#1** `packages/cli/src/generator/domain/excluded-operations.ts` (capas api, rest, graphql, app, ui; api = rest + graphql). Tests: `excluded-operations.test.ts`, `excluded-operation-transports.test.ts`, y el golden `excluded-api-ui-emission-baseline.test.ts` (identidad byte a byte para las operaciones cuyo conjunto de artefactos no cambió; create con api retira además su DTO, ver comentario del criterio 1).
+- **#2** `packages/cli/src/generator/utils/path-allowed.ts`: entradas find, findById, get, paginate, updateById, deleteById; DTO de create bajo rest (el DTO de updateById queda fuera de la tabla, judgment-day B). Test `path-allowed.test.ts`.
+- **#3** Plantilla `__module_name__.graphql.ts.eta` con puerta ui en las 4 lecturas; `graphql-documents-excluded-reads.test.ts`; `pnpm --filter aurora-front graphql:types` y build del front en verde.
+- **#4** Medición en las notas («Medición previa»): 19 pares con @app en uso pasan a la forma con capas (automation, business-partner-portal, sap-integration).
+- **#5** YAML de o-auth e iam con la retirada declarada (diseño D5, apéndice); `catalyst origin list` vacío tras la conciliación.
+- **#6** 134 entradas de excludedFiles retiradas (más session pasado a excludedOperations, mismos 41 ficheros emitidos); `o-auth-credential.graphql` vuelve a ser generado.
+- **#7** Backend arrancado en el worktree: 0 de 84 campos retirados en la introspección; token/authorize/revoke/forgot-password/reset-password responden (400/415) y las rutas REST retiradas dan 404.
+- **#8** `client-credentials.e2e-spec.ts` usa la GraphQL `iamPaginateTags`; e2e de o-auth e iam 134/134.
+- **#9** Comentario «Puerta de artefactos arquitectónicos» del 2026-10-18 en esta tarea.
+- **#10** `/security-review` en contexto limpio: sin hallazgos confirmados. judgment-day aprobado en la ronda 3.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio del contrato de generación con puerta de artefactos y conciliación grande de `.origin`
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 7 — tipo: otra
+- **Fallos de entorno:** red
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #467
 <!-- SECTION:NOTES:END -->
 
 ## Comments
