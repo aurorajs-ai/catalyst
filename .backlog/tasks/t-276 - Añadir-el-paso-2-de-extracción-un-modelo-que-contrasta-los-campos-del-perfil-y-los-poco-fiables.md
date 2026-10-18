@@ -3,10 +3,10 @@ id: T-276
 title: >-
   Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil
   y los poco fiables
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-16 16:33'
+updated_date: '2026-10-18 09:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
