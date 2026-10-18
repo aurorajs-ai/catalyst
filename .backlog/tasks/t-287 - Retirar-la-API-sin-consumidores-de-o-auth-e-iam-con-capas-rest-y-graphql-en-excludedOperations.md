@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-17 23:57'
-updated_date: '2026-10-18 00:30'
+updated_date: '2026-10-18 00:37'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -65,6 +65,26 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Medición previa (tareas 1.1 y 1.2, 2026-10-18)
+
+### 1.1 Exclusiones simples que cambian de significado
+Solo aparecen updateById y deleteById en forma simple (ningún YAML excluye find, findById, get ni paginate así). Con handler o service de @app usado por otro código, y que deben pasar a la forma con capas que conserva app:
+- sap-integration/sap-event-log: updateById (event-log.service.ts)
+- automation/rules-engine-definition: updateById; rules-engine-definition-column, -row, -cell: deleteById y updateById; rules-engine-action y rules-engine-condition: deleteById; rules-engine-rule: deleteById y updateById (automation-rules-engine-write-plan-executor.service.ts, automation-rules-engine-renumber.service.ts)
+- business-partner-portal/purchase-invoice-position, purchase-invoice-tax-breakdown, purchase-invoice-position-tax: deleteById y updateById (save-purchase-invoice-header.handler.ts, purchase-invoice-tax-validation.service.ts)
+Sin consumidor (la forma simple puede quedarse): sap-sync-error updateById, rules-engine-action updateById, rules-engine-condition updateById, extraction-field deleteById. El resto de pares no tiene ficheros hoy.
+create en forma simple (solo gana la retirada del DTO): refresh-token, access-token, tools/migration, tools/procedure, lacrem/shipment, sap-sync-error, sap-event-log, iam/user, business-partner-portal/extraction-field.
+
+### 1.2 Operaciones muertas de o-auth e iam cuyo @app se usa (conservan app)
+- o-auth: application find; application-client create (bridge provisioner y seeder)
+- iam: account find; user findById, updateById, deleteById; role find, get; permission find, get, createPermissions; role-account create, findById; bounded-context find, createBoundedContexts
+- Además conservan app los FindById que usa un handler hermano que se queda (D5).
+Sin consumidor: el resto del inventario, incluidas las cuatro masivas iamUpdateAccounts, iamDeleteAccounts, iamUpdateTenants, iamDeleteTenants (solo barrels y un comentario).
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
