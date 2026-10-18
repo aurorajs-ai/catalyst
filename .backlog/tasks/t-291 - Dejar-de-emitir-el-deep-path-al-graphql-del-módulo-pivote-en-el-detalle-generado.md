@@ -3,10 +3,10 @@ id: T-291
 title: >-
   Dejar de emitir el deep-path al graphql del módulo pivote en el detalle
   generado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 21:53'
+updated_date: '2026-10-18 22:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,6 +63,17 @@ Evidencia de los criterios:
 - #2: `packages/cli/test/codegen/frontend/cross-module-barrel-imports.test.ts` — [Spec-Detail-Pivot-GraphQL] (mismo BC) y [Spec-Detail-Pivot-GraphQL-CrossBC] (entre BC; comprobado por mutación: volver la rama al deep-path hace fallar el test); `front-handler-pivot-dialog-no-op.test.ts` exige el barrel, que cada export resuelva a un fichero emitido y la ausencia de los barrels de módulo, features y BC.
 - #3: `pnpm hr:lint-barrels` pasa de 40 a 34 avisos tras regenerar automation/state-machine-transition, business-partner-portal/legal-entity, fiscal/tax e iam/role; ninguno de los 6 ficheros (4 detalles, form-embed y su spec) aparece. Los 34 restantes son ajenos a la tarea.
 - DoD: `pnpm --dir packages/cli test` 4719 passing, ESLint 0 errores; prettier --check limpio en los ficheros del frontend tocados; `tsc -p frontend/tsconfig.app.json --noEmit` limpio; spec del form-embed 7/7; espejo del packager regenerado y `pnpm test:packager` verde.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #478
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -76,5 +87,10 @@ Dependencia de T-255 retirada: solo existía por el directorio entero de plantil
 created: 2026-10-18 21:53
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/478
+---
+
+created: 2026-10-18 22:03
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

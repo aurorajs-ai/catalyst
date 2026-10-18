@@ -1,10 +1,10 @@
 ---
 id: T-290
 title: Importar por barrel o justificar los deep-path de @api hacia @app del mismo BC
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 21:52'
+updated_date: '2026-10-18 22:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,4 +66,24 @@ Evidencia (2026-10-18, rama task/T-290, commit a1dbc93ee):
 - Revisión: judgment-day (juez único + 2 re-juicios) y /code-review medium; hallazgos verificados y corregidos.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/477
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta `mode:supervised` del triaje; el cambio exigía medir el arranque con la sonda app.e2e
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #477
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 22:03
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
