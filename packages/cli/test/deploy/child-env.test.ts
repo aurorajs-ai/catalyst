@@ -62,6 +62,20 @@ describe('the environment of the processes the CLI spawns', () => {
     expect(CLI_SECRET_ENV_VARS).to.include.members(Object.keys(SECRETS));
   });
 
+  it('keeps the backup secrets out of any child environment', () => {
+    const backupSecrets = [
+      'CATALYST_BACKUP_S3_ACCESS_KEY',
+      'CATALYST_BACKUP_S3_SECRET_KEY',
+      'CATALYST_BACKUP_AZURE_KEY',
+      'CATALYST_BACKUP_SFTP_PASSWORD',
+      'CATALYST_BACKUP_FTPS_PASSWORD',
+      'CATALYST_BACKUP_ENCRYPTION_PASSWORD',
+    ];
+    const source = Object.fromEntries([...backupSecrets.map((name) => [name, 'x']), ['PATH', '/bin']]);
+
+    expect(Object.keys(childEnvironment({}, source))).to.deep.equal(['PATH']);
+  });
+
   it('builds an environment without them and keeps the documented inputs of a tool', () => {
     const env = childEnvironment({ SOPS_AGE_KEY_FILE: '/keys/age.txt' }, { ...SECRETS, GH_TOKEN: 'x', PATH: '/bin' });
 

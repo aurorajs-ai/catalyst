@@ -13,7 +13,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-import type { CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
+import type {
+  CoolifyEnvironmentTarget,
+  CoolifyServerTarget,
+} from '../../src/deploy/domain/deployment-resolver.js';
 
 import {
   buildPlaybookVars,
@@ -119,11 +123,41 @@ const deployTask = (name: string): Record<string, unknown> => {
   return task;
 };
 
+function environment(name: string, schedule?: string, project = 'alpha'): CoolifyEnvironmentTarget {
+  return {
+    back: { dir: 'backend', dotEnvEnc: `.env.${name}.enc`, image: 'ghcr.io/o/p/backend', redis: false },
+    ...(schedule && { backups: { contents: 'files' as const, retentionDays: 30, schedule } }),
+    front: { envConfiguration: name, image: 'ghcr.io/o/p/frontend' },
+    name,
+    project: { name: project, repo: 'o/p' },
+    server: { host: '203.0.113.10', port: 2222, privateKeyPath: '/k', user: 'root' },
+    source: 'main',
+  };
+}
+
+const backupDir = (): string => join(resolveBundleDir(), 'roles', 'backup');
+const backupTasks = (): Array<Record<string, unknown>> =>
+  parse(readFileSync(join(backupDir(), 'tasks', 'main.yml'), 'utf8')) as Array<Record<string, unknown>>;
+const backupTask = (name: string): Record<string, unknown> => {
+  const task = backupTasks().find((candidate) => candidate.name === name);
+  if (task === undefined) {
+    throw new Error(`task "${name}" not found`);
+  }
+
+  return task;
+};
+
+const pins = (): Record<string, unknown> =>
+  parse(readFileSync(join(resolveBundleDir(), 'vars', 'pins.yml'), 'utf8')) as Record<string, unknown>;
+
 describe('playbook vars', () => {
   describe('buildPlaybookVars', () => {
     it('maps the declarations to the playbook variables, and nothing else', () => {
       expect(buildPlaybookVars(TARGET)).to.deep.equal({
         automatic_reboot: '04:00',
+        backup_known_hosts: [],
+        backup_schedules: [],
+        backup_unscheduled: [],
         coolify_admin_email: 'ops@avvale.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
@@ -538,6 +572,231 @@ describe('playbook vars', () => {
       const derived = (facts!['ansible.builtin.set_fact'] as Record<string, string>).coolify_api_disabled;
 
       expect(derived).to.include("== 'f'");
+    });
+  });
+
+  describe('backup vars', () => {
+    const SFTP: BackupDestination = {
+      encryption: false,
+      host: 'backups.example.com',
+      hostKey: 'backups.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholder',
+      path: '/copies',
+      port: 22,
+      type: 'sftp',
+      user: 'shop',
+    };
+    const S3: BackupDestination = {
+      bucket: 'copies',
+      encryption: true,
+      endpoint: 'https://s3.example.com',
+      path: 'shop',
+      region: 'eu-west-1',
+      type: 's3',
+    };
+
+    const build = (environments: CoolifyEnvironmentTarget[], backupDestination?: BackupDestination) =>
+      buildPlaybookVars({ ...TARGET, environments }, { backupDestination });
+
+    it('lists the schedules of the environments that declare backups, sorted by identity', () => {
+      const vars = build([environment('prod', '*-*-* 03:00:00'), environment('dev', 'daily')], S3);
+
+      expect(vars.backup_schedules).to.deep.equal([
+        { identity: 'alpha.dev', schedule: 'daily' },
+        { identity: 'alpha.prod', schedule: '*-*-* 03:00:00' },
+      ]);
+      expect(vars.backup_unscheduled).to.deep.equal([]);
+    });
+
+    it('lists the identities without backups as unscheduled, sorted', () => {
+      const vars = build([environment('qa'), environment('prod', 'daily'), environment('dev')], S3);
+
+      expect(vars.backup_unscheduled).to.deep.equal(['alpha.dev', 'alpha.qa']);
+      expect(vars.backup_schedules.map((entry) => entry.identity)).to.deep.equal(['alpha.prod']);
+    });
+
+    it('declares no backup variable content for a server without environments', () => {
+      expect(build([])).to.deep.include({ backup_known_hosts: [], backup_schedules: [], backup_unscheduled: [] });
+    });
+
+    it('carries the declared host key of an sftp destination, once for the project', () => {
+      const vars = build([environment('prod', 'daily'), environment('dev', 'daily')], SFTP);
+
+      expect(vars.backup_known_hosts).to.deep.equal([{ line: SFTP.type === 'sftp' ? SFTP.hostKey : '', project: 'alpha' }]);
+    });
+
+    it('carries no host key for another destination type', () => {
+      expect(build([environment('prod', 'daily')], S3).backup_known_hosts).to.deep.equal([]);
+    });
+
+    it('carries no host key when no environment on the server declares backups', () => {
+      expect(build([environment('prod')], SFTP).backup_known_hosts).to.deep.equal([]);
+    });
+
+    it('carries no secret field: not the credentials, not the encryption flag, not the connection data', () => {
+      const serialized = JSON.stringify(build([environment('prod', 'daily')], SFTP));
+
+      expect(serialized).to.not.match(/password|secret|privateKey|encryption|bucket|203\.0\.113\.10/i);
+    });
+  });
+
+  describe('backup role', () => {
+    it('runs after the deploy role and carries the backup tag', () => {
+      const site = parse(readFileSync(join(resolveBundleDir(), 'site.yml'), 'utf8')) as Array<{
+        roles: Array<{ role: string; tags: string[] }>;
+      }>;
+      const roles = site[0].roles.map((role) => role.role);
+
+      expect(roles.indexOf('backup')).to.equal(roles.indexOf('deploy') + 1);
+      expect(site[0].roles.find((role) => role.role === 'backup')!.tags).to.deep.equal(['backup']);
+    });
+
+    it('pins rclone with a checksum per architecture', () => {
+      const values = pins();
+
+      expect(values.rclone_version).to.equal('1.75.2');
+      expect(values.rclone_sha256).to.deep.equal({
+        amd64: 'efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c',
+        arm64: 'b8ba161d5c837206fad79ff1aabf0a81aa02a5fb164cdbc0ff5db4160aecd278',
+      });
+    });
+
+    it('pins the GNU tar helper image by index digest in the script, the only place that holds it', () => {
+      const script = readFileSync(join(backupDir(), 'files', 'catalyst-backup'), 'utf8');
+
+      expect(script).to.match(/^helper_image='debian:trixie-\d{8}-slim@sha256:[\da-f]{64}'$/m);
+      expect(pins()).to.not.have.property('backup_helper_image');
+    });
+
+    it('installs rclone from the pinned release with the checksum of the host architecture', () => {
+      const download = backupTask('Download the pinned rclone package')['ansible.builtin.get_url'] as Record<string, string>;
+      const install = backupTask('Install the pinned rclone package')['ansible.builtin.apt'] as Record<string, string>;
+
+      expect(download.url).to.include('github.com/rclone/rclone/releases/download/v{{ rclone_version }}/');
+      expect(download.url).to.include('linux-{{ backup_deb_arch }}.deb');
+      expect(download.checksum).to.equal('sha256:{{ rclone_sha256[backup_deb_arch] }}');
+      expect(install.deb).to.equal(download.dest);
+    });
+
+    it('never downloads or installs the rclone package in check mode: it reports the pinned version as drift instead', () => {
+      const read = backupTask('Read the installed rclone package');
+      const report = backupTask('Report an rclone package that differs from the pinned version');
+
+      expect(backupTask('Download the pinned rclone package').when).to.equal('not ansible_check_mode');
+      expect(backupTask('Install the pinned rclone package').when).to.equal('not ansible_check_mode');
+      expect(read.check_mode).to.equal(false);
+      expect(read.changed_when).to.equal(false);
+      expect(report.when).to.equal('ansible_check_mode and not backup_rclone_current');
+      expect(report.changed_when).to.equal(true);
+    });
+
+    it('enables a timer in check mode only when its unit already exists', () => {
+      const enable = backupTask('Enable and start the backup timers');
+
+      expect(enable.loop).to.equal('{{ backup_timer_files.results }}');
+      expect(enable.when).to.equal('not ansible_check_mode or not item.changed');
+      expect((enable['ansible.builtin.systemd'] as Record<string, string>).name).to.equal(
+        'catalyst-backup-{{ item.item.identity }}.timer',
+      );
+    });
+
+    it('installs the script as root, 0755, from the role files', () => {
+      const script = backupTask('Install the backup script')['ansible.builtin.copy'] as Record<string, unknown>;
+
+      expect(script).to.deep.include({
+        dest: '/usr/local/lib/catalyst/catalyst-backup',
+        group: 'root',
+        mode: '0755',
+        owner: 'root',
+        src: 'catalyst-backup',
+      });
+      expect(existsSync(join(backupDir(), 'files', 'catalyst-backup'))).to.equal(true);
+    });
+
+    it('keeps the configuration and state directories at 0700 root', () => {
+      const directories = backupTask('Create the backup directories')['ansible.builtin.file'] as Record<string, unknown>;
+      const loop = backupTask('Create the backup directories').loop as string[];
+
+      expect(directories).to.deep.include({ group: 'root', mode: '0700', owner: 'root', state: 'directory' });
+      expect(loop).to.have.members(['/etc/catalyst/backup', '/var/lib/catalyst-backup']);
+    });
+
+    it('defines a oneshot service template that logs under the script name', () => {
+      const unit = backupTask('Install the backup service template')['ansible.builtin.copy'] as Record<string, string>;
+
+      expect(unit.dest).to.equal('/etc/systemd/system/catalyst-backup@.service');
+      expect(unit.content).to.include('Type=oneshot');
+      expect(unit.content).to.include('ExecStart=/usr/local/lib/catalyst/catalyst-backup run %i');
+      expect(unit.content).to.include('SyslogIdentifier=catalyst-backup');
+      expect(unit.content).to.not.include('%I');
+    });
+
+    it('validates every schedule with systemd-analyze, in check mode too, before any timer is written', () => {
+      const names = backupTasks().map((task) => task.name);
+      const check = backupTask('Validate the backup schedules');
+      const fail = backupTask('Reject an invalid backup schedule');
+
+      expect(check['ansible.builtin.command']).to.deep.equal({
+        argv: ['systemd-analyze', 'calendar', '--', '{{ item.schedule }}'],
+      });
+      expect(check.check_mode).to.equal(false);
+      expect(check.changed_when).to.equal(false);
+      expect(names.indexOf('Validate the backup schedules')).to.be.lessThan(names.indexOf('Write the backup timers'));
+      expect(names.indexOf('Reject an invalid backup schedule')).to.be.lessThan(names.indexOf('Write the backup timers'));
+      expect(String(fail['ansible.builtin.fail'] && (fail['ansible.builtin.fail'] as Record<string, string>).msg)).to.include(
+        'is not valid',
+      );
+    });
+
+    it('writes one timer per schedule that runs the instance of its identity', () => {
+      const timer = backupTask('Write the backup timers');
+      const copy = timer['ansible.builtin.copy'] as Record<string, string>;
+
+      expect(timer.loop).to.equal('{{ backup_schedules }}');
+      expect(copy.dest).to.equal('/etc/systemd/system/catalyst-backup-{{ item.identity }}.timer');
+      expect(copy.content).to.include('OnCalendar={{ item.schedule }}');
+      expect(copy.content).to.include('Unit=catalyst-backup@{{ item.identity }}.service');
+      expect(copy.content).to.include('WantedBy=timers.target');
+    });
+
+    it('writes the declared sftp host key exactly, as root-only public data', () => {
+      const hosts = backupTask('Write the sftp host keys');
+      const copy = hosts['ansible.builtin.copy'] as Record<string, string>;
+
+      expect(hosts.loop).to.equal('{{ backup_known_hosts }}');
+      expect(copy).to.deep.include({
+        dest: '/etc/catalyst/backup/{{ item.project }}.known_hosts',
+        group: 'root',
+        mode: '0600',
+        owner: 'root',
+      });
+      expect(copy.content).to.equal('{{ item.line }}\n');
+    });
+
+    it('removes the timers of the unscheduled identities and tolerates a missing unit', () => {
+      const names = backupTasks().map((task) => String(task.name));
+      const stop = backupTask('Stop the timers of the unscheduled identities');
+      const remove = backupTask('Remove the timer files of the unscheduled identities');
+
+      expect(names).to.include('Look for the timers of the unscheduled identities');
+      expect(stop.when).to.equal('item.stat.exists');
+      expect(stop['ansible.builtin.systemd']).to.deep.include({ enabled: false, state: 'stopped' });
+      expect((remove['ansible.builtin.file'] as Record<string, string>).state).to.equal('absent');
+    });
+
+    it('never removes a timer it was not given: no wildcard, only the listed identities', () => {
+      expect(JSON.stringify(backupTasks())).to.not.match(/catalyst-backup-\*|\*\.timer/);
+    });
+
+    it('keeps the script valid POSIX sh and passing its harness', () => {
+      const script = join(backupDir(), 'files', 'catalyst-backup');
+      const syntax = spawnSync('sh', ['-n', script], { encoding: 'utf8' });
+      const harness = spawnSync('sh', [join(backupDir(), 'tests', 'catalyst-backup.test.sh')], {
+        encoding: 'utf8',
+      });
+
+      expect(syntax.status, syntax.stderr).to.equal(0);
+      expect(harness.status, harness.stdout + harness.stderr).to.equal(0);
+      expect(harness.stdout).to.include('all checks passed');
     });
   });
 

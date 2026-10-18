@@ -18,12 +18,15 @@ import {
 } from '../../deploy/domain/plan-builder.js';
 import { resolvePlanFiles } from '../../deploy/domain/plan-resolver.js';
 import {
+  type BackupInputsIo,
   type CoolifyInputsIo,
   createAdapters,
   createCoolifyAdapters,
   createCoolifyRun,
   createGithubCicd,
+  defaultBackupInputsIo,
   defaultCoolifyInputsIo,
+  readBackupSecrets,
   readCoolifyAppSecrets,
   readCoolifySecrets,
 } from '../../deploy/factories/adapter.factory.js';
@@ -92,6 +95,10 @@ export default class Provision extends Command {
     }),
   };
 
+  protected backupInputsIo(): BackupInputsIo {
+    return defaultBackupInputsIo();
+  }
+
   /** The GitHub side of the deploy trigger. */
   protected createCicd(logger: LoggerPort): CiCdPort {
     return createGithubCicd(logger);
@@ -124,14 +131,19 @@ export default class Provision extends Command {
     logger: LoggerPort,
     fullUpgrade: boolean,
   ): Promise<ProvisionRun> {
+    // Every local input, the backup destination secrets included, is read before the first remote call.
+    const secrets = readCoolifyAppSecrets(deployment, this.inputsIo());
+    const backupSecrets = readBackupSecrets(deployment, this.backupInputsIo());
+
     return createCoolifyRun({
+      backupSecrets,
       cicd: this.createCicd(logger),
       deployment,
       fullUpgrade,
       logger,
       platformSecrets: readCoolifySecrets(),
       remoteShell: this.createRemoteShell(),
-      secrets: readCoolifyAppSecrets(deployment, this.inputsIo()),
+      secrets,
     });
   }
 

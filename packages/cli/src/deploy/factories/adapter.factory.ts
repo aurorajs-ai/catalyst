@@ -1,11 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.js';
 import type { DeployKeyPair } from '../domain/deploy-key.js';
 import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
 import type { DeployCredentials } from '../domain/model.js';
 import type { OauthKeys } from '../domain/oauth-keys.js';
+import type { BackupPort } from '../ports/backup.port.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
+import type { RemoteShellPort } from '../ports/remote-shell.port.js';
 import type { DeployPorts } from '../services/deploy.service.js';
 import type { DnsWiring, ProvisionPorts, ProvisionRun } from '../services/provision.service.js';
 
@@ -14,6 +18,7 @@ import {
   CoolifyApplicationAdapter,
   type CoolifyApplicationSecrets,
 } from '../adapters/coolify-application.adapter.js';
+import { CoolifyBackupAdapter } from '../adapters/coolify-backup.adapter.js';
 import {
   CoolifyPlatformAdapter,
   type CoolifyPlatformSecrets,
@@ -23,6 +28,7 @@ import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
 import { PleskHostingAdapter } from '../adapters/plesk-hosting.adapter.js';
 import { SshKeygenAdapter } from '../adapters/ssh-keygen.adapter.js';
+import { readDestinationSecrets } from '../domain/backup-secrets.js';
 import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
 import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
@@ -56,10 +62,21 @@ export function createCoolifyAdapters(
   const remoteShell = new OpenSshRemoteShellAdapter();
 
   return {
+    // The read side (the audit): it holds no destination secret.
+    backups: new CoolifyBackupAdapter({ logger, remoteShell, secrets: { sudoPassword: secrets.sudoPassword } }),
     logger,
     platform: new CoolifyPlatformAdapter({ logger, remoteShell, secrets }),
     remoteShell,
   };
+}
+
+/** The adapter behind `catalyst backup list|run|restore`: no destination secret is ever read for it. */
+export function createBackupAdapter(options: { logger: LoggerPort; remoteShell: RemoteShellPort }): BackupPort {
+  return new CoolifyBackupAdapter({
+    logger: options.logger,
+    remoteShell: options.remoteShell,
+    secrets: { sudoPassword: readCoolifySecrets().sudoPassword },
+  });
 }
 
 type CoolifyDeployment = Extract<ResolvedDeployment, { provider: 'coolify' }>;
@@ -144,6 +161,28 @@ export function readCoolifyAppSecrets(
   return { ...common, dnsProvider: 'ionos', ionosApiKey };
 }
 
+export type BackupInputsIo = BackupSecretsIo;
+
+export function defaultBackupInputsIo(): BackupInputsIo {
+  return { env: process.env, readFile: (path) => readFileSync(path, 'utf8') };
+}
+
+/**
+ * Reads the destination secrets of the backups before any remote action. It reads nothing, and
+ * returns `undefined`, when no selected environment declares `backups`.
+ */
+export function readBackupSecrets(
+  deployment: CoolifyDeployment,
+  io: BackupInputsIo = defaultBackupInputsIo(),
+): BackupDestinationSecrets | undefined {
+  const declaresBackups = deployment.servers.some((server) =>
+    server.environments.some((environment) => environment.backups !== undefined),
+  );
+
+  // `resolveDeployment` guarantees the destination whenever an environment declares backups.
+  return declaresBackups ? readDestinationSecrets(deployment.backupDestination!, io) : undefined;
+}
+
 export function createGithubCicd(logger: LoggerPort): CiCdPort {
   return new GithubCiCdAdapter(logger);
 }
@@ -154,6 +193,8 @@ export function createGithubCicd(logger: LoggerPort): CiCdPort {
  * makes its first remote call.
  */
 export async function createCoolifyRun(options: {
+  /** The destination secrets, read before any remote action; absent when no environment declares backups. */
+  backupSecrets?: BackupDestinationSecrets;
   cicd: CiCdPort;
   deployment: CoolifyDeployment;
   fullUpgrade: boolean;
@@ -195,6 +236,13 @@ export async function createCoolifyRun(options: {
       logger,
       remoteShell: options.remoteShell,
       secrets: applicationSecrets,
+    }),
+    backupDestination: deployment.backupDestination,
+    backups: new CoolifyBackupAdapter({
+      destination: deployment.backupDestination,
+      logger,
+      remoteShell: options.remoteShell,
+      secrets: { destination: options.backupSecrets, sudoPassword: options.platformSecrets.sudoPassword },
     }),
     chooseDeployKeys: (server, current) =>
       chooseDeployKeys({

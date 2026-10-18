@@ -8,6 +8,7 @@ import {
   databaseResourceNames,
   UPLOAD_VOLUMES,
 } from '../../src/deploy/domain/coolify-desired-state.js';
+import { resolveBundleDir } from '../../src/deploy/domain/playbook-vars.js';
 import { findProductName, productNames } from './fixtures/product-context.js';
 
 describe('no product context in the Coolify artifacts', () => {
@@ -34,6 +35,31 @@ describe('no product context in the Coolify artifacts', () => {
       ...files.map((file) => ({ found: findProductName(readFileSync(file, 'utf8'), names), where: file })),
       ...resourceNames.map((name) => ({ found: findProductName(name, names), where: `resource name ${name}` })),
     ].filter((entry) => entry.found !== undefined);
+
+    expect(offenders).to.deep.equal([]);
+  });
+
+  it('names no bounded context of the monorepo backend, nor the monorepo, in the backup role, its script or the backup modules', () => {
+    const names = productNames();
+    const roleDir = join(resolveBundleDir(), 'roles', 'backup');
+    const domainDir = join(process.cwd(), 'src', 'deploy', 'domain');
+    const files = [
+      ...(readdirSync(roleDir, { recursive: true, withFileTypes: true }) as Array<{
+        isFile(): boolean;
+        name: string;
+        parentPath: string;
+      }>)
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name)),
+      ...readdirSync(domainDir)
+        .filter((file) => file.startsWith('backup-'))
+        .map((file) => join(domainDir, file)),
+    ];
+    expect(files.length).to.be.greaterThan(8);
+
+    const offenders = files
+      .map((file) => ({ found: findProductName(readFileSync(file, 'utf8'), names), where: file }))
+      .filter((entry) => entry.found !== undefined);
 
     expect(offenders).to.deep.equal([]);
   });

@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
 import type { DeployKeyEntry } from '../../src/deploy/domain/deploy-key.js';
 import type {
   CoolifyEnvironmentTarget,
@@ -8,13 +9,15 @@ import type {
 } from '../../src/deploy/domain/deployment-resolver.js';
 import type { DnsRecordResult, DnsRecordType } from '../../src/deploy/domain/model.js';
 import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
-import type { ApplicationPort, ApplicationResult } from '../../src/deploy/ports/application.port.js';
+import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../../src/deploy/ports/application.port.js';
+import type { BackupCopy, BackupPort } from '../../src/deploy/ports/backup.port.js';
 import type { DnsPort } from '../../src/deploy/ports/dns.port.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
   AuditOptions,
   EnsureOptions,
   PlatformAudit,
+  PlatformItem,
   PlatformPort,
   PlatformResult,
 } from '../../src/deploy/ports/platform.port.js';
@@ -45,6 +48,55 @@ const NO_RECORD = Object.assign(new Error('queryMx ENODATA'), { code: 'ENODATA' 
 
 const events: string[] = [];
 
+class FakeBackups implements BackupPort {
+  readonly ensured: Array<{ environment: string; resources: ApplicationResources }> = [];
+  failures = new Map<string, Error>();
+  readonly items = new Map<string, PlatformItem[]>();
+  readonly last = new Map<string, BackupCopy | undefined>();
+  readonly lastFailures = new Map<string, Error>();
+  readonly lastRead: string[] = [];
+
+  async ensureBackups(target: CoolifyEnvironmentTarget, resources: ApplicationResources): Promise<PlatformItem[]> {
+    events.push(`backups ${target.name}`);
+    this.ensured.push({ environment: target.name, resources });
+    const failure = this.failures.get(target.name);
+    if (failure) {
+      throw failure;
+    }
+
+    return this.items.get(target.name) ?? [];
+  }
+
+  async lastSuccess(target: CoolifyEnvironmentTarget): Promise<BackupCopy | undefined> {
+    events.push(`last ${target.name}`);
+    this.lastRead.push(target.name);
+    const failure = this.lastFailures.get(target.name);
+    if (failure) {
+      throw failure;
+    }
+
+    return this.last.get(target.name);
+  }
+
+  async listCopies(): Promise<BackupCopy[]> {
+    throw new Error('unused');
+  }
+
+  async restoreCopy(): Promise<void> {
+    throw new Error('unused');
+  }
+
+  async runBackup(): Promise<{ id: string }> {
+    throw new Error('unused');
+  }
+}
+
+const fakeBackups = new FakeBackups();
+const declaresBackups = (environment: CoolifyEnvironmentTarget): CoolifyEnvironmentTarget => ({
+  ...environment,
+  backups: { contents: 'files', retentionDays: 30, schedule: 'daily' },
+});
+
 class FakeApplications implements ApplicationPort {
   readonly ensured: Array<{ environment: string; host: string }> = [];
   failures = new Map<string, Error>();
@@ -63,6 +115,7 @@ class FakeApplications implements ApplicationPort {
         appliesAtNextDeployment: [],
         appliesOnlyByPush: [],
         changed: [],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: `https://api.${target.name}.test`, frontend: `https://app.${target.name}.test` },
       }
     );
@@ -88,6 +141,7 @@ const dns = new FakeDns();
 function runOf(overrides: Partial<ProvisionRun> & { dns?: DnsPort; dnsProvider?: 'ionos' } = {}): ProvisionRun {
   return {
     applications,
+    backups: fakeBackups,
     chooseDeployKeys: (_server, current) => current,
     fullUpgrade: false,
     ...overrides,
@@ -226,13 +280,19 @@ function arrange(
   applications.results.clear();
   dns.calls.length = 0;
   dns.actions.clear();
+  fakeBackups.ensured.length = 0;
+  fakeBackups.failures.clear();
+  fakeBackups.items.clear();
+  fakeBackups.last.clear();
+  fakeBackups.lastFailures.clear();
+  fakeBackups.lastRead.length = 0;
   const platform = new FakePlatform();
   const shell = new FakeRemoteShell();
   const logger = new RecordingLogger();
   const open = options.open ?? [22];
   const probe: TcpProbe = async (_host, port) => open.includes(port);
   const service = new ProvisionService(
-    { logger, platform, remoteShell: shell },
+    { backups: fakeBackups, logger, platform, remoteShell: shell },
     {
       adminPasswordSet: options.adminPasswordSet ?? false,
       dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.avvale.com', priority: 10 }] }),
@@ -371,6 +431,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: [],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'created application prod-backend' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
       const lines = logger.successes;
@@ -389,6 +450,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend'],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'variable X updated' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -409,6 +471,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend', 'frontend'],
         appliesOnlyByPush: ['frontend'],
         changed: [{ area: 'github', description: 'set variable PROD_FRONT_ENV_CONFIGURATION' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -432,6 +495,7 @@ describe('ProvisionService', () => {
         appliesAtNextDeployment: ['backend', 'frontend'],
         appliesOnlyByPush: [],
         changed: [{ area: 'application', description: 'updated application prod-frontend: domains' }],
+        resources: { backendUuid: 'backend1' },
         urls: { backend: 'https://b', frontend: 'https://f' },
       });
 
@@ -514,6 +578,164 @@ describe('ProvisionService', () => {
           'apps prod',
         ]);
       });
+    });
+  });
+
+  describe('backups', () => {
+    const HOST = '203.0.113.10';
+    const SFTP: BackupDestination = {
+      encryption: false,
+      host: 'backups.example.com',
+      hostKey: 'backups.example.com ssh-ed25519 AAAA',
+      path: '/copies',
+      port: 22,
+      type: 'sftp',
+      user: 'shop',
+    };
+
+    it('ensures the backups of an environment after its applications, only when it declares them', async () => {
+      const { service } = arrange();
+
+      await service.provision(
+        [withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST)), envTarget('dev', HOST)])],
+        runOf(),
+      );
+
+      expect(events.filter((event) => event.startsWith('apps') || event.startsWith('backups'))).to.deep.equal([
+        'apps prod',
+        'backups prod',
+        'apps dev',
+      ]);
+    });
+
+    it('hands the resources the application layer returned to the backups', async () => {
+      const { service } = arrange();
+      applications.results.set('prod', {
+        appliesAtNextDeployment: [],
+        appliesOnlyByPush: [],
+        changed: [],
+        resources: { backendUuid: 'backend9', postgresUuid: 'pg9' },
+        urls: { backend: 'b', frontend: 'f' },
+      });
+
+      await service.provision([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])], runOf());
+
+      expect(fakeBackups.ensured).to.deep.equal([
+        { environment: 'prod', resources: { backendUuid: 'backend9', postgresUuid: 'pg9' } },
+      ]);
+    });
+
+    it('never touches the backups of a project that declares none', async () => {
+      const { service } = arrange();
+
+      await service.provision([withEnvironments(HOST, [envTarget('prod', HOST)])], runOf());
+
+      expect(fakeBackups.ensured).to.deep.equal([]);
+    });
+
+    it('lists the backup items in the environment summary, under backup', async () => {
+      const { logger, service } = arrange();
+      fakeBackups.items.set('prod', [{ area: 'backup', description: 'wrote the backup settings of prod' }]);
+
+      await service.provision([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])], runOf());
+
+      expect(logger.successes.join('\n')).to.include('backup: wrote the backup settings of prod');
+    });
+
+    it('stops at a failing backup setup, naming the environment and the server', async () => {
+      const { service } = arrange();
+      fakeBackups.failures.set('prod', new Error('settings refused'));
+
+      const message = await rejection(
+        service.provision([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])], runOf()),
+      );
+
+      expect(message).to.include(HOST);
+      expect(message).to.include('environment prod');
+      expect(message).to.include('settings refused');
+    });
+
+    it('passes the declared destination to the platform, so an sftp host key reaches the playbook', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([withEnvironments(HOST, [])], runOf({ backupDestination: SFTP }));
+
+      expect(platform.ensureOptions).to.deep.equal([{ backupDestination: SFTP, deployKeys: [], fullUpgrade: false }]);
+    });
+
+    it('passes no destination when none is declared', async () => {
+      const { platform, service } = arrange();
+
+      await service.provision([withEnvironments(HOST, [])], runOf());
+
+      expect(platform.ensureOptions[0]).to.not.have.property('backupDestination');
+    });
+
+    it('passes the same declared destination to the audit of the platform', async () => {
+      const { platform, service } = arrange();
+
+      await service.audit([withEnvironments(HOST, [])], { backupDestination: SFTP });
+
+      expect(platform.auditOptions).to.deep.equal([{ backupDestination: SFTP, deployKeys: [] }]);
+    });
+
+    it('prints the last successful copy of each environment that declares backups', async () => {
+      const { logger, service } = arrange();
+      fakeBackups.last.set('prod', { date: new Date('2026-10-17T03:01:12Z'), id: 'abcdefghjk' });
+
+      const report = await service.audit(
+        [withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST)), envTarget('dev', HOST)])],
+      );
+
+      const output = logger.infos.join('\n');
+      expect(output).to.include('prod');
+      expect(output).to.include('2026-10-17T03:01:12.000Z');
+      expect(output).to.include('abcdefghjk');
+      expect(fakeBackups.lastRead).to.deep.equal(['prod']);
+      expect(report.clean).to.equal(true);
+    });
+
+    it('says an environment has no successful copy yet, without changing the audit result', async () => {
+      const { logger, service } = arrange();
+
+      const report = await service.audit([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])]);
+
+      expect(logger.infos.join('\n')).to.include('no successful copy yet');
+      expect(report.clean).to.equal(true);
+    });
+
+    it('warns that the last copy is unknown when reading it fails, and the audit goes on with the same result', async () => {
+      const { logger, service } = arrange();
+      fakeBackups.lastFailures.set('prod', new Error('The backup command for prod failed on 203.0.113.10 (exit code 1).'));
+      fakeBackups.last.set('qa', { date: new Date('2026-10-17T03:01:12Z'), id: 'abcdefghjk' });
+
+      const report = await service.audit([
+        withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST)), declaresBackups(envTarget('qa', HOST))]),
+      ]);
+
+      expect(logger.warnings).to.include(
+        `${HOST}/prod: last backup unknown: The backup command for prod failed on 203.0.113.10 (exit code 1).`,
+      );
+      expect(logger.infos.join('\n')).to.include('abcdefghjk');
+      expect(fakeBackups.lastRead).to.deep.equal(['prod', 'qa']);
+      expect(report.clean).to.equal(true);
+    });
+
+    it('keeps drift as drift when backups are reported', async () => {
+      const { platform, service } = arrange();
+      platform.auditResults.set(HOST, { drifted: [{ area: 'backup', description: 'Write the backup timers' }] });
+
+      const report = await service.audit([withEnvironments(HOST, [declaresBackups(envTarget('prod', HOST))])]);
+
+      expect(report.clean).to.equal(false);
+    });
+
+    it('reads nothing from the backups of a project that declares none', async () => {
+      const { service } = arrange();
+
+      await service.audit([withEnvironments(HOST, [envTarget('prod', HOST)])]);
+
+      expect(fakeBackups.lastRead).to.deep.equal([]);
     });
   });
 

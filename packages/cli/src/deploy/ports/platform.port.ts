@@ -1,3 +1,4 @@
+import type { BackupDestination } from '../domain/backup-declaration.js';
 import type { DeployKeyEntry } from '../domain/deploy-key.js';
 import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
 
@@ -13,6 +14,8 @@ export interface PlatformItem {
 
 /** What the run asks for beyond the declared state: an action, not a declaration. */
 export interface EnsureOptions {
+  /** The declared destination: its host key (public) reaches the server for an sftp destination. */
+  backupDestination?: BackupDestination;
   /** Public keys the deploy account must accept, exactly these. Absent means none. */
   deployKeys?: DeployKeyEntry[];
   /** Run the full `apt upgrade: dist` besides the security updates; it can upgrade Docker and restart every container. */
@@ -20,6 +23,8 @@ export interface EnsureOptions {
 }
 
 export interface AuditOptions {
+  /** The same declaration `ensurePlatform` received, so the audit judges the same state. */
+  backupDestination?: BackupDestination;
   /** The keys read from the server: the audit judges the entry options and extra lines, not the key material. */
   deployKeys?: DeployKeyEntry[];
 }
