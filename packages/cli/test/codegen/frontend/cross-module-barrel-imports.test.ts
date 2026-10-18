@@ -16,8 +16,12 @@
  *   Spec-Features-Detail:       detail component uses features sub-barrel for child embed
  *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (always)
  *   Spec-Features-Dialog-Embed: features barrel in dialog+embedSupport exports form-embed
+ *   Spec-Detail-Pivot-GraphQL:  detail component imports pivot GraphQL via the pivot data-access sub-barrel
+ *   Spec-Detail-Pivot-GraphQL-CrossBC: same, for a pivot in another bounded context
  *   Spec-DataAccess-Content:    data-access barrel exports all data-access files
- *   Spec-Pivot-Exclusion:       getPivotFrontendExcludedFiles includes data-access/index.ts
+ *   Spec-DataAccess-Pivot:      data-access barrel of a pivot pass omits the resolvers export
+ *   Spec-DataAccess-HandWritten: data-access barrel keeps resolvers excluded in YAML to stay hand-written
+ *   Spec-Pivot-Exclusion:       getPivotFrontendExcludedFiles keeps data-access/index.ts, excludes resolvers
  *
  * The barrel form asserted here is the INTENDED outcome of a regeneration, not
  * a regression to be "fixed" toward deep paths — it was decided by
@@ -32,6 +36,8 @@
 import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import { getPivotFrontendExcludedFiles } from '../../../src/generator/domain/pivot.js';
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
@@ -62,6 +68,20 @@ function withFixturesCwd<T>(fn: () => T): T {
     } finally {
         process.chdir(previous);
     }
+}
+
+/** Same schema, with the named m2m pivot declared in another bounded context. */
+function movePivotToBoundedContext(
+    schema: ModuleDefinitionSchema,
+    pivotModuleName: string,
+    boundedContextName: string,
+): ModuleDefinitionSchema {
+    const aggregateProperties = schema.aggregateProperties.map((property) => {
+        const pivot = property.relationship?.pivot;
+        if (pivot?.moduleName !== pivotModuleName) return property;
+        return { ...property, relationship: { ...property.relationship!, pivot: { ...pivot, boundedContextName } } };
+    });
+    return { ...schema, aggregateProperties };
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -164,6 +184,36 @@ describe('frontend codegen — cross-module barrel imports', () => {
             expect(out).to.include("import { TagListComponent }");
             // Must NOT be a bare default import (no braces)
             expect(out).to.not.match(/import TagListComponent from/);
+        });
+
+        it('[Spec-Detail-Pivot-GraphQL] detail component imports the pivot GraphQL operations via the pivot data-access sub-barrel (T-291)', () => {
+            // Scenario: WHEN iam/role-with-gsme has a grid-select-multiple-elements whose pivot is
+            // iam/permission-role-with-gsme
+            // THEN the pivot operations come from '../../permission-role-with-gsme/data-access'
+            // AND never from the deep path '.../data-access/<pivot>.graphql' (HR-BARRELS-005)
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'role-with-gsme');
+                return render(TEMPLATE_DETAIL, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("from '../../permission-role-with-gsme/data-access'");
+            expect(out).to.not.include('permission-role-with-gsme/data-access/');
+        });
+
+        it('[Spec-Detail-Pivot-GraphQL-CrossBC] a pivot in another bounded context is imported via its cross-BC data-access sub-barrel (T-291)', () => {
+            // Scenario: WHEN the pivot of the grid-select-multiple-elements lives in another BC
+            // THEN the specifier is '../../../<pivotBc>/<pivot>/data-access', never the deep graphql path
+            const out = withFixturesCwd(() => {
+                const schema = movePivotToBoundedContext(
+                    loadSchema('iam', 'role-with-gsme'),
+                    'permission-role-with-gsme',
+                    'other-bc',
+                );
+                return render(TEMPLATE_DETAIL, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("from '../../../other-bc/permission-role-with-gsme/data-access'");
+            expect(out).to.not.include('permission-role-with-gsme/data-access/');
         });
     });
 
@@ -353,16 +403,48 @@ describe('frontend codegen — cross-module barrel imports', () => {
     });
 
     // ──────────────────────────────────────────────────────────────────────────
-    // Requirement: Pivot exclusion includes data-access/index.ts
+    // Requirement: Pivot keeps its data-access barrel, without the resolvers
     // ──────────────────────────────────────────────────────────────────────────
 
     describe('Pivot exclusion list', () => {
-        it('[Spec-Pivot-Exclusion] getPivotFrontendExcludedFiles includes data-access/index.ts', () => {
-            // Scenario: data-access leaf barrel must also be excluded for pivots
-            // because it re-exports resolvers which is already excluded
+        it('[Spec-Pivot-Exclusion] getPivotFrontendExcludedFiles keeps data-access/index.ts and excludes the resolvers (T-291)', () => {
+            // Scenario: the owning detail imports the pivot GraphQL operations through
+            // the data-access barrel, so the barrel is emitted; the resolvers stay excluded
             const excluded = getPivotFrontendExcludedFiles('permission-role');
 
-            expect(excluded).to.include('data-access/index.ts');
+            expect(excluded).to.not.include('data-access/index.ts');
+            expect(excluded).to.include('permission-role.resolvers.ts');
+        });
+
+        it('[Spec-DataAccess-Pivot] data-access barrel of a pivot pass omits the resolvers export', () => {
+            // Scenario: WHEN the pivot pass renders the barrel (isPivot)
+            // THEN it does not re-export the resolvers a pivot never emits, and keeps the other three
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'permission');
+                return render(TEMPLATE_DATA_ACCESS_INDEX, { ...buildTemplateData(schema), isPivot: true });
+            });
+
+            expect(out).to.not.include("from './permission.resolvers'");
+            expect(out).to.include("export * from './permission.graphql';");
+            expect(out).to.include("export * from './permission.list-config';");
+            expect(out).to.include("export * from './permission.detail-config';");
+        });
+
+        it('[Spec-DataAccess-HandWritten] data-access barrel keeps the resolvers export when the YAML excludes the file to keep a hand-written one', () => {
+            // Scenario: iam/account lists its resolvers in excludedFiles and keeps them by hand;
+            // the barrel must keep re-exporting them
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'permission');
+                return render(
+                    TEMPLATE_DATA_ACCESS_INDEX,
+                    buildTemplateData({
+                        ...schema,
+                        excludedFiles: ['src/app/domains/admin/apps/iam/permission/data-access/permission.resolvers.ts'],
+                    }),
+                );
+            });
+
+            expect(out).to.include("export * from './permission.resolvers';");
         });
     });
 });

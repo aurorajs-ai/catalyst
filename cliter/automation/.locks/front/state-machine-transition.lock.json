@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/data-access/index.ts"
     },
     {
-      "integrity": "sha1:acd0e497519acd66690a888f672b359a20edcb6e",
+      "integrity": "sha1:b6c6a35957a6c60e7c4627c9fb641f9c0fd03cf0",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-detail.component.ts"
     },
     {
@@ -95,6 +95,10 @@
     {
       "integrity": "sha1:f5e54bbe912d7e6e0d0a2136511d4933a64cfc42",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition-role/data-access/state-machine-transition-role.list-config.ts"
+    },
+    {
+      "integrity": "sha1:52f38084429c38ec4f51ea6781379dc3e52023ff",
+      "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition-role/data-access/index.ts"
     }
   ],
   "version": "0.2.0"

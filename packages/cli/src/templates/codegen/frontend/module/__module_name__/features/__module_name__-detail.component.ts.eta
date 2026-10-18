@@ -339,10 +339,11 @@
         importsArray.push({ items: [targetColsFn], path: targetColsPath });
       }
       // Pivot's GraphQL operations (aliased per pivotCamel to avoid collisions).
+      // The pivot has no module barrel, so they come through its data-access sub-barrel (HR-BARRELS-005).
       const samePivotBc = meta.pivotBcKebab === bcKebab;
       const pivotGqlPath = samePivotBc
-        ? `../../${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`
-        : `../../../${meta.pivotBcKebab}/${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`;
+        ? `../../${meta.pivotModKebab}/data-access`
+        : `../../../${meta.pivotBcKebab}/${meta.pivotModKebab}/data-access`;
       if (!seenPivotGql.has(pivotGqlPath)) {
         seenPivotGql.add(pivotGqlPath);
         importsArray.push({

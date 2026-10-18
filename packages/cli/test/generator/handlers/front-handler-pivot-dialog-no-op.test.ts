@@ -229,4 +229,31 @@ describe('generateModulePivotFiles — pivot frontend emission gated by detailMo
 
     expect(fs.existsSync(pivotListConfigPath())).to.equal(true);
   });
+
+  it('view mode: emits the pivot data-access barrel, and every export resolves to an emitted file (T-291)', async () => {
+    // The owning detail imports the pivot GraphQL operations through this
+    // barrel (HR-BARRELS-005). The pivot never emits its resolvers, so a
+    // barrel that re-exported them would dangle (TS2307).
+    const schema = makeSchema({ front: { displayField: 'name' } });
+    await generateModulePivotFiles(makeCtx(schema), makeResult());
+
+    const dataAccessDir = path.dirname(pivotListConfigPath());
+    const barrelPath = path.join(dataAccessDir, 'index.ts');
+    expect(fs.existsSync(barrelPath), 'pivot data-access/index.ts').to.equal(true);
+
+    const barrel = fs.readFileSync(barrelPath, 'utf8');
+    const targets = [...barrel.matchAll(/export \* from '\.\/([^']+)';/g)].map((match) => match[1]);
+    expect(targets).to.include('permission-role.graphql');
+    expect(targets).to.not.include('permission-role.resolvers');
+    for (const target of targets) {
+      expect(fs.existsSync(path.join(dataAccessDir, `${target}.ts`)), `${target}.ts`).to.equal(true);
+    }
+
+    const pivotDir = path.dirname(dataAccessDir);
+    expect(fs.existsSync(path.join(pivotDir, 'index.ts')), 'pivot module barrel').to.equal(false);
+    expect(fs.existsSync(path.join(pivotDir, 'features', 'index.ts')), 'pivot features barrel').to.equal(false);
+    // The pivot pass walks the bounded-context templates too; the BC barrel
+    // belongs to the BC own modules, never to a pivot pass.
+    expect(fs.existsSync(path.join(path.dirname(pivotDir), 'index.ts')), 'bounded-context barrel').to.equal(false);
+  });
 });
