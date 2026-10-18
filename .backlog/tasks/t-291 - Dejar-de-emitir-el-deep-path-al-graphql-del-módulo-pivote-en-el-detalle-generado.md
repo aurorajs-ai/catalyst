@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 21:01'
+updated_date: '2026-10-18 21:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,6 +50,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión (2026-10-18, aprobada por el usuario): opción A — el generador emite el sub-barrel data-access/index.ts del módulo pivote y el detalle importa desde ../../<pivot>/data-access. Evidencia: pivot.ts excluía data-access/index.ts porque re-exporta <pivot>.resolvers, que el pivote no emite (TS2307); el barrel pasa a condicionar cada export con isAllowFile, como features/index.ts.eta. HR-BARRELS-005 caso 4 prescribe añadir el barrel; lint-barrels.ts:447-449 acepta un specifier que resuelve a index.ts. Opción B (excepción en la regla) descartada: tapa un defecto del generador (regla de oro 2) y obligaría a derogar la regla. El deep-path de partner-extraction-field-form-embed.component.ts:29 y su spec es código escrito a mano y se corrige a mano.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
