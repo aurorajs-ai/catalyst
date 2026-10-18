@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-17 21:22'
+updated_date: '2026-10-18 07:42'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -46,11 +46,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existen la plantilla global, la plantilla por sociedad y el perfil por proveedor, declarados en YAML; cada fila referencia un campo del diccionario y lleva obligatorio sí/no, contexto propio y valores admitidos
-- [ ] #2 El perfil efectivo de una factura combina global, sociedad de la factura y proveedor al leer: el nivel más concreto manda campo a campo con la fila entera (obligatorio, contexto y valores admitidos), sin sumar contextos entre niveles; el contexto del diccionario se devuelve aparte, con tests
-- [ ] #3 Un cambio en una plantilla llega a todos sus proveedores sin copiar filas, con tests
-- [ ] #4 Los valores admitidos se gestionan por campo y nivel, y el perfil efectivo los devuelve
-- [ ] #5 Un administrador gestiona las plantillas desde el panel y el perfil desde la ficha del proveedor
+- [x] #1 Existen la plantilla global, la plantilla por sociedad y el perfil por proveedor, declarados en YAML; cada fila referencia un campo del diccionario y lleva obligatorio sí/no, contexto propio y valores admitidos
+- [x] #2 El perfil efectivo de una factura combina global, sociedad de la factura y proveedor al leer: el nivel más concreto manda campo a campo con la fila entera (obligatorio, contexto y valores admitidos), sin sumar contextos entre niveles; el contexto del diccionario se devuelve aparte, con tests
+- [x] #3 Un cambio en una plantilla llega a todos sus proveedores sin copiar filas, con tests
+- [x] #4 Los valores admitidos se gestionan por campo y nivel, y el perfil efectivo los devuelve
+- [x] #5 Un administrador gestiona las plantillas desde el panel y el perfil desde la ficha del proveedor
 <!-- AC:END -->
 
 ## Definition of Done
@@ -65,6 +65,24 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-10-16 — La salida a revisión por «obligatorio y ausente» tras el paso 2 se asigna a T-276 (decisión del propietario en la sesión de T-275). T-275 solo devuelve isRequired en el perfil efectivo.
+
+2026-10-18 — Evidencia de los criterios:
+- #1: cliter/business-partner-portal/{extraction-template-field,legal-entity-extraction-field,partner-extraction-field}.aurora.yaml; migración 20261017221654_add-extraction-profiles (tres tablas, índices únicos por nivel y campo).
+- #2: business-partner-portal-extraction-profile.merge.ts y .service.ts, con 25 tests; mutaciones comprobadas (orden de niveles invertido: fallan 8; contextos concatenados: fallan 7). Probado con una factura real: gana la fila de la sociedad entera y el contexto del diccionario va aparte.
+- #3: service.spec.ts, caso «un cambio en la plantilla global llega a dos proveedores sin fila propia»; el servicio lee en el momento y no copia filas.
+- #4: admittedValues como varchar(128)[] con widget dialog-string-list en los tres niveles; el perfil efectivo los devuelve (NULL → []).
+- #5: probado en el navegador: plantilla global (alta, edición, valores admitidos), rejilla de la sociedad y rejilla del proveedor (alta con precargado y borrado). Para que funcionara se arregló el generador: la lista embebida carga las opciones de sus relaciones y se las pasa al formulario embebido, excluyendo la FK del padre.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex con cambios en la plantilla del generador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #465
 <!-- SECTION:NOTES:END -->
 
 ## Comments
