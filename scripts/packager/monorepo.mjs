@@ -46,7 +46,6 @@ async function copyMonorepo() {
       '.prettierrc',
       'CLAUDE.md',
       'commitlint.config.js',
-      'nginx.conf',
       'package.json',
       'pnpm-workspace.yaml',
     ],

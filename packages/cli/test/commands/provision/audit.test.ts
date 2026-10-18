@@ -58,7 +58,7 @@ describe('provision audit', () => {
       path,
       [
         'project: { name: demo, repo: org/demo }',
-        `server: { host: 203.0.113.10, plan: Default, ssh: { user: root, private_key: ${keyPath} } }`,
+        `server: { host: 203.0.113.10, ssh: { user: root, private_key: ${keyPath} } }`,
         'deployment:',
         `  provider: ${provider}`,
         '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
@@ -166,11 +166,13 @@ describe('provision audit', () => {
     expect(stdout).to.contain('--env');
   });
 
-  it('rejects provider plesk, saying that audit supports coolify', async () => {
+  it('rejects provider plesk as an unknown provider, naming coolify', async () => {
     const { error } = await runCommand(['provision', 'audit', '--config', configWith('plesk')]);
 
-    expect(error?.message).to.contain('audit supports coolify');
-    expect(error?.message).to.contain('plesk');
+    expect(error?.message).to.contain('deployment.provider');
+    expect(error?.message).to.contain('(found "plesk")');
+    expect(error?.message).to.contain('Accepted values: coolify.');
+    expect(error?.message).to.not.contain('audit supports coolify');
   });
 
   it('stops with an explicit error when no provider is declared', async () => {
@@ -179,7 +181,7 @@ describe('provision audit', () => {
       path,
       [
         'project: { name: demo, repo: org/demo }',
-        'server: { host: 203.0.113.10, plan: Default }',
+        'server: { host: 203.0.113.10 }',
         'environments:',
         '  prod: {}',
         '',
