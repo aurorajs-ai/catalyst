@@ -1,0 +1,50 @@
+---
+id: T-292
+title: Actualizar el recuento de agregados del spec de aurora-field-schemas
+status: Queued
+assignee: []
+created_date: '2026-10-18 22:02'
+updated_date: '2026-10-18 22:02'
+labels:
+  - 'tier:minor'
+  - 'lane:local'
+  - 'path:direct'
+  - 'mode:headless'
+  - 'bc:business-partner-portal'
+milestone: m-15
+dependencies: []
+references:
+  - T-290
+  - T-274
+  - T-275
+priority: medium
+type: bug
+ordinal: 1000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: `aurora-field-schemas.spec.ts` está en rojo en `main`: espera 98 agregados y el mapa registra 102. La suite completa del backend falla por este test.
+Evidencia: medido en T-290 (2026-10-18). T-274 (`f785151c1`) añadió `BusinessPartnerPortalExtractionFieldFieldSchema` y T-275 (`c16e0cdf4`) añadió `ExtractionTemplateField`, `LegalEntityExtractionField` y `PartnerExtractionField` a `aurora-field-schemas.ts` sin actualizar el número ni el comentario del spec.
+Hecho cuando: el spec espera 102 y su comentario nombra los 4 agregados nuevos.
+
+Test command: pnpm --filter aurora-back test src/@config/drizzle/aurora-field-schemas.spec.ts
+
+Files to touch:
+- backend/src/@config/drizzle/aurora-field-schemas.spec.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El spec espera 102 agregados y pasa
+- [ ] #2 El comentario del recuento nombra los 4 agregados de extracción añadidos por T-274 y T-275
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
