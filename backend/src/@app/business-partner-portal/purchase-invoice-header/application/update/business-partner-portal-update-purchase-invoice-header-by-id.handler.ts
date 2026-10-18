@@ -38,7 +38,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
    */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.updated')
   @ApplySchema({

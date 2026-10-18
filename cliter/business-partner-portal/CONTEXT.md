@@ -205,17 +205,29 @@ actuales, sin marcas de evaluaciones previas:
 - **Resolver**: asigna ids y copia datos del maestro en una sola transaccion con sus lineas de traza.
   Nunca mueve la factura ni envia avisos; devuelve un resultado (`outcome`) que es la unica entrada del
   veredicto.
-- **Reglas**: entre el resolver y el veredicto se evalua la factura en el motor de reglas
-  (`BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration` declara sus campos y acciones:
-  `DELETE`, `APPROVE`, `ASSOCIATE_TO_SUPPLIER` y el `MOVE_TO_STATE` del motor). Evaluacion y traza se
-  confirman en una sola transaccion; el efecto de entrar en el estado final (el aviso de revision) va
-  despues de confirmar. Si una `ASSOCIATE_TO_SUPPLIER` asigno proveedor, el veredicto lo ve como
-  `ASSIGNED_BY_RULE` y sin discrepancia de CIF; si un `DELETE` borro la factura, la identificacion
-  termina. Una accion de estado (`APPROVE`, `MOVE_TO_STATE`) que saca la factura de `EXTRACTED` hace
-  que el veredicto (movimientos y aviso de bloqueo), el control de duplicados y la validacion fiscal no
-  actuen sobre ella: solo actuan sobre una factura en `EXTRACTED`. Es intencionado; quien configura las
-  reglas responde de sus efectos. Tras guardar una correccion manual la factura vuelve al motor (solo esta evaluacion), salvo
-  al liberar una factura `BLOCKED_WITHOUT_SUPPLIER`, donde la identificacion completa ya la incluye.
+- **Reglas**: entre el resolver y el veredicto se evalua la factura en el motor de reglas, en dos
+  tablas con este orden fijo (lo fija el portal, no la prioridad de las reglas, que es por entidad):
+  1. **Identificacion de proveedor**
+     (`BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration`): sin maquina
+     de estados, su unica accion es `ASSOCIATE_TO_SUPPLIER` (equivalencia de CIF). Se evalua primero y
+     confirma antes de que empiece la tabla de negocio, de modo que las reglas de negocio y el veredicto
+     ven el proveedor que eligio.
+  2. **Negocio** (`BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration`): acciones
+     `DELETE`, `APPROVE`, `HOLD`, `FORWARD_PDF` y el `MOVE_TO_STATE` del motor.
+
+  Las dos tablas comparten los campos de factura, los del maestro del proveedor y `SUPPLIER_EXISTS`
+  (declarados una vez); `STATE`, la condicion proveedor/sociedad y los campos personalizados son solo de
+  la tabla de negocio. Cada evaluacion y su traza se confirman en una transaccion propia; el efecto de
+  entrar en el estado final (el aviso de revision), el de un `HOLD` y el reenvio del PDF van despues de
+  confirmar la tabla de negocio. Si una `ASSOCIATE_TO_SUPPLIER` asigno proveedor, el veredicto lo ve como
+  `ASSIGNED_BY_RULE` y sin discrepancia de CIF; si un `DELETE` de negocio borro la factura, la
+  identificacion termina. Una accion de estado (`APPROVE`, `MOVE_TO_STATE`) que saca la factura de
+  `EXTRACTED` hace que el veredicto (movimientos y aviso de bloqueo), el control de duplicados y la
+  validacion fiscal no actuen sobre ella: solo actuan sobre una factura en `EXTRACTED`. Es intencionado;
+  quien configura las reglas responde de sus efectos. Tras guardar una correccion manual la factura
+  vuelve al motor con las dos tablas, en el mismo orden (identificacion y despues negocio), salvo al
+  liberar una factura `BLOCKED_WITHOUT_SUPPLIER`, donde la identificacion completa ya las incluye, una
+  vez cada una.
 - **Veredicto**: sin proveedor la factura pasa a `BLOCKED_WITHOUT_SUPPLIER` y se envia el aviso del mismo
   nombre a la sociedad de la factura (gana sobre cualquier otro resultado); varios proveedores o un CIF
   de cliente sin sociedad la mandan a `IN_REVIEW`; en otro caso se queda en `EXTRACTED`. Solo mueve y
@@ -284,8 +296,9 @@ Dos operaciones (`additionalApis` de la cabecera; el frontend no calcula ningun 
 - `save`: bloqueo de edicion para `SENT`/`ARCHIVED` antes de cualquier escritura; cabecera, lineas,
   impuestos de linea, desglose y valores de campos personalizados en una sola transaccion; la copia del
   maestro se repite cuando el revisor selecciona el proveedor o la sociedad en el selector (aunque sea
-  el mismo); despues solo se re-evalua la factura en el motor de reglas (una factura
-  `BLOCKED_WITHOUT_SUPPLIER` conserva su identificacion completa, ver *Purchase Invoice Identification*).
+  el mismo); despues se re-evalua la factura en las dos tablas del motor de reglas, identificacion de
+  proveedor primero y negocio despues (una factura `BLOCKED_WITHOUT_SUPPLIER` conserva su identificacion
+  completa, ver *Purchase Invoice Identification*).
 
 Los modulos `purchase-invoice-position`, `purchase-invoice-position-tax` y
 `purchase-invoice-tax-breakdown` no tienen endpoints de escritura: el guardado es su unico camino de

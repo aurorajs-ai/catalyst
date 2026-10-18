@@ -31,7 +31,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
   const customFieldValueService = { save: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
   const identificationService = { main: vi.fn() };
-  const rulesEvaluationService = { main: vi.fn() };
+  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
 
   const tx = { marker: 'EDITION_TX' };
   const account = { id: 'account-1', roles: [] };
@@ -68,6 +68,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
       purchasesFiscalPositionId: 'FP1',
       tenant: { name: 'Acme Supplies SL' },
     });
+    rulesEvaluationService.identifySupplier.mockResolvedValue({ isSupplierAssociated: false });
     rulesEvaluationService.main.mockResolvedValue({ isDeleted: false });
     identificationService.main.mockResolvedValue({ isDeleted: false });
 
@@ -395,7 +396,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
     const prepareFor = (invoice: object, payload: object) =>
       service.prepare({ invoice: invoice as any, payload: { id, ...payload } as any });
 
-    it('releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, no separate evaluation', async () => {
+    it('releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, no direct evaluation of either table', async () => {
       const blocked = {
         ...stored,
         state: { code: 'BLOCKED_WITHOUT_SUPPLIER', category: { code: 'REVIEW' } },
@@ -406,6 +407,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(id, 'EXTRACTED');
       expect(identificationService.main).toHaveBeenCalledWith(id, 'RE_IDENTIFICATION', account);
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 
@@ -420,20 +422,46 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
 
       expect(stateMover.moveTo).not.toHaveBeenCalled();
       expect(identificationService.main).not.toHaveBeenCalled();
+      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledTimes(1);
       expect(rulesEvaluationService.main).toHaveBeenCalledTimes(1);
     });
 
-    it('runs only the rules evaluation, with the invoice id and the handler meta, on any other save', async () => {
+    it('evaluates the identification table and then the business table, each with the invoice id and the handler meta, on any other save', async () => {
+      const sequence: string[] = [];
+      rulesEvaluationService.identifySupplier.mockImplementation(async () => {
+        sequence.push('identification');
+        return { isSupplierAssociated: false };
+      });
+      rulesEvaluationService.main.mockImplementation(async () => {
+        sequence.push('business');
+        return { isDeleted: false };
+      });
       const prepared = await prepareFor(stored, { businessPartnerId: PARTNER_ID });
 
       await service.afterCommit(prepared, { handlerMeta: accountMeta as any });
 
+      expect(sequence).toEqual(['identification', 'business']);
+      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledWith({
+        invoiceId: id,
+        handlerMeta: accountMeta,
+      });
       expect(rulesEvaluationService.main).toHaveBeenCalledWith({
         invoiceId: id,
         handlerMeta: accountMeta,
       });
       expect(stateMover.moveTo).not.toHaveBeenCalled();
       expect(identificationService.main).not.toHaveBeenCalled();
+    });
+
+    it('does not evaluate the business table when the identification evaluation fails', async () => {
+      rulesEvaluationService.identifySupplier.mockRejectedValue(new Error('identification failed'));
+      const prepared = await prepareFor(stored, { notes: 'x' });
+
+      await expect(
+        service.afterCommit(prepared, { handlerMeta: accountMeta as any }),
+      ).rejects.toThrow('identification failed');
+
+      expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 
     it('returns the invoice read after the evaluation, with the caller constraint', async () => {

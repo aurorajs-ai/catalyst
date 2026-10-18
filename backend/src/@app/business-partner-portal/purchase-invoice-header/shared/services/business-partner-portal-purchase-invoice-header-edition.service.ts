@@ -59,7 +59,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
@@ -228,8 +228,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
    * What follows the commit. The saved invoice is read before any rule can delete it: it is what a
    * deleting rule leaves to return. A supplier is what a blocked invoice was waiting for: it
    * re-enters the flow through the automatic edge, which skips the role check of the manual
-   * transition (owner decision), and the identification includes the rules evaluation, so that
-   * path does not run it a second time. Every other save sends the invoice back to the engine alone.
+   * transition (owner decision), and the identification includes both rules evaluations, so that
+   * path does not run them a second time. Every other save sends the invoice back to the engine
+   * alone: the supplier-identification table first, then the business table.
    */
   async afterCommit(
     prepared: BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition,
@@ -256,6 +257,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {
         handlerMeta?.currentAccount,
       ));
     } else {
+      // Same order as the pipeline: identification first, so the business rules see its supplier.
+      await this.rulesEvaluationService.identifySupplier({ invoiceId, handlerMeta });
       ({ isDeleted } = await this.rulesEvaluationService.main({ invoiceId, handlerMeta }));
     }
 
