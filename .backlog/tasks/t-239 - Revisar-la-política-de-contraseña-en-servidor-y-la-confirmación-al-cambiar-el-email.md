@@ -3,10 +3,10 @@ id: T-239
 title: >-
   Revisar la política de contraseña en servidor y la confirmación al cambiar el
   email
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 17:58'
-updated_date: '2026-10-18 20:19'
+updated_date: '2026-10-18 20:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -58,4 +58,24 @@ Decisión #1 (2026-10-18): el propietario acepta el mínimo actual de 8 caracter
 Decisión #3 (2026-10-18): el propietario exige la contraseña actual para cambiar el email desde el perfil (iam-update-me-account.handler.ts). Solo el email: el username no entra en la decisión.
 
 Implementado en task/T-239 (759da2a26, d5441f25c, 8117a604f). #4: iam-update-me-account.handler.ts:100 exige currentPassword cuando la clave email está presente y difiere de la almacenada (vaciarla cuenta como cambio); sin contraseña → 400 iam.error.currentPasswordRequired; errónea → 400 iam.error.wrongCurrentPassword; nada se escribe. El formulario del perfil pide la contraseña solo si el email cambia (comparación sin mayúsculas). Tests: pnpm --filter aurora-back test src/@app/iam/ → 588 passed; ng test del perfil → 219 passed. Prettier limpio en el diff; hr:lint-barrels sin violaciones blocking. Revisiones: /security-review (1 Low corregido: vaciar el email sin contraseña), judgment-day 1 juez (conformidad a–e PRESENT; 1 hallazgo corregido: mayúsculas), /code-review medium (mismo hallazgo).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — dos decisiones de seguridad del propietario (mode:supervised)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #476
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-18 20:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
