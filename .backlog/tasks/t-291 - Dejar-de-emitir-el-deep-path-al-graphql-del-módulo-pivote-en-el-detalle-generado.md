@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-18 20:10'
-updated_date: '2026-10-18 21:06'
+updated_date: '2026-10-18 21:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -38,23 +38,31 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La decisión (barrel del módulo pivote en el generador, o excepción en la regla) queda registrada con su evidencia
-- [ ] #2 Un test del generador falla si la plantilla vuelve a emitir el deep-path elegido como incorrecto
-- [ ] #3 pnpm hr:lint-barrels ya no lista los 5 detalles generados afectados tras regenerarlos
+- [x] #1 La decisión (barrel del módulo pivote en el generador, o excepción en la regla) queda registrada con su evidencia
+- [x] #2 Un test del generador falla si la plantilla vuelve a emitir el deep-path elegido como incorrecto
+- [x] #3 pnpm hr:lint-barrels ya no lista los 5 detalles generados afectados tras regenerarlos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión (2026-10-18, aprobada por el usuario): opción A — el generador emite el sub-barrel data-access/index.ts del módulo pivote y el detalle importa desde ../../<pivot>/data-access. Evidencia: pivot.ts excluía data-access/index.ts porque re-exporta <pivot>.resolvers, que el pivote no emite (TS2307); el barrel pasa a condicionar cada export con isAllowFile, como features/index.ts.eta. HR-BARRELS-005 caso 4 prescribe añadir el barrel; lint-barrels.ts:447-449 acepta un specifier que resuelve a index.ts. Opción B (excepción en la regla) descartada: tapa un defecto del generador (regla de oro 2) y obligaría a derogar la regla. El deep-path de partner-extraction-field-form-embed.component.ts:29 y su spec es código escrito a mano y se corrige a mano.
+
+Ajuste tras la revisión (judgment-day + /code-review medium, 2026-10-18): el barrel data-access/index.ts.eta NO filtra por excludedFiles (iam/account excluye account.resolvers.ts para mantenerlo a mano y el barrel debe seguir re-exportándolo); quita el export de resolvers solo cuando el handler marca el pase del pivote con templateData.isPivot. El pase del pivote excluye también `<pivotBc>/index.ts` (el barrel del BC que antes excluía la entrada `index.ts` por sufijo).
+
+Evidencia de los criterios:
+- #1: decisión registrada en estas notas (opción A, sub-barrel data-access del pivote).
+- #2: `packages/cli/test/codegen/frontend/cross-module-barrel-imports.test.ts` — [Spec-Detail-Pivot-GraphQL] (mismo BC) y [Spec-Detail-Pivot-GraphQL-CrossBC] (entre BC; comprobado por mutación: volver la rama al deep-path hace fallar el test); `front-handler-pivot-dialog-no-op.test.ts` exige el barrel, que cada export resuelva a un fichero emitido y la ausencia de los barrels de módulo, features y BC.
+- #3: `pnpm hr:lint-barrels` pasa de 40 a 34 avisos tras regenerar automation/state-machine-transition, business-partner-portal/legal-entity, fiscal/tax e iam/role; ninguno de los 6 ficheros (4 detalles, form-embed y su spec) aparece. Los 34 restantes son ajenos a la tarea.
+- DoD: `pnpm --dir packages/cli test` 4719 passing, ESLint 0 errores; prettier --check limpio en los ficheros del frontend tocados; `tsc -p frontend/tsconfig.app.json --noEmit` limpio; spec del form-embed 7/7; espejo del packager regenerado y `pnpm test:packager` verde.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -63,5 +71,10 @@ Decisión (2026-10-18, aprobada por el usuario): opción A — el generador emit
 created: 2026-10-18 21:01
 ---
 Dependencia de T-255 retirada: solo existía por el directorio entero de plantillas que T-255 declara. T-255 no tiene diff; su alcance concreto (columns.ts.eta, ColumnDefinition, build-filter-where.ts, filtros por URL) no comparte motivo con el import del graphql del pivote (detail.component.ts.eta:342-345).
+---
+
+created: 2026-10-18 21:53
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/478
 ---
 <!-- COMMENTS:END -->
