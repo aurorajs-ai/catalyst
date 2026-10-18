@@ -35,6 +35,14 @@ export class IamUpdateMeAccountDto {
   username?: string;
 
   @ApiProperty({
+    type: String,
+    required: false,
+    description:
+      'Current password of the account. Required only when the email changes; verified, never stored or returned.',
+  })
+  currentPassword?: string;
+
+  @ApiProperty({
     type: () => IamUpdateMeUserDto,
     description: 'Personal data of the account user.',
   })

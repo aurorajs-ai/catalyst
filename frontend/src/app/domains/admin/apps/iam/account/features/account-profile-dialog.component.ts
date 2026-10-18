@@ -151,6 +151,7 @@ type ProfileSection = 'account' | 'security' | 'two-factor';
             data-testid="section-account"
             [hidden]="section() !== 'account'"
             [values]="values"
+            [storedEmail]="persisted().email"
             [hasUser]="hasUser"
             [langOptions]="langOptions()"
             [avatarSrc]="avatarSrc()"
@@ -201,7 +202,7 @@ export class AccountProfileDialog {
   // prefill: a snapshot taken when the dialog opens
   protected readonly values = profileValuesFromAccount(this.context.account);
   /** What the server holds for email and username: the baseline `saveProfile` compares against. */
-  private readonly persisted = signal(this.values);
+  protected readonly persisted = signal(this.values);
   protected readonly hasUser = this.context.account?.user != null;
 
   // state
