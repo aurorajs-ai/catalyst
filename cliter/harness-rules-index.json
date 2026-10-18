@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-13T15:26:04.419Z",
+  "generatedAt": "2026-10-18T20:16:59.320Z",
   "totalFiles": 12,
-  "totalRules": 17,
+  "totalRules": 18,
   "activeRules": 12,
-  "derogatedRules": 5,
+  "derogatedRules": 6,
   "proposedRules": 0,
   "byId": {
     "HR-BARRELS-001": {
@@ -49,7 +49,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-09-11"
+      "last_updated": "2026-10-18"
     },
     "HR-BARRELS-003": {
       "id": "HR-BARRELS-003",
@@ -94,7 +94,7 @@
       ],
       "state": "derogated",
       "severity": "informational",
-      "last_updated": "2026-09-11"
+      "last_updated": "2026-10-18"
     },
     "HR-BARRELS-004": {
       "id": "HR-BARRELS-004",
@@ -137,9 +137,54 @@
         "lazy route",
         "ruta lazy"
       ],
+      "state": "derogated",
+      "severity": "informational",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BARRELS-005": {
+      "id": "HR-BARRELS-005",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
+      "filePath": "cliter/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-11"
+      "last_updated": "2026-10-18"
     },
     "HR-BARRELS-002": {
       "id": "HR-BARRELS-002",
@@ -184,7 +229,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-11"
+      "last_updated": "2026-10-18"
     },
     "HR-BRIDGES-001": {
       "id": "HR-BRIDGES-001",
@@ -544,150 +589,175 @@
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "barrel import": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "import por barrel": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "sub-barrel": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "deep import": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "deep-path import": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "import profundo": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "index.ts": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "public module surface": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "superficie pública del módulo": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "module encapsulation": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "encapsulamiento de módulo": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "apps frontend": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "bridges barrel": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "superficie de consumo": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "consumer surface": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "wiring surface": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "superficie de wiring": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "adapters sub-barrel": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "code splitting": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "code-splitting": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "chunk boundary": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "límite de chunk": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "lazy route": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "ruta lazy": [
       "HR-BARRELS-001",
       "HR-BARRELS-003",
       "HR-BARRELS-004",
+      "HR-BARRELS-005",
       "HR-BARRELS-002"
     ],
     "cross-bc": [
@@ -1035,6 +1105,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002",
         "HR-CODEGEN-001",
         "HR-FLOWS-001"
@@ -1046,6 +1117,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002",
         "HR-MODES-001",
         "HR-CODEGEN-001",
@@ -1060,6 +1132,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002",
         "HR-BRIDGES-001",
         "HR-BRIDGES-002",
@@ -1073,6 +1146,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002",
         "HR-PORTS-001"
       ]
@@ -1083,6 +1157,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002",
         "HR-PORTS-001"
       ]
@@ -1093,6 +1168,7 @@
         "HR-BARRELS-001",
         "HR-BARRELS-003",
         "HR-BARRELS-004",
+        "HR-BARRELS-005",
         "HR-BARRELS-002"
       ]
     },
