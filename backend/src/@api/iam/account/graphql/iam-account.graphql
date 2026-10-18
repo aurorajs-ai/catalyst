@@ -144,6 +144,8 @@ input IamUpdateMeUserInput {
 input IamUpdateMeAccountInput {
   email: GraphQLString
   username: GraphQLString
+  # Required only when the email changes; verified, never stored or returned.
+  currentPassword: GraphQLString
   user: IamUpdateMeUserInput
 }
 

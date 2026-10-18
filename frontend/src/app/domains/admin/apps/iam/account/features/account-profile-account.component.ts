@@ -1,6 +1,15 @@
-import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { email, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { ImageCropper, itemLabelOf, ValidationMessagePipe } from '@aurora';
+import { AuroraPasswordInput, ImageCropper, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCamera, lucideTrash2 } from '@ng-icons/lucide';
@@ -13,6 +22,7 @@ import { type CoreLang } from '@src/src/app/aurora.types';
 import {
   blobToDataUri,
   isAllowedAvatarFile,
+  isEmailChange,
   type ProfileValues,
 } from '../data-access/account-profile.derive';
 
@@ -23,6 +33,7 @@ const EMPTY_VALUES: ProfileValues = {
   surname: '',
   mobile: '',
   langId: null,
+  currentPassword: '',
 };
 
 /**
@@ -37,6 +48,7 @@ const EMPTY_VALUES: ProfileValues = {
     TranslocoDirective,
     ValidationMessagePipe,
     ImageCropper,
+    AuroraPasswordInput,
     NgIcon,
     HlmAvatarImports,
     HlmButtonImports,
@@ -156,6 +168,28 @@ const EMPTY_VALUES: ProfileValues = {
           }
         </hlm-field>
 
+        @if (emailChanged()) {
+          <hlm-field
+            data-testid="profile-current-password"
+            class="col-span-12 md:col-span-6"
+          >
+            <label hlmFieldLabel>{{ t('iam.profile.CurrentPassword') }}</label>
+            <aurora-password-input
+              [inputId]="'profile-current-password'"
+              [formField]="signalForm.currentPassword"
+              [showGenerate]="false"
+              [autocomplete]="'current-password'"
+              [showPasswordLabel]="t('ShowPassword')"
+              [hidePasswordLabel]="t('HidePassword')"
+            />
+            @for (error of signalForm.currentPassword().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
+
         <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>{{ t('iam.profile.Username') }}</label>
           <input
@@ -261,6 +295,8 @@ export class AccountProfileAccountSection {
   // inputs — defaulted, never `input.required`: the schema below reads them while the form is
   // built, before Angular binds inputs (NG0950 otherwise).
   readonly values = input<ProfileValues>(EMPTY_VALUES);
+  /** The email the server holds now (it moves after a save); the password is asked when it differs. */
+  readonly storedEmail = input('');
   readonly hasUser = input(true);
   readonly langOptions = input<CoreLang[]>([]);
   readonly avatarSrc = input<string | null>(null);
@@ -282,6 +318,9 @@ export class AccountProfileAccountSection {
 
   // forms
   protected readonly model = linkedSignal<ProfileValues>(() => ({ ...this.values() }));
+  protected readonly emailChanged = computed(() =>
+    isEmailChange(this.model().email, this.storedEmail()),
+  );
   readonly signalForm = form(this.model, (path) => {
     required(path.email);
     maxLength(path.email, 128);
@@ -292,6 +331,13 @@ export class AccountProfileAccountSection {
     maxLength(path.name, 128);
     maxLength(path.surname, 255);
     maxLength(path.mobile, 64);
+    required(path.currentPassword, { when: () => this.emailChanged() });
+  });
+
+  // A saved email moves the baseline: the password that authorised it must not linger for the next change.
+  private readonly forgetPasswordOnSave = effect(() => {
+    this.storedEmail();
+    untracked(() => this.model.update((model) => ({ ...model, currentPassword: '' })));
   });
 
   protected submitForm(): void {
