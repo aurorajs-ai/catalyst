@@ -37,6 +37,7 @@
     "rulesEngineDefinitionCellKindMismatch": "The cell of the row \"{rowId}\" in the column \"{columnId}\" holds data that does not belong to the kind of its column.",
     "rulesEngineDefinitionValueTooLong": "The value in the column \"{columnId}\" has more than {max} characters.",
     "rulesEngineDefinitionValueNotNumber": "The value \"{value}\" in the column \"{columnId}\" is not a number.",
+    "rulesEngineDefinitionValueBlank": "A value in the list of the column \"{columnId}\" is empty.",
     "rulesEngineDefinitionValueNotAllowed": "The value \"{value}\" is not one of the allowed values of the column \"{columnId}\".",
     "rulesEngineDefinitionValueUnknownOption": "The value \"{value}\" in the column \"{columnId}\" is not an existing option.",
     "rulesEngineDefinitionParametersInvalid": "The parameters of the row \"{rowId}\" in the column \"{columnId}\" must be an object.",

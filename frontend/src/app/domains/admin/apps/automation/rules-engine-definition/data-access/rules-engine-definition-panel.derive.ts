@@ -369,6 +369,7 @@ export const DRAFT_ISSUE = {
   VALUE_REQUIRED: 'VALUE_REQUIRED',
   VALUES_REQUIRED: 'VALUES_REQUIRED',
   VALUE_FORBIDDEN: 'VALUE_FORBIDDEN',
+  VALUE_BLANK: 'VALUE_BLANK',
   VALUE_TOO_LONG: 'VALUE_TOO_LONG',
   VALUE_NOT_NUMBER: 'VALUE_NOT_NUMBER',
   VALUE_NOT_ALLOWED: 'VALUE_NOT_ALLOWED',
@@ -498,6 +499,10 @@ function conditionCellIssue(
 
   // The first element that fails speaks for the cell, like the server's first rejection.
   for (const candidate of valueKind === VALUE_KIND.LIST ? (values ?? []) : [value]) {
+    if (valueKind === VALUE_KIND.LIST && !hasText(candidate)) {
+      return DRAFT_ISSUE.VALUE_BLANK;
+    }
+
     if (hasText(candidate)) {
       const code = conditionValueIssue(candidate, field.valueType, column.allowedValues);
 

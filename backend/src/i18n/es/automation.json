@@ -37,6 +37,7 @@
     "rulesEngineDefinitionCellKindMismatch": "La celda de la fila \"{rowId}\" en la columna \"{columnId}\" contiene datos que no corresponden al tipo de su columna.",
     "rulesEngineDefinitionValueTooLong": "El valor de la columna \"{columnId}\" tiene más de {max} caracteres.",
     "rulesEngineDefinitionValueNotNumber": "El valor \"{value}\" de la columna \"{columnId}\" no es un número.",
+    "rulesEngineDefinitionValueBlank": "Un valor de la lista de la columna \"{columnId}\" está vacío.",
     "rulesEngineDefinitionValueNotAllowed": "El valor \"{value}\" no es uno de los valores permitidos de la columna \"{columnId}\".",
     "rulesEngineDefinitionValueUnknownOption": "El valor \"{value}\" de la columna \"{columnId}\" no es una opción existente.",
     "rulesEngineDefinitionParametersInvalid": "Los parámetros de la fila \"{rowId}\" en la columna \"{columnId}\" deben ser un objeto.",

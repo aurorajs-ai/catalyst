@@ -1184,7 +1184,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       },
     );
 
-    it('rejects a client that sends a value type or parameters, and keeps what the code wrote', async () => {
+    it('rejects a client that sends a value type, a line flag, a value kind or parameters, and keeps what the code wrote', async () => {
       const codeFieldId = await fieldId(ENTITY_TYPE, 'CODE');
 
       const field = await graphql(
@@ -1208,15 +1208,48 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         { payload: { id: await actionTypeId(ENTITY_TYPE, 'HOLD'), parameters: [] } },
       );
 
+      const lineField = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineFieldByIdInput!) {
+            automationUpdateRulesEngineFieldById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: codeFieldId, isLine: true } },
+      );
+      const inOperatorId = (
+        await rows(sql`SELECT id FROM automation_rules_engine_operator WHERE code = 'IN'`)
+      )[0].id as string;
+      const operator = await graphql(
+        `
+          mutation ($payload: AutomationUpdateRulesEngineOperatorByIdInput!) {
+            automationUpdateRulesEngineOperatorById(payload: $payload) {
+              id
+            }
+          }
+        `,
+        { payload: { id: inOperatorId, valueKind: 'SINGLE' } },
+      );
+
       expect(field.body.errors?.[0]?.message).toContain('valueType');
       expect(actionType.body.errors?.[0]?.message).toContain('parameters');
+      expect(lineField.body.errors?.[0]?.message).toContain('isLine');
+      expect(operator.body.errors?.[0]?.message).toContain('valueKind');
       expect(
         (
           await rows(
-            sql`SELECT value_type FROM automation_rules_engine_field WHERE id = ${codeFieldId}`,
+            sql`SELECT value_type, is_line FROM automation_rules_engine_field WHERE id = ${codeFieldId}`,
           )
-        )[0].value_type,
-      ).toBe('TEXT');
+        )[0],
+      ).toMatchObject({ value_type: 'TEXT', is_line: false });
+      expect(
+        (
+          await rows(
+            sql`SELECT value_kind FROM automation_rules_engine_operator WHERE id = ${inOperatorId}`,
+          )
+        )[0].value_kind,
+      ).toBe('LIST');
     });
 
     it.each([
@@ -2436,12 +2469,32 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         });
 
         const stored = await rows(
-          sql`SELECT c.value, c.values FROM automation_rules_engine_condition c
+          sql`SELECT c.id, c.value, c.values FROM automation_rules_engine_condition c
             JOIN automation_rules_engine_rule r ON r.id = c.rule_id
             WHERE r.definition_id = ${table.payload.id}`,
         );
 
-        expect(stored).toEqual([{ value: null, values: [listed.code, `${RUN_PREFIX}other`] }]);
+        expect(stored).toMatchObject([
+          { value: null, values: [listed.code, `${RUN_PREFIX}other`] },
+        ]);
+
+        const read = await graphql(
+          `
+            query ($id: ID!) {
+              automationFindRulesEngineConditionById(id: $id) {
+                value
+                values
+              }
+            }
+          `,
+          { id: stored[0].id },
+        );
+
+        expect(read.body.errors).toBeUndefined();
+        expect(read.body.data.automationFindRulesEngineConditionById).toEqual({
+          value: null,
+          values: [listed.code, `${RUN_PREFIX}other`],
+        });
 
         const matching = ruleOf(await evaluate(listed), 'in-list');
         const notMatching = ruleOf(await evaluate(unlisted), 'in-list');
