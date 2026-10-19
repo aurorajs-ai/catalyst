@@ -93,7 +93,7 @@ export class DrizzleConfigModule implements OnApplicationShutdown {
               client: pool,
               schema: options.schema,
               relations: options.relations,
-              logger: configService.get<string>('DATABASE_LOGGIN') === 'true',
+              logger: configService.get<string>('DATABASE_LOGGING') === 'true',
             } as never);
           },
         },

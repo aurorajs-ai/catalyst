@@ -21,7 +21,7 @@ const CONFIG_VALUES: Record<string, string> = {
   DATABASE_USER: 'aurora',
   DATABASE_PASSWORD: 'secret',
   DATABASE_SCHEMA: 'aurora_db',
-  DATABASE_LOGGIN: 'false',
+  DATABASE_LOGGING: 'false',
 };
 
 describe('DrizzleConfigModule', () => {
