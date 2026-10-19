@@ -1,3 +1,4 @@
+export { AUTOMATION_RULES_ENGINE_VALUE_KIND } from './automation-rules-engine-declaration.dto.js';
 export type {
   AutomationRulesEngineActionContext,
   AutomationRulesEngineActionDeclaration,
@@ -5,12 +6,14 @@ export type {
   AutomationRulesEngineEntityDeclaration,
   AutomationRulesEngineFieldDeclaration,
   AutomationRulesEngineItem,
+  AutomationRulesEngineOperand,
   AutomationRulesEngineOperatorDeclaration,
   AutomationRulesEngineOption,
   AutomationRulesEngineOptionsQuery,
   AutomationRulesEngineOptionsResolver,
   AutomationRulesEngineParameterType,
   AutomationRulesEngineStateBindingDeclaration,
+  AutomationRulesEngineValueKind,
   AutomationRulesEngineValueType,
 } from './automation-rules-engine-declaration.dto.js';
 export type {

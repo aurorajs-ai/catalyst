@@ -20,6 +20,12 @@ export enum AutomationRulesEngineFieldValueTypeEnum {
     REFERENCE = "REFERENCE"
 }
 
+export enum AutomationRulesEngineOperatorValueKindEnum {
+    NONE = "NONE",
+    SINGLE = "SINGLE",
+    LIST = "LIST"
+}
+
 export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     CUSTOMER = "CUSTOMER",
     SUPPLIER = "SUPPLIER",
@@ -394,6 +400,7 @@ export interface AutomationCreateRulesEngineConditionInput {
     fieldId: string;
     operatorId: string;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
 }
 
 export interface AutomationUpdateRulesEngineConditionByIdInput {
@@ -401,6 +408,7 @@ export interface AutomationUpdateRulesEngineConditionByIdInput {
     fieldId?: Nullable<string>;
     operatorId?: Nullable<string>;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
 }
 
 export interface AutomationUpdateRulesEngineConditionsInput {
@@ -408,6 +416,7 @@ export interface AutomationUpdateRulesEngineConditionsInput {
     fieldId?: Nullable<string>;
     operatorId?: Nullable<string>;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
 }
 
 export interface AutomationCreateRulesEngineDefinitionCellInput {
@@ -415,18 +424,21 @@ export interface AutomationCreateRulesEngineDefinitionCellInput {
     definitionRowId: string;
     columnId: string;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     parameters?: Nullable<JSON>;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionCellByIdInput {
     id: string;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     parameters?: Nullable<JSON>;
 }
 
 export interface AutomationUpdateRulesEngineDefinitionCellsInput {
     id?: Nullable<string>;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     parameters?: Nullable<JSON>;
 }
 
@@ -528,6 +540,7 @@ export interface AutomationSaveRulesEngineDefinitionRowInput {
 export interface AutomationSaveRulesEngineDefinitionCellInput {
     columnId: string;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     parameters?: Nullable<JSON>;
 }
 
@@ -4441,6 +4454,7 @@ export interface AutomationRulesEngineCondition {
     operatorId: string;
     operator?: Nullable<AutomationRulesEngineOperator>;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4454,6 +4468,7 @@ export interface AutomationRulesEngineDefinitionCell {
     columnId: string;
     column?: Nullable<AutomationRulesEngineDefinitionColumn>;
     value?: Nullable<GraphQLString>;
+    values?: Nullable<GraphQLString[]>;
     parameters?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
@@ -4529,6 +4544,7 @@ export interface AutomationRulesEngineField {
     code: GraphQLString;
     label: GraphQLString;
     valueType: AutomationRulesEngineFieldValueTypeEnum;
+    isLine: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4539,7 +4555,7 @@ export interface AutomationRulesEngineOperator {
     rowId: GraphQLInt;
     code: GraphQLString;
     label: GraphQLString;
-    requiresValue: GraphQLBoolean;
+    valueKind: AutomationRulesEngineOperatorValueKindEnum;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

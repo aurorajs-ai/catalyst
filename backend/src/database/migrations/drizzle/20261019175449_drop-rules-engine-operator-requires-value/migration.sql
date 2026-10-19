@@ -1,0 +1,1 @@
+ALTER TABLE "automation_rules_engine_operator" DROP COLUMN "requires_value";

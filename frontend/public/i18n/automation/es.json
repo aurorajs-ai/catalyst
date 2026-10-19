@@ -86,6 +86,8 @@
     "rulesEngineConditionFieldForeign": "El campo \"{{fieldId}}\" no pertenece a la entidad de esta regla.",
     "rulesEngineConditionValueRequired": "El operador \"{{operatorCode}}\" requiere un valor.",
     "rulesEngineConditionValueForbidden": "El operador \"{{operatorCode}}\" no admite valor.",
+    "rulesEngineConditionValuesRequired": "El operador \"{{operatorCode}}\" requiere una lista de valores con al menos un elemento.",
+    "rulesEngineConditionValuesForbidden": "El operador \"{{operatorCode}}\" no admite lista de valores.",
     "rulesEngineActionTypeForeign": "El tipo de acción \"{{actionTypeId}}\" no pertenece a la entidad de esta regla.",
     "rulesEngineOptionsTargetInvalid": "Se requiere exactamente un destino: un campo, o un tipo de acción junto con uno de sus parámetros.",
     "rulesEngineOptionsEntityUnknown": "La entidad del motor de reglas \"{{entityId}}\" no existe.",
@@ -141,7 +143,8 @@
     "ValueType.TEXT": "Texto",
     "ValueType.NUMBER": "Número",
     "ValueType.OPTIONS": "Opciones",
-    "ValueType.REFERENCE": "Referencia"
+    "ValueType.REFERENCE": "Referencia",
+    "IsLine": "Campo de línea"
   },
   "rules-engine-operator": {
     "RowId": "ID de fila",
@@ -152,7 +155,11 @@
     "RulesEngineOperator": "Operador del motor de reglas",
     "RulesEngineOperatorDetails": "Detalles del operador",
     "RulesEngineOperatorDetailsDescription": "Completa la información del operador.",
-    "NoRulesEngineOperatorsFound": "No se encontraron operadores."
+    "NoRulesEngineOperatorsFound": "No se encontraron operadores.",
+    "ValueKind": "Tipo de valor",
+    "ValueKind.NONE": "Sin valor",
+    "ValueKind.SINGLE": "Un valor",
+    "ValueKind.LIST": "Lista de valores"
   },
   "rules-engine-action-type": {
     "RowId": "ID de fila",
@@ -171,6 +178,7 @@
     "Title": "Reglas",
     "Subtitle": "Compón las reglas de una entidad como tablas de decisión y define el orden en que se ejecutan.",
     "StringListEmailPlaceholder": "nombre@ejemplo.com",
+    "StringListValuePlaceholder": "Añadir un valor",
     "StringListInvalidEmail": "{{value}} no es una dirección de correo válida.",
     "CellAnyValue": "Cualquier valor",
     "CellNoAction": "Sin acción",
@@ -215,6 +223,7 @@
       "ALLOWED_VALUES_FORBIDDEN": "Los valores permitidos solo se aplican a campos de texto o número con un operador que recibe valor.",
       "ALLOWED_VALUES_INVALID": "Los valores permitidos deben ser una lista no vacía de valores distintos.",
       "VALUE_REQUIRED": "Falta un valor. Limpia la celda para aceptar cualquier valor.",
+      "VALUES_REQUIRED": "Añade al menos un valor a la lista. Limpia la celda para aceptar cualquier valor.",
       "VALUE_FORBIDDEN": "Este operador no recibe valor.",
       "VALUE_TOO_LONG": "Un valor admite hasta 255 caracteres.",
       "VALUE_NOT_NUMBER": "El valor debe ser un número.",

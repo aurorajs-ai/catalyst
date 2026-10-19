@@ -52,9 +52,16 @@ export class AutomationRulesEngineDefinitionCellDto {
   @ApiProperty({
     type: String,
     description:
-      "Text a condition cell compares the fact against. Required when the column's operator takes a value and absent when it does not. NULL in every action cell.",
+      "Text a condition cell compares the fact against, for a SINGLE operator. Required when the column's operator is SINGLE and absent otherwise. NULL in every action cell.",
   })
   value?: string;
+
+  @ApiProperty({
+    type: Array,
+    description:
+      "List of texts a condition cell compares the fact against, for a LIST operator. Required, with at least one element, when the column's operator is LIST and absent otherwise. NULL in every action cell.",
+  })
+  values?: string[];
 
   @ApiProperty({
     type: Object,

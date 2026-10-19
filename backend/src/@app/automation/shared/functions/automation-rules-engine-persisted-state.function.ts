@@ -34,6 +34,7 @@ export function automationRulesEngineToPersistedDefinition(
         id: cell!.id,
         columnId: cell!.columnId,
         value: cell!.value ?? null,
+        values: cell!.values ?? null,
         parameters: cell!.parameters ?? null,
       })),
     })),

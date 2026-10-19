@@ -62,10 +62,35 @@ describe('automationRulesEngineToPersistedDefinition', () => {
           id: 'r-1',
           sort: 0,
           isActive: false,
-          cells: [{ id: 'cell-1', columnId: 'c-1', value: 'A', parameters: null }],
+          cells: [{ id: 'cell-1', columnId: 'c-1', value: 'A', values: null, parameters: null }],
         },
       ],
     });
+  });
+
+  it('keeps the values list of a cell and reads an absent one as null', () => {
+    const persisted = automationRulesEngineToPersistedDefinition({
+      id: 'def-1',
+      rowId: 1,
+      entityId: 'entity-1',
+      name: 'Routing',
+      sort: 0,
+      rows: [
+        {
+          id: 'r-1',
+          rowId: 3,
+          definitionId: 'def-1',
+          sort: 0,
+          isActive: true,
+          cells: [
+            { id: 'cell-1', rowId: 4, definitionRowId: 'r-1', columnId: 'c-1', values: ['A', 'B'] },
+            { id: 'cell-2', rowId: 5, definitionRowId: 'r-1', columnId: 'c-2', value: 'A' },
+          ],
+        },
+      ],
+    });
+
+    expect(persisted.rows[0]!.cells.map((cell) => cell.values)).toEqual([['A', 'B'], null]);
   });
 
   it('reads a definition whose relations were not loaded as empty', () => {
@@ -112,6 +137,7 @@ describe('automationRulesEngineToPersistedDefinition', () => {
       id: 'cell-1',
       columnId: 'c-1',
       value: null,
+      values: null,
       parameters: { days: 7 },
     });
   });

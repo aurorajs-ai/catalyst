@@ -70,7 +70,7 @@ export class AutomationRulesEngineDefinitionColumnDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the operator a CONDITION column applies. Its requiresValue flag decides whether the cells of the column carry a value. NULL for an ACTION column.',
+      'Foreign key to the operator a CONDITION column applies. Its valueKind decides whether the cells of the column carry a value (SINGLE), a list of values (LIST) or neither (NONE). NULL for an ACTION column.',
     example: '21e24127-dae5-55b4-9d51-58bf2a7b95e2',
   })
   operatorId?: string;

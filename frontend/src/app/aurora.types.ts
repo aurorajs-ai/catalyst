@@ -47,6 +47,7 @@ export type AutomationCreateRulesEngineConditionInput = {
   operatorId: Scalars['ID']['input'];
   ruleId: Scalars['ID']['input'];
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationCreateRulesEngineDefinitionCellInput = {
@@ -55,6 +56,7 @@ export type AutomationCreateRulesEngineDefinitionCellInput = {
   id: Scalars['ID']['input'];
   parameters?: InputMaybe<Scalars['JSON']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationCreateRulesEngineDefinitionColumnInput = {
@@ -251,7 +253,7 @@ export type AutomationRulesEngineCondition = {
   /** Unique identifier for the condition. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   operator?: Maybe<AutomationRulesEngineOperator>;
-  /** Foreign key to the operator that compares the field's value with the condition value. Its requiresValue flag decides whether the value is required or forbidden. */
+  /** Foreign key to the operator that compares the field's value with the condition value. Its valueKind decides whether the value is required (SINGLE), the values are required (LIST) or neither is allowed (NONE). */
   operatorId: Scalars['ID']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all condition records. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -260,8 +262,10 @@ export type AutomationRulesEngineCondition = {
   ruleId: Scalars['ID']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Text the operator compares the fact against (for example "A-1" for EQUALS). Required when the operator takes a value and absent when it does not; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding. */
+  /** Text a SINGLE operator compares the fact against (for example "A-1" for EQUALS). Required for a SINGLE operator and absent otherwise; an empty string counts as absent. Comparison is by exact text, with no trimming or case folding. */
   value?: Maybe<Scalars['GraphQLString']['output']>;
+  /** List of texts a LIST operator compares the fact against (for example ["A-1", "B-2"] for IN). Required, with at least one element, for a LIST operator and absent otherwise. Each element is compared by exact text, with no trimming or case folding. */
+  values?: Maybe<Array<Scalars['GraphQLString']['output']>>;
 };
 
 export type AutomationRulesEngineDefinition = {
@@ -309,8 +313,10 @@ export type AutomationRulesEngineDefinitionCell = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Text a condition cell compares the fact against. Required when the column's operator takes a value and absent when it does not. NULL in every action cell. */
+  /** Text a condition cell compares the fact against, for a SINGLE operator. Required when the column's operator is SINGLE and absent otherwise. NULL in every action cell. */
   value?: Maybe<Scalars['GraphQLString']['output']>;
+  /** List of texts a condition cell compares the fact against, for a LIST operator. Required, with at least one element, when the column's operator is LIST and absent otherwise. NULL in every action cell. */
+  values?: Maybe<Array<Scalars['GraphQLString']['output']>>;
 };
 
 export type AutomationRulesEngineDefinitionColumn = {
@@ -335,7 +341,7 @@ export type AutomationRulesEngineDefinitionColumn = {
   /** What the column holds. CONDITION: a field and an operator, and each cell is the value the operator compares against. ACTION: an action type, and each cell is the parameters of that action. Fixed at creation (createOnly): changing it would invalidate every cell of the column. */
   kind: AutomationRulesEngineDefinitionColumnKindEnum;
   operator?: Maybe<AutomationRulesEngineOperator>;
-  /** Foreign key to the operator a CONDITION column applies. Its requiresValue flag decides whether the cells of the column carry a value. NULL for an ACTION column. */
+  /** Foreign key to the operator a CONDITION column applies. Its valueKind decides whether the cells of the column carry a value (SINGLE), a list of values (LIST) or neither (NONE). NULL for an ACTION column. */
   operatorId?: Maybe<Scalars['ID']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all column records. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -404,6 +410,8 @@ export type AutomationRulesEngineField = {
   entityId: Scalars['ID']['output'];
   /** Unique identifier for the field. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
+  /** True when the field exposes one value per line of the item (a list of positions) instead of a single value; a condition on it holds when at least one position satisfies it. Owned by the code: the registration writes it at creation and rewrites it on every boot when the declaration differs, so no client writes it (readOnly). The column default false exists only so the migration can add the column to rows registered before the flag existed. */
+  isLine: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name of the field shown in the admin screens and in the condition dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it. */
   label: Scalars['GraphQLString']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all field records. */
@@ -433,13 +441,19 @@ export type AutomationRulesEngineOperator = {
   id: Scalars['ID']['output'];
   /** Human-readable name of the operator shown in the condition dropdown. Seeded by the registration and client-editable afterwards; the registration never overwrites it. */
   label: Scalars['GraphQLString']['output'];
-  /** True when the operator compares the fact against a condition value (EQUALS), false when it takes none (EXISTS). The condition create and update-by-id handlers read it to require or forbid the value. readOnly: only the registration writes it, so no client can change what an operator takes. */
-  requiresValue: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all operator records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** What the operator takes as comparison operand: NONE (no value, EXISTS), SINGLE (one value, EQUALS) or LIST (a list of values, IN). The condition create and update-by-id handlers read it to require or forbid the value or the values. readOnly: only the registration writes it, so no client can change what an operator takes. The column default SINGLE exists only so the migration can add the column to existing rows; the backfill and every registration overwrite it. */
+  valueKind: AutomationRulesEngineOperatorValueKindEnum;
 };
+
+export enum AutomationRulesEngineOperatorValueKindEnum {
+  LIST = 'LIST',
+  NONE = 'NONE',
+  SINGLE = 'SINGLE',
+}
 
 /**
  * One selectable value of a field or action parameter, as the consumer's options resolver returns it.
@@ -489,6 +503,7 @@ export type AutomationSaveRulesEngineDefinitionCellInput = {
   columnId: Scalars['ID']['input'];
   parameters?: InputMaybe<Scalars['JSON']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 /**
@@ -695,6 +710,7 @@ export type AutomationUpdateRulesEngineConditionByIdInput = {
   id: Scalars['ID']['input'];
   operatorId?: InputMaybe<Scalars['ID']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationUpdateRulesEngineConditionsInput = {
@@ -702,6 +718,7 @@ export type AutomationUpdateRulesEngineConditionsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   operatorId?: InputMaybe<Scalars['ID']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationUpdateRulesEngineDefinitionByIdInput = {
@@ -714,12 +731,14 @@ export type AutomationUpdateRulesEngineDefinitionCellByIdInput = {
   id: Scalars['ID']['input'];
   parameters?: InputMaybe<Scalars['JSON']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationUpdateRulesEngineDefinitionCellsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   parameters?: InputMaybe<Scalars['JSON']['input']>;
   value?: InputMaybe<Scalars['GraphQLString']['input']>;
+  values?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type AutomationUpdateRulesEngineDefinitionColumnByIdInput = {
@@ -1745,7 +1764,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   dueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup. */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline. */
+  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline. */
   extractedData?: Maybe<Scalars['JSON']['output']>;
   fiscalPosition?: Maybe<FiscalPosition>;
   /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
@@ -2110,9 +2129,9 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. For LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED it holds subtotal and total (as read from the document), tolerance (the largest difference that counted as equal when the sum of the lines was compared with them) and lines (positionNumber, before: the amount as read, after: the stored net amount; both null for a line without amount). For TAX_RATE_DEDUCED it holds subtotal, taxAmount and total (as read from the document), tolerance (the largest difference that counted as equal when subtotal plus tax amount were compared with the total) and percentage (the deduced one). For PDF_FORWARD_FAILED it holds recipients (the mailboxes the forward was meant for) and cause (the message of the failure). For RULE_ACTION it is stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. For LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED it holds subtotal and total (as read from the document), tolerance (the largest difference that counted as equal when the sum of the lines was compared with them) and lines (positionNumber, before: the amount as read, after: the stored net amount; both null for a line without amount). For TAX_RATE_DEDUCED it holds subtotal, taxAmount and total (as read from the document), tolerance (the largest difference that counted as equal when subtotal plus tax amount were compared with the total) and percentage (the deduced one). For PDF_FORWARD_FAILED it holds recipients (the mailboxes the forward was meant for) and cause (the message of the failure). For EXTRACTION_HANDLER_ERROR it also holds step when the failing part is not a listener of the extracted event: EXTRACTION_STEP_TWO (the step 2 job failed for good, with its attempts exhausted or an unrecoverable answer), EXTRACTION_STEP_TWO_ENQUEUE (the step 2 job could not be enqueued) or EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES (the value store rejected the custom values step 2 wrote); the step 2 steps carry no event name and hold step and error. For EXTRACTION_STEP_TWO_REQUESTED it holds outcome (the resolve result of the pass: invoiceId, legalEntityId, the supplier status and tin mismatch, the legal entity status and the customer tax id read), isSupplierAssociated (true when an identification rule assigned the supplier) and reasons (one entry per field step 2 reads: kind PROFILE_FIELD when the effective profile declares the field, LOW_CONFIDENCE when a dictionary field holding a value has a step 1 confidence under the threshold, plus scope, origin FIXED or CUSTOM and code and, for LOW_CONFIDENCE, confidence: the lowest step 1 confidence of the field; a field can have both). For EXTRACTION_STEP_TWO_FIELDS_READ it holds fields (one entry per requested header field and per requested line field and stored position: scope HEADER or LINE, origin FIXED or CUSTOM, code, positionId and positionNumber (both null for a header field), stepOneValue and stepOneConfidence as stored by step 1, stepTwoValue as the model answered it, typed (the option codes for a choice field), or the raw answer when it could not be read as the field type, discardedValues (the codes of a multiple-choice answer that matched no active option), outcome REPLACED, KEPT_HUMAN_CORRECTION, NOT_FOUND or EQUAL, and isDiscrepant, true only when both values exist and differ) and droppedLines (the answers for a positionNumber the invoice does not have: positionNumber, code and value as answered). For REQUIRED_EXTRACTION_FIELDS_MISSING it holds missing (one entry per required field without value: scope HEADER or LINE, origin FIXED or CUSTOM, code and positionNumbers, the ascending positions that lack the value for a LINE field and null for a header field). For RULE_ACTION it is stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
   detail: Scalars['JSON']['output'];
-  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, written by the extraction flow, which then moves the invoice to review. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, or the second extraction step (step 2) could not run or finish, written by the extraction flow or by the step 2 job, which then moves the invoice to review (to the extension-failed state for step 2, or to in-review when the custom-field value store rejects what step 2 wrote). SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. EXTRACTION_STEP_TWO_REQUESTED: the first identification pass decided that step 2 is needed and paused the invoice in the extension-in-progress state; written by the identification pipeline in the transaction of that move, it holds what the pipeline needs to resume without repeating resolve or the identification rules. EXTRACTION_STEP_TWO_FIELDS_READ: one step 2 run finished and reconciled its answer with step 1, written by the step 2 job in the transaction that writes the new values, one row per run. REQUIRED_EXTRACTION_FIELDS_MISSING: a field the effective extraction profile declares required has no value on the invoice, so the identification pipeline sent the invoice to review before the business rules; written on every pass that finds one. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
   /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -2128,9 +2147,12 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
   EXTRACTION_HANDLER_ERROR = 'EXTRACTION_HANDLER_ERROR',
+  EXTRACTION_STEP_TWO_FIELDS_READ = 'EXTRACTION_STEP_TWO_FIELDS_READ',
+  EXTRACTION_STEP_TWO_REQUESTED = 'EXTRACTION_STEP_TWO_REQUESTED',
   LEGAL_ENTITY_DATA_COPIED = 'LEGAL_ENTITY_DATA_COPIED',
   LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED = 'LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED',
   PDF_FORWARD_FAILED = 'PDF_FORWARD_FAILED',
+  REQUIRED_EXTRACTION_FIELDS_MISSING = 'REQUIRED_EXTRACTION_FIELDS_MISSING',
   RULE_ACTION = 'RULE_ACTION',
   SUPPLIER_DATA_COPIED = 'SUPPLIER_DATA_COPIED',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
@@ -12000,6 +12022,7 @@ export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
       id: string;
       columnId: string;
       value?: string | null;
+      values?: Array<string> | null;
       parameters?: any | null;
     } | null> | null;
   } | null> | null;
@@ -12038,6 +12061,7 @@ export type AutomationGetRulesEngineDefinitionsForPanelQuery = {
         id: string;
         columnId: string;
         value?: string | null;
+        values?: Array<string> | null;
         parameters?: any | null;
       } | null> | null;
     } | null> | null;
@@ -12076,6 +12100,7 @@ export type AutomationSaveRulesEngineDefinitionMutation = {
         id: string;
         columnId: string;
         value?: string | null;
+        values?: Array<string> | null;
         parameters?: any | null;
       } | null> | null;
     } | null> | null;
@@ -12222,6 +12247,7 @@ export type AutomationRulesEngineFieldFieldsFragment = {
   code: string;
   label: string;
   valueType: AutomationRulesEngineFieldValueTypeEnum;
+  isLine: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
   entity?: {
@@ -12258,6 +12284,7 @@ export type AutomationGetRulesEngineFieldsQuery = {
     code: string;
     label: string;
     valueType: AutomationRulesEngineFieldValueTypeEnum;
+    isLine: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12285,6 +12312,7 @@ export type AutomationFindRulesEngineFieldByIdQuery = {
     code: string;
     label: string;
     valueType: AutomationRulesEngineFieldValueTypeEnum;
+    isLine: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12312,6 +12340,7 @@ export type AutomationFindRulesEngineFieldQuery = {
     code: string;
     label: string;
     valueType: AutomationRulesEngineFieldValueTypeEnum;
+    isLine: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12338,6 +12367,7 @@ export type AutomationUpdateRulesEngineFieldByIdMutation = {
     code: string;
     label: string;
     valueType: AutomationRulesEngineFieldValueTypeEnum;
+    isLine: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     entity?: {
@@ -12355,7 +12385,7 @@ export type AutomationRulesEngineOperatorFieldsFragment = {
   rowId: number;
   code: string;
   label: string;
-  requiresValue: boolean;
+  valueKind: AutomationRulesEngineOperatorValueKindEnum;
   createdAt?: string | null;
   updatedAt?: string | null;
 };
@@ -12383,7 +12413,7 @@ export type AutomationGetRulesEngineOperatorsQuery = {
     rowId: number;
     code: string;
     label: string;
-    requiresValue: boolean;
+    valueKind: AutomationRulesEngineOperatorValueKindEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null>;
@@ -12402,7 +12432,7 @@ export type AutomationFindRulesEngineOperatorByIdQuery = {
     rowId: number;
     code: string;
     label: string;
-    requiresValue: boolean;
+    valueKind: AutomationRulesEngineOperatorValueKindEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -12421,7 +12451,7 @@ export type AutomationFindRulesEngineOperatorQuery = {
     rowId: number;
     code: string;
     label: string;
-    requiresValue: boolean;
+    valueKind: AutomationRulesEngineOperatorValueKindEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;
@@ -12439,7 +12469,7 @@ export type AutomationUpdateRulesEngineOperatorByIdMutation = {
     rowId: number;
     code: string;
     label: string;
-    requiresValue: boolean;
+    valueKind: AutomationRulesEngineOperatorValueKindEnum;
     createdAt?: string | null;
     updatedAt?: string | null;
   } | null;

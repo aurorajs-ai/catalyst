@@ -22,6 +22,7 @@ export const automationRulesEngineConditionTable = pgTable(
       .notNull()
       .references(() => automationRulesEngineOperatorTable.id),
     value: varchar('value', { length: 255 }),
+    values: varchar('values', { length: 255 }).array(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
