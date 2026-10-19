@@ -184,6 +184,10 @@ display — is in `types-reference.md` → "How a date value travels".
     key: parentId
 ```
 
+`relationship.traversableInTenantScope: true` declares which relations a `hasTenant: true` read may
+cross (one hop, deny by default; see [types-reference.md](types-reference.md)). The generated
+`*.field-schema.ts` lists `autoIncrement` properties (`rowId`) as `readOnly` scalars.
+
 A `modulePath` whose target `cliter/<bc>/<module>.aurora.yaml` does not exist is an authoring
 error: `catalyst generate` fails at its load step, naming the property, the declared `modulePath`,
 and the expected file path, before writing anything — a target that exists but has not been

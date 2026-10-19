@@ -69,7 +69,7 @@
 - [x] 10.2a Fix the confirmed forged-parent-id finding (design D10): `QueryDslValidator` rejects a non-empty `relations` block together with `aggregation` (core-back validator and `DrizzleCriteria` merged-statement specs, e2e REST and GraphQL paginate with the exact exploit), `executeAggregate` drops `relations` from its synthesized statement, delta spec `specs/aurora-query-dsl/spec.md`, release note.
 - [x] 10.2 `/security-review` over the change's diff in FRESH context (authorization surface: tenant scoping); fix confirmed findings before 10.3.
 - [x] 10.3 `judgment-day` (two blind judges, orchestrator-verified findings, one scoped re-judge) plus `/code-review high` (the diff touches `packages/`). Judges check that each new test fails if its logic is removed. Fix verified findings.
-- [ ] 10.4 Final checks: scoped suites green (`pnpm --filter @aurorajs.dev/core-back test`, `pnpm --filter aurora-back test`, `pnpm cli:test`, the scoped e2e), Prettier and `pnpm hr:lint-barrels` on the diff, `pnpm br:validate` with 0 warnings.
+- [x] 10.4 Final checks: scoped suites green (`pnpm --filter @aurorajs.dev/core-back test`, `pnpm --filter aurora-back test`, `pnpm cli:test`, the scoped e2e), Prettier and `pnpm hr:lint-barrels` on the diff, `pnpm br:validate` with 0 warnings.
 
 ## 11. Close
 
