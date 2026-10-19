@@ -485,7 +485,8 @@ describe('classifyImport() — HR-BARRELS-001', () => {
 
   // Caso 3: deep-path a fichero de implementación cross-unit → VIOLACIÓN 001
   it('caso 3: deep-path a fichero de implementación cross-unit → violation', () => {
-    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    // BC distinto: el deep-path intra-BC está exento (HR-BARRELS-005, T-235).
+    const importer = `${BACKEND}/@app/iam/user/application/create.handler.ts`;
     const result = classifyImport(
       importer,
       '@app/o-auth/access-token/application/create/o-auth-create-access-token.service',
@@ -626,7 +627,7 @@ describe('classifyImport() — HR-BARRELS-001', () => {
   });
 
   it('jest.mock deep-path a otro módulo → violation', () => {
-    const importer = `${BACKEND}/@app/o-auth/flows/application/session/session.spec.ts`;
+    const importer = `${BACKEND}/@app/iam/user/application/session/session.spec.ts`;
     const result = classifyImport(
       importer,
       '@app/o-auth/access-token/application/create/o-auth-create-access-token.service',
@@ -654,8 +655,8 @@ describe('classifyImport() — explicit ESM specifiers (GROUP 10)', () => {
     '@config/*': [`${BACKEND}/@config/*`],
   };
 
-  it('cross-unit deep-path escrito con .js explícito → violation (HR-BARRELS-004)', () => {
-    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+  it('cross-unit deep-path escrito con .js explícito → violation (HR-BARRELS-005)', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create.handler.ts`;
     const result = classifyImport(
       importer,
       '@app/o-auth/access-token/application/create/o-auth-create-access-token.service.js',
@@ -792,6 +793,84 @@ describe('classifyImport() — exención de import() dinámico (HR-BARRELS-004, 
   it('el MISMO deep-path, marcado isDynamicImport=true → ok (chunk boundary deliberado)', () => {
     const result = classifyImport(importer, deepPathSpecifier, {}, existsDeepFile, REPO, true);
     assert.equal(result, 'ok');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// T-235 — classifyImport() — exención intra-BC de @app (HR-BARRELS-005)
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — exención intra-BC de @app (HR-BARRELS-005, T-235)', () => {
+  const backendPaths: Record<string, string[]> = {
+    '@api/*': [`${BACKEND}/@api/*`],
+    '@app/*': [`${BACKEND}/@app/*`],
+    '@bridges/*': [`${BACKEND}/@bridges/*`],
+  };
+  const targetFile = `${BACKEND}/@app/iam/role/application/create/iam-create-role.service.ts`;
+  const exists = existsIn(targetFile);
+  const aliasSpecifier = '@app/iam/role/application/create/iam-create-role.service.js';
+
+  it('@app/<bc>/modA → @app/<bc>/modB deep-path por alias → ok', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create/iam-create-user.handler.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'ok');
+  });
+
+  it('@app/<bc>/modA → @app/<bc>/modB deep-path por specifier relativo → ok', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create/iam-create-user.handler.ts`;
+    const relative = '../../../role/application/create/iam-create-role.service.js';
+    assert.equal(classifyImport(importer, relative, backendPaths, exists, REPO), 'ok');
+  });
+
+  it('fichero spec del mismo BC → ok', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create/iam-create-user.handler.spec.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'ok');
+  });
+
+  it('fichero de la raíz del BC (sin unidad) → deep-path de un módulo del mismo BC → ok', () => {
+    const importer = `${BACKEND}/@app/iam/iam.module.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'ok');
+  });
+
+  it('@app/bcA → @app/bcB deep-path (otro BC) → violation', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'violation');
+  });
+
+  it('@api/<bc> → @app/<bc> deep-path (mismo nombre de BC, otra capa) → violation', () => {
+    const importer = `${BACKEND}/@api/iam/user/user.resolver.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'violation');
+  });
+
+  it('@bridges/<bc> → @app/<bc> deep-path (mismo nombre de BC, otra capa) → violation', () => {
+    const importer = `${BACKEND}/@bridges/iam/permission/adapters/iam-permission.adapter.ts`;
+    assert.equal(classifyImport(importer, aliasSpecifier, backendPaths, exists, REPO), 'violation');
+  });
+
+  it('@app/<bc> → @bridges/<bc> deep-path (target fuera de @app) → violation', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create/iam-create-user.handler.ts`;
+    const bridgeFile = `${BACKEND}/@bridges/iam/permission/adapters/iam-permission.adapter.ts`;
+    assert.equal(
+      classifyImport(
+        importer,
+        '@bridges/iam/permission/adapters/iam-permission.adapter.js',
+        backendPaths,
+        existsIn(bridgeFile),
+        REPO,
+      ),
+      'violation',
+    );
+  });
+
+  it('lintFile: deep-path intra-BC no genera finding; cross-BC en el mismo fichero sí', () => {
+    const file = `${BACKEND}/@app/iam/user/application/create/iam-create-user.handler.ts`;
+    const otherBcFile = `${BACKEND}/@app/o-auth/shared/services/token.service.ts`;
+    const content = [
+      `import { A } from '${aliasSpecifier}';`,
+      `import { B } from '@app/o-auth/shared/services/token.service.js';`,
+    ].join('\n');
+    const findings = lintFile(file, content, backendPaths, REPO, existsIn(targetFile, otherBcFile));
+    assert.equal(findings.length, 1);
+    assert.equal((findings[0] as { specifier: string }).specifier, '@app/o-auth/shared/services/token.service.js');
   });
 });
 
@@ -975,7 +1054,7 @@ describe('lintFile()', () => {
   };
 
   it('fichero con deep-path cross-unit → finding 001', () => {
-    const file = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const file = `${BACKEND}/@app/iam/user/application/create.handler.ts`;
     const content = `import { Svc } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';\n`;
     const findings = lintFile(
       file,

@@ -15,8 +15,10 @@
  *     `IamOperatorAccountReaderAdapter`, which the production-planning package registers in
  *     BridgesModule. Without it that adapter fails to resolve at boot.
  */
-import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
-import { IamGetAccountsService } from '@app/iam/account/index.js';
+import {
+  IamAccountUpdatedCacheInvalidatorSubscriber,
+  IamGetAccountsService,
+} from '@app/iam/account/index.js';
 import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import {

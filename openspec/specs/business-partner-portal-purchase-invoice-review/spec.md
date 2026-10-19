@@ -90,7 +90,7 @@ validated and submitted together.
 When the current state of the invoice belongs to the `SENT` or `ARCHIVED` category, the screen SHALL
 NOT offer Modificar, and the save operation SHALL reject the request with HTTP 409 and the
 translation `business-partner-portal.error.purchaseInvoiceNotEditable` before writing anything and
-without evaluating rules (BR-BPP-PURCHASE-INVOICE-HEADER-016 case 9).
+without evaluating rules (BR-BPP-PURCHASE-INVOICE-HEADER-025 case 15).
 
 #### Scenario: Locked invoice in the screen
 
@@ -451,22 +451,29 @@ master-data copy SHALL behave exactly as in the update-by-id operation.
 
 ### Requirement: The save re-evaluates the invoice only in the rules engine
 
-After the save commits, the invoice SHALL be evaluated in the rules engine with the user's account
-(BR-BPP-PURCHASE-INVOICE-HEADER-016). The save SHALL NOT move the invoice back to `EXTRACTED` and SHALL
-NOT re-run the tax validation. When the save assigns a supplier to a `BLOCKED_WITHOUT_SUPPLIER`
-invoice, the invoice SHALL move to `EXTRACTED` through the automatic transition and the full
-identification SHALL run, which includes the evaluation once (BR-BPP-PURCHASE-INVOICE-HEADER-007).
-When a rule deletes the invoice, the operation SHALL return the invoice as saved.
+After the save commits, the invoice SHALL be evaluated in the rules engine with the user's account,
+first in the supplier-identification table and then in the business table, each once and each in its
+own transaction with its trace (the two-table order that supersedes BR-BPP-PURCHASE-INVOICE-HEADER-016).
+The save SHALL NOT move the invoice back to `EXTRACTED` and SHALL NOT re-run the tax validation. When
+the save assigns a supplier to a `BLOCKED_WITHOUT_SUPPLIER` invoice, the invoice SHALL move to
+`EXTRACTED` through the automatic transition and the full identification SHALL run, which includes
+both evaluations once each (BR-BPP-PURCHASE-INVOICE-HEADER-007). When a rule deletes the invoice, the
+operation SHALL return the invoice as saved.
 
 #### Scenario: Save of an invoice in review
 
 - **WHEN** the reviewer saves an `IN_REVIEW` invoice whose totals now add up
 - **THEN** the rules engine evaluates it, the invoice is not moved to `EXTRACTED` and no tax-validation trace is written
 
+#### Scenario: Save evaluates both tables in order
+
+- **WHEN** the reviewer saves an editable invoice that was not blocked
+- **THEN** the supplier-identification rules are evaluated first and the business rules afterwards, with the reviewer's account in both traces
+
 #### Scenario: Save releases a blocked invoice
 
 - **WHEN** the reviewer saves a `BLOCKED_WITHOUT_SUPPLIER` invoice with a supplier
-- **THEN** the invoice moves to `EXTRACTED` and the identification runs once
+- **THEN** the invoice moves to `EXTRACTED` and the identification runs once, evaluating each rules table once
 
 ### Requirement: Custom fields of the header and of each line are shown and edited with the shared component
 
@@ -579,3 +586,34 @@ SHALL keep reading the same values.
   before and no confidence
 - **AND** the review reads the same read total, read tax ids and read breakdown rows from
   `extractedData` as before
+
+### Requirement: The snapshot carries the OCR extra fields with their confidence
+
+The `extractedData` snapshot written by the extraction SHALL carry `extraFields`. It is the list of the
+extra fields the OCR returned, each with `name` (the custom field key), `value` as read and
+`confidence` as given by the provider (extends BR-BPP-PURCHASE-INVOICE-HEADER-023). It SHALL be written
+in the same transaction that creates the invoice, and human review SHALL never write it. When step 2
+replaces a header custom field value, the matching entry SHALL hold the new value with a null
+confidence, and an entry SHALL be added when step 1 had none. An invoice whose snapshot has no
+`extraFields` SHALL be read as having no step 1 value for any custom field. Every existing reader of
+`extractedData` SHALL keep reading the same values.
+
+#### Scenario: Extraction stores the extra fields
+
+- **WHEN** the OCR returns the extra field `agencyCode` with value `MAD01` and confidence 0.42
+- **THEN** `extractedData.extraFields` holds `{ name: 'agencyCode', value: 'MAD01', confidence: 0.42 }`
+
+#### Scenario: No extra fields
+
+- **WHEN** the OCR returns no extra field
+- **THEN** `extractedData.extraFields` is an empty list
+
+#### Scenario: Older snapshot
+
+- **WHEN** step 2 reads an invoice whose snapshot predates `extraFields`
+- **THEN** every custom field counts as having no step 1 value
+
+#### Scenario: Review does not change the extra fields
+
+- **WHEN** a reviewer saves the invoice with a corrected custom field
+- **THEN** `extractedData.extraFields` is unchanged

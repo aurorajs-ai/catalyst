@@ -75,6 +75,7 @@
   },
   "error": {
     "wrongCurrentPassword": "The current password is not correct",
+    "currentPasswordRequired": "The current password is required to change the email",
     "invalidPasswordResetToken": "The password reset link is invalid or has expired",
     "avatarMalformed": "The photo is not a valid image",
     "avatarInvalidType": "The photo type {{ mimetype }} is not allowed. Use PNG, JPEG or WebP",

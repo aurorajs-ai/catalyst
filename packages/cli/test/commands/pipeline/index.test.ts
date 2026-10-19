@@ -134,39 +134,4 @@ describe('pipeline', () => {
       expect(filesUnder(tempDir).some((file) => file.toLowerCase().includes('readme'))).to.equal(false);
     });
   });
-
-  describe('github/plesk', () => {
-    it('writes the Plesk workflow to .github/workflows/deploy.yml', async () => {
-      const { error } = await pipeline([], 'plesk');
-
-      expect(error).to.equal(undefined);
-      expect(filesUnder(tempDir)).to.deep.equal(['.github/workflows/deploy.yml']);
-      const content = readFileSync(join(tempDir, '.github/workflows/deploy.yml'), 'utf8');
-      expect(content).to.contain('name: Deploy monorepo for Plesk');
-      expect(content).to.contain('environments/**');
-      expect(content).to.contain('deploy-backend:');
-      expect(content).to.contain('deploy-frontend:');
-    });
-
-    it('refuses to overwrite without --force, naming the file', async () => {
-      mkdirSync(join(tempDir, '.github/workflows'), { recursive: true });
-      writeFileSync(join(tempDir, '.github/workflows/deploy.yml'), 'existing');
-
-      const { error } = await pipeline([], 'plesk');
-
-      expect(error?.message).to.contain('.github/workflows/deploy.yml');
-      expect(error?.message).to.contain('already exist');
-      expect(readFileSync(join(tempDir, '.github/workflows/deploy.yml'), 'utf8')).to.equal('existing');
-    });
-
-    it('overwrites with --force', async () => {
-      mkdirSync(join(tempDir, '.github/workflows'), { recursive: true });
-      writeFileSync(join(tempDir, '.github/workflows/deploy.yml'), 'existing');
-
-      const { error } = await pipeline(['--force'], 'plesk');
-
-      expect(error).to.equal(undefined);
-      expect(readFileSync(join(tempDir, '.github/workflows/deploy.yml'), 'utf8')).to.contain('Plesk');
-    });
-  });
 });

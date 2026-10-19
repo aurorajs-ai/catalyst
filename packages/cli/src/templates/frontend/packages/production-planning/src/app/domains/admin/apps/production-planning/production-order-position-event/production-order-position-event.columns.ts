@@ -13,9 +13,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations — kg and HH:MM:SS cell labels shared with the lot list and the results block
-import { formatSecondsAsHms, kilogramsLabel } from '../shared';
+import { formatSecondsAsHms, kilogramsLabel, PRODUCTION_EVENT_STATUS_COLORS } from '../shared';
 // #endregion
-import { PRODUCTION_EVENT_STATUS_COLORS } from '../shared/status-colors';
 
 // `relationCell` is applied only to `account` — the cross-BC relation (iam/account); the other
 // relation columns on this module (productionOrderPosition, process, room, equipment, issueType)

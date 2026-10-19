@@ -11,14 +11,13 @@ import type { DatabaseType } from './model.js';
 
 import {
   type BackupDestination,
-  backupsUnderPlesk,
   type EnvironmentBackups,
   validateBackupDestination,
   validateEnvironmentBackups,
 } from './backup-declaration.js';
 import { isName } from './deploy-identity.js';
 
-const PROVIDERS = ['plesk', 'coolify'] as const;
+const PROVIDERS = ['coolify'] as const;
 const DNS_PROVIDERS = ['ionos'] as const;
 const DEFAULT_SSH_PORT = 22;
 const PUTTY_KEY_MARKER = 'PuTTY-User-Key-File';
@@ -93,15 +92,12 @@ export interface CoolifyServerTarget {
   user: string;
 }
 
-export type ResolvedDeployment =
-  | {
-      /** Present only when `deployment.backups.destination` is declared. */
-      backupDestination?: BackupDestination;
-      dnsProvider: 'ionos' | undefined;
-      provider: 'coolify';
-      servers: CoolifyServerTarget[];
-    }
-  | { provider: 'plesk' };
+export interface ResolvedDeployment {
+  /** Present only when `deployment.backups.destination` is declared. */
+  backupDestination?: BackupDestination;
+  dnsProvider: 'ionos' | undefined;
+  servers: CoolifyServerTarget[];
+}
 
 /** Side effects of the resolver, injectable so tests need no real key files. */
 export interface DeploymentResolverIo {
@@ -376,7 +372,8 @@ function resolveEnvironment(
 
   return {
     back: {
-      database: back.database,
+      // validateDatabase has already accepted only `postgresql`.
+      database: back.database && { ...back.database, type: 'postgresql' },
       dir: back.dir ?? 'backend',
       dnsZone: back.dnsZone,
       domain: back.domain,
@@ -451,19 +448,6 @@ function resolveServer(
   };
 }
 
-function assertNoBackupsUnderPlesk(config: AuroraConfig, envNames: string[]): void {
-  const errors = backupsUnderPlesk(
-    config.deployment!,
-    envNames.map((name) => ({ backups: config.environments.get(name)?.backups, name })),
-  );
-
-  if (errors.length > 0) {
-    throw new Error(
-      `Invalid deployment configuration:\n${errors.map((error) => `  - ${error}`).join('\n')}`,
-    );
-  }
-}
-
 /**
  * Validates the `deployment` declaration for `provision` and returns what the
  * chosen provider needs. Every problem is collected into one error so the
@@ -480,14 +464,8 @@ export function resolveDeployment(
   if (!PROVIDERS.includes(provider as (typeof PROVIDERS)[number])) {
     const found = provider ? ` (found "${provider}")` : '';
     throw new Error(
-      `deployment.provider is required${found}. Accepted values: ${PROVIDERS.join(', ')}. Plesk projects: add "deployment: { provider: plesk }" to aurora.yaml.`,
+      `deployment.provider is required${found}. Accepted values: ${PROVIDERS.join(', ')}.`,
     );
-  }
-
-  if (provider === 'plesk') {
-    assertNoBackupsUnderPlesk(config, envNames);
-
-    return { provider: 'plesk' };
   }
 
   const errors: string[] = [];
@@ -543,7 +521,6 @@ export function resolveDeployment(
   return {
     ...(backupDestination && { backupDestination }),
     dnsProvider: config.deployment!.dns?.provider as 'ionos' | undefined,
-    provider: 'coolify',
     servers: [...servers.values()],
   };
 }

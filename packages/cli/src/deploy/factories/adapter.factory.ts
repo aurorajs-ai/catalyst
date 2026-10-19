@@ -4,13 +4,11 @@ import { join } from 'node:path';
 import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.js';
 import type { DeployKeyPair } from '../domain/deploy-key.js';
 import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
-import type { DeployCredentials } from '../domain/model.js';
 import type { OauthKeys } from '../domain/oauth-keys.js';
 import type { BackupPort } from '../ports/backup.port.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
 import type { RemoteShellPort } from '../ports/remote-shell.port.js';
-import type { DeployPorts } from '../services/deploy.service.js';
 import type { DnsWiring, ProvisionPorts, ProvisionRun } from '../services/provision.service.js';
 
 import { CliLoggerAdapter } from '../adapters/cli-logger.adapter.js';
@@ -26,26 +24,12 @@ import {
 import { GithubCiCdAdapter } from '../adapters/github-cicd.adapter.js';
 import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
 import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
-import { PleskHostingAdapter } from '../adapters/plesk-hosting.adapter.js';
-import { SshKeygenAdapter } from '../adapters/ssh-keygen.adapter.js';
 import { readDestinationSecrets } from '../domain/backup-secrets.js';
 import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
 import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
 import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
 import { decryptToString, resolveAgeKeyFile } from '../domain/sops.js';
-
-export function createAdapters(credentials: DeployCredentials): DeployPorts {
-  const logger = new CliLoggerAdapter();
-
-  return {
-    cicd: new GithubCiCdAdapter(logger),
-    dns: new IonosDnsAdapter(credentials.ionos, logger),
-    hosting: new PleskHostingAdapter(credentials.plesk, logger),
-    logger,
-    ssh: new SshKeygenAdapter(),
-  };
-}
 
 /** The Coolify secrets come from the environment only, never from `aurora.yaml`. */
 export function readCoolifySecrets(): CoolifyPlatformSecrets {
@@ -79,7 +63,6 @@ export function createBackupAdapter(options: { logger: LoggerPort; remoteShell: 
   });
 }
 
-type CoolifyDeployment = Extract<ResolvedDeployment, { provider: 'coolify' }>;
 
 /** Everything the application layer reads on the laptop. A `dnsProvider` of `ionos` always comes with its key, and exists only when a domain is declared. */
 export type CoolifyAppSecrets = {
@@ -116,7 +99,7 @@ export function defaultCoolifyInputsIo(): CoolifyInputsIo {
  * deploy key candidate per environment, and `IONOS_API_KEY` only when a DNS provider and at least one domain are declared.
  */
 export function readCoolifyAppSecrets(
-  deployment: CoolifyDeployment,
+  deployment: ResolvedDeployment,
   io: CoolifyInputsIo = defaultCoolifyInputsIo(),
 ): CoolifyAppSecrets {
   const runtime = new Map<string, Record<string, string>>();
@@ -172,7 +155,7 @@ export function defaultBackupInputsIo(): BackupInputsIo {
  * returns `undefined`, when no selected environment declares `backups`.
  */
 export function readBackupSecrets(
-  deployment: CoolifyDeployment,
+  deployment: ResolvedDeployment,
   io: BackupInputsIo = defaultBackupInputsIo(),
 ): BackupDestinationSecrets | undefined {
   const declaresBackups = deployment.servers.some((server) =>
@@ -196,7 +179,7 @@ export async function createCoolifyRun(options: {
   /** The destination secrets, read before any remote action; absent when no environment declares backups. */
   backupSecrets?: BackupDestinationSecrets;
   cicd: CiCdPort;
-  deployment: CoolifyDeployment;
+  deployment: ResolvedDeployment;
   fullUpgrade: boolean;
   logger: LoggerPort;
   platformSecrets: CoolifyPlatformSecrets;

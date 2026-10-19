@@ -6,6 +6,7 @@ import type {
 } from '@api/graphql.js';
 import type {
   BusinessPartnerPortalInvoiceOcrConfidence,
+  BusinessPartnerPortalInvoiceOcrExtraField,
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalRoundAmount } from '../purchase-invoice-tax-validation/business-partner-portal-round-amount.function.js';
@@ -97,6 +98,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractedData {
   taxBreakdowns: (MappedTaxBreakdown & {
     confidence: BusinessPartnerPortalInvoiceOcrConfidence<WrittenTaxBreakdownFields>;
   })[];
+  /**
+   * The OCR extra fields as read. A snapshot written before this key existed has none, and reads as
+   * having no step 1 value for any custom field.
+   */
+  extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
 }
 
 /** What a tax-inclusive conversion of the line amounts changed: the data of its trace. */
@@ -129,8 +135,10 @@ const cutTo = (value: string | null | undefined, maxLength: number): string | nu
   value == null ? null : value.slice(0, maxLength);
 
 // Only an alpha-2 code is stored: the OCR returns the country as read, and a guessed code would be
-// worse than none.
-const toCountryCode = (country: string | null | undefined): string | null =>
+// worse than none. Step 2 reads its country answer with the same rule.
+export const businessPartnerPortalToCountryCode = (
+  country: string | null | undefined,
+): string | null =>
   country != null && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null;
 
 /**
@@ -154,17 +162,19 @@ const toCountryCode = (country: string | null | undefined): string | null =>
  * deduced rate never changes them. Without a deduction nothing of this applies.
  *
  * The header also carries `hasManualTaxAmounts: true` (the breakdown stores the amounts the OCR
- * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns }` of these same
- * mapped values. The snapshot is written once, with the invoice, and never synchronized with the
- * review edits; its `header` excludes the flag and the snapshot itself. Each snapshot row also
- * carries a sibling `confidence` with the OCR confidence of every value copied from the OCR, and
- * `null` for a value that is computed, deduced or set without reading; the invoice rows carry none.
+ * read) and `extractedData`, the snapshot `{ header, positions, taxBreakdowns, extraFields }` of
+ * these same mapped values, the last one being the OCR extra fields with their own confidence. The
+ * snapshot is written once, with the invoice, and never synchronized with the review edits; its
+ * `header` excludes the flag and the snapshot itself. Each snapshot row also carries a sibling
+ * `confidence` with the OCR confidence of every value copied from the OCR, and `null` for a value
+ * that is computed, deduced or set without reading; the invoice rows carry none.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-018
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,
@@ -172,9 +182,15 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     legalEntityId: string | null;
     totalAmountTolerance: number;
     taxRateDeduction?: BusinessPartnerPortalDeducedBreakdownTaxRate | null;
+    /**
+     * Keys of the ENCRYPTED header definitions. The snapshot is plaintext, so their extra fields
+     * are not copied into it (the value store encrypts them when they are saved by key).
+     */
+    encryptedFieldKeys?: readonly string[];
   },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
+  const encryptedFieldKeys = context.encryptedFieldKeys ?? [];
   const address = header.supplierAddress;
 
   const headerFields: WrittenHeaderFields = {
@@ -185,7 +201,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     supplierCity: cutTo(address?.city, CITY_MAX_LENGTH),
     supplierPostalCode: cutTo(address?.postalCode, POSTAL_CODE_MAX_LENGTH),
     supplierProvince: cutTo(address?.province, PROVINCE_MAX_LENGTH),
-    supplierCountryCode: toCountryCode(address?.country),
+    supplierCountryCode: businessPartnerPortalToCountryCode(address?.country),
     legalEntityTin: header.customerTaxId,
     supplierInvoiceNumber: header.invoiceNumber,
     invoiceDate: header.invoiceDate,
@@ -311,6 +327,9 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         header: { ...headerFields, confidence: headerConfidence },
         positions: snapshotPositions,
         taxBreakdowns: snapshotTaxBreakdowns,
+        extraFields: result.extraFields
+          .filter((extraField) => !encryptedFieldKeys.includes(extraField.name))
+          .map((extraField) => ({ ...extraField })),
       },
     },
     positions,

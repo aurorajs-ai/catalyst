@@ -75,14 +75,14 @@ export const getPivotFrontendExcludedFiles = (modKebab: string): string[] => [
   // component and cannot be i18n).
   `${modKebab}-list-translations-cell.component.ts`,
   `${modKebab}.columns.ts`,
-  // Pivot's barrel re-exports `<mod>.columns`. With columns excluded, the
-  // barrel would dangle (TS2305). Skip it entirely; nothing imports the
-  // pivot's barrel (verified by grep).
-  `index.ts`,
-  // The data-access leaf barrel re-exports `<mod>.resolvers`, which is excluded
-  // above. Emitting a barrel that references a non-emitted file would dangle
-  // (TS2307). Skip it for the same reason as the module index.ts.
-  `data-access/index.ts`,
+  // Pivot's module barrel re-exports `<mod>.columns` and `./features`, both
+  // excluded, so it would dangle (TS2305). Each barrel is excluded by its own
+  // path: the matcher compares by suffix, so a bare `index.ts` would also drop
+  // `data-access/index.ts`, which stays — the owning detail imports the pivot
+  // GraphQL operations through it (HR-BARRELS-005), and its template skips the
+  // resolvers export on a pivot pass.
+  `${modKebab}/index.ts`,
+  `features/index.ts`,
   // Pivot resolvers are dead code: pivots have no standalone routes (no list /
   // detail components that consume a route resolver). The emitted resolvers
   // file imports `<mod>.columns` which is excluded above, so emitting it
@@ -98,6 +98,7 @@ export const getPivotFrontendExcludedFiles = (modKebab: string): string[] => [
  * @param modKebab the kebab-case module name of the pivot
  */
 export const getPivotFrontendKeptFiles = (modKebab: string): string[] => [
+  `data-access/index.ts`,
   `data-access/${modKebab}.list-config.ts`,
   `data-access/${modKebab}.detail-config.ts`,
   `data-access/${modKebab}.graphql.ts`,

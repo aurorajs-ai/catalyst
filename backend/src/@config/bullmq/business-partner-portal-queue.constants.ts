@@ -32,3 +32,15 @@ export const BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION = {
   count: 5000,
   age: 2592000,
 } as const;
+
+// One job per invoice waiting in EXTENSION_IN_PROGRESS: it reads the step 2 fields with a model.
+export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE =
+  'business-partner-portal-extraction-step-two';
+export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION = {
+  count: 1000,
+  age: 604800,
+} as const;
+export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION = {
+  count: 5000,
+  age: 2592000,
+} as const;

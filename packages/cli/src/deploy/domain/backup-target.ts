@@ -25,10 +25,6 @@ export function resolveBackupTarget(config: AuroraConfig, environment: string): 
   }
 
   const deployment = resolveDeployment(config, [environment]);
-  if (deployment.provider !== 'coolify') {
-    throw new Error('Backups need deployment.provider "coolify".');
-  }
-
   return deployment.servers[0].environments[0];
 }
 

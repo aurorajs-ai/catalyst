@@ -3133,7 +3133,7 @@ describe('planMechanicalChecks', () => {
     assert.deepEqual(plan.skippedPrettierFiles, []);
   });
 
-  // T-56: HR-BARRELS-004's exit 2 is `informational`, not `blocking` (`computeExitCode`,
+  // T-56: HR-BARRELS-005's exit 2 is `informational`, not `blocking` (`computeExitCode`,
   // scripts/harness-rules/lint-barrels.ts) — `.husky/pre-commit` already lets it through. Only the
   // lint-barrels check may declare that tolerance; prettier and the task's own test command have no
   // such contract and must keep failing on any non-zero status.

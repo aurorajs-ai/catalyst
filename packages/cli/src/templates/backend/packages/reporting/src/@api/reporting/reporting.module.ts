@@ -21,7 +21,7 @@ import {
   ReportingRepositories,
   ReportingServices,
 } from '@app/reporting/index.js';
-import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service.js';
+import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/index.js';
 import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
@@ -35,7 +35,7 @@ import {
   ReportingUpdateReportExecutionCacheHandler,
 } from '@app/reporting/report/index.js';
 import { boundedContexts, permissions } from '@app/reporting/reporting.seed.js';
-import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
+import { ReportingSystemReportLoaderService } from '@app/reporting/shared/index.js';
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';

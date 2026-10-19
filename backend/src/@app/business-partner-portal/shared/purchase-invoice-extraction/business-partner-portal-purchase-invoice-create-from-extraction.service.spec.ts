@@ -2,6 +2,7 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentClassificationEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
+  ToolsCustomFieldDefinitionTypeEnum,
 } from '@api/graphql.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
@@ -165,6 +166,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
   const findLegalEntityService = { main: vi.fn() };
   const taxReader = { findActivePurchaseTaxesByCountry: vi.fn() };
   const transitioner = { enter: vi.fn() };
+  const definitionReader = { listActiveDefinitions: vi.fn() };
   let failPosition: () => boolean;
 
   let service: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService;
@@ -203,6 +205,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
     taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue(
       [21, 10, 4].map((percentage) => catalogTax(`t${percentage}`, percentage)),
     );
+    definitionReader.listActiveDefinitions.mockResolvedValue([]);
     transitioner.enter.mockImplementation(
       async (_type: string, _id: string, _account: unknown, options: { transaction?: FakeTx }) => {
         if (!options.transaction) throw new Error('enter wrote outside the transaction');
@@ -222,7 +225,51 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       findLegalEntityService as never,
       createTraceService as never,
       taxReader as never,
+      definitionReader as never,
     );
+  });
+
+  describe('the extra fields kept in the snapshot', () => {
+    const extraFields = [
+      { name: 'agencyCode', value: 'MAD01', confidence: 0.4 },
+      { name: 'taxSecret', value: 'S-123', confidence: 0.9 },
+    ];
+
+    it('leave out the ones of an ENCRYPTED header definition, so no plaintext of them is stored', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        { id: 'd-1', key: 'agencyCode', type: ToolsCustomFieldDefinitionTypeEnum.TEXT },
+        { id: 'd-2', key: 'taxSecret', type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED },
+      ]);
+
+      await run({ ...ocrResult(), extraFields });
+
+      const header = calls.find((call) => call.name === 'header')!.payload as {
+        extractedData: { extraFields: { name: string }[] };
+      };
+      expect(header.extractedData.extraFields.map((field) => field.name)).toEqual(['agencyCode']);
+      expect(definitionReader.listActiveDefinitions).toHaveBeenCalledWith(
+        'BusinessPartnerPortalPurchaseInvoiceHeader',
+      );
+    });
+
+    it('are all kept when no header definition is ENCRYPTED', async () => {
+      definitionReader.listActiveDefinitions.mockResolvedValue([
+        { id: 'd-1', key: 'agencyCode', type: ToolsCustomFieldDefinitionTypeEnum.TEXT },
+      ]);
+
+      await run({ ...ocrResult(), extraFields });
+
+      const header = calls.find((call) => call.name === 'header')!.payload as {
+        extractedData: { extraFields: unknown[] };
+      };
+      expect(header.extractedData.extraFields).toHaveLength(2);
+    });
+
+    it('cost no definition read when the OCR found no extra field', async () => {
+      await run();
+
+      expect(definitionReader.listActiveDefinitions).not.toHaveBeenCalled();
+    });
   });
 
   it('writes the invoice entry, header, positions, taxes, breakdown and the document outcome in ONE committed transaction', async () => {

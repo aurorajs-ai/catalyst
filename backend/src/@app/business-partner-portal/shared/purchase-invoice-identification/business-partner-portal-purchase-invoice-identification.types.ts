@@ -22,8 +22,11 @@ export type BusinessPartnerPortalPurchaseInvoiceIdentificationLegalEntityStatus 
 /**
  * What the resolve step reports and the verdict step consumes: the only input the verdict needs.
  * It is the seam where the rules-engine evaluation sits between both steps: when an
- * `ASSOCIATE_TO_SUPPLIER` action assigned the supplier, the pipeline sets `supplier.status` to
- * `ASSIGNED_BY_RULE` and `supplier.tinMismatch` to null, so the verdict neither blocks nor warns.
+ * `ASSOCIATE_TO_SUPPLIER` action of the supplier-identification table assigned the supplier, the
+ * pipeline sets `supplier.status` to `ASSIGNED_BY_RULE` and `supplier.tinMismatch` to null, so the
+ * verdict neither blocks nor warns. It is also what a first pass records in its
+ * `EXTRACTION_STEP_TWO_REQUESTED` trace when it pauses for step 2, together with whether a rule
+ * associated the supplier, so `resume` rebuilds the verdict input without resolving again.
  */
 export interface BusinessPartnerPortalPurchaseInvoiceIdentificationOutcome {
   invoiceId: string;

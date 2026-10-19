@@ -24,7 +24,7 @@ const errorMessage = (error: unknown): string =>
  * evaluation that already committed. The trace row is the only place that corrects the `RULE_ACTION`
  * row of the action, which was written as succeeded before the send happened.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {

@@ -97,7 +97,7 @@ describe('GithubCiCdAdapter', () => {
       expect(infos.join('\n')).to.not.include('hunter2');
     });
 
-    it('keeps the Plesk call order: one gh call per secret, in object order', async () => {
+    it('calls gh once per secret, in object order', async () => {
       const calls: GhCall[] = [];
       const adapter = new GithubCiCdAdapter(makeLogger(), recordingRunner(calls));
 

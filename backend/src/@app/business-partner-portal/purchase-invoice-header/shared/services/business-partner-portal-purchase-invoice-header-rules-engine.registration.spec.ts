@@ -3,11 +3,7 @@ import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-p
 import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
-import {
-  BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
-  BusinessPartnerPortalSupplierLegalEntityConditionService,
-} from '@app/business-partner-portal/shared/index.js';
+import { BusinessPartnerPortalSupplierLegalEntityConditionService } from '@app/business-partner-portal/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
@@ -23,6 +19,7 @@ import {
   TOOLS_CUSTOM_FIELD_VALUE_STORE,
 } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService } from './business-partner-portal-purchase-invoice-header-rules-engine-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration } from './business-partner-portal-purchase-invoice-header-rules-engine.registration.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 
@@ -44,14 +41,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   const updateInvoiceService = { main: vi.fn() };
   const deleteInvoiceService = { main: vi.fn() };
   const getPartnersService = { main: vi.fn() };
-  const createTraceService = { main: vi.fn() };
-  const copyService = { supplier: vi.fn() };
   const getAssignmentsService = { main: vi.fn() };
   const transitioner = { transition: vi.fn() };
   const stateReader = { findStateByCode: vi.fn() };
   const definitionReader = { listActiveDefinitions: vi.fn(), listActiveOptions: vi.fn() };
   const valueStore = { readByKey: vi.fn() };
   let registration: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration;
+  let fieldsService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService;
 
   // The persisted invoice: what an action writes is what a later fact reads.
   let stored: Record<string, unknown>;
@@ -115,10 +111,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       Object.assign(stored, payload);
     });
     getPartnersService.main.mockResolvedValue([supplier]);
-    copyService.supplier.mockResolvedValue({
-      changes: { supplierTin: 'ES-B12345678', supplierLegalName: 'Acme Supplies' },
-      trace: { id: 'trace-1', eventType: 'SUPPLIER_DATA_COPIED' },
-    });
     getAssignmentsService.main.mockImplementation(async () =>
       stored.businessPartnerId === PARTNER_ID ? [{ id: 'assignment-1' }] : [],
     );
@@ -126,6 +118,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
+        // The real shared fields: the registration composes its vocabulary from them.
+        BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
         // The real T-136 condition: its field must resolve from persisted state inside this declaration.
         BusinessPartnerPortalSupplierLegalEntityConditionService,
         { provide: AUTOMATION_RULES_ENGINE_REGISTRAR, useValue: registrar },
@@ -143,14 +137,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         },
         { provide: BusinessPartnerPortalGetBusinessPartnersService, useValue: getPartnersService },
         {
-          provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
-          useValue: createTraceService,
-        },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
-          useValue: copyService,
-        },
-        {
           provide: BusinessPartnerPortalGetBusinessPartnersLegalEntitiesService,
           useValue: getAssignmentsService,
         },
@@ -162,6 +148,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
     }).compile();
 
     registration = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration);
+    fieldsService = moduleRef.get(
+      BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
+    );
   });
 
   describe('entity and vocabulary', () => {
@@ -196,17 +185,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(new Set(codes).size).toBe(codes.length);
     });
 
-    it('types the fields: amounts are NUMBER, STATE is OPTIONS with a resolver, the rest TEXT without options', async () => {
-      const fields = (await declared()).fields;
-      const byCode = (code: string) => fields.find((f) => f.code === code)!;
+    it('types STATE as OPTIONS with a resolver', async () => {
+      const state = await field('STATE');
 
-      expect(byCode('TOTAL_AMOUNT').valueType).toBe('NUMBER');
-      expect(byCode('SUBTOTAL').valueType).toBe('NUMBER');
-      expect(byCode('STATE').valueType).toBe('OPTIONS');
-      expect(typeof byCode('STATE').options).toBe('function');
-      expect(byCode('SUPPLIER_TIN').valueType).toBe('TEXT');
-      expect(byCode('SUPPLIER_TIN').options).toBeUndefined();
-      expect(byCode('SUPPLIER_EXISTS').valueType).toBe('TEXT');
+      expect(state.valueType).toBe('OPTIONS');
+      expect(typeof state.options).toBe('function');
     });
 
     it('STATE options list the invoice state codes and filter by codes', async () => {
@@ -220,17 +203,23 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       ]);
     });
 
-    it('declares exactly DELETE, APPROVE, ASSOCIATE_TO_SUPPLIER, FORWARD_PDF and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
+    it('declares exactly DELETE, APPROVE, FORWARD_PDF and HOLD and opts in to MOVE_TO_STATE through stateMachine, without declaring it (criterion 2)', async () => {
       const declaration = await declared();
 
       expect(declaration.actions.map((a) => a.code).sort()).toEqual([
         'APPROVE',
-        'ASSOCIATE_TO_SUPPLIER',
         'DELETE',
         'FORWARD_PDF',
         'HOLD',
       ]);
       expect(declaration.stateMachine).toBeDefined();
+    });
+
+    it('starts with the shared field declarations, followed by STATE and the T-136 condition', async () => {
+      const codes = (await declared()).fields.map((f) => f.code);
+      const shared = fieldsService.fields().map((f) => f.code);
+
+      expect(codes).toEqual([...shared, 'STATE', 'SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY']);
     });
   });
 
@@ -406,52 +395,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
   });
 
   describe('persisted resolution of fields', () => {
-    it('reads an invoice field from the PERSISTED invoice through the run options, not from the item', async () => {
-      stored.supplierTin = 'ES-B12345678';
-
-      expect(await (await field('SUPPLIER_TIN')).resolve(staleItem(), options)).toBe(
-        'ES-B12345678',
-      );
-      expect(findInvoiceService.main).toHaveBeenCalledWith(INVOICE_ID, expect.anything(), {
-        repositoryOptions: options,
-      });
-    });
-
-    it('reads NUMBER fields as numbers whatever the stored representation', async () => {
-      stored.totalAmount = '100.00';
-
-      expect(await (await field('TOTAL_AMOUNT')).resolve(staleItem(), options)).toBe(100);
-    });
-
     it('reads STATE as the persisted state code', async () => {
       stored.state = { code: 'HELD' };
 
       expect(await (await field('STATE')).resolve(staleItem(), options)).toBe('HELD');
-    });
-
-    it('SUPPLIER_EXISTS is null without a persisted supplier and true with one', async () => {
-      // The engine's EXISTS operator treats `false` as a present fact; only null/undefined/'' are
-      // absent. So "no supplier" must resolve to null for EXISTS / NOT_EXISTS to mean what they say.
-      const exists = await field('SUPPLIER_EXISTS');
-      expect(await exists.resolve(staleItem(), options)).toBeNull();
-
-      stored.businessPartnerId = PARTNER_ID;
-      expect(await exists.resolve(staleItem(), options)).toBe(true);
-    });
-
-    it('supplier master fields come from the partner of the persisted businessPartnerId, and are null without one', async () => {
-      const masterTin = await field('SUPPLIER_MASTER_TIN');
-      const masterName = await field('SUPPLIER_MASTER_NAME');
-      const masterExternalId = await field('SUPPLIER_MASTER_EXTERNAL_ID');
-      expect(await masterTin.resolve(staleItem(), options)).toBeNull();
-      expect(getPartnersService.main).not.toHaveBeenCalled();
-
-      stored.businessPartnerId = PARTNER_ID;
-      expect(await masterTin.resolve(staleItem(), options)).toBe('ES-B12345678');
-      expect(await masterName.resolve(staleItem(), options)).toBe('Acme Supplies');
-      expect(await masterExternalId.resolve(staleItem(), options)).toBe('S-100');
-      expect(getPartnersService.main.mock.calls[0][0].where).toEqual({ id: { eq: PARTNER_ID } });
-      expect(getPartnersService.main.mock.calls[0][2]).toEqual({ repositoryOptions: options });
     });
 
     it('SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY is the T-136 condition, resolved from the persisted supplier', async () => {
@@ -648,145 +595,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
       expect(output).toEqual({ recipients });
       expect(updateInvoiceService.main).not.toHaveBeenCalled();
-      expect(createTraceService.main).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('ASSOCIATE_TO_SUPPLIER', () => {
-    it('declares one required REFERENCE parameter, supplierExternalId', async () => {
-      const parameters = (await action('ASSOCIATE_TO_SUPPLIER')).parameters!;
-
-      expect(parameters).toEqual([
-        expect.objectContaining({
-          code: 'supplierExternalId',
-          type: 'REFERENCE',
-          required: true,
-          options: expect.any(Function),
-        }),
-      ]);
-    });
-
-    it('options list only SUPPLIER partners that have an externalId: code = externalId, label = name and externalId', async () => {
-      getPartnersService.main.mockResolvedValue([supplier]);
-      const resolver = (await action('ASSOCIATE_TO_SUPPLIER')).parameters![0].options!;
-
-      const result = await resolver({ search: '10%', limit: 20 });
-
-      expect(result).toEqual([{ code: 'S-100', label: 'Acme Supplies (S-100)' }]);
-      const query = getPartnersService.main.mock.calls[0][0];
-      expect(query.limit).toBe(20);
-      expect(query.where.and).toEqual(
-        expect.arrayContaining([
-          { type: { contains: ['SUPPLIER'] } },
-          { externalId: { isNull: false } },
-          // `%` is plain text in a person's search.
-          { or: [{ externalId: { iLike: '%10\\%%' } }, { tin: { iLike: '%10\\%%' } }] },
-        ]),
-      );
-    });
-
-    it('options narrow by codes', async () => {
-      const resolver = (await action('ASSOCIATE_TO_SUPPLIER')).parameters![0].options!;
-
-      await resolver({ codes: ['S-100'], limit: 5 });
-
-      expect(getPartnersService.main.mock.calls[0][0].where.and).toContainEqual({
-        externalId: { in: ['S-100'] },
-      });
-    });
-
-    it('finds the supplier by externalId among SUPPLIER partners, writes businessPartnerId with the copied fiscal data and the copy trace, all through the action options', async () => {
-      const output = await (
-        await action('ASSOCIATE_TO_SUPPLIER')
-      ).execute(context({ supplierExternalId: 'S-100' }));
-
-      const query = getPartnersService.main.mock.calls[0][0];
-      expect(query.where.and).toEqual(
-        expect.arrayContaining([
-          { type: { contains: ['SUPPLIER'] } },
-          { externalId: { eq: 'S-100' } },
-        ]),
-      );
-      expect(getPartnersService.main.mock.calls[0][2]).toEqual({ repositoryOptions: options });
-      expect(copyService.supplier).toHaveBeenCalledWith(
-        expect.objectContaining({
-          businessPartnerId: PARTNER_ID,
-          origin: 'RULES_ENGINE',
-          accountId: null,
-          invoice: expect.objectContaining({ id: INVOICE_ID, supplierTin: 'FR12345678901' }),
-        }),
-      );
-      expect(updateInvoiceService.main).toHaveBeenCalledWith(
-        {
-          id: INVOICE_ID,
-          businessPartnerId: PARTNER_ID,
-          supplierTin: 'ES-B12345678',
-          supplierLegalName: 'Acme Supplies',
-        },
-        undefined,
-        { repositoryOptions: options },
-      );
-      expect(createTraceService.main).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'trace-1' }),
-        { repositoryOptions: options },
-      );
-      expect(output).toEqual({ businessPartnerId: PARTNER_ID, supplierExternalId: 'S-100' });
-    });
-
-    it('fails with a clear error when no supplier has that externalId, and writes nothing', async () => {
-      getPartnersService.main.mockResolvedValue([]);
-
-      await expect(
-        (await action('ASSOCIATE_TO_SUPPLIER')).execute(context({ supplierExternalId: 'NOPE' })),
-      ).rejects.toThrow(/no supplier.*NOPE/i);
-      expect(updateInvoiceService.main).not.toHaveBeenCalled();
-      expect(createTraceService.main).not.toHaveBeenCalled();
-    });
-
-    it('fails with a clear error when several suppliers share the externalId, and writes nothing', async () => {
-      getPartnersService.main.mockResolvedValue([supplier, { ...supplier, id: 'partner-2' }]);
-
-      await expect(
-        (await action('ASSOCIATE_TO_SUPPLIER')).execute(context({ supplierExternalId: 'S-100' })),
-      ).rejects.toThrow(/2 suppliers.*S-100/);
-      expect(updateInvoiceService.main).not.toHaveBeenCalled();
-    });
-
-    it('fails when the parameter is missing or blank', async () => {
-      await expect((await action('ASSOCIATE_TO_SUPPLIER')).execute(context({}))).rejects.toThrow(
-        /supplierExternalId/,
-      );
-      await expect(
-        (await action('ASSOCIATE_TO_SUPPLIER')).execute(context({ supplierExternalId: '' })),
-      ).rejects.toThrow(/supplierExternalId/);
-    });
-  });
-
-  describe('ordering (criterion 3)', () => {
-    // The engine runs rules in ascending priority and evaluates each AFTER the actions of the ones
-    // before it; it never refreshes the item. So a rule that depends on the supplier sees what an
-    // earlier ASSOCIATE_TO_SUPPLIER wrote only when its fields resolve from persisted state.
-    it('every supplier-dependent condition sees, through the SAME stale item, the supplier an earlier ASSOCIATE_TO_SUPPLIER wrote', async () => {
-      const item = staleItem();
-      const supplierDependent = [
-        'SUPPLIER_EXISTS',
-        'SUPPLIER_MASTER_TIN',
-        'SUPPLIER_MASTER_EXTERNAL_ID',
-        'SUPPLIER_MASTER_NAME',
-        'SUPPLIER_ASSIGNED_TO_LEGAL_ENTITY',
-      ];
-      const read = async () =>
-        Promise.all(
-          supplierDependent.map(async (code) => (await field(code)).resolve(item, options)),
-        );
-
-      expect(await read()).toEqual([null, null, null, null, false]);
-
-      await (
-        await action('ASSOCIATE_TO_SUPPLIER')
-      ).execute(context({ supplierExternalId: 'S-100' }));
-
-      expect(await read()).toEqual([true, 'ES-B12345678', 'S-100', 'Acme Supplies', true]);
     });
   });
 });
