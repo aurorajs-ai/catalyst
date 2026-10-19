@@ -1,10 +1,10 @@
 ---
 id: T-292
 title: Actualizar el recuento de agregados del spec de aurora-field-schemas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 08:49'
+updated_date: '2026-10-19 10:41'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -102,5 +102,10 @@ unnamed-failure
 Rama: task/T-292
 Log: .backlog/.dispatch/T-292/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-10-19 10:41
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
