@@ -428,6 +428,20 @@ describe('automationRulesEngineValidateDefinition', () => {
         });
       });
 
+      it('rejects values that are not a list: a REST client may send a string, which Postgres reads as an array', async () => {
+        // REST has no type pipe: a JSON string must not pass as "no list" nor be read char by char.
+        const notAList: string[] = JSON.parse('"{X}"');
+        const single = payload();
+        single.rows[0]!.cells[0]!.values = notAList;
+
+        await expectRejection(single, 'rulesEngineConditionValuesForbidden', {
+          operatorCode: 'EQUALS',
+        });
+        await expectRejection(listPayload(notAList), 'rulesEngineConditionValuesRequired', {
+          operatorCode: 'IN',
+        });
+      });
+
       it('rejects an element longer than the stored column, naming column and element', async () => {
         const element = 'x'.repeat(256);
 
