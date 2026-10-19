@@ -84,5 +84,5 @@
 
 ## 12. After archive
 
-- [ ] 12.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-SUPPLIER-DOCUMENT-010 and scaffold its successor in `cliter/business-partner-portal/business-rules/supplier-document.md`. Fill its body (Spanish content), set it `active`, and run `pnpm br:generate && pnpm br:validate` with 0 warnings.
-- [ ] 12.2 Move the `@rule` citation in `business-partner-portal-assert-tenant-read-statement.function.ts` from BR-BPP-SUPPLIER-DOCUMENT-010 to the successor id, and regenerate the packager mirror after `br:generate`; verify `pnpm br:validate:citations` reports no citation of a derogated rule.
+- [x] 12.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-SUPPLIER-DOCUMENT-010 and scaffold its successor in `cliter/business-partner-portal/business-rules/supplier-document.md`. Fill its body (Spanish content), set it `active`, and run `pnpm br:generate && pnpm br:validate` with 0 warnings.
+- [x] 12.2 Move the `@rule` citation in `business-partner-portal-assert-tenant-read-statement.function.ts` from BR-BPP-SUPPLIER-DOCUMENT-010 to the successor id, and regenerate the packager mirror after `br:generate`; verify `pnpm br:validate:citations` reports no citation of a derogated rule.
