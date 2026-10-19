@@ -63,7 +63,7 @@ const NULLABLE_TENANT_SCHEMA = {
 const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tpl: string }> = [
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'delete-by-id resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -72,7 +72,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'delete-by-id controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -81,7 +81,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 1, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'delete-bulk resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -90,7 +90,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 1, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'delete-bulk controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -99,7 +99,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'update-by-id resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -108,7 +108,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'update-by-id controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -117,7 +117,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'update-bulk resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -126,7 +126,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
     label: 'update-bulk controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -190,7 +190,7 @@ describe('backend codegen — tenant write operations never widen via nullable (
     }
 
     const AA_MUTATION_CONSTRAINT_LINE =
-      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })";
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })";
 
     it('additional-api mutation resolver: exact @TenantConstraint line alongside @TenantPolicy', () => {
       const out = render(AA_RESOLVER, {

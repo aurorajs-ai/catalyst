@@ -56,6 +56,13 @@
   }
 
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
+  const allowedRelationsLiteral = it.filters.getTraversableInTenantScopeRelations(it.schema.aggregateProperties ?? []).map((name) => `'${name}'`).join(', ');
+  if (it.schema.hasTenant) {
+    importsArray.push({
+      items: `${it.schema.aggregateName}FieldSchema`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/index.js`,
+    });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()
@@ -70,7 +77,7 @@ export class <%= apiClass %>Resolver
 
   @<%= resolverDecorator %>('<%= apiResolverName %>')
 <% if (it.schema.hasTenant && isQuery) { -%>
-  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
+  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %>, queryStatementIndex: 1, fieldSchema: <%= it.schema.aggregateName %>FieldSchema, allowedRelations: [<%~ allowedRelationsLiteral %>] })
 <% } else if (it.schema.hasTenant) { -%>
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
   <%_ /* Row-level guard alongside the payload-value check (VULN2): this mutation forwards
@@ -78,7 +85,7 @@ export class <%= apiClass %>Resolver
        core update-by-id (payload, account, constraint), so it gets the SAME pairing.
        nullable: false is HARDCODED (VULN1's reasoning applies here too: this constraint becomes
        the literal WHERE of the row the mutation selects/updates). */ _%>
-  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false, queryStatementIndex: null, fieldSchema: <%= it.schema.aggregateName %>FieldSchema, allowedRelations: [<%~ allowedRelationsLiteral %>] })
 <% } -%>
   async main(
 <% if (isQuery) { -%>

@@ -180,7 +180,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('threads tenant account into the dispatch (tenant module)', () => {
       const out = render(R_COUNT, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 1, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       expect(out).to.contain('@CurrentAccount() account: IamAccount');
     });
@@ -197,7 +197,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('threads nullable: true for a nullable tenant column (the real message.aurora.yaml shape)', () => {
       const out = render(R_COUNT, { schema: NULLABLE_TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: true })",
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: true, queryStatementIndex: 1, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
     });
 
@@ -227,7 +227,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('carries accountIndex/constraintIndex shifted by the field argument — DIFFERENT from count', () => {
       const out = render(R_SUM, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, aggregateFieldIndex: 0, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       // count's signature has no leading `field` arg, so its indices are NOT
       // the same as sum's — pin both so a regression collapsing them to a
@@ -251,7 +251,7 @@ describe('backend codegen — aggregation @api layer', () => {
         "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
     });
 
@@ -263,7 +263,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('resolver: hardcodes nullable: false even for a nullable tenant column (never widens a write)', () => {
       const out = render(R_UPDATE_BY_ID, { schema: NULLABLE_TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       expect(out).to.not.contain('nullable: true');
     });
@@ -280,7 +280,7 @@ describe('backend codegen — aggregation @api layer', () => {
         "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: null, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
     });
   });
@@ -296,7 +296,7 @@ describe('backend codegen — aggregation @api layer', () => {
         "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       // DIFFERENT from update-by-id's constraintIndex: 2.
       expect(out).to.not.contain('constraintIndex: 2');
@@ -308,7 +308,7 @@ describe('backend codegen — aggregation @api layer', () => {
         "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       expect(out).to.not.contain('constraintIndex: 2');
     });
@@ -333,7 +333,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.not.contain('@api/iam/shared');
       expect(out).to.not.contain('IamAccountResponse');
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 1, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
       expect(out).to.contain('@CurrentAccount() account: IamAccount');
     });
@@ -348,7 +348,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('tenant-aware sum controller carries indices shifted by field, DIFFERENT from count', () => {
       const out = render(C_SUM, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false, queryStatementIndex: 2, aggregateFieldIndex: 0, fieldSchema: MessageMessageFieldSchema, allowedRelations: [] })",
       );
     });
   });

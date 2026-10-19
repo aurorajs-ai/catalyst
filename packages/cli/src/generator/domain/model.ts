@@ -163,6 +163,11 @@ export interface PropertyRelationship {
   pivot?: RelationshipPivot;
   /** Singular form of the target name (used for foreign key column naming). */
   singularName?: string;
+  /**
+   * Declares that a tenant-scoped read of this aggregate may cross this relation, one hop. Absent
+   * or `false` declares nothing; the generator never infers it.
+   */
+  traversableInTenantScope?: boolean;
   type: RelationshipType;
 }
 
