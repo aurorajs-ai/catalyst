@@ -1,11 +1,17 @@
+import { BusinessPartnerPortalAnthropicExtractionStepTwoService } from '@app/business-partner-portal/anthropic/index.js';
 import { BusinessPartnerPortalAzureInvoiceOcrService } from '@app/business-partner-portal/azure/index.js';
-import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/index.js';
+import {
+  BusinessPartnerPortalExtractionStepTwoService,
+  BusinessPartnerPortalInvoiceOcrService,
+} from '@app/business-partner-portal/shared/index.js';
 import { ClassProvider, Provider } from '@nestjs/common';
 
 import { businessPartnerPortalProviderBindings } from './business-partner-portal.providers.js';
 
 const ENDPOINT_ENV_KEY = 'AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT';
 const KEY_ENV_KEY = 'AZURE_DOCUMENT_INTELLIGENCE_KEY';
+const API_KEY_ENV_KEY = 'ANTHROPIC_API_KEY';
+const fakeKeyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
 
 function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   const binding = bindings.find(
@@ -21,7 +27,11 @@ function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
 }
 
 describe('businessPartnerPortalProviderBindings', () => {
-  const snapshot = { endpoint: process.env[ENDPOINT_ENV_KEY], key: process.env[KEY_ENV_KEY] };
+  const snapshot = {
+    endpoint: process.env[ENDPOINT_ENV_KEY],
+    key: process.env[KEY_ENV_KEY],
+    apiKey: process.env[API_KEY_ENV_KEY],
+  };
 
   const restore = (name: string, value: string | undefined): void => {
     if (value === undefined) {
@@ -34,6 +44,7 @@ describe('businessPartnerPortalProviderBindings', () => {
   afterEach(() => {
     restore(ENDPOINT_ENV_KEY, snapshot.endpoint);
     restore(KEY_ENV_KEY, snapshot.key);
+    restore(API_KEY_ENV_KEY, snapshot.apiKey);
   });
 
   it('binds the OCR port by class to the Azure adapter', () => {
@@ -65,5 +76,34 @@ describe('businessPartnerPortalProviderBindings', () => {
     );
 
     expect(() => new useClass()).toThrow(KEY_ENV_KEY);
+  });
+
+  it('binds the step 2 port by class to the Anthropic adapter', () => {
+    const binding = findClassBinding(
+      businessPartnerPortalProviderBindings,
+      BusinessPartnerPortalExtractionStepTwoService,
+    );
+
+    expect(binding.useClass).toBe(BusinessPartnerPortalAnthropicExtractionStepTwoService);
+  });
+
+  it('constructs the step 2 adapter when the Anthropic key is set', () => {
+    process.env[API_KEY_ENV_KEY] = 'sk-ant-fictitious-0000';
+    const { useClass } = findClassBinding(
+      businessPartnerPortalProviderBindings,
+      BusinessPartnerPortalExtractionStepTwoService,
+    );
+
+    expect(() => new useClass(fakeKeyValueConfig)).not.toThrow();
+  });
+
+  it('fails closed naming the Anthropic variable, and no value, when the key is missing', () => {
+    delete process.env[API_KEY_ENV_KEY];
+    const { useClass } = findClassBinding(
+      businessPartnerPortalProviderBindings,
+      BusinessPartnerPortalExtractionStepTwoService,
+    );
+
+    expect(() => new useClass(fakeKeyValueConfig)).toThrow(API_KEY_ENV_KEY);
   });
 });

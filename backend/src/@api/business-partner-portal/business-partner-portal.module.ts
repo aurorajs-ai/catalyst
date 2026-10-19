@@ -95,6 +95,16 @@ import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
 // Mailbox reading port (PRD F1): the composition point binds its adapters; this BC only injects
 // the abstract MailboxReaderService and never names an adapter.
 import { MailboxReaderModule } from '@config/mailbox/index.js';
+// Extraction step 2 (T-276): the job and its producer, the services that rebuild its context from
+// persisted data and apply its answer, and the required-fields check of the identification pipeline.
+// Leaf imports: the folder barrel exports only its pure pieces.
+import { BusinessPartnerPortalExtractionStepTwoContextService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.js';
+import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-current-values.service.js';
+import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
+import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
+import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
+import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
+import { BusinessPartnerPortalRequiredExtractionFieldsService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
 // SAP supplier projection (T-157).
 import {
   BusinessPartnerPortalSapSupplierProjectionService,
@@ -243,6 +253,15 @@ import {
     BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+    // Extraction step 2: enqueued by the state-entered service, run by the worker, resumed through
+    // the identification service; the required check runs on every pass of the pipeline.
+    BusinessPartnerPortalExtractionStepTwoProducerService,
+    BusinessPartnerPortalExtractionStepTwoDecisionService,
+    BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
+    BusinessPartnerPortalExtractionStepTwoContextService,
+    BusinessPartnerPortalExtractionStepTwoWriterService,
+    BusinessPartnerPortalRequiredExtractionFieldsService,
+    BusinessPartnerPortalExtractionStepTwoWorker,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     // SAP supplier projection: one service, reached by the event projector and the delta pull.
     BusinessPartnerPortalSapSupplierProjectionService,

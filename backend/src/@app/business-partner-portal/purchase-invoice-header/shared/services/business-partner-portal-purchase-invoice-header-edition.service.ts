@@ -55,7 +55,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderPreparedEdition {
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderEditionService {

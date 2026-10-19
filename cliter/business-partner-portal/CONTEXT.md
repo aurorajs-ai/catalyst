@@ -24,7 +24,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. La direccion de facturacion del partner es la direccion de tipo `BILLING`. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. `externalId` guarda el id de la direccion en SAP (NULL cuando se crea a mano). Se crean y editan desde el detalle de `business-partner` (relacion `addresses`, grid embebido como `partner-contact`). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[] }`, donde cada fila (cabecera, posicion, impuesto de posicion y desglose) lleva un objeto hermano `confidence` con la confianza del OCR (0 a 1) de cada valor copiado del OCR, o `null` si el OCR no dio ninguna o el valor se calculo, dedujo o fijo sin leerlo: solo la escribe la extraccion y cualquier paso intermedio del pipeline, nunca la revision humana; el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*.                                                                                                                     |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. El estado actual (`stateId`) lo gobierna la maquina de estados (ver *Purchase Invoice Lifecycle*). `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo. `hasManualTaxAmounts` indica si las cuotas del desglose son manuales o automaticas (la extraccion lo pone a `true`). `extractedData` (jsonb, `readOnly`) es la instantanea estructurada de lo que extrajo el pipeline, `{ header, positions[], taxBreakdowns[], extraFields[] }`, donde `extraFields` lista los campos extra que devolvio el OCR (`name`, `value`, `confidence`; ausente en las instantaneas anteriores, que se leen como sin valor del paso 1 para ningun campo personalizado) y cada fila (cabecera, posicion, impuesto de posicion y desglose) lleva un objeto hermano `confidence` con la confianza del OCR (0 a 1) de cada valor copiado del OCR, o `null` si el OCR no dio ninguna o el valor se calculo, dedujo o fijo sin leerlo: solo la escribe la extraccion y cualquier paso intermedio del pipeline, nunca la revision humana; el OCR en bruto sigue en `supplier-document.ocrData`. La pantalla de revision se describe en *Purchase Invoice Review*.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
 | `purchase-invoice-tax-breakdown` | BusinessPartnerPortalPurchaseInvoiceTaxBreakdown | Desglose de impuestos de la factura: una fila por impuesto con base y cuota. Sin endpoints de escritura: solo la escribe el guardado de la revision y la extraccion (por servicios). |
@@ -140,6 +140,8 @@ transiciones son datos que el cliente edita sin despliegue. Categorias: `ENTRY`,
 | ------------------------------------------ | --------------- | ------------------------------------------------------------- |
 | Recibida (`RECEIVED`)                      | `ENTRY`         | Inicial, minimo no eliminable                                 |
 | Extraida (`EXTRACTED`)                     | `ENTRY`         |                                                               |
+| Extension en curso (`EXTENSION_IN_PROGRESS`) | `ENTRY`       | La factura espera al paso 2 de extraccion (ver *Extraction Step 2*) |
+| Extension fallida (`EXTENSION_FAILED`)     | `REVIEW`        | El paso 2 agoto sus intentos; emite el aviso `INVOICE_IN_REVIEW`; dos salidas manuales excluyentes |
 | En revision (`IN_REVIEW`)                  | `REVIEW`        | Emite el aviso `INVOICE_IN_REVIEW`                            |
 | Bloqueada - sin proveedor (`BLOCKED_WITHOUT_SUPPLIER`) | `REVIEW` | Tiene su propio aviso (`BLOCKED_WITHOUT_SUPPLIER`)    |
 | Duplicada (`DUPLICATE`)                    | `REVIEW`        | Tiene su propio aviso (`DUPLICATE_INVOICE`)                   |
@@ -157,6 +159,12 @@ transiciones son datos que el cliente edita sin despliegue. Categorias: `ENTRY`,
   que un administrador le asigne roles. Las automaticas ignoran los roles.
 - `Pendiente de aprobacion` existe pero nada lo activa: es el punto de gate previo al envio a SAP
   que usara el evolutivo de aprobacion.
+- Los dos estados del paso 2 y sus cinco transiciones forman parte de la configuracion inicial. Las
+  automaticas son `EXTRACTED` a `EXTENSION_IN_PROGRESS`, `EXTENSION_IN_PROGRESS` a `EXTRACTED` y
+  `EXTENSION_IN_PROGRESS` a `EXTENSION_FAILED`; las manuales, que salen de `EXTENSION_FAILED`, son a
+  `EXTENSION_IN_PROGRESS` (reprocesar solo el paso 2) y a `EXTRACTED` (corregir a mano y volver a
+  identificar). Una maquina que ya existia las recibe de la migracion
+  `add-purchase-invoice-extension-states`, idempotente y sin roles.
 - Una factura cuyo estado actual pertenece a la categoria `SENT` o `ARCHIVED` rechaza la edicion
   (`update` por id) con el error `business-partner-portal.error.purchaseInvoiceNotEditable`.
 - Al entrar en un estado de categoria `REVIEW` se emite el aviso `INVOICE_IN_REVIEW` a los contactos
@@ -200,7 +208,23 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
 La identificacion asigna proveedor (`businessPartnerId`) y sociedad (`legalEntityId`) por los CIF de la
 factura, copia los datos fiscales de los maestros y decide si la factura sigue, se bloquea o va a
 revision. Se compone de pasos que se llaman uno tras otro y deciden siempre desde los datos
-actuales, sin marcas de evaluaciones previas:
+actuales, sin marcas de evaluaciones previas. El orden es: resolver, reglas de identificacion de
+proveedor, decision del paso 2 (solo en la primera pasada) y, con la factura ya identificada,
+comprobacion de campos obligatorios, reglas de negocio, veredicto, control de duplicados y validacion
+fiscal. Se parte en dos mitades: la primera (resolver, reglas de identificacion y decision del paso 2)
+y `resume` (comprobacion de campos obligatorios y todo lo que sigue). Cada pasada ejecuta la primera y,
+salvo que se haya pausado, la segunda en la misma llamada; el job del paso 2 ejecuta solo la segunda.
+
+- **Pausa de la primera pasada**: cuando el paso 2 hace falta, una transaccion escribe la traza
+  `EXTRACTION_STEP_TWO_REQUESTED` (resultado del resolver, si una regla asocio proveedor y los motivos)
+  y mueve la factura a `EXTENSION_IN_PROGRESS`. `resume` lee esa traza para reconstruir la entrada del
+  veredicto, sin repetir el resolver (que pisaria los CIF leidos al copiar los maestros) ni la tabla de
+  identificacion; sin traza falla de forma visible.
+- **Campos obligatorios**: en cada pasada, antes de las reglas de negocio, los campos `isRequired` del
+  perfil efectivo se comparan con los valores actuales de la factura (columnas, posiciones y valores
+  personalizados; un campo de linea falta si cualquier posicion lo tiene vacio). Si falta alguno, la
+  factura pasa a `IN_REVIEW` con la traza `REQUIRED_EXTRACTION_FIELDS_MISSING`, en la misma
+  transaccion, y la identificacion termina. El guardado manual no lo ejecuta.
 
 - **Resolver**: asigna ids y copia datos del maestro en una sola transaccion con sus lineas de traza.
   Nunca mueve la factura ni envia avisos; devuelve un resultado (`outcome`) que es la unica entrada del
@@ -250,7 +274,7 @@ del canal PORTAL y la asignacion manual no filtran por tipo. **Sociedad**: se ma
 cliente coincide con la asignada; un unico match por CIF de cliente la sustituye; con varios, ninguno o
 sin CIF se conserva la asignada, se copian sus datos y el resultado informa del CIF leido.
 
-**Puntos de entrada** (llamadas explicitas; repetir no vuelve a llamar al OCR ni a IA):
+**Puntos de entrada** (llamadas explicitas; repetir no vuelve a llamar al OCR, y solo la primera pasada y el reproceso llegan al modelo):
 1. Al terminar la extraccion, salvo documento `DOUBTFUL` o fallo de oyente (origen `IDENTIFICATION`).
 2. Tras cada transicion manual a `EXTRACTED` (origen `RE_IDENTIFICATION`); la operacion devuelve la
    factura como la dejo el veredicto.
@@ -260,6 +284,46 @@ sin CIF se conserva la asignada, se copian sus datos y el resultado informa del 
 4. Cuando el maestro crea o actualiza un socio con CIF y tipo `SUPPLIER`: las facturas bloqueadas cuyo
    `supplierTin` coincide se liberan igual; el fallo de una no detiene las demas ni la operacion del
    maestro.
+5. Al terminar el job del paso 2: reanuda desde la traza `EXTRACTION_STEP_TWO_REQUESTED` (`resume`).
+
+#### Extraction Step 2
+
+Paso opcional que corre despues de la identificacion de proveedor: un modelo lee los campos del perfil
+efectivo de la factura y los campos del diccionario con valor cuya confianza del paso 1 queda por debajo
+del umbral. Es un puerto propio del portal (`BusinessPartnerPortalExtractionStepTwoService`) con dos
+adaptadores: el de Anthropic (salida estructurada y modo lote opcional) y uno vacio que no responde nada
+y deja los valores del paso 1. El punto de composicion `@config/business-partner-portal` cablea el de
+Anthropic, que lee `ANTHROPIC_API_KEY` del `.env` cifrado con SOPS y hace fallar el arranque sin ella.
+
+- **Cuando hace falta**: solo en la primera pasada (origen `IDENTIFICATION`) y al reprocesar; la
+  re-identificacion nunca llama al modelo. Hace falta si el perfil efectivo tiene algun campo o si un
+  campo del diccionario con valor tiene una confianza menor que la clave
+  `businessPartnerPortal.extractionStepTwo.confidenceThreshold` (nula = ese disparador apagado).
+  Las claves `.model` y `.batchMode` se leen en cada envio.
+- **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
+  movimiento a `EXTENSION_IN_PROGRESS`, desde el servicio de entrada en estado, y lleva solo el id de la
+  factura: en cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera,
+  posiciones, valores personalizados, perfil y opciones activas). En modo lote se aplaza con
+  `DelayedError` sin registrar fallo. Un fallo del modelo se reintenta con espera exponencial
+  (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`, `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`); agotados los intentos,
+  o ante un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar), la factura pasa a
+  `EXTENSION_FAILED`.
+- **Conciliacion**: en los campos que lee, el valor del paso 2 sustituye al actual solo mientras este
+  siga igual al que extrajo el pipeline; si difiere lo escribio una persona y se conserva
+  (`KEPT_HUMAN_CORRECTION`). Una respuesta sin el dato es `NOT_FOUND` y nunca escribe. Un campo es
+  discrepante cuando el valor del paso 1 y el del paso 2 existen y difieren. Un campo `SELECT` se escribe
+  como el id de la opcion activa cuyo codigo es la respuesta; un `MULTISELECT` conserva los codigos
+  validos, descarta el resto y lo registra. Cada ejecucion deja una traza `EXTRACTION_STEP_TWO_FIELDS_READ`
+  con, por campo (y posicion), el valor y la confianza del paso 1, el del paso 2, el resultado y
+  `isDiscrepant`.
+- **Escritura**: columnas, valores personalizados, instantanea y traza se confirman en una sola
+  transaccion. Si el almacen de valores personalizados rechaza la escritura (un obligatorio de otra
+  definicion vacio, un tipo erroneo), no se reintenta: se registra `EXTRACTION_HANDLER_ERROR` con el paso
+  `EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES`, la factura va a `IN_REVIEW` y la identificacion termina.
+- **Salidas de `EXTENSION_FAILED`**: reprocesar (vuelve a `EXTENSION_IN_PROGRESS` y repite solo el paso 2)
+  o corregir a mano y volver a `EXTRACTED` (re-identifica). Un encolado fallido se registra como
+  `EXTRACTION_HANDLER_ERROR` con el paso `EXTRACTION_STEP_TWO_ENQUEUE` y lleva la factura a
+  `EXTENSION_FAILED`.
 
 **Copia desde el maestro y congelacion**: al asignar un proveedor, `supplierLegalName` toma el nombre
 del tenant del socio, `supplierTin` su CIF (un CIF nulo en el maestro no borra el de la factura) y
