@@ -55,7 +55,7 @@ function statementUsesNotes(statement: unknown): boolean {
  * internal `notes` column: it can be neither filtered, sorted nor aggregated. Rejected, never
  * stripped.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-010
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-021
  */
 export function businessPartnerPortalAssertTenantReadStatement(...statements: unknown[]): void {
   if (statements.some(statementUsesNotes)) {
