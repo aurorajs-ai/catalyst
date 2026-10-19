@@ -3,10 +3,10 @@ id: T-241
 title: >-
   Acotar por tenant los filtros y cargas sobre relaciones de las lecturas con
   @TenantConstraint
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-10-05 12:14'
-updated_date: '2026-10-19 10:41'
+updated_date: '2026-10-19 11:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -81,5 +81,10 @@ Evidencia de los criterios (rama task/T-241, cambio OpenSpec scope-tenant-constr
 created: 2026-10-19 10:41
 ---
 PR mergeado: tarea completada.
+---
+
+created: 2026-10-19 11:28
+---
+Done escrito a mano revertido a In Progress: la rama task/T-241 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 ---
 <!-- COMMENTS:END -->
