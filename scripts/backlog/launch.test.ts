@@ -1817,7 +1817,7 @@ describe('buildLaunch', () => {
   });
 
   // T-61: `qwen/qwen3.8-27b` is unknown to Claude Code, so it assumes a 200k-token window and
-  // auto-compacts against that number — 2.5x the 80896 tokens LM Studio actually has loaded
+  // auto-compacts against that number instead of the context LM Studio actually has loaded
   // (`lms ps`), so the session is let to grow past what the server accepts, and the failure lands
   // mid-attempt. `local.settings.json`'s `env` block is the one place a key reaches the worker
   // (`spawnWorker` strips the parent's inherited `CLAUDE_CODE_*` keys and keeps only the lane's OWN
@@ -1846,10 +1846,11 @@ describe('buildLaunch', () => {
       'CLAUDE_CODE_MAX_CONTEXT_TOKENS' in launch.env,
       'the composed launch env must carry CLAUDE_CODE_MAX_CONTEXT_TOKENS',
     );
-    // The value must leave room for the max_tokens reservation (32000, measured on the wire) inside
-    // the 80896-token loaded context — declaring the bare 80896 would let input plus that
-    // reservation exceed what the server actually accepts.
-    assert.equal(launch.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS, '48896');
+    // Claude Code 2.1.303 compacts at W - min(maxOutputTokens, 20000) - 13000 and blocks a prompt
+    // past W - 23000, and every request also reserves max_tokens (32000, measured on the wire). So
+    // W - 23000 + 32000 must fit the 262144-token context the lane's model is loaded with:
+    // W = 262144 - 9000. Subtracting max_tokens up front instead compacts at a fraction of it.
+    assert.equal(launch.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS, '253144');
   });
 
   // A slot's backend boot runs the task's `Test command:` — on this lane, potentially a
