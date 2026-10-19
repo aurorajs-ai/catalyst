@@ -11,7 +11,7 @@
  * declaration dropped stays in the catalog with its last metadata. The implementations then go to
  * the in-memory registry.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-011
+ * @rule BR-AUTOMATION-RULES-ENGINE-020
  *
  * Writes go through the generated SERVICES, not the handlers: the public create of the catalog
  * modules is excluded, and `valueKind`, `isLine`, `valueType` and `parameters` are `readOnly`, which
@@ -93,7 +93,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     private readonly updateOperatorService: AutomationUpdateRulesEngineOperatorByIdService,
   ) {}
 
-  /** @rule BR-AUTOMATION-RULES-ENGINE-011 */
+  /** @rule BR-AUTOMATION-RULES-ENGINE-020 */
   async registerEntity<TItem extends AutomationRulesEngineItem>(
     declaration: AutomationRulesEngineEntityDeclaration<TItem>,
   ): Promise<void> {
@@ -204,7 +204,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     this.registry.registerEntity(declaration);
   }
 
-  /** @rule BR-AUTOMATION-RULES-ENGINE-011 */
+  /** @rule BR-AUTOMATION-RULES-ENGINE-020 */
   async registerOperator(declaration: AutomationRulesEngineOperatorDeclaration): Promise<void> {
     assertValidAutomationRulesEngineOperatorDeclaration(declaration);
     this.registry.assertOperatorNotRegistered(declaration.code);

@@ -321,7 +321,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       await expectRejection(conditionWithParameters, 'rulesEngineDefinitionCellKindMismatch');
     });
 
-    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-017 guard)', () => {
+    describe('condition cells (BR-AUTOMATION-RULES-ENGINE-023 guard)', () => {
       it('rejects a missing value when the operator requires one', async () => {
         const desired = payload();
         desired.rows[0]!.cells[0]!.value = null;
@@ -368,7 +368,7 @@ describe('automationRulesEngineValidateDefinition', () => {
       });
     });
 
-    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-017, validation BR-AUTOMATION-RULES-ENGINE-015)', () => {
+    describe('list cells (guard BR-AUTOMATION-RULES-ENGINE-023, validation BR-AUTOMATION-RULES-ENGINE-022)', () => {
       /** A definition whose only condition column is `<field> IN`, with one row filling it. */
       const listPayload = (
         values: string[] | null | undefined,

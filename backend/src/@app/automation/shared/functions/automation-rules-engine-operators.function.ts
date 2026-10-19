@@ -44,7 +44,11 @@ export function automationRulesEngineNotEquals(
   return !automationRulesEngineEquals(fact, operand);
 }
 
-/** The fact's text, compared as EQUALS does, is one of the values; a `null` list contains nothing. */
+/**
+ * The fact's text, compared as EQUALS does, is one of the values; a `null` list contains nothing.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-019
+ */
 export function automationRulesEngineIn(
   fact: unknown,
   { values }: AutomationRulesEngineOperand,
@@ -54,6 +58,7 @@ export function automationRulesEngineIn(
   return text !== null && values !== null && values.includes(text);
 }
 
+/** @rule BR-AUTOMATION-RULES-ENGINE-019 */
 export function automationRulesEngineNotIn(
   fact: unknown,
   operand: AutomationRulesEngineOperand,
