@@ -169,7 +169,7 @@ once, at creation, and never editable afterward would be `createOnly: true`.
 | Generated form, `new` mode — render / model / validators | rendered, validated | **rendered, validated** | absent everywhere |
 | Generated form, `edit` mode — render | editable | **rendered, `disabled()`** | absent |
 | Generated form, `edit` mode — emitted `save` payload | key present | **key OMITTED** (never emitted as `null`/`undefined`) | (already absent) |
-| Generated `*.field-schema.ts` entry | no entry | `createOnly: true` | `readOnly: true` |
+| Generated `*.field-schema.ts` entry | scalar entry, no flag | `createOnly: true` | `readOnly: true` |
 | Runtime write pipeline (`sanitizeRecord`, via `@ApplySchema`/`@Sanitize`) | accepted | key present on an **update** → `400`; on a **create** → accepted and written | key present, **any** operation → `400` |
 | Read surfaces (output type, list column, fragment) | unchanged | unchanged | unchanged |
 | Persistence column (Drizzle) | unchanged | unchanged | unchanged |
@@ -234,11 +234,12 @@ declares an operation coherently absent.
 
 ### The `createOnly` + `autoIncrement` rule
 
-`buildFieldSchemaEntries` (property-mappers.ts) skips every `autoIncrement` property before it ever
-reaches `makeScalarEntry` — the only place that copies `createOnly` onto a generated
-`*.field-schema.ts` entry. So `createOnly` on an `autoIncrement` property has no runtime guard to
-attach to; the flag would silently do nothing. `catalyst generate` fails at load time naming the
-aggregate and the property, and the remedy is simply to drop `createOnly`.
+`buildFieldSchemaEntries` (property-mappers.ts) emits every `autoIncrement` property (for example
+`rowId`) into the generated `*.field-schema.ts` as a scalar entry with its declared type and
+`readOnly: true`, so the field schema lists every queryable column. The database assigns the value,
+so the property is read-only by construction and `createOnly` (writable on create) contradicts it.
+`catalyst generate` fails at load time naming the aggregate and the property, and the remedy is
+simply to drop `createOnly`.
 
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 
@@ -284,6 +285,42 @@ travels through disagree on which spellings they accept, and that asymmetry is d
 So a schema authored by hand or through the CLI's YAML normalization always ends up with the
 canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
 entirely in the loader, not in `core-back`.
+
+## Relationship flag: `traversableInTenantScope`
+
+An optional boolean inside a property's `relationship` block, on the FK side (`type: id`) or the
+navigation side (`type: relationship`).
+
+```yaml
+- name: businessPartnerId
+  type: id
+  relationship:
+    type: many-to-one
+    field: businessPartner
+    aggregateName: BusinessPartnerPortalBusinessPartner
+    modulePath: business-partner-portal/business-partner
+    traversableInTenantScope: true
+```
+
+- **What it does.** On a `hasTenant: true` module, `@TenantConstraint` rejects with a 400 every
+  relation path in a read that is not declared: a relation key in `where`, the `relations` block,
+  a dotted `order`, a dotted aggregation path, the aggregated `field` argument and the client
+  `constraint`. `true` lets the reads of THIS aggregate cross that relation. The generator turns
+  every declared relation into the `allowedRelations` option of each emitted `@TenantConstraint`,
+  named as the field schema names it.
+- **Deny by default.** Absent or `false` declares nothing, and a `hasTenant: true` module that
+  declares nothing rejects every relation. The generator never infers it from the target having a
+  tenant column or from another module's flags.
+- **One hop.** Across a declared relation only the target's own scalar fields can be used in
+  `where`, `order` and `relations`. A second hop is rejected.
+- **The target is not tenant-scoped by the flag.** Declaring it is your decision about what the
+  target exposes.
+- **No effect without `hasTenant: true`.** Other modules emit no `@TenantConstraint`.
+
+Reference: `cliter/business-partner-portal/partner-contact.aurora.yaml` declares `tenant`,
+`businessPartner` and `account`. Behavioral contract: the `tenant-scope-decorators` capability spec.
+
+---
 
 ## `excludedOperations`: plain and layer-qualified entries
 
