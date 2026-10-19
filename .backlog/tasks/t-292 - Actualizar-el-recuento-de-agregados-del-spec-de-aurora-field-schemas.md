@@ -1,10 +1,10 @@
 ---
 id: T-292
 title: Actualizar el recuento de agregados del spec de aurora-field-schemas
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 07:27'
+updated_date: '2026-10-19 07:33'
 labels:
   - 'tier:minor'
   - 'lane:local'
