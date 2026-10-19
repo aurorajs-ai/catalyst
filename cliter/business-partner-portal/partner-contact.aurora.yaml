@@ -41,6 +41,7 @@ aggregateProperties:
       key: id
       field: tenant
       avoidConstraint: true
+      traversableInTenantScope: true
     description: |
       Foreign key reference to the tenant this contact belongs to. Each contact is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all contacts for a specific tenant. Constraint enforced to maintain referential integrity.
   - name: businessPartnerId
@@ -55,6 +56,7 @@ aggregateProperties:
       key: id
       field: businessPartner
       avoidConstraint: true
+      traversableInTenantScope: true
     description: |
       Foreign key reference to the business partner this contact belongs to. Each contact is associated with exactly one partner organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all contacts for a specific partner. Constraint enforced to maintain referential integrity.
   - name: firstName
@@ -161,6 +163,7 @@ aggregateProperties:
       key: id
       field: account
       avoidConstraint: true
+      traversableInTenantScope: true
     description: |
       Foreign key reference to the IAM account for portal authentication. One-to-one relationship - each contact can have at most one account. NULL when isUser is false (contact without portal access). When set, the contact can authenticate using the linked account's credentials. Unique index ensures no two contacts share the same account. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal).
   - name: notes

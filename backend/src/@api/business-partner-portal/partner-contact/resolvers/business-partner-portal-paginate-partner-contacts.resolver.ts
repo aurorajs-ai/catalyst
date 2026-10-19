@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { IamAccount, Pagination } from '@api/graphql.js';
+import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaginatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {
@@ -25,6 +26,9 @@ export class BusinessPartnerPortalPaginatePartnerContactsResolver {
     targetProperty: 'tenantId',
     isArray: false,
     nullable: false,
+    queryStatementIndex: 1,
+    fieldSchema: BusinessPartnerPortalPartnerContactFieldSchema,
+    allowedRelations: ['tenant', 'businessPartner', 'account'],
   })
   async main(
     @CurrentAccount() account: IamAccount,

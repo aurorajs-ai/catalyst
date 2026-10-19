@@ -18,11 +18,10 @@
  * pipeline (guards, `@CurrentAccount()`, GraphQL argument coercion included). Calling
  * `handler.main()` directly would skip the very decorator this phase exists to prove.
  *
- * Transport scope: GraphQL only. `@TenantConstraint`/`@TenantPolicy` wrap the resolver AND the
- * controller with the identical implementation, and a unit spec asserts that both emit the same
- * decorator arguments; this suite exercises the mechanism once, over the transport that also lets
- * it express the override attempts most directly, via named `query`/`constraint` GraphQL
- * arguments.
+ * Transport scope: GraphQL for the row-scoping cases (`@TenantConstraint`/`@TenantPolicy` wrap the
+ * resolver AND the controller with the identical implementation, and a unit spec asserts that both
+ * emit the same decorator arguments). The relation-traversal and admin-shape cases (T-241) run over
+ * GraphQL AND REST, since each transport has its own generated call site.
  *
  * `OAUTH_STRATEGY=local-provider` + an ephemeral RSA keypair + `JWT_SIGNER` are used to mint a
  * real, guard-passing access token — same harness as `masked-property-query-guard.e2e-spec.ts`.
@@ -71,6 +70,7 @@ import {
 const GET_PERMISSION = 'businessPartnerPortal.partnerContact.get';
 const CREATE_PERMISSION = 'businessPartnerPortal.partnerContact.create';
 const UPDATE_PERMISSION = 'businessPartnerPortal.partnerContact.update';
+const DELETE_PERMISSION = 'businessPartnerPortal.partnerContact.delete';
 
 const RUN_KEY = randomUUID().slice(0, 8);
 
@@ -85,6 +85,15 @@ const BP_B_ID = randomUUID();
 // ── Partner contacts — one per tenant, seeded directly (see file header) ───────────────────────
 const CONTACT_A_ID = randomUUID();
 const CONTACT_B_ID = randomUUID();
+
+// ── Oracle fixtures: one legal entity linked to BOTH business partners, and a partner payment
+// method with an IBAN on the FOREIGN partner BP_B. Walking contact A → BP_A → legal entity → BP_B →
+// payment methods reaches that IBAN, so a relation traversal that were NOT rejected would answer
+// yes/no about tenant B's data through `total` ──────────────────────────────────────────────────
+const LEGAL_ENTITY_ID = randomUUID();
+const PAYMENT_METHOD_ID = randomUUID();
+const PARTNER_PAYMENT_METHOD_ID = randomUUID();
+const FOREIGN_IBAN = 'ES1200000000000000000000';
 
 // ── The caller — scoped to tenant A only ────────────────────────────────────────────────────────
 const ACCOUNT_ID = randomUUID();
@@ -190,7 +199,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
 
     // The caller — `dTenants = [TENANT_A_ID]` ONLY. `client_id` carries no FK (see file header).
     const dPermissions = JSON.stringify({
-      all: [GET_PERMISSION, CREATE_PERMISSION, UPDATE_PERMISSION],
+      all: [GET_PERMISSION, CREATE_PERMISSION, UPDATE_PERMISSION, DELETE_PERMISSION],
     });
     await db.execute(sql`
       INSERT INTO iam_account
@@ -200,6 +209,29 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
         true, ${randomUUID()}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
         ARRAY[${TENANT_A_ID}]::uuid[], NOW()
       )
+    `);
+
+    // The admin list loads `account`: link the caller's own account to contact A so the relation
+    // comes back populated.
+    await db.execute(sql`
+      UPDATE business_partner_portal_partner_contact SET account_id = ${ACCOUNT_ID} WHERE id = ${CONTACT_A_ID}
+    `);
+
+    // Oracle fixtures (see the constants above). `country_id` is NOT NULL: reuse any seeded country.
+    const [country] = await selectRows(db, sql`SELECT id FROM common_country LIMIT 1`);
+    await db.execute(sql`
+      INSERT INTO business_partner_portal_legal_entity (id, code, name, tin, country_id, created_at)
+      VALUES (${LEGAL_ENTITY_ID}, ${`E2E-LE-${RUN_KEY}`}, ${`E2E Legal Entity ${RUN_KEY}`},
+        ${`TIN-LE-${RUN_KEY}`}, ${country.id as string}, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO business_partner_portal_business_partner_legal_entity (business_partner_id, legal_entity_id)
+      VALUES (${BP_A_ID}, ${LEGAL_ENTITY_ID}), (${BP_B_ID}, ${LEGAL_ENTITY_ID})
+    `);
+    await db.execute(sql`
+      INSERT INTO business_partner_portal_partner_payment_method
+        (id, business_partner_id, payment_method_id, iban, created_at)
+      VALUES (${PARTNER_PAYMENT_METHOD_ID}, ${BP_B_ID}, ${PAYMENT_METHOD_ID}, ${FOREIGN_IBAN}, NOW())
     `);
 
     token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
@@ -217,6 +249,9 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
     const failures: string[] = [];
     if (db) {
       const statements: SQL[] = [
+        sql`DELETE FROM business_partner_portal_partner_payment_method WHERE id = ${PARTNER_PAYMENT_METHOD_ID}`,
+        sql`DELETE FROM business_partner_portal_business_partner_legal_entity WHERE legal_entity_id = ${LEGAL_ENTITY_ID}`,
+        sql`DELETE FROM business_partner_portal_legal_entity WHERE id = ${LEGAL_ENTITY_ID}`,
         sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN (${CONTACT_A_ID}, ${CONTACT_B_ID}, ${REJECTED_CREATE_ID}, ${FOREIGN_PARENT_CREATE_ID}, ${CONTACT_A_WITH_FOREIGN_PARENT_ID})`,
         sql`DELETE FROM business_partner_portal_business_partner WHERE id IN (${BP_A_ID}, ${BP_B_ID})`,
         sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID} OR email = ${`foreign-parent-${RUN_KEY}@e2e-tenant-scope.test`}`,
@@ -633,6 +668,468 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       );
       expect(rows).toHaveLength(1);
       expect(rows[0]['last_name']).toBe('A-ForeignParent-Contact');
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // Relation traversal (T-241). A relation key inside `where` compiles to an EXISTS with no tenant
+  // filter, and `total` turns it into a yes/no oracle over other tenants' data: here, "does any
+  // business partner reachable through my partner's legal entities hold an ES12… IBAN?" — true
+  // because BP_B (tenant B) does. `@TenantConstraint` rejects every relation the module did not
+  // declare traversable, in the query AND in the client constraint, before any data is read.
+  //
+  // Each case is asserted as a 400 with `Errors.TenantScopeQueryRejected` that discloses only the
+  // offending path (no IBAN, no tenant id). Removing the check makes every one of them answer 200.
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  describe('relation traversal outside the declared relations is rejected (oracle)', () => {
+    const REJECTED = 'Errors.TenantScopeQueryRejected';
+
+    const ORACLES: { label: string; statement: Record<string, unknown> }[] = [
+      {
+        label:
+          'a where crossing businessPartner → legalEntities → businessPartners → payment methods',
+        statement: {
+          where: {
+            businessPartner: {
+              legalEntities: {
+                businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } },
+              },
+            },
+          },
+        },
+      },
+      {
+        label: 'a where crossing businessPartner → partnerPaymentMethods',
+        statement: {
+          where: { businessPartner: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } } },
+        },
+      },
+      {
+        label: 'a relations block loading businessPartner → partnerPaymentMethods',
+        statement: {
+          relations: { businessPartner: { relations: { partnerPaymentMethods: true } } },
+        },
+      },
+      {
+        label: 'a dotted order across businessPartner → legalEntities',
+        statement: { order: [{ field: 'businessPartner.legalEntities.name', dir: 'asc' }] },
+      },
+    ];
+
+    type Surface = 'query' | 'constraint';
+    type Call = {
+      gql: { query: string; variables: Record<string, unknown> };
+      rest: () => request.Test;
+    };
+
+    const withToken = (test: request.Test) =>
+      test.set('Authorization', `Bearer ${token}`).set('Content-Type', 'application/json');
+    const server = () => app.getHttpServer();
+
+    const ARGS = '$query: QueryStatementInput, $constraint: QueryStatementInput';
+    const PASS = 'query: $query, constraint: $constraint';
+
+    // Which surfaces each operation exposes: find-by-id and delete-by-id carry no `query`.
+    const OPERATIONS: {
+      name: string;
+      surfaces: Surface[];
+      build: (surface: Surface, statement: Record<string, unknown>) => Call;
+    }[] = [
+      {
+        name: 'paginate',
+        surfaces: ['query', 'constraint'],
+        build: (surface, statement) => ({
+          gql: {
+            query: `query (${ARGS}) { businessPartnerPortalPaginatePartnerContacts(${PASS}) { total rows } }`,
+            variables: { [surface]: statement },
+          },
+          rest: () =>
+            withToken(
+              request(server()).post('/business-partner-portal/partner-contacts/paginate'),
+            ).send({ [surface]: statement }),
+        }),
+      },
+      {
+        name: 'get',
+        surfaces: ['query', 'constraint'],
+        build: (surface, statement) => ({
+          gql: {
+            query: `query (${ARGS}) { businessPartnerPortalGetPartnerContacts(${PASS}) { id } }`,
+            variables: { [surface]: statement },
+          },
+          rest: () =>
+            withToken(request(server()).post('/business-partner-portal/partner-contacts/get')).send(
+              {
+                [surface]: statement,
+              },
+            ),
+        }),
+      },
+      {
+        name: 'find',
+        surfaces: ['query', 'constraint'],
+        build: (surface, statement) => ({
+          gql: {
+            query: `query (${ARGS}) { businessPartnerPortalFindPartnerContact(${PASS}) { id } }`,
+            variables: { [surface]: statement },
+          },
+          rest: () =>
+            withToken(request(server()).post('/business-partner-portal/partner-contact/find')).send(
+              {
+                [surface]: statement,
+              },
+            ),
+        }),
+      },
+      {
+        name: 'find-by-id',
+        surfaces: ['constraint'],
+        build: (_surface, statement) => ({
+          gql: {
+            query: `query ($id: ID, $constraint: QueryStatementInput) {
+              businessPartnerPortalFindPartnerContactById(id: $id, constraint: $constraint) { id }
+            }`,
+            variables: { id: CONTACT_A_ID, constraint: statement },
+          },
+          rest: () =>
+            withToken(
+              request(server()).post(
+                `/business-partner-portal/partner-contact/find/${CONTACT_A_ID}`,
+              ),
+            ).send({ constraint: statement }),
+        }),
+      },
+      {
+        name: 'update (bulk)',
+        surfaces: ['query', 'constraint'],
+        build: (surface, statement) => ({
+          gql: {
+            query: `mutation ($payload: BusinessPartnerPortalUpdatePartnerContactsInput!, ${ARGS}) {
+              businessPartnerPortalUpdatePartnerContacts(payload: $payload, ${PASS}) { id }
+            }`,
+            variables: { payload: { lastName: 'Hijacked' }, [surface]: statement },
+          },
+          rest: () =>
+            withToken(
+              request(server()).put('/business-partner-portal/partner-contacts/update'),
+            ).send({
+              payload: { lastName: 'Hijacked' },
+              [surface]: statement,
+            }),
+        }),
+      },
+      {
+        name: 'delete-by-id',
+        surfaces: ['constraint'],
+        build: (_surface, statement) => ({
+          gql: {
+            query: `mutation ($id: ID!, $constraint: QueryStatementInput) {
+              businessPartnerPortalDeletePartnerContactById(id: $id, constraint: $constraint) { id }
+            }`,
+            variables: { id: CONTACT_A_ID, constraint: statement },
+          },
+          rest: () =>
+            withToken(
+              request(server()).delete(
+                `/business-partner-portal/partner-contact/delete/${CONTACT_A_ID}`,
+              ),
+            ).send({ constraint: statement }),
+        }),
+      },
+    ];
+
+    const expectNoLeak = (body: unknown) => {
+      const serialized = JSON.stringify(body).toLowerCase();
+      expect(serialized).not.toContain('iban');
+      expect(serialized).not.toContain('es12');
+      expect(serialized).not.toContain(TENANT_B_ID.toLowerCase());
+    };
+
+    const cases = OPERATIONS.flatMap((operation) =>
+      operation.surfaces.flatMap((surface) =>
+        ORACLES.map((oracle) => ({ operation, surface, oracle })),
+      ),
+    );
+
+    it.each(cases)(
+      'GraphQL $operation.name: $oracle.label in `$surface` answers 400',
+      async ({ operation, surface, oracle }) => {
+        const { gql } = operation.build(surface, oracle.statement);
+
+        const res = await graphql(gql);
+
+        const originalError = res.body.errors?.[0]?.extensions?.originalError;
+        expect(originalError?.statusCode).toBe(400);
+        expect(originalError?.translation).toBe(REJECTED);
+        expect(originalError?.params?.path).toEqual(
+          expect.stringMatching(new RegExp(`^${surface}\\.`)),
+        );
+        expectNoLeak(res.body);
+      },
+    );
+
+    it.each(cases)(
+      'REST $operation.name: $oracle.label in `$surface` answers 400',
+      async ({ operation, surface, oracle }) => {
+        const res = await operation.build(surface, oracle.statement).rest();
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe(REJECTED);
+        expect(res.body.params.path).toEqual(expect.stringMatching(new RegExp(`^${surface}\\.`)));
+        expectNoLeak(res.body);
+      },
+    );
+
+    it('names only the offending node of a where oracle', async () => {
+      const paginate = OPERATIONS.find((candidate) => candidate.name === 'paginate')!;
+
+      const res = await paginate.build('query', ORACLES[1].statement).rest();
+
+      expect(res.body.params).toEqual({
+        path: 'query.where.businessPartner.partnerPaymentMethods',
+      });
+    });
+
+    // An aggregated row has no identity: the `as: 'id'` alias plants the id `attachRelations`
+    // would load the relations from. The DSL validator rejects aggregation + relations outright.
+    // The validator's `QueryDslError` carries no translation key and the backend has no exception
+    // filter, so REST answers a generic 500 and GraphQL surfaces the validator's message.
+    describe('aggregation combined with relations is rejected (forged parent id)', () => {
+      const FORGED_ID_STATEMENT = {
+        aggregation: { fields: [{ fn: 'max', field: 'notes', as: 'id' }] },
+        relations: { businessPartner: true, account: true, tenant: true },
+      };
+
+      const expectNoForeignRow = (body: unknown) => {
+        const serialized = JSON.stringify(body).toLowerCase();
+        expect(serialized).not.toContain(CONTACT_B_ID.toLowerCase());
+        expect(serialized).not.toContain(TENANT_B_ID.toLowerCase());
+        expect(serialized).not.toContain('b-contact');
+      };
+
+      it('REST paginate: rejected, and the body carries no row of the other tenant', async () => {
+        const paginate = OPERATIONS.find((candidate) => candidate.name === 'paginate')!;
+
+        const res = await paginate.build('query', FORGED_ID_STATEMENT).rest();
+
+        expect(res.status).toBeGreaterThanOrEqual(400);
+        expectNoForeignRow(res.body);
+      });
+
+      it('GraphQL paginate: rejected with the validator message, and no row of the other tenant', async () => {
+        const paginate = OPERATIONS.find((candidate) => candidate.name === 'paginate')!;
+
+        const res = await graphql(paginate.build('query', FORGED_ID_STATEMENT).gql);
+
+        expect(res.body.errors?.[0]?.message).toContain('$.relations');
+        expect(res.body.data?.businessPartnerPortalPaginatePartnerContacts ?? null).toBeNull();
+        expectNoForeignRow(res.body);
+      });
+    });
+
+    it('leaves every contact row untouched after the rejected writes', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT id, last_name FROM business_partner_portal_partner_contact
+            WHERE id IN (${CONTACT_A_ID}, ${CONTACT_B_ID})`,
+      );
+
+      expect(rows.map((row) => row['last_name']).sort()).toEqual(['A-Contact', 'B-Contact']);
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // AC4 — the admin partner-contact list keeps working. This is the EXACT statement the admin
+  // screen sends (`usePaginatedDataTable` in `@aurora/composables/presets`): the query carries the
+  // `or` search over the searchable columns (relation columns as nested relation objects), the
+  // dotted `order` of the sorted column plus the `rowId` fallback, and `relations` from the column
+  // definitions (`getRelationsNode`); the constraint MIRRORS `{ where, relations }`. Those three
+  // relations are declared traversable in the YAML, so none of it may be rejected.
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  describe('the admin partner-contact list statement is accepted (AC4)', () => {
+    const ADMIN_RELATIONS = { tenant: true, businessPartner: true, account: true };
+    const SEARCH_TERM = `%${RUN_KEY}%`;
+    // The searchable columns of `getPartnerContactStandaloneColumns`, in the shape `buildSearchWhere`
+    // produces: relation columns become nested relation objects, scalars stay flat.
+    const searchWhere = {
+      or: [
+        { tenant: { name: { iLike: SEARCH_TERM } } },
+        { businessPartner: { tin: { iLike: SEARCH_TERM } } },
+        { firstName: { iLike: SEARCH_TERM } },
+        { lastName: { iLike: SEARCH_TERM } },
+        { position: { iLike: SEARCH_TERM } },
+        { department: { iLike: SEARCH_TERM } },
+        { email: { iLike: SEARCH_TERM } },
+        { phone: { iLike: SEARCH_TERM } },
+        { mobile: { iLike: SEARCH_TERM } },
+        { account: { email: { iLike: SEARCH_TERM } } },
+        { notes: { iLike: SEARCH_TERM } },
+      ],
+    };
+    const adminStatement = (orderField: string) => {
+      const order = [{ field: orderField, dir: 'asc' }];
+      if (orderField !== 'rowId') order.push({ field: 'rowId', dir: 'asc' });
+
+      return {
+        query: { where: searchWhere, order, offset: 0, limit: 25, relations: ADMIN_RELATIONS },
+        constraint: { where: searchWhere, relations: ADMIN_RELATIONS },
+      };
+    };
+
+    const expectAdminRows = (pagination: { total: number; rows: Record<string, any>[] }) => {
+      expect(pagination.total).toBe(1);
+      expect(pagination.rows.map((row) => row.id)).toEqual([CONTACT_A_ID]);
+      expect(pagination.rows[0].tenant.name).toBe(`E2E Tenant A ${RUN_KEY}`);
+      expect(pagination.rows[0].businessPartner.id).toBe(BP_A_ID);
+      expect(pagination.rows[0].account.id).toBe(ACCOUNT_ID);
+      expect(JSON.stringify(pagination)).not.toContain(TENANT_B_ID);
+    };
+
+    it.each(['businessPartner.tin', 'tenant.name', 'account.email', 'rowId'])(
+      'GraphQL paginate: search + order by %s + relations returns only the tenant A row with relations loaded',
+      async (orderField) => {
+        const res = await graphql({
+          query: `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+            businessPartnerPortalPaginatePartnerContacts(query: $query, constraint: $constraint) { total count rows }
+          }`,
+          variables: adminStatement(orderField),
+        });
+
+        expect(res.body.errors).toBeUndefined();
+        expectAdminRows(res.body.data.businessPartnerPortalPaginatePartnerContacts);
+      },
+    );
+
+    it.each(['businessPartner.tin', 'tenant.name', 'account.email', 'rowId'])(
+      'REST paginate: search + order by %s + relations returns only the tenant A row with relations loaded',
+      async (orderField) => {
+        const res = await request(app.getHttpServer())
+          .post('/business-partner-portal/partner-contacts/paginate')
+          .set('Authorization', `Bearer ${token}`)
+          .send(adminStatement(orderField));
+
+        expect(res.status).toBe(200);
+        expectAdminRows(res.body);
+      },
+    );
+
+    it('GraphQL paginate: the embedded list of a business-partner detail (parent filter) is accepted', async () => {
+      const where = { businessPartnerId: { eq: BP_A_ID } };
+      const res = await graphql({
+        query: `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+          businessPartnerPortalPaginatePartnerContacts(query: $query, constraint: $constraint) { total rows }
+        }`,
+        variables: {
+          query: {
+            where,
+            order: [{ field: 'rowId', dir: 'desc' }],
+            offset: 0,
+            limit: 25,
+            relations: ADMIN_RELATIONS,
+          },
+          constraint: { where, relations: ADMIN_RELATIONS },
+        },
+      });
+
+      expect(res.body.errors).toBeUndefined();
+      const pagination = res.body.data.businessPartnerPortalPaginatePartnerContacts;
+      expect(pagination.total).toBe(1);
+      expect((pagination.rows as { id: string }[]).map((row) => row.id)).toEqual([CONTACT_A_ID]);
+    });
+
+    it('GraphQL find-by-id: the edit dialog fetch (relations in the constraint) is accepted', async () => {
+      const res = await graphql({
+        query: `query ($id: ID, $constraint: QueryStatementInput) {
+          businessPartnerPortalFindPartnerContactById(id: $id, constraint: $constraint) { id }
+        }`,
+        variables: { id: CONTACT_A_ID, constraint: { relations: ADMIN_RELATIONS } },
+      });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalFindPartnerContactById.id).toBe(CONTACT_A_ID);
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // AC4 — a LEGITIMATE in-scope save passes the decorators. The payload is the admin edit dialog's
+  // snapshot (`partner-contact-form.component.ts`: every form field, `id` included, no `password`
+  // because `isUser` is false) and the call carries NO `constraint` argument. Contact A has
+  // `isUser = false` and stays so: no IamAccount is provisioned, synced or deprovisioned
+  // (BR-BPP-003), so the only row touched is contact A itself, restored after each case.
+  // The bulk `update` endpoint is not covered: the admin UI never calls it (`updateMutation` is
+  // generated but wired into no detail config, shell or list), and its handler rejects the
+  // provisioning-owned properties the dialog sends.
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  describe('an in-scope admin edit save is accepted (AC4)', () => {
+    const adminEditPayload = (position: string): Record<string, unknown> => ({
+      id: CONTACT_A_ID,
+      tenantId: TENANT_A_ID,
+      businessPartnerId: BP_A_ID,
+      firstName: 'Tenant',
+      lastName: 'A-Contact',
+      position,
+      department: '',
+      email: `contact-a-${RUN_KEY}@e2e-tenant-scope.test`,
+      phone: '',
+      phoneCountryPrefix: '',
+      phoneSanitized: '',
+      mobile: '',
+      mobileCountryPrefix: '',
+      mobileSanitized: '',
+      isPrincipal: false,
+      isActive: true,
+      isUser: false,
+      accountId: ACCOUNT_ID,
+      notes: '',
+    });
+
+    const readPosition = async (): Promise<unknown> => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT position FROM business_partner_portal_partner_contact WHERE id = ${CONTACT_A_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+
+      return rows[0]['position'];
+    };
+
+    // Seeded contact A has no position: restore keeps the suite idempotent.
+    afterEach(async () => {
+      await db.execute(
+        sql`UPDATE business_partner_portal_partner_contact SET position = NULL WHERE id = ${CONTACT_A_ID}`,
+      );
+    });
+
+    it('GraphQL update-by-id: the dialog payload without a constraint saves and persists the change', async () => {
+      const position = `GraphQL ${RUN_KEY}`;
+
+      const res = await graphql({
+        query: `mutation ($payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!) {
+          businessPartnerPortalUpdatePartnerContactById(payload: $payload) { id tenantId position }
+        }`,
+        variables: { payload: adminEditPayload(position) },
+      });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalUpdatePartnerContactById).toMatchObject({
+        id: CONTACT_A_ID,
+        tenantId: TENANT_A_ID,
+        position,
+      });
+      expect(await readPosition()).toBe(position);
+    });
+
+    it('REST update-by-id: the dialog payload without a constraint saves and persists the change', async () => {
+      const position = `REST ${RUN_KEY}`;
+
+      const res = await request(app.getHttpServer())
+        .put('/business-partner-portal/partner-contact/update')
+        .set('Authorization', `Bearer ${token}`)
+        .send(adminEditPayload(position));
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ id: CONTACT_A_ID, tenantId: TENANT_A_ID, position });
+      expect(await readPosition()).toBe(position);
     });
   });
 });
