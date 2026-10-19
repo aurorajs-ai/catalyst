@@ -74,7 +74,7 @@
 ## 11. Close
 
 - [x] 11.1 Regenerate the packager mirror with `node scripts/packager/publish.mjs` and check `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo` (HR-ARTIFACTS-001); commit the mirror diff.
-- [ ] 11.2 Tick the four T-241 acceptance criteria with evidence:
+- [x] 11.2 Tick the four T-241 acceptance criteria with evidence:
   - AC1 — tasks 3.3/3.4 tests;
   - AC2 — task 8.1 e2e;
   - AC3 — design D5 plus task 6.3;
