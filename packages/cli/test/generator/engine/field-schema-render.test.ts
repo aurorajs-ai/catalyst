@@ -290,7 +290,7 @@ describe('field-schema .eta render', () => {
     expect(output).to.include('target: () => IamTenantFieldSchema');
   });
 
-  it('skips autoIncrement properties and preserves enum/decimal/rules enrichment', () => {
+  it('emits autoIncrement properties as readOnly entries and preserves enum/decimal/rules enrichment', () => {
     const output = render(TEMPLATE, {
       schema: {
         aggregateName: 'KitchenSinkMyModule',
@@ -326,7 +326,7 @@ describe('field-schema .eta render', () => {
       },
     });
 
-    expect(output).to.not.include("name: 'rowId'");
+    expect(output).to.match(/name: 'rowId',[^}]*readOnly: true/);
     expect(output).to.include("enumOptions: ['ACTIVE', 'INACTIVE']");
     expect(output).to.include('decimals: [10, 2]');
     expect(output).to.include('rules: { minLength: 1 }');

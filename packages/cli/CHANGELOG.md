@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`relationship.traversableInTenantScope` — declare which relations a
+  tenant-scoped read may cross.** An optional boolean inside a property's
+  `relationship` block (FK side or `type: relationship` navigation side). `true`
+  lets a `hasTenant: true` aggregate's reads cross that relation ONE hop; absent
+  or `false` declares nothing, and the generator never infers it. It does not
+  tenant-scope the target of the relation. The generator turns the declared
+  relations into the `allowedRelations` option of every emitted
+  `@TenantConstraint`, named as the field schema names them.
 - **`hasCustomFields` opt-in — custom-field-value satellite table (backend
   codegen, group 1).** A new top-level, optional boolean on a module's
   `*.aurora.yaml` (mirrors `hasOAuth`/`hasTenant`/`hasAuditing` in placement,
@@ -105,6 +113,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING — every emitted `@TenantConstraint` carries the relation contract
+  options, and a `hasTenant: true` module that declares nothing rejects every
+  relation.** The decorator of the `@api` controllers and resolvers (paginate,
+  get, find, find-by-id, count, sum, max, min, update, update-by-id, delete,
+  delete-by-id, and create where it emits the decorator) and of the
+  `additionalApis` query and mutation emits `fieldSchema: <Aggregate>FieldSchema`
+  (imported through the module's domain barrel), `allowedRelations: [...]`, the
+  `queryStatementIndex` of its own signature (`null` when it has none) and, on
+  `sum`/`max`/`min`, `aggregateFieldIndex: 0`. Together with the new core-back
+  decorator, a tenant-scoped operation now answers 400
+  `Errors.TenantScopeQueryRejected` to any `where`, `relations`, `order`,
+  `aggregation` or aggregated `field` that crosses a relation not listed in
+  `allowedRelations`, and to any key that names no field of the schema. A module
+  that declares no `relationship.traversableInTenantScope: true` gets
+  `allowedRelations: []`: after regenerating it, every relation in a query
+  (including the `relations` its admin list loads) is rejected. Migration:
+  declare `traversableInTenantScope: true` on the relationships the tenant-scoped
+  screens traverse, regenerate with `--force` and reconcile the `.origin` files;
+  hand-written `@TenantConstraint` call sites must pass `fieldSchema` and
+  `queryStatementIndex`.
+- **BREAKING — a generated `*.field-schema.ts` now lists `autoIncrement`
+  properties (for example `rowId`) as a `readOnly: true` scalar entry with the
+  declared type.** They were skipped before, so the field schema was missing a
+  queryable column and a deny-by-default check had to reject it as an unknown
+  key. The entry never lets a client write the property (`sanitizeRecord`
+  rejects a present `readOnly` key with 400, so a payload that carried `rowId`
+  now fails instead of passing) and does not change what a read returns. It
+  applies to every module on its next regeneration.
 - **BREAKING — a plain `excludedOperations` string now removes the `@app`
   handler and service of `find`, `findById`, `get`, `paginate`, `updateById`
   and `deleteById`, and the REST DTO of `create`; a `create` entry qualified

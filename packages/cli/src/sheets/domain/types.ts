@@ -10,6 +10,7 @@ export interface AuroraRelationship {
   modulePath: string;
   pivot?: AuroraPivot;
   singularName?: string;
+  traversableInTenantScope?: boolean;
   type: 'many-to-many' | 'many-to-one' | 'one-to-many' | 'one-to-one';
 }
 

@@ -849,14 +849,15 @@ describe('property-mappers', () => {
       expect(() => buildFieldSchemaEntries(properties)).to.throw(/client/);
     });
 
-    it('skips autoIncrement properties (e.g. rowId)', () => {
+    it('emits autoIncrement properties (e.g. rowId) as readOnly scalar entries', () => {
       const properties: Property[] = [
         makeProperty({ autoIncrement: true, name: 'rowId', type: 'bigint' }),
         makeProperty({ name: 'email', type: 'varchar' }),
       ];
       const entries = buildFieldSchemaEntries(properties);
-      expect(entries).to.have.lengthOf(1);
-      expect(entries[0].name).to.equal('email');
+      expect(entries).to.have.lengthOf(2);
+      expect(entries[0]).to.deep.equal({ kind: 'scalar', name: 'rowId', readOnly: true, type: 'bigint' });
+      expect(entries[1].name).to.equal('email');
     });
 
     it('emits enumOptions for enum scalar properties', () => {

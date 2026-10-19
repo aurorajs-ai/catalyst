@@ -354,9 +354,9 @@ function validateAndNormalizePropertyFlags(
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares "createOnly" on an "autoIncrement" property. "buildFieldSchemaEntries" ` +
-          `(property-mappers.ts) skips every autoIncrement property before it ever reaches ` +
-          `"makeScalarEntry" — the only place that copies the "createOnly" flag onto a field-schema ` +
-          `entry — so no runtime guard is ever emitted for it. The flag would silently do nothing. ` +
+          `(property-mappers.ts) emits every autoIncrement property as a "readOnly" field-schema ` +
+          `entry, and the runtime resolves "readOnly" + "createOnly" on one entry as the stricter ` +
+          `"readOnly". The flag would silently do nothing. ` +
           `Remedy: drop "createOnly" from the autoIncrement property.`,
       );
     }
