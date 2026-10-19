@@ -189,7 +189,7 @@ function validateConditionCell(
   });
 
   // A `LIST` cell is judged element by element, with the same checks and keys as a single value.
-  if (cell.values?.length) {
+  if (Array.isArray(cell.values) && cell.values.length) {
     for (const value of cell.values) {
       // An empty element is as absent as an empty single value, but only the guard may skip that one.
       if (value === '') {

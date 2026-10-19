@@ -41,7 +41,12 @@ export function assertAutomationRulesEngineCondition(
   const { code: operatorCode, valueKind } = input.operator;
   const params = { operatorCode };
   const hasValue = input.value !== undefined && input.value !== null && input.value !== '';
-  const hasValues = Array.isArray(input.values) && input.values.length > 0;
+  const isList = Array.isArray(input.values);
+  // REST has no type pipe: anything sent as `values` that is not a list still counts as sent, so it
+  // is forbidden where no list is taken and never satisfies an operator that takes one.
+  const hasValues = isList
+    ? input.values!.length > 0
+    : input.values !== undefined && input.values !== null;
   const takesValue = valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE;
   const takesValues = valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST;
 
@@ -53,7 +58,7 @@ export function assertAutomationRulesEngineCondition(
     );
   }
 
-  if (takesValues && !hasValues) {
+  if (takesValues && !(isList && hasValues)) {
     throw automationStateMachineBadRequest(
       'rulesEngineConditionValuesRequired',
       `The operator ${operatorCode} requires a list of values with at least one element`,
