@@ -3,10 +3,10 @@ id: T-277
 title: >-
   Publicar en el motor de reglas las discrepancias por campo y los campos
   personalizados de línea
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-19 07:31'
+updated_date: '2026-10-19 10:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ milestone: m-15
 dependencies:
   - T-276
   - T-288
+  - T-293
 documentation:
   - >-
     .backlog/docs/doc-12 -
@@ -30,21 +31,30 @@ ordinal: 146001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: una discrepancia entre el paso 1 y el paso 2 solo debe mandar la factura a revisión en los campos que el cliente considera sensibles, y el localizador es un campo de línea que el motor de reglas hoy no ve.
-Evidencia: el registro del motor solo publica los campos personalizados de cabecera (backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts); ya existe un campo calculado como precedente (SUPPLIER_EXISTS). PRD doc-12, decisión 4.
-Hecho cuando: el motor ve un campo calculado de discrepancia por cada campo del diccionario y los campos personalizados de línea, y una regla decide qué discrepancias mandan la factura a revisión.
+Evidencia: el registro del motor solo publica los campos personalizados de cabecera (backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts); ya existe un campo calculado como precedente (SUPPLIER_EXISTS). PRD doc-12, decisión 4. Las decisiones de la exploración del 2026-10-19 están en las notas.
+Hecho cuando: el motor ve un campo calculado de discrepancia por cada campo del diccionario y los campos personalizados de línea, una regla decide qué discrepancias mandan la factura a revisión, y el revisor puede aprobar y reprocesar una factura en revisión.
 
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/
 
 Files to touch:
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/
+- cliter/automation/rules-engine-field.aurora.yaml
+- backend/src/@app/automation/rules-engine-field/
+- frontend/src/app/domains/admin/apps/automation/rules-engine-field/
+- frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/
+- frontend/public/i18n/business-partner-portal/en.json
+- frontend/public/i18n/business-partner-portal/es.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_CF_LOCATOR), generado desde el diccionario sin escribirlo a mano, con tests
+- [ ] #1 El registro del motor publica un campo calculado de discrepancia por cada campo del diccionario (por ejemplo DISCREPANCY_LINE_CF_locator), generado desde el diccionario sin escribirlo a mano, con tests
 - [ ] #2 Los campos personalizados de línea se publican en el motor en la forma «alguna línea…», igual que su discrepancia, con tests
 - [ ] #3 Un campo nuevo del diccionario aparece en el motor sin cambiar código
 - [ ] #4 Sin una regla para un campo, su discrepancia no cambia el estado de la factura; con la regla DISCREPANCY_<campo> EXISTS → MOVE_TO_STATE IN_REVIEW, la factura pasa a revisión, con tests
+- [ ] #5 La discrepancia de un campo solo cuenta en la primera evaluación después del paso 2; en las re-evaluaciones posteriores (guardado manual, transición manual IN_REVIEW → EXTRACTED) vale null, y un reproceso con un paso 2 nuevo la vuelve a levantar, con tests
+- [ ] #6 El detalle de una factura en IN_REVIEW muestra el botón «Aprobar y reprocesar», que ejecuta la transición manual IN_REVIEW → EXTRACTED; esa acción cuenta como revisión de todas las discrepancias
+- [ ] #7 El código de un campo del motor (rules-engine-field.code) admite 128 caracteres, con su migración, y los códigos de los campos personalizados usan la clave tal cual (CF_<clave>, LINE_CF_<clave>, DISCREPANCY_CF_<clave>, DISCREPANCY_LINE_CF_<clave>), sin normalizarla
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +64,26 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Decisiones de la exploración (2026-10-19, con el propietario)
+
+- **Tabla de negocio.** Los campos nuevos se registran solo en el registro de negocio, no en `fieldsService.fields()`: la tabla de identificación se evalúa antes del paso 2 y ahí la discrepancia sería siempre nula.
+- **Generación al arrancar.** Los campos salen del diccionario al arrancar; un campo nuevo necesita reiniciar la aplicación, igual que los campos personalizados de cabecera hoy (`registerEntity` es una vez por proceso). Cumple el criterio #3: sin cambiar código.
+- **Códigos.** `rules-engine-field.code` sube de 64 a 128 (único índice `(entityId, code)`; ampliar un varchar en Postgres no reescribe tabla ni índice). Los campos personalizados usan la clave tal cual, sin mayúsculas, porque normalizarla fundiría `Locator` y `locator`. Los de cabecera pasan de `CF_<definitionId>` a `CF_<clave>`; producción no tiene datos. Los FIXED usan el código que ya tienen en el motor (`DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY`).
+- **Vida de la discrepancia.** Con la discrepancia leída siempre de la última traza del paso 2, la factura no saldría nunca de revisión: la única salida de IN_REVIEW es la transición manual a EXTRACTED, que vuelve a ejecutar el motor (`RE_IDENTIFICATION`). Decisión: la discrepancia solo cuenta en la primera evaluación después del paso 2. Lo que escribe un humano manda (`KEPT_HUMAN_CORRECTION`, BR-027), y la transición manual cuenta como revisión aunque el revisor no cambie el campo.
+- **Botón «Aprobar y reprocesar».** La mutación `businessPartnerPortalTransitionPurchaseInvoiceHeader` existe en la API y en `purchase-invoice-header.graphql.ts:389`, pero ningún componente la llama. Entra en esta tarea.
+- **Campos de línea y listas.** El motor no sabe evaluar un campo posición a posición ni comparar con una lista. Se saca a T-293, de la que esta tarea depende. Cada posición se evalúa aislada: basta una posición que no cumpla para mandar la factura a revisión.
+- **Solape a vigilar.** T-280 y T-281 regeneran `purchase-invoice-header` (front incluido), y esta tarea añade el botón en ese módulo.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-19 10:35
+---
+Aparcada en To Do el 2026-10-19 tras la exploración: depende de T-293 (campos de línea posición a posición y operadores IN / NOT_IN en el motor). El alcance se amplió con el propietario: botón «Aprobar y reprocesar», vida de la discrepancia y códigos de 128. Decisiones en las notas.
+---
+<!-- COMMENTS:END -->

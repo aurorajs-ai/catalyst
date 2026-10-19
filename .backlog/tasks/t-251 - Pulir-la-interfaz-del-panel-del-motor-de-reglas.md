@@ -4,7 +4,7 @@ title: Pulir la interfaz del panel del motor de reglas
 status: To Do
 assignee: []
 created_date: '2026-10-08 12:12'
-updated_date: '2026-10-08 12:12'
+updated_date: '2026-10-19 10:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +13,7 @@ labels:
   - 'bc:rules-engine'
 milestone: m-17
 dependencies:
-  - T-139
+  - T-293
 references:
   - openspec/changes/add-rules-engine-decision-tables
 priority: medium
@@ -51,3 +51,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-19 10:35
+---
+Depende de T-293: T-293 cambia el editor de la tabla de decisión (valores de lista para IN / NOT_IN) en frontend/src/app/domains/admin/apps/automation/, el mismo directorio que esta tarea pule. Pulir antes obligaría a pulir dos veces.
+---
+<!-- COMMENTS:END -->
