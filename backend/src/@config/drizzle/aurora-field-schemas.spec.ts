@@ -31,8 +31,8 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 82 registry entries (72 measured on main after the payment-method and sales-invoice
-    // changes, which left the previous pin stale, + the 9 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
+    // 102 registry entries. Additions over time (not exhaustive, so no running total is kept here):
+    // BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
     // `hasCustomFields` satellites (FixtureCustomFieldParentCustomFieldValue and
@@ -53,11 +53,14 @@ describe('auroraFieldSchemas', () => {
     // add-rules-engine-decision-tables) + SapIntegrationSapPullSource and SapIntegrationSapPullRecord
     // (T-156, the delta pull path) + the 2 T-165 `hasCustomFields` satellites of the purchase invoice
     // (BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue and
-    // BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue).
+    // BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue) + the 4 extraction
+    // aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField,
+    // BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField —
+    // T-274/T-275, the extraction field catalog).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(98);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(102);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
