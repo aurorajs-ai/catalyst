@@ -1,10 +1,10 @@
 ---
 id: T-292
 title: Actualizar el recuento de agregados del spec de aurora-field-schemas
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 08:02'
+updated_date: '2026-10-19 08:08'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -37,8 +37,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El spec espera 102 agregados y pasa
-- [ ] #2 El comentario del recuento nombra los 4 agregados de extracción añadidos por T-274 y T-275
+- [x] #1 El spec espera 102 agregados y pasa
+- [x] #2 El comentario del recuento nombra los 4 agregados de extracción añadidos por T-274 y T-275
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,6 +54,12 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Update spec: change expected count 98 to 102, add 4 extraction aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField, BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField) to the inventory comment. Both changes in aurora-field-schemas.spec.ts only.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: toHaveLength(98) -> toHaveLength(102) at line 60; scoped test green (1 file, 8 tests passed). AC2: inventory comment now names all 4 extraction aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField, BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField) with T-274/T-275 reference. Only aurora-field-schemas.spec.ts modified.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -74,6 +80,14 @@ unnamed-failure
 Rama: task/T-292
 Log: .backlog/.dispatch/T-292/intento-1/run.log
 Rutas prohibidas que el intento dejó en el slot (el reintento las restaura; revísalas a mano): packages/cli/src/templates/monorepo/.claude/.cache/architecture-checkpoint.txt, packages/cli/src/templates/monorepo/.claude/.cache/br-injected.json
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-10-19 08:08
+---
+unnamed-failure
+Rama: task/T-292
+Log: .backlog/.dispatch/T-292/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
