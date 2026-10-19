@@ -51,8 +51,9 @@ interface RecordedStepTwoRequest {
  * reprocess ever reach the model. The last three steps only apply to an invoice still in
  * `EXTRACTED`: each one checks it, so an invoice an action or an earlier step moved is left alone.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
@@ -69,6 +70,10 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
     private readonly getTracesService: BusinessPartnerPortalGetPurchaseInvoiceTracesService,
   ) {}
 
+  /**
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-026
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+   */
   async main(
     invoiceId: string,
     origin: BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin,
@@ -101,6 +106,8 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
    * Finishes a paused first pass from the outcome it recorded: no second resolve and no second
    * identification evaluation. A missing or unreadable trace fails visibly instead of resolving
    * again, which would lose the mismatch the first resolve saw.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
    */
   async resume(
     invoiceId: string,
@@ -133,6 +140,10 @@ export class BusinessPartnerPortalPurchaseInvoiceIdentificationService {
     );
   }
 
+  /**
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-029
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
+   */
   private async runSecondHalf(
     invoiceId: string,
     { outcome, isSupplierAssociated }: RecordedStepTwoRequest,

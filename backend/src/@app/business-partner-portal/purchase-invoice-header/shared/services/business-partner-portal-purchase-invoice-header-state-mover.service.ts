@@ -48,6 +48,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult {
  * ESM import cycle otherwise). It does NOT emit `…purchaseInvoiceHeader.transitioned`: only the
  * handler does, so a move made by the pipeline, the master listener or the extraction completion
  * emits nothing (no listener of that event exists).
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {

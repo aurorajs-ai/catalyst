@@ -35,6 +35,8 @@ const ENTITY_TYPE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY
  * untouched and the job retries it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoWriterService {

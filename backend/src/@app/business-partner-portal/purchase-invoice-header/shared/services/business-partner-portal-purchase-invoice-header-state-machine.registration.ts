@@ -11,6 +11,8 @@
  *   already exists cannot be renumbered, and a data migration adds them with these same values.
  * - No transition ships with roles: a manual one is fail-closed until an administrator assigns
  *   roles through the transition-role pivot.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
  */
 import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
