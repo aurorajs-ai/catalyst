@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
 import { IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalFindPartnerContactHandler } from '@app/business-partner-portal/partner-contact/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {
@@ -36,6 +37,9 @@ export class BusinessPartnerPortalFindPartnerContactController {
     targetProperty: 'tenantId',
     isArray: false,
     nullable: false,
+    queryStatementIndex: 1,
+    fieldSchema: BusinessPartnerPortalPartnerContactFieldSchema,
+    allowedRelations: ['tenant', 'businessPartner', 'account'],
   })
   async main(
     @CurrentAccount() account: IamAccount,
