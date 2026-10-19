@@ -10,6 +10,8 @@ import {
  * The value type of every FIXED field the dictionary seeds (16 HEADER, 4 LINE). A fixed code that
  * is not here is read as `UNSUPPORTED`, so a field added to the seed without its type is traced
  * and never written.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
  */
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES: Record<
   'HEADER' | 'LINE',
@@ -49,6 +51,8 @@ const toCurrencyCode = (text: string): string | null =>
  * Step 1 cuts an over-long address text; step 2 does not guess: an answer the column cannot hold is
  * not written, because it would fail the whole header update on every retry. The country uses the
  * rule of step 1 (alpha-2 or nothing); the currency is the same shape with three letters.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-027
  */
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_TEXT_CONSTRAINTS: Record<
   'HEADER' | 'LINE',

@@ -19,6 +19,7 @@ import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from './bu
  * calls it.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-029
  */
 @Injectable()
 export class BusinessPartnerPortalRequiredExtractionFieldsService {

@@ -29,6 +29,9 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * A failed enqueue is not swallowed in a log line: the invoice would sit in a state with no manual
  * exit. It is traced and moved to `EXTENSION_FAILED`, which is visible and offers the reprocess.
  * The caller already committed, so this never throws.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoProducerService {

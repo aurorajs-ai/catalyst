@@ -34,6 +34,9 @@ const STATES_WITH_OWN_NOTICE: readonly string[] = [
  * job; entering a review state sends the review notice. Call it AFTER the transaction that wrote
  * the state commits: a notice must not announce a move that rolled back, and a job must not see
  * the invoice before it moved.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-028
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {

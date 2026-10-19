@@ -174,6 +174,7 @@ export const businessPartnerPortalToCountryCode = (
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  */
 export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
   result: BusinessPartnerPortalInvoiceOcrResult,

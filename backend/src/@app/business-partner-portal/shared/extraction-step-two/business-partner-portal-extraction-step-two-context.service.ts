@@ -69,6 +69,8 @@ export interface BusinessPartnerPortalExtractionStepTwoContext {
  * enqueued the job, so a reprocess after a restart sees the invoice as it is stored now.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-026
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-031
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoContextService {
