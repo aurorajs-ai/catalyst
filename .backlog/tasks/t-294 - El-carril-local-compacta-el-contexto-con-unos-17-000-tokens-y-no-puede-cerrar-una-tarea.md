@@ -3,9 +3,10 @@ id: T-294
 title: >-
   El carril local compacta el contexto con unos 17 000 tokens y no puede cerrar
   una tarea
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-19 10:38'
+updated_date: '2026-10-19 12:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
