@@ -791,6 +791,12 @@ describe('validateDraft', () => {
         }
       });
 
+      it('should reject an empty element inside a non-empty list', () => {
+        expect(listIssues(listDraft(['A-1', '']))).toEqual([
+          { code: DRAFT_ISSUE.VALUE_BLANK, columnId: 'c-list', rowId: 'r-1' },
+        ]);
+      });
+
       it('should judge each element with the checks of a single value', () => {
         expect(codesOf(listDraft(['A-1', 'x'.repeat(256)]))).toEqual([DRAFT_ISSUE.VALUE_TOO_LONG]);
         expect(codesOf(listDraft(['x'.repeat(255)]))).toEqual([]);

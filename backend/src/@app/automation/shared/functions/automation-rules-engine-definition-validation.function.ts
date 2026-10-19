@@ -189,14 +189,25 @@ function validateConditionCell(
   });
 
   // A `LIST` cell is judged element by element, with the same checks and keys as a single value.
-  const candidates = cell.values?.length ? cell.values : [cell.value];
+  if (cell.values?.length) {
+    for (const value of cell.values) {
+      // An empty element is as absent as an empty single value, but only the guard may skip that one.
+      if (value === '') {
+        throw automationStateMachineBadRequest(
+          'rulesEngineDefinitionValueBlank',
+          `A value in the list of column ${column.id} is empty`,
+          { columnId: column.id },
+        );
+      }
 
-  for (const value of candidates) {
-    if (value === undefined || value === null || value === '') {
-      continue;
+      validateConditionValue(value, column, field, pending);
     }
 
-    validateConditionValue(value, column, field, pending);
+    return;
+  }
+
+  if (cell.value !== undefined && cell.value !== null && cell.value !== '') {
+    validateConditionValue(cell.value, column, field, pending);
   }
 }
 

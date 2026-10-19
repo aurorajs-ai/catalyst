@@ -436,6 +436,19 @@ describe('automationRulesEngineValidateDefinition', () => {
         });
       });
 
+      it.each([
+        ['TEXT', 'f-code', ['A-1', '']],
+        ['NUMBER', 'f-qty', ['10', '']],
+        ['OPTIONS', 'f-state', ['NEW', '']],
+      ])(
+        'rejects an empty element in the values of a %s field, naming the column',
+        async (_type, fieldId, values) => {
+          await expectRejection(listPayload(values, fieldId), 'rulesEngineDefinitionValueBlank', {
+            columnId: 'c-in',
+          });
+        },
+      );
+
       it('rejects an element that is not a number for a NUMBER field, naming it', async () => {
         await expectRejection(
           listPayload(['10', 'abc'], 'f-qty'),

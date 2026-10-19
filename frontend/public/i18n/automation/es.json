@@ -225,6 +225,7 @@
       "VALUE_REQUIRED": "Falta un valor. Limpia la celda para aceptar cualquier valor.",
       "VALUES_REQUIRED": "Añade al menos un valor a la lista. Limpia la celda para aceptar cualquier valor.",
       "VALUE_FORBIDDEN": "Este operador no recibe valor.",
+      "VALUE_BLANK": "Un valor de la lista está vacío. Complétalo o quítalo.",
       "VALUE_TOO_LONG": "Un valor admite hasta 255 caracteres.",
       "VALUE_NOT_NUMBER": "El valor debe ser un número.",
       "VALUE_NOT_ALLOWED": "El valor no está entre los valores permitidos de la columna.",
