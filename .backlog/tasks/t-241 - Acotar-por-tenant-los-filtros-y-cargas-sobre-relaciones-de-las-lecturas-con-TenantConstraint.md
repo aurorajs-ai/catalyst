@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-05 12:14'
-updated_date: '2026-10-18 17:45'
+updated_date: '2026-10-19 08:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -40,16 +40,26 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una lectura con @TenantConstraint rechaza o acota por tenant una relación dentro de where, en relations y en una ruta de order, con test que falla si se quita la protección
-- [ ] #2 Las lecturas estándar de partner-contact no permiten el oráculo legalEntity -> businessPartners -> partnerPaymentMethods, con e2e
-- [ ] #3 Existe una decisión escrita sobre si la lista permitida local de supplier-document (T-175) se retira o se conserva
-- [ ] #4 Las pantallas de administración que hoy usan relations u order con punto siguen funcionando
+- [x] #1 Una lectura con @TenantConstraint rechaza o acota por tenant una relación dentro de where, en relations y en una ruta de order, con test que falla si se quita la protección
+- [x] #2 Las lecturas estándar de partner-contact no permiten el oráculo legalEntity -> businessPartners -> partnerPaymentMethods, con e2e
+- [x] #3 Existe una decisión escrita sobre si la lista permitida local de supplier-document (T-175) se retira o se conserva
+- [x] #4 Las pantallas de administración que hoy usan relations u order con punto siguen funcionando
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-241, cambio OpenSpec scope-tenant-constraint-relations):
+- AC1: packages/core-back/src/domain/decorators/tenant-constraint.decorator.spec.ts — rechazo de una relación en where (incl. and/or/not), relations, order con punto, aggregation y argumento field; cada caso comprueba que el método no se ejecuta y falló antes del clasificador.
+- AC2: backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts — oráculo businessPartner -> legalEntities -> businessPartners -> partnerPaymentMethods rechazado en paginate, get, find, find-by-id, update y delete-by-id, en query y constraint, REST y GraphQL; más el exploit de aggregation + relations.
+- AC3: openspec/changes/scope-tenant-constraint-relations/design.md D5 — la lista local se reduce a la regla de notes; las relaciones las rechaza core-back. BR-BPP-SUPPLIER-DOCUMENT-010 se deroga en /business-rules:promote.
+- AC4: e2e con la forma exacta de la lista de admin (relations, búsqueda y orden por businessPartner.tin, tenant.name, account.email y rowId) y guardado por update-by-id; comprobación manual en measurements/ac4-manual-check.md.
+<!-- SECTION:NOTES:END -->

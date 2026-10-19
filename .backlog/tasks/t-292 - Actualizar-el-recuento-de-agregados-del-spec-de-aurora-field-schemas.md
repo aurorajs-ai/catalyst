@@ -1,10 +1,10 @@
 ---
 id: T-292
 title: Actualizar el recuento de agregados del spec de aurora-field-schemas
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 08:08'
+updated_date: '2026-10-19 08:49'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -43,10 +43,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -59,6 +59,19 @@ Update spec: change expected count 98 to 102, add 4 extraction aggregates (Busin
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: toHaveLength(98) -> toHaveLength(102) at line 60; scoped test green (1 file, 8 tests passed). AC2: inventory comment now names all 4 extraction aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField, BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField) with T-274/T-275 reference. Only aurora-field-schemas.spec.ts modified.
+
+Rescate de rama (sesión supervisada, 2026-10-19): los commits WIP del despachador se unieron en uno solo (2d4eb1aa5) sin los dos ficheros de caché de hooks (`packages/cli/src/templates/monorepo/.claude/.cache/*`). Revisión independiente con Opus: CHANGES REQUIRED por dos hallazgos verificados y corregidos: cuerpo del commit de 101 caracteres (commitlint exige ≤ 100) y total acumulado del comentario obsoleto (decía 82; ahora dice 102 sin suma). Test acotado 8/8 en verde; Prettier y hr:lint-barrels sin avisos en el fichero. PR #480.
+
+## Registro de ejecución
+
+- **Modo:** headless — Minor de un solo fichero, apto para el carril local
+- **Resultado del intento 1:** Blocked (LM Studio con contexto cargado de 8192 tokens)
+- **Rondas de corrección:** 1 — revisor: supervisor
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: rescate de rama
+- **Fallos de entorno:** LM Studio
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #480
 <!-- SECTION:NOTES:END -->
 
 ## Comments
