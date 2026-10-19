@@ -1,0 +1,62 @@
+---
+id: T-293
+title: >-
+  Evaluar campos de línea posición a posición y comparar con listas (IN /
+  NOT_IN) en el motor de reglas
+status: To Do
+assignee: []
+created_date: '2026-10-19 10:35'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:automation'
+milestone: m-15
+dependencies: []
+references:
+  - T-277
+documentation:
+  - >-
+    .backlog/docs/doc-12 -
+    PRD-—-Extracción-de-facturas-en-dos-pasos-portal-de-proveedores.md
+priority: high
+type: feature
+ordinal: 164001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el motor de reglas solo compara un valor escalar con un texto. No puede evaluar un campo de línea posición a posición ni comprobar si un valor está en una lista, y el portal lo necesita: «si alguna línea tiene el localizador fuera de [A, B, C], la factura pasa a revisión».
+Evidencia: los operadores reciben `value: string | null` (backend/src/@app/automation/shared/functions/automation-rules-engine-operators.function.ts); la condición y la celda guardan un solo `varchar(255)` (cliter/automation/rules-engine-condition.aurora.yaml:71, rules-engine-definition-cell.aurora.yaml:59); un array nunca es igual a nada. Sale de la exploración de T-277 (2026-10-19).
+Hecho cuando: un campo declarado de línea se evalúa en cada posición por separado, y las condiciones admiten IN y NOT_IN con una lista de valores, en el back y en el editor de la tabla de decisión.
+Pregunta abierta para /opsx:explore: con varias condiciones de línea en una regla, ¿deben cumplirse todas en la MISMA posición?
+
+Test command: pnpm --filter aurora-back test src/@app/automation/
+
+Files to touch:
+- cliter/automation/
+- backend/src/@app/automation/
+- backend/src/@bridges/automation/rules-engine/
+- frontend/src/app/domains/admin/apps/automation/
+- frontend/public/i18n/automation/en.json
+- frontend/public/i18n/automation/es.json
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un campo declara en su registro que es de línea; el motor no lo deduce al ver un array, con tests
+- [ ] #2 Un campo de línea se evalúa en cada posición de forma aislada: basta una posición que cumpla la condición para que la condición se cumpla (por ejemplo, línea 1 NOT_IN [A, B, C] → la regla se cumple aunque las demás líneas estén bien), con tests
+- [ ] #3 Los operadores IN y NOT_IN comparan un valor escalar con una lista de valores declarada en la condición, en campos de cabecera y de línea, con tests
+- [ ] #4 La condición y la celda de la tabla de decisión guardan una lista de valores, y el editor de la tabla de decisión permite escribirla
+- [ ] #5 Las reglas y los campos existentes dan el mismo resultado que antes, con tests
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
