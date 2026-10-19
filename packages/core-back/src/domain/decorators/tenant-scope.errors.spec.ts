@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import {
   TenantScopeMisconfiguredError,
   TenantScopeMissingPropertyError,
+  TenantScopeQueryRejectedError,
   TenantScopeViolationError,
 } from './tenant-scope.errors.js';
 
@@ -75,5 +76,27 @@ describe('TenantScopeMisconfiguredError siblings — unaffected by FIX 8', () =>
 
     expect(response.params).toEqual({ property: 'tenantId' });
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe('TenantScopeQueryRejectedError', () => {
+  it('is a 400 whose body carries the translation key and the offending path as its ONLY param', () => {
+    const error = new TenantScopeQueryRejectedError({ path: 'query.where.legalEntity' });
+
+    expect(error.getResponse()).toEqual({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: expect.any(String),
+      translation: 'Errors.TenantScopeQueryRejected',
+      params: { path: 'query.where.legalEntity' },
+    });
+  });
+
+  it('the message carries the path and no other caller-derived value', () => {
+    const error = new TenantScopeQueryRejectedError({ path: 'constraint.order[0]' });
+
+    expect(error.message).toBe(
+      'Query input "constraint.order[0]" is not allowed on a tenant-scoped operation.',
+    );
   });
 });

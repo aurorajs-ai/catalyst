@@ -357,6 +357,19 @@ describe('DrizzleCriteria', () => {
     });
   });
 
+  describe('aggregation + relations is rejected on the merged statement', () => {
+    it('rejects aggregation in the query with relations arriving from the constraint', () => {
+      const query: QueryStatement = {
+        aggregation: { fields: [{ fn: 'max', field: 'notes', as: 'id' }] },
+      };
+      const constraint: QueryStatement = { relations: { account: true } };
+
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint);
+
+      expect(() => criteria.implements(merged)).toThrow(QueryDslError);
+    });
+  });
+
   describe('core select builder fallback — routing decision', () => {
     it('routes to the core engine when order references a relation column', () => {
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };

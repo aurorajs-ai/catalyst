@@ -349,11 +349,11 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
     });
   });
 
-  // `@TenantConstraint` scopes only the root `where`; nested relations are not tenant-scoped, so a
-  // supplier could walk legalEntity -> businessPartners -> payment methods / contacts of OTHER
-  // tenants. The tenant handlers accept only own-column filters/sorts and reject the rest (400),
-  // never strip it: `relations`, and also a relation key inside `where`, which compiles to an
-  // untenanted EXISTS usable as a boolean oracle over other tenants' data.
+  // A relation is not tenant-scoped by the root predicate, so a supplier could walk legalEntity ->
+  // businessPartners -> payment methods / contacts of OTHER tenants, or use a relation key inside
+  // `where` (an untenanted EXISTS) as a boolean oracle. `@TenantConstraint` rejects every undeclared
+  // relation with 400 `Errors.TenantScopeQueryRejected`, never stripping it; this module declares
+  // none traversable.
   describe('tenant reads reject relations instead of walking into other tenants', () => {
     const IBAN_ORACLE = {
       where: {
@@ -373,7 +373,9 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         },
       },
     };
-    const RELATIONS_ERROR = 'businessPartnerPortal.error.tenantReadStatementNotAllowed';
+    // Relations and malformed shapes are rejected by `@TenantConstraint` (core-back), before the
+    // BC function runs; the module declares no relation traversable.
+    const RELATIONS_ERROR = 'Errors.TenantScopeQueryRejected';
 
     const expectNoLeak = (body: unknown) => {
       const serialized = JSON.stringify(body).toLowerCase();
@@ -466,6 +468,78 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
         expect(res.body.translation).toBe(RELATIONS_ERROR);
         expectNoLeak(res.body);
       }
+    });
+  });
+
+  describe('a dotted order path is rejected by the framework', () => {
+    it('REST tenant/paginate: order by legalEntity.name in `query` and in `constraint` answers 400', async () => {
+      const statement = { order: [{ field: 'legalEntity.name', dir: 'asc' }] };
+
+      for (const body of [{ query: statement }, { constraint: statement }]) {
+        const res = await rest(
+          tokenA,
+          '/business-partner-portal/supplier-document/tenant/paginate',
+          body,
+        );
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe('Errors.TenantScopeQueryRejected');
+      }
+    });
+  });
+
+  // `notes` is the one column the BC itself keeps closed (BR-BPP-SUPPLIER-DOCUMENT-010): it is
+  // internal, so it can be neither filtered, sorted nor aggregated. Every other own column may be.
+  describe('the internal notes column cannot be aggregated, own columns can', () => {
+    const NOTES_ERROR = 'businessPartnerPortal.error.tenantReadStatementNotAllowed';
+    const PAGINATE_PATH = '/business-partner-portal/supplier-document/tenant/paginate';
+    const aggregationOn = (field: string) => ({
+      aggregation: { fields: [{ field, fn: 'max' }] },
+    });
+
+    it.each([
+      ['query', (statement: object) => ({ query: statement })],
+      ['constraint', (statement: object) => ({ constraint: statement })],
+    ])(
+      'REST tenant/paginate: aggregation on notes in `%s` answers 400 with the BC key',
+      async (_label, wrap) => {
+        const res = await rest(tokenA, PAGINATE_PATH, wrap(aggregationOn('notes')));
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe(NOTES_ERROR);
+        expect(JSON.stringify(res.body)).not.toContain(INTERNAL_NOTES);
+      },
+    );
+
+    it('GraphQL tenant/paginate: aggregation on notes in `query` answers the BC key', async () => {
+      const res = await graphql(tokenA, {
+        query: `query ($query: QueryStatementInput) {
+          businessPartnerPortalPaginateSupplierDocumentTenant(query: $query) { total rows }
+        }`,
+        variables: { query: aggregationOn('notes') },
+      });
+
+      expect(res.body.errors?.[0]?.extensions?.originalError?.translation).toBe(NOTES_ERROR);
+      expect(JSON.stringify(res.body)).not.toContain(INTERNAL_NOTES);
+    });
+
+    it('REST tenant/paginate: where and order on notes still answer the BC key', async () => {
+      for (const statement of [
+        { where: { notes: { iLike: '%x%' } } },
+        { order: [{ field: 'notes', dir: 'asc' }] },
+      ]) {
+        const res = await rest(tokenA, PAGINATE_PATH, { query: statement });
+
+        expect(res.status).toBe(400);
+        expect(res.body.translation).toBe(NOTES_ERROR);
+      }
+    });
+
+    it('REST tenant/paginate: aggregation on an own column is accepted', async () => {
+      const res = await rest(tokenA, PAGINATE_PATH, { query: aggregationOn('createdAt') });
+
+      expect(res.status).toBe(200);
+      expect(res.body.total).toBe(1);
     });
   });
 });

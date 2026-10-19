@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { BusinessPartnerPortalPaginateSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {
@@ -35,6 +36,8 @@ export class BusinessPartnerPortalPaginateSupplierDocumentTenantController {
     targetProperty: 'tenantId',
     isArray: false,
     nullable: false,
+    queryStatementIndex: 1,
+    fieldSchema: BusinessPartnerPortalSupplierDocumentFieldSchema,
   })
   async main(
     @CurrentAccount() account: IamAccount,

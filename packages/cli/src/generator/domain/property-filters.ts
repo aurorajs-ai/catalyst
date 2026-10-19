@@ -18,7 +18,7 @@ import {
   isExcludedFromEveryLayer,
   isExcludedFromLayer,
 } from './excluded-operations.js';
-import { getPropertyName, isAllowProperty } from './property-mappers.js';
+import { getPropertyName, isAllowProperty, resolveFieldName } from './property-mappers.js';
 import {
   isCreateOnly,
   isDrizzleColumn,
@@ -305,6 +305,17 @@ export function getTenantProperty(props: Property[]): TenantProperty | undefined
 
   return undefined;
 }
+
+/**
+ * The field-schema relation names of the properties declared
+ * `relationship.traversableInTenantScope: true`, for the `allowedRelations` option of every emitted
+ * `@TenantConstraint`. Named exactly as `buildFieldSchemaEntries` names its relation entries:
+ * navigation side (`type: relationship`) by `toCamelCase(prop.name)`, FK side by `resolveFieldName`.
+ */
+export const getTraversableInTenantScopeRelations = (props: Property[]): string[] =>
+  (props ?? [])
+    .filter((p) => p.relationship?.traversableInTenantScope === true)
+    .map((p) => (p.type === 'relationship' ? toCamelCase(p.name) : resolveFieldName(p)));
 
 export const getValueObjectsProperties = (props: Property[]): Property[] =>
   props

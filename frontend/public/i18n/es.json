@@ -25,6 +25,7 @@
   "Errors": {
     "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'.",
     "MaskedPropertyNotQueryable": "El campo \"{{property}}\" de {{aggregate}} no puede usarse para filtrar, ordenar ni agregar.",
+    "TenantScopeQueryRejected": "La consulta no está permitida en esta operación acotada por tenant: \"{{path}}\" no está disponible.",
     "HubAppAccountsNotQueryable": "La relación \"{{path}}\" de {{aggregate}} no puede usarse para filtrar, ordenar ni agregar."
   },
   "DownloadCSV": "Descargar CSV",

@@ -64,38 +64,22 @@ describe('BusinessPartnerPortalPaginateSupplierDocumentTenantHandler', () => {
     expect(result.total).toBe(2);
   });
 
-  // Tenant reads are exposed to supplier accounts and `@TenantConstraint` scopes only the root
-  // `where`: nested relations are not tenant-scoped, so they must be rejected, never stripped.
+  // Relations and malformed shapes are rejected by `@TenantConstraint` before this handler runs.
+  // The one BC rule left is the internal `notes` column: never filtered, sorted or aggregated.
   it.each<[string, unknown, unknown]>([
-    ['query.relations', { relations: { legalEntity: true } }, undefined],
-    ['constraint.relations', undefined, { relations: { legalEntity: true } }],
-    ['query.include', { include: { legalEntity: true } }, undefined],
-    ['constraint.include', undefined, { include: { legalEntity: true } }],
+    ['query.where on notes', { where: { notes: { iLike: '%x%' } } }, undefined],
+    ['constraint.where on notes', undefined, { where: { notes: { iLike: '%x%' } } }],
+    ['query.order on notes', { order: [{ field: 'notes', dir: 'asc' }] }, undefined],
     [
-      'query.where relation filter (IBAN oracle)',
-      {
-        where: {
-          legalEntity: {
-            businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } },
-          },
-        },
-      },
+      'query.aggregation field on notes',
+      { aggregation: { fields: [{ fn: 'max', field: 'notes' }] } },
       undefined,
     ],
     [
-      'constraint.where relation filter (IBAN oracle)',
+      'constraint.aggregation groupBy on notes',
       undefined,
-      {
-        where: {
-          legalEntity: {
-            businessPartners: { partnerPaymentMethods: { iban: { iLike: 'ES12%' } } },
-          },
-        },
-      },
+      { aggregation: { fields: [{ fn: 'count', field: 'id' }], groupBy: ['notes'] } },
     ],
-    ['query.aggregation', { aggregation: { fields: [{ fn: 'count', field: 'id' }] } }, undefined],
-    ['query.order dot-path', { order: [{ field: 'legalEntity.name', dir: 'asc' }] }, undefined],
-    ['a non-object query', 'not-an-object', undefined],
   ])('rejects %s with a 400 and never calls the service', async (_label, query, constraint) => {
     const call = handler.main(account, query as never, constraint as never, handlerMeta);
 
@@ -104,5 +88,14 @@ describe('BusinessPartnerPortalPaginateSupplierDocumentTenantHandler', () => {
       response: { translation: 'businessPartnerPortal.error.tenantReadStatementNotAllowed' },
     });
     expect(paginateService.main).not.toHaveBeenCalled();
+  });
+
+  it('accepts an aggregation over an own column and hands it to the service', async () => {
+    const query = { aggregation: { fields: [{ fn: 'max', field: 'createdAt' }] } };
+    paginateService.main.mockResolvedValue({ total: 0, count: 0, rows: [] });
+
+    await handler.main(account, query as never, undefined, handlerMeta);
+
+    expect(paginateService.main).toHaveBeenCalledWith(query, undefined, handlerMeta);
   });
 });

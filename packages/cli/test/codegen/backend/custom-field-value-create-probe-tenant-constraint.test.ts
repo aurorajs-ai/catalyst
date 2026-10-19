@@ -118,7 +118,7 @@ const TENANT_NO_I18N_SCHEMA: ModuleDefinitionSchema = {
 };
 
 const EXPECTED_TENANT_CONSTRAINT_LINE =
-  "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: false })";
+  "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: false, queryStatementIndex: null, fieldSchema: IamCustomFieldsTenantSampleFieldSchema, allowedRelations: [] })";
 
 // A NULLABLE tenant property — the device from `tenant-write-nullable-guard.test.ts`: a
 // `nullable: false` fixture (TABLE_I18N_TENANT_SCHEMA above) passes a pass-through assertion
@@ -133,7 +133,7 @@ const TABLE_I18N_TENANT_NULLABLE_SCHEMA: ModuleDefinitionSchema = {
 };
 
 const EXPECTED_TENANT_CONSTRAINT_LINE_NULLABLE =
-  "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: true })";
+  "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: true, queryStatementIndex: null, fieldSchema: IamCustomFieldsTenantSampleFieldSchema, allowedRelations: [] })";
 
 describe('backend codegen — create handler add-translation probe tenant scoping (T-163 finding 7)', () => {
   describe('create handler', () => {
