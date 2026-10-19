@@ -68,19 +68,12 @@ None.
 
 ### Nuevas
 
-- en `automation/rules-engine` — Un campo de línea se evalúa posición a posición: una condición de
-  línea se cumple cuando al menos una posición la cumple, cada condición busca su propia posición y
-  una lista sin posiciones no la cumple nunca.
-- en `automation/rules-engine` — Los operadores `IN` y `NOT_IN` comparan el hecho (o cada posición)
-  con una lista por texto exacto.
-- en `automation/rules-engine` — Sucesora de 011: el registro reescribe también `isLine` y
-  `valueKind`.
-- en `automation/rules-engine` — Sucesora de 012: la celda de condición pasa a la condición su
-  `value` o su `values`.
-- en `automation/rules-engine` — Sucesora de 015: cada elemento de `values` se valida contra el tipo
-  declarado y una lista vacía se rechaza.
-- en `automation/rules-engine` — Sucesora de 017: una condición lleva `value`, `values` o ninguno
-  según el `valueKind` de su operador.
+- en `automation/rules-engine` — Un campo de línea declarado se evalúa posición a posición: una condición de línea se cumple cuando al menos una posición la cumple, cada condición busca su propia posición y una lista sin posiciones no la cumple nunca.
+- en `automation/rules-engine` — Los operadores `IN` y `NOT_IN` comparan por texto exacto el hecho, o cada posición de un campo de línea, con la lista de valores de la condición.
+- en `automation/rules-engine` — El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` del operador) son del código y el registro los reescribe.
+- en `automation/rules-engine` — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición y una presente pasa a su condición su `value` o su `values`; las reglas, condiciones y acciones solo se escriben desde su definición.
+- en `automation/rules-engine` — Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; una lista vacía o con un elemento vacío se rechaza.
+- en `automation/rules-engine` — Una condición solo usa campos de la entidad de su regla y lleva `value`, `values` o ninguno según el `valueKind` de su operador; una acción solo usa tipos de acción de la entidad de su regla.
 
 ## Harness rules applicable
 

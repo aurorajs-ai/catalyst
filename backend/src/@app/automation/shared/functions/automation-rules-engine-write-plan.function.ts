@@ -80,7 +80,7 @@ function delta<T extends Record<string, unknown>>(
  * cell carries `value` or, under a LIST operator, `values`; both sides of the cell delta read
  * `values` as `null` when absent, and the condition a cell generates copies it.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-012
+ * @rule BR-AUTOMATION-RULES-ENGINE-021
  */
 export function automationRulesEngineBuildWritePlan(
   input: AutomationRulesEngineWritePlanInput,

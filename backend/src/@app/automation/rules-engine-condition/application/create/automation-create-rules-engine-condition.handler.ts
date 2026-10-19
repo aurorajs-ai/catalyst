@@ -43,6 +43,7 @@ export class AutomationCreateRulesEngineConditionHandler {
       this.operatorFindByIdService.main(payload.operatorId, {}, handlerMeta),
     ]);
 
+    // @rule BR-AUTOMATION-RULES-ENGINE-023
     assertAutomationRulesEngineCondition({
       ruleId: payload.ruleId,
       ruleEntityId: rule?.entityId,

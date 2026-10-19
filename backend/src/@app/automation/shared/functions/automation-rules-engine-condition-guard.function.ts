@@ -21,7 +21,7 @@ export interface AutomationRulesEngineConditionGuardInput {
  * no value and a list counts as present only with one element. A missing rule, field or operator is
  * left to the foreign key, which rejects it.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-017
+ * @rule BR-AUTOMATION-RULES-ENGINE-023
  */
 export function assertAutomationRulesEngineCondition(
   input: AutomationRulesEngineConditionGuardInput,
