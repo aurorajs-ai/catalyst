@@ -4,7 +4,7 @@ title: Actualizar el recuento de agregados del spec de aurora-field-schemas
 status: Queued
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 07:02'
+updated_date: '2026-10-19 07:10'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -53,6 +53,11 @@ Files to touch:
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-10-18 22:08
+---
+Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
+---
+
+created: 2026-10-19 07:05
 ---
 Bloqueado: servidor local sin el modelo qwen/qwen3.8-27b cargado en http://localhost:1234. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.
 ---
