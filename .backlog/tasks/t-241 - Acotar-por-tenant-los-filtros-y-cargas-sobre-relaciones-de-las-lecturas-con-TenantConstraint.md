@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-05 12:14'
-updated_date: '2026-10-19 08:49'
+updated_date: '2026-10-19 09:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -62,4 +62,15 @@ Evidencia de los criterios (rama task/T-241, cambio OpenSpec scope-tenant-constr
 - AC2: backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts — oráculo businessPartner -> legalEntities -> businessPartners -> partnerPaymentMethods rechazado en paginate, get, find, find-by-id, update y delete-by-id, en query y constraint, REST y GraphQL; más el exploit de aggregation + relations.
 - AC3: openspec/changes/scope-tenant-constraint-relations/design.md D5 — la lista local se reduce a la regla de notes; las relaciones las rechaza core-back. BR-BPP-SUPPLIER-DOCUMENT-010 se deroga en /business-rules:promote.
 - AC4: e2e con la forma exacta de la lista de admin (relations, búsqueda y orden por businessPartner.tin, tenant.name, account.email y rowId) y guardado por update-by-id; comprobación manual en measurements/ac4-manual-check.md.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca packages/core-back (SUPERVISED_ONLY_PATHS)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: code-review, judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #481
 <!-- SECTION:NOTES:END -->
