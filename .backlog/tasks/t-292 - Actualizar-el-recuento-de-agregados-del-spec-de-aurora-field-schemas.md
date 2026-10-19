@@ -4,7 +4,7 @@ title: Actualizar el recuento de agregados del spec de aurora-field-schemas
 status: In Progress
 assignee: []
 created_date: '2026-10-18 22:02'
-updated_date: '2026-10-19 07:33'
+updated_date: '2026-10-19 08:02'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -48,6 +48,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Update spec: change expected count 98 to 102, add 4 extraction aggregates (BusinessPartnerPortalExtractionField, BusinessPartnerPortalExtractionTemplateField, BusinessPartnerPortalLegalEntityExtractionField, BusinessPartnerPortalPartnerExtractionField) to the inventory comment. Both changes in aurora-field-schemas.spec.ts only.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
