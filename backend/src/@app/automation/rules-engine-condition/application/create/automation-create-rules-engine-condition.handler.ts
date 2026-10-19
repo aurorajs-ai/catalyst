@@ -50,6 +50,7 @@ export class AutomationCreateRulesEngineConditionHandler {
       fieldEntityId: field?.entityId,
       operator,
       value: payload.value,
+      values: payload.values,
     });
     /* #endregion AI customizations */
 

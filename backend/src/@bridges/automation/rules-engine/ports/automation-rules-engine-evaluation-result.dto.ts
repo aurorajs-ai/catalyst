@@ -3,6 +3,7 @@ export type AutomationRulesEngineErrorCode =
   | 'OPERATOR_NOT_REGISTERED'
   | 'ACTION_TYPE_NOT_REGISTERED'
   | 'FACT_RESOLUTION_FAILED'
+  | 'LINE_FACT_NOT_A_LIST'
   | 'ACTION_FAILED';
 
 export interface AutomationRulesEngineError {
@@ -15,6 +16,8 @@ export interface AutomationRulesEngineConditionResult {
   fieldCode: string;
   operatorCode: string;
   value: string | null;
+  values: readonly string[] | null;
+  /** For a line field, the list of positions the operator was applied to. */
   fact?: unknown;
   outcome: 'held' | 'not-held' | 'error';
   error?: AutomationRulesEngineError;

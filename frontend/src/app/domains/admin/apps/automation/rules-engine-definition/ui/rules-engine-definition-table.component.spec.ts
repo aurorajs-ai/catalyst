@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, type Translation } from '@jsverse/transloco';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum as ColumnKind,
+  AutomationRulesEngineOperatorValueKindEnum as ValueKind,
   AutomationRulesEngineFieldValueTypeEnum as ValueType,
 } from '@src/src/app/aurora.types';
 import automationEn from '../../../../../../../../public/i18n/automation/en.json';
@@ -17,8 +18,8 @@ const catalog: RulesEngineCatalog = {
     { id: 'f-partner', code: 'PARTNER', label: 'Partner', valueType: ValueType.REFERENCE },
   ],
   operators: [
-    { id: 'o-eq', code: 'EQUALS', label: 'equals', requiresValue: true },
-    { id: 'o-exists', code: 'EXISTS', label: 'exists', requiresValue: false },
+    { id: 'o-eq', code: 'EQUALS', label: 'equals', valueKind: ValueKind.SINGLE },
+    { id: 'o-exists', code: 'EXISTS', label: 'exists', valueKind: ValueKind.NONE },
   ],
   actionTypes: [
     {
@@ -73,13 +74,17 @@ const definition: DefinitionDraft = {
       id: 'r-1',
       isActive: true,
       cells: {
-        'c-code': { value: 'A-1', parameters: null },
-        'c-partner': { value: 'P-1', parameters: null },
-        'c-exists': { value: null, parameters: null },
-        'c-hold': { value: null, parameters: { days: 7 } },
+        'c-code': { value: 'A-1', values: null, parameters: null },
+        'c-partner': { value: 'P-1', values: null, parameters: null },
+        'c-exists': { value: null, values: null, parameters: null },
+        'c-hold': { value: null, values: null, parameters: { days: 7 } },
       },
     },
-    { id: 'r-2', isActive: false, cells: { 'c-code': { value: 'B-2', parameters: null } } },
+    {
+      id: 'r-2',
+      isActive: false,
+      cells: { 'c-code': { value: 'B-2', values: null, parameters: null } },
+    },
     { id: 'r-3', isActive: true, cells: {} },
   ],
 };

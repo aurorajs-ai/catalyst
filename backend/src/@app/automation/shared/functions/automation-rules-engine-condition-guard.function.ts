@@ -1,3 +1,7 @@
+import {
+  AUTOMATION_RULES_ENGINE_VALUE_KIND,
+  type AutomationRulesEngineValueKind,
+} from '@bridges/automation/rules-engine/index.js';
 import { automationStateMachineBadRequest } from './automation-state-machine-bad-request.function.js';
 
 export interface AutomationRulesEngineConditionGuardInput {
@@ -5,15 +9,19 @@ export interface AutomationRulesEngineConditionGuardInput {
   ruleEntityId?: string | null;
   fieldId: string;
   fieldEntityId?: string | null;
-  operator?: { code: string; requiresValue: boolean } | null;
+  operator?: { code: string; valueKind: AutomationRulesEngineValueKind } | null;
   value?: string | null;
+  values?: readonly string[] | null;
 }
 
 /**
  * Save-time invariants of a condition, judged on the row as it will be after the write: its field
- * belongs to the entity of its rule, and it carries a value exactly when its operator takes one
- * (an empty string counts as no value). A missing rule, field or operator is left to the foreign
- * key, which rejects it.
+ * belongs to the entity of its rule, and it carries exactly what its operator's `valueKind` asks
+ * for: a `value` (`SINGLE`), a `values` list (`LIST`) or neither (`NONE`). An empty string counts as
+ * no value and a list counts as present only with one element. A missing rule, field or operator is
+ * left to the foreign key, which rejects it.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-017
  */
 export function assertAutomationRulesEngineCondition(
   input: AutomationRulesEngineConditionGuardInput,
@@ -30,21 +38,42 @@ export function assertAutomationRulesEngineCondition(
     return;
   }
 
+  const { code: operatorCode, valueKind } = input.operator;
+  const params = { operatorCode };
   const hasValue = input.value !== undefined && input.value !== null && input.value !== '';
+  const hasValues = Array.isArray(input.values) && input.values.length > 0;
+  const takesValue = valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.SINGLE;
+  const takesValues = valueKind === AUTOMATION_RULES_ENGINE_VALUE_KIND.LIST;
 
-  if (input.operator.requiresValue && !hasValue) {
+  if (takesValue && !hasValue) {
     throw automationStateMachineBadRequest(
       'rulesEngineConditionValueRequired',
-      `The operator ${input.operator.code} requires a value`,
-      { operatorCode: input.operator.code },
+      `The operator ${operatorCode} requires a value`,
+      params,
     );
   }
 
-  if (!input.operator.requiresValue && hasValue) {
+  if (takesValues && !hasValues) {
+    throw automationStateMachineBadRequest(
+      'rulesEngineConditionValuesRequired',
+      `The operator ${operatorCode} requires a list of values with at least one element`,
+      params,
+    );
+  }
+
+  if (!takesValue && hasValue) {
     throw automationStateMachineBadRequest(
       'rulesEngineConditionValueForbidden',
-      `The operator ${input.operator.code} takes no value`,
-      { operatorCode: input.operator.code },
+      `The operator ${operatorCode} takes no value`,
+      params,
+    );
+  }
+
+  if (!takesValues && hasValues) {
+    throw automationStateMachineBadRequest(
+      'rulesEngineConditionValuesForbidden',
+      `The operator ${operatorCode} takes no list of values`,
+      params,
     );
   }
 }

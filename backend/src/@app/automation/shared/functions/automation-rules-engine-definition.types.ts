@@ -9,6 +9,8 @@ export interface AutomationRulesEnginePersistedCell {
   id: string;
   columnId: string;
   value: string | null;
+  /** The list of a cell under a LIST operator; `null` when none is stored. */
+  values: string[] | null;
   parameters: unknown;
 }
 

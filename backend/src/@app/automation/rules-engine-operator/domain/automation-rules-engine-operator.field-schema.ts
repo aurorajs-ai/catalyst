@@ -16,6 +16,12 @@ export const AutomationRulesEngineOperatorFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'code',
     type: 'varchar',
     nullable: false,
@@ -31,9 +37,10 @@ export const AutomationRulesEngineOperatorFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
-    name: 'requiresValue',
-    type: 'boolean',
+    name: 'valueKind',
+    type: 'enum',
     nullable: false,
+    enumOptions: ['NONE', 'SINGLE', 'LIST'],
     readOnly: true,
   },
   {

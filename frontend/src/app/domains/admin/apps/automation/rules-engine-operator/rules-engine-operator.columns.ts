@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/automation/rules-engine-operator.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationRulesEngineOperator } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -48,15 +48,18 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'requiresValue',
-      id: 'requiresValue',
-      size: 100,
+      accessorKey: 'valueKind',
+      id: 'valueKind',
+      size: 120,
       label: () =>
-        translator?.translate('automation.rules-engine-operator.RequiresValue') ?? 'RequiresValue',
+        translator?.translate('automation.rules-engine-operator.ValueKind') ?? 'ValueKind',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'automation.rules-engine-operator.ValueKind' },
+        }),
     },
   ];
 };

@@ -115,7 +115,7 @@ interface RuleSpec {
   priority: number;
   isActive?: boolean;
   entityType?: string;
-  conditions?: { field: string; operator: string; value?: string }[];
+  conditions?: { field: string; operator: string; value?: string; values?: string[] }[];
   actions?: { type: string; parameters?: Record<string, unknown>; sort?: number }[];
 }
 
@@ -128,8 +128,11 @@ interface TableSpec {
   rows: {
     key: string;
     isActive?: boolean;
-    /** Condition column key → value; action column key → parameters. An absent key is an absent cell. */
-    cells: Record<string, string | Record<string, unknown> | null>;
+    /**
+     * Condition column key → `value` (a string) or `values` (a list, for a `LIST` operator); action
+     * column key → parameters. An absent key is an absent cell.
+     */
+    cells: Record<string, string | string[] | Record<string, unknown> | null>;
   }[];
 }
 
@@ -176,6 +179,7 @@ const SAVE_MUTATION = `
         cells {
           columnId
           value
+          values
           parameters
         }
       }
@@ -320,7 +324,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       operators: Map<string, unknown>;
     };
     registryState.entities.delete(ENTITY_TYPE);
-    for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS']) {
+    for (const code of ['EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS', 'IN', 'NOT_IN']) {
       registryState.operators.delete(code);
     }
 
@@ -492,7 +496,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         cells: Object.entries(row.cells).map(([key, content]) =>
           actionKeys.has(key)
             ? { columnId: columnIds[key], parameters: content }
-            : { columnId: columnIds[key], value: content },
+            : Array.isArray(content)
+              ? { columnId: columnIds[key], values: content }
+              : { columnId: columnIds[key], value: content },
         ),
       };
     });
@@ -575,10 +581,10 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         (first, second) =>
           (first.action.sort ?? 0) - (second.action.sort ?? 0) || first.index - second.index,
       );
-    const cells: Record<string, string | Record<string, unknown> | null> = {};
+    const cells: Record<string, string | string[] | Record<string, unknown> | null> = {};
 
     for (const [index, condition] of (spec.conditions ?? []).entries()) {
-      cells[`condition-${index}`] = condition.value ?? null;
+      cells[`condition-${index}`] = condition.values ?? condition.value ?? null;
     }
 
     for (const [position, { action }] of actions.entries()) {
@@ -901,15 +907,22 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       ]);
     });
 
-    it('registers the four PRD operators through the same path with their value flags', async () => {
+    it('registers the six built-in operators through the same path with their value kinds', async () => {
       const operators = await rows(
-        sql`SELECT code, requires_value FROM automation_rules_engine_operator
-          WHERE code IN ('EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS')`,
+        sql`SELECT code, value_kind FROM automation_rules_engine_operator
+          WHERE code IN ('EXISTS', 'NOT_EXISTS', 'EQUALS', 'NOT_EQUALS', 'IN', 'NOT_IN')`,
       );
 
       expect(
-        Object.fromEntries(operators.map((row) => [row.code as string, row.requires_value])),
-      ).toEqual({ EXISTS: false, NOT_EXISTS: false, EQUALS: true, NOT_EQUALS: true });
+        Object.fromEntries(operators.map((row) => [row.code as string, row.value_kind])),
+      ).toEqual({
+        EXISTS: 'NONE',
+        NOT_EXISTS: 'NONE',
+        EQUALS: 'SINGLE',
+        NOT_EQUALS: 'SINGLE',
+        IN: 'LIST',
+        NOT_IN: 'LIST',
+      });
     });
 
     it('re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes', async () => {
@@ -1666,6 +1679,26 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       await expectRejected(table.payload, 'rulesEngineConditionValueForbidden');
     });
 
+    it('rejects a LIST operator filled with an empty values list and persists nothing', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-empty-values'),
+        conditions: [{ key: 'c', field: 'CODE', operator: 'IN' }],
+        rows: [{ key: 'r', cells: { c: [] } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineConditionValuesRequired');
+    });
+
+    it('rejects a LIST operator filled with a single value instead of values', async () => {
+      const table = await buildTable({
+        name: ruleName('guard-value-on-list'),
+        conditions: [{ key: 'c', field: 'CODE', operator: 'IN' }],
+        rows: [{ key: 'r', cells: { c: 'A-1' } }],
+      });
+
+      await expectRejected(table.payload, 'rulesEngineConditionValuesRequired');
+    });
+
     it('rejects a value outside the allowed values of its column', async () => {
       const table = await buildTable({
         name: ruleName('guard-allowed-values'),
@@ -2393,12 +2426,41 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(matchedLabels(result)).toEqual(['not-exists', 'not-equals-5', 'not-equals-6']);
       });
 
+      it('saves an IN cell through a definition, persists its values and matches only a listed code', async () => {
+        const listed = await newItem();
+        const unlisted = await newItem();
+        const table = await saveTable({
+          name: ruleName('in-list'),
+          conditions: [{ key: 'code', field: 'CODE', operator: 'IN' }],
+          rows: [{ key: 'row', cells: { code: [listed.code, `${RUN_PREFIX}other`] } }],
+        });
+
+        const stored = await rows(
+          sql`SELECT c.value, c.values FROM automation_rules_engine_condition c
+            JOIN automation_rules_engine_rule r ON r.id = c.rule_id
+            WHERE r.definition_id = ${table.payload.id}`,
+        );
+
+        expect(stored).toEqual([{ value: null, values: [listed.code, `${RUN_PREFIX}other`] }]);
+
+        const matching = ruleOf(await evaluate(listed), 'in-list');
+        const notMatching = ruleOf(await evaluate(unlisted), 'in-list');
+
+        expect(matching.isMatched).toBe(true);
+        expect(matching.conditions[0]).toMatchObject({ fact: listed.code, outcome: 'held' });
+        expect(notMatching.isMatched).toBe(false);
+        expect(notMatching.conditions[0]).toMatchObject({
+          fact: unlisted.code,
+          outcome: 'not-held',
+        });
+      });
+
       it('applies a newly registered operator without any change to the evaluator', async () => {
         await registrar.registerOperator({
           code: 'STARTS_WITH',
           label: 'Starts with',
-          requiresValue: true,
-          evaluate: (fact, value) => typeof fact === 'string' && fact.startsWith(value ?? ''),
+          valueKind: 'SINGLE',
+          evaluate: (fact, { value }) => typeof fact === 'string' && fact.startsWith(value ?? ''),
         });
         const item = await newItem();
         await authorRule({
@@ -2419,7 +2481,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           registrar.registerOperator({
             code: 'STARTS_WITH',
             label: 'Again',
-            requiresValue: true,
+            valueKind: 'SINGLE',
             evaluate: () => true,
           }),
         ).rejects.toThrow('"STARTS_WITH" is already registered');

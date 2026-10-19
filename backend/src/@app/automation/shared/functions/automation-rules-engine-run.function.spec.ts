@@ -6,8 +6,10 @@ import type {
 import {
   automationRulesEngineEquals,
   automationRulesEngineExists,
+  automationRulesEngineIn,
   automationRulesEngineNotEquals,
   automationRulesEngineNotExists,
+  automationRulesEngineNotIn,
 } from './automation-rules-engine-operators.function.js';
 import {
   automationRulesEngineRun,
@@ -29,6 +31,8 @@ const OPERATORS = {
   NOT_EXISTS: { evaluate: (fact: unknown) => automationRulesEngineNotExists(fact) },
   EQUALS: { evaluate: automationRulesEngineEquals },
   NOT_EQUALS: { evaluate: automationRulesEngineNotEquals },
+  IN: { evaluate: automationRulesEngineIn },
+  NOT_IN: { evaluate: automationRulesEngineNotIn },
 };
 
 let rowSequence = 0;
@@ -43,6 +47,17 @@ const condition = (
   fieldCode,
   operatorCode,
   value,
+  values: null,
+});
+
+const listCondition = (
+  fieldCode: string,
+  operatorCode: string,
+  values: readonly string[] | null,
+  rowId = ++rowSequence,
+): AutomationRulesEngineRunCondition => ({
+  ...condition(fieldCode, operatorCode, null, rowId),
+  values,
 });
 
 const action = (
@@ -86,8 +101,14 @@ function harness(initial: Record<string, unknown> = {}) {
   const handlers: Record<string, Handler> = {};
   const savepoints: RepositoryOptions[] = [];
 
-  const field = (code: string, read?: (options: RepositoryOptions) => unknown) => {
+  const lineFields = new Set<string>();
+
+  const field = (code: string, read?: (options: RepositoryOptions) => unknown, isLine = false) => {
     resolvers[code] = read ?? (() => store[code]);
+
+    if (isLine) {
+      lineFields.add(code);
+    }
   };
 
   const run = (
@@ -101,6 +122,7 @@ function harness(initial: Record<string, unknown> = {}) {
       findField: (code) =>
         code in resolvers
           ? {
+              isLine: lineFields.has(code),
               resolve: (_item, options) => {
                 resolverCalls[code] = (resolverCalls[code] ?? 0) + 1;
                 log.push(`resolve:${code}`);
@@ -228,6 +250,7 @@ describe('automationRulesEngineRun', () => {
           fieldCode: 'CODE',
           operatorCode: 'NOT_EQUALS',
           value: 'A-1',
+          values: null,
           fact: 'A-1',
           outcome: 'not-held',
         },
@@ -245,6 +268,138 @@ describe('automationRulesEngineRun', () => {
       await h.run([rule('R', 1, [condition('CODE', 'EXISTS')])]);
 
       expect(seen).toEqual([runOptions]);
+    });
+  });
+
+  describe('line fields', () => {
+    const outcomeOf = async (
+      operatorCode: string,
+      operand: { value?: string; values?: readonly string[] },
+      positions: unknown,
+    ) => {
+      const h = harness();
+      h.field('LINE', () => positions, true);
+
+      const result = await h.run([
+        rule('R', 1, [
+          operand.values
+            ? listCondition('LINE', operatorCode, operand.values)
+            : condition('LINE', operatorCode, operand.value ?? null),
+        ]),
+      ]);
+
+      return result.rules[0].conditions[0].outcome;
+    };
+
+    it.each([
+      ['EXISTS', {}, [], 'not-held'],
+      ['EXISTS', {}, ['', 'x'], 'held'],
+      ['NOT_EXISTS', {}, [], 'not-held'],
+      ['NOT_EXISTS', {}, ['x', ''], 'held'],
+      ['NOT_EXISTS', {}, ['x', 'y'], 'not-held'],
+      ['EQUALS', { value: 'A' }, [], 'not-held'],
+      ['EQUALS', { value: 'A' }, ['B', 'A'], 'held'],
+      ['EQUALS', { value: 'A' }, ['B', 'C'], 'not-held'],
+      ['NOT_EQUALS', { value: 'A' }, [], 'not-held'],
+      ['NOT_EQUALS', { value: 'A' }, ['A', 'B'], 'held'],
+      ['NOT_EQUALS', { value: 'A' }, ['A', 'A'], 'not-held'],
+      ['IN', { values: ['A', 'C'] }, [], 'not-held'],
+      ['IN', { values: ['A', 'C'] }, ['B', 'C'], 'held'],
+      ['IN', { values: ['A', 'C'] }, ['B', 'D'], 'not-held'],
+      ['NOT_IN', { values: ['A'] }, [], 'not-held'],
+      ['NOT_IN', { values: ['A'] }, ['A', 'B'], 'held'],
+      ['NOT_IN', { values: ['A'] }, ['A', 'A'], 'not-held'],
+    ] as const)(
+      '%s %j over positions %j is %s (no positions never holds, one position is enough)',
+      async (operatorCode, operand, positions, expected) => {
+        expect(await outcomeOf(operatorCode, operand, positions)).toBe(expected);
+      },
+    );
+
+    it('lets two conditions on the same field hold on different positions (no correlation)', async () => {
+      const h = harness();
+      h.field('SKU', () => ['A', 'B'], true);
+      h.field('QUANTITY', () => ['5', '1'], true);
+
+      const result = await h.run([
+        rule('R', 1, [
+          condition('SKU', 'EQUALS', 'A', 1),
+          condition('QUANTITY', 'EQUALS', '1', 2),
+          condition('SKU', 'EQUALS', 'B', 3),
+        ]),
+      ]);
+
+      expect(result.rules[0].isMatched).toBe(true);
+    });
+
+    it('keeps the scalar result when an undeclared field returns an array', async () => {
+      const h = harness();
+      h.field('TAGS', () => ['A']);
+
+      const result = await h.run([
+        rule('R', 1, [
+          condition('TAGS', 'EQUALS', 'A', 1),
+          condition('TAGS', 'NOT_EQUALS', 'A', 2),
+        ]),
+      ]);
+
+      expect(result.rules[0].conditions.map((c) => c.outcome)).toEqual(['not-held', 'held']);
+    });
+
+    it.each([[null], [undefined], ['A'], [{}]])(
+      'is an error, naming field and entity, when the resolver returns %j instead of a list',
+      async (fact) => {
+        const h = harness();
+        h.field('LINE', () => fact, true);
+
+        const result = await h.run([rule('R', 1, [condition('LINE', 'NOT_EQUALS', 'A')])]);
+        const [outcome] = result.rules[0].conditions;
+
+        expect(result.rules[0].isMatched).toBe(false);
+        expect(outcome.outcome).toBe('error');
+        expect(outcome.error?.code).toBe('LINE_FACT_NOT_A_LIST');
+        expect(outcome.error?.message).toContain('LINE');
+        expect(outcome.error?.message).toContain('Thing');
+      },
+    );
+
+    it('reports the values and the list of positions in the condition result', async () => {
+      const h = harness();
+      h.field('SKU', () => ['A', 'B'], true);
+
+      const result = await h.run([rule('R', 1, [listCondition('SKU', 'IN', ['B', 'Z'], 7)])]);
+
+      expect(result.rules[0].conditions).toEqual([
+        {
+          conditionId: 'condition-7',
+          fieldCode: 'SKU',
+          operatorCode: 'IN',
+          value: null,
+          values: ['B', 'Z'],
+          fact: ['A', 'B'],
+          outcome: 'held',
+        },
+      ]);
+    });
+
+    it('hands the operator the whole operand, not a single value', async () => {
+      const h = harness();
+      h.field('SKU', () => ['A'], true);
+      const evaluate = vi.fn(() => true);
+      const operators = { SPY: { evaluate } };
+
+      await automationRulesEngineRun<Item>({
+        entityType: 'Thing',
+        item,
+        rules: [rule('R', 1, [{ ...listCondition('SKU', 'SPY', ['A', 'B']), value: null }])],
+        options: runOptions,
+        findField: () => ({ isLine: true, resolve: () => ['A'] }),
+        findOperator: (code) => operators[code as keyof typeof operators],
+        findAction: () => undefined,
+        runInSavepoint: (callback) => callback(runOptions),
+      });
+
+      expect(evaluate).toHaveBeenCalledWith('A', { value: null, values: ['A', 'B'] });
     });
   });
 

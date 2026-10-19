@@ -30,6 +30,7 @@ import {
   actionParameters,
   CELL_CONTROL,
   conditionControlKind,
+  conditionValueIssue,
   isValidEmail,
   parameterControlKind,
   type CellControl,
@@ -58,6 +59,8 @@ interface ControlSpec {
 
 const CONDITION_KEY = 'value';
 const TOGGLE_KEY = 'present';
+
+type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 let nextId = 0;
 
@@ -162,95 +165,10 @@ function isEmpty(value: unknown): boolean {
                 />
               }
               @case ('EMAIL_LIST') {
-                <au-string-list
-                  [disabled]="disabled()"
-                  [inputId]="idOf(spec)"
-                  [label]="labelOf(spec)"
-                  [translations]="{
-                    emptyList: t('StringList.EmptyList'),
-                    add: t('StringList.Add'),
-                    view: t('StringList.View'),
-                    description: t('StringList.Description'),
-                    descriptionBulk: t('StringList.DescriptionBulk'),
-                    searchPlaceholder: t(
-                      'automation.rules-engine-definition.StringListEmailPlaceholder'
-                    ),
-                    clearSearch: t('StringList.ClearSearch'),
-                    bulkAdd: t('StringList.BulkAdd'),
-                    bulkPlaceholder: t('StringList.BulkPlaceholder'),
-                    bulkHint: t('StringList.BulkHint'),
-                    back: t('StringList.Back'),
-                    noMatches: t('StringList.NoMatches'),
-                    inlineHint: t('StringList.InlineHint'),
-                    show: t('StringList.Show'),
-                    newBadge: t('StringList.NewBadge'),
-                    remove: t('StringList.Remove'),
-                    undo: t('StringList.Undo'),
-                    restoreRemoved: t('StringList.RestoreRemoved'),
-                    allDuplicates: t('StringList.AllDuplicates'),
-                    noChanges: t('StringList.NoChanges'),
-                    reordered: t('StringList.Reordered'),
-                    cancel: t('StringList.Cancel'),
-                    apply: t('StringList.Apply'),
-                    previewMore: (n) => t('StringList.PreviewMore', { n: n }),
-                    bulkExisting: (n) => t('StringList.BulkExisting', { n: n }),
-                    addCount: (n) => t('StringList.AddCount', { n: n }),
-                    addMany: (n) => t('StringList.AddMany', { n: n }),
-                    itemsInList: (n) =>
-                      n === 1
-                        ? t('StringList.ItemsInListOne', { n: n })
-                        : t('StringList.ItemsInListOther', { n: n }),
-                    bulkDetected: (n) =>
-                      n === 1
-                        ? t('StringList.BulkDetectedOne', { n: n })
-                        : t('StringList.BulkDetectedOther', { n: n }),
-                    itemCount: (n) =>
-                      n === 1
-                        ? t('StringList.ItemCountOne', { n: n })
-                        : t('StringList.ItemCountOther', { n: n }),
-                    added: (n) =>
-                      n === 1
-                        ? t('StringList.AddedOne', { n: n })
-                        : t('StringList.AddedOther', { n: n }),
-                    duplicatesIgnored: (n) =>
-                      n === 1
-                        ? t('StringList.DuplicatesIgnoredOne', { n: n })
-                        : t('StringList.DuplicatesIgnoredOther', { n: n }),
-                    invalidIgnored: (n) =>
-                      n === 1
-                        ? t('StringList.InvalidIgnoredOne', { n: n })
-                        : t('StringList.InvalidIgnoredOther', { n: n }),
-                    addedCount: (n) =>
-                      n === 1
-                        ? t('StringList.AddedCountOne', { n: n })
-                        : t('StringList.AddedCountOther', { n: n }),
-                    removedCount: (n) =>
-                      n === 1
-                        ? t('StringList.RemovedCountOne', { n: n })
-                        : t('StringList.RemovedCountOther', { n: n }),
-                    addValue: (value) => t('StringList.AddValue', { value: value }),
-                    removedValue: (value) => t('StringList.RemovedValue', { value: value }),
-                    duplicate: (value) => t('StringList.Duplicate', { value: value }),
-                    reorder: (value) => t('StringList.Reorder', { value: value }),
-                    matchCount: (matches, total) =>
-                      matches === 1
-                        ? t('StringList.MatchCountOne', { matches: matches, total: total })
-                        : t('StringList.MatchCountOther', { matches: matches, total: total }),
-                    moved: (position, total) =>
-                      t('StringList.Moved', { position: position, total: total }),
-                  }"
-                  [validator]="
-                    (value) =>
-                      isValidEmail(value)
-                        ? null
-                        : t('automation.rules-engine-definition.StringListInvalidEmail', {
-                            value: value,
-                          })
-                  "
-                  [value]="listOf(spec)"
-                  mode="dialog"
-                  (valueChange)="onList(spec, $event)"
-                />
+                <ng-container *ngTemplateOutlet="stringList; context: { $implicit: spec }" />
+              }
+              @case ('LIST') {
+                <ng-container *ngTemplateOutlet="stringList; context: { $implicit: spec }" />
               }
             }
           </div>
@@ -272,6 +190,95 @@ function isEmpty(value: unknown): boolean {
           <ng-icon name="lucideX" />
         </button>
       }
+
+      <ng-template
+        #stringList
+        let-spec
+      >
+        <au-string-list
+          [disabled]="disabled()"
+          [inputId]="idOf(spec)"
+          [label]="labelOf(spec)"
+          [translations]="{
+            emptyList: t('StringList.EmptyList'),
+            add: t('StringList.Add'),
+            view: t('StringList.View'),
+            description: t('StringList.Description'),
+            descriptionBulk: t('StringList.DescriptionBulk'),
+            searchPlaceholder: t(
+              spec.kind === 'LIST'
+                ? 'automation.rules-engine-definition.StringListValuePlaceholder'
+                : 'automation.rules-engine-definition.StringListEmailPlaceholder'
+            ),
+            clearSearch: t('StringList.ClearSearch'),
+            bulkAdd: t('StringList.BulkAdd'),
+            bulkPlaceholder: t('StringList.BulkPlaceholder'),
+            bulkHint: t('StringList.BulkHint'),
+            back: t('StringList.Back'),
+            noMatches: t('StringList.NoMatches'),
+            inlineHint: t('StringList.InlineHint'),
+            show: t('StringList.Show'),
+            newBadge: t('StringList.NewBadge'),
+            remove: t('StringList.Remove'),
+            undo: t('StringList.Undo'),
+            restoreRemoved: t('StringList.RestoreRemoved'),
+            allDuplicates: t('StringList.AllDuplicates'),
+            noChanges: t('StringList.NoChanges'),
+            reordered: t('StringList.Reordered'),
+            cancel: t('StringList.Cancel'),
+            apply: t('StringList.Apply'),
+            previewMore: (n) => t('StringList.PreviewMore', { n: n }),
+            bulkExisting: (n) => t('StringList.BulkExisting', { n: n }),
+            addCount: (n) => t('StringList.AddCount', { n: n }),
+            addMany: (n) => t('StringList.AddMany', { n: n }),
+            itemsInList: (n) =>
+              n === 1
+                ? t('StringList.ItemsInListOne', { n: n })
+                : t('StringList.ItemsInListOther', { n: n }),
+            bulkDetected: (n) =>
+              n === 1
+                ? t('StringList.BulkDetectedOne', { n: n })
+                : t('StringList.BulkDetectedOther', { n: n }),
+            itemCount: (n) =>
+              n === 1
+                ? t('StringList.ItemCountOne', { n: n })
+                : t('StringList.ItemCountOther', { n: n }),
+            added: (n) =>
+              n === 1 ? t('StringList.AddedOne', { n: n }) : t('StringList.AddedOther', { n: n }),
+            duplicatesIgnored: (n) =>
+              n === 1
+                ? t('StringList.DuplicatesIgnoredOne', { n: n })
+                : t('StringList.DuplicatesIgnoredOther', { n: n }),
+            invalidIgnored: (n) =>
+              n === 1
+                ? t('StringList.InvalidIgnoredOne', { n: n })
+                : t('StringList.InvalidIgnoredOther', { n: n }),
+            addedCount: (n) =>
+              n === 1
+                ? t('StringList.AddedCountOne', { n: n })
+                : t('StringList.AddedCountOther', { n: n }),
+            removedCount: (n) =>
+              n === 1
+                ? t('StringList.RemovedCountOne', { n: n })
+                : t('StringList.RemovedCountOther', { n: n }),
+            addValue: (value) => t('StringList.AddValue', { value: value }),
+            removedValue: (value) => t('StringList.RemovedValue', { value: value }),
+            duplicate: (value) => t('StringList.Duplicate', { value: value }),
+            reorder: (value) => t('StringList.Reorder', { value: value }),
+            matchCount: (matches, total) =>
+              matches === 1
+                ? t('StringList.MatchCountOne', { matches: matches, total: total })
+                : t('StringList.MatchCountOther', { matches: matches, total: total }),
+            moved: (position, total) => t('StringList.Moved', { position: position, total: total }),
+          }"
+          [validator]="
+            (value) => (spec.kind === 'LIST' ? valueMessage(value, t) : emailMessage(value, t))
+          "
+          [value]="listOf(spec)"
+          mode="dialog"
+          (valueChange)="onList(spec, $event)"
+        />
+      </ng-template>
 
       <ng-template
         #select
@@ -327,7 +334,6 @@ export class RulesEngineDefinitionCell {
   private readonly loaded = signal<Record<string, Option[]>>({});
   /** The option of the code the cell holds, so its label shows whatever list is on screen. */
   private readonly known = signal<Record<string, Option>>({});
-  protected readonly isValidEmail = isValidEmail;
   protected readonly loading = signal<Record<string, boolean>>({});
 
   protected readonly controls = computed<ControlSpec[]>(() => {
@@ -379,7 +385,7 @@ export class RulesEngineDefinitionCell {
         parameterCode: null,
         kind: conditionControlKind({
           valueType: field.valueType,
-          requiresValue: operator.requiresValue,
+          valueKind: operator.valueKind,
           allowedValues: column.allowedValues,
         }),
         label: null,
@@ -495,6 +501,21 @@ export class RulesEngineDefinitionCell {
     return isEmpty(value) ? '' : String(value);
   }
 
+  /** The `au-string-list` validators: each returns the message to show, or `null` to accept. */
+  protected emailMessage(value: string, t: Translate): string | null {
+    return isValidEmail(value)
+      ? null
+      : t('automation.rules-engine-definition.StringListInvalidEmail', { value });
+  }
+
+  /** An element of a `LIST` condition passes the checks a single value passes. */
+  protected valueMessage(value: string, t: Translate): string | null {
+    const field = this.catalog().fields.find((candidate) => candidate.id === this.column().fieldId);
+    const code = field && conditionValueIssue(value, field.valueType, this.column().allowedValues);
+
+    return code ? t(`automation.rules-engine-definition.Issues.${code}`) : null;
+  }
+
   protected listOf(spec: ControlSpec): string[] {
     const value = this.valueOf(spec);
 
@@ -510,7 +531,7 @@ export class RulesEngineDefinitionCell {
   // ─── edits ─────────────────────────────────────────────────────────────
 
   protected onToggle(checked: boolean): void {
-    this.cellChange.emit(checked ? { value: null, parameters: null } : undefined);
+    this.cellChange.emit(checked ? { value: null, values: null, parameters: null } : undefined);
   }
 
   protected onText(spec: ControlSpec, event: Event): void {
@@ -567,13 +588,21 @@ export class RulesEngineDefinitionCell {
   private valueOf(spec: ControlSpec): unknown {
     const cell = this.cell();
 
-    return spec.parameterCode === null ? cell?.value : cell?.parameters?.[spec.parameterCode];
+    if (spec.parameterCode !== null) {
+      return cell?.parameters?.[spec.parameterCode];
+    }
+
+    return spec.kind === CELL_CONTROL.LIST ? cell?.values : cell?.value;
   }
 
-  /** A condition emptied by the user is a blank value (an error to fix), never an absent cell. */
+  /** A condition emptied by the user is a blank value or list (an error to fix), never an absent cell. */
   private write(spec: ControlSpec, value: unknown): void {
     if (spec.parameterCode === null) {
-      this.cellChange.emit({ value: value as string, parameters: null });
+      this.cellChange.emit(
+        spec.kind === CELL_CONTROL.LIST
+          ? { value: null, values: value as string[], parameters: null }
+          : { value: value as string, values: null, parameters: null },
+      );
 
       return;
     }
@@ -586,7 +615,7 @@ export class RulesEngineDefinitionCell {
       parameters[spec.parameterCode] = value;
     }
 
-    this.cellChange.emit({ value: null, parameters });
+    this.cellChange.emit({ value: null, values: null, parameters });
   }
 
   /** Choosing "no value" in a list: a condition goes back to absent, a parameter is dropped. */

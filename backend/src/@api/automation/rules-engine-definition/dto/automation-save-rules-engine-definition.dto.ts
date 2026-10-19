@@ -21,6 +21,14 @@ export class AutomationSaveRulesEngineDefinitionCellDto {
   value?: string;
 
   @ApiProperty({
+    type: [String],
+    required: false,
+    description:
+      'The values a condition column compares against, for a LIST operator. Absent for any other column.',
+  })
+  values?: string[];
+
+  @ApiProperty({
     type: Object,
     required: false,
     description:

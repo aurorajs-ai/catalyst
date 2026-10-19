@@ -1,6 +1,7 @@
 import {
   AutomationRulesEngineDefinitionColumnKindEnum,
   AutomationRulesEngineFieldValueTypeEnum,
+  AutomationRulesEngineOperatorValueKindEnum,
   type AutomationRulesEngineActionType,
   type AutomationRulesEngineDefinitionPanelFieldsFragment,
   type AutomationRulesEngineField,
@@ -15,6 +16,7 @@ import {
 
 const COLUMN_KIND = AutomationRulesEngineDefinitionColumnKindEnum;
 const VALUE_TYPE = AutomationRulesEngineFieldValueTypeEnum;
+const VALUE_KIND = AutomationRulesEngineOperatorValueKindEnum;
 
 /** Stored lengths: `rules-engine-definition.name` and `rules-engine-definition-cell.value`. */
 const NAME_MAX_LENGTH = 128;
@@ -46,7 +48,7 @@ export interface RulesEngineActionParameter {
 /** The vocabulary of one entity as the catalog queries return it (operators are global). */
 export interface RulesEngineCatalog {
   fields: Pick<AutomationRulesEngineField, 'id' | 'code' | 'label' | 'valueType'>[];
-  operators: Pick<AutomationRulesEngineOperator, 'id' | 'code' | 'label' | 'requiresValue'>[];
+  operators: Pick<AutomationRulesEngineOperator, 'id' | 'code' | 'label' | 'valueKind'>[];
   actionTypes: Pick<AutomationRulesEngineActionType, 'id' | 'code' | 'label' | 'parameters'>[];
 }
 
@@ -59,9 +61,10 @@ export interface DraftColumn {
   allowedValues: string[] | null;
 }
 
-/** `value` fills a condition cell, `parameters` an action cell. */
+/** `value` fills a `SINGLE` condition cell, `values` a `LIST` one, `parameters` an action cell. */
 export interface DraftCell {
   value: string | null;
+  values: string[] | null;
   parameters: Record<string, unknown> | null;
 }
 
@@ -137,7 +140,11 @@ export function draftFromDefinition(definition: RulesEngineDefinitionSource): De
       cells: Object.fromEntries(
         compact(row.cells).map((cell) => [
           cell.columnId,
-          { value: cell.value ?? null, parameters: cloneParameters(cell.parameters) },
+          {
+            value: cell.value ?? null,
+            values: cell.values ? [...cell.values] : null,
+            parameters: cloneParameters(cell.parameters),
+          },
         ]),
       ),
     })),
@@ -187,7 +194,7 @@ export function draftToSavePayload(
 
         return column.kind === COLUMN_KIND.ACTION
           ? [{ columnId: column.id, parameters: cell.parameters }]
-          : [{ columnId: column.id, value: cell.value }];
+          : [{ columnId: column.id, value: cell.value, values: cell.values }];
       }),
     })),
   };
@@ -246,6 +253,7 @@ function isRowChanged(
 
     return (
       !isSameValue(storedCell.value, sentCell.value) ||
+      !isSameValue(storedCell.values, sentCell.values) ||
       !isSameValue(storedCell.parameters, sentCell.parameters)
     );
   });
@@ -282,6 +290,7 @@ export function definitionDirtyParts(
 
 export const CELL_CONTROL = {
   TOGGLE: 'TOGGLE',
+  LIST: 'LIST',
   ALLOWED_VALUES: 'ALLOWED_VALUES',
   OPTIONS: 'OPTIONS',
   REFERENCE: 'REFERENCE',
@@ -299,11 +308,15 @@ function takesFreeValue(valueType: AutomationRulesEngineFieldValueTypeEnum): boo
 /** The control of a condition cell: what its operator, its field and its column allow. */
 export function conditionControlKind(column: {
   valueType: AutomationRulesEngineFieldValueTypeEnum;
-  requiresValue: boolean;
+  valueKind: AutomationRulesEngineOperatorValueKindEnum;
   allowedValues: readonly string[] | null;
 }): CellControl {
-  if (!column.requiresValue) {
+  if (column.valueKind === VALUE_KIND.NONE) {
     return CELL_CONTROL.TOGGLE;
+  }
+
+  if (column.valueKind === VALUE_KIND.LIST) {
+    return CELL_CONTROL.LIST;
   }
 
   if (column.allowedValues && column.allowedValues.length > 0 && takesFreeValue(column.valueType)) {
@@ -354,6 +367,7 @@ export const DRAFT_ISSUE = {
   ALLOWED_VALUES_FORBIDDEN: 'ALLOWED_VALUES_FORBIDDEN',
   ALLOWED_VALUES_INVALID: 'ALLOWED_VALUES_INVALID',
   VALUE_REQUIRED: 'VALUE_REQUIRED',
+  VALUES_REQUIRED: 'VALUES_REQUIRED',
   VALUE_FORBIDDEN: 'VALUE_FORBIDDEN',
   VALUE_TOO_LONG: 'VALUE_TOO_LONG',
   VALUE_NOT_NUMBER: 'VALUE_NOT_NUMBER',
@@ -401,12 +415,12 @@ function isParameterValid(type: RulesEngineParameterType, value: unknown): boole
   }
 }
 
-/** Allowed values narrow a free-value field compared to a value; other fields already pick from a list. */
+/** Allowed values narrow a free-value field compared to a value or to each element of a list; other fields already pick from a list. */
 export function canRestrictValues(
   valueType: AutomationRulesEngineFieldValueTypeEnum,
-  requiresValue: boolean,
+  valueKind: AutomationRulesEngineOperatorValueKindEnum,
 ): boolean {
-  return requiresValue && takesFreeValue(valueType);
+  return valueKind !== VALUE_KIND.NONE && takesFreeValue(valueType);
 }
 
 function allowedValuesIssue(
@@ -420,7 +434,7 @@ function allowedValuesIssue(
     return null;
   }
 
-  if (!canRestrictValues(field.valueType, operator.requiresValue)) {
+  if (!canRestrictValues(field.valueType, operator.valueKind)) {
     return DRAFT_ISSUE.ALLOWED_VALUES_FORBIDDEN;
   }
 
@@ -432,43 +446,65 @@ function allowedValuesIssue(
   return isValid ? null : DRAFT_ISSUE.ALLOWED_VALUES_INVALID;
 }
 
+/**
+ * The checks one value passes, alone or as an element of a list. The `LIST` cell passes the same
+ * function to `au-string-list` as its element validator.
+ */
+export function conditionValueIssue(
+  value: string,
+  valueType: AutomationRulesEngineFieldValueTypeEnum,
+  allowedValues: readonly string[] | null,
+): DraftIssueCode | null {
+  if (value.length > VALUE_MAX_LENGTH) {
+    return DRAFT_ISSUE.VALUE_TOO_LONG;
+  }
+
+  if (valueType === VALUE_TYPE.NUMBER && (value.trim() === '' || !Number.isFinite(Number(value)))) {
+    return DRAFT_ISSUE.VALUE_NOT_NUMBER;
+  }
+
+  if (allowedValues && takesFreeValue(valueType) && !allowedValues.includes(value)) {
+    return DRAFT_ISSUE.VALUE_NOT_ALLOWED;
+  }
+
+  return null;
+}
+
 function conditionCellIssue(
   column: DraftColumn,
   field: RulesEngineCatalog['fields'][number],
   operator: RulesEngineCatalog['operators'][number],
   cell: DraftCell,
 ): DraftIssueCode | null {
-  const value = cell.value;
+  const { value, values } = cell;
+  const hasValue = hasText(value);
+  const hasValues = !!values && values.length > 0;
+  const { valueKind } = operator;
 
-  if (operator.requiresValue && !hasText(value)) {
+  if (valueKind === VALUE_KIND.SINGLE && !hasValue) {
     return DRAFT_ISSUE.VALUE_REQUIRED;
   }
 
-  if (!operator.requiresValue && hasText(value)) {
+  if (valueKind === VALUE_KIND.LIST && !hasValues) {
+    return DRAFT_ISSUE.VALUES_REQUIRED;
+  }
+
+  if (
+    (valueKind !== VALUE_KIND.SINGLE && hasValue) ||
+    (valueKind !== VALUE_KIND.LIST && hasValues)
+  ) {
     return DRAFT_ISSUE.VALUE_FORBIDDEN;
   }
 
-  if (!hasText(value)) {
-    return null;
-  }
+  // The first element that fails speaks for the cell, like the server's first rejection.
+  for (const candidate of valueKind === VALUE_KIND.LIST ? (values ?? []) : [value]) {
+    if (hasText(candidate)) {
+      const code = conditionValueIssue(candidate, field.valueType, column.allowedValues);
 
-  if (value.length > VALUE_MAX_LENGTH) {
-    return DRAFT_ISSUE.VALUE_TOO_LONG;
-  }
-
-  if (
-    field.valueType === VALUE_TYPE.NUMBER &&
-    (value.trim() === '' || !Number.isFinite(Number(value)))
-  ) {
-    return DRAFT_ISSUE.VALUE_NOT_NUMBER;
-  }
-
-  if (
-    column.allowedValues &&
-    takesFreeValue(field.valueType) &&
-    !column.allowedValues.includes(value)
-  ) {
-    return DRAFT_ISSUE.VALUE_NOT_ALLOWED;
+      if (code) {
+        return code;
+      }
+    }
   }
 
   return null;
@@ -650,15 +686,18 @@ export function cellDisplayText(
   const field = catalog.fields.find((candidate) => candidate.id === column.fieldId);
   const operator = catalog.operators.find((candidate) => candidate.id === column.operatorId);
 
-  if (operator && !operator.requiresValue) {
+  if (operator?.valueKind === VALUE_KIND.NONE) {
     return PRESENT_MARK;
   }
 
-  const value = cell.value ?? '';
   const isOption =
     field?.valueType === VALUE_TYPE.OPTIONS || field?.valueType === VALUE_TYPE.REFERENCE;
+  const show = (value: string): string =>
+    isOption && value !== '' && field
+      ? (labelOf(value, { fieldCode: field.code }) ?? value)
+      : value;
 
-  return isOption && value !== '' && field
-    ? (labelOf(value, { fieldCode: field.code }) ?? value)
-    : value;
+  return operator?.valueKind === VALUE_KIND.LIST
+    ? (cell.values ?? []).map(show).join(', ')
+    : show(cell.value ?? '');
 }

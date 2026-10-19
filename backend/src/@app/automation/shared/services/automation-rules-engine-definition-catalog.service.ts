@@ -9,6 +9,7 @@ import {
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
   type AutomationRulesEngineOptionsResolver,
   type AutomationRulesEngineParameterType,
+  type AutomationRulesEngineValueKind,
   type AutomationRulesEngineValueType,
 } from '@bridges/automation/rules-engine/index.js';
 import { Injectable } from '@nestjs/common';
@@ -83,7 +84,11 @@ export class AutomationRulesEngineDefinitionCatalogService {
       operators: new Map(
         operators.map((operator) => [
           operator.id,
-          { id: operator.id, code: operator.code, requiresValue: operator.requiresValue },
+          {
+            id: operator.id,
+            code: operator.code,
+            valueKind: operator.valueKind as AutomationRulesEngineValueKind,
+          },
         ]),
       ),
       actionTypes: new Map(

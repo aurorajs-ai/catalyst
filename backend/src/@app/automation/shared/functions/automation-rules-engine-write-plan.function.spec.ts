@@ -49,15 +49,15 @@ describe('automationRulesEngineBuildWritePlan', () => {
         sort: 0,
         isActive: true,
         cells: [
-          { id: 'cell-1', columnId: 'c-code', value: 'A-1', parameters: null },
-          { id: 'cell-2', columnId: 'c-hold', value: null, parameters: { days: 7 } },
+          { id: 'cell-1', columnId: 'c-code', value: 'A-1', values: null, parameters: null },
+          { id: 'cell-2', columnId: 'c-hold', value: null, values: null, parameters: { days: 7 } },
         ],
       },
       {
         id: 'r-2',
         sort: 1,
         isActive: true,
-        cells: [{ id: 'cell-3', columnId: 'c-code', value: 'B-2', parameters: null }],
+        cells: [{ id: 'cell-3', columnId: 'c-code', value: 'B-2', values: null, parameters: null }],
       },
     ],
   };
@@ -108,6 +108,21 @@ describe('automationRulesEngineBuildWritePlan', () => {
       },
       { id: 'r-2', isActive: true, cells: [{ columnId: 'c-code', value: 'B-2' }] },
     ],
+  });
+
+  /** `persisted` with the first cell of row r-1 holding a list instead of a single value. */
+  const persistedWithListCell = (): AutomationRulesEnginePersistedDefinition => ({
+    ...persisted,
+    rows: persisted.rows.map((row) =>
+      row.id === 'r-1'
+        ? {
+            ...row,
+            cells: row.cells.map((cell) =>
+              cell.id === 'cell-1' ? { ...cell, value: null, values: ['A-1', 'A-2'] } : cell,
+            ),
+          }
+        : row,
+    ),
   });
 
   const plan = (
@@ -221,6 +236,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
           fieldId: 'f-code',
           operatorId: 'op-equals',
           value: 'A-1',
+          values: null,
         },
         {
           id: expect.any(String),
@@ -228,6 +244,7 @@ describe('automationRulesEngineBuildWritePlan', () => {
           fieldId: 'f-code',
           operatorId: 'op-equals',
           value: 'B-2',
+          values: null,
         },
       ]);
       expect(created.createActions).toEqual([
@@ -295,7 +312,56 @@ describe('automationRulesEngineBuildWritePlan', () => {
         fieldId: 'f-code',
         operatorId: 'op-equals',
         value: 'B-9',
+        values: null,
       });
+    });
+
+    it('sends the whole values list when one element changes (atomic array)', () => {
+      const withList = persistedWithListCell();
+      const desired = unchangedPayload();
+      desired.rows[0]!.cells[0]!.value = undefined;
+      desired.rows[0]!.cells[0]!.values = ['A-1', 'A-3'];
+      const edited = plan(desired, { persisted: withList });
+
+      expect(edited.updateCells).toEqual([{ id: 'cell-1', values: ['A-1', 'A-3'] }]);
+    });
+
+    it('plans no cell delta when the values list is unchanged', () => {
+      const withList = persistedWithListCell();
+      const desired = unchangedPayload();
+      desired.rows[0]!.cells[0]!.value = undefined;
+      desired.rows[0]!.cells[0]!.values = ['A-1', 'A-2'];
+      const unchanged = plan(desired, { persisted: withList });
+
+      expect(unchanged.updateCells).toEqual([]);
+      expect(unchanged.createCells).toEqual([]);
+    });
+
+    it('copies the values list of a cell to the condition it generates', () => {
+      const withList = persistedWithListCell();
+      const desired = unchangedPayload();
+      desired.rows[0]!.cells[0]!.value = undefined;
+      desired.rows[0]!.cells[0]!.values = ['A-1', 'A-2'];
+      const edited = plan(desired, { persisted: withList });
+
+      expect(edited.createConditions).toContainEqual({
+        id: expect.any(String),
+        ruleId: 'rule-1',
+        fieldId: 'f-code',
+        operatorId: 'op-equals',
+        value: null,
+        values: ['A-1', 'A-2'],
+      });
+    });
+
+    it('creates a new cell carrying its values list', () => {
+      const desired = unchangedPayload();
+      desired.rows[1]!.cells.push({ columnId: 'c-hold', values: ['X'] });
+      const added = plan(desired);
+
+      expect(added.createCells).toEqual([
+        expect.objectContaining({ definitionRowId: 'r-2', columnId: 'c-hold', values: ['X'] }),
+      ]);
     });
 
     it('sends the whole parameters object when one parameter changes (atomic jsonb)', () => {

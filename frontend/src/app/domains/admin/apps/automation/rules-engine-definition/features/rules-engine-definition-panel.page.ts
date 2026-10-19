@@ -25,6 +25,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   AutomationRulesEngineDefinitionColumnKindEnum,
   AutomationRulesEngineFieldValueTypeEnum,
+  AutomationRulesEngineOperatorValueKindEnum,
 } from '@src/src/app/aurora.types';
 import { finalize, forkJoin, type Observable, type Subscription } from 'rxjs';
 import {
@@ -110,12 +111,19 @@ function collectOptionsTargets(
 
       if (
         field &&
-        operator?.requiresValue &&
+        operator &&
+        operator.valueKind !== AutomationRulesEngineOperatorValueKindEnum.NONE &&
         (field.valueType === AutomationRulesEngineFieldValueTypeEnum.OPTIONS ||
           field.valueType === AutomationRulesEngineFieldValueTypeEnum.REFERENCE)
       ) {
         for (const row of definition.rows) {
-          add({ fieldCode: field.code }, row.cells[column.id]?.value);
+          const cell = row.cells[column.id];
+
+          add({ fieldCode: field.code }, cell?.value);
+
+          for (const value of cell?.values ?? []) {
+            add({ fieldCode: field.code }, value);
+          }
         }
       }
     }
