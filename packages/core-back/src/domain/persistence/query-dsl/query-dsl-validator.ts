@@ -115,11 +115,28 @@ export class QueryDslValidator {
     if ('order' in statement) this.validateOrder(statement.order, '$.order');
     if ('aggregation' in statement) {
       this.validateAggregation(statement.aggregation, '$.aggregation');
+      this.assertNoRelationsWithAggregation(statement);
     }
     if ('limit' in statement) this.validateLimit(statement.limit, '$.limit', context);
     if ('offset' in statement) this.validateOffset(statement.offset, '$.offset');
 
     return statement as QueryStatement;
+  }
+
+  /**
+   * An aggregated row has no row identity: its `as` alias is chosen by the
+   * caller, so shaping relations onto it would load them from an id the client
+   * planted (`{ fn: 'max', field: 'notes', as: 'id' }`). An empty `relations`
+   * block shapes nothing and stays accepted.
+   */
+  private static assertNoRelationsWithAggregation(statement: Record<string, unknown>): void {
+    const relations = statement.relations;
+    if (isPlainObject(relations) && Object.keys(relations).length > 0) {
+      throw new QueryDslError(
+        '$.relations',
+        '"relations" cannot be combined with "aggregation": an aggregated row has no row identity to shape relations onto',
+      );
+    }
   }
 
   private static validateLimit(value: unknown, path: string, context: ValidationContext): void {
