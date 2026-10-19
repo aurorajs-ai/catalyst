@@ -3,10 +3,10 @@ id: T-277
 title: >-
   Publicar en el motor de reglas las discrepancias por campo y los campos
   personalizados de línea
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 11:00'
-updated_date: '2026-10-18 16:46'
+updated_date: '2026-10-19 07:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

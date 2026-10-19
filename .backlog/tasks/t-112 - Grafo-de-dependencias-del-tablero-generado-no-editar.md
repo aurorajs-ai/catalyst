@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-18 22:17'
+updated_date: '2026-10-19 07:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,18 +43,17 @@ LISTAS — sin dependencias abiertas
   T-261 [To Do] - Publicar en npm una versión nueva del CLI de catalyst
   T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
   T-271 [Blocked] - Leer las facturas de proveedor con un modelo de Claude en el primer paso de extracción
-  T-276 [In Progress] - Añadir el paso 2 de extracción: un modelo que contrasta los campos del perfil y los poco fiables
+  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea
   T-278 [To Do] - Actualizar el PRD de IAG7 (F5) a la extracción en dos pasos y retirar las tareas que sustituye
   T-280 [To Do] - Servir el PDF de una factura enviada a la app de BTP de IAG7
   T-281 [To Do] - Guardar en la factura de compra el número de la factura original que rectifica un abono
-  T-292 [Blocked] - Actualizar el recuento de agregados del spec de aurora-field-schemas
+  T-292 [Queued] - Actualizar el recuento de agregados del spec de aurora-field-schemas
 EN ESPERA
   T-159 [To Do] - Enviar las facturas listas a la app de BTP de IAG7 y registrar el acuse  espera a: T-281
   T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
   T-169 [To Do] - Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y definiciones  espera a: T-257
   T-256 [To Do] - Mostrar en el dashboard las facturas pendientes de revisión  espera a: T-255
   T-272 [To Do] - Migrar las colas y el monitor a BullMQ 6 con backend de PostgreSQL y retirar Redis  espera a: T-271
-  T-277 [To Do] - Publicar en el motor de reglas las discrepancias por campo y los campos personalizados de línea  espera a: T-276
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-159
   T-170 [To Do] - Paquetizar el portal de proveedores e instalarlo con catalyst add en la aplicación de IAG7  espera a: T-159, T-168, T-169, T-256
 <!-- SECTION:DESCRIPTION:END -->
