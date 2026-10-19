@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-19 10:38'
-updated_date: '2026-10-19 12:09'
+updated_date: '2026-10-19 18:40'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,16 +41,46 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Está medido cómo Claude Code calcula el umbral de compactación a partir de CLAUDE_CODE_MAX_CONTEXT_TOKENS, con la evidencia anotada en la tarea
-- [ ] #2 El valor declarado en local.settings.json sale de esa medida y del contexto que LM Studio carga, con la derivación anotada
-- [ ] #3 launch.test.ts fija el valor nuevo y pnpm test:backlog pasa
-- [ ] #4 La copia de la plantilla del CLI es igual que el fichero del repositorio
+- [x] #1 Está medido cómo Claude Code calcula el umbral de compactación a partir de CLAUDE_CODE_MAX_CONTEXT_TOKENS, con la evidencia anotada en la tarea
+- [x] #2 El valor declarado en local.settings.json sale de esa medida y del contexto que LM Studio carga, con la derivación anotada
+- [x] #3 launch.test.ts fija el valor nuevo y pnpm test:backlog pasa
+- [x] #4 La copia de la plantilla del CLI es igual que el fichero del repositorio
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Medida del umbral (CA #1)
+
+Fuente: binario de Claude Code 2.1.303 (`~/.local/share/claude/versions/2.1.303`, leído con `strings`).
+
+- `_U(model)`: para un modelo desconocido, la ventana W es `CLAUDE_CODE_MAX_CONTEXT_TOKENS`.
+- `cY()`: ventana efectiva = W − min(maxOutputTokens, 20000) (`Ehr=20000`).
+- `Z8()`: umbral = ventana efectiva − 13000.
+- `xqe()`: bloqueo del prompt en (W − 20000) − 3000.
+- Umbral total: W − 33000. Con W = 48896 → 15896. Evidencia de T-292/intento-2: `pre_tokens` 22230, 18453, 21116, 15908; el mínimo coincide con 15896.
+- Tope: si `longContext1mCreditsBlocked()` es verdadero y W > 200000 (`cz`), la ventana de compactación baja a 200000 (umbral 167000). En los dos casos, el umbral es seguro.
+
+## Derivación del valor (CA #2)
+
+- Medida 2026-10-19: con la carga JIT de LM Studio, `lms ps` da CONTEXT 8192 (PARALLEL 4). La configuración de carga no está guardada en LM Studio para este modelo.
+- Decisión del humano: el contrato del carril es L = 262144, fijado en la configuración del modelo en LM Studio.
+- Restricción: prompt máximo (W − 23000) + `max_tokens` (32000, medido en T-61) ≤ L → W ≤ L − 9000.
+- W = 262144 − 9000 = 253144. Umbral de compactación: 220144.
+
+## Verificación
+
+- `pnpm test:backlog`: rojo con 48896 (1 fallo), verde con 253144 (1562 pass, 0 fail).
+- `diff` de los dos ficheros contra la plantilla del CLI: iguales.
+- Prettier `--check` sobre los 4 ficheros: exit 0. `pnpm hr:lint-barrels`: exit 2 por avisos previos en `backend/`; 0 avisos en el diff.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/483 (rama `task/T-294`, commit 279469608).
+<!-- SECTION:NOTES:END -->
