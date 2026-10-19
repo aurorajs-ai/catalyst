@@ -3,10 +3,10 @@ id: T-294
 title: >-
   El carril local compacta el contexto con unos 17 000 tokens y no puede cerrar
   una tarea
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-19 10:38'
-updated_date: '2026-10-19 18:40'
+updated_date: '2026-10-19 18:57'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -83,4 +83,24 @@ Fuente: binario de Claude Code 2.1.303 (`~/.local/share/claude/versions/2.1.303`
 - Prettier `--check` sobre los 4 ficheros: exit 0. `pnpm hr:lint-barrels`: exit 2 por avisos previos en `backend/`; 0 avisos en el diff.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/483 (rama `task/T-294`, commit 279469608).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #483
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-19 18:57
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
