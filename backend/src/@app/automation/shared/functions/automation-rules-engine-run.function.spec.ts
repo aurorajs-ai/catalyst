@@ -296,6 +296,7 @@ describe('automationRulesEngineRun', () => {
       ['EXISTS', {}, ['', 'x'], 'held'],
       ['NOT_EXISTS', {}, [], 'not-held'],
       ['NOT_EXISTS', {}, ['x', ''], 'held'],
+      ['NOT_EXISTS', {}, ['x', null], 'held'],
       ['NOT_EXISTS', {}, ['x', 'y'], 'not-held'],
       ['EQUALS', { value: 'A' }, [], 'not-held'],
       ['EQUALS', { value: 'A' }, ['B', 'A'], 'held'],
@@ -308,6 +309,7 @@ describe('automationRulesEngineRun', () => {
       ['IN', { values: ['A', 'C'] }, ['B', 'D'], 'not-held'],
       ['NOT_IN', { values: ['A'] }, [], 'not-held'],
       ['NOT_IN', { values: ['A'] }, ['A', 'B'], 'held'],
+      ['NOT_IN', { values: ['A'] }, ['A', null], 'held'],
       ['NOT_IN', { values: ['A'] }, ['A', 'A'], 'not-held'],
     ] as const)(
       '%s %j over positions %j is %s (no positions never holds, one position is enough)',
