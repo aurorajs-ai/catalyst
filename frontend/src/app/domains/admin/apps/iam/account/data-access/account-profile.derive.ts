@@ -29,6 +29,8 @@ export interface ProfileValues {
   surname: string;
   mobile: string;
   langId: string | null;
+  /** Typed only while the email is being changed; never prefilled. */
+  currentPassword: string;
 }
 
 export function profileValuesFromAccount(
@@ -41,6 +43,7 @@ export function profileValuesFromAccount(
     surname: account?.user?.surname ?? '',
     mobile: account?.user?.mobile ?? '',
     langId: account?.user?.langId ?? null,
+    currentPassword: '',
   };
 }
 
@@ -48,6 +51,8 @@ export function profileValuesFromAccount(
 
 export interface UpdateMeProfilePayload {
   email?: string;
+  /** Present only with `email`: the server demands it for that change. */
+  currentPassword?: string;
   username?: string;
   user?: { name: string; surname: string | null; mobile: string | null; langId: string | null };
 }
@@ -55,6 +60,10 @@ export interface UpdateMeProfilePayload {
 export interface UpdateMeAvatarPayload {
   user: { avatar: string | null };
 }
+
+/** Whether `email` (trimmed) differs from what the server stores. */
+export const isEmailChange = (email: string, stored: string): boolean =>
+  email.trim().toLowerCase() !== stored.toLowerCase();
 
 const blankToNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
 
@@ -72,7 +81,10 @@ export function buildProfilePayload(
   original: ProfileValues,
 ): UpdateMeProfilePayload {
   const account: UpdateMeProfilePayload = {};
-  if (values.email.trim() !== original.email) account.email = values.email.trim().toLowerCase();
+  if (isEmailChange(values.email, original.email)) {
+    account.email = values.email.trim().toLowerCase();
+    account.currentPassword = values.currentPassword;
+  }
   if (values.username.trim() !== original.username)
     account.username = values.username.trim().toLowerCase();
   if (!hasUser) return account;

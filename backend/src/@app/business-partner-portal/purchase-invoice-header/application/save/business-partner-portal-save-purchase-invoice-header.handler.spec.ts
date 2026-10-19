@@ -73,7 +73,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   const positionCustomFieldService = { save: vi.fn() };
   const stateMover = { moveTo: vi.fn() };
   const identificationService = { main: vi.fn() };
-  const rulesEvaluationService = { main: vi.fn() };
+  const rulesEvaluationService = { identifySupplier: vi.fn(), main: vi.fn() };
   const createPosition = { main: vi.fn() };
   const updatePosition = { main: vi.fn() };
   const deletePosition = { main: vi.fn() };
@@ -250,6 +250,10 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     identificationService.main.mockImplementation(async () => {
       sequence.push('identify');
       return { isDeleted: false };
+    });
+    rulesEvaluationService.identifySupplier.mockImplementation(async () => {
+      sequence.push('identification rules');
+      return { isSupplierAssociated: false };
     });
     rulesEvaluationService.main.mockImplementation(async () => {
       sequence.push('rules');
@@ -444,6 +448,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         `position-custom-fields:${POS_NEW}`,
         `position-custom-fields:${POS_KEEP}`,
         'commit',
+        'identification rules',
         'rules',
       ]);
     });
@@ -729,13 +734,15 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   });
 
   describe('after the commit', () => {
-    it('only evaluates the rules: it neither moves the invoice nor identifies it again', async () => {
+    it('only evaluates the two rules tables, identification first: it neither moves the invoice nor identifies it again', async () => {
       await handler.main(payload(), handlerMeta);
 
+      expect(rulesEvaluationService.identifySupplier).toHaveBeenCalledTimes(1);
       expect(rulesEvaluationService.main).toHaveBeenCalledTimes(1);
       expect(stateMover.moveTo).not.toHaveBeenCalled();
       expect(identificationService.main).not.toHaveBeenCalled();
-      expect(sequence.indexOf('commit')).toBeLessThan(sequence.indexOf('rules'));
+      expect(sequence.indexOf('commit')).toBeLessThan(sequence.indexOf('identification rules'));
+      expect(sequence.indexOf('identification rules')).toBeLessThan(sequence.indexOf('rules'));
     });
 
     it('releases a BLOCKED_WITHOUT_SUPPLIER invoice that got a supplier: moves it and identifies it, without a separate evaluation', async () => {
@@ -753,6 +760,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
         'RE_IDENTIFICATION',
         account,
       );
+      expect(rulesEvaluationService.identifySupplier).not.toHaveBeenCalled();
       expect(rulesEvaluationService.main).not.toHaveBeenCalled();
     });
 

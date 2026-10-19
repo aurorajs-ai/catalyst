@@ -220,7 +220,7 @@ describe('business-partner-portal — purchase invoice state machine end to end 
   });
 
   describe('registration', () => {
-    it('seeds the seven categories and the eleven PRD states', async () => {
+    it('seeds the seven categories and the thirteen states: the eleven of the PRD and the two of extraction step 2', async () => {
       const categories = await rows(
         sql`SELECT code FROM automation_state_machine_category WHERE machine_id = ${machineId}`,
       );
@@ -230,7 +230,48 @@ describe('business-partner-portal — purchase invoice state machine end to end 
           a.localeCompare(b),
         ),
       );
-      expect(Object.keys(stateIds)).toHaveLength(11);
+      expect(Object.keys(stateIds)).toHaveLength(13);
+    });
+
+    it('puts the two step 2 states in their categories: EXTENSION_IN_PROGRESS in ENTRY, EXTENSION_FAILED in REVIEW', async () => {
+      const states = await rows(
+        sql`SELECT s.code AS code, c.code AS category
+            FROM automation_state_machine_state s
+            INNER JOIN automation_state_machine_category c ON c.id = s.category_id
+            WHERE s.machine_id = ${machineId}
+              AND s.code IN ('EXTENSION_IN_PROGRESS', 'EXTENSION_FAILED')`,
+      );
+
+      expect(
+        Object.fromEntries(states.map((state) => [state.code as string, state.category as string])),
+      ).toEqual({ EXTENSION_IN_PROGRESS: 'ENTRY', EXTENSION_FAILED: 'REVIEW' });
+    });
+
+    it('declares the five step 2 edges, each in its own mode', async () => {
+      const edges = await rows(
+        sql`SELECT f.code AS from_code, t.code AS to_code, tr.is_automatic AS is_automatic
+            FROM automation_state_machine_transition tr
+            INNER JOIN automation_state_machine_state f ON f.id = tr.from_state_id
+            INNER JOIN automation_state_machine_state t ON t.id = tr.to_state_id
+            WHERE tr.machine_id = ${machineId}
+              AND (f.code LIKE 'EXTENSION_%' OR t.code LIKE 'EXTENSION_%')`,
+      );
+
+      expect(
+        edges
+          .map(
+            (edge) => `${edge.from_code}>${edge.to_code}:${edge.is_automatic ? 'auto' : 'manual'}`,
+          )
+          .sort((a, b) => a.localeCompare(b)),
+      ).toEqual(
+        [
+          'EXTRACTED>EXTENSION_IN_PROGRESS:auto',
+          'EXTENSION_IN_PROGRESS>EXTRACTED:auto',
+          'EXTENSION_IN_PROGRESS>EXTENSION_FAILED:auto',
+          'EXTENSION_FAILED>EXTENSION_IN_PROGRESS:manual',
+          'EXTENSION_FAILED>EXTRACTED:manual',
+        ].sort((a, b) => a.localeCompare(b)),
+      );
     });
 
     it('leaves PENDING_APPROVAL reserved: no transition enters or leaves it', async () => {

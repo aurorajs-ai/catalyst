@@ -3,9 +3,9 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **17**
+- Reglas totales: **18**
   - Activas: 12
-  - Derogadas: 5
+  - Derogadas: 6
   - Propuestas: 0
 - Archivos: 12
 
@@ -15,10 +15,11 @@
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/types-acl.md) |
 | `HR-ARTIFACTS-001` | Un artefacto generado no se versiona sin puerta de deriva |  |  | `active` | `informational` | 2026-09-16 | [link](../../cliter/harness-rules/generated-artifacts.md) |
-| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-004` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-004` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-005` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-10-18 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `derogated` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-BRIDGES-002` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas |  |  | `derogated` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-BRIDGES-003` | Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional |  |  | `active` | `blocking` | 2026-10-12 | [link](../../cliter/harness-rules/bridges.md) |

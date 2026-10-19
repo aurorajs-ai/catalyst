@@ -93,7 +93,7 @@ export function writeBackupConfig(dir: string, provider = 'coolify'): string {
     path,
     [
       'project: { name: demo, repo: org/demo }',
-      `server: { host: 203.0.113.10, plan: Default, ssh: { user: root, private_key: ${keyPath} } }`,
+      `server: { host: 203.0.113.10, ssh: { user: root, private_key: ${keyPath} } }`,
       'deployment:',
       `  provider: ${provider}`,
       '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',

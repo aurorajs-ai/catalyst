@@ -128,11 +128,11 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
       join(checkout, 'cliter', 'harness-rules-index.json'),
       JSON.stringify({
         byId: {
-          // HR-BARRELS-004 governs the deep-path check today (HR-BARRELS-001
-          // was derogated in its favor — task 5.1/5.7 — and its successor
-          // HR-BARRELS-003 was in turn derogated by T-45); this fixture
-          // mirrors the real catalog shape rather than a retired id.
-          'HR-BARRELS-004': { severity: 'informational', state: 'active' },
+          // HR-BARRELS-005 governs the deep-path check today (HR-BARRELS-001
+          // was derogated in its favor — task 5.1/5.7 — and its successors
+          // HR-BARRELS-003 and -004 were in turn derogated by T-45 and T-235);
+          // this fixture mirrors the real catalog shape rather than a retired id.
+          'HR-BARRELS-005': { severity: 'informational', state: 'active' },
           'HR-BARRELS-002': { severity: 'blocking', state: 'active' },
         },
       }),
@@ -150,7 +150,7 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
 
     offender = join(checkout, 'backend', 'src', '@app', 'other', 'consumer.ts');
     mkdirSync(dirname(offender), { recursive: true });
-    // Deep-path import instead of the module barrel — an HR-BARRELS-004 finding.
+    // Deep-path import instead of the module barrel — an HR-BARRELS-005 finding.
     writeFileSync(offender, "import { thing } from '@app/bc/mod/thing';\n");
   });
 
@@ -162,7 +162,7 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
     });
 
     assert.equal(run.status, 0, `hook exited ${run.status}: ${run.stderr}`);
-    assert.match(run.stdout, /HR-BARRELS-004/);
+    assert.match(run.stdout, /HR-BARRELS-005/);
     assert.match(run.stdout, /@app\/bc\/mod\/thing/);
   });
 });
@@ -173,17 +173,17 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
  * that id and replaced it with `HR-BARRELS-003` for the same deep-path
  * check — the shared script was re-pointed in 5.5, but the hook was not.
  * `HR-BARRELS-003` was itself later derogated and replaced by
- * `HR-BARRELS-004` (T-45).
+ * `HR-BARRELS-004` (T-45), itself replaced by `HR-BARRELS-005` (T-235).
  *
  * This fixture mirrors the REAL current catalog shape (HR-BARRELS-001 and
- * HR-BARRELS-003 both derogated, HR-BARRELS-004 active/informational), not
+ * HR-BARRELS-003 and -004 all derogated, HR-BARRELS-005 active/informational), not
  * the older fixture above (which fakes 001 as still active and therefore
  * stays green regardless of this bug). Under the current catalog, an
  * unfixed hook reads `rule001.state === 'active'` as false, `findings001`
  * becomes `[]`, and the hook goes silent — this is the false negative the
  * task describes.
  */
-describe('the hook process, under the current catalog (HR-BARRELS-001 and HR-BARRELS-003 derogated, HR-BARRELS-004 active)', () => {
+describe('the hook process, under the current catalog (HR-BARRELS-001, -003 and -004 derogated, HR-BARRELS-005 active)', () => {
   let checkout: string;
   let elsewhere: string;
   let offender: string;
@@ -201,7 +201,8 @@ describe('the hook process, under the current catalog (HR-BARRELS-001 and HR-BAR
           'HR-BARRELS-001': { severity: 'informational', state: 'derogated' },
           'HR-BARRELS-002': { severity: 'blocking', state: 'active' },
           'HR-BARRELS-003': { severity: 'informational', state: 'derogated' },
-          'HR-BARRELS-004': { severity: 'informational', state: 'active' },
+          'HR-BARRELS-004': { severity: 'informational', state: 'derogated' },
+          'HR-BARRELS-005': { severity: 'informational', state: 'active' },
         },
       }),
     );
@@ -219,11 +220,11 @@ describe('the hook process, under the current catalog (HR-BARRELS-001 and HR-BAR
     offender = join(checkout, 'backend', 'src', '@app', 'other', 'consumer.ts');
     mkdirSync(dirname(offender), { recursive: true });
     // Deep-path import instead of the module barrel — a deep-path finding,
-    // governed today by HR-BARRELS-004, not the derogated HR-BARRELS-001/-003.
+    // governed today by HR-BARRELS-005, not the derogated HR-BARRELS-001/-003/-004.
     writeFileSync(offender, "import { thing } from '@app/bc/mod/thing';\n");
   });
 
-  it('still reports the deep-path violation, attributed to HR-BARRELS-004', () => {
+  it('still reports the deep-path violation, attributed to HR-BARRELS-005', () => {
     const run = spawnSync(process.execPath, ['--import', 'tsx', HOOK], {
       input: JSON.stringify({ tool_input: { file_path: offender } }),
       env: { ...process.env, CLAUDE_PROJECT_DIR: elsewhere },
@@ -231,7 +232,7 @@ describe('the hook process, under the current catalog (HR-BARRELS-001 and HR-BAR
     });
 
     assert.equal(run.status, 0, `hook exited ${run.status}: ${run.stderr}`);
-    assert.match(run.stdout, /HR-BARRELS-004/);
+    assert.match(run.stdout, /HR-BARRELS-005/);
     assert.match(run.stdout, /@app\/bc\/mod\/thing/);
   });
 });

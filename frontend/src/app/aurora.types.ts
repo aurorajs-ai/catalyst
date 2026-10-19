@@ -4521,6 +4521,7 @@ export type IamUpdateBoundedContextsInput = {
 };
 
 export type IamUpdateMeAccountInput = {
+  currentPassword?: InputMaybe<Scalars['GraphQLString']['input']>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   user?: InputMaybe<IamUpdateMeUserInput>;
   username?: InputMaybe<Scalars['GraphQLString']['input']>;

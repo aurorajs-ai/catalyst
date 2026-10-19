@@ -9,6 +9,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from '.
 import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from './business-partner-portal-purchase-invoice-header-rules-evaluation.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-supplier-identification-rules-engine.registration.js';
 
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () => {
   const INVOICE_ID = 'invoice-1';
@@ -217,21 +218,113 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     expect(recorder.main.mock.calls[0][0]).toBe(result);
   });
 
-  it('reports a succeeded DELETE and a succeeded ASSOCIATE_TO_SUPPLIER, and ignores failed ones', async () => {
-    evaluator.evaluate.mockResolvedValue(
-      resultOf(action('DELETE'), action('ASSOCIATE_TO_SUPPLIER')),
+  it('reports a succeeded DELETE and ignores a failed one', async () => {
+    evaluator.evaluate.mockResolvedValue(resultOf(action('DELETE')));
+    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({ isDeleted: true });
+
+    evaluator.evaluate.mockResolvedValue(resultOf(action('DELETE', 'failed')));
+    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({ isDeleted: false });
+  });
+
+  it('does not report the association: only the identification evaluation does', async () => {
+    evaluator.evaluate.mockResolvedValue(resultOf(action('ASSOCIATE_TO_SUPPLIER')));
+
+    expect(await service.main({ invoiceId: INVOICE_ID })).not.toHaveProperty(
+      'isSupplierAssociated',
     );
-    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({
-      isDeleted: true,
-      isSupplierAssociated: true,
+  });
+
+  describe('identifySupplier()', () => {
+    it('evaluates the identification entity type and records the trace inside ONE transaction, with the same transaction options', async () => {
+      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+      await service.identifySupplier({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
+
+      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+      expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
+      const [entityType, item, options] = evaluator.evaluate.mock.calls[0];
+      expect(entityType).toBe(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
+      );
+      expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
+      expect(options).toEqual({ auditing: null, transaction: tx });
+      expect(recorder.main.mock.calls[0][2].repositoryOptions).toEqual({
+        auditing: null,
+        transaction: tx,
+      });
     });
 
-    evaluator.evaluate.mockResolvedValue(
-      resultOf(action('DELETE', 'failed'), action('ASSOCIATE_TO_SUPPLIER', 'failed')),
-    );
-    expect(await service.main({ invoiceId: INVOICE_ID })).toMatchObject({
-      isDeleted: false,
-      isSupplierAssociated: false,
+    it('hands the result to the recorder with the account of the handler meta, null when the system acted', async () => {
+      const result = resultOf(action('ASSOCIATE_TO_SUPPLIER'));
+      evaluator.evaluate.mockResolvedValue(result);
+
+      await service.identifySupplier({
+        invoiceId: INVOICE_ID,
+        handlerMeta: { currentAccount: { id: 'account-1' } } as any,
+      });
+      await service.identifySupplier({ invoiceId: INVOICE_ID });
+
+      expect(recorder.main.mock.calls[0][0]).toBe(result);
+      expect(recorder.main.mock.calls[0][1]).toBe('account-1');
+      expect(recorder.main.mock.calls[1][1]).toBeNull();
+    });
+
+    it('reports isSupplierAssociated only for a succeeded ASSOCIATE_TO_SUPPLIER', async () => {
+      evaluator.evaluate.mockResolvedValue(resultOf(action('ASSOCIATE_TO_SUPPLIER')));
+      expect(await service.identifySupplier({ invoiceId: INVOICE_ID })).toMatchObject({
+        isSupplierAssociated: true,
+      });
+
+      evaluator.evaluate.mockResolvedValue(resultOf(action('ASSOCIATE_TO_SUPPLIER', 'failed')));
+      expect(await service.identifySupplier({ invoiceId: INVOICE_ID })).toMatchObject({
+        isSupplierAssociated: false,
+      });
+
+      evaluator.evaluate.mockResolvedValue(resultOf());
+      expect(await service.identifySupplier({ invoiceId: INVOICE_ID })).toMatchObject({
+        isSupplierAssociated: false,
+      });
+    });
+
+    it('returns the evaluation result', async () => {
+      const result = resultOf(action('ASSOCIATE_TO_SUPPLIER'));
+      evaluator.evaluate.mockResolvedValue(result);
+
+      expect((await service.identifySupplier({ invoiceId: INVOICE_ID })).result).toBe(result);
+    });
+
+    it('runs no post-commit effect, whatever the result holds: no state notice, hold release, PDF forward, file deletion nor second read', async () => {
+      findInvoiceService.main
+        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-extracted', state: extracted })
+        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-held', state: inReview });
+      evaluator.evaluate.mockResolvedValue(
+        resultOf(
+          { ...action('HOLD'), output: { days: 3 } },
+          { ...action('FORWARD_PDF'), output: { recipients: ['a@x.test'] } },
+          {
+            ...action('DELETE'),
+            output: { deletedSupplierDocument: { supplierDocumentId: 'doc-1' } },
+          },
+        ),
+      );
+
+      await service.identifySupplier({ invoiceId: INVOICE_ID });
+
+      expect(findInvoiceService.main).toHaveBeenCalledTimes(1);
+      expect(stateEnteredService.main).not.toHaveBeenCalled();
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+    });
+
+    it('commits nothing when recording the trace fails', async () => {
+      recorder.main.mockRejectedValue(new Error('trace failed'));
+
+      await expect(service.identifySupplier({ invoiceId: INVOICE_ID })).rejects.toThrow(
+        'trace failed',
+      );
+
+      expect(sequence).not.toContain('commit');
     });
   });
 

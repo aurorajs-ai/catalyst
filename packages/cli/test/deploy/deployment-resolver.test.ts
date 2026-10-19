@@ -27,13 +27,12 @@ function makeIo(files: Record<string, string> = {}): DeploymentResolverIo {
 }
 
 function target(overrides: Partial<TargetConfig> = {}): TargetConfig {
-  return { dnsRecordType: 'A', ...overrides };
+  return { ...overrides };
 }
 
 function makeServer(overrides: Partial<ServerConfig> = {}): ServerConfig {
   return {
     host: '203.0.113.10',
-    plan: '',
     ssh: { privateKey: KEY, user: 'root' },
     ...overrides,
   };
@@ -81,13 +80,6 @@ function makeConfig(
   };
 }
 
-function pleskConfig(config: Partial<AuroraConfig['deployment']>, backups?: EnvironmentBackupsConfig): AuroraConfig {
-  return makeConfig({
-    deployment: { provider: 'plesk', ...config },
-    overrides: { prod: { backups } },
-  });
-}
-
 function errorOf(action: () => unknown): string {
   try {
     action();
@@ -99,10 +91,6 @@ function errorOf(action: () => unknown): string {
 }
 
 function coolifyServers(result: ResolvedDeployment) {
-  if (result.provider !== 'coolify') {
-    throw new Error('expected the coolify provider');
-  }
-
   return result.servers;
 }
 
@@ -123,22 +111,18 @@ describe('resolveDeployment', () => {
 
   function resolveBackups(config: AuroraConfig) {
     const result = resolveDeployment(config, ['prod'], io);
-    if (result.provider !== 'coolify') {
-      throw new Error('expected the coolify provider');
-    }
-
     return result;
   }
 
   describe('provider', () => {
-    it('names the key and both accepted values when the provider is missing', () => {
+    it('names the key and the accepted value when the provider is missing', () => {
       const message = errorOf(() =>
         resolveDeployment(makeConfig({ deployment: {} }), ['prod'], io),
       );
 
       expect(message).to.include('deployment.provider');
-      expect(message).to.include('plesk');
       expect(message).to.include('coolify');
+      expect(message).to.not.include('plesk');
     });
 
     it('fails when the whole deployment section is missing', () => {
@@ -160,18 +144,23 @@ describe('resolveDeployment', () => {
       );
 
       expect(message).to.include('azure');
-      expect(message).to.include('plesk');
       expect(message).to.include('coolify');
+      expect(message).to.not.include('plesk');
     });
 
-    it('resolves plesk without validating any Coolify key', () => {
-      const result = resolveDeployment(
-        makeConfig({ deployment: { provider: 'plesk' } }),
-        ['prod'],
-        io,
+    it('rejects plesk as an unknown provider, naming the key, the found value and coolify', () => {
+      const message = errorOf(() =>
+        resolveDeployment(
+          makeConfig({ deployment: { provider: 'plesk' } }),
+          ['prod'],
+          io,
+        ),
       );
 
-      expect(result).to.deep.equal({ provider: 'plesk' });
+      expect(message).to.include('deployment.provider');
+      expect(message).to.include('(found "plesk")');
+      expect(message).to.include('Accepted values: coolify.');
+      expect(message).to.not.include('Plesk projects');
     });
   });
 
@@ -402,7 +391,6 @@ describe('resolveDeployment', () => {
 
       expect(result).to.deep.equal({
         dnsProvider: undefined,
-        provider: 'coolify',
         servers: [
           {
             admin: { email: 'ops@example.com', username: 'admin' },
@@ -625,7 +613,7 @@ describe('resolveDeployment', () => {
 
       const result = resolveDeployment(makeConfig({ deployment }), ['prod'], io);
 
-      expect(result.provider === 'coolify' && result.dnsProvider).to.equal('ionos');
+      expect(result.dnsProvider).to.equal('ionos');
     });
 
     it('rejects a dns_zone when no dns provider is declared', () => {
@@ -840,17 +828,6 @@ describe('resolveDeployment', () => {
       expect(environmentsOf(result).map((env) => env.name)).to.deep.equal([
         'dev',
       ]);
-    });
-
-    it('leaves plesk untouched by the application validation', () => {
-      const config = makeConfig({
-        deployment: { dns: { provider: 'cloudflare' }, provider: 'plesk' },
-        overrides: { prod: { back: undefined, front: undefined } },
-      });
-
-      expect(resolveDeployment(config, ['prod'], io)).to.deep.equal({
-        provider: 'plesk',
-      });
     });
   });
 
@@ -1079,33 +1056,6 @@ describe('resolveDeployment', () => {
 
         expect(message).to.include('environments.prod.backups.schedule');
         expect(message).to.include('environments.prod.backups.retention_days');
-      });
-    });
-
-    describe('the plesk provider', () => {
-      it('rejects an environment backups declaration, naming the key and the coolify provider', () => {
-        const message = errorOf(() => resolveDeployment(pleskConfig({}, schedule), ['prod'], io));
-
-        expect(message).to.include('environments.prod.backups');
-        expect(message).to.include('coolify');
-      });
-
-      it('rejects a deployment.backups declaration', () => {
-        const message = errorOf(() =>
-          resolveDeployment(pleskConfig({ backups: { destination: destinations.s3 } }), ['prod'], io),
-        );
-
-        expect(message).to.include('deployment.backups');
-      });
-
-      it('ignores a backups block of an environment that is not selected', () => {
-        const config = makeConfig({
-          deployment: { provider: 'plesk' },
-          envs: { dev: makeServer(), prod: makeServer() },
-          overrides: { prod: { backups: schedule } },
-        });
-
-        expect(resolveDeployment(config, ['dev'], io)).to.deep.equal({ provider: 'plesk' });
       });
     });
 

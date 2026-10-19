@@ -8,8 +8,6 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 // #region customizations
-// Leaf import, not the `shared` barrel: the edition service reaches the identification services, and
-// a barrel import would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 // #endregion
@@ -38,7 +36,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-007
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-016
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
    */
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.updated')
   @ApplySchema({

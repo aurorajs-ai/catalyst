@@ -26,6 +26,7 @@
         "managedRecordLocked": "Este registro está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
         "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
         "wrongCurrentPassword": "La contraseña actual no es correcta",
+        "currentPasswordRequired": "Para cambiar el correo electrónico es necesaria la contraseña actual",
         "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",
         "avatarMalformed": "La foto no es una imagen válida",
         "avatarInvalidType": "El tipo de foto {mimetype} no está permitido. Use PNG, JPEG o WebP",

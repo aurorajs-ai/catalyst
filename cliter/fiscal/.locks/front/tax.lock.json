@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/index.ts"
     },
     {
-      "integrity": "sha1:deb29035ce92b954a42e752236600f95ad301823",
+      "integrity": "sha1:42d0da8951426d8096c85ff5cc681db459ee8dd4",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-detail.component.ts"
     },
     {
@@ -95,6 +95,10 @@
     {
       "integrity": "sha1:fbfe8a46c11d896a5d8d7d0bd8757ce50fee0c30",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/tax-position.list-config.ts"
+    },
+    {
+      "integrity": "sha1:68e5b0b5328b3dfd5e315b5405772146f1ab05ac",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/index.ts"
     }
   ],
   "version": "0.2.0"

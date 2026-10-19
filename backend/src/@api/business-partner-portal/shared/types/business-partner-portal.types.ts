@@ -8,4 +8,7 @@ export enum BusinessPartnerKeysEnum {
   BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID = 'businessPartnerPortal.iamProvisioning.contactRoleId',
   BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID = 'businessPartnerPortal.iamProvisioning.oAuthClientId',
   BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID = 'businessPartnerPortal.iamProvisioning.parentTenantId',
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD = 'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_MODEL = 'businessPartnerPortal.extractionStepTwo.model',
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE = 'businessPartnerPortal.extractionStepTwo.batchMode',
 }

@@ -34,7 +34,7 @@ import {
   deleteMutation as stateMachineTransitionRoleDeleteMutation,
   getQuery as stateMachineTransitionRoleGetQuery,
   insertMutation as stateMachineTransitionRoleInsertMutation,
-} from '../../state-machine-transition-role/data-access/state-machine-transition-role.graphql';
+} from '../../state-machine-transition-role/data-access';
 import { STATE_MACHINE_TRANSITION_DETAIL_CONFIG } from '../data-access/state-machine-transition.detail-config';
 import { STATE_MACHINE_TRANSITION_LIST_CONFIG } from '../data-access/state-machine-transition.list-config';
 import { StateMachineTransitionFormComponent } from './state-machine-transition-form.component';

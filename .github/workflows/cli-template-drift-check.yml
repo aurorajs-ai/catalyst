@@ -48,7 +48,6 @@ on:
       - '.prettierrc'
       - 'CLAUDE.md'
       - 'commitlint.config.js'
-      - 'nginx.conf'
       - '.github/workflows/cli-template-drift-check.yml'
 
 env:

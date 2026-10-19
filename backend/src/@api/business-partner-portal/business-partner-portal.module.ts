@@ -34,20 +34,58 @@ import {
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
 // its create + update handlers. The state machine registration declares the invoice lifecycle at
 // boot; the state-entered service decides what entering a state implies (the review notice) and is
-// consumed by the transition handler. The rules engine registration declares the invoice's fields
-// and actions at boot; the rules evaluation service runs one execution on an invoice (evaluation +
-// trace in one transaction, state effects after the commit) for the identification pipeline and the
-// update handler.
+// consumed by the transition handler. Two rules-engine registrations declare the invoice's two
+// tables at boot (supplier identification, with `ASSOCIATE_TO_SUPPLIER` only, and business), sharing
+// the fields the fields service declares once; the rules evaluation service runs one execution of
+// either table on an invoice (evaluation + trace in one transaction, state effects after the commit
+// for the business table) for the identification pipeline and the update handler. Hold action
+// (T-137): the release job, its producer and the releaser the job and the manual `releaseHold`
+// operation share. Review screen (T-154): the reads behind the derivation shared by the preview and
+// the save. State mover: the transaction body of the transition operation, shared with the
+// identification pipeline. Edition: the edition shared by update-by-id and the review save.
 import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
+  BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService,
   BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
   BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
   BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+  BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
+  BusinessPartnerPortalPurchaseInvoiceReviewContextService,
+  BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 // Records the actions of one rules-engine execution in the invoice trace; the evaluation service
 // calls it in the same transaction as `evaluate()`.
 import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
+// Invoice creation and post-commit flow of an extracted document.
+import {
+  BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
+  BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService,
+} from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
+// Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
+// the listener that releases blocked invoices when a supplier reaches the master).
+import {
+  BusinessPartnerPortalBusinessPartnerReleasedListener,
+  BusinessPartnerPortalPurchaseInvoiceDuplicateService,
+  BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
+  BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+  BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService,
+  BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+} from '@app/business-partner-portal/shared/purchase-invoice-identification/index.js';
+// Tax validation: the identification step that matches the read taxes with the fiscal catalog and
+// checks the arithmetic of the invoice.
+import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/index.js';
+// Mailbox ingestion (PRD F1): scheduler, worker and the service the worker runs.
+import {
+  BusinessPartnerPortalMailboxIngestionScheduler,
+  BusinessPartnerPortalMailboxIngestionService,
+  BusinessPartnerPortalMailboxIngestionWorker,
+} from '@app/business-partner-portal/shared/mailbox-ingestion/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
@@ -57,41 +95,17 @@ import { BusinessPartnerPortalQueueModule } from '@config/bullmq/index.js';
 // Mailbox reading port (PRD F1): the composition point binds its adapters; this BC only injects
 // the abstract MailboxReaderService and never names an adapter.
 import { MailboxReaderModule } from '@config/mailbox/index.js';
-// Invoice creation and post-commit flow of an extracted document. Imported by their leaf files, not
-// through the `shared` barrel: see purchase-invoice-extraction/index.ts for the cycle it avoids.
-import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
-// State mover: the transaction body of the transition operation, shared with the identification
-// pipeline; imported by its leaf file (it is not part of the `shared` barrel, see D2 of the change).
-// Hold action (T-137): the release job and its producer, and the releaser that the job and the
-// manual `releaseHold` operation share. Leaf imports, like the state mover below.
-import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release-producer.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-pdf-forwarder.service.js';
-// Review screen (T-154): the edition shared by update-by-id and the review save, and the reads
-// behind the derivation shared by the preview and the save. Leaf imports, for the same cycle reason.
-import { BusinessPartnerPortalPurchaseInvoiceHeaderEditionService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-edition.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceReviewContextService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-review-context.service.js';
-// Invoice identification (resolve, verdict, the pipeline that chains them, the master-data copy and
-// the listener that releases blocked invoices when a supplier reaches the master). Leaf imports, for
-// the same cycle reason as above.
-import { BusinessPartnerPortalBusinessPartnerReleasedListener } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-business-partner-released.listener.js';
-import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-resolve.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceIdentificationService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-identification.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from '@app/business-partner-portal/shared/purchase-invoice-identification/business-partner-portal-purchase-invoice-master-data-copy.service.js';
-// Tax validation: the identification step that matches the read taxes with the fiscal catalog and
-// checks the arithmetic of the invoice. Leaf import, for the same cycle reason as above.
-import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '@app/business-partner-portal/shared/purchase-invoice-tax-validation/business-partner-portal-purchase-invoice-tax-validation.service.js';
-// Mailbox ingestion (PRD F1): scheduler, worker and the service the worker runs. Leaf imports, for
-// the same cycle reason as above (the folder barrel exports only its pure pieces).
-import { BusinessPartnerPortalMailboxIngestionScheduler } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.scheduler.js';
-import { BusinessPartnerPortalMailboxIngestionService } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.service.js';
-import { BusinessPartnerPortalMailboxIngestionWorker } from '@app/business-partner-portal/shared/mailbox-ingestion/business-partner-portal-mailbox-ingestion.worker.js';
-// SAP supplier projection (T-157). Leaf-folder import, like the identification services above.
+// Extraction step 2 (T-276): the job and its producer, the services that rebuild its context from
+// persisted data and apply its answer, and the required-fields check of the identification pipeline.
+// Leaf imports: the folder barrel exports only its pure pieces.
+import { BusinessPartnerPortalExtractionStepTwoContextService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.js';
+import { BusinessPartnerPortalExtractionStepTwoCurrentValuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-current-values.service.js';
+import { BusinessPartnerPortalExtractionStepTwoDecisionService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-decision.service.js';
+import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
+import { BusinessPartnerPortalExtractionStepTwoWriterService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.js';
+import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
+import { BusinessPartnerPortalRequiredExtractionFieldsService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
+// SAP supplier projection (T-157).
 import {
   BusinessPartnerPortalSapSupplierProjectionService,
   BusinessPartnerPortalSapSupplierPullListener,
@@ -239,6 +253,15 @@ import {
     BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     BusinessPartnerPortalPurchaseInvoiceIdentificationService,
+    // Extraction step 2: enqueued by the state-entered service, run by the worker, resumed through
+    // the identification service; the required check runs on every pass of the pipeline.
+    BusinessPartnerPortalExtractionStepTwoProducerService,
+    BusinessPartnerPortalExtractionStepTwoDecisionService,
+    BusinessPartnerPortalExtractionStepTwoCurrentValuesService,
+    BusinessPartnerPortalExtractionStepTwoContextService,
+    BusinessPartnerPortalExtractionStepTwoWriterService,
+    BusinessPartnerPortalRequiredExtractionFieldsService,
+    BusinessPartnerPortalExtractionStepTwoWorker,
     BusinessPartnerPortalBusinessPartnerReleasedListener,
     // SAP supplier projection: one service, reached by the event projector and the delta pull.
     BusinessPartnerPortalSapSupplierProjectionService,
@@ -254,7 +277,9 @@ import {
     BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
     BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker,
     BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration,
+    BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration,
     BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
     BusinessPartnerPortalSupplierLegalEntityConditionService,
     // Effective extraction profile of an invoice (global, legal entity, supplier merged at read time).

@@ -10,6 +10,7 @@ import {
   buildProfilePayload,
   failedPasswordRules,
   isAllowedAvatarFile,
+  isEmailChange,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PASSWORD_RULES,
@@ -25,6 +26,7 @@ const values = (overrides: Partial<ProfileValues> = {}): ProfileValues => ({
   surname: 'López',
   mobile: '600123123',
   langId: 'lang-es',
+  currentPassword: '',
   ...overrides,
 });
 
@@ -44,6 +46,7 @@ describe('profileValuesFromAccount', () => {
       surname: 'López',
       mobile: '600',
       langId: 'lang-es',
+      currentPassword: '',
     });
   });
 
@@ -55,6 +58,7 @@ describe('profileValuesFromAccount', () => {
       surname: '',
       mobile: '',
       langId: null,
+      currentPassword: '',
     });
     expect(
       profileValuesFromAccount({
@@ -77,9 +81,26 @@ describe('buildProfilePayload', () => {
     expect(payload).toEqual({
       email: 'new@example.com',
       username: 'new',
+      currentPassword: '',
       user: { name: 'Ana', surname: 'López', mobile: '600123123', langId: 'lang-es' },
     });
     expect(JSON.stringify(payload)).not.toMatch(/"(id|accountId|roleIds|tenantIds|password)"/);
+  });
+
+  it('sends currentPassword with a changed email, and only then', () => {
+    const changed = buildProfilePayload(
+      values({ email: 'new@example.com', currentPassword: 'Secret-1!' }),
+      true,
+      values(),
+    );
+    const unchanged = buildProfilePayload(
+      values({ username: 'new', currentPassword: 'Secret-1!' }),
+      true,
+      values(),
+    );
+
+    expect(changed.currentPassword).toBe('Secret-1!');
+    expect(unchanged).not.toHaveProperty('currentPassword');
   });
 
   it('does not touch the photo: a profile save leaves user.avatar out', () => {
@@ -135,7 +156,7 @@ describe('buildProfilePayload', () => {
   it('omits the user block for an account that has no user', () => {
     const payload = buildProfilePayload(values({ email: 'new@example.com' }), false, values());
 
-    expect(payload).toEqual({ email: 'new@example.com' });
+    expect(payload).toEqual({ email: 'new@example.com', currentPassword: '' });
   });
 });
 
@@ -223,5 +244,17 @@ describe('blobToDataUri', () => {
     const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
 
     await expect(blobToDataUri(blob)).resolves.toBe('data:image/png;base64,AQID');
+  });
+});
+
+describe('isEmailChange', () => {
+  it('is true only when the trimmed email differs from the stored one', () => {
+    expect(isEmailChange('new@example.com', 'ana@example.com')).toBe(true);
+    expect(isEmailChange('  ana@example.com ', 'ana@example.com')).toBe(false);
+  });
+
+  it('ignores case, as the payload lowercases the email the backend then stores', () => {
+    expect(isEmailChange('Ana@Example.com', 'ana@example.com')).toBe(false);
+    expect(isEmailChange('Ana@Example.com', 'Ana@Example.com')).toBe(false);
   });
 });

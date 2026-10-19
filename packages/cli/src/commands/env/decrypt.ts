@@ -2,7 +2,7 @@ import { Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
 import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveEnvironments } from '../../deploy/domain/plan-builder.js';
+import { resolveEnvironments } from '../../deploy/domain/environments.js';
 import { executeSops } from '../../deploy/domain/sops.js';
 
 export default class Decrypt extends Command {
