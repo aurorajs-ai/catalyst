@@ -1,0 +1,7 @@
+{
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "Use the Conventional Commits format: type(scope): subject. Allowed types: feat, fix, refactor, docs, style, test, chore, perf, ci, build, revert. The header has at most 100 characters. Each body line has at most 100 characters. Write the message in English."
+    }
+  ]
+}

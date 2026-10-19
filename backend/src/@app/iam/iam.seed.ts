@@ -235,6 +235,45 @@ export const permissions = [
   },
   /* #endregion iam.role */
 
+  /* #region iam.permissionRole */
+  {
+    id: '869a8853-0aaa-531a-ae8e-a8cf4f353955',
+    name: 'iam.permissionRole.access',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '3fa3d04c-fa0c-5102-b9d9-c3ba1c96423c',
+    name: 'iam.permissionRole.get',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '68de3bc7-40c1-580d-9bc3-15e21f873262',
+    name: 'iam.permissionRole.create',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'ccbff8f1-d6d5-5ec2-bcef-63727bdfd4a9',
+    name: 'iam.permissionRole.update',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '545ebd7b-2beb-5503-8047-60100ca578fd',
+    name: 'iam.permissionRole.upsert',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '618075db-3481-5fbb-9fe2-d0e1bd61ab24',
+    name: 'iam.permissionRole.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  /* #endregion iam.permissionRole */
+
   /* #region iam.tenant */
   {
     id: '6b29c844-5de1-56f2-8031-95dee98584b1',
