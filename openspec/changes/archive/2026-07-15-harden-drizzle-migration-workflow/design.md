@@ -60,7 +60,7 @@ Hallazgo empírico que acota el alcance (probado con rol restringido en Postgres
 
 ### D5 — Limpieza `.env`: eliminar los residuos Sequelize
 
-`DATABASE_SYNCHRONIZE`, `DATABASE_SYNCHRONIZE_ALTER`, `DATABASE_DIALECT`, `DATABASE_STORAGE`, `DATABASE_SOCKET` — cero referencias en core-back (verificado por grep). Se eliminan de `backend/.env` local y de cualquier plantilla trackeada (`.env.example`/SOPS — inventariar en apply). Se añade `DATABASE_MIGRATE_ON_BOOT=true` comentado con su propósito, y se documentan (comentadas, sin valor activo) `DATABASE_MIGRATIONS_SCHEMA`/`DATABASE_MIGRATIONS_TABLE` (D9). `DATABASE_LOGGIN` se conserva (logger drizzle vivo).
+`DATABASE_SYNCHRONIZE`, `DATABASE_SYNCHRONIZE_ALTER`, `DATABASE_DIALECT`, `DATABASE_STORAGE`, `DATABASE_SOCKET` — cero referencias en core-back (verificado por grep). Se eliminan de `backend/.env` local y de cualquier plantilla trackeada (`.env.example`/SOPS — inventariar en apply). Se añade `DATABASE_MIGRATE_ON_BOOT=true` comentado con su propósito, y se documentan (comentadas, sin valor activo) `DATABASE_MIGRATIONS_SCHEMA`/`DATABASE_MIGRATIONS_TABLE` (D9). `DATABASE_LOGGING` se conserva (logger drizzle vivo).
 
 ### D6 — CI drift-check como workflow propio sobre paths de esquema
 

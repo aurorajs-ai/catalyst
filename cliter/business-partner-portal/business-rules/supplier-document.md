@@ -581,7 +581,7 @@ El alta de un documento recibido pasa siempre por `BusinessPartnerPortalSupplier
 
 | Campo     | Valor |
 | --------- | ----- |
-| Estado    | `active` |
+| Estado    | `derogated` |
 | Severidad | `blocking` |
 | Origen    | `openspec/changes/archive/2026-10-05-resolve-scaffold-additional-apis/proposal.md` |
 
@@ -626,6 +626,9 @@ Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devu
 
 ---
 
+### Derogación
+
+Derogada el 2026-10-19 a partir del cambio archivado `openspec/changes/archive/2026-10-19-scope-tenant-constraint-relations/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-BPP-SUPPLIER-DOCUMENT-011 — Los endpoints tenant de supplier-document se autorizan con permisos de portal propios (`tenantSupplierDocument.*`), separados de los de administración
 
 | Campo     | Valor |
@@ -1300,3 +1303,66 @@ El borrado del documento se parte en dos pasos que se pueden llamar por separado
 - **BR-BPP-PURCHASE-INVOICE-HEADER-021** — el borrado en cascada de la factura.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — la factura es dueña del documento `LINKED`.
 - **BR-BPP-SUPPLIER-DOCUMENT-019** — borrado directo del documento.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-021 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-010: las lecturas tenant devuelven solo documentos del tenant del llamante; el framework rechaza con 400 cualquier relación porque el módulo no declara relaciones atravesables, y la columna interna `notes` no se puede filtrar, ordenar ni agregar y nunca sale en la respuesta
+
+| Campo     | Valor                                                                                |
+| --------- | ------------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                             |
+| Severidad | `blocking`                                                                           |
+| Origen    | `openspec/changes/archive/2026-10-19-scope-tenant-constraint-relations/proposal.md`  |
+
+### Enunciado
+
+Las lecturas `tenant/paginate` y `tenant/find-by-id` de `supplier-document` devuelven solo documentos cuyo `tenantId` está en los `dTenants` de quien llama; los documentos de otro tenant y los de `tenantId` nulo nunca aparecen. `@TenantConstraint` rechaza con 400 `Errors.TenantScopeQueryRejected` cualquier relación en la `query` o el `constraint` (el módulo no declara ninguna atravesable) y cualquier forma mal formada; la columna interna `notes` no se puede filtrar, ordenar ni agregar (400 `businessPartnerPortal.error.tenantReadStatementNotAllowed`) y nunca sale en la respuesta. Un filtro, una ordenación o una agregación sobre otra columna propia sí se admiten.
+
+### Casos exhaustivos
+
+| #   | Petición | Resultado |
+| --- | -------- | --------- |
+| 1   | Documento del tenant de quien llama | Se devuelve, sin `notes`; `find-by-id` devuelve además `file.url` firmada (BR-BPP-SUPPLIER-DOCUMENT-004) |
+| 2   | Documento de otro tenant | `paginate` no lo incluye; `find-by-id` responde not-found |
+| 3   | Documento con `tenantId` nulo (`nullable: false`) | Igual que el caso 2 |
+| 4   | Cuenta con `dTenants = []` | Página vacía |
+| 5   | `constraint` del cliente que nombra otro tenant | Estrecha el resultado y nunca lo amplía (se combina con AND) |
+| 6   | `where` u `order` sobre una columna propia distinta de `notes` | Se acepta |
+| 7   | `aggregation` (`fields`, `groupBy`) sobre una columna propia distinta de `notes` | Se acepta |
+| 8   | Cualquier relación en `where` (también bajo `and`/`or`/`not`), en `relations`, en una ruta con punto de `order` o de `aggregation`, en `query` o en `constraint` | 400 `Errors.TenantScopeQueryRejected`; el módulo no declara relaciones atravesables |
+| 9   | `notes` en `where`, `order`, `aggregation.fields[].field` o `aggregation.groupBy`, en `query` o en `constraint` | 400 `businessPartnerPortal.error.tenantReadStatementNotAllowed` |
+| 10  | `relations` no vacío junto con `aggregation` | Rechazado por `QueryDslValidator` en `$.relations` (en una lectura tenant `@TenantConstraint` ya lo rechaza antes por el caso 8); `relations: {}` vacío se acepta |
+
+### Implementa
+
+- `backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-paginate-supplier-document-tenant.resolver.ts:25` y `.../business-partner-portal-find-by-id-supplier-document-tenant.resolver.ts:25` — `@TenantConstraint` sobre `tenantId` con `nullable: false`, `fieldSchema` y sin `allowedRelations` (`queryStatementIndex` 1 / `null`).
+- `backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-paginate-supplier-document-tenant.controller.ts:33` y `.../business-partner-portal-find-by-id-supplier-document-tenant.controller.ts:34` — lo mismo en REST.
+- `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts:99-107,120-134` — clasifica `query` y `constraint` antes del handler y compone el predicado de tenant con AND sobre el `constraint`.
+- `packages/core-back/src/domain/decorators/tenant-query-classifier.ts:63-78,117-122,133-140,198` — deny-by-default: rechaza cualquier relación (`where`, `relations`, rutas con punto de `order` y `aggregation`) porque `allowedRelations` está vacío.
+- `packages/core-back/src/domain/decorators/tenant-scope.errors.ts:84-95` — `TenantScopeQueryRejectedError`, 400 con `translation: 'Errors.TenantScopeQueryRejected'`.
+- `packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts:116-119,132-140` — rechaza `relations` no vacío junto con `aggregation`.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.ts:4-5,10-50,60-68` — única regla del BC: `notes` fuera de `where`, `order`, `aggregation.fields` y `groupBy`; 400 `businessPartnerPortal.error.tenantReadStatementNotAllowed`.
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-document-tenant.handler.ts:29,36-39` — valida `query` y `constraint` y quita `notes` de las filas.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39,54-60` — valida el `constraint`, firma `file.url` y quita `notes` del documento.
+
+### Tests
+
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'GraphQL: total/count/rows contain only the tenant A document'` y `:'REST: total/count/rows contain only the tenant A document'` (casos 1, 2, 3; el fixture incluye un documento de otro tenant y uno de tenant nulo).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'GraphQL: a caller constraint naming tenant B narrows to nothing, never widens'` (caso 5).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'GraphQL: the tenant B document answers not-found and discloses nothing'` y `:'GraphQL: the NULL-tenant document answers not-found'` (casos 2, 3).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'GraphQL: an account with dTenants = [] gets an empty page'` y `:'REST: an account with dTenants = [] gets an empty page'` (caso 4).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'REST: tenant reads never carry the internal notes'` y `:'GraphQL: asking for the notes of the tenant A document returns no value'` (caso 1).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'REST tenant/paginate: aggregation on an own column is accepted'` (caso 7).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts` — bloque «tenant reads reject relations instead of walking into other tenants» (`:'GraphQL tenant/paginate: nested relations in `query` are rejected'`, `:'GraphQL tenant/paginate: a relation filter inside `where` is rejected'`, `:'REST tenant/find-by-id: nested relations in `constraint` answer 400'`) y `:'REST tenant/paginate: order by legalEntity.name in `query` and in `constraint` answers 400'` (caso 8).
+- `backend/test/acceptance/business-partner-portal/supplier-document-tenant-scoping.e2e-spec.ts:'REST tenant/paginate: aggregation on notes in `%s` answers 400 with the BC key'`, `:'GraphQL tenant/paginate: aggregation on notes in `query` answers the BC key'` y `:'REST tenant/paginate: where and order on notes still answer the BC key'` (caso 9).
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-assert-tenant-read-statement.function.spec.ts:'accepts %s'` (casos 6, 7) y `:'rejects %s in query and in constraint'` (caso 9).
+- `backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-document-tenant.handler.spec.ts:'omits the internal notes from every row even when the service returns them'` y `:'accepts an aggregation over an own column and hands it to the service'`.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts:'omits the internal notes from the result even when the service returns them'` y `:'delegates to the standard find-by-id service with the id and the received constraint, and signs file.url'`.
+- `packages/core-back/src/domain/decorators/tenant-constraint.decorator.spec.ts` — bloque `(c) a dotted order path` (`:'rejects a dotted aggregation field through an undeclared relation'`, `:'rejects a dotted groupBy entry through an undeclared relation'`) (caso 8).
+- `packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.spec.ts:'rejects a non-empty relations block together with aggregation'` y `:'accepts an empty relations block together with aggregation (it shapes nothing)'` (caso 10).
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-010** — derogada, sustituida por esta regla (el rechazo de relaciones y de formas pasa al framework y la agregación sobre columnas propias deja de rechazarse).
+- **BR-BPP-SUPPLIER-DOCUMENT-004** — `find-by-id` tenant firma `file.url` antes de devolver el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-011** — los permisos de portal que abren estas lecturas.

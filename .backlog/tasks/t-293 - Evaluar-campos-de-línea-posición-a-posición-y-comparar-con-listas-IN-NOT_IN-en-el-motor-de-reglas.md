@@ -3,9 +3,10 @@ id: T-293
 title: >-
   Evaluar campos de línea posición a posición y comparar con listas (IN /
   NOT_IN) en el motor de reglas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-19 10:35'
+updated_date: '2026-10-19 10:40'
 labels:
   - 'tier:complex'
   - 'lane:frontier'

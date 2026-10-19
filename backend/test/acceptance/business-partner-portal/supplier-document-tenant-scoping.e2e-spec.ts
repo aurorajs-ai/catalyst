@@ -488,7 +488,7 @@ describe('business-partner-portal/supplier-document — tenant reads scoping end
     });
   });
 
-  // `notes` is the one column the BC itself keeps closed (BR-BPP-SUPPLIER-DOCUMENT-010): it is
+  // `notes` is the one column the BC itself keeps closed (BR-BPP-SUPPLIER-DOCUMENT-021): it is
   // internal, so it can be neither filtered, sorted nor aggregated. Every other own column may be.
   describe('the internal notes column cannot be aggregated, own columns can', () => {
     const NOTES_ERROR = 'businessPartnerPortal.error.tenantReadStatementNotAllowed';
