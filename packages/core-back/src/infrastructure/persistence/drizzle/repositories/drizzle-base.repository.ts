@@ -406,8 +406,10 @@ export abstract class DrizzleRepositoryBase {
    * Shapes the requested relations (`translation.with`) onto the FLAT parent
    * rows the core builder fallback returns. The core builder never joins for
    * shaping (only for filter/order/group column resolution), so a query
-   * routed there for `order-by-relation`/`aggregation` would otherwise
-   * silently drop any `relations` block the caller also asked for. A second,
+   * routed there for `order-by-relation` would otherwise silently drop any
+   * `relations` block the caller also asked for. `aggregation` never reaches
+   * here with relations: the DSL validator rejects the combination, since an
+   * aggregated row has no row identity to shape onto. A second,
    * targeted RQB `findMany` scoped to the returned parent ids (`{ id: { in:
    * [...] } }`) reuses the SAME `with` shape the RQB-only path would have
    * used, keeping both engines' row shape and relation semantics identical.
@@ -547,7 +549,7 @@ export abstract class DrizzleRepositoryBase {
     // aggregate row, and a carried `order` on a non-grouped aggregate is a SQL
     // error. Sequelize's max/min/sum ignore them too (parity).
     const statement: QueryStatement = {
-      ...lodash.omit(queryStatement, ['order', 'limit', 'offset']),
+      ...lodash.omit(queryStatement, ['order', 'limit', 'offset', 'relations']),
       aggregation: { fields: [{ fn, field: column, as: 'value' }] },
     };
 

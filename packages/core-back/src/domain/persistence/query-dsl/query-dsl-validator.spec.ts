@@ -2,6 +2,37 @@ import { QueryDslValidator } from './query-dsl-validator.js';
 import { QueryDslError } from './query-dsl.error.js';
 
 describe('QueryDslValidator', () => {
+  describe('aggregation and relations are mutually exclusive', () => {
+    const aggregation = { fields: [{ fn: 'max', field: 'notes', as: 'id' }] };
+
+    it('rejects a non-empty relations block together with aggregation', () => {
+      expect(() =>
+        QueryDslValidator.validate({ aggregation, relations: { account: true } }),
+      ).toThrow(QueryDslError);
+    });
+
+    it('locates the violation at the relations block', () => {
+      try {
+        QueryDslValidator.validate({ aggregation, relations: { account: true } });
+        expect.unreachable('validate must throw');
+      } catch (error) {
+        expect((error as QueryDslError).path).toBe('$.relations');
+      }
+    });
+
+    it('accepts an empty relations block together with aggregation (it shapes nothing)', () => {
+      expect(() => QueryDslValidator.validate({ aggregation, relations: {} })).not.toThrow();
+    });
+
+    it('accepts relations without aggregation', () => {
+      expect(() => QueryDslValidator.validate({ relations: { account: true } })).not.toThrow();
+    });
+
+    it('accepts aggregation without relations', () => {
+      expect(() => QueryDslValidator.validate({ aggregation })).not.toThrow();
+    });
+  });
+
   describe('default-deny: unknown operators/keys are rejected', () => {
     it('rejects an unknown operator inside a where leaf', () => {
       expect(() =>
@@ -92,10 +123,6 @@ describe('QueryDslValidator', () => {
             },
           },
           order: [{ field: 'role.name', dir: 'asc' }],
-          aggregation: {
-            fields: [{ fn: 'avg', field: 'salary', as: 'avgSalary' }],
-            groupBy: ['departmentId'],
-          },
           limit: 20,
           offset: 0,
         }),

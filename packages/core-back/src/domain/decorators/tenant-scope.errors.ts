@@ -73,3 +73,22 @@ export class TenantScopeMissingPropertyError extends BadRequestException {
     });
   }
 }
+
+/**
+ * Raised by `@TenantConstraint` when a caller-controlled query input crosses a relation the
+ * aggregate did not declare traversable, names an unknown field, or is malformed. The caller can
+ * fix it, so it is a 400 that discloses only the offending path in the caller's own input — never
+ * a tenant id or a stored value. `statusCode` in the body is what lets a GraphQL `originalError`
+ * carry the status.
+ */
+export class TenantScopeQueryRejectedError extends BadRequestException {
+  constructor(params: { path: string }) {
+    super({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: `Query input "${params.path}" is not allowed on a tenant-scoped operation.`,
+      translation: 'Errors.TenantScopeQueryRejected',
+      params,
+    });
+  }
+}
