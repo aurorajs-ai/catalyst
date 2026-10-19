@@ -1,67 +1,67 @@
-import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
-import { LOGICAL_OPERATOR, WHERE_OPERATOR } from '@aurorajs.dev/core-back';
+import { LOGICAL_OPERATOR } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 
-const ALLOWED_STATEMENT_KEYS = new Set(['where', 'order', 'limit', 'offset']);
-const WHERE_OPERATORS = new Set<string>(Object.values(WHERE_OPERATOR));
-// `notes` is internal per the YAML declaration ("Not visible to supplier"): never filterable or sortable.
-const OWN_COLUMNS = new Set(
-  BusinessPartnerPortalSupplierDocumentFieldSchema.filter(
-    (field) => field.type !== 'relation' && field.name !== 'notes',
-  ).map((field) => field.name),
-);
+// `notes` is internal per the YAML declaration ("Not visible to supplier").
+const INTERNAL_COLUMN = 'notes';
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function isAllowedWhere(where: unknown): boolean {
+function whereUsesNotes(where: unknown): boolean {
   if (!isPlainObject(where)) return false;
 
-  return Object.entries(where).every(([key, value]) => {
+  return Object.entries(where).some(([key, value]) => {
     if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
-      return Array.isArray(value) && value.every(isAllowedWhere);
+      return Array.isArray(value) && value.some(whereUsesNotes);
     }
-    if (key === LOGICAL_OPERATOR.NOT) return isAllowedWhere(value);
-    if (!OWN_COLUMNS.has(key) || !isPlainObject(value)) return false;
+    if (key === LOGICAL_OPERATOR.NOT) return whereUsesNotes(value);
 
-    const operators = Object.keys(value);
-
-    return operators.length > 0 && operators.every((operator) => WHERE_OPERATORS.has(operator));
+    return key === INTERNAL_COLUMN;
   });
 }
 
-function isAllowedOrder(order: unknown): boolean {
+function orderUsesNotes(order: unknown): boolean {
   return (
     Array.isArray(order) &&
-    order.every((clause) => isPlainObject(clause) && OWN_COLUMNS.has(clause.field as string))
+    order.some((clause) => isPlainObject(clause) && clause.field === INTERNAL_COLUMN)
   );
 }
 
-function isAllowedStatement(statement: unknown): boolean {
+function aggregationUsesNotes(aggregation: unknown): boolean {
+  if (!isPlainObject(aggregation)) return false;
+
+  const { fields, groupBy } = aggregation;
+
+  return (
+    (Array.isArray(fields) &&
+      fields.some((entry) => isPlainObject(entry) && entry.field === INTERNAL_COLUMN)) ||
+    (Array.isArray(groupBy) && groupBy.includes(INTERNAL_COLUMN))
+  );
+}
+
+function statementUsesNotes(statement: unknown): boolean {
   if (!isPlainObject(statement)) return false;
 
-  return Object.entries(statement).every(([key, value]) => {
-    if (!ALLOWED_STATEMENT_KEYS.has(key)) return false;
-    if (key === 'where') return isAllowedWhere(value);
-    if (key === 'order') return isAllowedOrder(value);
-
-    return true;
-  });
+  return (
+    whereUsesNotes(statement.where) ||
+    orderUsesNotes(statement.order) ||
+    aggregationUsesNotes(statement.aggregation)
+  );
 }
 
-// Tenant reads are exposed to supplier accounts and `@TenantConstraint` scopes only the root rows:
-// a relation key inside `where` compiles to an untenanted EXISTS, so only own-column filters and
-// sorts are accepted. Anything else is rejected, never stripped.
+/**
+ * Tenant reads are exposed to supplier accounts. `@TenantConstraint` (core-back) already rejects
+ * every relation and malformed shape before the handler runs, so the only BC rule left is the
+ * internal `notes` column: it can be neither filtered, sorted nor aggregated. Rejected, never
+ * stripped.
+ *
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-010
+ */
 export function businessPartnerPortalAssertTenantReadStatement(...statements: unknown[]): void {
-  const isAllowed = statements.every(
-    (statement) => statement == null || isAllowedStatement(statement),
-  );
-
-  if (!isAllowed) {
+  if (statements.some(statementUsesNotes)) {
     throw new BadRequestException({
       statusCode: 400,
-      message:
-        'Tenant reads only accept filters and sorts on the document own columns, in the query and the constraint',
+      message: 'The internal notes column cannot be filtered, sorted or aggregated in tenant reads',
       translation: 'businessPartnerPortal.error.tenantReadStatementNotAllowed',
     });
   }

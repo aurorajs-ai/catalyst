@@ -1334,6 +1334,14 @@ describe('masked-property query guard — wired through every hook (guard-masked
     await expect(repo.max('id')).resolves.toBe(7);
   });
 
+  it('max() ignores a `relations` block of the caller statement (single synthesized aggregate row)', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: '7' }] });
+
+    await expect(
+      repo.max('id', { queryStatement: { relations: { posts: true } } }),
+    ).resolves.toBe(7);
+  });
+
   it('max() on a masked column is allowed under an exemption naming it', async () => {
     const { repo } = createRepo({ builderResult: [{ value: '7' }] });
     const exemption = unsafeAllowMaskedPropertyQuery({

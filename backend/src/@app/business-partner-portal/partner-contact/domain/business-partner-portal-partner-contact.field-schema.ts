@@ -19,6 +19,12 @@ export const BusinessPartnerPortalPartnerContactFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'tenantId',
     type: 'id',
     nullable: false,

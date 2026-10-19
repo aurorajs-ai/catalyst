@@ -29,6 +29,13 @@ _%>
 <% } -%>
 <%_
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
+  const allowedRelationsLiteral = it.filters.getTraversableInTenantScopeRelations(it.schema.aggregateProperties ?? []).map((name) => `'${name}'`).join(', ');
+  if (it.schema.hasTenant) {
+    importsArray.push({
+      items: `${it.schema.aggregateName}FieldSchema`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/index.js`,
+    });
+  }
 _%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint'], path: it.config.AURORA_CORE_BACK }); _%>
@@ -54,7 +61,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
   <% if (it.schema.hasTenant) { -%>
   <%_ /* nullable: false is HARDCODED, never tenantProperty.nullable — see the resolver sibling
        for why (this constraint becomes the literal WHERE of the bulk delete itself). VULN1. */ _%>
-  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
+  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false, queryStatementIndex: 1, fieldSchema: <%= it.schema.aggregateName %>FieldSchema, allowedRelations: [<%~ allowedRelationsLiteral %>] })
   <% } -%>
   async main(
     <% if (it.schema.hasTenant) { -%>

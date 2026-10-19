@@ -580,7 +580,6 @@ export function buildFieldSchemaEntries(
 ): FieldSchemaEntry[] {
   const out: FieldSchemaEntry[] = [];
   for (const prop of properties) {
-    if (prop.autoIncrement) continue;
     const isShape2 = prop.type === 'relationship' && prop.relationship !== undefined;
     const isShape1 = prop.type !== 'relationship' && prop.relationship !== undefined;
 
@@ -671,7 +670,7 @@ function cardinalityOfShape2(type: string, _prop: Property): 'many' | 'one' {
   throw new Error(`Unsupported shape 2 relationship type: ${type}`);
 }
 
-function resolveFieldName(prop: Property): string {
+export function resolveFieldName(prop: Property): string {
   if (prop.relationship?.field) return prop.relationship.field;
   if (/Id$/i.test(prop.name)) return prop.name.replace(/Id$/i, '');
   const aggregate = prop.aggregateName ?? '<unknown>';
@@ -737,7 +736,10 @@ function makeScalarEntry(
   // Canonical key ONLY (add-create-only-property-semantics): the loader
   // already normalized a deprecated `readonly:` YAML spelling into
   // `prop.readOnly`, so newly generated code never emits the old key.
-  if (prop.readOnly) entry.readOnly = true;
+  // An auto-increment column (e.g. `rowId`) is database-assigned: it is listed so the
+  // FieldSchema covers every queryable column, and readOnly so a write payload carrying it is
+  // rejected by `sanitizeRecord`.
+  if (prop.readOnly || prop.autoIncrement) entry.readOnly = true;
   // createOnly (add-create-only-property-semantics): same rationale as
   // readOnly above — the flag must reach the FieldSchema for the
   // operation-aware runtime rejection to exist.

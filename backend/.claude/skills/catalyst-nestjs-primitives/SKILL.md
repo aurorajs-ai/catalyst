@@ -77,7 +77,7 @@ reuse-first gate, and provides templates only as a last resort.
 | `@Auth(...permissions)`         | Composite decorator | Protects an endpoint via `Permissions(...)` metadata + `UseGuards(AuthenticationJwtGuard, AuthorizationPermissionsGuard)`. Canonical endpoint-protection decorator used on every resolver / controller.                                                                                                 | `backend/src/@aurora/decorators/auth.decorator.ts`                              |
 | `AuthenticationJwtGuard`        | Guard               | Extends passport's `AuthGuard('jwt')`. Overrides `getRequest()` via `Api.getRequestFromExecutionContext(context)` so it works in both REST (HTTP context) and GraphQL (execution context). Throws `UnauthorizedException` with `statusCode: 401` when the JWT is missing or invalid.                    | `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`        |
 | `AuthorizationPermissionsGuard` | Guard               | Reads the `permissions` reflection metadata set by `Permissions(...)` (i.e., by `@Auth(...)`) and checks if the authenticated user's `dPermissions.all` intersects the required set via `Arr.intersects`. Same dual-context pattern. Throws `ForbiddenException` (HTTP 403) on mismatch; a missing or invalid token is rejected earlier by `AuthenticationJwtGuard` with 401. | `backend/src/@aurora/modules/authentication/infrastructure/guards/authorization-permissions.guard.ts` |
-| `@TenantConstraint(...)`        | Method decorator    | Scopes a READ operation to the caller's tenant list: replaces the caller-supplied `constraint` argument with a server-composed one, AND-combined with whatever the caller sent. Fails closed. See "Tenant scoping" below.                                                                              | `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts`      |
+| `@TenantConstraint(...)`        | Method decorator    | Scopes a READ operation to the caller's tenant list: replaces the caller-supplied `constraint` argument with a server-composed one, AND-combined with whatever the caller sent, after rejecting (400) every relation path the aggregate did not declare traversable. Fails closed. See "Tenant scoping" below.                                                                              | `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts`      |
 | `@TenantPolicy(...)`            | Method decorator    | Rejects a WRITE whose payload targets a tenant outside the caller's scope, before the wrapped method runs. Fails closed. See "Tenant scoping" below.                                                                                                                                                   | `packages/core-back/src/domain/decorators/tenant-policy.decorator.ts`         |
 
 That is the entire catalyst-authored primitive surface on disk today: one composite decorator, two
@@ -147,13 +147,33 @@ indices of the arguments they operate on. A generated module receives every one 
 explicitly by the generator — never relying on the defaults below, which exist only for a
 hand-written call site:
 
-| Decorator            | Options                                                                          | Defaults (hand-written call site only)          |
+| Decorator            | Options                                                                          | Required / defaults (hand-written call site only) |
 | --------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `@TenantConstraint()` | `accountIndex`, `constraintIndex`, `targetProperty`, `isArray`, `nullable`        | `accountIndex: 0`, `constraintIndex: 2`, `targetProperty: 'tenantId'`, `isArray: false`, `nullable: false` — matches `main(account, queryStatement, constraint, meta)` |
+| `@TenantConstraint()` | `fieldSchema`, `queryStatementIndex`, `allowedRelations`, `aggregateFieldIndex`, `accountIndex`, `constraintIndex`, `targetProperty`, `isArray`, `nullable` | REQUIRED, no default: `fieldSchema`, `queryStatementIndex` (a `number`, or `null` when the signature has no query argument). Optional: `allowedRelations` (default `[]`: every relation rejected), `aggregateFieldIndex` (only `sum`/`max`/`min`). Defaults: `accountIndex: 0`, `constraintIndex: 2`, `targetProperty: 'tenantId'`, `isArray: false`, `nullable: false` — matches `main(account, queryStatement, constraint, meta)` |
 | `@TenantPolicy()`     | `payloadIndex`, `accountIndex`, `targetProperty`, `isArray`, `requireProperty`    | `payloadIndex: 0`, `accountIndex: 1`, `targetProperty: 'tenantId'`, `isArray: false`, `requireProperty: true` — matches the payload-first `main(payload, account, meta?)`. `requireProperty: false` opts out of `TenantScopeMissingPropertyError` for a payload that omits the tenant property — the generator uses it on UPDATE (the row is already scoped by its existing tenant value), never on CREATE. |
 
 The generator emits different indices where the signature differs — `sum`/`max`/`min` put `field`
-at index 0, so their `@TenantConstraint(...)` carries `accountIndex: 1, constraintIndex: 3`.
+at index 0, so their `@TenantConstraint(...)` carries `accountIndex: 1, queryStatementIndex: 2,
+constraintIndex: 3, aggregateFieldIndex: 0`. `find-by-id` (`main(account, id, constraint)`), `update-by-id`
+and `delete-by-id` have none (`queryStatementIndex: null`).
+
+**Relation contract of `@TenantConstraint`.** Before composing the tenant predicate it classifies
+the caller's query statement (`queryStatementIndex`), the client `constraint` (`constraintIndex`)
+and, on `sum`/`max`/`min`, the aggregated `field` argument (`aggregateFieldIndex`) against
+`fieldSchema`, and throws `TenantScopeQueryRejectedError` (400, `Errors.TenantScopeQueryRejected`,
+`params.path` = the offending path in the caller's input, never a tenant id or stored value) on the
+first violation. The wrapped method is never called; nothing is stripped.
+
+- A scalar key is allowed. A relation is allowed only if its name is in `allowedRelations`, and
+  then ONE hop: inside it only the target's own scalars work in `where`, `order` and `relations`.
+- The rule covers a relation key in `where` (at any `and`/`or`/`not` depth), the `relations`
+  block, a dotted `order`, a dotted `aggregation.fields[].field` / `groupBy`, the aggregated
+  `field` argument and the `constraint`. An unknown key or a malformed statement is rejected too.
+- A module that declares nothing rejects every relation. A relation reaches `allowedRelations`
+  only from `relationship.traversableInTenantScope: true` in the YAML; the generator never infers
+  it. A declared relation is NOT tenant-scoped at its target.
+- A hand-written call site passes `fieldSchema` and `queryStatementIndex` itself; omitting either
+  fails type-checking.
 
 **The account is typed structurally.** Both decorators accept `{ dTenants: string[] }`
 (`TenantScopedAccount`, exported from `packages/core-back/src/domain/decorators/tenant-scope-account.ts`),
@@ -183,19 +203,17 @@ next reader into trusting an internal call path these decorators never touch.
 Measured directly against `cliter/*/*.aurora.yaml` and, where generated, the module's own
 `infrastructure/drizzle/*.schema.ts` — not recalled from memory.
 
-**No generated module runs with `hasTenant: true` today.** `business-partner-portal/partner-contact`
-was activated and measured in `add-tenant-scope-decorators`, then withdrawn: with `hasTenant: true`
-on that module, 0 of the 3 accounts holding `businessPartnerPortal.partnerContact.create` had the
-child tenant of either seeded business partner in their `dTenants` — every business partner creates
-a NEW child tenant, and `dTenants` is populated only when an account is created or updated, never by
-the token-issuance recompute path
-(`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, the
-`refreshPermissions` option, which recomputes `dPermissions` only). So no existing account could
-ever see a business partner's own contacts. Activation is blocked on that `dTenants`-freshness gap,
-tracked as Backlog task **T-82**. `business-partner-portal/partner-contact.aurora.yaml` is back to
-`hasTenant: false`. The decorators, the generator's emission of them, and the generation-time
-validators are unaffected — they are the mechanism, ready for T-82 to flip the switch once
-`dTenants` is kept fresh.
+One generated module runs with `hasTenant: true`:
+
+| Bounded context          | Module            | Tenant property | Declared traversable relations (`allowedRelations`) | Generated decorators |
+| ------------------------ | ----------------- | ---------------- | ----------------------------------------------------- | ----------------------- |
+| `business-partner-portal` | `partner-contact` | `tenantId` (`uuid`, NOT NULL) | `tenant`, `businessPartner`, `account` (`cliter/business-partner-portal/partner-contact.aurora.yaml`) | `@TenantConstraint` on every endpoint but create, `@TenantPolicy` on the writes, under `backend/src/@api/business-partner-portal/partner-contact/` |
+
+`business-partner-portal/supplier-document` declares `hasTenant: false` but carries four
+hand-placed `@TenantConstraint` decorators on its `-tenant` reads (`find-by-id` and `paginate`, REST
+and GraphQL). They pass `fieldSchema` and `queryStatementIndex` and declare no `allowedRelations`;
+the BC keeps one rule on top, `businessPartnerPortalAssertTenantReadStatement` (the internal
+`notes` column cannot be filtered, sorted or aggregated).
 
 Two more modules declare the flag but are not generated into the backend at all, so the decorators
 never run for them either:
@@ -206,19 +224,20 @@ never run for them either:
 | `message`                | `message`        | `tenantIds`     | `array` (`arrayOptions.type: id`), `nullable: true` | — (not generated)                                              | No — `backend/src/@app/message` does not exist |
 
 **A tenant COLUMN and the `hasTenant` SWITCH are independent — do not conflate them.** Several
-aggregates carry a tenant-shaped column while declaring `hasTenant: false`, so `@TenantConstraint`/
-`@TenantPolicy` are NOT applied to them even though the column exists:
+aggregates carry a tenant-shaped column while declaring `hasTenant: false`, so the generator emits
+no `@TenantConstraint`/`@TenantPolicy` for them even though the column exists (`supplier-document`
+is the one hand-decorated exception, above):
 
 | Bounded context          | Module              | Tenant column                        | Generated into backend?                                                                                  |
 | ------------------------ | -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `reporting`              | `report`             | `tenantId`, nullable                   | Yes — `backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.ts:34` (`uuid('tenant_id')`, nullable) |
 | `business-partner-portal` | `business-partner`   | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts:20` (`uuid('tenant_id').notNull()`) |
 | `business-partner-portal` | `supplier-document`  | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:26` (`uuid('tenant_id').notNull()`) |
-| `business-partner-portal` | `partner-contact`    | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.ts:22` (`uuid('tenant_id').notNull()`) |
 | `business-partner-portal` | `partner-address`    | `tenantId`, NOT NULL                   | No — `backend/src/@app/business-partner-portal/partner-address` does not exist                              |
 
-A schema in this second table is not scoped by these decorators at all — its column is plain data,
-filtered (if at all) by hand-written application logic, not by the generator's tenant mechanism.
+Except for `supplier-document`'s four hand-placed reads, a schema in this second table is not
+scoped by these decorators — its column is plain data, filtered (if at all) by hand-written
+application logic, not by the generator's tenant mechanism.
 Flipping one of these to `hasTenant: true` requires its tenant property to resolve under the
 generator's exact-name predicate (`tenantId` then `tenantIds` — see D8 of
 `add-tenant-scope-decorators`), and regenerating the module.

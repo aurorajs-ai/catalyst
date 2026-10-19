@@ -13,6 +13,7 @@ import {
   getManyToManyRelationshipProperties,
   getQueryableI18nFieldNames,
   getTabsFromProperties,
+  getTraversableInTenantScopeRelations,
   getValueObjectsProperties,
   getWithRelationshipManyToOneProperties,
   getWithRelationshipOneToOneWithoutFieldProperties,
@@ -26,6 +27,7 @@ import {
   singleLine,
   uuid,
 } from '../../../src/generator/domain/property-filters.js';
+import { buildFieldSchemaEntries } from '../../../src/generator/domain/property-mappers.js';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };
@@ -833,6 +835,81 @@ describe('property-filters', () => {
           moduleName: 'user',
         }),
       ).to.be.false;
+    });
+  });
+
+  describe('getTraversableInTenantScopeRelations', () => {
+    const fkSide = (name: string, field: string, traversable?: boolean): Property =>
+      makeProperty({
+        name,
+        relationship: {
+          aggregateName: 'Target',
+          avoidConstraint: false,
+          field,
+          modulePath: 'app/target',
+          type: 'many-to-one',
+          ...(traversable === undefined ? {} : { traversableInTenantScope: traversable }),
+        },
+        type: 'id',
+      });
+
+    const navigationSide = (name: string, traversable?: boolean): Property =>
+      makeProperty({
+        name,
+        relationship: {
+          aggregateName: 'Child',
+          avoidConstraint: false,
+          field: 'parentId',
+          modulePath: 'app/child',
+          type: 'one-to-many',
+          ...(traversable === undefined ? {} : { traversableInTenantScope: traversable }),
+        },
+        type: 'relationship',
+      });
+
+    const properties: Property[] = [
+      makeProperty({ name: 'id', primaryKey: true, type: 'id' }),
+      fkSide('tenantId', 'tenant', true),
+      fkSide('businessPartnerId', 'businessPartner', true),
+      fkSide('accountId', 'account', false),
+      fkSide('countryId', 'country'),
+      navigationSide('payment-methods', true),
+      navigationSide('notes'),
+    ];
+
+    it('returns the names of the relationships declared traversable, FK side and navigation side', () => {
+      expect(getTraversableInTenantScopeRelations(properties)).to.deep.equal([
+        'tenant',
+        'businessPartner',
+        'paymentMethods',
+      ]);
+    });
+
+    it('names an FK relationship without relationship.field after the property minus its Id suffix', () => {
+      expect(
+        getTraversableInTenantScopeRelations([fkSide('legalEntityId', '', true)]),
+      ).to.deep.equal(['legalEntity']);
+    });
+
+    it('returns every name as a relation entry of buildFieldSchemaEntries for the same properties', () => {
+      const relationEntries = buildFieldSchemaEntries(properties)
+        .filter((entry) => entry.kind === 'relation')
+        .map((entry) => entry.name);
+
+      const names = getTraversableInTenantScopeRelations(properties);
+
+      expect(names).to.not.be.empty;
+      for (const name of names) expect(relationEntries).to.include(name);
+    });
+
+    it('returns [] when no relationship declares traversableInTenantScope', () => {
+      expect(
+        getTraversableInTenantScopeRelations([
+          makeProperty({ name: 'id', type: 'id' }),
+          fkSide('accountId', 'account', false),
+          fkSide('countryId', 'country'),
+        ]),
+      ).to.deep.equal([]);
     });
   });
 });
