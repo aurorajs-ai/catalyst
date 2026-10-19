@@ -47,6 +47,9 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED',
       'TAX_RATE_DEDUCED',
       'PDF_FORWARD_FAILED',
+      'EXTRACTION_STEP_TWO_REQUESTED',
+      'EXTRACTION_STEP_TWO_FIELDS_READ',
+      'REQUIRED_EXTRACTION_FIELDS_MISSING',
     ],
   },
   {

@@ -48,7 +48,7 @@ const escapeLike = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
  * other assignment of a supplier does.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-006
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration implements OnApplicationBootstrap {

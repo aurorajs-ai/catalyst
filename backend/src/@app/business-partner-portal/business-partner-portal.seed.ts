@@ -818,4 +818,33 @@ export const keyValues = [
     description:
       'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
   },
+  {
+    id: 'b940dbe0-9b93-4920-bd7f-369e59c97140',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Step 1 confidence (0 to 1) below which a field that holds a value is read again by extraction step 2. Empty turns this trigger off: step 2 then runs only when the effective extraction profile has fields',
+  },
+  {
+    id: 'aa0bbf90-3bd6-48e2-84eb-f697f2723702',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_MODEL,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-sonnet-5-5',
+    isCached: true,
+    isActive: true,
+    description: 'Anthropic model that reads the fields of extraction step 2',
+  },
+  {
+    id: 'df759043-afa5-4340-b71c-9ac241ac7a5a',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE,
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: 'false',
+    isCached: true,
+    isActive: true,
+    description:
+      'When true, extraction step 2 sends its request through the Anthropic Message Batches API: cheaper, but the answer can take up to 24 hours and the invoice waits in the extension-in-progress state',
+  },
 ];

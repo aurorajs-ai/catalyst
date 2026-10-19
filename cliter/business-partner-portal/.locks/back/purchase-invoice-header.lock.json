@@ -109,7 +109,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:0bd8fc6eb15fe374af2db6d4e12c1776ad769494",
+      "integrity": "sha1:150c8c21ca7aa7ff2597860aaae5a1a30951cc1f",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-purchase-invoice-header.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/index.ts"
     },
     {
-      "integrity": "sha1:3766c7101bfc17544551e2f04107464b52f2630f",
+      "integrity": "sha1:c1b2d36808f2c6d88cb714e90fac827a9caec4f6",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {

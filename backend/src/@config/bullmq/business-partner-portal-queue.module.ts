@@ -1,7 +1,8 @@
 /**
  * BusinessPartnerPortalQueueModule — registers BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE and
  * BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE and
- * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE against the global BullMQ connection, the same
+ * BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE and
+ * BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE against the global BullMQ connection, the same
  * way SapQueueModule does for SAP.
  *
  * The queue names and their retention are also declared in
@@ -14,6 +15,9 @@ import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
+  BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_COMPLETED_RETENTION,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_FAILED_RETENTION,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
@@ -69,6 +73,25 @@ export function businessPartnerPortalInvoiceHoldReleaseQueueOptions(
   };
 }
 
+export function businessPartnerPortalExtractionStepTwoQueueOptions(
+  configService: ConfigService,
+): RegisterQueueOptions {
+  return {
+    name: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+    defaultJobOptions: {
+      // A model failure is retried with growing waits; only the exhausted attempts send the invoice
+      // to review. A batch that is still processing defers the job without using an attempt.
+      attempts: configService.get<number>('BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS', 5),
+      backoff: {
+        type: 'exponential',
+        delay: configService.get<number>('BPP_EXTRACTION_STEP_TWO_BACKOFF_MS', 2000),
+      },
+      removeOnComplete: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_COMPLETED_RETENTION,
+      removeOnFail: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FAILED_RETENTION,
+    },
+  };
+}
+
 @Module({
   imports: [
     BullModule.registerQueueAsync({
@@ -83,6 +106,12 @@ export function businessPartnerPortalInvoiceHoldReleaseQueueOptions(
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: businessPartnerPortalInvoiceHoldReleaseQueueOptions,
+    }),
+    BullModule.registerQueueAsync({
+      name: BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: businessPartnerPortalExtractionStepTwoQueueOptions,
     }),
   ],
   exports: [BullModule],

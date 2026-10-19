@@ -127,6 +127,49 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     expect(meta.repositoryOptions.transaction).toBe(tx);
   });
 
+  describe('in-transaction callback', () => {
+    it('runs with the transaction of the move, after the port and the state write and before the commit', async () => {
+      const inTransaction = vi.fn(
+        async (meta: { repositoryOptions?: { transaction?: unknown } }) => {
+          sequence.push('callback');
+          expect(meta.repositoryOptions?.transaction).toBe(tx);
+        },
+      );
+
+      await service.main({
+        invoiceId: INVOICE_ID,
+        toStateId: TARGET_STATE_ID,
+        isAutomatic: true,
+        inTransaction,
+      });
+
+      expect(inTransaction).toHaveBeenCalledTimes(1);
+      expect(sequence).toEqual(['begin', 'port', 'update', 'callback', 'commit', 'stateEntered']);
+    });
+
+    it('rolls the move back when the callback fails: no commit, no StateEntered, the error reaches the caller', async () => {
+      await expect(
+        service.main({
+          invoiceId: INVOICE_ID,
+          toStateId: TARGET_STATE_ID,
+          isAutomatic: true,
+          inTransaction: async () => {
+            throw new Error('trace insert failed');
+          },
+        }),
+      ).rejects.toThrow('trace insert failed');
+
+      expect(sequence).not.toContain('commit');
+      expect(stateEnteredService.main).not.toHaveBeenCalled();
+    });
+
+    it('needs no callback: the plain move is unchanged', async () => {
+      await service.main({ invoiceId: INVOICE_ID, toStateId: TARGET_STATE_ID, isAutomatic: true });
+
+      expect(sequence).toEqual(['begin', 'port', 'update', 'commit', 'stateEntered']);
+    });
+  });
+
   it('runs StateEntered only after the transaction resolved, with the re-read invoice and the state', async () => {
     const result = await service.main({
       invoiceId: INVOICE_ID,
@@ -174,6 +217,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
   });
 
   describe('moveTo', () => {
+    it('hands an in-transaction callback to the move, so a caller can write with it atomically', async () => {
+      const inTransaction = vi.fn(async () => {
+        sequence.push('callback');
+      });
+
+      await service.moveTo(INVOICE_ID, 'EXTRACTED', undefined, inTransaction);
+
+      expect(inTransaction).toHaveBeenCalledTimes(1);
+      expect(sequence).toEqual(['begin', 'port', 'update', 'callback', 'commit', 'stateEntered']);
+    });
+
     it('resolves the state code through the reader and moves in automatic mode', async () => {
       const result = await service.moveTo(INVOICE_ID, 'EXTRACTED');
 

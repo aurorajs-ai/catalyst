@@ -66,7 +66,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvalu
  * every evaluation (the PRD wants a re-evaluation to forward again). Both the identification
  * pipeline and the manual correction run the two entry methods, identification first.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-024
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-025
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
  */
