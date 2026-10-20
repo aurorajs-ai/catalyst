@@ -1,6 +1,7 @@
 /**
  * Dispatch behind `catalyst add <package>`: validates the workspace of every half the package
- * declares, then installs the backend half before the frontend half.
+ * declares, then installs the backend half, the frontend half and the package's business rules, in
+ * that order.
  */
 import * as fs from 'node:fs';
 import { join } from 'node:path';
@@ -8,22 +9,72 @@ import { join } from 'node:path';
 import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext } from '../domain/model.js';
 
+import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { addBackPackage } from './back.handler.js';
 import { addFrontPackage } from './front.handler.js';
+import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
 
-type HalfRunner = (
+type PackageRunner = (
   definition: PackageDefinition,
   flags: GenerationContext['flags'],
 ) => Promise<string | undefined>;
 
-/** The two half-runners. Injectable so a test can observe order and flags without a real install. */
-export interface PackageHalfRunners {
-  back: HalfRunner;
-  front: HalfRunner;
+/**
+ * The install steps, in run order: the two halves, then the business rules. Injectable so a test
+ * can observe order and flags without a real install.
+ */
+export interface PackageRunners {
+  back: PackageRunner;
+  businessRules: PackageRunner;
+  front: PackageRunner;
 }
 
-const DEFAULT_RUNNERS: PackageHalfRunners = {
+/**
+ * Copies the business-rule files of every bounded context of the package into the project's
+ * `cliter/<bc>/business-rules/` (`members`, or `packageFolder` without members: the same set the
+ * navigation i18n fragment uses), then regenerates the project's index from the `.md` on disk.
+ *
+ * Regenerates even when nothing was copied: the index is a pure function of the rule files, so
+ * running it is always correct and the step has no branch. It lives here and not in a half because
+ * it writes `cliter/` at the monorepo root, which belongs to neither `backend/` nor `frontend/`.
+ */
+export async function installPackageBusinessRules(
+  definition: PackageDefinition,
+  flags: GenerationContext['flags'],
+  regenerate: (root: string, env: NodeJS.ProcessEnv) => void = regenerateBusinessRulesIndex,
+): Promise<string | undefined> {
+  const { packageFolder } = definition;
+  if (!packageFolder) throw new Error('Package folder is required');
+
+  const monorepoRoot = process.cwd();
+  const force = flags.force ?? false;
+  const skipped: string[] = [];
+
+  for (const boundedContext of definition.members?.length ? definition.members : [packageFolder]) {
+    const sidecar = join(getBaseTemplatesDir(), 'backend', 'business-rules', boundedContext);
+    if (!fs.existsSync(sidecar)) continue;
+
+    skipped.push(
+      ...copyDirRecursive(
+        sidecar,
+        join(monorepoRoot, 'cliter', boundedContext, 'business-rules'),
+        force,
+      ),
+    );
+  }
+
+  regenerate(monorepoRoot, process.env);
+
+  if (skipped.length > 0 && !force) {
+    return `⚠ Skipped ${skipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
+  }
+
+  return undefined;
+}
+
+const DEFAULT_RUNNERS: PackageRunners = {
   back: addBackPackage,
+  businessRules: installPackageBusinessRules,
   front: addFrontPackage,
 };
 
@@ -70,17 +121,17 @@ function assertWorkspaces(definition: PackageDefinition, monorepoRoot: string): 
 }
 
 /**
- * Installs every half `definition.halves` declares. Backend first: the frontend's
- * `graphql-codegen` reads `../backend/src/**\/*.graphql`, which arrive with the backend copy.
- * A backend failure stops the install before the frontend half; re-running converges because
- * copies skip existing files and every installer is idempotent.
+ * Installs every half `definition.halves` declares, then the package's business rules. Backend
+ * first: the frontend's `graphql-codegen` reads `../backend/src/**\/*.graphql`, which arrive with
+ * the backend copy. A failing step stops the ones after it; re-running converges because copies
+ * skip existing files and every installer is idempotent.
  *
- * @returns the post-install messages of the halves that produced one, joined by newlines.
+ * @returns the post-install messages of the steps that produced one, joined by newlines.
  */
 export async function addPackage(
   definition: PackageDefinition,
   flags: GenerationContext['flags'],
-  runners: PackageHalfRunners = DEFAULT_RUNNERS,
+  runners: PackageRunners = DEFAULT_RUNNERS,
 ): Promise<string | undefined> {
   assertWorkspaces(definition, process.cwd());
 
@@ -95,6 +146,9 @@ export async function addPackage(
     const message = await runners.front(definition, flags);
     if (message) messages.push(message);
   }
+
+  const rulesMessage = await runners.businessRules(definition, flags);
+  if (rulesMessage) messages.push(rulesMessage);
 
   return messages.length > 0 ? messages.join('\n') : undefined;
 }

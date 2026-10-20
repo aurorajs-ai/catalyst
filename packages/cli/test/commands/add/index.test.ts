@@ -38,6 +38,12 @@ describe('add', () => {
     fs.mkdirSync(join(tempDir, 'backend', 'src'), { recursive: true });
     fs.mkdirSync(join(tempDir, 'frontend', 'src'), { recursive: true });
     fs.writeFileSync(join(tempDir, 'frontend', 'tsconfig.json'), '{}', 'utf8');
+    // The install ends with `pnpm br:generate` at the monorepo root; a no-op stands in for it here.
+    fs.writeFileSync(
+      join(tempDir, 'package.json'),
+      JSON.stringify({ name: 'add-command-fixture', scripts: { 'br:generate': 'node -e ""' } }),
+      'utf8',
+    );
     process.chdir(tempDir);
   });
 
