@@ -41,7 +41,7 @@ Test command: pnpm --filter aurora-back test business-partner-portal
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 El envío corre en un job de cola que toma las facturas en estados de categoría listo_envío, una factura por llamada
-- [ ] #2 business-partner-portal declara el puerto «enviar factura» y un adaptador vacío; @config/business-partner-portal elige el adaptador; el adaptador BTP vive en @app/iag7
+- [ ] #2 business-partner-portal declara el puerto «enviar factura» y un adaptador vacío; @config/business-partner-portal elige el adaptador; el adaptador BTP vive en el BC iag7 (@app/iag7 + @bridges/iag7), según HR-BRIDGES-003
 - [ ] #3 El adaptador BTP pide un token XSUAA client credentials por llamada, con las URL y las credenciales leídas de la configuración, nunca del código
 - [ ] #4 El cuerpo es un InvoiceDTO según la tabla de mapeo de doc-13: internalId = purchase-invoice-header.id, fechas como instante UTC a medianoche y, con equivalencia de CIF, los datos del proveedor español asociado
 - [ ] #5 Los impuestos viajan por línea en invoicePositionTaxDTO con porcentaje, importe y neto, sin taxCode; un impuesto sin pareja en el catálogo no impide el envío; una factura con impuestos ambiguos nunca se envía
