@@ -1,10 +1,10 @@
 ---
 id: T-303
 title: provision crea el rol de solo lectura de los informes
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 21:59'
-updated_date: '2026-10-20 22:53'
+updated_date: '2026-10-20 23:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -99,5 +99,10 @@ Puertas: /security-review (1 hallazgo bajo → verifier SCRAM en origen), /code-
 created: 2026-10-20 22:06
 ---
 Alcance ampliado con el desarrollador (2026-10-21): renombrado REPORTS_DB_* → REPORTS_DATABASE_* (NAME → SCHEMA, paralelo a DATABASE_SCHEMA) y regla para HOST/PORT/SCHEMA declarados con otro destino.
+---
+
+created: 2026-10-20 23:16
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
